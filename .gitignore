@@ -1,0 +1,29 @@
+# Builds
+target/
+build/
+dist/
+node_modules/
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+# Dart and Flutter
+.dart_tool/
+.flutter-plugins-dependencies
+**/android/.gradle/
+**/android/local.properties
+**/android/key.properties
+*.jks
+*.keystore
+# Editors and systems
+.idea/
+.vscode/
+*.iml
+.DS_Store
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.log
+__pycache__/

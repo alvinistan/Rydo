@@ -1,0 +1,74 @@
+spring:
+  application:
+    name: marketplace-api
+  datasource:
+    # Local development defaults. Every deployed environment sets these variables.
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/marketplace}
+    username: ${DATABASE_USER:marketplace}
+    password: ${DATABASE_PASSWORD:marketplace}
+  data:
+    redis:
+      url: ${REDIS_URL:redis://localhost:6379}
+      timeout: 2s
+      connect-timeout: 2s
+      repositories:
+        enabled: false
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    clean-disabled: true
+  jackson:
+    time-zone: UTC
+    default-property-inclusion: non_null
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  forward-headers-strategy: native
+  error:
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        # Redis is left out on purpose: bookings must keep working without it.
+        readiness:
+          include: readinessState,db
+
+springdoc:
+  default-produces-media-type: application/json
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:true}
+    path: /api/v1/openapi.json
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:true}
+    path: /api/v1/docs/ui
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:ecs}
+    json:
+      customizer: app.marketplace.common.logging.MaskingLogCustomizer
+
+marketplace:
+  brand:
+    name: ${BRAND_NAME:Marketplace}
+    logo-url: ${BRAND_LOGO_URL:}
+    support-email: ${BRAND_SUPPORT_EMAIL:}
+  languages: [en, ta, si]
+  currency: LKR
+  time-zone: Asia/Colombo
+  allowed-origins: ${ALLOWED_ORIGINS:http://localhost:5173,http://localhost:5174,http://localhost:5175}
