@@ -1,0 +1,73 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../l10n/texts.dart';
+import 'backend.dart';
+import 'home_screen.dart';
+import 'language.dart';
+import 'theme.dart';
+
+/// What differs between the passenger and the driver app.
+class MobileApp {
+  const MobileApp({required this.name, required this.welcome, this.routes = const []});
+
+  final String Function(Texts) name;
+  final String Function(Texts) welcome;
+  final List<RouteBase> routes;
+}
+
+Future<void> startMobileApp(MobileApp app) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final preferences = await SharedPreferencesWithCache.create(
+    cacheOptions: const SharedPreferencesWithCacheOptions(allowList: {LocaleNotifier.preferenceKey}),
+  );
+  runApp(
+    ProviderScope(
+      overrides: [preferencesProvider.overrideWithValue(preferences)],
+      child: MobileAppRoot(app),
+    ),
+  );
+}
+
+class MobileAppRoot extends ConsumerStatefulWidget {
+  const MobileAppRoot(this.app, {super.key, this.initialLocation});
+
+  final MobileApp app;
+  final String? initialLocation;
+
+  @override
+  ConsumerState<MobileAppRoot> createState() => _MobileAppRootState();
+}
+
+class _MobileAppRootState extends ConsumerState<MobileAppRoot> {
+  late final _router = GoRouter(
+    initialLocation: widget.initialLocation,
+    routes: [
+      GoRoute(path: '/', builder: (_, _) => HomeScreen(widget.app)),
+      ...widget.app.routes,
+    ],
+    errorBuilder: (_, _) => const NotFoundScreen(),
+  );
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = ref.watch(configProvider).value?.brandName;
+    return MaterialApp.router(
+      routerConfig: _router,
+      theme: marketplaceTheme(),
+      locale: ref.watch(localeProvider),
+      supportedLocales: Texts.supportedLocales,
+      localizationsDelegates: Texts.localizationsDelegates,
+      onGenerateTitle: (context) => brand ?? widget.app.name(Texts.of(context)),
+      debugShowCheckedModeBanner: false,
+    );
+  }
+}

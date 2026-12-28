@@ -1,0 +1,39 @@
+import 'package:material_ui/material_ui.dart';
+
+/// The same colours as packages/design-system/src/styles.css.
+abstract final class AppColors {
+  static const navy = Color(0xFF12233F);
+  static const blue = Color(0xFF2563EB);
+  static const green = Color(0xFF16A36A);
+  static const orange = Color(0xFFF59E0B);
+  static const greenText = Color(0xFF0B6B45);
+  static const orangeText = Color(0xFF92500A);
+  static const danger = Color(0xFFB42318);
+  static const canvas = Color(0xFFF5F7FB);
+  static const line = Color(0xFFD8DFEA);
+  static const muted = Color(0xFF51607A);
+}
+
+ThemeData marketplaceTheme() {
+  const fonts = ['packages/mobile_core/Noto Sans Tamil', 'packages/mobile_core/Noto Sans Sinhala'];
+  return ThemeData(
+    colorScheme: ColorScheme.fromSeed(seedColor: AppColors.blue).copyWith(
+      primary: AppColors.blue,
+      onSurface: AppColors.navy,
+      error: AppColors.danger,
+    ),
+    scaffoldBackgroundColor: AppColors.canvas,
+    fontFamily: 'packages/mobile_core/Inter',
+    fontFamilyFallback: fonts,
+    appBarTheme: const AppBarTheme(backgroundColor: AppColors.navy, foregroundColor: Colors.white),
+    cardTheme: const CardThemeData(
+      color: Colors.white,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(16)),
+        side: BorderSide(color: AppColors.line),
+      ),
+    ),
+  );
+}

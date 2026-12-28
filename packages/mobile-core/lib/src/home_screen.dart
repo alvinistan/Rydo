@@ -1,0 +1,129 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/texts.dart';
+import 'app.dart';
+import 'backend.dart';
+import 'language.dart';
+import 'theme.dart';
+
+class HomeScreen extends ConsumerWidget {
+  const HomeScreen(this.app, {super.key});
+
+  final MobileApp app;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Texts.of(context);
+    final theme = Theme.of(context).textTheme;
+    final brand = ref.watch(configProvider).value?.brandName;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text([?brand, app.name(texts)].join(' · ')),
+        actions: const [_LanguageMenu()],
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            Text(app.welcome(texts), style: theme.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 12),
+            Text(texts.comingSoon, style: theme.bodyLarge?.copyWith(color: AppColors.muted)),
+            const SizedBox(height: 24),
+            const _ServiceStatus(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LanguageMenu extends ConsumerWidget {
+  const _LanguageMenu();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final current = ref.watch(localeProvider).languageCode;
+    return PopupMenuButton<String>(
+      tooltip: Texts.of(context).language,
+      icon: const Icon(Icons.language),
+      initialValue: current,
+      onSelected: ref.read(localeProvider.notifier).change,
+      itemBuilder: (_) => [
+        for (final MapEntry(:key, :value) in languageNames.entries) PopupMenuItem(value: key, child: Text(value)),
+      ],
+    );
+  }
+}
+
+class _ServiceStatus extends ConsumerWidget {
+  const _ServiceStatus();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Texts.of(context);
+    final ready = ref.watch(backendReadyProvider);
+    final (text, colour, icon) = switch (ready.value) {
+      null => (texts.statusChecking, AppColors.orangeText, Icons.hourglass_empty),
+      true => (texts.statusOnline, AppColors.greenText, Icons.check_circle),
+      false => (texts.statusOffline, AppColors.danger, Icons.cloud_off),
+    };
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            Text(texts.serviceStatus, style: Theme.of(context).textTheme.titleMedium),
+            Semantics(
+              liveRegion: true,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 8,
+                children: [
+                  Icon(icon, color: colour, size: 20),
+                  Expanded(child: Text(text, style: TextStyle(color: colour, fontWeight: FontWeight.w600))),
+                ],
+              ),
+            ),
+            if (ready.value == false)
+              OutlinedButton(
+                onPressed: () {
+                  ref.invalidate(backendReadyProvider);
+                  ref.invalidate(configProvider);
+                },
+                child: Text(texts.tryAgain),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class NotFoundScreen extends StatelessWidget {
+  const NotFoundScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 16,
+            children: [
+              Text(texts.notFoundTitle, style: Theme.of(context).textTheme.headlineSmall),
+              Text(texts.notFoundBody, textAlign: TextAlign.center),
+              FilledButton(onPressed: () => context.go('/'), child: Text(texts.goHome)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
