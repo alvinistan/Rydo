@@ -284,8 +284,8 @@ Model codes and variants. A capacity here is a hint only and is never copied to 
 | active | boolean | no | `true` |  |  |
 
 - Unique: `UNIQUE NULLS NOT DISTINCT (model_id, model_code, name)`
-- Check: `CHECK ((capacity_status = ANY (ARRAY['UNKNOWN'::text, 'REQUIRES_VERIFICATION'::text, 'REFERENCE_ONLY'::text])))`
 - Check: `CHECK (((capacity_status = 'REFERENCE_ONLY'::text) = (reference_passenger_seats IS NOT NULL)))`
+- Check: `CHECK ((capacity_status = ANY (ARRAY['UNKNOWN'::text, 'REQUIRES_VERIFICATION'::text, 'REFERENCE_ONLY'::text])))`
 - Check: `CHECK ((reference_passenger_seats > 0))`
 
 ### vehicle_features
@@ -338,14 +338,14 @@ Individual registered vehicles. All seat counts exclude the driver.
 
 - Unique: `UNIQUE (id, owner_id)`
 - Unique: `UNIQUE (registration_number)`
+- Check: `CHECK (((manufacture_year >= 1950) AND (manufacture_year <= 2100)))`
 - Check: `CHECK (((verification_status <> 'VERIFIED'::text) OR ((verified_passenger_seats IS NOT NULL) AND (document_passenger_seats IS NOT NULL))))`
-- Check: `CHECK ((verified_passenger_seats <= document_passenger_seats))`
 - Check: `CHECK ((declared_passenger_seats > 0))`
 - Check: `CHECK ((document_passenger_seats > 0))`
 - Check: `CHECK ((luggage_pieces >= 0))`
-- Check: `CHECK (((manufacture_year >= 1950) AND (manufacture_year <= 2100)))`
 - Check: `CHECK ((operating_status = ANY (ARRAY['ACTIVE'::text, 'UNAVAILABLE'::text, 'SUSPENDED'::text, 'RETIRED'::text])))`
 - Check: `CHECK ((verification_status = ANY (ARRAY['DRAFT'::text, 'PENDING'::text, 'MORE_INFO'::text, 'VERIFIED'::text, 'REJECTED'::text])))`
+- Check: `CHECK ((verified_passenger_seats <= document_passenger_seats))`
 - Check: `CHECK ((verified_passenger_seats > 0))`
 
 ### vehicle_feature_values
@@ -443,10 +443,10 @@ Primary and backup drivers of a vehicle. This is a preference list and does not 
 | assigned_by | uuid | no |  | FK users |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
-- Overlap rule: `EXCLUDE USING gist (vehicle_id WITH =, effective WITH &&) WHERE ((assignment_role = 'PRIMARY'::text))`
 - Overlap rule: `EXCLUDE USING gist (vehicle_id WITH =, driver_id WITH =, effective WITH &&)`
-- Check: `CHECK ((assignment_role = ANY (ARRAY['PRIMARY'::text, 'BACKUP'::text])))`
+- Overlap rule: `EXCLUDE USING gist (vehicle_id WITH =, effective WITH &&) WHERE ((assignment_role = 'PRIMARY'::text))`
 - Check: `CHECK ((NOT isempty(effective)))`
+- Check: `CHECK ((assignment_role = ANY (ARRAY['PRIMARY'::text, 'BACKUP'::text])))`
 
 ## vehicleverification
 
@@ -508,9 +508,9 @@ Reusable routes. distance_source records the map provider or manual entry.
 | distance_source | text | yes |  |  |  |
 | active | boolean | no | `true` |  |  |
 
-- Check: `CHECK ((origin_id <> destination_id))`
 - Check: `CHECK ((distance_m > 0))`
 - Check: `CHECK ((duration_s > 0))`
+- Check: `CHECK ((origin_id <> destination_id))`
 
 ### route_stops
 
@@ -628,16 +628,16 @@ One dated journey of one vehicle, for all three products. The row is also the lo
 - Unique: `UNIQUE (id, passenger_seats)`
 - Unique: `UNIQUE (reference)`
 - Unique: `UNIQUE (scheduled_service_id, service_date)`
-- Check: `CHECK ((origin_id <> destination_id))`
-- Check: `CHECK ((arrives_at > departs_at))`
-- Check: `CHECK (((lower(occupied) <= departs_at) AND (upper(occupied) >= arrives_at)))`
 - Check: `CHECK (((declared_mode = 'FLEXIBLE'::text) OR (locked_mode IS NULL) OR (locked_mode = declared_mode)))`
 - Check: `CHECK (((declared_mode = 'PRIVATE_ONLY'::text) OR (seat_price IS NOT NULL)))`
 - Check: `CHECK (((declared_mode = 'SEAT_ONLY'::text) OR (whole_vehicle_price IS NOT NULL)))`
+- Check: `CHECK (((lower(occupied) <= departs_at) AND (upper(occupied) >= arrives_at)))`
 - Check: `CHECK (((product_type = 'SCHEDULED'::text) = (scheduled_service_id IS NOT NULL)))`
 - Check: `CHECK (((scheduled_service_id IS NULL) OR (service_date IS NOT NULL)))`
+- Check: `CHECK ((arrives_at > departs_at))`
 - Check: `CHECK ((declared_mode = ANY (ARRAY['SEAT_ONLY'::text, 'PRIVATE_ONLY'::text, 'FLEXIBLE'::text])))`
 - Check: `CHECK ((locked_mode = ANY (ARRAY['SEAT_ONLY'::text, 'PRIVATE_ONLY'::text])))`
+- Check: `CHECK ((origin_id <> destination_id))`
 - Check: `CHECK ((passenger_seats > 0))`
 - Check: `CHECK ((product_type = ANY (ARRAY['RETURN_TRIP'::text, 'SCHEDULED'::text, 'PRIVATE_HIRE'::text])))`
 - Check: `CHECK ((seat_price > (0)::numeric))`
@@ -716,9 +716,9 @@ Append-only record of vehicle-level and trip-level driver changes.
 | performed_by | uuid | no |  | FK users |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
-- Check: `CHECK ((action = ANY (ARRAY['ASSIGN'::text, 'REPLACE'::text, 'RELEASE'::text, 'SET_PRIMARY'::text, 'ADD_BACKUP'::text, 'REMOVE'::text])))`
-- Check: `CHECK (((trip_id IS NOT NULL) OR (vehicle_id IS NOT NULL)))`
 - Check: `CHECK (((action <> 'REPLACE'::text) OR ((previous_driver_id IS NOT NULL) AND (new_driver_id IS NOT NULL) AND (reason IS NOT NULL))))`
+- Check: `CHECK (((trip_id IS NOT NULL) OR (vehicle_id IS NOT NULL)))`
+- Check: `CHECK ((action = ANY (ARRAY['ASSIGN'::text, 'REPLACE'::text, 'RELEASE'::text, 'SET_PRIMARY'::text, 'ADD_BACKUP'::text, 'REMOVE'::text])))`
 
 ## scheduledservices
 
@@ -742,9 +742,9 @@ Recurring service definition. It holds no inventory; each generated trip has its
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
 - Check: `CHECK (((ends_on IS NULL) OR (ends_on >= starts_on)))`
+- Check: `CHECK (((weekdays <@ ARRAY[(1)::smallint, (2)::smallint, (3)::smallint, (4)::smallint, (5)::smallint, (6)::smallint, (7)::smallint]) AND (cardinality(weekdays) > 0)))`
 - Check: `CHECK ((seat_price > (0)::numeric))`
 - Check: `CHECK ((status = ANY (ARRAY['DRAFT'::text, 'ACTIVE'::text, 'PAUSED'::text, 'ENDED'::text])))`
-- Check: `CHECK (((weekdays <@ ARRAY[(1)::smallint, (2)::smallint, (3)::smallint, (4)::smallint, (5)::smallint, (6)::smallint, (7)::smallint]) AND (cardinality(weekdays) > 0)))`
 
 ## bookings
 
@@ -879,10 +879,10 @@ Extras, payable only after the passenger who made the booking approves them.
 | decided_at | timestamp with time zone | yes |  |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
+- Check: `CHECK (((status <> ALL (ARRAY['APPROVED'::text, 'PAID'::text])) OR ((decided_by IS NOT NULL) AND (decided_at IS NOT NULL))))`
 - Check: `CHECK ((amount > (0)::numeric))`
 - Check: `CHECK ((charge_type = ANY (ARRAY['WAITING'::text, 'EXTRA_STOP'::text, 'ROUTE_CHANGE'::text, 'NIGHT'::text, 'TOLL'::text, 'PARKING'::text, 'OTHER'::text])))`
 - Check: `CHECK ((status = ANY (ARRAY['PENDING_APPROVAL'::text, 'APPROVED'::text, 'REJECTED'::text, 'WITHDRAWN'::text, 'PAID'::text])))`
-- Check: `CHECK (((status <> ALL (ARRAY['APPROVED'::text, 'PAID'::text])) OR ((decided_by IS NOT NULL) AND (decided_at IS NOT NULL))))`
 
 ## payments
 
@@ -1008,8 +1008,8 @@ Commission rates by period. An owner-specific rule wins over a general one.
 | effective | tstzrange | no |  |  |  |
 | created_by | uuid | no |  | FK users |  |
 
-- Check: `CHECK ((product_type = ANY (ARRAY['RETURN_TRIP'::text, 'SCHEDULED'::text, 'PRIVATE_HIRE'::text])))`
 - Check: `CHECK (((rate_percent >= (0)::numeric) AND (rate_percent <= (100)::numeric)))`
+- Check: `CHECK ((product_type = ANY (ARRAY['RETURN_TRIP'::text, 'SCHEDULED'::text, 'PRIVATE_HIRE'::text])))`
 
 ### commissions
 
