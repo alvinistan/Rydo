@@ -1,0 +1,185 @@
+# Implementation checklist
+
+Phases run in this order. A phase is done when its items are ticked, its tests pass in CI, its documents are updated and no critical defect is open. Scenario numbers refer to the mandatory scenarios in Part 20 of the brief.
+
+## Phase 0: Audit and planning
+
+- [x] Inspect repository and environment
+- [x] Test the stack together
+- [x] Assessment and gap report
+- [x] Architecture and module boundaries
+- [x] Database ERD, dictionary, tested rules
+- [x] Phase 1 plan
+- [ ] Approval
+
+## Phase 1: Foundation
+
+- [ ] Backend skeleton with enforced modules
+- [ ] First migration, health, logging, OpenAPI
+- [ ] CI for backend, web and Android
+- [ ] Three web app shells and shared packages
+- [ ] Two Flutter app shells and shared core
+- [ ] Configurable brand, three languages
+
+## Phase 2: Vehicle catalogue
+
+- [ ] Brands, models, variants, categories, features
+- [ ] Seed data from the brief, uncertain capacity marked unknown
+- [ ] Custom Z model code checked, or left unverified
+- [ ] Catalogue APIs
+- [ ] Admin catalogue screens
+- [ ] Tests that no capacity is invented or copied to a vehicle
+
+## Phase 3: Authentication
+
+- [ ] OTP with rate limits, password login
+- [ ] Access and rotating refresh tokens
+- [ ] Roles and resource-level authorization
+- [ ] Second factor for admins
+- [ ] Registration and login in all five apps
+- [ ] Scenario 11: one owner cannot reach another's data
+
+## Phase 4: Owners and drivers
+
+- [ ] Business registration and verification
+- [ ] Driver registration, documents, licence expiry
+- [ ] Leave and availability
+- [ ] Private uploads with type checks
+- [ ] Admin review, suspension, history
+- [ ] Scenarios 4 and 5
+
+## Phase 5: Vehicles
+
+- [ ] Registration from the catalogue
+- [ ] Declared, document and verified capacity
+- [ ] Versioned seat layout editor
+- [ ] Features, photos, documents
+- [ ] Verification workflow
+- [ ] Scenarios 1 and 16
+
+## Phase 6: Vehicle-driver assignment
+
+- [ ] Primary and backup drivers with dates
+- [ ] Assignment history
+- [ ] Eligible driver list
+- [ ] Overlap rules
+- [ ] Owner and admin screens
+- [ ] Scenarios 2, 3 and 12 at vehicle and service level
+
+## Phase 7: Locations and routes
+
+- [ ] Provinces, districts and the 18 seed places with checked coordinates
+- [ ] Autocomplete in three languages
+- [ ] Stops, pickup and drop-off points
+- [ ] Routes, distance, travel time
+- [ ] Map provider chosen on cost and licence
+
+## Phase 8: Return trips
+
+- [ ] Create, price, publish, cancel
+- [ ] Trip driver and vehicle assignment
+- [ ] Search with every filter in the brief
+- [ ] Seat inventory, holds, booking modes, mode lock
+- [ ] Authorized reopening
+- [ ] Scenarios 2, 3 and 7
+- [ ] Legal answer on permits received
+
+## Phase 9: Daily services
+
+- [ ] Schedules by weekday and date range
+- [ ] Repeatable trip generation
+- [ ] Ladies-designated seats
+- [ ] Changes and cancellations that reach booked passengers
+- [ ] Owner management and reports
+
+## Phase 10: Private hire
+
+- [ ] Requests and vehicle matching
+- [ ] Quotes and acceptance
+- [ ] Fixed and per-kilometre pricing
+- [ ] Extra charges with passenger approval
+- [ ] Scenario 13
+
+## Phase 11: Booking engine
+
+- [ ] Full booking flow with passengers and stops
+- [ ] Idempotency keys
+- [ ] Expiry, late payment, cancellation
+- [ ] QR tickets and check-in API
+- [ ] State histories
+- [ ] 50 simultaneous attempts through the API
+- [ ] Scenarios 6, 7, 9 and 14
+
+## Phase 12: Payments and finance
+
+- [ ] Provider interface and sandbox adapter
+- [ ] Signed, repeat-safe webhooks
+- [ ] Cash due and collected
+- [ ] Refunds, commission, ledger, settlements
+- [ ] Reconciliation
+- [ ] Scenarios 8 and 10
+
+## Phase 13: Driver app
+
+- [ ] Trips, acknowledgement, passenger list
+- [ ] QR scanning, also with poor signal
+- [ ] Start and complete trip
+- [ ] Extra charges, issues, emergency support
+- [ ] Earnings and history
+- [ ] Final application IDs
+
+## Phase 14: GPS and notifications
+
+- [ ] Foreground location during trips only
+- [ ] Live map over WebSocket
+- [ ] Retention job
+- [ ] In-app, push, email and SMS in three languages
+- [ ] Scenario 15
+
+## Phase 15: Frontend completion
+
+- [ ] Every feature of Part 4 in each app
+- [ ] Translations reviewed by native speakers
+- [ ] Accessibility and responsive checks
+- [ ] No dead buttons, no mock data
+
+## Phase 16: Testing and security
+
+- [ ] All 17 scenarios end to end
+- [ ] Load targets of Part 20
+- [ ] Security review
+- [ ] Backup restored (scenario 17)
+- [ ] Infrastructure sizes chosen from measurements
+
+## Phase 17: AWS staging
+
+- [ ] Terraform for network, RDS, Redis, S3, compute
+- [ ] Cloudflare
+- [ ] Deployment pipeline with rollback
+- [ ] Monitoring, alerts, backups
+- [ ] Health checked after deployment
+
+## Phase 18: Pilot
+
+- [ ] Jaffna, Colombo and the airport
+- [ ] Legal, insurance and data protection sign-off
+- [ ] Real owners, vehicles and drivers verified
+- [ ] Live payments and refunds
+- [ ] Pilot criteria agreed and measured
+
+## Documents from Part 24
+
+| Document | First version in phase |
+|---|---|
+| Architecture, ERD, data dictionary | 0 (done) |
+| Booking and payment state machines | 0 (in the architecture document), detailed in 11 and 12 |
+| API specification and OpenAPI | 1, then every phase |
+| SRS | 1, then extended by each phase |
+| UI/UX specification | 1 |
+| Vehicle master catalogue | 2 |
+| Security documentation | 3 |
+| Vehicle verification workflow | 5 |
+| Driver assignment specification | 6 |
+| Test plan | 1, completed in 16 |
+| AWS deployment, backup and recovery guides | 17 |
+| Operations manual, passenger, driver, owner and admin guides | 15 to 18 |
