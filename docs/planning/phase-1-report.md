@@ -1,6 +1,6 @@
 # Phase 1 report
 
-28 December 2026. **The foundation is built. Phase 1 is not closed**, because the automated checks have not run on GitHub and no Android app file has been built yet.
+28 December 2026. **The foundation is built and tested**, on the development machine and on GitHub.
 
 ## Built
 
@@ -32,20 +32,22 @@ Run on the development machine from a fresh copy of the repository, with Postgre
 | Redis stopped | API stays ready, full health answer reports the fault |
 | Driver app compiled for a browser, against the real backend | Connected, all three languages display correctly |
 
-**Not tested:** the CI workflow, PostgreSQL 17, the secret scan, and Android builds. The development machine cannot download the Android SDK, and the repository has not accepted a push.
+The checks on GitHub repeat this on every pull request with PostgreSQL 17, and add a secret scan and debug builds of both Android apps. The first runs found two faults, both fixed: the order of the generated database documents depended on the server's language, and the build machine ran out of disk space.
+
+**Not tested:** the Android apps on a real phone or an emulator. They have been built, and their code was tested without a device.
 
 ## Changes from the plan
 
 | Plan | Done instead |
 |---|---|
-| One pull request per batch | One commit per batch, because GitHub refused the push |
+| One pull request per batch | One pull request with one commit per batch, because GitHub access came only after the work was done |
 | Web and mobile code repeated per app | Two extra packages, `web-core` and `mobile-core` |
 | | First versions of the requirements, test plan and UI specification, as listed in the implementation checklist |
 
 ## Open
 
-1. Give Claude access to the GitHub repository. Then the code is pushed and CI runs, including both Android builds.
-2. Fix whatever CI finds.
+1. Merge the pull request.
+2. Install the apps on a phone once there is a server they can reach.
 3. Have a native speaker review the Tamil and Sinhala texts.
 
 ## Known risks
@@ -55,4 +57,4 @@ Run on the development machine from a fresh copy of the repository, with Postgre
 
 ## Next
 
-Phase 2, the vehicle catalogue, after 1 and 2 are done.
+The project owner asked on 28 December 2026 to agree the screens of the apps first. Phase 2, the vehicle catalogue, starts after that.

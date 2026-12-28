@@ -16,8 +16,8 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 
 - [x] Backend skeleton with enforced modules
 - [x] First migration, health, logging, OpenAPI
-- [ ] CI for backend, web and Android (written, has not run yet)
-- [ ] Android debug APKs built
+- [x] CI for backend, web and Android
+- [x] Android debug APKs built
 - [ ] Tamil and Sinhala texts reviewed by a native speaker
 - [x] Three web app shells and shared packages
 - [x] Two Flutter app shells and shared core
