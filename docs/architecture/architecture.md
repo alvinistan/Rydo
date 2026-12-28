@@ -37,7 +37,7 @@ PostgreSQL holds every fact. Redis holds only what can be lost: rate-limit count
 | Database | PostgreSQL 17 on RDS and in CI, 16 accepted for development | RDS offers 16, 17 and 18. The design uses nothing newer than 16 |
 | Web | React 19, Vite 8, TypeScript 7, Tailwind 4, pnpm workspace | Three apps share the design system, API client and translations |
 | Mobile | Flutter 3.50, a Dart workspace | Two apps share one core package |
-| API client | Generated from the OpenAPI file for both TypeScript and Dart | The apps cannot drift from the backend unnoticed |
+| API client | Generated from `packages/api-client/openapi.json` for both TypeScript and Dart | The apps cannot drift from the backend unnoticed |
 
 ## Modules
 
@@ -58,6 +58,19 @@ app.marketplace.bookings
 ├── domain/        entities, state machine, rules
 └── persistence/   repositories, mappers
 ```
+
+## Frontend structure
+
+| Package | Role |
+|---|---|
+| `packages/api-client` | The saved API contract and the TypeScript client. A backend test fails when the contract is out of date |
+| `packages/localization` | All texts in three languages. The source for web and mobile |
+| `packages/design-system` | Colours, fonts and components for the web |
+| `packages/shared-types` | Small types that several web packages need |
+| `packages/web-core` | App shell, routing, languages and backend access of the three web apps |
+| `packages/mobile-core` | The same for the two Flutter apps, with the generated Dart client |
+
+`web-core` and `mobile-core` are additions to the structure in the brief. They keep the five apps from copying the same code.
 
 ## Protecting seats, modes and assignments
 
@@ -138,4 +151,5 @@ The suggested AWS region is Mumbai (`ap-south-1`), the nearest to Sri Lanka by d
 | Vehicle and driver must share an owner | Simplest safe rule. Lending drivers between owners can be added with explicit authorization |
 | Blocking any seat stops whole-van booking | A whole-van customer must get the whole van |
 | Statuses are text with checks | Easier to extend without downtime than enum types |
+| Readiness ignores Redis | An outage of the cache must not take the API offline. The full health answer still reports it |
 | Terraform for AWS, in Phase 17 | Repeatable staging and production |

@@ -10,16 +10,18 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [x] Architecture and module boundaries
 - [x] Database ERD, dictionary, tested rules
 - [x] Phase 1 plan
-- [ ] Approval
+- [x] Approval (28 December 2026)
 
 ## Phase 1: Foundation
 
-- [ ] Backend skeleton with enforced modules
-- [ ] First migration, health, logging, OpenAPI
-- [ ] CI for backend, web and Android
-- [ ] Three web app shells and shared packages
-- [ ] Two Flutter app shells and shared core
-- [ ] Configurable brand, three languages
+- [x] Backend skeleton with enforced modules
+- [x] First migration, health, logging, OpenAPI
+- [ ] CI for backend, web and Android (written, has not run yet)
+- [ ] Android debug APKs built
+- [ ] Tamil and Sinhala texts reviewed by a native speaker
+- [x] Three web app shells and shared packages
+- [x] Two Flutter app shells and shared core
+- [x] Configurable brand, three languages
 
 ## Phase 2: Vehicle catalogue
 
