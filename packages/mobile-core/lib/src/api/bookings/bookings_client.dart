@@ -5,6 +5,9 @@ import 'dart:convert' as convert;
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
 import 'models/booking.dart' as models show Booking;
+import 'models/booking_cancellation_input.dart'
+    as models
+    show BookingCancellationInput;
 import 'models/seat_booking_input.dart' as models show SeatBookingInput;
 import 'models/trip_passenger.dart' as models show TripPassenger;
 import 'models/van_booking_input.dart' as models show VanBookingInput;
@@ -140,7 +143,7 @@ class BookingsClient {
     return models.Booking.fromJson(response.data as Map<String, Object?>);
   }
 
-  /// Give up seats that are not paid yet
+  /// Give up a booking. A paid one is refunded by its terms
   Future<models.Booking> cancelBooking({
     Map<String, Object?> extra = const {
       "openapi.servers": [
@@ -150,6 +153,7 @@ class BookingsClient {
     CancelToken? cancelToken,
     Options? options,
     required String id,
+    models.BookingCancellationInput? body,
   }) async {
     if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
       throw ArgumentError('Invalid path segment.');
@@ -158,12 +162,19 @@ class BookingsClient {
       method: "POST",
       responseType: ResponseType.json,
       extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
       validateStatus: (status) => status != null && (status == 200),
     );
     final response = await _transport.request<dynamic>(
       "/api/v1/bookings/" + Uri.encodeComponent(id) + "/cancel",
       options: _options,
+      data: body == null ? null : convert.jsonEncode(body),
       cancelToken: cancelToken,
     );
     return models.Booking.fromJson(response.data as Map<String, Object?>);

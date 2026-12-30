@@ -1,0 +1,161 @@
+package app.marketplace.commissions;
+
+import app.marketplace.bookings.BookingCancelled;
+import app.marketplace.bookings.BookingConfirmed;
+import app.marketplace.bookings.BookingMoved;
+import app.marketplace.businessrules.BusinessRules;
+import app.marketplace.commissions.MoneyDto.Entry;
+import app.marketplace.commissions.MoneyDto.Line;
+import app.marketplace.commissions.MoneyDto.Share;
+import app.marketplace.commissions.MoneyDto.Trail;
+import app.marketplace.common.error.ApiException;
+import app.marketplace.owners.Owners;
+import app.marketplace.payments.Ledger;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.sql.Types;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import org.springframework.context.event.EventListener;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Writes who earns what from each booking, line by line. The commission is taken once, when the booking is confirmed. Lines are never
+ * edited, and at the end of each transaction the database checks that they add up to the booking.
+ */
+@Service
+@Transactional(propagation = Propagation.MANDATORY)
+class MoneyTrail {
+
+    private static final BigDecimal NOTHING = BigDecimal.ZERO;
+
+    /** The columns of a line without its rule. */
+    private record NewLine(
+            UUID ownerId, Entry entry, UUID moveId, BigDecimal customer, BigDecimal commission, BigDecimal transferred, BigDecimal held, BigDecimal platform) {
+
+        BigDecimal net() {
+            return ownerId == null ? NOTHING : customer.subtract(commission).add(transferred);
+        }
+    }
+
+    private record Sums(BigDecimal customer, BigDecimal commission, BigDecimal held) {}
+
+    private record Row(
+            UUID id, Instant createdAt, Entry entry, UUID ownerId, BigDecimal customerAmount, BigDecimal commissionAmount, BigDecimal providerNet,
+            BigDecimal heldAmount, BigDecimal platformAmount) {}
+
+    private final JdbcClient jdbc;
+    private final BusinessRules rules;
+    private final Owners owners;
+    private final Ledger ledger;
+
+    MoneyTrail(JdbcClient jdbc, BusinessRules rules, Owners owners, Ledger ledger) {
+        this.jdbc = jdbc;
+        this.rules = rules;
+        this.owners = owners;
+        this.ledger = ledger;
+    }
+
+    @EventListener
+    void on(BookingConfirmed event) {
+        write(event.bookingId(), event.commissionRuleId(), "Booking confirmed", List.of(new NewLine(
+                event.ownerId(), Entry.BOOKING, null, event.fare(), commission(event.fare(), event.commissionRuleId()), NOTHING, NOTHING, NOTHING)));
+    }
+
+    /** The earnings go with the passenger. The commission stays as it is, and what is left over is held. */
+    @EventListener
+    void on(BookingMoved event) {
+        var money = event.money();
+        var before = jdbc.sql("SELECT coalesce(sum(provider_net), 0) FROM commissions WHERE booking_id = ? AND owner_id = ?")
+                .params(event.bookingId(), money.fromOwnerId()).query(BigDecimal.class).single();
+        var lines = new ArrayList<>(List.of(
+                new NewLine(money.fromOwnerId(), Entry.TRANSFER_OUT, money.moveId(), NOTHING, NOTHING, before.negate(), NOTHING, NOTHING),
+                new NewLine(event.ownerId(), Entry.TRANSFER_IN, money.moveId(), NOTHING, NOTHING, money.receives(), NOTHING, NOTHING)));
+        var change = money.difference().subtract(sums(event.bookingId()).held());
+        if (change.signum() != 0) {
+            lines.add(new NewLine(null, Entry.DIFFERENCE, money.moveId(), NOTHING, NOTHING, NOTHING, change, NOTHING));
+        }
+        write(event.bookingId(), money.commissionRuleId(), "Passenger moved to another trip", lines);
+    }
+
+    /** The commission applies only to what the passenger does not get back. Company and difference shrink in the same proportion. */
+    @EventListener
+    void on(BookingCancelled event) {
+        if (event.refund().signum() == 0) {
+            return;
+        }
+        var sums = sums(event.bookingId());
+        var kept = event.fare().subtract(event.refund());
+        var commission = commission(kept, event.commissionRuleId());
+        var rest = kept.subtract(commission);
+        var restBefore = sums.customer().subtract(sums.commission());
+        var held = sums.held().signum() == 0 ? NOTHING : rest.subtract(
+                rest.multiply(restBefore.subtract(sums.held())).divide(restBefore, 2, RoundingMode.HALF_UP));
+        var lessHeld = held.subtract(sums.held());
+        write(event.bookingId(), event.commissionRuleId(), "Booking cancelled", List.of(new NewLine(
+                event.ownerId(), Entry.REFUND, null, event.refund().negate(), commission.subtract(sums.commission()), lessHeld.negate(), lessHeld, NOTHING)));
+    }
+
+    @Transactional(readOnly = true)
+    Trail of(String reference) {
+        var id = jdbc.sql("SELECT id FROM bookings WHERE reference = upper(?)").param(reference.strip()).query(UUID.class).optional()
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "BOOKING_NOT_FOUND", "There is no such booking."));
+        var rows = jdbc.sql("""
+                SELECT id, created_at, entry, owner_id, customer_amount, commission_amount, provider_net, held_amount, platform_amount
+                FROM commissions WHERE booking_id = ? ORDER BY line_no
+                """).param(id).query(Row.class).list();
+        var names = owners.names(rows.stream().map(Row::ownerId).filter(Objects::nonNull).collect(Collectors.toSet()));
+        var companies = rows.stream().filter(row -> row.ownerId() != null)
+                .collect(Collectors.groupingBy(Row::ownerId, LinkedHashMap::new, Collectors.reducing(NOTHING, Row::providerNet, BigDecimal::add)));
+        return new Trail(
+                reference.strip().toUpperCase(), id, sum(rows, Row::customerAmount), sum(rows, Row::commissionAmount), sum(rows, Row::heldAmount), sum(rows, Row::platformAmount),
+                companies.entrySet().stream().map(share -> new Share(names.get(share.getKey()), share.getValue())).toList(),
+                rows.stream().map(row -> new Line(
+                        row.id(), row.createdAt(), row.entry(), row.ownerId() == null ? null : names.get(row.ownerId()), row.customerAmount(), row.commissionAmount(),
+                        row.providerNet(), row.heldAmount(), row.platformAmount())).toList());
+    }
+
+    private void write(UUID booking, UUID rule, String text, List<NewLine> lines) {
+        var entries = new ArrayList<Ledger.Entry>();
+        for (var line : lines) {
+            jdbc.sql("""
+                    INSERT INTO commissions (booking_id, owner_id, entry, booking_transfer_id, rule_id, customer_amount, commission_amount, transferred_amount,
+                      held_amount, platform_amount, provider_net)
+                    VALUES (:booking, :owner, :entry, :move, :rule, :customer, :commission, :transferred, :held, :platform, :net)
+                    """).param("booking", booking).param("owner", line.ownerId(), Types.OTHER).param("entry", line.entry().name())
+                    .param("move", line.moveId(), Types.OTHER).param("rule", rule).param("customer", line.customer()).param("commission", line.commission())
+                    .param("transferred", line.transferred()).param("held", line.held()).param("platform", line.platform()).param("net", line.net()).update();
+            entries.add(new Ledger.Entry(Ledger.Account.CUSTOMER_PREPAYMENT, null, line.customer()));
+            entries.add(new Ledger.Entry(Ledger.Account.PLATFORM_COMMISSION, null, line.commission().negate()));
+            entries.add(new Ledger.Entry(Ledger.Account.OWNER_PAYABLE, line.ownerId(), line.net().negate()));
+            entries.add(new Ledger.Entry(Ledger.Account.DIFFERENCE_HELD, null, line.held().negate()));
+            entries.add(new Ledger.Entry(Ledger.Account.PLATFORM_DIFFERENCE, null, line.platform().negate()));
+        }
+        ledger.post(booking, text, entries);
+    }
+
+    private Sums sums(UUID booking) {
+        return jdbc.sql("""
+                SELECT coalesce(sum(customer_amount), 0) AS customer, coalesce(sum(commission_amount), 0) AS commission, coalesce(sum(held_amount), 0) AS held
+                FROM commissions WHERE booking_id = ?
+                """).param(booking).query(Sums.class).single();
+    }
+
+    private BigDecimal commission(BigDecimal amount, UUID rule) {
+        return amount.multiply(new BigDecimal(rules.byId(rule).value().get("percent").toString())).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+    }
+
+    private static BigDecimal sum(List<Row> rows, Function<Row, BigDecimal> amount) {
+        return rows.stream().map(amount).reduce(NOTHING, BigDecimal::add);
+    }
+}

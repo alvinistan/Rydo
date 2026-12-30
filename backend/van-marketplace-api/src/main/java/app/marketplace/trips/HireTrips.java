@@ -134,6 +134,12 @@ public class HireTrips {
         tell(hire, trips.assignments(List.of(tripId)).get(tripId).driverId(), true);
     }
 
+    /** The group cancelled after paying. The van and the driver are free again; the seat trips that gave way stay ended. */
+    public void cancelled(UUID tripId) {
+        var hire = trips.findForChange(tripId).orElseThrow();
+        withdraw(hire, "The passenger cancelled").forEach(driver -> tell(hire, driver, false));
+    }
+
     /** The money did not come. The van is free again and its seat trips go back on sale. */
     public void givenUp(UUID tripId) {
         var hire = trips.findForChange(tripId).orElseThrow();

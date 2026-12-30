@@ -94,7 +94,7 @@ class BookingsTest extends CompanySteps {
 
         as(owner, get("/api/v1/trips/" + trip + "/passengers")).andExpect(jsonPath("$", hasSize(2))).andExpect(jsonPath("$[0].fare").value(4800)).andExpect(jsonPath("$[0].companyGets").value(4320.0))
                 .andExpect(jsonPath("$[0].moved").doesNotExist());
-        as(passenger, post("/api/v1/bookings/" + id + "/cancel")).andExpect(jsonPath("$.code").value("REFUNDS_NOT_READY"));
+        as(passenger, post("/api/v1/bookings/" + id + "/cancel")).andExpect(jsonPath("$.code").value("REFUND_CHANGED"));
     }
 
     @Test

@@ -48,6 +48,12 @@ final class BookingDto {
     @Schema(name = "BookingPassenger")
     record PassengerView(Integer seatNo, @Schema(description = "Empty for the contact person of a whole van") String seat, @NotNull String fullName, String phone) {}
 
+    @Schema(name = "BookingCancellation", description = "What a passenger who cancels now gets back")
+    record Cancellation(@NotNull BigDecimal refund, @NotNull BigDecimal fee, @NotNull Instant freeUntil) {}
+
+    @Schema(name = "BookingCancellationInput")
+    record CancelInput(@Schema(description = "For a paid booking: the refund that the passenger was shown") BigDecimal refund) {}
+
     @Schema(name = "Booking")
     record View(
             @NotNull UUID id, @NotNull String reference, @NotNull Type type, @NotNull Status status, @NotNull UUID tripId, @NotNull String product, @NotNull String company,
@@ -57,7 +63,8 @@ final class BookingDto {
             @NotNull List<PassengerView> passengers, @NotNull Integer passengerCount,
             @Schema(description = "Empty for a whole van") BigDecimal seatPrice, @NotNull BigDecimal fare,
             @Schema(description = "Until when the seats are kept for the payment") Instant heldUntil, @NotNull Integer freeCancellationHours,
-            @NotNull BigDecimal lateRefundPercent, @NotNull Instant createdAt,
+            @NotNull BigDecimal lateRefundPercent,
+            @Schema(description = "Only while a paid booking can still be cancelled") Cancellation cancellation, @NotNull Instant createdAt,
             @Schema(description = "Only when the company or an admin moved this booking to another trip") TransferDto.Move move) {}
 
     @Schema(name = "TripPassenger")

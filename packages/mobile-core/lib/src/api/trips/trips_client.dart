@@ -260,7 +260,7 @@ class TripsClient {
     return models.Trip.fromJson(response.data as Map<String, Object?>);
   }
 
-  /// Cancel a trip without passengers
+  /// Cancel a trip. Passengers get the whole price back
   Future<models.Trip> cancelTrip({
     Map<String, Object?> extra = const {
       "openapi.servers": [

@@ -1220,11 +1220,15 @@ Full or partial refunds. Together they cannot exceed the payment.
 | status | text | no | `'REQUESTED'::text` |  |  |
 | provider_reference | text | yes |  |  |  |
 | requested_by | uuid | yes |  | FK users |  |
-| approved_by | uuid | yes |  | FK users |  |
+| approved_by | uuid | yes |  | FK users | Null when the terms of the booking say what goes back. Then nobody has to approve it. |
+| sent_at | timestamp with time zone | yes |  |  |  |
+| finished_at | timestamp with time zone | yes |  |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 | updated_at | timestamp with time zone | no | `now()` |  |  |
 
+- Check: `CHECK (((status = 'SUCCEEDED'::text) = (finished_at IS NOT NULL)))`
 - Check: `CHECK ((amount > (0)::numeric))`
+- Check: `CHECK ((reason = ANY (ARRAY['PASSENGER_CANCELLED'::text, 'MOVE_REFUSED'::text, 'TRIP_CANCELLED'::text, 'PAID_TWICE'::text, 'PAID_TOO_LATE'::text, 'WRONG_AMOUNT'::text])))`
 - Check: `CHECK ((status = ANY (ARRAY['REQUESTED'::text, 'APPROVED'::text, 'SENT'::text, 'SUCCEEDED'::text, 'FAILED'::text, 'REJECTED'::text])))`
 
 ## commissions
@@ -1241,7 +1245,6 @@ The money trail of each booking, line by line. BOOKING takes the commission, onc
 | owner_id | uuid | yes |  | FK owners | The company whose earnings the line changes. Null for lines of the platform. |
 | entry | text | no |  |  |  |
 | booking_transfer_id | uuid | yes |  | FK booking_transfers |  |
-| refund_id | uuid | yes |  | FK refunds |  |
 | rule_id | uuid | no |  | FK business_rules | The commission rule of the booking, or for DIFFERENCE_SHARE the policy that was applied. |
 | customer_amount | numeric(12,2) | no | `0` |  |  |
 | commission_amount | numeric(12,2) | no | `0` |  |  |

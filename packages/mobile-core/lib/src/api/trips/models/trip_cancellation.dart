@@ -3,12 +3,18 @@
 class TripCancellation {
   const TripCancellation({
     required this.reason,
+
+    /// Must be true for a trip with passengers. They all get the whole price back
+    this.refundPassengers,
     this.additionalProperties = const {},
   });
 
   factory TripCancellation.fromJson(Map<String, Object?> json) =>
       TripCancellation(
         reason: json["reason"] as String,
+        refundPassengers: json.containsKey("refundPassengers")
+            ? json["refundPassengers"] as bool
+            : null,
         additionalProperties: {
           for (final entry in json.entries)
             if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -17,7 +23,10 @@ class TripCancellation {
 
   final String reason;
 
-  static const _knownKeys = <String>{"reason"};
+  /// Must be true for a trip with passengers. They all get the whole price back
+  final bool? refundPassengers;
+
+  static const _knownKeys = <String>{"reason", "refundPassengers"};
 
   final Map<String, Object?> additionalProperties;
 
@@ -25,5 +34,7 @@ class TripCancellation {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "reason": this.reason,
+    if (this.refundPassengers != null)
+      "refundPassengers": this.refundPassengers,
   };
 }
