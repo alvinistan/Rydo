@@ -111,5 +111,19 @@ test("a person registers to share a car, and an admin checks and approves both",
   await expect(page.getByText("3 seats may be offered on a trip")).toBeVisible();
   const car = query(`SELECT id FROM vehicles WHERE registration_number = '${plate}'`);
   const base = "/share-your-car";
+  // Parts of a page that are still loading must not add a second main heading
+  let release = () => {};
+  const held = new Promise<void>((done) => {
+    release = done;
+  });
+  await page.route(/variants|model-requests/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto(`${PASSENGER}${base}/cars/new`);
+  await expect(page.getByRole("heading", { name: "Your car", exact: true })).toBeVisible();
+  await expect(page.getByText("Loading")).toHaveCount(2);
+  expect(await page.locator("main h1").count()).toBe(1);
+  release();
   await expectToFitAPhone(page, PASSENGER, [base, `${base}/about`, `${base}/licence`, `${base}/cars/new`, `${base}/cars/${car}`, `${base}/cars/${car}/features`]);
 });

@@ -36,7 +36,7 @@ export function CarForm({ car, onDone }: { car?: Vehicle; onDone: (id: string) =
   const [seats, setSeats] = useState(car ? String(car.declaredSeats + 1) : "");
   const [checked, setChecked] = useState(false);
   const save = useChange((body: VehicleInput) => saveCar(car, body));
-  if (!catalogue.data) return <Waiting error={catalogue.error} retry={catalogue.refetch} />;
+  if (!catalogue.data) return <Waiting part error={catalogue.error} retry={catalogue.refetch} />;
 
   const models = [...new Set(variants.map(nameOf))].sort();
   const codes = variants.filter((v) => nameOf(v) === model);

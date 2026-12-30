@@ -23,7 +23,7 @@ export function MissingModel() {
     },
   });
   const wrong = model.trim().length < 2;
-  if (!requests.data) return <Waiting error={requests.error} retry={requests.refetch} />;
+  if (!requests.data) return <Waiting part error={requests.error} retry={requests.refetch} />;
   return (
     <Panel title={t("shareNoModel")}>
       {requests.data.map((request) => (
