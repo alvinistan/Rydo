@@ -57,6 +57,7 @@ class _CancelScreenState extends ConsumerState<CancelScreen> {
       );
     }
     final free = format.dayTime(terms.freeUntil);
+    final cash = booking.paymentMethod == BookingPaymentMethod.cash;
     return StepScaffold(
       title: texts.cancelTitle,
       subtitle: texts.bookedReference(booking.reference),
@@ -64,23 +65,31 @@ class _CancelScreenState extends ConsumerState<CancelScreen> {
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
           onPressed: _busy ? null : () => _cancel(terms.refund),
-          child: Text(terms.refund > 0 ? texts.cancelDo(format.money(terms.refund)) : texts.cancelDoNone),
+          child: Text(
+            cash
+                ? texts.cashCancel
+                : terms.refund > 0
+                ? texts.cancelDo(format.money(terms.refund))
+                : texts.cancelDoNone,
+          ),
         ),
         OutlinedButton(onPressed: _busy ? null : () => context.go('/bookings/${booking.id}'), child: Text(texts.cancelKeep)),
       ],
       children: [
         Panel(children: [RouteLines.booking(booking)]),
         Panel(
-          children: [
-            Line(texts.movedPaid, format.money(terms.refund + terms.fee)),
-            Line(texts.movedFee, format.money(terms.fee)),
-            const Divider(height: 1),
-            Line(texts.movedBack, format.money(terms.refund), big: true),
-            Text(
-              [terms.fee == 0 ? texts.cancelFree(free) : texts.cancelLate(free), if (terms.refund > 0) texts.cancelBackTo].join(' '),
-              style: _muted,
-            ),
-          ],
+          children: cash
+              ? [Text(texts.cashNothing)]
+              : [
+                  Line(texts.movedPaid, format.money(terms.refund + terms.fee)),
+                  Line(texts.movedFee, format.money(terms.fee)),
+                  const Divider(height: 1),
+                  Line(texts.movedBack, format.money(terms.refund), big: true),
+                  Text(
+                    [terms.fee == 0 ? texts.cancelFree(free) : texts.cancelLate(free), if (terms.refund > 0) texts.cancelBackTo].join(' '),
+                    style: _muted,
+                  ),
+                ],
         ),
         Text(texts.cancelGone, style: _muted),
       ],

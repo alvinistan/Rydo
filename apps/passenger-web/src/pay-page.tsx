@@ -37,8 +37,19 @@ function Pay({ booking, heldUntil }: { booking: Booking; heldUntil: string }) {
   const van = booking.type === "WHOLE_VEHICLE";
   // The notice is about being moved to another van, which happens only to single seats.
   const [accepted, setAccepted] = useState(van);
+  const [inCash, setInCash] = useState(false);
+  const cash = inCash && booking.cashPossible;
   const fresh = () => Promise.all([queries.invalidateQueries({ queryKey: ["booking", booking.id] }), queries.invalidateQueries({ queryKey: ["bookings"] }), queries.invalidateQueries({ queryKey: ["hire-requests"] })]);
-  const { start, finish } = usePayment({ bookingId: booking.id, ...(!van && { transferNotice: TRANSFER_NOTICE }) }, fresh);
+  const notice = { ...(!van && { transferNotice: TRANSFER_NOTICE }) };
+  const { start, finish } = usePayment({ bookingId: booking.id, ...notice }, fresh);
+  const agree = useMutation({
+    mutationFn: () => api.POST("/api/v1/bookings/{id}/cash", { params: { path: { id: booking.id } }, body: notice }),
+    onSuccess: async () => {
+      await go(`/bookings/${booking.id}`, { replace: true });
+      await fresh();
+    },
+    onError: fresh,
+  });
   const giveUp = useMutation({
     mutationFn: () => api.POST("/api/v1/bookings/{id}/cancel", { params: { path: { id: booking.id } } }),
     onSuccess: async () => {
@@ -47,7 +58,7 @@ function Pay({ booking, heldUntil }: { booking: Booking; heldUntil: string }) {
     },
     onError: fresh,
   });
-  if (seconds === 0 && !finish.isPending) return <TimeOver booking={booking} />;
+  if (seconds === 0 && !finish.isPending && !agree.isPending) return <TimeOver booking={booking} />;
   const payment = start.data;
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
@@ -68,13 +79,21 @@ function Pay({ booking, heldUntil }: { booking: Booking; heldUntil: string }) {
             [t("payTotal"), money(booking.fare)],
           ]}
         />
+        {booking.cashPossible && <p className="text-sm text-muted">{t("cashSame")}</p>}
         <p className="text-sm text-muted">{t("payNoChange")}</p>
-        <p className="text-sm text-muted">{t("tripCancelTerms", { hours: booking.freeCancellationHours, percent: booking.lateRefundPercent })}</p>
+        {!cash && <p className="text-sm text-muted">{t("tripCancelTerms", { hours: booking.freeCancellationHours, percent: booking.lateRefundPercent })}</p>}
       </Card>
       {payment?.test ? (
         <TestPayment id={payment.id} finish={finish} />
       ) : (
         <>
+          {booking.cashPossible && (
+            <fieldset className="flex flex-col gap-3">
+              <legend className="mb-3 text-xl font-bold">{t("cashHow")}</legend>
+              <Way checked={!cash} title={t("cashOnline")} onChoose={() => setInCash(false)} />
+              <Way checked={cash} title={t("cashDriver")} note={t("cashWhen", { amount: money(booking.fare) })} onChoose={() => setInCash(true)} />
+            </fieldset>
+          )}
           {!van && (
             <>
               <Notice />
@@ -85,17 +104,35 @@ function Pay({ booking, heldUntil }: { booking: Booking; heldUntil: string }) {
             </>
           )}
           <div aria-live="polite">{finish.data?.status === "FAILED" && <p className="font-medium text-danger">{t("payFailed")}</p>}</div>
-          <Button disabled={!accepted || start.isPending} onClick={() => start.mutate()}>
-            {accepted ? t("payButton", { amount: money(booking.fare) }) : t("payTick")}
-          </Button>
+          {cash ? (
+            <Button disabled={!accepted || agree.isPending} onClick={() => agree.mutate()}>
+              {t(!accepted ? "cashTick" : van ? "cashBookVan" : "cashBook")}
+            </Button>
+          ) : (
+            <Button disabled={!accepted || start.isPending} onClick={() => start.mutate()}>
+              {accepted ? t("payButton", { amount: money(booking.fare) }) : t("payTick")}
+            </Button>
+          )}
         </>
       )}
       {finish.data?.status === "REFUND_PENDING" && <p role="alert" className="font-medium text-danger">{t("payTooLate")}</p>}
-      <Failure error={start.error ?? finish.error ?? giveUp.error} own={van ? { ...bookingErrors, PAYMENTS_NOT_AVAILABLE: "hirePayNotYet" } : bookingErrors} />
-      <Button variant="outline" disabled={giveUp.isPending || finish.isPending} onClick={() => giveUp.mutate()}>
+      <Failure error={(cash ? agree.error : start.error) ?? finish.error ?? giveUp.error} own={van ? { ...bookingErrors, PAYMENTS_NOT_AVAILABLE: "hirePayNotYet" } : bookingErrors} />
+      <Button variant="outline" disabled={giveUp.isPending || finish.isPending || agree.isPending} onClick={() => giveUp.mutate()}>
         {t(van ? "hireGiveUp" : "payGiveUp")}
       </Button>
     </div>
+  );
+}
+
+function Way({ checked, title, note, onChoose }: { checked: boolean; title: string; note?: string; onChoose: () => void }) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-line bg-surface p-4 has-checked:border-blue">
+      <input type="radio" name="way" className="size-5 shrink-0 accent-blue" checked={checked} onChange={onChoose} />
+      <span>
+        <span className="block font-semibold">{title}</span>
+        {note && <span className="block text-muted">{note}</span>}
+      </span>
+    </label>
   );
 }
 

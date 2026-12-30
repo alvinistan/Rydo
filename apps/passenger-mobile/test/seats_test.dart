@@ -37,6 +37,8 @@ class FakeBackend implements HttpClientAdapter {
 
   Json? request;
   Json? charge;
+  bool cashPossible = false;
+  String? paidDriver;
   String? acceptedBy;
 
   void answer() => request!['quotes'] = [
@@ -55,6 +57,16 @@ class FakeBackend implements HttpClientAdapter {
   }
 
   final List<Json> refunds = [];
+
+  /// The booking is paid to the driver, who has taken some of it.
+  Json payCash({int received = 0}) {
+    final fare = booking!['fare']! as int;
+    booking!.addAll({'paymentMethod': 'CASH', 'cashPossible': false});
+    return {
+      'due': fare, 'collected': received, 'outstanding': fare - received,
+      'receipts': [if (received > 0) {'reference': 'RC-TEST', 'amount': received, 'at': leaves.toIso8601String()}],
+    };
+  }
 
   void giveBack(num amount, String reason) {
     final now = DateTime.now().toUtc().toIso8601String();
@@ -83,7 +95,7 @@ class FakeBackend implements HttpClientAdapter {
     'id': 'b1', 'reference': 'BK-VAN', 'tripId': 't1', 'product': 'PRIVATE_HIRE', 'type': 'WHOLE_VEHICLE', 'passengerCount': people,
     'status': 'PENDING_PAYMENT', 'company': 'Nila Travels', 'vehicle': 'Toyota Hiace', 'from': colombo, 'to': jaffna, 'pickup': _on, 'dropoff': _off,
     'departsAt': _on['at'], 'arrivesAt': _off['at'], 'createdAt': DateTime.now().toUtc().toIso8601String(),
-    'heldUntil': DateTime.now().add(const Duration(minutes: 8)).toUtc().toIso8601String(), 'fare': fare, 'freeCancellationHours': 24,
+    'heldUntil': DateTime.now().add(const Duration(minutes: 8)).toUtc().toIso8601String(), 'fare': fare, 'cashPossible': cashPossible, 'paymentMethod': 'ONLINE', 'freeCancellationHours': 24,
     'lateRefundPercent': 50, 'passengers': [{'fullName': 'Priya Test', 'phone': '+94771234567'}],
   };
 
@@ -152,7 +164,7 @@ class FakeBackend implements HttpClientAdapter {
           'id': 'b1', 'reference': 'BK-TEST', 'tripId': input['tripId'], 'product': 'RETURN_TRIP', 'status': 'PENDING_PAYMENT',
           'company': 'Nila Travels', 'vehicle': 'Toyota Hiace', 'from': colombo, 'to': jaffna, 'pickup': _on, 'dropoff': _off,
           'departsAt': _on['at'], 'arrivesAt': _off['at'], 'createdAt': DateTime.now().toUtc().toIso8601String(),
-          'heldUntil': DateTime.now().add(const Duration(minutes: 8)).toUtc().toIso8601String(), 'seatPrice': 4800, 'type': 'SEAT', 'passengerCount': 2, 'fare': 9600,
+          'heldUntil': DateTime.now().add(const Duration(minutes: 8)).toUtc().toIso8601String(), 'seatPrice': 4800, 'type': 'SEAT', 'passengerCount': 2, 'fare': 9600, 'cashPossible': cashPossible, 'paymentMethod': 'ONLINE',
           'freeCancellationHours': 24, 'lateRefundPercent': 50,
           'passengers': [
             for (final person in input['passengers']! as List)
@@ -191,6 +203,16 @@ class FakeBackend implements HttpClientAdapter {
           booking!.remove('cancellation');
         }
         return (200, booking!..['status'] = 'CANCELLED');
+      case ('POST', '/bookings/b1/cash'):
+        if (refuseOnce) {
+          refuseOnce = false;
+          return (409, {'code': 'TOO_MANY_CASH'});
+        }
+        paidDriver = input['transferNotice'] as String?;
+        booking!.addAll({'status': 'CONFIRMED', 'registrationNumber': 'PY-1234', 'driver': 'S. Kumar'});
+        return (200, payCash());
+      case ('GET', '/bookings/b1/cash'):
+        return (200, payCash(received: 5000));
       case ('GET', '/bookings/b1/refunds'):
         return (200, refunds);
       case ('GET', '/bookings/b1/move/trips'):
@@ -540,6 +562,30 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('a passenger books with cash to the driver, and cancels without a refund', (tester) async {
+    backend.cashPossible = true;
+    await open(tester, location: '/trips/t1/people?people=1&seats=3&on=s1&off=s2');
+    await tap(tester, button('Continue to payment'));
+    await tap(tester, find.text('Cash to the driver'));
+    expect(find.text('Pay LKR 9,600 when you board'), findsOneWidget);
+    expect(tester.widget<FilledButton>(button('Tick the box above to book')).onPressed, isNull);
+    await tap(tester, find.byType(Checkbox));
+    backend.refuseOnce = true;
+    await tap(tester, button('Book my seats'));
+    expect(find.textContaining('3 open bookings with cash'), findsOneWidget);
+    await tap(tester, button('Book my seats'));
+    expect(backend.paidDriver, '2026-12');
+    expect(find.text('Your seats are booked'), findsOneWidget);
+    expect(find.text('Bring LKR 4,600 in cash'), findsOneWidget);
+    expect(find.textContaining('Receipt RC-TEST: LKR 5,000'), findsOneWidget);
+
+    backend.booking!['cancellation'] = {'refund': 0, 'fee': 0, 'freeUntil': DateTime.now().toUtc().toIso8601String()};
+    await open(tester, location: '/bookings/b1/cancel');
+    expect(find.textContaining('You pay nothing'), findsOneWidget);
+    expect(find.text('You get back'), findsNothing);
+    await close(tester);
+  });
+
   testWidgets('a van that was hired cannot be booked by the seat', (tester) async {
     backend.seatsSold = false;
     await open(tester, location: '/trips/t1');
@@ -593,6 +639,17 @@ void main() {
       backend.booking!['cancellation'] = {'refund': 4800, 'fee': 4800, 'freeUntil': DateTime.now().toUtc().toIso8601String()};
       await open(tester, language: language, location: '/bookings/b1/cancel');
       expect(tester.takeException(), isNull, reason: '$language cancel');
+      backend.payCash();
+      for (final path in ['/bookings/b1', '/bookings/b1/cancel', '/bookings/b1/move', '/bookings/b1/move/other', '/bookings/b1/move/refuse']) {
+        await open(tester, language: language, location: path);
+        expect(tester.takeException(), isNull, reason: '$language cash $path');
+      }
+      backend.booking = {...backend._wholeVan(5, 65000), 'cashPossible': true};
+      await open(tester, language: language, location: '/bookings/b1/pay');
+      await tap(tester, find.text(texts.cashDriver));
+      expect(find.text(texts.cashBookVan), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: '$language cash choice');
+      backend.moved();
       backend.giveBack(4800, 'MOVE_REFUSED');
       backend._answered('REFUSED')['status'] = 'CANCELLED';
       await open(tester, language: language, location: '/bookings/b1');

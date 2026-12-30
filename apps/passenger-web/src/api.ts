@@ -23,6 +23,8 @@ export const bookingErrors = {
   TOO_MANY_UNPAID: "errorManyUnpaid",
   PAYMENTS_NOT_AVAILABLE: "payNotYet",
   BOOKING_NOT_PAYABLE: "payOver",
+  CASH_NOT_ALLOWED: "errorCashOff",
+  TOO_MANY_CASH: "errorCashMany",
   VAN_NOT_FREE: "errorVanGone",
   QUOTE_GONE: "errorVanGone",
   TOO_MANY_PASSENGERS: "errorVanSmall",

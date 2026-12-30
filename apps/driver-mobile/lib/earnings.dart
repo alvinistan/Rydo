@@ -135,6 +135,7 @@ class PayoutScreen extends ConsumerWidget {
                     Line(texts.earnPaid, format.money(payout.customers)),
                     Line(texts.earnCommission, format.money(-payout.commission)),
                     if (payout.moved != 0) Line(texts.earnMoved, format.money(payout.moved)),
+                    if (payout.cash != 0) Line(texts.earnCash, format.money(-payout.cash)),
                     if (payout.broughtForward != 0) Line(texts.earnBefore, format.money(payout.broughtForward)),
                     const Divider(),
                     Line(texts.earnYouGet, format.money(payout.amount), big: true),
@@ -170,6 +171,7 @@ class _Trip extends StatelessWidget {
         Line(texts.earnPaid, format.money(trip.customers)),
         Line(texts.earnCommission, format.money(-trip.commission)),
         if (trip.moved != 0) Line(texts.earnMoved, format.money(trip.moved)),
+        if (trip.cash != 0) Line(texts.earnCash, format.money(-trip.cash)),
         Line(texts.earnYouGet, format.money(trip.net), big: true),
         if (more case final more?) Text(more, style: const TextStyle(color: AppColors.muted)),
       ],
@@ -180,6 +182,7 @@ class _Trip extends StatelessWidget {
 String _waitsFor(Texts texts, TripEarningState state) => switch (state) {
   TripEarningState.tripNotFinished => texts.earnTripOpen,
   TripEarningState.moneyOnTheWay => texts.earnOnWay,
+  TripEarningState.cashOpen => texts.earnCashOpen,
   TripEarningState.ready => texts.earnReady,
 };
 

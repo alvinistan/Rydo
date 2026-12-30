@@ -42,10 +42,13 @@ class _PayScreenState extends ConsumerState<PayScreen> with Saving {
   late bool _accepted = _van;
   Payment? _payment;
   String? _news;
+  bool _inCash = false;
 
   Booking get _booking => widget.booking;
 
   bool get _van => _booking.type == BookingType.wholeVehicle;
+
+  bool get _cash => _inCash && _booking.cashPossible;
 
   Duration get _left {
     final until = _booking.status == BookingStatus.pendingPayment ? _booking.heldUntil : null;
@@ -82,6 +85,15 @@ class _PayScreenState extends ConsumerState<PayScreen> with Saving {
       _payment = payment!.test ? payment : null;
       _news = payment!.test ? null : texts.payNotYet;
     });
+  }
+
+  Future<void> _payDriver() async {
+    final done = await run(() async {
+      await ref.read(apiProvider).cash.payDriver(id: _booking.id, body: CashAgreement(transferNotice: _van ? null : transferNotice));
+      ref.invalidate(bookingsProvider);
+      ref.invalidate(hireRequestsProvider);
+    });
+    if (done && mounted) context.go('/bookings/${_booking.id}');
   }
 
   Future<void> _finish({required bool paid}) async {
@@ -141,7 +153,19 @@ class _PayScreenState extends ConsumerState<PayScreen> with Saving {
         ),
       ),
       footer: [
-        if (_payment == null) FilledButton(onPressed: _accepted && !busy ? _start : null, child: Text(_accepted ? texts.payButton(amount) : texts.payTick)),
+        if (_cash && _payment == null)
+          FilledButton(
+            onPressed: _accepted && !busy ? _payDriver : null,
+            child: Text(
+              !_accepted
+                  ? texts.cashTick
+                  : _van
+                  ? texts.cashBookVan
+                  : texts.cashBook,
+            ),
+          )
+        else if (_payment == null)
+          FilledButton(onPressed: _accepted && !busy ? _start : null, child: Text(_accepted ? texts.payButton(amount) : texts.payTick)),
         TextButton(onPressed: busy ? null : _giveUp, child: Text(_van ? texts.hireGiveUp : texts.payGiveUp)),
       ],
       children: [
@@ -160,10 +184,28 @@ class _PayScreenState extends ConsumerState<PayScreen> with Saving {
             ],
             const Divider(height: 1),
             Line(texts.payTotal, amount, big: true),
+            if (_booking.cashPossible) Text(texts.cashSame, style: const TextStyle(color: AppColors.muted)),
             Text(texts.payNoChange, style: const TextStyle(color: AppColors.muted)),
-            CancelTerms(_booking.freeCancellationHours, _booking.lateRefundPercent),
+            if (!_cash) CancelTerms(_booking.freeCancellationHours, _booking.lateRefundPercent),
           ],
         ),
+        if (_payment == null && _booking.cashPossible) ...[
+          Heading(texts.cashHow),
+          RadioGroup<bool>(
+            groupValue: _cash,
+            onChanged: (cash) => setState(() => _inCash = cash!),
+            child: Column(
+              children: [
+                Card(
+                  child: RadioListTile<bool>(value: false, title: Text(texts.cashOnline)),
+                ),
+                Card(
+                  child: RadioListTile<bool>(value: true, title: Text(texts.cashDriver), subtitle: Text(texts.cashWhen(amount))),
+                ),
+              ],
+            ),
+          ),
+        ],
         if (_payment == null && !_van) ...[
           DecoratedBox(
             decoration: BoxDecoration(color: AppColors.blue.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),

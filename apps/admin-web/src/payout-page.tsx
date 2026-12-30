@@ -23,7 +23,7 @@ export function PayoutPage() {
     <div className="flex max-w-6xl flex-col gap-5">
       <h1 className="text-2xl font-bold">{one?.company}</h1>
       <Panel title={t("earnOf", { day: day(payout.payoutOn) })} action={<PayoutPill payout={payout} paid="payReceived" />}>
-        <PayoutSum payout={payout} />
+        <PayoutSum payout={payout} cash="payoutCash" />
         {payout.bank && payout.accountEndsWith && <p>{t("earnTo", { bank: payout.bank, digits: payout.accountEndsWith })}</p>}
         {one && (
           <Link to={`/companies/${one.companyId}`} className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
@@ -32,7 +32,7 @@ export function PayoutPage() {
         )}
         {one && <PayoutActions one={one} />}
       </Panel>
-      <PayoutTrips trips={trips} />
+      <PayoutTrips trips={trips} cash="payoutCash" />
     </div>
   );
 }

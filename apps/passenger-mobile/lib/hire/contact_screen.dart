@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
 import '../seats/data.dart';
-import '../seats/parts.dart';
 import '../seats/search.dart';
 import '../seats/trip_screens.dart';
 import '../share/parts.dart';

@@ -3,6 +3,7 @@ import { api, Failure, Field, type Trip, useChange, useDates, useMoney, usePlace
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
+import { TripCash } from "./trip-cash";
 import { TripExtras } from "./trip-extras";
 import { TripEditor } from "./trip-form";
 import { TripPassengers } from "./trip-passengers";
@@ -71,6 +72,7 @@ function Details({ trip }: { trip: Trip }) {
       {!draft && trip.driver && <Driver trip={trip} />}
       {(trip.status === "IN_PROGRESS" || (trip.status === "PUBLISHED" && trip.seatsBooked > 0)) && <Run trip={trip} />}
       {trip.seatsBooked > 0 && <TripPassengers trip={trip.id} />}
+      {trip.seatsBooked > 0 && <TripCash trip={trip.id} />}
       {isHired(trip) && <TripExtras trip={trip.id} />}
       {(draft || trip.status === "PUBLISHED") && (
         <Panel title={t("tripChange")}>
