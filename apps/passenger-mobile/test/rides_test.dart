@@ -28,6 +28,9 @@ class FakeBackend implements HttpClientAdapter {
   Json? booking;
   List<int> taken = [];
 
+  /// One price offer, as the server keeps it.
+  Json? offer;
+
   /// How the server refuses the next booking.
   String? refusal;
 
@@ -54,6 +57,20 @@ class FakeBackend implements HttpClientAdapter {
     'owner': 'R. Nathan', 'car': 'Toyota Prius', 'year': 2016, 'airConditioned': true, 'transmission': 'AUTOMATIC', 'largeBags': 2, 'freeSeats': (ride['seats']! as int) - taken.length,
     'pickup': (ride['stops']! as List).first, 'dropoff': (ride['stops']! as List).last,
   };
+
+  /// Two seats, asked for by Priya.
+  Json _move(String action, String status, {required bool byPassenger, int? price, Object? message}) {
+    final now = DateTime.now().toUtc();
+    final steps = [...?offer?['steps'] as List?, {'action': action, 'byPassenger': byPassenger, 'seatPrice': ?price, 'message': ?message, 'at': now.toIso8601String()}];
+    final each = price ?? offer!['seatPrice']! as int;
+    final open = status != 'REFUSED' && status != 'WITHDRAWN';
+    return offer = {
+      'id': 'o1', 'status': status, 'tripId': 'r1', 'car': 'Toyota Prius', 'owner': 'R. Nathan', 'passenger': 'Priya Kumar', 'from': colombo, 'to': jaffna,
+      'departsAt': rides['r1']!['departsAt'], 'seats': 2, 'askedPrice': 4500, 'seatPrice': each, 'total': each * 2,
+      if (open) 'until': now.add(const Duration(hours: 12)).toIso8601String(), 'mayCounter': status == 'SENT' || status == 'COUNTERED',
+      if (status == 'SENT' || status == 'COUNTERED') 'lowestPrice': 3150, 'commissionPercent': 10, 'steps': steps,
+    };
+  }
 
   Json _payment(String status) => {
     'id': 'pay1', 'bookingId': 'b1', 'service': 'CAR_SHARING', 'status': status, 'amount': booking!['total'], 'test': true, 'createdAt': '2026-12-30T10:00:00Z',
@@ -128,9 +145,25 @@ class FakeBackend implements HttpClientAdapter {
         return (200, [for (final ride in rides.values) if (ride['status'] == 'PUBLISHED') _offer(ride)]);
       case ('GET', '/car-sharing/trips/r1'):
         if (!open) return (409, {'code': 'CAR_SHARING_CLOSED'});
-        return (200, {'offer': _offer(rides['r1']!), 'stops': rides['r1']!['stops'], 'features': <Object?>[], 'ownerSince': '2026-12-30', 'seats': [
+        return (200, {'offer': _offer(rides['r1']!), 'stops': rides['r1']!['stops'], 'features': <Object?>[], 'ownerSince': '2026-12-30', 'lowestOffer': 3150, 'seats': [
           for (final no in [1, 2, 3, 4]) {'seatNo': no, 'label': '$no', 'offered': no < 4, 'free': no < 4 && !taken.contains(no)},
         ]});
+      case ('POST', '/car-sharing/trips/r1/offers'):
+        expect(input['seats'], 2);
+        return (201, _move('OFFER', 'SENT', byPassenger: true, price: input['seatPrice']! as int, message: input['message']));
+      case ('GET', '/car-sharing/offers' || '/car-sharing/owner/offers'):
+        return (200, [?offer]);
+      case ('GET', '/car-sharing/offers/o1' || '/car-sharing/owner/offers/o1'):
+        return (200, offer);
+      case ('POST', '/car-sharing/owner/offers/o1/counter'):
+        return (200, _move('COUNTER', 'COUNTERED', byPassenger: false, price: input['seatPrice']! as int));
+      case ('POST', '/car-sharing/offers/o1/accept'):
+        expect(input, {'seatPrice': offer!['seatPrice']});
+        return (200, _move('ACCEPT', 'ACCEPTED', byPassenger: true));
+      case ('POST', '/car-sharing/owner/offers/o1/refuse'):
+        return (200, _move('REFUSE', 'REFUSED', byPassenger: false));
+      case ('POST', '/car-sharing/offers/o1/withdraw'):
+        return (200, _move('WITHDRAW', 'WITHDRAWN', byPassenger: true));
       case (_, '/me'):
         return (200, {'id': 'u1', 'fullName': 'Priya Kumar', 'phone': '+94771234567', 'locale': 'en', 'roles': ['PASSENGER']});
       case ('GET', '/bookings' || '/full-van/requests'):
@@ -144,7 +177,9 @@ class FakeBackend implements HttpClientAdapter {
         }
         final ride = rides['r1']!;
         final people = (input['passengers']! as List).cast<Json>();
-        final fare = (ride['seatPrice']! as int) * people.length;
+        final each = (input['offerId'] == null ? ride['seatPrice'] : offer!['seatPrice'])! as int;
+        if (input['seatPrice'] case final int seen) expect(seen, each);
+        final fare = each * people.length;
         final stops = (ride['stops']! as List).cast<Json>();
         Json stop(String key) => stops.firstWhere((stop) => stop['id'] == input[key]);
         taken = [for (final person in people) person['seatNo']! as int];
@@ -152,7 +187,7 @@ class FakeBackend implements HttpClientAdapter {
           'id': 'b1', 'reference': 'CS-TEST123', 'status': 'PENDING_PAYMENT', 'tripId': 'r1', 'car': 'Toyota Prius', 'owner': 'R. Nathan',
           'from': colombo, 'to': jaffna, 'departsAt': ride['departsAt'], 'arrivesAt': ride['arrivesAt'], 'pickup': stop('pickupStopId'), 'dropoff': stop('dropoffStopId'),
           'passengers': [for (final person in people) {...person, 'seat': '${person['seatNo']}'}],
-          'seatPrice': ride['seatPrice'], 'fare': fare, 'fee': 50, 'total': fare + 50, 'freeCancellationHours': 24, 'lateRefundPercent': 50,
+          'seatPrice': each, 'fare': fare, 'fee': 50, 'total': fare + 50, 'freeCancellationHours': 24, 'lateRefundPercent': 50,
           'heldUntil': DateTime.now().add(const Duration(minutes: 8)).toUtc().toIso8601String(), 'createdAt': '2026-12-30T10:00:00Z',
         };
         return (201, booking);
@@ -517,6 +552,77 @@ void main() {
     expect(find.text('Toyota Prius, 2016'), findsOneWidget);
   });
 
+  testWidgets('both sides agree on a price, and the passenger books exactly those seats at it', (tester) async {
+    onSale();
+    await open(tester, '/cars/r1');
+    Finder seat(int no) => find.bySemanticsLabel('Seat $no, Free');
+    await tap(tester, seat(1));
+    await tap(tester, seat(2));
+    await tap(tester, find.text('Offer your own price'));
+    expect(find.text('You can offer between LKR 3,150 and LKR 4,500 for this trip.'), findsOneWidget);
+    await type(tester, 'Your price for a seat, LKR', '3000');
+    await tap(tester, find.text('Send my offer'));
+    expect(backend.offer, isNull);
+    await type(tester, 'Your price for a seat, LKR', '3950');
+    await tap(tester, find.byTooltip('More'));
+    expect(find.text('LKR 8,000'), findsOneWidget);
+    await type(tester, 'Message, if you like', 'Small bags only');
+    await tap(tester, find.text('Send my offer'));
+    expect(find.text('Waiting for an answer'), findsOneWidget);
+    expect(find.text('Small bags only'), findsOneWidget);
+    expect(find.text('Take my offer back'), findsOneWidget);
+
+    // The owner sees what is left after the commission, and asks for a little more.
+    await open(tester, '/share/trips');
+    await tap(tester, find.text('Price offers that wait for your answer: 1'));
+    await tap(tester, find.text('Priya Kumar'));
+    expect(find.text('LKR 7,200'), findsWidgets);
+    await type(tester, 'Your price for a seat, LKR', '4200');
+    expect(find.text('LKR 7,560'), findsOneWidget);
+    await tap(tester, find.text('Send this price'));
+    expect(find.text('Waiting for an answer'), findsOneWidget);
+
+    await open(tester, '/my-car-rides');
+    await tap(tester, find.text('My price offers'));
+    await tap(tester, find.text('R. Nathan'));
+    await tap(tester, find.text('Accept LKR 4,200 a seat'));
+    await tap(tester, find.text('Choose seats and pay'));
+    expect(find.text('Price agreed'), findsOneWidget);
+    await tap(tester, seat(1));
+    await tap(tester, find.text('Book these seats'));
+    expect(find.text('Continue to payment'), findsNothing, reason: 'two seats were agreed');
+    await tap(tester, seat(3));
+    expect(find.text('Offer your own price'), findsNothing);
+    await tap(tester, find.text('Book these seats'));
+    await tester.enterText(find.widgetWithText(TextField, 'Full name').last, 'Meena Raj');
+    await tester.enterText(find.widgetWithText(TextField, 'Mobile number').last, '0777654321');
+    await tap(tester, find.text('Continue to payment'));
+    expect(find.text('Pay LKR 8,450'), findsOneWidget);
+    expect(backend.booking!['seatPrice'], 4200);
+  });
+
+  testWidgets('an offer can be refused or taken back', (tester) async {
+    onSale();
+    backend._move('OFFER', 'SENT', byPassenger: true, price: 4000);
+    // Somebody with an open offer is led to it and cannot make a second one.
+    await open(tester, '/cars/r1/offer?seats=1,2');
+    await tap(tester, find.text('Take my offer back'));
+    await tap(tester, find.text('No'));
+    expect(backend.offer!['status'], 'SENT');
+    await tap(tester, find.text('Take my offer back'));
+    await tap(tester, find.text('Yes'));
+    expect(find.text('Taken back'), findsWidgets);
+    expect(find.text('Take my offer back'), findsNothing);
+
+    backend.offer = null;
+    backend._move('OFFER', 'SENT', byPassenger: true, price: 4000);
+    await open(tester, '/share/offers/o1');
+    await tap(tester, find.text('Refuse'));
+    await tap(tester, find.text('Yes'));
+    expect(find.text('Refused'), findsWidgets);
+    expect(find.text('Answer with another price'), findsNothing);
+  });
+
   testWidgets('every screen fits a small phone in every language', (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
@@ -546,6 +652,15 @@ void main() {
         backend.booking!['status'] = status;
         await open(tester, path, language: language);
         expect(tester.takeException(), isNull, reason: '$language $path');
+      }
+      for (final (status, path) in [
+        ('SENT', '/car-offers'), ('SENT', '/share/offers'), ('SENT', '/share/offers/o1'), ('COUNTERED', '/car-offers/o1'), ('ACCEPTED', '/car-offers/o1'),
+        ('ACCEPTED', '/cars/r1?offer=o1'), ('ACCEPTED', '/cars/r1/book?offer=o1&seats=1,2'), ('REFUSED', '/cars/r1/offer?seats=1,2'),
+      ]) {
+        backend.offer = null;
+        backend._move('OFFER', status, byPassenger: true, price: 4000, message: 'Small bags only');
+        await open(tester, path, language: language);
+        expect(tester.takeException(), isNull, reason: '$language $path $status');
       }
       await open(tester, '/share/weekly/w1', language: language);
       await tap(tester, find.text(texts.rideEdit));

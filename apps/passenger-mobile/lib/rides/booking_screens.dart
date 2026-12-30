@@ -12,6 +12,7 @@ import '../seats/search.dart' show address;
 import '../share/parts.dart' show Entry, Loaded, Panel;
 import 'data.dart';
 import 'parts.dart';
+import 'price_screens.dart' show PriceOfferScreen;
 import 'words.dart';
 
 String seatsText(Texts texts, Iterable<String> labels) => labels.length == 1 ? texts.seatOne(labels.first) : texts.seatMany(labels.join(', '));
@@ -20,11 +21,13 @@ RouteLines _route(CarBooking booking) =>
     RouteLines(from: booking.pickup.place, leaves: booking.pickup.at, to: booking.dropoff.place, arrives: booking.dropoff.at);
 
 /// The seats of a private car. There are only a few, so they stand in a row and not on a plan.
+/// With an agreed price, exactly the seats that it was agreed for can be booked.
 class SeatPicker extends ConsumerStatefulWidget {
-  const SeatPicker(this.detail, this.query, {super.key});
+  const SeatPicker(this.detail, this.query, {super.key, this.agreed});
 
   final CarOfferDetail detail;
   final Map<String, String> query;
+  final CarPriceOffer? agreed;
 
   @override
   ConsumerState<SeatPicker> createState() => _SeatPickerState();
@@ -33,8 +36,8 @@ class SeatPicker extends ConsumerStatefulWidget {
 class _SeatPickerState extends ConsumerState<SeatPicker> {
   final _picked = <int>{};
 
-  Future<void> _book(List<CarSeat> chosen) async {
-    final path = address('/cars/${widget.detail.offer.id}/book', {...widget.query, 'seats': chosen.map((seat) => seat.seatNo).join(',')});
+  Future<void> _go(String step, List<CarSeat> chosen) async {
+    final path = address('/cars/${widget.detail.offer.id}/$step', {...widget.query, 'seats': chosen.map((seat) => seat.seatNo).join(',')});
     if (await isLoggedIn(context, ref) && mounted) await context.push(path);
   }
 
@@ -46,19 +49,24 @@ class _SeatPickerState extends ConsumerState<SeatPicker> {
       for (final seat in widget.detail.seats)
         if (seat.free && _picked.contains(seat.seatNo)) seat,
     ];
+    final agreed = widget.agreed;
+    final ready = agreed == null ? chosen.isNotEmpty : chosen.length == agreed.seats;
     return Panel(
       title: texts.seatChooseButton,
       children: [
+        if (agreed != null) Text(texts.offerExact('${agreed.seats}'), style: const TextStyle(fontWeight: FontWeight.w600)),
         Wrap(spacing: 8, runSpacing: 8, children: [for (final seat in widget.detail.seats) _seat(texts, seat, chosen.contains(seat))]),
         Semantics(
           liveRegion: true,
           child: Line(
             chosen.isEmpty ? texts.seatNoneChosen : seatsText(texts, chosen.map((seat) => seat.label)),
-            Format.of(context).money(widget.detail.offer.seatPrice * chosen.length),
+            Format.of(context).money((agreed?.seatPrice ?? widget.detail.offer.seatPrice) * chosen.length),
             big: true,
           ),
         ),
-        FilledButton(onPressed: chosen.isEmpty ? null : () => _book(chosen), child: Text(texts.rideBook, textAlign: TextAlign.center)),
+        FilledButton(onPressed: ready ? () => _go('book', chosen) : null, child: Text(texts.rideBook, textAlign: TextAlign.center)),
+        if (agreed == null && widget.detail.lowestOffer != null)
+          OutlinedButton(onPressed: ready ? () => _go('offer', chosen) : null, child: Text(texts.offerMake, textAlign: TextAlign.center)),
         Note(texts.rideHoldNote),
       ],
     );
@@ -121,14 +129,20 @@ class CarCheckoutScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final detail = ref.watch(carOfferProvider(id));
     final me = ref.watch(meProvider);
-    if ((detail.value, me.value) case (final detail?, final me?)) return _Checkout(detail, query, me);
-    final failed = detail.value == null ? detail : me;
+    final agreed = query['offer'] == null ? null : priceOfferProvider((id: query['offer']!, owner: false));
+    final offer = agreed == null ? null : ref.watch(agreed);
+    if ((detail.value, me.value) case (final detail?, final me?) when offer == null || offer.value != null) {
+      return offer == null || isAgreed(offer.requireValue)
+          ? _Checkout(detail, query, me, offer?.requireValue)
+          : PriceOfferScreen(offer.requireValue.id, owner: false);
+    }
+    final AsyncValue<Object> failed = detail.value == null ? detail : (me.value == null ? me : offer!);
     return Scaffold(
       appBar: AppBar(title: Text(Texts.of(context).stopsTitle)),
       body: Center(
         child: Loaded<Object>(
           failed,
-          retry: () => ref.invalidate(detail.value == null ? carOfferProvider(id) : meProvider),
+          retry: () => ref.invalidate(detail.value == null ? carOfferProvider(id) : (me.value == null ? meProvider : agreed!)),
           explain: rideErrorText,
           builder: (_) => const SizedBox.shrink(),
         ),
@@ -140,11 +154,12 @@ class CarCheckoutScreen extends ConsumerWidget {
 typedef _Traveller = ({TextEditingController name, TextEditingController phone});
 
 class _Checkout extends ConsumerStatefulWidget {
-  const _Checkout(this.detail, this.query, this.me);
+  const _Checkout(this.detail, this.query, this.me, this.agreed);
 
   final CarOfferDetail detail;
   final Map<String, String> query;
   final Me me;
+  final CarPriceOffer? agreed;
 
   @override
   ConsumerState<_Checkout> createState() => _CheckoutState();
@@ -163,7 +178,7 @@ class _CheckoutState extends ConsumerState<_Checkout> with Saving {
   late String _off = _known(widget.query['off'], (stop) => stop.dropoff) ?? widget.detail.offer.dropoff.id;
 
   /// What this person saw when the screen opened. If the owner changes the price now, the server says so.
-  late final num _price = widget.detail.offer.seatPrice;
+  late final num _price = widget.agreed?.seatPrice ?? widget.detail.offer.seatPrice;
   bool _allWomen = false;
   bool _checked = false;
 
@@ -218,6 +233,7 @@ class _CheckoutState extends ConsumerState<_Checkout> with Saving {
             pickupStopId: _on,
             dropoffStopId: _off,
             seatPrice: _price,
+            offerId: widget.agreed?.id,
             allWomen: _allWomen,
             passengers: [
               for (final (i, person) in _people.indexed)
@@ -548,6 +564,7 @@ class CarRidesScreen extends ConsumerWidget {
                   if (past.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 24), child: Heading(texts.minePast)),
                   for (final booking in past) _card(context, texts, booking),
                   const SizedBox(height: 16),
+                  OutlinedButton(onPressed: () => context.push('/car-offers'), child: Text(texts.offerMine, textAlign: TextAlign.center)),
                   TextButton(onPressed: () => context.go('/my-trips'), child: Text(texts.rideVanTrips, textAlign: TextAlign.center)),
                 ],
               ),

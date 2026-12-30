@@ -8,6 +8,7 @@ import 'booking_screens.dart';
 import 'form_screen.dart';
 import 'my_rides_screen.dart';
 import 'offer_screens.dart';
+import 'price_screens.dart';
 import 'ride_screen.dart';
 import 'weekly_screen.dart';
 
@@ -26,6 +27,9 @@ final rideRoutes = [
   GoRoute(path: '/cars', builder: (_, state) => CarsScreen(Search.read(state.uri.queryParameters))),
   GoRoute(path: '/cars/:id', builder: (_, state) => CarOfferScreen(state.pathParameters['id']!, state.uri.queryParameters)),
   _booked('/cars/:id/book', CarCheckoutScreen.new),
+  _booked('/cars/:id/offer', MakeOfferScreen.new),
+  _booked('/car-offers', (_, _) => const PriceOffersScreen(owner: false)),
+  _booked('/car-offers/:id', (id, _) => PriceOfferScreen(id, owner: false)),
   _booked('/car-bookings/:id', (id, _) => CarBookingLoader(id, CarBookedScreen.new)),
   _booked('/car-bookings/:id/pay', (id, _) => CarBookingLoader(id, CarPayScreen.new)),
   _booked('/my-car-rides', (_, _) => const CarRidesScreen()),
@@ -33,5 +37,7 @@ final rideRoutes = [
   // Before the one with an id.
   _own('/share/trips/new', (_) => const RideFormScreen()),
   _own('/share/trips/:id', RideScreen.new),
+  _own('/share/offers', (_) => const PriceOffersScreen(owner: true)),
+  _own('/share/offers/:id', (id) => PriceOfferScreen(id, owner: true)),
   _own('/share/weekly/:id', WeeklyScreen.new),
 ];

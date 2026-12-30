@@ -3028,24 +3028,25 @@ class TextsTa extends Texts {
   String get offerSend => 'என் விலையை அனுப்பு';
 
   @override
-  String get offerMine => 'என் விலைச் சலுகைகள்';
+  String get offerMine => 'என் விலை முன்மொழிவுகள்';
 
   @override
-  String get offerNone => 'நீங்கள் இன்னும் விலைச் சலுகை அனுப்பவில்லை.';
+  String get offerNone => 'நீங்கள் இன்னும் விலை முன்மொழிவு அனுப்பவில்லை.';
 
   @override
-  String get offerReceived => 'என் பயணங்களுக்கான விலைச் சலுகைகள்';
+  String get offerReceived => 'என் பயணங்களுக்கான விலை முன்மொழிவுகள்';
 
   @override
-  String get offerReceivedNone => 'இன்னும் யாரும் விலைச் சலுகை அனுப்பவில்லை.';
+  String get offerReceivedNone =>
+      'இன்னும் யாரும் விலை முன்மொழிவு அனுப்பவில்லை.';
 
   @override
   String offerToAnswer(String count) {
-    return 'உங்கள் பதிலுக்குக் காத்திருக்கும் விலைச் சலுகைகள்: $count';
+    return 'உங்கள் பதிலுக்குக் காத்திருக்கும் விலை முன்மொழிவுகள்: $count';
   }
 
   @override
-  String get offerTitle => 'விலைச் சலுகை';
+  String get offerTitle => 'விலை முன்மொழிவு';
 
   @override
   String get offerYourTurn => 'நீங்கள் பதிலளிக்க வேண்டும்';
@@ -3112,11 +3113,11 @@ class TextsTa extends Texts {
       'இனி வேறு விலை சொல்ல முடியாது. ஏற்கவும் அல்லது மறுக்கவும்.';
 
   @override
-  String get offerTakeBack => 'என் சலுகையைத் திரும்பப் பெறு';
+  String get offerTakeBack => 'என் முன்மொழிவைத் திரும்பப் பெறு';
 
   @override
   String get offerTakeBackSure =>
-      'உங்கள் சலுகையைத் திரும்பப் பெறவா? இத்துடன் பேச்சு முடியும்.';
+      'உங்கள் முன்மொழிவைத் திரும்பப் பெறவா? இத்துடன் பேச்சு முடியும்.';
 
   @override
   String get offerChoose => 'இருக்கைகளைத் தேர்ந்து பணம் செலுத்து';
@@ -3132,7 +3133,7 @@ class TextsTa extends Texts {
 
   @override
   String get offerKept =>
-      'ஒவ்வொரு சலுகையையும் பதிவாக வைத்திருக்கிறோம். பணம் செலுத்திய பிறகு விலை மாறாது.';
+      'ஒவ்வொரு முன்மொழிவையும் பதிவாக வைத்திருக்கிறோம். பணம் செலுத்திய பிறகு விலை மாறாது.';
 
   @override
   String get offerSomebody => 'பயணி';
@@ -3385,11 +3386,11 @@ class TextsTa extends Texts {
 
   @override
   String get errorOfferExists =>
-      'இந்தப் பயணத்திற்கு உங்கள் விலைச் சலுகை ஏற்கனவே உள்ளது. என் விலைச் சலுகைகளில் பார்க்கவும்.';
+      'இந்தப் பயணத்திற்கு உங்கள் விலை முன்மொழிவு ஏற்கனவே உள்ளது. என் விலை முன்மொழிவுகளில் பார்க்கவும்.';
 
   @override
   String get errorOfferMany =>
-      'அதிக சலுகைகள் அனுப்பிவிட்டீர்கள். கேட்ட விலையில் இன்னும் முன்பதிவு செய்யலாம்.';
+      'அதிக முன்மொழிவுகள் அனுப்பிவிட்டீர்கள். கேட்ட விலையில் இன்னும் முன்பதிவு செய்யலாம்.';
 
   @override
   String get errorOfferSeats =>
@@ -3400,7 +3401,7 @@ class TextsTa extends Texts {
 
   @override
   String get errorOfferOver =>
-      'இந்தச் சலுகை முடிந்தது. நேரம் கடந்துவிட்டது அல்லது யாரோ முடித்துவிட்டார்.';
+      'இந்த முன்மொழிவு முடிந்தது. நேரம் கடந்துவிட்டது அல்லது யாரோ முடித்துவிட்டார்.';
 
   @override
   String get errorOfferFixed => 'இந்தப் பயணத்திற்கு இப்போது நிலையான விலை.';
@@ -3415,8 +3416,9 @@ class TextsTa extends Texts {
 
   @override
   String get errorOfferChanged =>
-      'சலுகை மாறிவிட்டது. கடைசி விலையை மீண்டும் பார்க்கவும்.';
+      'முன்மொழிவு மாறிவிட்டது. கடைசி விலையை மீண்டும் பார்க்கவும்.';
 
   @override
-  String get errorOfferOwn => 'உங்கள் சொந்த காருக்குச் சலுகை அனுப்ப முடியாது.';
+  String get errorOfferOwn =>
+      'உங்கள் சொந்த காருக்கு முன்மொழிவு அனுப்ப முடியாது.';
 }
