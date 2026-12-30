@@ -1,4 +1,4 @@
-/** The one commission of each booking and its money trail through moves and refunds. */
+/** The one commission of each booking and its money trail through moves, differences and refunds. */
 @ApplicationModule(allowedDependencies = {
     "common",
     "users",

@@ -487,6 +487,7 @@ erDiagram
   trips ||--o{ bookings : "original_trip_id"
   users ||--o{ bookings : "passenger_id"
   owners |o--o{ business_rules : "owner_id"
+  booking_transfers ||--o{ difference_decisions : "booking_transfer_id"
   private_hire_requests ||--o{ fare_quotes : "request_id"
   trips |o--o{ fare_quotes : "trip_id"
   vehicles ||--o{ fare_quotes : "vehicle_id, owner_id"
@@ -536,7 +537,9 @@ erDiagram
     uuid to_trip_id FK
     smallint seat_count
     numeric customer_amount
+    numeric receiver_list_amount
     numeric provider_amount
+    numeric difference_amount
     xid8 transaction_id
     timestamptz created_at
   }
@@ -570,6 +573,13 @@ erDiagram
     tstzrange effective
     text reason
     uuid created_by FK
+    timestamptz created_at
+  }
+  difference_decisions {
+    uuid booking_transfer_id PK,FK
+    numeric platform_percent
+    uuid decided_by FK
+    text reason
     timestamptz created_at
   }
   fare_quotes {
@@ -644,6 +654,7 @@ erDiagram
     text reason
     uuid deadline_rule_id FK
     uuid refusal_rule_id FK
+    uuid difference_rule_id FK
     timestamptz created_at
   }
 ```
@@ -657,7 +668,7 @@ erDiagram
   booking_transfers |o--o{ commissions : "booking_transfer_id"
   bookings ||--o{ commissions : "booking_id"
   business_rules ||--o{ commissions : "rule_id"
-  owners ||--o{ commissions : "owner_id"
+  owners |o--o{ commissions : "owner_id"
   refunds |o--o{ commissions : "refund_id"
   settlements |o--o{ commissions : "settlement_id"
   bookings |o--o{ ledger_entries : "booking_id"
@@ -698,6 +709,8 @@ erDiagram
     numeric customer_amount
     numeric commission_amount
     numeric transferred_amount
+    numeric held_amount
+    numeric platform_amount
     numeric cash_amount
     numeric provider_net
     uuid settlement_id FK

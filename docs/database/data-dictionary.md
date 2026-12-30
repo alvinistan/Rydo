@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-71 tables, grouped by owning module. Only the owning module writes to a table.
+72 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -512,6 +512,7 @@ CASE rule_key
     WHEN 'PAYOUT'::text THEN ((((value ->> 'frequency'::text) = 'DAILY'::text) OR (((value ->> 'frequency'::text) = ANY (ARRAY['WEEKLY'::text, 'FORTNIGHTLY'::text])) AND ((((value ->> 'weekday'::text))::integer >= 1) AND (((value ->> 'weekday'::text))::integer <= 7))) OR (((value ->> 'frequency'::text) = 'MONTHLY'::text) AND ((((value ->> 'dayOfMonth'::text))::integer >= 1) AND (((value ->> 'dayOfMonth'::text))::integer <= 28)))) AND (((value ->> 'minimumAmount'::text))::numeric >= (0)::numeric) AND (((value ->> 'hoursAfterTrip'::text))::numeric >= (0)::numeric) AND (jsonb_typeof((value -> 'automatic'::text)) = 'boolean'::text))
     WHEN 'CASH_PAYMENT'::text THEN (jsonb_typeof((value -> 'enabled'::text)) = 'boolean'::text)
     WHEN 'TRANSFER_DEADLINE'::text THEN (((value ->> 'hoursBeforeDeparture'::text))::numeric >= (0)::numeric)
+    WHEN 'TRANSFER_DIFFERENCE'::text THEN (((value ->> 'method'::text) = 'EACH_TIME'::text) OR (((value ->> 'method'::text) = 'SHARE'::text) AND (((value ->> 'platformPercent'::text))::numeric >= (0)::numeric) AND (((value ->> 'firstCompanyPercent'::text))::numeric >= (0)::numeric) AND ((((value ->> 'platformPercent'::text))::numeric + ((value ->> 'firstCompanyPercent'::text))::numeric) = (100)::numeric)))
     WHEN 'TRANSFER_REFUSAL'::text THEN ((jsonb_typeof((value -> 'allowed'::text)) = 'boolean'::text) AND (jsonb_typeof((value -> 'offerOtherTrip'::text)) = 'boolean'::text) AND ((((value ->> 'refundPercent'::text))::numeric >= (0)::numeric) AND (((value ->> 'refundPercent'::text))::numeric <= (100)::numeric)) AND (((value ->> 'answerUntilHours'::text))::numeric >= (0)::numeric) AND ((value ->> 'withoutAnswer'::text) = ANY (ARRAY['ACCEPT'::text, 'REFUND'::text])))
     ELSE NULL::boolean
 END, false))`
@@ -862,6 +863,7 @@ One decision to move customers from a trip with few bookings to another trip on 
 | reason | text | no |  |  |  |
 | deadline_rule_id | uuid | no |  | FK business_rules |  |
 | refusal_rule_id | uuid | no |  | FK business_rules | The refusal terms the customers were told. Later rule changes do not affect them. |
+| difference_rule_id | uuid | yes |  | FK business_rules | The policy for the difference in force at the move. Null when none was set. |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
 - Unique: `UNIQUE (id, from_trip_id, to_trip_id)`
@@ -881,14 +883,32 @@ One moved booking. Its price and its commission stay the same; only the company 
 | to_trip_id | uuid | no |  | FK trip_transfers |  |
 | seat_count | smallint | no |  |  |  |
 | customer_amount | numeric(12,2) | no |  |  | The confirmed price of the booking. The customer never pays more or less because of a transfer. |
-| provider_amount | numeric(12,2) | no |  |  | What passes from the first company to the receiving one: the price minus the one commission of the original booking. |
+| receiver_list_amount | numeric(12,2) | no |  |  | The own price of the receiving company for the same number of seats. |
+| provider_amount | numeric(12,2) | no |  |  | What the receiving company earns: its own price, but never more than what is left after the one commission. |
+| difference_amount | numeric(12,2) | no |  |  | What is left after that. It is held until the policy says who gets it. |
 | transaction_id | xid8 | no | `pg_current_xact_id()` |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
 - Unique: `UNIQUE (transfer_id, booking_id)`
-- Check: `CHECK (((provider_amount >= (0)::numeric) AND (provider_amount <= customer_amount)))`
 - Check: `CHECK ((customer_amount > (0)::numeric))`
+- Check: `CHECK ((difference_amount >= (0)::numeric))`
+- Check: `CHECK ((provider_amount >= (0)::numeric))`
+- Check: `CHECK ((receiver_list_amount > (0)::numeric))`
 - Check: `CHECK ((seat_count > 0))`
+
+### difference_decisions
+
+What an admin decided about one difference when the policy is EACH_TIME. The first company gets the rest. Append-only.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| booking_transfer_id | uuid | no |  | PK; FK booking_transfers |  |
+| platform_percent | numeric(5,2) | no |  |  |  |
+| decided_by | uuid | no |  | FK users |  |
+| reason | text | no |  |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK (((platform_percent >= (0)::numeric) AND (platform_percent <= (100)::numeric)))`
 
 ### transfer_responses
 
@@ -1094,7 +1114,7 @@ Append-only double-entry ledger. Debits are positive, credits negative, and ever
 | description | text | no |  |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
-- Check: `CHECK ((account = ANY (ARRAY['PROVIDER_CLEARING'::text, 'CUSTOMER_PREPAYMENT'::text, 'OWNER_PAYABLE'::text, 'PLATFORM_COMMISSION'::text, 'GATEWAY_FEES'::text, 'PASSENGER_REFUNDS'::text, 'CASH_WITH_OWNER'::text, 'OWNER_RECEIVABLE'::text, 'BANK'::text])))`
+- Check: `CHECK ((account = ANY (ARRAY['PROVIDER_CLEARING'::text, 'CUSTOMER_PREPAYMENT'::text, 'OWNER_PAYABLE'::text, 'PLATFORM_COMMISSION'::text, 'PLATFORM_DIFFERENCE'::text, 'DIFFERENCE_HELD'::text, 'GATEWAY_FEES'::text, 'PASSENGER_REFUNDS'::text, 'CASH_WITH_OWNER'::text, 'OWNER_RECEIVABLE'::text, 'BANK'::text])))`
 - Check: `CHECK ((amount <> (0)::numeric))`
 
 ## refunds
@@ -1123,33 +1143,40 @@ Full or partial refunds. Together they cannot exceed the payment.
 
 ### commissions
 
-The money trail of each booking, line by line. BOOKING takes the commission, once. TRANSFER_OUT and TRANSFER_IN pass the rest from the first company to the receiving one. REFUND takes back what the customer got back. Lines are never edited.
+The money trail of each booking, line by line. BOOKING takes the commission, once. TRANSFER_OUT and TRANSFER_IN move the earnings to the receiving company, DIFFERENCE holds what is left, DIFFERENCE_SHARE gives it out under the policy, REFUND takes back what the customer got back. Lines are never edited.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
 | line_no | bigint | no |  |  |  |
 | booking_id | uuid | no |  | FK bookings |  |
-| owner_id | uuid | no |  | FK owners | The company whose earnings the line changes. |
+| owner_id | uuid | yes |  | FK owners | The company whose earnings the line changes. Null for lines of the platform. |
 | entry | text | no |  |  |  |
 | booking_transfer_id | uuid | yes |  | FK booking_transfers |  |
 | refund_id | uuid | yes |  | FK refunds |  |
-| rule_id | uuid | no |  | FK business_rules |  |
-| customer_amount | numeric(12,2) | no |  |  |  |
-| commission_amount | numeric(12,2) | no |  |  |  |
+| rule_id | uuid | no |  | FK business_rules | The commission rule of the booking, or for DIFFERENCE_SHARE the policy that was applied. |
+| customer_amount | numeric(12,2) | no | `0` |  |  |
+| commission_amount | numeric(12,2) | no | `0` |  |  |
 | transferred_amount | numeric(12,2) | no | `0` |  |  |
+| held_amount | numeric(12,2) | no | `0` |  | Change of the difference that is held and belongs to nobody yet. |
+| platform_amount | numeric(12,2) | no | `0` |  | Part of the difference that the platform keeps. |
 | cash_amount | numeric(12,2) | no | `0` |  | For cash bookings, what that company collects itself. |
-| provider_net | numeric(12,2) | no |  |  | Change of the earnings of that company. |
+| provider_net | numeric(12,2) | no | `0` |  | Change of the earnings of that company. |
 | settlement_id | uuid | yes |  | FK settlements |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
-- Unique: `UNIQUE (booking_transfer_id, entry)`
 - Check: `CHECK (
-CASE
-    WHEN (entry = ANY (ARRAY['TRANSFER_OUT'::text, 'TRANSFER_IN'::text])) THEN ((customer_amount = (0)::numeric) AND (commission_amount = (0)::numeric) AND (booking_transfer_id IS NOT NULL))
-    ELSE ((transferred_amount = (0)::numeric) AND (booking_transfer_id IS NULL))
+CASE entry
+    WHEN 'BOOKING'::text THEN ((owner_id IS NOT NULL) AND (transferred_amount = (0)::numeric) AND (held_amount = (0)::numeric) AND (platform_amount = (0)::numeric))
+    WHEN 'TRANSFER_OUT'::text THEN ((owner_id IS NOT NULL) AND (transferred_amount <= (0)::numeric) AND (held_amount = (0)::numeric) AND (platform_amount = (0)::numeric))
+    WHEN 'TRANSFER_IN'::text THEN ((owner_id IS NOT NULL) AND (transferred_amount >= (0)::numeric) AND (held_amount = (0)::numeric) AND (platform_amount = (0)::numeric))
+    WHEN 'DIFFERENCE'::text THEN ((owner_id IS NULL) AND (held_amount <> (0)::numeric) AND (platform_amount = (0)::numeric))
+    WHEN 'DIFFERENCE_SHARE'::text THEN ((held_amount = (0)::numeric) AND ((owner_id IS NULL) = (platform_amount <> (0)::numeric)))
+    ELSE ((owner_id IS NOT NULL) AND (customer_amount < (0)::numeric) AND (commission_amount <= (0)::numeric) AND (platform_amount = (0)::numeric))
 END)`
-- Check: `CHECK ((entry = ANY (ARRAY['BOOKING'::text, 'TRANSFER_OUT'::text, 'TRANSFER_IN'::text, 'REFUND'::text])))`
+- Check: `CHECK (((entry = ANY (ARRAY['BOOKING'::text, 'REFUND'::text])) OR ((customer_amount = (0)::numeric) AND (commission_amount = (0)::numeric))))`
+- Check: `CHECK (((entry = ANY (ARRAY['BOOKING'::text, 'REFUND'::text])) OR (booking_transfer_id IS NOT NULL)))`
+- Check: `CHECK ((entry = ANY (ARRAY['BOOKING'::text, 'TRANSFER_OUT'::text, 'TRANSFER_IN'::text, 'DIFFERENCE'::text, 'DIFFERENCE_SHARE'::text, 'REFUND'::text])))`
 - Check: `CHECK ((provider_net = ((customer_amount - commission_amount) + transferred_amount)))`
 
 ## settlements

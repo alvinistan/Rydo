@@ -20,11 +20,11 @@ A module may call only the modules in its "May call" column. "Stores ids of" is 
 | `inventory` | Selling | Seat states and holds | trip_seats, seat_holds | common only | trips, bookings |
 | `trips` | Selling | Trips, booking mode, trip drivers, the timetable of each van, search, start and completion | trips, trip_stops, trip_assignments, trip_mode_overrides, driver_assignment_history | owners, drivers, vehicles, locations, routes, pricing, inventory | scheduledservices |
 | `scheduledservices` | Selling | Recurring schedules and trip generation | scheduled_services | owners, vehicles, drivers, routes, trips |  |
-| `bookings` | Selling | The booking transaction, booking states, moving customers to another trip and their answers | bookings, booking_passengers, booking_seats, trip_transfers, booking_transfers, transfer_responses | users, trips, inventory, pricing, businessrules |  |
+| `bookings` | Selling | The booking transaction, booking states, moving customers to another trip and their answers | bookings, booking_passengers, booking_seats, trip_transfers, booking_transfers, difference_decisions, transfer_responses | users, trips, inventory, pricing, businessrules |  |
 | `privatehire` | Selling | Requests, quotes, extra charges and their approval | private_hire_requests, fare_quotes, additional_charges | users, owners, vehiclecatalog, vehicles, pricing, trips, bookings |  |
 | `payments` | Money | Provider adapters, webhooks, gateway deposits, cash records, the ledger | gateway_deposits, payments, payment_events, cash_dues, cash_collections, ledger_entries | users, owners, bookings, privatehire |  |
 | `refunds` | Money | Full and partial refunds | refunds | users, payments, bookings, pricing |  |
-| `commissions` | Money | The one commission of each booking and its money trail through moves and refunds | commissions | users, owners, bookings, payments, businessrules | settlements, refunds |
+| `commissions` | Money | The one commission of each booking and its money trail through moves, differences and refunds | commissions | users, owners, bookings, payments, businessrules | settlements, refunds |
 | `settlements` | Money | Payout statements, bank transfers to owners and reconciliation | settlements, payouts | users, owners, payments, refunds, commissions, businessrules |  |
 | `tickets` | Travel | QR tickets and boarding | tickets, ticket_scans | users, bookings, trips |  |
 | `tracking` | Travel | Live location and WebSocket feed | driver_locations | trips |  |
