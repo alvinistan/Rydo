@@ -2,6 +2,7 @@ package app.marketplace.notifications;
 
 import app.marketplace.bookings.BookingConfirmed;
 import app.marketplace.bookings.BookingMoved;
+import app.marketplace.carsharing.CarBookingConfirmed;
 import app.marketplace.common.config.MarketplaceProperties;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.drivers.DriverInvited;
@@ -73,6 +74,15 @@ class CompanyMessages {
             "ta", "உங்கள் வேன் மாறியுள்ளது. முன்பதிவு %s: %s, %s, வேன் %s, ஏறும் நேரம் %s, இருக்கைகள் %s. கூடுதல் கட்டணம் இல்லை. வேண்டாமெனில் %s க்கு முன் செயலியில் தெரிவிக்கவும்.",
             "si", "ඔබේ වෑන් රථය වෙනස් වී ඇත. වෙන්කිරීම %s: %s, %s, වෑන් %s, නැගීමේ වේලාව %s, ආසන %s. අමතර ගෙවීමක් නැත. එපා නම් %s ට පෙර යෙදුමෙන් දන්වන්න.");
 
+    private static final Map<String, String> CAR_BOOKED = Map.of(
+            "en", "Booking %s is confirmed: %s, pickup %s, car %s, seats %s. Your ticket is in the app.",
+            "ta", "முன்பதிவு %s உறுதியானது: %s, ஏறும் நேரம் %s, கார் %s, இருக்கைகள் %s. உங்கள் டிக்கெட் செயலியில் உள்ளது.",
+            "si", "වෙන්කිරීම %s තහවුරුයි: %s, නැගීමේ වේලාව %s, කාරය %s, ආසන %s. ඔබේ ටිකට් පත යෙදුමේ ඇත.");
+    private static final Map<String, String> SEATS_SOLD = Map.of(
+            "en", "Seats in your car are booked and paid: %s, pickup %s, seats %s. Booking %s.",
+            "ta", "உங்கள் காரில் இருக்கைகள் முன்பதிவாகி பணம் செலுத்தப்பட்டது: %s, ஏறும் நேரம் %s, இருக்கைகள் %s. முன்பதிவு %s.",
+            "si", "ඔබේ කාරයේ ආසන වෙන් කර ගෙවා ඇත: %s, නැගීමේ වේලාව %s, ආසන %s. වෙන්කිරීම %s.");
+
     private static final Map<String, String> CHARGE_ASKED = Map.of(
             "en", "%s asks for LKR %s extra for booking %s. You pay it only if you approve it under My trips.",
             "ta", "முன்பதிவு %3$s க்கு %1$s கூடுதலாக LKR %2$s கேட்கிறது. எனது பயணங்களில் நீங்கள் ஏற்றால் மட்டுமே செலுத்துவீர்கள்.",
@@ -124,6 +134,15 @@ class CompanyMessages {
                 : MOVED.get(user.locale()).formatted(
                         event.reference(), event.trip().route(user.locale()), event.trip().company(), event.trip().registrationNumber(), pickup, seats,
                         DAY_AND_TIME.format(event.answerBy().atZone(zone)))));
+    }
+
+    @TransactionalEventListener
+    void on(CarBookingConfirmed event) {
+        var pickup = DAY_AND_TIME.format(event.pickupAt().atZone(zone));
+        accounts.find(event.passengerUserId()).ifPresent(user -> send(user.phone(), CAR_BOOKED.get(user.locale()).formatted(
+                event.reference(), event.route(user.locale()), pickup, event.registrationNumber(), event.seats())));
+        accounts.find(event.ownerUserId()).ifPresent(user -> send(user.phone(), SEATS_SOLD.get(user.locale()).formatted(
+                event.route(user.locale()), pickup, event.seats(), event.reference())));
     }
 
     @TransactionalEventListener

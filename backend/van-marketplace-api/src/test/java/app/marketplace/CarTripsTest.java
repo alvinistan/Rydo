@@ -14,42 +14,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.JsonPath;
 import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.web.servlet.ResultActions;
 
 /** Shared trips from the draft of the owner to the search of the passenger. */
-class CarTripsTest extends CompanySteps {
-
-    private static final String MINE = "/api/v1/car-sharing/owner/trips";
-    private static final String PLANS = "/api/v1/car-sharing/owner/plans";
-    private static final String SEARCH = "/api/v1/car-sharing/trips";
-
-    private String car;
-
-    @BeforeEach
-    void anOpenServiceWithOneCar() throws Exception {
-        approvedCarOwner(owner);
-        car = approvedCar(owner, 3);
-        for (var kind : List.of("LEGAL", "INSURANCE")) {
-            as(admin, post("/api/v1/admin/car-sharing/approvals").content("""
-                    {"kind": "%s", "approvedBy": "Test Office", "document": "Letter number 12345", "validFrom": "%s", "validUntil": "%s"}"""
-                    .formatted(kind, TODAY, TODAY.plusDays(60)))).andExpect(status().isCreated());
-        }
-        open(true);
-    }
-
-    @AfterEach
-    void closeAgain() {
-        jdbc.sql("UPDATE cs_trips SET status = 'CANCELLED' WHERE status IN ('DRAFT','PUBLISHED')").update();
-        jdbc.sql("INSERT INTO cs_openings (open, changed_by) VALUES (false, ?)").param(admin.id()).update();
-        jdbc.sql("UPDATE cs_approvals SET ended_at = now(), ended_by = ?, end_reason = 'Test over' WHERE ended_at IS NULL").param(admin.id()).update();
-    }
+class CarTripsTest extends CarTripSteps {
 
     @Test
     void anOwnerPublishesAndAPassengerFindsIt() throws Exception {
@@ -223,82 +193,5 @@ class CarTripsTest extends CompanySteps {
         }
         as(owner, post(PLANS).content(planInput("[1]", day(5), day(4)))).andExpect(jsonPath("$.code").value("SERVICE_DATES_WRONG"));
         as(owner, post(PLANS).content(planInput("[1]", day(1), null).replace(car, UUID.randomUUID().toString()))).andExpect(status().isNotFound());
-    }
-
-    // ---- steps
-
-    private void open(boolean open) throws Exception {
-        as(admin, put("/api/v1/admin/car-sharing/opening").content("{\"open\": " + open + "}")).andExpect(status().isOk());
-    }
-
-    private String journey(int seats, int price) {
-        return """
-                {"fromId": "%s", "toId": "%s", "minutes": 450, "stops": [{"placeId": "%s", "pickup": true, "dropoff": true, "minutes": 270}], "vehicleId": "%s",
-                 "seats": %d, "seatPrice": %d, "negotiable": true, "detourKm": 5, "bags": 1, "bagKg": 20, "wishes": ["NO_SMOKING"]}"""
-                .formatted(place("Colombo"), place("Jaffna"), place("Vavuniya"), car, seats, price);
-    }
-
-    private ResultActions create(String journey, Instant departsAt) throws Exception {
-        return as(owner, post(MINE).content("{\"journey\": %s, \"departsAt\": \"%s\"}".formatted(journey, departsAt)));
-    }
-
-    private String draft(int day, int seats) throws Exception {
-        return JsonPath.read(create(journey(seats, 4500), at(day)).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$[0].id");
-    }
-
-    private ResultActions publish(String id) throws Exception {
-        return as(owner, post(MINE + "/" + id + "/publish"));
-    }
-
-    private ResultActions trip(String id) throws Exception {
-        return as(owner, get(MINE + "/" + id));
-    }
-
-    private ResultActions choices(int day) throws Exception {
-        return as(owner, get("/api/v1/car-sharing/owner/trip-choices").param("departsAt", at(day).toString()).param("arrivesAt", at(day).plusSeconds(27_000).toString()))
-                .andExpect(status().isOk());
-    }
-
-    private String planInput(String weekdays, LocalDate from, LocalDate until) {
-        return "{\"journey\": %s, \"weekdays\": %s, \"leaves\": \"07:00\", \"startsOn\": \"%s\"%s}"
-                .formatted(journey(3, 4500), weekdays, from, until == null ? "" : ", \"endsOn\": \"" + until + "\"");
-    }
-
-    private String plan(String weekdays, LocalDate from, LocalDate until) throws Exception {
-        return JsonPath.read(as(owner, post(PLANS).content(planInput(weekdays, from, until))).andExpect(status().isCreated()).andReturn().getResponse()
-                .getContentAsString(), "$.id");
-    }
-
-    private ResultActions days(String plan) throws Exception {
-        return as(owner, get(PLANS + "/" + plan)).andExpect(status().isOk());
-    }
-
-    /** Without a login. */
-    private ResultActions find(int day, int people) throws Exception {
-        return search("Colombo", "Jaffna", day, people);
-    }
-
-    private ResultActions search(String from, String to, int day, int people) throws Exception {
-        return mvc.perform(get(SEARCH).param("from", place(from)).param("to", place(to)).param("date", day(day).toString()).param("passengers", "" + people));
-    }
-
-    private int occupancies(String trip) {
-        return jdbc.sql("SELECT count(*) FROM occupancies WHERE trip_id = ?::uuid").param(trip).query(Integer.class).single();
-    }
-
-    private String driver() {
-        return jdbc.sql("SELECT id::text FROM drivers WHERE user_id = ?").param(owner.id()).query(String.class).single();
-    }
-
-    private String place(String name) {
-        return jdbc.sql("SELECT id::text FROM locations WHERE name_en = ? AND location_type = 'TOWN'").param(name).query(String.class).single();
-    }
-
-    private static LocalDate day(int fromToday) {
-        return TODAY.plusDays(fromToday);
-    }
-
-    private static Instant at(int day) {
-        return day(day).atTime(7, 0).atZone(ZoneId.of("Asia/Colombo")).toInstant();
     }
 }

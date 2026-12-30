@@ -5,6 +5,8 @@ import app.marketplace.bookings.Bookings;
 import app.marketplace.common.audit.StatusHistory;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.common.security.CurrentUser;
+import app.marketplace.payments.PaymentDto.Input;
+import app.marketplace.payments.PaymentDto.Service;
 import app.marketplace.payments.PaymentDto.Status;
 import app.marketplace.payments.PaymentDto.View;
 import app.marketplace.privatehire.Charges;
@@ -19,28 +21,37 @@ import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Online payments of bookings and of their extra charges. Only a signed message of the provider says that money has arrived. */
-@Service
+@org.springframework.stereotype.Service
 @Transactional
 class Payments {
 
     private static final Logger log = LoggerFactory.getLogger(Payments.class);
 
-    private record Row(UUID id, UUID bookingId, UUID additionalChargeId, BigDecimal amount, Status status) {}
+    private record Row(UUID id, UUID bookingId, UUID csBookingId, UUID additionalChargeId, BigDecimal amount, Status status) {
 
-    private static final String SELECT = "SELECT id, booking_id, additional_charge_id, amount, status FROM payments ";
+        Service service() {
+            return csBookingId == null ? Service.VAN : Service.CAR_SHARING;
+        }
+
+        UUID anyBookingId() {
+            return csBookingId == null ? bookingId : csBookingId;
+        }
+    }
+
+    private static final String SELECT = "SELECT id, booking_id, cs_booking_id, additional_charge_id, amount, status FROM payments ";
 
     private final JdbcClient jdbc;
     private final Bookings bookings;
     private final Charges charges;
+    private final CarBookingPayments carBookings;
     private final StatusHistory history;
     private final Optional<PaymentProvider> provider;
 
     Payments(
-            JdbcClient jdbc, Bookings bookings, Charges charges, StatusHistory history, Optional<PaymentProvider> provider,
+            JdbcClient jdbc, Bookings bookings, Charges charges, CarBookingPayments carBookings, StatusHistory history, Optional<PaymentProvider> provider,
             @Value("${marketplace.payments.provider}") String configured) {
         if (provider.isEmpty() && !configured.equals("none")) {
             throw new IllegalStateException("Unknown PAYMENT_PROVIDER: " + configured);
@@ -48,32 +59,40 @@ class Payments {
         this.jdbc = jdbc;
         this.bookings = bookings;
         this.charges = charges;
+        this.carBookings = carBookings;
         this.history = history;
         this.provider = provider;
     }
 
     /** Asking twice gives the same payment, as long as it has not failed. */
-    View initialize(UUID bookingId, UUID chargeId, String transferNotice) {
+    View initialize(Input in) {
         var with = provider();
-        var amount = chargeId == null ? bookings.due(bookingId, transferNotice).amount() : charges.due(bookingId, chargeId);
-        var open = jdbc.sql(SELECT + """
-                WHERE booking_id = :booking AND additional_charge_id IS NOT DISTINCT FROM :charge AND provider = :provider AND status IN ('INITIATED','PENDING')
-                """).param("booking", bookingId).param("charge", chargeId, Types.OTHER).param("provider", with.name()).query(Row.class).optional();
+        var car = in.service() == Service.CAR_SHARING;
+        if (car && in.chargeId() != null) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "CHARGE_NOT_POSSIBLE", "Car Sharing has no extra charges.");
+        }
+        var chargeId = in.chargeId();
+        var amount = car ? carBookings.due(in.bookingId())
+                : chargeId == null ? bookings.due(in.bookingId(), in.transferNotice()).amount() : charges.due(in.bookingId(), chargeId);
+        var column = car ? "cs_booking_id" : "booking_id";
+        var open = jdbc.sql(SELECT + "WHERE " + column + " = :booking AND additional_charge_id IS NOT DISTINCT FROM :charge AND provider = :provider "
+                + "AND status IN ('INITIATED','PENDING')")
+                .param("booking", in.bookingId()).param("charge", chargeId, Types.OTHER).param("provider", with.name()).query(Row.class).optional();
         var id = open.map(Row::id).orElseGet(() -> {
-            var made = jdbc.sql("INSERT INTO payments (booking_id, additional_charge_id, provider, amount) VALUES (:booking, :charge, :provider, :amount) RETURNING id")
-                    .param("booking", bookingId).param("charge", chargeId, Types.OTHER).param("provider", with.name()).param("amount", amount).query(UUID.class).single();
+            var made = jdbc.sql("INSERT INTO payments (" + column + ", additional_charge_id, provider, amount) VALUES (:booking, :charge, :provider, :amount) RETURNING id")
+                    .param("booking", in.bookingId()).param("charge", chargeId, Types.OTHER).param("provider", with.name()).param("amount", amount).query(UUID.class).single();
             history.record(StatusHistory.Kind.PAYMENT, made, null, Status.INITIATED.name(), CurrentUser.id(), null);
             return made;
         });
         var checkout = with.start(id, amount);
         jdbc.sql("UPDATE payments SET provider_reference = ?, updated_at = now() WHERE id = ?").params(checkout.reference(), id).update();
-        return new View(id, bookingId, chargeId, amount, Status.INITIATED, checkout.checkoutUrl(), isTest());
+        return new View(id, in.bookingId(), chargeId, car ? Service.CAR_SHARING : Service.VAN, amount, Status.INITIATED, checkout.checkoutUrl(), isTest());
     }
 
     @Transactional(readOnly = true)
     View get(UUID id) {
         var row = own(id);
-        return new View(row.id(), row.bookingId(), row.additionalChargeId(), row.amount(), row.status(), null, isTest());
+        return new View(row.id(), row.anyBookingId(), row.additionalChargeId(), row.service(), row.amount(), row.status(), null, isTest());
     }
 
     /** The passenger plays the bank. Exists only with the sandbox. */
@@ -123,10 +142,25 @@ class Payments {
             set(row, Status.REFUND_PENDING, "Amount " + event.amount() + " " + event.currency() + " does not fit");
             return;
         }
+        if (row.service() == Service.CAR_SHARING) {
+            paidCar(row);
+            return;
+        }
         switch (row.additionalChargeId() == null ? bookings.confirm(row.bookingId()) : charges.confirm(row.additionalChargeId())) {
             case CONFIRMED -> set(row, Status.SUCCESS, null);
             case ALREADY_CONFIRMED -> set(row, Status.REFUND_PENDING, "This was already paid");
             case NOT_POSSIBLE -> set(row, Status.REFUND_PENDING, "The money came too late");
+        }
+    }
+
+    /** The database confirms a shared seat only when its payment is there, so the payment is marked first. */
+    private void paidCar(Row row) {
+        set(row, Status.SUCCESS, null);
+        var paid = new Row(row.id(), null, row.csBookingId(), null, row.amount(), Status.SUCCESS);
+        switch (carBookings.confirm(row.csBookingId())) {
+            case CONFIRMED -> { }
+            case ALREADY_CONFIRMED -> set(paid, Status.REFUND_PENDING, "This was already paid");
+            case NOT_POSSIBLE -> set(paid, Status.REFUND_PENDING, "The money came too late");
         }
     }
 
@@ -153,7 +187,7 @@ class Payments {
     }
 
     private Row own(UUID id) {
-        return jdbc.sql(SELECT + "WHERE id = ?").param(id).query(Row.class).optional().filter(row -> bookings.isOwn(row.bookingId()))
+        return jdbc.sql(SELECT + "WHERE id = ?").param(id).query(Row.class).optional().filter(row -> row.csBookingId() == null ? bookings.isOwn(row.bookingId()) : carBookings.isOwn(row.csBookingId()))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PAYMENT_NOT_FOUND", "There is no such payment."));
     }
 

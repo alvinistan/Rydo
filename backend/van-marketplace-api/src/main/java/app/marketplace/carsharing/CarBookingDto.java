@@ -1,0 +1,63 @@
+package app.marketplace.carsharing;
+
+import app.marketplace.locations.Places;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+final class CarBookingDto {
+
+    private CarBookingDto() {}
+
+    @Schema(name = "CarBookingStatus")
+    enum Status { PENDING_PAYMENT, CONFIRMED, COMPLETED, CANCELLED, EXPIRED, NO_SHOW }
+
+    @Schema(name = "CarTicketStatus")
+    enum TicketStatus { ISSUED, BOARDED, CANCELLED }
+
+    @Schema(name = "CarBookingPassengerInput")
+    record PassengerInput(
+            @NotNull @Min(1) Integer seatNo, @NotBlank @Size(max = 100) String fullName,
+            @Schema(description = "With the country, such as +94775550142") @NotNull @Pattern(regexp = "\\+[1-9]\\d{7,14}") String phone) {}
+
+    @Schema(name = "CarBookingInput")
+    record Input(
+            @NotNull UUID tripId, @NotNull UUID pickupStopId, @NotNull UUID dropoffStopId,
+            @Schema(description = "The price for a seat that the passenger saw. Refused when the owner has changed it") @NotNull BigDecimal seatPrice,
+            @Schema(description = "Needed only when the owner takes women only") @NotNull Boolean allWomen,
+            @Schema(description = "One for each seat") @NotEmpty @Size(max = 20) List<@Valid @NotNull PassengerInput> passengers) {}
+
+    @Schema(name = "CarBookingStop")
+    record StopView(@NotNull UUID id, @NotNull Places.Name place, @NotNull Instant at) {}
+
+    @Schema(name = "CarBookingPassenger")
+    record PassengerView(@NotNull Integer seatNo, @NotNull String seat, @NotNull String fullName, String phone) {}
+
+    @Schema(name = "CarTicket", description = "One for all seats of the booking")
+    record TicketView(@Schema(description = "The text of the QR code") @NotNull String qr, @NotNull TicketStatus status) {}
+
+    @Schema(name = "CarBooking")
+    record View(
+            @NotNull UUID id, @NotNull String reference, @NotNull Status status, @NotNull UUID tripId, @NotNull String car,
+            @Schema(description = "Only for a paid booking") String registrationNumber, @NotNull String owner,
+            @Schema(description = "Only for a paid booking, until the trip is over") String ownerPhone, @NotNull Places.Name from, @NotNull Places.Name to,
+            @NotNull Instant departsAt, @NotNull Instant arrivesAt, @NotNull StopView pickup, @NotNull StopView dropoff,
+            @NotNull List<PassengerView> passengers, @NotNull BigDecimal seatPrice, @NotNull BigDecimal fare,
+            @Schema(description = "Service fee of the platform") @NotNull BigDecimal fee, @NotNull BigDecimal total,
+            @Schema(description = "Until when the seats are kept for the payment") Instant heldUntil, @NotNull Integer freeCancellationHours,
+            @NotNull BigDecimal lateRefundPercent, @Schema(description = "Only for a paid booking") TicketView ticket, @NotNull Instant createdAt) {}
+
+    @Schema(name = "CarTripPassenger")
+    record TripPassenger(
+            @NotNull String booking, @NotNull String seat, @NotNull String fullName, @Schema(description = "Until the trip is over") String phone,
+            @NotNull StopView pickup, @NotNull StopView dropoff, @NotNull BigDecimal seatPrice) {}
+}
