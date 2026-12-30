@@ -481,8 +481,7 @@ COMMENT ON COLUMN business_rules.owner_id IS 'Set when the rule is for one compa
 COMMENT ON COLUMN business_rules.product_type IS 'Set when the rule is for one product only.';
 COMMENT ON COLUMN business_rules.effective IS 'From and until when the rule applies. Never starts in the past.';
 
--- The defaults given by the project owner on 30 December 2026. TRANSFER_DIFFERENCE has none yet: what is left
--- after a move is held until an admin sets the policy. In TRANSFER_REFUSAL the right to refuse is
+-- The defaults given by the project owner on 30 December 2026. In TRANSFER_REFUSAL the right to refuse is
 -- theirs; the other values are suggested start values.
 INSERT INTO business_rules (rule_key, value, effective, reason) VALUES
   ('COMMISSION', '{"percent": 10}', tstzrange(now(), NULL), 'Default'),
@@ -490,6 +489,7 @@ INSERT INTO business_rules (rule_key, value, effective, reason) VALUES
   ('PAYOUT', '{"frequency": "WEEKLY", "weekday": 5, "minimumAmount": 0, "hoursAfterTrip": 0, "automatic": true}', tstzrange(now(), NULL), 'Default: every Friday'),
   ('CASH_PAYMENT', '{"enabled": false}', tstzrange(now(), NULL), 'Default: customers pay through the platform'),
   ('TRANSFER_DEADLINE', '{"hoursBeforeDeparture": 3}', tstzrange(now(), NULL), 'Default'),
+  ('TRANSFER_DIFFERENCE', '{"method": "SHARE", "platformPercent": 100, "firstCompanyPercent": 0}', tstzrange(now(), NULL), 'Default: the platform receives the difference'),
   ('TRANSFER_REFUSAL', '{"allowed": true, "refundPercent": 100, "offerOtherTrip": true, "answerUntilHours": 1, "withoutAnswer": "ACCEPT"}', tstzrange(now(), NULL), 'Default, everything except the right to refuse is suggested');
 
 CREATE FUNCTION business_rule(wanted_key text, for_owner uuid, for_product text, moment timestamptz) RETURNS business_rules

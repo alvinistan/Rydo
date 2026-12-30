@@ -73,7 +73,7 @@ sequenceDiagram
 | P8 | Closed statements and the division of a price never change. Corrections are new lines |
 | P9 | If a refund comes after the payout, the owner's share is taken from the next payouts |
 | P10 | After a late cancellation the commission applies to what the customer did not get back. With 50% of LKR 4,800: platform 240, owner 2,160 |
-| P11 | After a transfer the receiving company is paid its own seat price, at most what is left after the one commission. The first company gets nothing from the trip. The [difference](../SRS/seat-reservation-and-full-van-hire.md) is held until the admin's policy decides |
+| P11 | After a transfer the receiving company is paid its own seat price, at most what is left after the one commission. The first company gets nothing from the trip. The [difference](../SRS/seat-reservation-and-full-van-hire.md) goes to the platform, unless the admin sets another policy |
 | P12 | Cash is off until the admin allows it, for everyone or for one company. The commission is the same as online. The company owes it, and it is taken from the next payouts |
 | P13 | A seat booking stores which version of the transfer notice the customer accepted |
 | P14 | Every payout setting must be filled in. Nothing falls back to a number in the code |
@@ -104,7 +104,7 @@ The owner enters bank, branch, account number and name, and uploads a photo of t
 | Waiting time after the trip | 0 hours |
 | Payouts sent automatically, or after an admin approves | Automatically |
 | Cash payment | Off |
-| Difference after a move: platform, first company, shared, or decided each time | Not set |
+| Difference after a move: platform, first company, shared, or decided each time | Platform |
 
 Each setting can apply to everyone, one owner or one product, has a start date and keeps its history.
 

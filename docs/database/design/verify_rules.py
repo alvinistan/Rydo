@@ -812,7 +812,21 @@ def moved_trip(price=4000, done=True):
 
 HELD = "SELECT sum(customer_amount),sum(commission_amount),sum(provider_net),sum(held_amount),sum(platform_amount) FROM commissions WHERE booking_id=%s"
 b, a, z = moved_trip()
-with connect() as c: check("D1 the example: customer 4,800, commission 480, Jana 4,000, difference 320 held", c.execute(HELD, (b,)).fetchone() == (4800, 480, 4000, 320, 0))
+with connect() as c: check("D1 the example: customer 4,800, commission 480, Jana 4,000, difference 320", c.execute(HELD, (b,)).fetchone() == (4800, 480, 4000, 320, 0))
+with connect() as c: check("D1 by default the platform receives the 320", allocate(c, b) == (320, 0))
+with connect() as c: check("D1 the platform has 800 in total", one(c, "SELECT sum(commission_amount)+sum(platform_amount) FROM commissions WHERE booking_id=%s", b) == 800)
+b, a, z = moved_trip(5000)
+with connect() as c: check("D8 Jana's price is 5,000: Jana 4,320, platform 480, customer still 4,800", c.execute(HELD, (b,)).fetchone() == (4800, 480, 4320, 0, 0))
+n4, _, _ = published(300, "SEAT_ONLY", 11, 4800); j4, _, _ = published(301, "SEAT_ONLY", 11, 4000)
+b, _ = paid_booking(n4, [1, 2]); paid_booking(j4, list(range(1, 10)))
+with connect() as c: transfer(c, [b], n4, j4)
+finish(j4)
+with connect() as c: gave = allocate(c, b); s, z = settle(c, own[j4], *week(0)), settle(c, own[n4], *week(0))
+with connect() as c: check("D1 whole trip, 9 own and 2 moved customers: Jana is paid 40,400, Nila 0, platform 4,560 and 640",
+                           (c.execute(LINES, (s,)).fetchone(), c.execute(LINES, (z,)).fetchone(), gave) ==
+                           ((36000, 3600, 8000, 0, 0, 40400, "APPROVED"), (9600, 960, -8640, 0, 0, 0, "CARRIED"), (640, 0)))
+with connect() as c: c.execute("UPDATE business_rules SET effective=tstzrange(lower(effective),now()) WHERE rule_key='TRANSFER_DIFFERENCE'")
+b, a, z = moved_trip()
 with connect() as c: check("D2 without a policy the difference stays held", allocate(c, b) == "NO_POLICY")
 with connect() as c: s = settle(c, own[z], *week(0))
 with connect() as c: check("D2 Jana's 4,000 is paid out all the same", c.execute(LINES, (s,)).fetchone() == (0, 0, 4000, 0, 0, 4000, "APPROVED"))

@@ -73,20 +73,20 @@ The platform takes its commission once, when the booking is made. The receiving 
 | Platform commission, 10%, once | LKR 480 | LKR 480 |
 | Left | LKR 4,320 | LKR 4,320 |
 | Jana Travels receives | LKR 4,000 | LKR 4,320 |
-| Difference | LKR 320 | LKR 0 |
+| Difference, by default to the platform | LKR 320 | LKR 0 |
+| **Platform in total** | **LKR 800** | **LKR 480** |
 | Nila Travels receives | LKR 0 | LKR 0 |
 
-The first column is the owner's example. The limit in the second column is an assumption: a higher payout would have to come from the customer or from the commission.
+The project owner confirmed both columns on 30 December 2026. The customer never pays extra, and the platform never pays out more than it received.
 
 **Who gets the difference** is a policy in the admin dashboard:
 
 | Choice | Effect on LKR 320 |
 |---|---|
-| Not set (now) | It is held. Nobody gets it, and Jana is paid all the same |
-| Platform keeps it | Platform 320 |
+| **Platform keeps it (default)** | Platform 320 |
 | First company gets it | Nila 320 |
 | Shared, with percentages | For example 160 each |
-| Admin decides each time | Held until an admin decides and gives a reason |
+| Admin decides each time | Held until an admin decides and gives a reason. Jana is paid all the same |
 
 The money trail of a booking has one line for each step, and lines are never edited:
 
@@ -95,7 +95,7 @@ The money trail of a booking has one line for each step, and lines are never edi
 | BOOKING | Nila | 4,800 | 480 | 4,320 | |
 | TRANSFER_OUT | Nila | | | -4,320 | |
 | TRANSFER_IN | Jana | | | 4,000 | |
-| DIFFERENCE | nobody yet | | | | 320 |
+| DIFFERENCE | held until the trip is finished | | | | 320 |
 
 When the difference is given out, a second DIFFERENCE line takes it out of "held", and a DIFFERENCE_SHARE line shows each receiver and the policy. A refund adds a REFUND line. The move itself is stored with who decided it, when and why.
 
@@ -104,9 +104,9 @@ When the difference is given out, a second DIFFERENCE line takes it out of "held
 | M1 | The trail shows the booking, the commission, the move, the adjustment of the first company and the receiving company |
 | M2 | A booking has one commission line. The database refuses a second one |
 | M3 | This also holds when a customer is moved more than once: only the last company earns |
-| M4 | With cash, Jana collects LKR 4,800, earns 4,000 and owes the platform 800: the commission of 480 and the held 320 |
+| M4 | With cash, Jana collects LKR 4,800, earns 4,000 and owes the platform 800: the commission of 480 and the difference of 320 |
 | D1 | The difference is a line of its own and is never added to the receiving company |
-| D2 | Without a policy it stays held. This does not delay the payout of the receiving company |
+| D2 | Until it is given out it is held, also when a policy has been ended without a new one. This does not delay the payout of the receiving company |
 | D3 | It is given out once, and the trail shows to whom and under which policy |
 | D4 | The policy in force at the move applies. If there was none, the policy in force when it is given out applies |
 | D5 | It is given out only after the trip is finished |
@@ -126,7 +126,7 @@ A company whose price after commission is higher than what is left earns less th
 | Owner payouts | Every Friday | `PAYOUT` |
 | Transfer deadline | 3 hours before departure | `TRANSFER_DEADLINE` |
 | Cash payment | Off | `CASH_PAYMENT` |
-| Difference after a move | **Not set**, so it is held | `TRANSFER_DIFFERENCE` |
+| Difference after a move | The platform receives it | `TRANSFER_DIFFERENCE` |
 | Refusing a transfer | Allowed. *Suggested:* 100% back, another trip is offered, answer until 1 hour before departure, silence means travelling | `TRANSFER_REFUSAL` |
 
 A rule can apply to everyone, to one company or to one product. The most specific one wins.
@@ -154,8 +154,6 @@ The transfer deadline and the refusal policy are the rules in force at the momen
 
 | Question | Until answered |
 |---|---|
-| Who gets the difference after a move? | It is held |
-| Is the limit right for a receiving company with a higher price? | It gets what is left after the commission |
 | Are the suggested values for refusing a transfer right? | The suggested values apply. An admin can change them at any time |
 
 ## 6. Assumptions
