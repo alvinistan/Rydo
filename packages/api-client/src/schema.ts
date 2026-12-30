@@ -4,6 +4,74 @@
  */
 
 export interface paths {
+    "/api/v1/additional-charges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask the group that hired the van of an own trip to approve an extra charge */
+        post: operations["askForCharge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/additional-charges/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The passenger agrees to pay this */
+        post: operations["approveCharge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/additional-charges/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The passenger does not agree. The trip goes ahead */
+        post: operations["rejectCharge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/additional-charges/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The company takes back a charge that is not paid */
+        post: operations["withdrawCharge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/bank-accounts": {
         parameters: {
             query?: never;
@@ -879,6 +947,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bookings/full-van": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hold a whole van at its fixed price while the passenger pays. The same key gives the same booking */
+        post: operations["bookVan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bookings/{id}": {
         parameters: {
             query?: never;
@@ -888,6 +973,23 @@ export interface paths {
         };
         /** One own booking */
         get: operations["getBooking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/additional-charges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Extra charges of an own booking, the newest first */
+        get: operations["listBookingCharges"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1580,7 +1682,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Start the online payment of an own booking */
+        /** Start the online payment of an own booking or of an extra charge that was approved */
         post: operations["startPayment"];
         delete?: never;
         options?: never;
@@ -1684,6 +1786,160 @@ export interface paths {
         get: operations["getPlace"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/private-hires/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Requests that a van of the own company could drive, and those it has answered */
+        get: operations["listHireLeads"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/private-hires/leads/{id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Not interested in this request */
+        post: operations["dismissHireLead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/private-hires/leads/{id}/vans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Own vans and drivers that are free for this request */
+        get: operations["listHireVans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/private-hires/quotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a price. It cannot be changed, only withdrawn */
+        post: operations["sendHireQuote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/private-hires/quotes/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reserve the van at this price while the passenger pays. Asking twice gives the same booking */
+        post: operations["acceptHireQuote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/private-hires/quotes/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take back a price that nobody has accepted */
+        post: operations["withdrawHireQuote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/private-hires/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Own requests with the prices, the newest first */
+        get: operations["listHireRequests"];
+        put?: never;
+        /** Ask companies for a price */
+        post: operations["askForVan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/private-hires/requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One own request with its prices */
+        get: operations["getHireRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/private-hires/requests/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop asking */
+        post: operations["cancelHireRequest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1857,6 +2113,23 @@ export interface paths {
         get: operations["getTrip"];
         /** Change a draft */
         put: operations["updateTrip"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/{id}/additional-charges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Extra charges of an own trip whose van is hired */
+        get: operations["listTripCharges"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -2380,26 +2653,32 @@ export interface components {
             /** Format: uuid */
             id: string;
             lateRefundPercent: number;
+            /** Format: int32 */
+            passengerCount: number;
             passengers: components["schemas"]["BookingPassenger"][];
             pickup: components["schemas"]["BookingStop"];
             product: string;
             reference: string;
             /** @description Only for a confirmed booking */
             registrationNumber?: string;
-            seatPrice: number;
+            /** @description Empty for a whole van */
+            seatPrice?: number;
             /** @enum {string} */
             status: "PENDING_PAYMENT" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "EXPIRED" | "NO_SHOW";
             to: components["schemas"]["PlaceName"];
             /** Format: uuid */
             tripId: string;
+            /** @enum {string} */
+            type: "SEAT" | "WHOLE_VEHICLE";
             vehicle: string;
         };
         BookingPassenger: {
             fullName: string;
             phone?: string;
-            seat: string;
+            /** @description Empty for the contact person of a whole van */
+            seat?: string;
             /** Format: int32 */
-            seatNo: number;
+            seatNo?: number;
         };
         BookingPassengerInput: {
             fullName: string;
@@ -2788,6 +3067,31 @@ export interface components {
             pickup: boolean;
             place: components["schemas"]["PlaceName"];
         };
+        Charge: {
+            amount: number;
+            /** Format: uuid */
+            bookingId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            decidedAt?: string;
+            /** Format: uuid */
+            id: string;
+            note: string;
+            /** @enum {string} */
+            status: "PENDING_APPROVAL" | "APPROVED" | "REJECTED" | "WITHDRAWN" | "PAID";
+            /** @enum {string} */
+            type: "WAITING" | "EXTRA_STOP" | "ROUTE_CHANGE" | "NIGHT" | "TOLL" | "PARKING" | "OTHER";
+        };
+        ChargeInput: {
+            amount: number;
+            /** @description What the passenger reads */
+            note: string;
+            /** Format: uuid */
+            tripId: string;
+            /** @enum {string} */
+            type: "WAITING" | "EXTRA_STOP" | "ROUTE_CHANGE" | "NIGHT" | "TOLL" | "PARKING" | "OTHER";
+        };
         CheckHistoryEntry: {
             /** Format: date-time */
             at: string;
@@ -3027,6 +3331,135 @@ export interface components {
             /** @example +94771234567 */
             phone: string;
         };
+        HireAcceptance: {
+            /** @description The person whom the driver can call */
+            fullName: string;
+            /** @description With the country, such as +94775550142 */
+            phone: string;
+        };
+        HireBooking: {
+            /** Format: uuid */
+            bookingId: string;
+        };
+        HireDriverChoice: {
+            fullName: string;
+            /** Format: uuid */
+            id: string;
+        };
+        HireQuote: {
+            airConditioned: boolean;
+            /**
+             * Format: uuid
+             * @description Only for the passenger who has accepted this price
+             */
+            bookingId?: string;
+            company: string;
+            extraHourPrice?: number;
+            fuelIncluded: boolean;
+            /** Format: uuid */
+            id: string;
+            parkingIncluded: boolean;
+            price: number;
+            /** Format: int32 */
+            seats: number;
+            /**
+             * @description ACCEPTED: the passenger pays or has paid. DECLINED: another company got the trip
+             * @enum {string}
+             */
+            status: "OFFERED" | "ACCEPTED" | "DECLINED" | "EXPIRED" | "WITHDRAWN";
+            tollsIncluded: boolean;
+            vehicle: string;
+            /** Format: int32 */
+            waitingHoursIncluded: number;
+        };
+        HireQuoteInput: {
+            /** Format: uuid */
+            driverId: string;
+            extraHourPrice?: number;
+            fuelIncluded: boolean;
+            parkingIncluded: boolean;
+            price: number;
+            /** Format: uuid */
+            requestId: string;
+            tollsIncluded: boolean;
+            /** Format: uuid */
+            vehicleId: string;
+            /** Format: int32 */
+            waitingHoursIncluded: number;
+        };
+        HireRequest: {
+            airConditioned: boolean;
+            /** Format: date-time */
+            answersUntil: string;
+            /**
+             * Format: date-time
+             * @description Estimated
+             */
+            arrivesAt: string;
+            /** Format: uuid */
+            categoryId?: string;
+            /** Format: date-time */
+            departsAt: string;
+            /** Format: int32 */
+            distanceKm: number;
+            from: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            largeBags: number;
+            note?: string;
+            /** Format: int32 */
+            passengers: number;
+            /**
+             * Format: date-time
+             * @description Until when a price can be accepted
+             */
+            pricesUntil: string;
+            /** @description The cheapest first. A company sees only its own */
+            quotes: components["schemas"]["HireQuote"][];
+            /** @enum {string} */
+            status: "OPEN" | "ACCEPTED" | "EXPIRED" | "CANCELLED";
+            to: components["schemas"]["PlaceName"];
+        };
+        HireRequestInput: {
+            airConditioned: boolean;
+            /**
+             * Format: uuid
+             * @description The size that the passenger would like
+             */
+            categoryId?: string;
+            /** Format: date-time */
+            departsAt: string;
+            /** Format: uuid */
+            fromId: string;
+            /** Format: int32 */
+            largeBags: number;
+            note?: string;
+            /** Format: int32 */
+            passengers: number;
+            /** Format: uuid */
+            toId: string;
+        };
+        HireSeatTrip: {
+            /** Format: date-time */
+            departsAt: string;
+            from: components["schemas"]["PlaceName"];
+            to: components["schemas"]["PlaceName"];
+        };
+        HireVanChoice: {
+            airConditioned: boolean;
+            commissionPercent: number;
+            /** @description The usual driver comes first */
+            drivers: components["schemas"]["HireDriverChoice"][];
+            /** @description Seat trips without customers that pause while the passenger pays */
+            givesWay: components["schemas"]["HireSeatTrip"][];
+            /** Format: uuid */
+            id: string;
+            registrationNumber: string;
+            /** Format: int32 */
+            seats: number;
+            title: string;
+        };
         LoginCodeCheck: {
             code: string;
             /** @description Language of a new account */
@@ -3110,6 +3543,11 @@ export interface components {
             amount: number;
             /** Format: uuid */
             bookingId: string;
+            /**
+             * Format: uuid
+             * @description Set when this pays an extra charge
+             */
+            chargeId?: string;
             /** @description Where the passenger pays */
             checkoutUrl?: string;
             /** Format: uuid */
@@ -3122,8 +3560,13 @@ export interface components {
         PaymentInput: {
             /** Format: uuid */
             bookingId: string;
-            /** @description The version of the notice that the van may change, which the passenger accepted */
-            transferNotice: string;
+            /**
+             * Format: uuid
+             * @description Set to pay an approved extra charge of the booking and not its fare
+             */
+            chargeId?: string;
+            /** @description The version of the notice that the van may change, which the passenger accepted. Needed for seats, not for a whole van */
+            transferNotice?: string;
         };
         Place: {
             areaEn: string;
@@ -3421,8 +3864,11 @@ export interface components {
             /** @description The text of the QR code */
             qr: string;
             reference: string;
-            /** Format: int32 */
-            seatNo: number;
+            /**
+             * Format: int32
+             * @description Empty for a ticket for the whole van
+             */
+            seatNo?: number;
             /** @enum {string} */
             status: "ISSUED" | "BOARDED" | "CANCELLED" | "EXPIRED";
         };
@@ -3561,9 +4007,12 @@ export interface components {
             dropoff: components["schemas"]["BookingStop"];
             fare: number;
             fullName: string;
+            /** Format: int32 */
+            people: number;
             phone?: string;
             pickup: components["schemas"]["BookingStop"];
-            seat: string;
+            /** @description Empty for the contact person of a whole van */
+            seat?: string;
         };
         TripSeat: {
             /** Format: int32 */
@@ -3612,6 +4061,20 @@ export interface components {
             id: string;
             registrationNumber: string;
             title: string;
+        };
+        VanBookingInput: {
+            /** Format: uuid */
+            dropoffStopId: string;
+            /** @description The person whom the driver can call */
+            fullName: string;
+            /** Format: int32 */
+            passengers: number;
+            /** @description With the country, such as +94775550142 */
+            phone: string;
+            /** Format: uuid */
+            pickupStopId: string;
+            /** Format: uuid */
+            tripId: string;
         };
         Vehicle: {
             airConditioned: boolean;
@@ -3927,6 +4390,96 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    askForCharge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChargeInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Charge"];
+                };
+            };
+        };
+    };
+    approveCharge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Charge"];
+                };
+            };
+        };
+    };
+    rejectCharge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Charge"];
+                };
+            };
+        };
+    };
+    withdrawCharge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Charge"];
+                };
+            };
+        };
+    };
     listBankAccounts: {
         parameters: {
             query?: never;
@@ -5231,6 +5784,32 @@ export interface operations {
             };
         };
     };
+    bookVan: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VanBookingInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
+                };
+            };
+        };
+    };
     getBooking: {
         parameters: {
             query?: never;
@@ -5249,6 +5828,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Booking"];
+                };
+            };
+        };
+    };
+    listBookingCharges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Charge"][];
                 };
             };
         };
@@ -6572,6 +7173,228 @@ export interface operations {
             };
         };
     };
+    listHireLeads: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HireRequest"][];
+                };
+            };
+        };
+    };
+    dismissHireLead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listHireVans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HireVanChoice"][];
+                };
+            };
+        };
+    };
+    sendHireQuote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HireQuoteInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HireRequest"];
+                };
+            };
+        };
+    };
+    acceptHireQuote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HireAcceptance"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HireBooking"];
+                };
+            };
+        };
+    };
+    withdrawHireQuote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HireRequest"];
+                };
+            };
+        };
+    };
+    listHireRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HireRequest"][];
+                };
+            };
+        };
+    };
+    askForVan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HireRequestInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HireRequest"];
+                };
+            };
+        };
+    };
+    getHireRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HireRequest"];
+                };
+            };
+        };
+    };
+    cancelHireRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HireRequest"];
+                };
+            };
+        };
+    };
     getRoadTravel: {
         parameters: {
             query: {
@@ -6890,6 +7713,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Trip"];
+                };
+            };
+        };
+    };
+    listTripCharges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Charge"][];
                 };
             };
         };

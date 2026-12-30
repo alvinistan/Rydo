@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import type { Booking } from "./api";
+import { HireRequests } from "./hire/hire-requests";
 import { RouteLine } from "./route-line";
 
 const states = {
@@ -38,6 +39,7 @@ export function MyTripsPage() {
           </Button>
         </Card>
       )}
+      <HireRequests />
       <List title={t("mineComing")} bookings={coming} />
       <List title={t("minePast")} bookings={past} />
     </div>
@@ -64,7 +66,7 @@ function List({ title, bookings }: { title: string; bookings: Booking[] }) {
                 </div>
                 <RouteLine on={booking.pickup} off={booking.dropoff} />
                 <p className="text-muted">
-                  {t("seatMany", { labels: booking.passengers.map((person) => person.seat).join(", ") })} · {booking.company}
+                  {booking.type === "WHOLE_VEHICLE" ? t("hireVan") : t("seatMany", { labels: booking.passengers.map((person) => person.seat).join(", ") })} · {booking.company}
                 </p>
                 {isPayable(booking) && (
                   <Button asChild>

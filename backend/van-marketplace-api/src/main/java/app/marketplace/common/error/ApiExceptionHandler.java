@@ -3,6 +3,7 @@ package app.marketplace.common.error;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -30,6 +31,13 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler({AccessDeniedException.class, AuthenticationException.class})
     void security(RuntimeException e) {
         throw e;
+    }
+
+    /** Two changes waited for each other and the database ended one of them. Nothing of it was saved. */
+    @ExceptionHandler(PessimisticLockingFailureException.class)
+    ProblemDetail collided(PessimisticLockingFailureException e) {
+        log.warn("Two changes collided: {}", e.getMostSpecificCause().getMessage());
+        return Problems.of(HttpStatus.CONFLICT, "TRY_AGAIN", "Somebody changed this at the same moment. Please try again.");
     }
 
     @ExceptionHandler(Exception.class)

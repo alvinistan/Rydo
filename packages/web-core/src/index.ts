@@ -37,6 +37,7 @@ export { LicenceForm } from "./company/licence-form";
 export { Message } from "./company/message";
 export { photoViews, VehiclePhotos } from "./company/vehicle-photos";
 export { useConfig } from "./backend";
+export { type Charge, chargeKinds } from "./charges";
 export { NotFoundPage } from "./pages";
 export { changeLanguage, i18n, startI18n } from "./i18n";
 export { errorText } from "./errors";

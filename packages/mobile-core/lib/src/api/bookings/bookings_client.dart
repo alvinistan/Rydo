@@ -7,6 +7,7 @@ import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 import 'models/booking.dart' as models show Booking;
 import 'models/seat_booking_input.dart' as models show SeatBookingInput;
 import 'models/trip_passenger.dart' as models show TripPassenger;
+import 'models/van_booking_input.dart' as models show VanBookingInput;
 
 class BookingsClient {
   BookingsClient(this._transport);
@@ -68,6 +69,41 @@ class BookingsClient {
     );
     final response = await _transport.request<dynamic>(
       "/api/v1/bookings",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.Booking.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Hold a whole van at its fixed price while the passenger pays. The same key gives the same booking
+  Future<models.Booking> bookVan({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String idempotencyKey,
+    required models.VanBookingInput body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+        "Idempotency-Key": idempotencyKey,
+      },
+      validateStatus: (status) => status != null && (status == 201),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/bookings/full-van",
       options: _options,
       data: convert.jsonEncode(body),
       cancelToken: cancelToken,

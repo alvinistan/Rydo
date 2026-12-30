@@ -6,7 +6,9 @@ import app.marketplace.common.error.ApiException;
 import app.marketplace.common.security.CurrentUser;
 import app.marketplace.payments.PaymentDto.Status;
 import app.marketplace.payments.PaymentDto.View;
+import app.marketplace.privatehire.Charges;
 import java.math.BigDecimal;
+import java.sql.Types;
 import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -18,55 +20,58 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Online payments of bookings. Only a signed message of the provider says that money has arrived. */
+/** Online payments of bookings and of their extra charges. Only a signed message of the provider says that money has arrived. */
 @Service
 @Transactional
 class Payments {
 
     private static final Logger log = LoggerFactory.getLogger(Payments.class);
 
-    private record Row(UUID id, UUID bookingId, BigDecimal amount, Status status) {}
+    private record Row(UUID id, UUID bookingId, UUID additionalChargeId, BigDecimal amount, Status status) {}
 
-    private static final String SELECT = "SELECT id, booking_id, amount, status FROM payments ";
+    private static final String SELECT = "SELECT id, booking_id, additional_charge_id, amount, status FROM payments ";
 
     private final JdbcClient jdbc;
     private final Bookings bookings;
+    private final Charges charges;
     private final StatusHistory history;
     private final Optional<PaymentProvider> provider;
 
     Payments(
-            JdbcClient jdbc, Bookings bookings, StatusHistory history, Optional<PaymentProvider> provider,
+            JdbcClient jdbc, Bookings bookings, Charges charges, StatusHistory history, Optional<PaymentProvider> provider,
             @Value("${marketplace.payments.provider}") String configured) {
         if (provider.isEmpty() && !configured.equals("none")) {
             throw new IllegalStateException("Unknown PAYMENT_PROVIDER: " + configured);
         }
         this.jdbc = jdbc;
         this.bookings = bookings;
+        this.charges = charges;
         this.history = history;
         this.provider = provider;
     }
 
     /** Asking twice gives the same payment, as long as it has not failed. */
-    View initialize(UUID bookingId, String transferNotice) {
+    View initialize(UUID bookingId, UUID chargeId, String transferNotice) {
         var with = provider();
-        var due = bookings.due(bookingId, transferNotice);
-        var open = jdbc.sql(SELECT + "WHERE booking_id = ? AND provider = ? AND status IN ('INITIATED','PENDING')").params(bookingId, with.name())
-                .query(Row.class).optional();
+        var amount = chargeId == null ? bookings.due(bookingId, transferNotice).amount() : charges.due(bookingId, chargeId);
+        var open = jdbc.sql(SELECT + """
+                WHERE booking_id = :booking AND additional_charge_id IS NOT DISTINCT FROM :charge AND provider = :provider AND status IN ('INITIATED','PENDING')
+                """).param("booking", bookingId).param("charge", chargeId, Types.OTHER).param("provider", with.name()).query(Row.class).optional();
         var id = open.map(Row::id).orElseGet(() -> {
-            var made = jdbc.sql("INSERT INTO payments (booking_id, provider, amount) VALUES (?, ?, ?) RETURNING id")
-                    .params(bookingId, with.name(), due.amount()).query(UUID.class).single();
+            var made = jdbc.sql("INSERT INTO payments (booking_id, additional_charge_id, provider, amount) VALUES (:booking, :charge, :provider, :amount) RETURNING id")
+                    .param("booking", bookingId).param("charge", chargeId, Types.OTHER).param("provider", with.name()).param("amount", amount).query(UUID.class).single();
             history.record(StatusHistory.Kind.PAYMENT, made, null, Status.INITIATED.name(), CurrentUser.id(), null);
             return made;
         });
-        var checkout = with.start(id, due.amount());
+        var checkout = with.start(id, amount);
         jdbc.sql("UPDATE payments SET provider_reference = ?, updated_at = now() WHERE id = ?").params(checkout.reference(), id).update();
-        return new View(id, bookingId, due.amount(), Status.INITIATED, checkout.checkoutUrl(), isTest());
+        return new View(id, bookingId, chargeId, amount, Status.INITIATED, checkout.checkoutUrl(), isTest());
     }
 
     @Transactional(readOnly = true)
     View get(UUID id) {
         var row = own(id);
-        return new View(row.id(), row.bookingId(), row.amount(), row.status(), null, isTest());
+        return new View(row.id(), row.bookingId(), row.additionalChargeId(), row.amount(), row.status(), null, isTest());
     }
 
     /** The passenger plays the bank. Exists only with the sandbox. */
@@ -88,7 +93,7 @@ class Payments {
         var isNew = jdbc.sql("""
                 INSERT INTO payment_events (payment_id, provider, provider_event_id, event_type, payload)
                 VALUES (:payment, :provider, :event, :type, :payload::jsonb) ON CONFLICT DO NOTHING
-                """).param("payment", row == null ? null : row.id(), java.sql.Types.OTHER).param("provider", name).param("event", event.eventId())
+                """).param("payment", row == null ? null : row.id(), Types.OTHER).param("provider", name).param("event", event.eventId())
                 .param("type", event.paid() ? "PAID" : "FAILED").param("payload", body).update() == 1;
         if (row == null) {
             log.error("A message of {} is about an unknown payment: event {}", name, event.eventId());
@@ -112,13 +117,13 @@ class Payments {
 
     private void paid(Row row, PaymentProvider.Event event) {
         if (event.amount().compareTo(row.amount()) != 0 || !"LKR".equals(event.currency())) {
-            log.error("Payment {} has another amount than the booking", row.id());
+            log.error("Payment {} has another amount than was asked for", row.id());
             set(row, Status.REFUND_PENDING, "Amount " + event.amount() + " " + event.currency() + " does not fit");
             return;
         }
-        switch (bookings.confirm(row.bookingId())) {
+        switch (row.additionalChargeId() == null ? bookings.confirm(row.bookingId()) : charges.confirm(row.additionalChargeId())) {
             case CONFIRMED -> set(row, Status.SUCCESS, null);
-            case ALREADY_CONFIRMED -> set(row, Status.REFUND_PENDING, "The booking was already paid");
+            case ALREADY_CONFIRMED -> set(row, Status.REFUND_PENDING, "This was already paid");
             case NOT_POSSIBLE -> set(row, Status.REFUND_PENDING, "The money came too late");
         }
     }

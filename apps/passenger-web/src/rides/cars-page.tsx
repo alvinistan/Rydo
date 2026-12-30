@@ -24,7 +24,7 @@ export function CarsPage() {
   const asked = writeSearch(search);
   return (
     <div className="flex flex-col gap-6">
-      <SearchForm key={`form ${asked}`} start={search} cars />
+      <SearchForm key={`form ${asked}`} start={search} page="/cars" />
       {search.from && search.to ? <Results key={asked} asked={asked} /> : <Title />}
     </div>
   );

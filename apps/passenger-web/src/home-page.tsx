@@ -38,22 +38,22 @@ export function HomePage() {
         </div>
         {service === "goSeats" ? (
           <SearchForm />
+        ) : service === "goVan" ? (
+          <SearchForm key="van" page="/full-van" />
         ) : service === "goCar" && carsOpen ? (
           <div className="flex flex-col gap-3">
-            <SearchForm cars />
+            <SearchForm key="cars" page="/cars" />
             <Link to="/share-your-car" className="inline-flex min-h-11 items-center self-start font-semibold text-white underline">
               {t("shareCar")}
             </Link>
           </div>
         ) : (
           <div role="status" className="rounded-2xl bg-surface p-5 text-navy">
-            <p className="font-semibold">{t("goSoon", { service: t(service) })}</p>
+            <p className="font-semibold">{t("goSoon", { service: t("goCar") })}</p>
             <p className="text-muted">{t("goSoonHelp")}</p>
-            {service === "goCar" && (
-              <Link to="/share-your-car" className="mt-3 inline-flex min-h-11 items-center font-semibold text-primary underline">
-                {t("shareCar")}
-              </Link>
-            )}
+            <Link to="/share-your-car" className="mt-3 inline-flex min-h-11 items-center font-semibold text-primary underline">
+              {t("shareCar")}
+            </Link>
           </div>
         )}
       </section>

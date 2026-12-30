@@ -3,11 +3,14 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
+import '../rides/data.dart' show carSharingOpenProvider;
+import '../rides/offer_screens.dart' show CarSharingClosed;
+import '../share/parts.dart' show Loaded;
 import 'parts.dart';
 import 'place_screen.dart';
 import 'search.dart';
 
-enum _Service { seats, van, car }
+enum Service { seats, van, car }
 
 class PassengerHome extends ConsumerStatefulWidget {
   const PassengerHome({super.key});
@@ -17,17 +20,18 @@ class PassengerHome extends ConsumerStatefulWidget {
 }
 
 class _PassengerHomeState extends ConsumerState<PassengerHome> {
-  _Service _service = _Service.seats;
+  Service _service = Service.seats;
 
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final brand = ref.watch(configProvider).value?.brandName;
-    String name(_Service service) => switch (service) {
-      _Service.seats => texts.goSeats,
-      _Service.van => texts.goVan,
-      _Service.car => texts.goCar,
+    String name(Service service) => switch (service) {
+      Service.seats => texts.goSeats,
+      Service.van => texts.goVan,
+      Service.car => texts.goCar,
     };
+    final carsOpen = _service == Service.car ? ref.watch(carSharingOpenProvider) : null;
     return Scaffold(
       appBar: AppBar(
         title: Image.asset('assets/logo.png', package: 'mobile_core', height: 36, semanticLabel: brand, excludeFromSemantics: brand == null),
@@ -57,9 +61,9 @@ class _PassengerHomeState extends ConsumerState<PassengerHome> {
                       spacing: 8,
                       children: [
                         for (final (service, icon) in [
-                          (_Service.seats, Icons.airline_seat_recline_normal),
-                          (_Service.van, Icons.airport_shuttle),
-                          (_Service.car, Icons.directions_car),
+                          (Service.seats, Icons.airline_seat_recline_normal),
+                          (Service.van, Icons.airport_shuttle),
+                          (Service.car, Icons.directions_car),
                         ])
                           Expanded(
                             child: _ServiceButton(
@@ -83,21 +87,14 @@ class _PassengerHomeState extends ConsumerState<PassengerHome> {
               spacing: 16,
               children: [
                 // Not removed for another service, so that nothing chosen is lost.
-                Offstage(offstage: _service != _Service.seats, child: const SearchForm()),
-                if (_service != _Service.seats)
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 12,
-                        children: [
-                          Heading(texts.goSoon(name(_service))),
-                          Text(texts.goSoonHelp),
-                          if (_service == _Service.car) OutlinedButton(onPressed: () => context.push('/share'), child: Text(texts.shareCar)),
-                        ],
-                      ),
-                    ),
+                Offstage(offstage: _service == Service.car && carsOpen?.value != true, child: SearchForm(_service)),
+                if (carsOpen case final open?)
+                  Loaded(
+                    open,
+                    retry: () => ref.invalidate(carSharingOpenProvider),
+                    builder: (open) => open
+                        ? OutlinedButton(onPressed: () => context.push('/share'), child: Text(texts.shareCar))
+                        : const CarSharingClosed(),
                   ),
               ],
             ),
@@ -146,7 +143,9 @@ class _ServiceButton extends StatelessWidget {
 }
 
 class SearchForm extends StatefulWidget {
-  const SearchForm({super.key});
+  const SearchForm(this.service, {super.key});
+
+  final Service service;
 
   @override
   State<SearchForm> createState() => _SearchFormState();
@@ -166,11 +165,29 @@ class _SearchFormState extends State<SearchForm> {
 
   bool get _wrong => _from == null || _to == null || _from!.id == _to!.id;
 
+  String get _path => switch (widget.service) {
+    Service.seats => '/trips',
+    Service.van => '/full-van',
+    Service.car => '/cars',
+  };
+
+  String _findText(Texts texts) => switch (widget.service) {
+    Service.seats => texts.goFind,
+    Service.van => texts.hireFind,
+    Service.car => texts.rideFind,
+  };
+
   void _find({bool daily = false}) {
     setState(() => _checked = true);
     if (_wrong) return;
     final search = Search(from: _from!.id, to: _to!.id, day: _date, people: _people);
-    context.push(address('/trips', {...search.query, if (daily) 'daily': '1'}));
+    context.push(address(_path, {...search.query, if (daily) 'daily': '1'}));
+  }
+
+  /// The places can still be chosen there.
+  void _ask() {
+    final search = Search(from: _from?.id ?? '', to: _to?.id ?? '', day: _date, people: _people);
+    context.push(address('/hire', search.query));
   }
 
   Future<void> _choosePlace(String title, void Function(PlaceName place) save) async {
@@ -208,37 +225,17 @@ class _SearchFormState extends State<SearchForm> {
               const Divider(height: 1),
               _row(Icons.calendar_today_outlined, texts.goDate, format.day(_date), _chooseDay),
               const Divider(height: 1),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
-                child: Row(
-                  spacing: 16,
-                  children: [
-                    const Icon(Icons.person_outline, color: AppColors.muted),
-                    Expanded(child: Text(texts.goPassengers)),
-                    IconButton(
-                      tooltip: '${texts.goPassengers}: ${_people - 1}',
-                      onPressed: _people > 1 ? () => setState(() => _people--) : null,
-                      icon: const Icon(Icons.remove_circle_outline),
-                    ),
-                    Semantics(
-                      liveRegion: true,
-                      child: Text('$_people', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-                    ),
-                    IconButton(
-                      tooltip: '${texts.goPassengers}: ${_people + 1}',
-                      onPressed: _people < Search.mostPeople ? () => setState(() => _people++) : null,
-                      icon: const Icon(Icons.add_circle_outline),
-                    ),
-                  ],
-                ),
-              ),
+              Counter(Icons.person_outline, texts.goPassengers, _people, 1, Search.mostPeople, (n) => setState(() => _people = n)),
             ],
           ),
         ),
         if (_checked && _wrong)
           Semantics(liveRegion: true, child: Text(texts.goPlaces, style: const TextStyle(color: AppColors.danger))),
-        FilledButton.icon(onPressed: _find, icon: const Icon(Icons.search), label: Text(texts.goFind)),
-        OutlinedButton.icon(
+        FilledButton.icon(onPressed: _find, icon: const Icon(Icons.search), label: Text(_findText(texts))),
+        if (widget.service == Service.van)
+          OutlinedButton.icon(onPressed: _ask, icon: const Icon(Icons.request_quote_outlined), label: Text(texts.hireAsk))
+        else if (widget.service == Service.seats)
+          OutlinedButton.icon(
           onPressed: () => _find(daily: true),
           icon: const Icon(Icons.calendar_today_outlined),
           label: Text(texts.goDaily),

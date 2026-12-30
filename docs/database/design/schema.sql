@@ -718,41 +718,71 @@ COMMENT ON TABLE driver_assignment_history IS 'Append-only record of vehicle-lev
 CREATE TABLE private_hire_requests (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   passenger_id uuid NOT NULL REFERENCES users,
-  pickup_label text NOT NULL, pickup_geo geography(Point,4326) NOT NULL,
-  destination_label text NOT NULL, destination_geo geography(Point,4326) NOT NULL,
-  departs_at timestamptz NOT NULL, returns_at timestamptz,
+  origin_id uuid NOT NULL REFERENCES locations,
+  destination_id uuid NOT NULL REFERENCES locations,
+  departs_at timestamptz NOT NULL,
+  arrives_at timestamptz NOT NULL,
   passenger_count smallint NOT NULL CHECK (passenger_count > 0),
-  luggage_note text,
+  large_bags smallint NOT NULL DEFAULT 0 CHECK (large_bags >= 0),
   category_id uuid REFERENCES vehicle_categories,
-  air_conditioned boolean,
-  preferences jsonb NOT NULL DEFAULT '{}',
-  status text NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN','QUOTED','ACCEPTED','EXPIRED','CANCELLED')),
-  expires_at timestamptz NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now()
+  air_conditioned boolean NOT NULL DEFAULT false,
+  note text,
+  status text NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN','ACCEPTED','EXPIRED','CANCELLED')),
+  answers_until timestamptz NOT NULL,
+  prices_until timestamptz NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (origin_id <> destination_id),
+  CHECK (arrives_at > departs_at),
+  CHECK (answers_until <= prices_until AND prices_until <= departs_at)
 );
-CREATE INDEX private_hire_requests_pickup_idx ON private_hire_requests USING gist (pickup_geo);
-CREATE INDEX private_hire_requests_passenger_idx ON private_hire_requests (passenger_id);
+CREATE INDEX private_hire_requests_open_idx ON private_hire_requests (answers_until) WHERE status = 'OPEN';
+CREATE INDEX private_hire_requests_passenger_idx ON private_hire_requests (passenger_id, created_at DESC);
 COMMENT ON TABLE private_hire_requests IS 'A passenger asking for a whole vehicle.';
+COMMENT ON COLUMN private_hire_requests.arrives_at IS 'Estimated from the route. The van and the driver are reserved until then.';
+COMMENT ON COLUMN private_hire_requests.answers_until IS 'Companies can send a price until then. The passenger can accept one until prices_until.';
 
 CREATE TABLE fare_quotes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   request_id uuid NOT NULL REFERENCES private_hire_requests,
   owner_id uuid NOT NULL,
   vehicle_id uuid NOT NULL,
-  pricing_type text NOT NULL CHECK (pricing_type IN ('FIXED','PER_KM')),
+  driver_id uuid NOT NULL,
   total_amount numeric(12,2) NOT NULL CHECK (total_amount > 0),
-  per_km_rate numeric(12,2), minimum_fare numeric(12,2), waiting_rate_per_hour numeric(12,2),
-  breakdown jsonb NOT NULL,
+  fuel_included boolean NOT NULL,
+  tolls_included boolean NOT NULL,
+  parking_included boolean NOT NULL,
+  waiting_hours_included smallint NOT NULL DEFAULT 0 CHECK (waiting_hours_included BETWEEN 0 AND 48),
+  extra_hour_price numeric(12,2) CHECK (extra_hour_price > 0),
   status text NOT NULL DEFAULT 'OFFERED' CHECK (status IN ('OFFERED','ACCEPTED','DECLINED','EXPIRED','WITHDRAWN')),
-  valid_until timestamptz NOT NULL,
   trip_id uuid UNIQUE REFERENCES trips,
   created_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (vehicle_id, owner_id) REFERENCES vehicles (id, owner_id),
-  CHECK (pricing_type <> 'PER_KM' OR per_km_rate IS NOT NULL)
+  FOREIGN KEY (driver_id, owner_id) REFERENCES drivers (id, owner_id),
+  CHECK ((status = 'ACCEPTED') = (trip_id IS NOT NULL))
 );
 CREATE UNIQUE INDEX one_accepted_quote_per_request ON fare_quotes (request_id) WHERE status = 'ACCEPTED';
+CREATE UNIQUE INDEX one_open_quote_per_company ON fare_quotes (request_id, owner_id) WHERE status IN ('OFFERED','ACCEPTED');
 CREATE INDEX fare_quotes_owner_idx ON fare_quotes (owner_id);
-COMMENT ON TABLE fare_quotes IS 'Owner offers. Accepting one creates a PRIVATE_HIRE trip and its whole-vehicle booking.';
+COMMENT ON TABLE fare_quotes IS 'Prices of companies. Accepting one creates a PRIVATE_HIRE trip and its whole-vehicle booking, which the passenger then pays.';
+COMMENT ON COLUMN fare_quotes.status IS 'ACCEPTED from the moment the passenger starts to pay. It goes back to OFFERED when the payment does not come.';
+
+-- The price that a passenger saw never changes. A company withdraws it and sends another one.
+CREATE FUNCTION protect_quote() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF (to_jsonb(NEW) - 'status' - 'trip_id') IS DISTINCT FROM (to_jsonb(OLD) - 'status' - 'trip_id') THEN
+    RAISE EXCEPTION 'a price that was sent cannot change' USING ERRCODE = 'restrict_violation';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER quote_protected BEFORE UPDATE ON fare_quotes FOR EACH ROW EXECUTE FUNCTION protect_quote();
+
+CREATE TABLE private_hire_dismissals (
+  request_id uuid NOT NULL REFERENCES private_hire_requests,
+  owner_id uuid NOT NULL REFERENCES owners,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (request_id, owner_id)
+);
+COMMENT ON TABLE private_hire_dismissals IS 'Requests that a company does not want to answer. They leave its list.';
 
 -- ===================================================================== bookings
 CREATE TABLE bookings (
@@ -764,6 +794,7 @@ CREATE TABLE bookings (
   booking_type text NOT NULL CHECK (booking_type IN ('SEAT','WHOLE_VEHICLE')),
   payment_method text NOT NULL CHECK (payment_method IN ('ONLINE','CASH')),
   pickup_stop_id uuid, dropoff_stop_id uuid,
+  passenger_count smallint CHECK (passenger_count > 0),
   fare_amount numeric(12,2) NOT NULL CHECK (fare_amount > 0),
   fare_breakdown jsonb NOT NULL,
   commission_rule_id uuid NOT NULL REFERENCES business_rules,
@@ -775,6 +806,7 @@ CREATE TABLE bookings (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (id, trip_id),
+  CONSTRAINT whole_vehicle_has_count CHECK (booking_type = 'SEAT' OR passenger_count IS NOT NULL),
   CONSTRAINT transfer_notice_accepted CHECK (booking_type <> 'SEAT' OR status IN ('PENDING_PAYMENT','CANCELLED','EXPIRED') OR transfer_notice_version IS NOT NULL),
   FOREIGN KEY (pickup_stop_id, trip_id) REFERENCES trip_stops (id, trip_id),
   FOREIGN KEY (dropoff_stop_id, trip_id) REFERENCES trip_stops (id, trip_id)
@@ -785,6 +817,7 @@ CREATE UNIQUE INDEX one_whole_vehicle_booking ON bookings (trip_id) WHERE bookin
 COMMENT ON TABLE bookings IS 'Seat and whole-vehicle bookings. Fare is calculated by the server and frozen when the booking is created.';
 COMMENT ON COLUMN bookings.trip_id IS 'The trip the customer will travel on. A transfer changes it.';
 COMMENT ON COLUMN bookings.transfer_notice_version IS 'Which wording of "your booking may be transferred" the customer accepted, before paying. A seat cannot be confirmed without it.';
+COMMENT ON COLUMN bookings.passenger_count IS 'How many travel in a van that is booked as a whole. Its seats have no names.';
 COMMENT ON COLUMN bookings.original_trip_id IS 'The trip that was booked. Never changes.';
 COMMENT ON COLUMN bookings.commission_rule_id IS 'The rule in force when the booking was made. Later rule changes do not affect the booking.';
 
@@ -930,6 +963,7 @@ CREATE TABLE additional_charges (
   decided_by uuid REFERENCES users,
   decided_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (id, booking_id),
   CONSTRAINT charge_needs_approval CHECK (status NOT IN ('APPROVED','PAID') OR (decided_by IS NOT NULL AND decided_at IS NOT NULL))
 );
 CREATE INDEX additional_charges_booking_idx ON additional_charges (booking_id);
@@ -966,7 +1000,7 @@ COMMENT ON TABLE gateway_deposits IS 'Money the payment gateway sent to the bank
 CREATE TABLE payments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   booking_id uuid NOT NULL REFERENCES bookings,
-  additional_charge_id uuid REFERENCES additional_charges,
+  additional_charge_id uuid,
   provider text NOT NULL,
   provider_reference text,
   amount numeric(12,2) NOT NULL CHECK (amount > 0),
@@ -977,9 +1011,12 @@ CREATE TABLE payments (
   gateway_fee numeric(12,2) CHECK (gateway_fee >= 0),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
+  FOREIGN KEY (additional_charge_id, booking_id) REFERENCES additional_charges (id, booking_id),
   UNIQUE (provider, provider_reference)
 );
 CREATE INDEX payments_booking_idx ON payments (booking_id);
+CREATE INDEX payments_charge_idx ON payments (additional_charge_id) WHERE additional_charge_id IS NOT NULL;
+COMMENT ON COLUMN payments.additional_charge_id IS 'Set when this pays an extra charge of the booking and not the fare.';
 CREATE INDEX payments_deposit_idx ON payments (gateway_deposit_id);
 COMMENT ON COLUMN payments.gateway_fee IS 'Paid by the platform out of its commission. It never reduces what the owner earns.';
 COMMENT ON TABLE payments IS 'Online payment attempts. Status changes only from a validated provider message or reconciliation.';
@@ -1415,8 +1452,14 @@ BEGIN
   IF NEW.status IN ('APPROVED','PAID') AND NEW.decided_by IS DISTINCT FROM (SELECT passenger_id FROM bookings WHERE id = NEW.booking_id) THEN
     RAISE EXCEPTION 'only the passenger can approve a charge' USING ERRCODE = 'check_violation';
   END IF;
-  IF TG_OP = 'UPDATE' AND NEW.amount <> OLD.amount THEN
-    RAISE EXCEPTION 'charge amount cannot change' USING ERRCODE = 'check_violation';
+  IF TG_OP = 'UPDATE' THEN
+    IF (to_jsonb(NEW) - 'status' - 'decided_by' - 'decided_at') IS DISTINCT FROM (to_jsonb(OLD) - 'status' - 'decided_by' - 'decided_at') THEN
+      RAISE EXCEPTION 'a charge that was sent cannot change' USING ERRCODE = 'check_violation';
+    END IF;
+    IF (OLD.status, NEW.status) NOT IN (('PENDING_APPROVAL','APPROVED'), ('PENDING_APPROVAL','REJECTED'), ('PENDING_APPROVAL','WITHDRAWN'),
+        ('APPROVED','WITHDRAWN'), ('APPROVED','PAID')) THEN
+      RAISE EXCEPTION 'a charge cannot go from % to %', OLD.status, NEW.status USING ERRCODE = 'check_violation';
+    END IF;
   END IF;
   RETURN NEW;
 END $$;

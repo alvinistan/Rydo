@@ -1,4 +1,4 @@
-import { Button, Card, Facts, Panel, Pill } from "@marketplace/design-system";
+import { Button, Card, Facts, MessagePage, Panel, Pill } from "@marketplace/design-system";
 import { useDates, useMoney, Waiting } from "@marketplace/web-core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,6 +11,17 @@ import { SeatMap } from "./seat-map";
 export function TripPage() {
   const { id = "" } = useParams();
   const { data, error, isFetching, refetch } = useOffer(id);
+  const { t } = useTranslation();
+  // Hired as a full van, or sold only that way.
+  if (data && data.offer.seatPrice === undefined) {
+    return (
+      <MessagePage title={t("errorTripGone")}>
+        <Button asChild>
+          <Link to="/">{t("goHome")}</Link>
+        </Button>
+      </MessagePage>
+    );
+  }
   if (data) return <Trip detail={data} />;
   return <Waiting error={isFetching ? undefined : error} retry={refetch} own={bookingErrors} />;
 }

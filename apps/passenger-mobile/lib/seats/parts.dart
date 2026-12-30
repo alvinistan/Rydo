@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -197,6 +199,12 @@ class CancelTerms extends StatelessWidget {
       Text(Texts.of(context).tripCancelTerms('$hours', '$percent'), style: const TextStyle(color: AppColors.muted));
 }
 
+/// Marks one attempt to book, so that the server can tell a repeated request from a new one.
+String newKey() {
+  final random = Random.secure();
+  return [for (var i = 0; i < 16; i++) random.nextInt(256).toRadixString(16).padLeft(2, '0')].join();
+}
+
 /// Asks for a login where it is needed. The person comes back to the same place.
 Future<bool> isLoggedIn(BuildContext context, WidgetRef ref) async {
   if (await ref.read(sessionProvider.future)) return true;
@@ -222,4 +230,42 @@ class MembersOnly extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// A number that goes up and down with two buttons.
+class Counter extends StatelessWidget {
+  const Counter(this.icon, this.name, this.value, this.least, this.most, this.onChanged, {super.key});
+
+  final IconData icon;
+  final String name;
+  final int value;
+  final int least;
+  final int most;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
+    child: Row(
+      spacing: 16,
+      children: [
+        Icon(icon, color: AppColors.muted),
+        Expanded(child: Text(name)),
+        IconButton(
+          tooltip: '$name: ${value - 1}',
+          onPressed: value > least ? () => onChanged(value - 1) : null,
+          icon: const Icon(Icons.remove_circle_outline),
+        ),
+        Semantics(
+          liveRegion: true,
+          child: Text('$value', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+        ),
+        IconButton(
+          tooltip: '$name: ${value + 1}',
+          onPressed: value < most ? () => onChanged(value + 1) : null,
+          icon: const Icon(Icons.add_circle_outline),
+        ),
+      ],
+    ),
+  );
 }

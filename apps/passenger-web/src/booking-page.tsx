@@ -4,7 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useParams } from "react-router";
-import { useBooking } from "./api";
+import { type Booking, useBooking } from "./api";
+import { Extras } from "./hire/extras";
 import { RouteLine } from "./route-line";
 
 /** A paid booking with its tickets. */
@@ -19,7 +20,7 @@ export function BookingPage() {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
       <div className="rounded-2xl bg-green-text p-6 text-white">
-        <h1 className="text-3xl font-bold">{t("bookedTitle")}</h1>
+        <h1 className="text-3xl font-bold">{t(booking.type === "WHOLE_VEHICLE" ? "hireBooked" : "bookedTitle")}</h1>
         <p>{t("bookedReference", { reference: booking.reference })}</p>
       </div>
       <Card className="flex flex-col gap-4">
@@ -28,9 +29,15 @@ export function BookingPage() {
           {booking.vehicle}, {booking.company}
         </p>
         {booking.registrationNumber && booking.driver && <p>{t("bookedVan", { plate: booking.registrationNumber, driver: booking.driver })}</p>}
-        <Facts rows={[[t("payTotal"), money(booking.fare)]]} />
+        <Facts
+          rows={[
+            [t("hireVan"), booking.type === "WHOLE_VEHICLE" ? t("hirePeople", { count: booking.passengerCount }) : undefined],
+            [t("payTotal"), money(booking.fare)],
+          ]}
+        />
         <p className="text-sm text-muted">{t("tripCancelTerms", { hours: booking.freeCancellationHours, percent: booking.lateRefundPercent })}</p>
       </Card>
+      {booking.type === "WHOLE_VEHICLE" && <Extras booking={id} />}
       <Tickets id={id} names={new Map(booking.passengers.map((person) => [person.seatNo, person]))} />
       <Button variant="outline" asChild>
         <Link to="/my-trips">{t("mineTitle")}</Link>
@@ -39,7 +46,7 @@ export function BookingPage() {
   );
 }
 
-function Tickets({ id, names }: { id: string; names: Map<number, { fullName: string; seat: string }> }) {
+function Tickets({ id, names }: { id: string; names: Map<number | undefined, Booking["passengers"][number]> }) {
   const { t } = useTranslation();
   const { data, error, isFetching, refetch } = useQuery({
     queryKey: ["tickets", id],
@@ -60,7 +67,7 @@ function Tickets({ id, names }: { id: string; names: Map<number, { fullName: str
                   <Facts
                     rows={[
                       [t("ticketPassenger"), names.get(ticket.seatNo)?.fullName],
-                      [t("ticketSeat"), names.get(ticket.seatNo)?.seat],
+                      [t("ticketSeat"), names.get(ticket.seatNo)?.seat ?? t("hireVan")],
                     ]}
                   />
                 </div>

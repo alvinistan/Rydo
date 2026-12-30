@@ -16,15 +16,17 @@ final class PaymentDto {
     @Schema(name = "PaymentInput")
     record Input(
             @NotNull UUID bookingId,
-            @Schema(description = "The version of the notice that the van may change, which the passenger accepted") @NotNull @Size(max = 20)
-            String transferNotice) {}
+            @Schema(description = "The version of the notice that the van may change, which the passenger accepted. Needed for seats, not for a whole van") @Size(max = 20)
+            String transferNotice,
+            @Schema(description = "Set to pay an approved extra charge of the booking and not its fare") UUID chargeId) {}
 
     @Schema(name = "TestPaymentResult")
     record TestResult(@NotNull Boolean paid) {}
 
     @Schema(name = "Payment")
     record View(
-            @NotNull UUID id, @NotNull UUID bookingId, @NotNull BigDecimal amount, @NotNull Status status,
+            @NotNull UUID id, @NotNull UUID bookingId, @Schema(description = "Set when this pays an extra charge") UUID chargeId,
+            @NotNull BigDecimal amount, @NotNull Status status,
             @Schema(description = "Where the passenger pays") String checkoutUrl,
             @Schema(description = "True when no real provider is connected and no money moves") @NotNull Boolean test) {}
 }

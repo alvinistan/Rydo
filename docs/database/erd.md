@@ -540,9 +540,13 @@ erDiagram
   users ||--o{ bookings : "passenger_id"
   owners |o--o{ business_rules : "owner_id"
   booking_transfers ||--o{ difference_decisions : "booking_transfer_id"
+  drivers ||--o{ fare_quotes : "driver_id, owner_id"
   private_hire_requests ||--o{ fare_quotes : "request_id"
   trips |o--o{ fare_quotes : "trip_id"
   vehicles ||--o{ fare_quotes : "vehicle_id, owner_id"
+  owners ||--o{ private_hire_dismissals : "owner_id"
+  private_hire_requests ||--o{ private_hire_dismissals : "request_id"
+  locations ||--o{ private_hire_requests : "destination_id"
   users ||--o{ private_hire_requests : "passenger_id"
   vehicle_categories |o--o{ private_hire_requests : "category_id"
   bookings |o--o{ seat_holds : "booking_id"
@@ -605,6 +609,7 @@ erDiagram
     text payment_method
     uuid pickup_stop_id FK
     uuid dropoff_stop_id FK
+    smallint passenger_count
     numeric fare_amount
     jsonb fare_breakdown
     uuid commission_rule_id FK
@@ -639,33 +644,37 @@ erDiagram
     uuid request_id FK
     uuid owner_id FK
     uuid vehicle_id FK
-    text pricing_type
+    uuid driver_id FK
     numeric total_amount
-    numeric per_km_rate
-    numeric minimum_fare
-    numeric waiting_rate_per_hour
-    jsonb breakdown
+    boolean fuel_included
+    boolean tolls_included
+    boolean parking_included
+    smallint waiting_hours_included
+    numeric extra_hour_price
     text status
-    timestamptz valid_until
     uuid trip_id FK
+    timestamptz created_at
+  }
+  private_hire_dismissals {
+    uuid request_id PK,FK
+    uuid owner_id PK,FK
     timestamptz created_at
   }
   private_hire_requests {
     uuid id PK
     uuid passenger_id FK
-    text pickup_label
-    geography_Point pickup_geo
-    text destination_label
-    geography_Point destination_geo
+    uuid origin_id FK
+    uuid destination_id FK
     timestamptz departs_at
-    timestamptz returns_at
+    timestamptz arrives_at
     smallint passenger_count
-    text luggage_note
+    smallint large_bags
     uuid category_id FK
     boolean air_conditioned
-    jsonb preferences
+    text note
     text status
-    timestamptz expires_at
+    timestamptz answers_until
+    timestamptz prices_until
     timestamptz created_at
   }
   seat_holds {
@@ -1023,7 +1032,7 @@ erDiagram
   cs_bookings |o--o{ ledger_entries : "cs_booking_id"
   owners |o--o{ ledger_entries : "owner_id"
   payments |o--o{ payment_events : "payment_id"
-  additional_charges |o--o{ payments : "additional_charge_id"
+  additional_charges |o--o{ payments : "additional_charge_id, booking_id"
   bookings |o--o{ payments : "booking_id"
   cs_bookings |o--o{ payments : "cs_booking_id"
   gateway_deposits |o--o{ payments : "gateway_deposit_id"

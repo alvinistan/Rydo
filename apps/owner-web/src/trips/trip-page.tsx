@@ -3,9 +3,10 @@ import { api, Failure, Field, type Trip, useChange, useDates, useMoney, usePlace
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
+import { TripExtras } from "./trip-extras";
 import { TripEditor } from "./trip-form";
 import { TripPill, useRouteName } from "./trip-table";
-import { driverProblems, tripErrors } from "./trips";
+import { driverProblems, isHired, tripErrors } from "./trips";
 
 export function TripPage() {
   const { id } = useParams();
@@ -65,6 +66,7 @@ function Details({ trip }: { trip: Trip }) {
         </Panel>
       </div>
       {!draft && trip.driver && <Driver trip={trip} />}
+      {isHired(trip) && <TripExtras trip={trip.id} />}
       {(draft || trip.status === "PUBLISHED") && (
         <Panel title={t("tripChange")}>
           {!untouched && <p className="text-muted">{t("errorTripPassengers")}</p>}

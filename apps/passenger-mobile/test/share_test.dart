@@ -97,6 +97,8 @@ class FakeBackend implements HttpClientAdapter {
         return (201, _paper(driver!, 'documents', 'missing', options));
       case ('POST', '/driver/submit'):
         return (200, driver!..['verificationStatus'] = 'PENDING');
+      case ('GET', '/car-sharing/status'):
+        return (200, {'open': false});
       case ('GET', '/car-sharing/owner'):
         return (200, sharing);
       case ('PUT', '/car-sharing/emergency-contact'):

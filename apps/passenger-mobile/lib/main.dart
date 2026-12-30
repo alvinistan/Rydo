@@ -1,5 +1,6 @@
 import 'package:mobile_core/mobile_core.dart';
 
+import 'hire/routes.dart';
 import 'rides/routes.dart';
 import 'seats/home_screen.dart';
 import 'seats/routes.dart';
@@ -11,5 +12,5 @@ final app = MobileApp(
   name: (texts) => texts.appPassenger,
   welcome: (texts) => texts.passengerWelcome,
   home: const PassengerHome(),
-  routes: [...seatRoutes, ...shareRoutes, ...rideRoutes],
+  routes: [...seatRoutes, ...hireRoutes, ...shareRoutes, ...rideRoutes],
 );

@@ -349,7 +349,12 @@ void main() {
 
   testWidgets('a passenger finds a car and sees what matters', (tester) async {
     onSale();
-    await open(tester, '/cars?from=p1&to=p2&people=2');
+    await open(tester, '/');
+    await tap(tester, find.text('Car Sharing'));
+    await place(tester, 'From', 'Colombo');
+    await place(tester, 'To', 'Jaffna');
+    await tap(tester, find.byTooltip('Passengers: 2'));
+    await tap(tester, find.text('Find a car'));
     expect(find.text('Colombo to Jaffna'), findsOneWidget);
     expect(find.text('Cars with room for 2: 1'), findsOneWidget);
     await tap(tester, find.widgetWithText(FilterChip, 'No smoking'));
@@ -360,6 +365,10 @@ void main() {
     expect(find.textContaining('CAB-1234'), findsNothing);
 
     backend.open = false;
+    await open(tester, '/');
+    await tap(tester, find.text('Car Sharing'));
+    expect(find.text('Car Sharing opens soon'), findsOneWidget);
+    expect(find.text('Find a car'), findsNothing);
     await open(tester, '/cars?from=p1&to=p2');
     expect(find.text('Car Sharing opens soon'), findsOneWidget);
     await open(tester, '/cars/r1');

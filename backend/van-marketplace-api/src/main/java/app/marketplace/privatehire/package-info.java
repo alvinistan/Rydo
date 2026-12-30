@@ -5,6 +5,8 @@
     "owners",
     "vehiclecatalog",
     "vehicles",
+    "locations",
+    "routes",
     "pricing",
     "trips",
     "bookings"

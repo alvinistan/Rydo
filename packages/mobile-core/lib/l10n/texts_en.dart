@@ -749,6 +749,272 @@ class TextsEn extends Texts {
   String get findEvening => 'Evening';
 
   @override
+  String get hireFind => 'Find full vans';
+
+  @override
+  String hireTitle(String from, String to) {
+    return 'Full vans, $from to $to';
+  }
+
+  @override
+  String hireCount(String count) {
+    return 'Full vans at a fixed price: $count';
+  }
+
+  @override
+  String get hireNone => 'No full van has a fixed price on this day';
+
+  @override
+  String get hireThePrice => 'the full van';
+
+  @override
+  String get hireOther => 'Need something different?';
+
+  @override
+  String get hireOtherHelp =>
+      'Tell owners your time, stops and bags. They send you a price.';
+
+  @override
+  String get hireAsk => 'Ask owners for a price';
+
+  @override
+  String get hireOnlyYou => 'Only your group travels';
+
+  @override
+  String get hireFirstNote =>
+      'This van can also be booked by the seat. The first confirmed booking decides, so pay to make it yours.';
+
+  @override
+  String get hireButton => 'Hire the full van';
+
+  @override
+  String get hireContact => 'Who can the driver call?';
+
+  @override
+  String get hireVan => 'Full van';
+
+  @override
+  String hirePeople(String count) {
+    return '$count passengers';
+  }
+
+  @override
+  String hireHeld(String time) {
+    return 'This van is held for $time';
+  }
+
+  @override
+  String get hirePayNotYet =>
+      'Online payment is not available yet. The van becomes free again when the time is over.';
+
+  @override
+  String get hireGiveUp => 'Give up this van';
+
+  @override
+  String get hireOverHelp =>
+      'The van is no longer held. Nothing was taken from you.';
+
+  @override
+  String get hireBooked => 'Your van is booked';
+
+  @override
+  String get hireAskTitle => 'Ask for a private van';
+
+  @override
+  String get hireTime => 'Pickup time';
+
+  @override
+  String get hireBags => 'Large bags';
+
+  @override
+  String get hireSize => 'Vehicle size';
+
+  @override
+  String get hireAnySize => 'Any size that fits';
+
+  @override
+  String get hireAc => 'Air conditioned';
+
+  @override
+  String get hireNote => 'Anything owners should know?';
+
+  @override
+  String get hireSend => 'Send to owners';
+
+  @override
+  String get hireFree => 'Free. You pay only if you accept a price.';
+
+  @override
+  String hirePrices(String count) {
+    return 'Prices for you: $count';
+  }
+
+  @override
+  String hireWaiting(String time) {
+    return 'No price yet. Owners can answer until $time.';
+  }
+
+  @override
+  String hireValid(String time) {
+    return 'You can accept a price until $time.';
+  }
+
+  @override
+  String get hireAccept => 'Accept';
+
+  @override
+  String get hireIncluded => 'Included';
+
+  @override
+  String get hireExtra => 'You pay extra';
+
+  @override
+  String get hireFuel => 'Fuel';
+
+  @override
+  String get hireTolls => 'Tolls';
+
+  @override
+  String get hireParking => 'Parking';
+
+  @override
+  String hireWaitingHours(String count) {
+    return 'Waiting, hours: $count';
+  }
+
+  @override
+  String hireExtraHour(String amount) {
+    return '$amount for each extra waiting hour';
+  }
+
+  @override
+  String get hireStop => 'Stop asking';
+
+  @override
+  String get hireMine => 'Your price requests';
+
+  @override
+  String get hireOpen => 'Waiting for prices';
+
+  @override
+  String get hireEnded => 'Ended';
+
+  @override
+  String get hireSee => 'See the prices';
+
+  @override
+  String get hireBeingPaid => 'You are paying this price';
+
+  @override
+  String get errorVanGone => 'This van is no longer free. Choose another one.';
+
+  @override
+  String get errorVanSmall => 'This van does not have enough seats.';
+
+  @override
+  String get errorHireTime => 'Choose a time at least 3 hours from now.';
+
+  @override
+  String get errorHirePaying =>
+      'You have already accepted a price. Pay or give up that booking first.';
+
+  @override
+  String get errorHireMany =>
+      'You have too many open requests. Stop one of them first.';
+
+  @override
+  String get errorHireEnded => 'This request has already ended.';
+
+  @override
+  String get errorBags => 'Enter a number from 0 to 100.';
+
+  @override
+  String get extraTitle => 'Extra charge';
+
+  @override
+  String get extraMany => 'Extra charges';
+
+  @override
+  String extraAsks(String company) {
+    return '$company asks for';
+  }
+
+  @override
+  String get extraRule =>
+      'Nothing is added unless you approve. The trip goes ahead either way.';
+
+  @override
+  String extraApprove(String amount) {
+    return 'Approve $amount';
+  }
+
+  @override
+  String get extraReject => 'Do not approve';
+
+  @override
+  String get extraAgreed => 'Agreed price';
+
+  @override
+  String get extraThis => 'This extra';
+
+  @override
+  String get extraEarlier => 'Extras approved before';
+
+  @override
+  String get extraTotal => 'New total';
+
+  @override
+  String get extraLook => 'See and answer';
+
+  @override
+  String get extraWaiting => 'Waiting for your answer';
+
+  @override
+  String get extraApproved => 'Approved, not paid yet';
+
+  @override
+  String get extraRejected => 'Not approved';
+
+  @override
+  String get extraPaid => 'Paid';
+
+  @override
+  String get extraGone =>
+      'This charge was already answered, paid or taken back.';
+
+  @override
+  String get extraPayNotYet =>
+      'Online payment is not available yet. Your approval is saved.';
+
+  @override
+  String get extraRefund =>
+      'This charge was taken back while you paid. The money goes back to you.';
+
+  @override
+  String get extraWaitTime => 'Waiting time';
+
+  @override
+  String get extraStop => 'Extra stop';
+
+  @override
+  String get extraRoute => 'Change of route';
+
+  @override
+  String get extraNight => 'Night charge';
+
+  @override
+  String get extraToll => 'Toll';
+
+  @override
+  String get extraParking => 'Parking';
+
+  @override
+  String get extraOther => 'Something else';
+
+  @override
+  String get extraTakenBack => 'Taken back';
+
+  @override
   String get fileOpen => 'Open full size';
 
   @override
@@ -1793,6 +2059,154 @@ class TextsEn extends Texts {
   @override
   String get errorServiceDayFixed =>
       'A trip of a daily service stays on its day. Choose a time on the same day.';
+
+  @override
+  String get leadTitle => 'Full van hire';
+
+  @override
+  String get leadRequests => 'Requests';
+
+  @override
+  String get leadNone =>
+      'No open requests that your vans could drive. New ones appear here.';
+
+  @override
+  String leadAnswerBy(String time) {
+    return 'Answer by $time';
+  }
+
+  @override
+  String get leadWhen => 'When';
+
+  @override
+  String leadBags(String count) {
+    return 'Large bags: $count';
+  }
+
+  @override
+  String get leadWants => 'Wants';
+
+  @override
+  String get leadDistance => 'Distance';
+
+  @override
+  String leadKm(String count) {
+    return 'About $count km';
+  }
+
+  @override
+  String get leadYourPrice => 'Your price';
+
+  @override
+  String get leadPrice => 'Price for the trip, LKR';
+
+  @override
+  String get leadWaiting => 'Waiting included, hours';
+
+  @override
+  String get leadExtraHour => 'Each extra hour, LKR';
+
+  @override
+  String leadGivesWay(String trip, String time) {
+    return 'This van also sells seats: $trip, $time.';
+  }
+
+  @override
+  String get leadGivesWayHelp =>
+      'Nobody has booked yet. That seat trip pauses while this customer pays, and is removed when the hire is confirmed.';
+
+  @override
+  String get leadFuel => 'Fuel included';
+
+  @override
+  String get leadTolls => 'Tolls included';
+
+  @override
+  String get leadParking => 'Parking included';
+
+  @override
+  String get leadSend => 'Send price';
+
+  @override
+  String get leadDismiss => 'Not interested';
+
+  @override
+  String get leadNoVan =>
+      'None of your vans and drivers is free for this trip.';
+
+  @override
+  String leadSent(String time) {
+    return 'Price sent. The customer can accept it until $time.';
+  }
+
+  @override
+  String get leadPaying => 'The customer accepted your price and is paying.';
+
+  @override
+  String get leadWon =>
+      'The customer hired your van. The trip is in your list of trips.';
+
+  @override
+  String get leadLost => 'The customer did not take this price.';
+
+  @override
+  String get leadWithdraw => 'Take the price back';
+
+  @override
+  String get leadPillSent => 'Price sent';
+
+  @override
+  String get leadPillPaying => 'Being paid';
+
+  @override
+  String get leadPillWon => 'Hired';
+
+  @override
+  String get leadPillLost => 'Not taken';
+
+  @override
+  String get errorLeadAnswered =>
+      'You have already sent a price for this trip.';
+
+  @override
+  String get errorLeadTaken =>
+      'The customer is paying this price, so it cannot be taken back.';
+
+  @override
+  String get errorLeadWaiting => 'Enter a number from 0 to 12.';
+
+  @override
+  String get extraWhat => 'What is it for?';
+
+  @override
+  String get extraAmount => 'Amount, LKR';
+
+  @override
+  String get extraNote => 'Short note for the passenger';
+
+  @override
+  String get extraMust => 'The passenger must approve it. They pay in the app.';
+
+  @override
+  String get extraSend => 'Send to the passenger';
+
+  @override
+  String get extraBack => 'Take back';
+
+  @override
+  String get extraAsked => 'Waiting for the passenger';
+
+  @override
+  String get errorExtraInput =>
+      'Choose what it is for and enter an amount and a short note.';
+
+  @override
+  String get errorExtraLate =>
+      'Extra charges can be sent until one day after the arrival.';
+
+  @override
+  String get errorExtraMany =>
+      'Wait until the passenger has answered the other charges.';
 
   @override
   String get shareCar => 'Share your car';

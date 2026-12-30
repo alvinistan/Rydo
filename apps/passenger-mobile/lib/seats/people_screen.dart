@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,12 +55,7 @@ class _PeopleState extends ConsumerState<_People> with Saving {
   bool _checked = false;
 
   /// One key for each version of the form, so that a second try after a lost answer cannot book twice.
-  String _key = _newKey();
-
-  static String _newKey() {
-    final random = Random.secure();
-    return [for (var i = 0; i < 16; i++) random.nextInt(256).toRadixString(16).padLeft(2, '0')].join();
-  }
+  String _key = newKey();
 
   @override
   get changes => bookingsProvider;
@@ -76,7 +69,7 @@ class _PeopleState extends ConsumerState<_People> with Saving {
     super.dispose();
   }
 
-  void _changed() => setState(() => _key = _newKey());
+  void _changed() => setState(() => _key = newKey());
 
   bool _needsWoman(int i) => _seats[i].ladies && !_people[i].woman;
 
@@ -107,7 +100,7 @@ class _PeopleState extends ConsumerState<_People> with Saving {
         );
       } catch (e) {
         // A refusal is final for this key. After a lost connection the same key finds the booking, if there is one.
-        if (errorCode(e) != null) _key = _newKey();
+        if (errorCode(e) != null) _key = newKey();
         ref.invalidate(offerProvider(widget.trip.offer.id));
         rethrow;
       }

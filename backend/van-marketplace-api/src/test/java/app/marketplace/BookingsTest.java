@@ -109,7 +109,7 @@ class BookingsTest extends CompanySteps {
     void nobodyPaysWithoutAcceptingThatTheVanMayChange() throws Exception {
         var id = read(book(passenger, 1), "$.id");
         as(passenger, post("/api/v1/payments/initialize").content(PAY.formatted(id).replace("2026-12", "old"))).andExpect(jsonPath("$.code").value("NOTICE_NOT_ACCEPTED"));
-        as(passenger, post("/api/v1/payments/initialize").content("{\"bookingId\": \"%s\"}".formatted(id))).andExpect(status().isBadRequest());
+        as(passenger, post("/api/v1/payments/initialize").content("{\"bookingId\": \"%s\"}".formatted(id))).andExpect(jsonPath("$.code").value("NOTICE_NOT_ACCEPTED"));
         pay(passenger, id);
         assertThat(jdbc.sql("SELECT transfer_notice_version FROM bookings WHERE id = ?::uuid").param(id).query(String.class).single()).isEqualTo("2026-12");
     }
