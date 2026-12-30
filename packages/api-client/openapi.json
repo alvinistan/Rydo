@@ -1,6 +1,204 @@
 {
   "components" : {
     "schemas" : {
+      "BusinessRule" : {
+        "properties" : {
+          "changedBy" : {
+            "description" : "Empty for the starting rules",
+            "type" : "string"
+          },
+          "endsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "productType" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "CURRENT", "PLANNED", "ENDED" ],
+            "type" : "string"
+          },
+          "value" : {
+            "additionalProperties" : { },
+            "type" : "object"
+          }
+        },
+        "required" : [ "id", "key", "startsAt", "status", "value" ],
+        "type" : "object"
+      },
+      "BusinessRuleChange" : {
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "value" : {
+            "additionalProperties" : { },
+            "type" : "object"
+          }
+        },
+        "required" : [ "key", "value" ],
+        "type" : "object"
+      },
+      "BusinessRuleChanges" : {
+        "properties" : {
+          "changes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BusinessRuleChange"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "reason" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "scope" : {
+            "enum" : [ "EVERYONE", "SEAT_RESERVATION", "FULL_VAN_HIRE" ],
+            "type" : "string"
+          },
+          "startsOn" : {
+            "description" : "In Sri Lanka time. Today means from now on",
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "changes", "scope", "startsOn" ],
+        "type" : "object"
+      },
+      "LoginCodeCheck" : {
+        "properties" : {
+          "code" : {
+            "pattern" : "[0-9]{6}",
+            "type" : "string"
+          },
+          "locale" : {
+            "description" : "Language of a new account",
+            "pattern" : "en|ta|si",
+            "type" : "string"
+          },
+          "phone" : {
+            "pattern" : "\\+947[0-9]{8}",
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "locale", "phone" ],
+        "type" : "object"
+      },
+      "LoginCodeRequest" : {
+        "properties" : {
+          "locale" : {
+            "pattern" : "en|ta|si",
+            "type" : "string"
+          },
+          "phone" : {
+            "example" : "+94771234567",
+            "pattern" : "\\+947[0-9]{8}",
+            "type" : "string"
+          }
+        },
+        "required" : [ "locale", "phone" ],
+        "type" : "object"
+      },
+      "LoginCodeSent" : {
+        "properties" : {
+          "resendAfterSeconds" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "validForSeconds" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "resendAfterSeconds", "validForSeconds" ],
+        "type" : "object"
+      },
+      "LoginResult" : {
+        "properties" : {
+          "accessToken" : {
+            "type" : "string"
+          },
+          "expiresInSeconds" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "next" : {
+            "enum" : [ "DONE", "ENTER_CODE", "SET_UP_AUTHENTICATOR" ],
+            "type" : "string"
+          },
+          "refreshToken" : {
+            "description" : "Only for mobile apps",
+            "type" : "string"
+          },
+          "setupSecret" : {
+            "type" : "string"
+          },
+          "setupUri" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "next" ],
+        "type" : "object"
+      },
+      "Me" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "fullName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "locale" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "roles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "id", "locale", "roles" ],
+        "type" : "object"
+      },
+      "MeInput" : {
+        "properties" : {
+          "fullName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "locale" : {
+            "pattern" : "en|ta|si",
+            "type" : "string"
+          }
+        },
+        "required" : [ "fullName", "locale" ],
+        "type" : "object"
+      },
       "PublicConfig" : {
         "properties" : {
           "brandName" : {
@@ -30,6 +228,423 @@
         },
         "required" : [ "brandName", "currency", "languages", "timeZone" ],
         "type" : "object"
+      },
+      "RefreshRequest" : {
+        "description" : "Only mobile apps send it",
+        "properties" : {
+          "refreshToken" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "StaffLoginRequest" : {
+        "properties" : {
+          "code" : {
+            "pattern" : "[0-9]{6}",
+            "type" : "string"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "password" : {
+            "maxLength" : 72,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "password" ],
+        "type" : "object"
+      },
+      "VehicleBrand" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "id", "name" ],
+        "type" : "object"
+      },
+      "VehicleBrandInput" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "name" ],
+        "type" : "object"
+      },
+      "VehicleCatalogue" : {
+        "description" : "Everything, also what is switched off",
+        "properties" : {
+          "brands" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VehicleBrand"
+            },
+            "type" : "array"
+          },
+          "categories" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VehicleCategory"
+            },
+            "type" : "array"
+          },
+          "features" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VehicleFeature"
+            },
+            "type" : "array"
+          },
+          "models" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VehicleModel"
+            },
+            "type" : "array"
+          },
+          "variants" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VehicleVariant"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "brands", "categories", "features", "models", "variants" ],
+        "type" : "object"
+      },
+      "VehicleCategory" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "maxPassengerSeats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "minPassengerSeats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "nameSi" : {
+            "type" : "string"
+          },
+          "nameTa" : {
+            "type" : "string"
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "active", "code", "id", "maxPassengerSeats", "minPassengerSeats", "name", "sortOrder" ],
+        "type" : "object"
+      },
+      "VehicleCategoryInput" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "pattern" : "[A-Z][A-Z0-9_]{1,39}",
+            "type" : "string"
+          },
+          "maxPassengerSeats" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "minPassengerSeats" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "name" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nameSi" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nameTa" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "maximum" : 1000,
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "active", "code", "maxPassengerSeats", "minPassengerSeats", "name", "sortOrder" ],
+        "type" : "object"
+      },
+      "VehicleFeature" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "group" : {
+            "enum" : [ "CLIMATE", "COMFORT", "SAFETY", "DRIVING", "CONNECTIVITY", "PASSENGER" ],
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "nameSi" : {
+            "type" : "string"
+          },
+          "nameTa" : {
+            "type" : "string"
+          },
+          "valueType" : {
+            "enum" : [ "BOOLEAN", "NUMBER", "TEXT" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "code", "group", "id", "name", "valueType" ],
+        "type" : "object"
+      },
+      "VehicleFeatureInput" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "pattern" : "[A-Z][A-Z0-9_]{1,39}",
+            "type" : "string"
+          },
+          "group" : {
+            "enum" : [ "CLIMATE", "COMFORT", "SAFETY", "DRIVING", "CONNECTIVITY", "PASSENGER" ],
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nameSi" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nameTa" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "valueType" : {
+            "enum" : [ "BOOLEAN", "NUMBER", "TEXT" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "code", "group", "name", "valueType" ],
+        "type" : "object"
+      },
+      "VehicleModel" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "aliases" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "brandId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "brandName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "aliases", "brandId", "brandName", "id", "name" ],
+        "type" : "object"
+      },
+      "VehicleModelInput" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "aliases" : {
+            "items" : {
+              "maxLength" : 60,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "brandId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "aliases", "brandId", "name" ],
+        "type" : "object"
+      },
+      "VehicleVariant" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "bodyType" : {
+            "type" : "string"
+          },
+          "brandName" : {
+            "type" : "string"
+          },
+          "capacityStatus" : {
+            "enum" : [ "UNKNOWN", "REQUIRES_VERIFICATION", "REFERENCE_ONLY" ],
+            "type" : "string"
+          },
+          "codeVerified" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "modelCode" : {
+            "type" : "string"
+          },
+          "modelId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "modelName" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "referencePassengerSeats" : {
+            "description" : "A hint only, without the driver. Never the capacity of a real vehicle.",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "roofType" : {
+            "type" : "string"
+          },
+          "sourceNote" : {
+            "type" : "string"
+          },
+          "suggestedCategoryId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "brandName", "capacityStatus", "codeVerified", "id", "modelId", "modelName", "name" ],
+        "type" : "object"
+      },
+      "VehicleVariantInput" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "bodyType" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "capacityStatus" : {
+            "enum" : [ "UNKNOWN", "REQUIRES_VERIFICATION", "REFERENCE_ONLY" ],
+            "type" : "string"
+          },
+          "codeVerified" : {
+            "type" : "boolean"
+          },
+          "modelCode" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "modelId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "referencePassengerSeats" : {
+            "format" : "int32",
+            "maximum" : 60,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "roofType" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "sourceNote" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "suggestedCategoryId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "capacityStatus", "codeVerified", "modelId", "name" ],
+        "type" : "object"
       }
     }
   },
@@ -39,6 +654,606 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/v1/admin/business-rules" : {
+      "get" : {
+        "operationId" : "listBusinessRules",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/BusinessRule"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "All rules: running, planned and ended",
+        "tags" : [ "Business rules, admin" ]
+      },
+      "post" : {
+        "operationId" : "changeBusinessRules",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BusinessRuleChanges"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/BusinessRule"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change rules from a day on. Either all changes are saved or none",
+        "tags" : [ "Business rules, admin" ]
+      }
+    },
+    "/api/v1/admin/business-rules/{id}" : {
+      "delete" : {
+        "operationId" : "removeBusinessRule",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Cancel a planned rule, or end a running rule for one service",
+        "tags" : [ "Business rules, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicle-catalogue" : {
+      "get" : {
+        "operationId" : "getVehicleCatalogue",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleCatalogue"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The whole catalogue, also what is switched off",
+        "tags" : [ "Vehicle catalogue, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicle-catalogue/brands" : {
+      "post" : {
+        "operationId" : "createVehicleBrand",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleBrandInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleBrand"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a brand",
+        "tags" : [ "Vehicle catalogue, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicle-catalogue/brands/{id}" : {
+      "put" : {
+        "operationId" : "updateVehicleBrand",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleBrandInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleBrand"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a brand or switch it off",
+        "tags" : [ "Vehicle catalogue, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicle-catalogue/categories" : {
+      "post" : {
+        "operationId" : "createVehicleCategory",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleCategoryInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleCategory"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a category",
+        "tags" : [ "Vehicle catalogue, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicle-catalogue/categories/{id}" : {
+      "put" : {
+        "operationId" : "updateVehicleCategory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleCategoryInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleCategory"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a category or switch it off",
+        "tags" : [ "Vehicle catalogue, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicle-catalogue/features" : {
+      "post" : {
+        "operationId" : "createVehicleFeature",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleFeatureInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleFeature"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a feature",
+        "tags" : [ "Vehicle catalogue, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicle-catalogue/features/{id}" : {
+      "put" : {
+        "operationId" : "updateVehicleFeature",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleFeatureInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleFeature"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a feature or switch it off",
+        "tags" : [ "Vehicle catalogue, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicle-catalogue/models" : {
+      "post" : {
+        "operationId" : "createVehicleModel",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleModelInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleModel"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a model",
+        "tags" : [ "Vehicle catalogue, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicle-catalogue/models/{id}" : {
+      "put" : {
+        "operationId" : "updateVehicleModel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleModelInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleModel"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a model or switch it off",
+        "tags" : [ "Vehicle catalogue, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicle-catalogue/variants" : {
+      "post" : {
+        "operationId" : "createVehicleVariant",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleVariantInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleVariant"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a variant",
+        "tags" : [ "Vehicle catalogue, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicle-catalogue/variants/{id}" : {
+      "put" : {
+        "operationId" : "updateVehicleVariant",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleVariantInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleVariant"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a variant or switch it off",
+        "tags" : [ "Vehicle catalogue, admin" ]
+      }
+    },
+    "/api/v1/auth/login" : {
+      "post" : {
+        "description" : "Send email and password first. The answer asks for a code, or gives the secret to set up an authenticator app. Then send all three.",
+        "operationId" : "loginStaff",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-App",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "PASSENGER_WEB", "OWNER_WEB", "ADMIN_WEB", "MOBILE" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StaffLoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LoginResult"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Log in as staff",
+        "tags" : [ "Login" ]
+      }
+    },
+    "/api/v1/auth/logout" : {
+      "post" : {
+        "operationId" : "logout",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-App",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "PASSENGER_WEB", "OWNER_WEB", "ADMIN_WEB", "MOBILE" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefreshRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Logged out"
+          }
+        },
+        "summary" : "End this session on the server",
+        "tags" : [ "Login" ]
+      }
+    },
+    "/api/v1/auth/otp/request" : {
+      "post" : {
+        "operationId" : "requestLoginCode",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginCodeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LoginCodeSent"
+                }
+              }
+            },
+            "description" : "Accepted"
+          }
+        },
+        "summary" : "Send a 6-digit code by SMS",
+        "tags" : [ "Login" ]
+      }
+    },
+    "/api/v1/auth/otp/verify" : {
+      "post" : {
+        "operationId" : "verifyLoginCode",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-App",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "PASSENGER_WEB", "OWNER_WEB", "ADMIN_WEB", "MOBILE" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginCodeCheck"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LoginResult"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Log in with the SMS code. A new number gets an account",
+        "tags" : [ "Login" ]
+      }
+    },
+    "/api/v1/auth/refresh" : {
+      "post" : {
+        "operationId" : "refreshSession",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-App",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "PASSENGER_WEB", "OWNER_WEB", "ADMIN_WEB", "MOBILE" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefreshRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LoginResult"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get a new access token. The refresh token is replaced each time",
+        "tags" : [ "Login" ]
+      }
+    },
     "/api/v1/config" : {
       "get" : {
         "operationId" : "getConfig",
@@ -56,6 +1271,187 @@
         },
         "summary" : "Public settings that every app loads at start",
         "tags" : [ "Configuration" ]
+      }
+    },
+    "/api/v1/me" : {
+      "get" : {
+        "operationId" : "getMe",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Me"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The account that is logged in",
+        "tags" : [ "My account" ]
+      },
+      "put" : {
+        "operationId" : "updateMe",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MeInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Me"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change the own name and language",
+        "tags" : [ "My account" ]
+      }
+    },
+    "/api/v1/vehicle-catalogue/brands" : {
+      "get" : {
+        "operationId" : "listVehicleBrands",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/VehicleBrand"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Brands, by name",
+        "tags" : [ "Vehicle catalogue" ]
+      }
+    },
+    "/api/v1/vehicle-catalogue/categories" : {
+      "get" : {
+        "operationId" : "listVehicleCategories",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/VehicleCategory"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Search categories, smallest first",
+        "tags" : [ "Vehicle catalogue" ]
+      }
+    },
+    "/api/v1/vehicle-catalogue/features" : {
+      "get" : {
+        "operationId" : "listVehicleFeatures",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/VehicleFeature"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Features that a vehicle can have",
+        "tags" : [ "Vehicle catalogue" ]
+      }
+    },
+    "/api/v1/vehicle-catalogue/models" : {
+      "get" : {
+        "operationId" : "listVehicleModels",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "brandId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/VehicleModel"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Models, of one brand or of all",
+        "tags" : [ "Vehicle catalogue" ]
+      }
+    },
+    "/api/v1/vehicle-catalogue/variants" : {
+      "get" : {
+        "operationId" : "listVehicleVariants",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "modelId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/VehicleVariant"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Model codes and variants, by model or by search words",
+        "tags" : [ "Vehicle catalogue" ]
       }
     }
   },

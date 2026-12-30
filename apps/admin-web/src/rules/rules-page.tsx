@@ -1,0 +1,210 @@
+import { Button, Card, MessagePage, Status } from "@marketplace/design-system";
+import type { MessageKey } from "@marketplace/localization";
+import { errorText, Field, useConfig } from "@marketplace/web-core";
+import { type ReactNode, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
+import { useChangeRules, useRules } from "./api";
+import {
+  allowed, changedRules, currentValues, describe, frequencies, invalidFields, type Rule, type RuleForm, ruleNames, type Scope, scopes, toForm,
+  weekdayName,
+} from "./rules";
+
+const errors = { RULE_IN_THE_PAST: "errorPast", RULE_VALUE_INVALID: "errorNumber" } as const;
+
+export function RulesPage() {
+  const { t } = useTranslation();
+  const { data, error, refetch } = useRules();
+  const { data: config } = useConfig();
+  if (error) {
+    return (
+      <MessagePage title={t("errorTitle")}>
+        <p className="text-muted">{t(errorText(error))}</p>
+        <Button onClick={() => void refetch()}>{t("tryAgain")}</Button>
+      </MessagePage>
+    );
+  }
+  if (!data) return <MessagePage title={t("loading")} />;
+  return <RulesForm rules={data} timeZone={config?.timeZone ?? "Asia/Colombo"} />;
+}
+
+/** The date in the marketplace's time zone, whatever the computer is set to. */
+const dateIn = (timeZone: string, moment: number) => new Intl.DateTimeFormat("sv", { timeZone }).format(moment);
+
+function RulesForm({ rules, timeZone }: { rules: Rule[]; timeZone: string }) {
+  const { t, i18n } = useTranslation();
+  const [scope, setScope] = useState<Scope>("EVERYONE");
+  const before = toForm(currentValues(rules, scope));
+  const [edits, setEdits] = useState<Partial<RuleForm>>({});
+  const [startsOn, setStartsOn] = useState(() => dateIn(timeZone, Date.now() + 86_400_000));
+  const [reason, setReason] = useState("");
+  const save = useChangeRules();
+
+  const form = { ...before, ...edits };
+  const changes = changedRules(before, form, scope);
+  const invalid = invalidFields(form);
+  const set = (part: Partial<RuleForm>) => {
+    save.reset();
+    setEdits({ ...edits, ...part });
+  };
+
+  const number = (name: keyof RuleForm, label: MessageKey) => (
+    <Field
+      label={t(label)}
+      inputMode="decimal"
+      value={String(form[name])}
+      onChange={(e) => set({ [name]: e.target.value })}
+      error={invalid.includes(name) ? t("errorNumber") : undefined}
+    />
+  );
+  const tick = (name: keyof RuleForm, label: MessageKey) => (
+    <label className="flex min-h-11 items-center gap-3 font-medium">
+      <input type="checkbox" className="size-5 accent-blue" checked={form[name] === true} onChange={(e) => set({ [name]: e.target.checked })} />
+      {t(label)}
+    </label>
+  );
+  const choice = (name: keyof RuleForm, label: MessageKey, options: [string, string][]) => (
+    <Field label={t(label)}>
+      {(props) => (
+        <select {...props} value={String(form[name])} onChange={(e) => set({ [name]: e.target.value })}>
+          {options.map(([value, text]) => (
+            <option key={value} value={value}>
+              {text}
+            </option>
+          ))}
+        </select>
+      )}
+    </Field>
+  );
+  const shares: [string, string][] = [
+    ["100", t("rulePlatformGets")],
+    ["0", t("ruleFirstGets")],
+    ["50", t("ruleShared")],
+    ["EACH_TIME", t("ruleEachTime")],
+  ];
+  if (!shares.some(([value]) => value === form.difference)) {
+    const platform = form.difference;
+    shares.push([platform, t("ruleSharedOther", { platform, first: String(100 - Number(platform)) })]);
+  }
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center gap-x-6">
+        <h1 className="text-2xl font-bold">{t("rules")}</h1>
+        <div aria-live="polite">{save.isSuccess && <Status tone="success">{t("saved")}</Status>}</div>
+      </div>
+      {rules.some((rule) => rule.status === "PLANNED") && <p className="text-muted">{t("rulesPlanned")}</p>}
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          save.mutate(
+            { scope, startsOn, changes, ...(reason.trim() ? { reason: reason.trim() } : {}) },
+            {
+              onSuccess: () => {
+                setEdits({});
+                setReason("");
+              },
+            },
+          );
+        }}
+        className="grid items-start gap-5 xl:grid-cols-[1fr_22rem]"
+      >
+        <div className="gap-5 md:columns-2 *:mb-5 *:break-inside-avoid">
+          <Part title="ruleCommission">{number("percent", "ruleCommissionField")}</Part>
+          <Part title="ruleCancelling">
+            {number("freeUntilHours", "ruleFreeHours")}
+            {number("lateRefundPercent", "ruleLateRefund")}
+          </Part>
+          {allowed("PAYOUT", scope) && (
+            <Part title="rulePayout">
+              {choice("frequency", "ruleFrequency", Object.entries(frequencies).map(([value, label]) => [value, t(label)]))}
+              {(form.frequency === "WEEKLY" || form.frequency === "FORTNIGHTLY") &&
+                choice("weekday", "ruleWeekday", [1, 2, 3, 4, 5, 6, 7].map((day) => [String(day), weekdayName(day, i18n.language)]))}
+              {form.frequency === "MONTHLY" && number("dayOfMonth", "ruleDayOfMonth")}
+              {number("minimumAmount", "ruleMinimum")}
+              {number("hoursAfterTrip", "ruleWait")}
+              {choice("automatic", "ruleWhoStarts", [["true", t("ruleAutomatic")], ["false", t("ruleApproved")]])}
+            </Part>
+          )}
+          <Part title="ruleCash">
+            {tick("cash", "ruleCashField")}
+            <p className="text-sm text-muted">{t("ruleCashNote")}</p>
+          </Part>
+          {allowed("TRANSFER_DEADLINE", scope) && (
+            <>
+              <Part title="ruleDeadline">{number("transferHours", "ruleDeadlineField")}</Part>
+              <Part title="ruleRefusal">
+                {tick("canRefuse", "ruleCanRefuse")}
+                {tick("offerOther", "ruleOfferOther")}
+                {number("refusalRefund", "ruleRefusalRefund")}
+                {number("answerHours", "ruleAnswerHours")}
+                {choice("withoutAnswer", "ruleNoAnswer", [["ACCEPT", t("ruleTravels")], ["REFUND", t("ruleRefunded")]])}
+              </Part>
+              <Part title="ruleDifference">
+                {choice("difference", "ruleDifferenceField", shares)}
+                <p className="text-sm text-green-text">{t("ruleAlwaysOn")}</p>
+              </Part>
+            </>
+          )}
+        </div>
+        <Part title="rulesYourChanges">
+          {changes.length === 0 && <p className="text-muted">{t("rulesNoChanges")}</p>}
+          {changes.length > 0 && (
+            <dl data-testid="changes" className="flex flex-col gap-3">
+              {changes.map(({ key, value }) => (
+                <div key={key} className="border-b border-line pb-3">
+                  <dt className="text-sm text-muted">{t(ruleNames[key] ?? "columnRule")}</dt>
+                  <dd className="font-bold">{describe(key, value, t, i18n.language)}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <Field label={t("rulesScope")}>
+            {(props) => (
+              <select
+                {...props}
+                value={scope}
+                onChange={(e) => {
+                  save.reset();
+                  setEdits({});
+                  setScope(e.target.value as Scope);
+                }}
+              >
+                {Object.entries(scopes).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {t(label)}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+          <Field label={t("rulesStart")} type="date" min={dateIn(timeZone, Date.now())} value={startsOn} onChange={(e) => setStartsOn(e.target.value)} />
+          <p className="text-sm text-muted">{t("rulesStartNote")}</p>
+          <Field label={t("rulesReason")} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
+          {save.error && (
+            <p role="alert" className="font-medium text-danger">
+              {t(errorText(save.error, errors))}
+            </p>
+          )}
+          <Button type="submit" disabled={changes.length === 0 || invalid.length > 0 || !startsOn || save.isPending}>
+            {t("rulesSave")}
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/business-rules/history">{t("rulesSeeAll")}</Link>
+          </Button>
+        </Part>
+      </form>
+    </div>
+  );
+}
+
+function Part({ title, children }: { title: MessageKey; children: ReactNode }) {
+  const { t } = useTranslation();
+  return (
+    <Card className="flex flex-col gap-4 p-5">
+      <h2 className="text-lg font-bold">{t(title)}</h2>
+      {children}
+    </Card>
+  );
+}

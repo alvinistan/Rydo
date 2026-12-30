@@ -1,11 +1,13 @@
 import { languageNames, type MessageKey } from "@marketplace/localization";
 import { isLanguage, LANGUAGES } from "@marketplace/shared-types";
-import { cn } from "@marketplace/design-system";
-import { useEffect } from "react";
+import { cn, MessagePage } from "@marketplace/design-system";
+import { useQueryClient } from "@tanstack/react-query";
+import { type ReactElement, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet } from "react-router";
 import { useConfig } from "./backend";
 import { changeLanguage } from "./i18n";
+import { useSessionStatus } from "./session";
 
 /** A menu entry. Add it together with the page it opens, never before. */
 export interface NavigationItem {
@@ -13,63 +15,106 @@ export interface NavigationItem {
   label: MessageKey;
 }
 
-export function Shell({ appName, navigation }: { appName: MessageKey; navigation: NavigationItem[] }) {
-  const { t, i18n } = useTranslation();
+/** First parts of the query keys that hold nothing personal. */
+const openData = new Set<unknown>(["config", "backend-status"]);
+
+interface ShellProps {
+  appName: MessageKey;
+  layout: "top" | "side";
+  navigation: NavigationItem[];
+  gate: ReactElement | undefined;
+}
+
+export function Shell({ appName, layout, navigation, gate }: ShellProps) {
+  const { t } = useTranslation();
   const { data: config } = useConfig();
   const brand = config?.brandName;
+  const side = layout === "side";
+  const session = useSessionStatus();
+  const queries = useQueryClient();
+  const closed = gate !== undefined && session !== "in";
+
+  useEffect(() => {
+    // The next person at this computer must not see what was loaded before.
+    if (session === "out") queries.removeQueries({ predicate: ({ queryKey }) => !openData.has(queryKey[0]) });
+  }, [session, queries]);
 
   useEffect(() => {
     document.title = brand ? `${brand} · ${t(appName)}` : t(appName);
   }, [brand, t, appName]);
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className={cn("flex min-h-dvh flex-col", side && "lg:flex-row")}>
       <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:m-2 focus:rounded focus:bg-surface focus:p-3">
         {t("skipToContent")}
       </a>
-      <header className="bg-navy text-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <Link to="/" className="flex min-h-11 items-center gap-3 text-lg font-semibold">
+      <header className={cn("bg-navy text-white", side && "lg:w-60 lg:shrink-0 lg:px-3 lg:py-5")}>
+        <div
+          className={cn(
+            "flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3",
+            side ? "lg:flex-col lg:items-stretch lg:px-3 lg:py-0" : "mx-auto max-w-6xl",
+          )}
+        >
+          <Link to="/" className={cn("flex min-h-11 items-center gap-3 text-lg font-semibold", side && "lg:flex-wrap lg:gap-y-0")}>
             {config?.logoUrl && <img src={config.logoUrl} alt="" className="h-8" />}
             {brand && <span data-testid="brand">{brand}</span>}
             <span className="font-normal text-white/80">{t(appName)}</span>
           </Link>
-          <label className="ml-auto flex items-center gap-2">
-            <span className="sr-only">{t("language")}</span>
-            <select
-              value={i18n.language}
-              onChange={(event) => isLanguage(event.target.value) && void changeLanguage(event.target.value)}
-              className="min-h-11 rounded-lg border border-white/40 bg-navy px-3"
-            >
-              {LANGUAGES.map((language) => (
-                <option key={language} value={language} lang={language}>
-                  {languageNames[language]}
-                </option>
-              ))}
-            </select>
-          </label>
+          <LanguageMenu className={side ? "ml-auto lg:ml-0" : "ml-auto"} />
+          {session !== "checking" && !closed && (
+            <Link to={session === "in" ? "/account" : "/login"} className="flex min-h-11 items-center underline">
+              {t(session === "in" ? "account" : "signInOrRegister")}
+            </Link>
+          )}
         </div>
-        <nav aria-label={t("navigation")} className="mx-auto max-w-6xl px-4">
-          <ul className="flex gap-1 overflow-x-auto">
-            {navigation.map(({ to, label }) => (
-              <li key={to}>
-                <NavLink
-                  to={to}
-                  end={to === "/"}
-                  className={({ isActive }) =>
-                    cn("flex min-h-11 items-center border-b-4 px-3 whitespace-nowrap", isActive ? "border-orange" : "border-transparent")
-                  }
-                >
-                  {t(label)}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        {!closed && (
+          <nav aria-label={t("navigation")} className={side ? "px-4 lg:mt-4 lg:px-0" : "mx-auto max-w-6xl px-4"}>
+            <ul className={cn("flex gap-1 overflow-x-auto", side && "lg:flex-col")}>
+              {navigation.map(({ to, label }) => (
+                <li key={to}>
+                  <NavLink
+                    to={to}
+                    end={to === "/"}
+                    className={({ isActive }) =>
+                      cn(
+                        "flex min-h-11 items-center border-b-4 px-3 whitespace-nowrap",
+                        isActive ? "border-orange" : "border-transparent",
+                        side && "lg:rounded-lg lg:border-0 lg:whitespace-normal",
+                        side && isActive && "lg:bg-surface lg:font-semibold lg:text-navy",
+                      )
+                    }
+                  >
+                    {t(label)}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </header>
-      <main id="content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-        <Outlet />
+      <main id="content" tabIndex={-1} className={cn("w-full min-w-0 flex-1 px-4 py-8", side ? "lg:px-7" : "mx-auto max-w-6xl")}>
+        {!closed ? <Outlet /> : session === "checking" ? <MessagePage title={t("loading")} /> : gate}
       </main>
     </div>
+  );
+}
+
+function LanguageMenu({ className }: { className: string }) {
+  const { t, i18n } = useTranslation();
+  return (
+    <label className={cn("flex items-center gap-2", className)}>
+      <span className="sr-only">{t("language")}</span>
+      <select
+        value={i18n.language}
+        onChange={(event) => isLanguage(event.target.value) && void changeLanguage(event.target.value)}
+        className="min-h-11 rounded-lg border border-white/40 bg-navy px-3"
+      >
+        {LANGUAGES.map((language) => (
+          <option key={language} value={language} lang={language}>
+            {languageNames[language]}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

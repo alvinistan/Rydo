@@ -2,7 +2,7 @@
 
 A marketplace for return-trip seats, daily van services and private van hire in Sri Lanka. "Rydo" is the repository's working name only. The public brand, logo and domain are configuration.
 
-**Status:** Phase 1 (foundation) is built. The backend and five app shells run and are connected. There are no business features yet. See the [Phase 1 report](docs/planning/phase-1-report.md).
+**Status:** Phases 1 (foundation), 2 (vehicle catalogue) and 3 (login and business rules) are built. Vehicles and bookings do not exist yet. See the [Phase 3 report](docs/planning/phase-3-report.md).
 
 | Read this | For |
 |---|---|
@@ -11,7 +11,8 @@ A marketplace for return-trip seats, daily van services and private van hire in 
 | [Backend modules](docs/architecture/modules.md) | Module boundaries and allowed dependencies |
 | [Database ERD](docs/database/erd.md) and [data dictionary](docs/database/data-dictionary.md) | The database design |
 | [Phase 1 report](docs/planning/phase-1-report.md) and [plan](docs/planning/phase-1-plan.md) | What was built, tested and left open |
-| [Requirements](docs/SRS/SRS.md), [test plan](docs/testing/test-plan.md), [UI specification](docs/ui-ux/ui-specification.md) | What the product must do and how it is checked |
+| [Vehicle catalogue](docs/vehicle-catalogue/vehicle-catalogue.md) | Its rules, starting data and API |
+| [Requirements](docs/SRS/SRS.md), [booking and business rules](docs/SRS/seat-reservation-and-full-van-hire.md), [payments and payouts](docs/payments/payments-and-payouts.md), [test plan](docs/testing/test-plan.md), [UI specification](docs/ui-ux/ui-specification.md) | What the product must do and how it is checked |
 | [Contributing](CONTRIBUTING.md) | Working rules |
 | [Implementation checklist](docs/planning/implementation-checklist.md) | All phases |
 
@@ -33,7 +34,17 @@ cd backend/van-marketplace-api
 BRAND_NAME="My Brand" mvn spring-boot:run
 ```
 
-The API documentation is at http://localhost:8080/api/v1/docs/ui. Settings and their defaults are in `src/main/resources/application.yml`. Use a UTF-8 locale such as `LANG=C.UTF-8` if a setting contains Tamil or Sinhala.
+The API documentation is at http://localhost:8080/api/v1/docs/ui. Access tokens need `TOKEN_SECRET`, at least 32 characters; without it they stop working at each restart. Settings and their defaults are in `src/main/resources/application.yml`.
+
+To log in on a development machine, start the backend like this. SMS messages are then written to `/tmp/marketplace-sms.log` and not sent. The admin website asks for the email and password below, and shows a code to set up an authenticator app.
+
+```bash
+SMS_PROVIDER=file DATA_KEY=any-text-with-at-least-32-characters \
+FIRST_ADMIN_EMAIL=you@example.com FIRST_ADMIN_PASSWORD=choose-at-least-12-characters \
+java -jar target/van-marketplace-api-0.1.0-SNAPSHOT.jar
+```
+
+ Use a UTF-8 locale such as `LANG=C.UTF-8` if a setting contains Tamil or Sinhala.
 
 Web apps, each in its own terminal:
 

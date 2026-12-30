@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-67 tables, grouped by owning module. Only the owning module writes to a table.
+74 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -63,37 +63,25 @@ Push tokens of installed mobile apps.
 
 ### owners
 
-A vehicle-owning person or business. Tenancy boundary for vehicles, drivers and trips.
+The company account of a van owner, also for a person with one van. It holds any number of vans and drivers, and receives all earnings. Tenancy boundary for vehicles, drivers, trips and money.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
+| user_id | uuid | no |  | FK users | The login. One person has one owner account. |
 | owner_type | text | no |  |  |  |
-| display_name | text | no |  |  |  |
+| display_name | text | no |  |  | The name customers see, for example Nila Travels. |
 | legal_name | text | no |  |  |  |
 | business_registration_no | text | yes |  |  |  |
 | contact_phone | text | no |  |  |  |
 | address | text | yes |  |  |  |
 | verification_status | text | no | `'PENDING'::text` |  |  |
-| cash_enabled | boolean | no | `false` |  | Whether this owner may accept cash bookings. |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 | updated_at | timestamp with time zone | no | `now()` |  |  |
 
+- Unique: `UNIQUE (user_id)`
 - Check: `CHECK ((owner_type = ANY (ARRAY['INDIVIDUAL'::text, 'BUSINESS'::text])))`
 - Check: `CHECK ((verification_status = ANY (ARRAY['PENDING'::text, 'MORE_INFO'::text, 'VERIFIED'::text, 'REJECTED'::text, 'SUSPENDED'::text])))`
-
-### owner_members
-
-Which users may act for an owner. Resource-level authorization starts here.
-
-| Column | Type | Null | Default | Key | Notes |
-|---|---|---|---|---|---|
-| owner_id | uuid | no |  | PK; FK owners |  |
-| user_id | uuid | no |  | PK; FK users |  |
-| member_role | text | no |  |  |  |
-| created_at | timestamp with time zone | no | `now()` |  |  |
-
-- Check: `CHECK ((member_role = ANY (ARRAY['PRINCIPAL'::text, 'MANAGER'::text])))`
 
 ### owner_documents
 
@@ -127,17 +115,44 @@ Append-only owner verification decisions.
 | decided_by | uuid | yes |  | FK users |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
-## drivers
+### owner_bank_accounts
 
-### drivers
-
-A driver working for one owner. Suspension is separate from verification so that lifting it restores the earlier decision.
+Where earnings are paid. New details are a new row that must be verified again; the earlier account stays in use until then.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
 | owner_id | uuid | no |  | FK owners |  |
-| user_id | uuid | yes |  | FK users |  |
+| bank_code | text | no |  |  |  |
+| branch_code | text | no |  |  |  |
+| holder_name | text | no |  |  |  |
+| account_number_encrypted | text | no |  |  | Encrypted by the application before storage. Screens show only the last four digits. |
+| account_last4 | character(4) | no |  |  |  |
+| proof_storage_key | text | no |  |  | Private S3 object key of the bank book page or statement. |
+| status | text | no | `'PENDING'::text` |  |  |
+| verification_method | text | yes |  |  |  |
+| verified_by | uuid | yes |  | FK users |  |
+| decided_at | timestamp with time zone | yes |  |  |  |
+| reason | text | yes |  |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Unique: `UNIQUE (id, owner_id)`
+- Check: `CHECK (((status <> 'REJECTED'::text) OR ((reason IS NOT NULL) AND (decided_at IS NOT NULL))))`
+- Check: `CHECK (((status <> ALL (ARRAY['VERIFIED'::text, 'REPLACED'::text])) OR ((verification_method IS NOT NULL) AND (verified_by IS NOT NULL) AND (decided_at IS NOT NULL))))`
+- Check: `CHECK ((status = ANY (ARRAY['PENDING'::text, 'VERIFIED'::text, 'REJECTED'::text, 'REPLACED'::text])))`
+- Check: `CHECK ((verification_method = ANY (ARRAY['DOCUMENT'::text, 'TEST_TRANSFER'::text, 'BANK_API'::text])))`
+
+## drivers
+
+### drivers
+
+A driver of one company. Drivers have no bank account or earnings here; the company receives the money. Suspension is separate from verification so that lifting it restores the earlier decision.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| owner_id | uuid | no |  | FK owners |  |
+| user_id | uuid | yes |  | FK users | The own login of the driver. The same user as the owner when the owner drives. Empty until the driver has signed in for the first time. |
 | full_name | text | no |  |  |  |
 | phone | text | no |  |  |  |
 | email | text | yes |  |  |  |
@@ -232,8 +247,6 @@ Manufacturers, for example Toyota.
 | name | text | no |  |  |  |
 | active | boolean | no | `true` |  |  |
 
-- Unique: `UNIQUE (name)`
-
 ### vehicle_categories
 
 Marketplace search classes, not manufacturer specifications. Ranges overlap on purpose, so a category is chosen and never derived from the seat count.
@@ -243,9 +256,12 @@ Marketplace search classes, not manufacturer specifications. Ranges overlap on p
 | id | uuid | no | `gen_random_uuid()` | PK |  |
 | code | text | no |  |  |  |
 | name | text | no |  |  |  |
+| name_ta | text | yes |  |  |  |
+| name_si | text | yes |  |  |  |
 | min_passenger_seats | smallint | no |  |  |  |
 | max_passenger_seats | smallint | no |  |  |  |
 | sort_order | smallint | no | `0` |  |  |
+| active | boolean | no | `true` |  |  |
 
 - Unique: `UNIQUE (code)`
 - Check: `CHECK (((min_passenger_seats > 0) AND (max_passenger_seats >= min_passenger_seats)))`
@@ -261,8 +277,6 @@ Models under a brand.
 | name | text | no |  |  |  |
 | local_aliases | text[] | no | `'{}'::text[]` |  | Names people search for in Sri Lanka, such as "Dolphin" or "KDH". |
 | active | boolean | no | `true` |  |  |
-
-- Unique: `UNIQUE (brand_id, name)`
 
 ### vehicle_variants
 
@@ -280,12 +294,14 @@ Model codes and variants. A capacity here is a hint only and is never copied to 
 | reference_passenger_seats | smallint | yes |  |  |  |
 | capacity_status | text | no | `'UNKNOWN'::text` |  |  |
 | code_verified | boolean | no | `false` |  |  |
-| source_note | text | yes |  |  |  |
+| source_note | text | yes |  |  | Where the seat number or the confirmed code comes from. Required for both. |
 | active | boolean | no | `true` |  |  |
 
-- Unique: `UNIQUE NULLS NOT DISTINCT (model_id, model_code, name)`
+- Check: `CHECK (((NOT code_verified) OR ((model_code IS NOT NULL) AND (source_note IS NOT NULL))))`
 - Check: `CHECK (((capacity_status = 'REFERENCE_ONLY'::text) = (reference_passenger_seats IS NOT NULL)))`
+- Check: `CHECK (((reference_passenger_seats IS NULL) OR (source_note IS NOT NULL)))`
 - Check: `CHECK ((capacity_status = ANY (ARRAY['UNKNOWN'::text, 'REQUIRES_VERIFICATION'::text, 'REFERENCE_ONLY'::text])))`
+- Check: `CHECK ((model_code = upper(model_code)))`
 - Check: `CHECK ((reference_passenger_seats > 0))`
 
 ### vehicle_features
@@ -298,6 +314,8 @@ Configurable features. Values are recorded per vehicle, never per model code.
 | code | text | no |  |  |  |
 | feature_group | text | no |  |  |  |
 | name | text | no |  |  |  |
+| name_ta | text | yes |  |  |  |
+| name_si | text | yes |  |  |  |
 | value_type | text | no | `'BOOLEAN'::text` |  |  |
 | active | boolean | no | `true` |  |  |
 
@@ -430,7 +448,7 @@ Private S3 object keys. The list of documents required to publish is configurati
 
 ### vehicle_driver_assignments
 
-Primary and backup drivers of a vehicle. This is a preference list and does not reserve anyone for a trip.
+The main driver of each vehicle, and optional backup drivers. It does not reserve anyone for a trip.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
@@ -443,6 +461,7 @@ Primary and backup drivers of a vehicle. This is a preference list and does not 
 | assigned_by | uuid | no |  | FK users |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
+- Overlap rule: `EXCLUDE USING gist (driver_id WITH =, effective WITH &&) WHERE ((assignment_role = 'PRIMARY'::text))`
 - Overlap rule: `EXCLUDE USING gist (vehicle_id WITH =, driver_id WITH =, effective WITH &&)`
 - Overlap rule: `EXCLUDE USING gist (vehicle_id WITH =, effective WITH &&) WHERE ((assignment_role = 'PRIMARY'::text))`
 - Check: `CHECK ((NOT isempty(effective)))`
@@ -467,6 +486,39 @@ Append-only history of status, capacity and layout changes.
 | reason | text | yes |  |  |  |
 | decided_by | uuid | yes |  | FK users |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
+
+## businessrules
+
+### business_rules
+
+Percentages, fees, deadlines and schedules that admins change. Each change is a new row with its own dates, so bookings and money records can keep pointing at the rule they were made under.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| rule_key | text | no |  |  |  |
+| owner_id | uuid | yes |  | FK owners | Set when the rule is for one company only. It wins over a general rule. |
+| product_type | text | yes |  |  | Set when the rule is for one product only. |
+| value | jsonb | no |  |  |  |
+| effective | tstzrange | no |  |  | From and until when the rule applies. Never starts in the past. |
+| reason | text | yes |  |  |  |
+| created_by | uuid | yes |  | FK users |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Overlap rule: `EXCLUDE USING gist (rule_key WITH =, COALESCE(owner_id, '00000000-0000-0000-0000-000000000000'::uuid) WITH =, COALESCE(product_type, '*'::text) WITH =, effective WITH &&)`
+- Check: `CHECK (((NOT isempty(effective)) AND (lower(effective) IS NOT NULL)))`
+- Check: `CHECK ((product_type = ANY (ARRAY['RETURN_TRIP'::text, 'SCHEDULED'::text, 'PRIVATE_HIRE'::text, 'CAR_SHARING'::text])))`
+- Check: `CHECK (COALESCE(
+CASE rule_key
+    WHEN 'COMMISSION'::text THEN ((((value ->> 'percent'::text))::numeric >= (0)::numeric) AND (((value ->> 'percent'::text))::numeric <= (100)::numeric))
+    WHEN 'CANCELLATION'::text THEN ((((value ->> 'freeUntilHours'::text))::numeric >= (0)::numeric) AND ((((value ->> 'lateRefundPercent'::text))::numeric >= (0)::numeric) AND (((value ->> 'lateRefundPercent'::text))::numeric <= (100)::numeric)))
+    WHEN 'PAYOUT'::text THEN ((((value ->> 'frequency'::text) = 'DAILY'::text) OR (((value ->> 'frequency'::text) = ANY (ARRAY['WEEKLY'::text, 'FORTNIGHTLY'::text])) AND ((((value ->> 'weekday'::text))::integer >= 1) AND (((value ->> 'weekday'::text))::integer <= 7))) OR (((value ->> 'frequency'::text) = 'MONTHLY'::text) AND ((((value ->> 'dayOfMonth'::text))::integer >= 1) AND (((value ->> 'dayOfMonth'::text))::integer <= 28)))) AND (((value ->> 'minimumAmount'::text))::numeric >= (0)::numeric) AND (((value ->> 'hoursAfterTrip'::text))::numeric >= (0)::numeric) AND (jsonb_typeof((value -> 'automatic'::text)) = 'boolean'::text))
+    WHEN 'CASH_PAYMENT'::text THEN (jsonb_typeof((value -> 'enabled'::text)) = 'boolean'::text)
+    WHEN 'TRANSFER_DEADLINE'::text THEN (((value ->> 'hoursBeforeDeparture'::text))::numeric >= (0)::numeric)
+    WHEN 'TRANSFER_DIFFERENCE'::text THEN (((value ->> 'method'::text) = 'EACH_TIME'::text) OR (((value ->> 'method'::text) = 'SHARE'::text) AND (((value ->> 'platformPercent'::text))::numeric >= (0)::numeric) AND (((value ->> 'firstCompanyPercent'::text))::numeric >= (0)::numeric) AND ((((value ->> 'platformPercent'::text))::numeric + ((value ->> 'firstCompanyPercent'::text))::numeric) = (100)::numeric)))
+    WHEN 'TRANSFER_REFUSAL'::text THEN ((jsonb_typeof((value -> 'allowed'::text)) = 'boolean'::text) AND (jsonb_typeof((value -> 'offerOtherTrip'::text)) = 'boolean'::text) AND ((((value ->> 'refundPercent'::text))::numeric >= (0)::numeric) AND (((value ->> 'refundPercent'::text))::numeric <= (100)::numeric)) AND (((value ->> 'answerUntilHours'::text))::numeric >= (0)::numeric) AND ((value ->> 'withoutAnswer'::text) = ANY (ARRAY['ACCEPT'::text, 'REFUND'::text])))
+    ELSE NULL::boolean
+END, false))`
 
 ## locations
 
@@ -527,20 +579,6 @@ Ordered default stops of a route.
 
 ## pricing
 
-### cancellation_policies
-
-Versioned refund rules. A booking keeps the version it was sold under.
-
-| Column | Type | Null | Default | Key | Notes |
-|---|---|---|---|---|---|
-| id | uuid | no | `gen_random_uuid()` | PK |  |
-| code | text | no |  |  |  |
-| version | integer | no |  |  |  |
-| rules | jsonb | no |  |  |  |
-| created_at | timestamp with time zone | no | `now()` |  |  |
-
-- Unique: `UNIQUE (code, version)`
-
 ## inventory
 
 ### trip_seats
@@ -572,7 +610,7 @@ Short reservations while a passenger pays. Default length is 8 minutes, from con
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
-| trip_id | uuid | no |  | FK bookings; FK trips |  |
+| trip_id | uuid | no |  | FK trips |  |
 | user_id | uuid | no |  | FK users |  |
 | booking_id | uuid | yes |  | FK bookings |  |
 | hold_type | text | no |  |  |  |
@@ -612,10 +650,11 @@ One dated journey of one vehicle, for all three products. The row is also the lo
 | layout_id | uuid | yes |  | FK vehicle_seat_layouts |  |
 | seat_price | numeric(12,2) | yes |  |  |  |
 | whole_vehicle_price | numeric(12,2) | yes |  |  |  |
-| cancellation_policy_id | uuid | yes |  | FK cancellation_policies |  |
 | luggage_note | text | yes |  |  |  |
 | description | text | yes |  |  |  |
-| status | text | no | `'DRAFT'::text` |  |  |
+| status | text | no | `'DRAFT'::text` |  | PAUSED: not on sale while a customer pays for a full van hire of the same van. WITHDRAWN: that hire was confirmed. |
+| paused_for_trip_id | uuid | yes |  | FK trips |  |
+| accepts_transfers | boolean | no | `true` |  | Whether customers of other companies may be moved to this trip. |
 | actual_started_at | timestamp with time zone | yes |  |  |  |
 | actual_completed_at | timestamp with time zone | yes |  |  |  |
 | created_by | uuid | no |  | FK users |  |
@@ -634,6 +673,7 @@ One dated journey of one vehicle, for all three products. The row is also the lo
 - Check: `CHECK (((lower(occupied) <= departs_at) AND (upper(occupied) >= arrives_at)))`
 - Check: `CHECK (((product_type = 'SCHEDULED'::text) = (scheduled_service_id IS NOT NULL)))`
 - Check: `CHECK (((scheduled_service_id IS NULL) OR (service_date IS NOT NULL)))`
+- Check: `CHECK (((status <> 'PAUSED'::text) OR (paused_for_trip_id IS NOT NULL)))`
 - Check: `CHECK ((arrives_at > departs_at))`
 - Check: `CHECK ((declared_mode = ANY (ARRAY['SEAT_ONLY'::text, 'PRIVATE_ONLY'::text, 'FLEXIBLE'::text])))`
 - Check: `CHECK ((locked_mode = ANY (ARRAY['SEAT_ONLY'::text, 'PRIVATE_ONLY'::text])))`
@@ -641,7 +681,7 @@ One dated journey of one vehicle, for all three products. The row is also the lo
 - Check: `CHECK ((passenger_seats > 0))`
 - Check: `CHECK ((product_type = ANY (ARRAY['RETURN_TRIP'::text, 'SCHEDULED'::text, 'PRIVATE_HIRE'::text])))`
 - Check: `CHECK ((seat_price > (0)::numeric))`
-- Check: `CHECK ((status = ANY (ARRAY['DRAFT'::text, 'PUBLISHED'::text, 'IN_PROGRESS'::text, 'COMPLETED'::text, 'CANCELLED'::text])))`
+- Check: `CHECK ((status = ANY (ARRAY['DRAFT'::text, 'PUBLISHED'::text, 'PAUSED'::text, 'WITHDRAWN'::text, 'IN_PROGRESS'::text, 'COMPLETED'::text, 'CANCELLED'::text])))`
 - Check: `CHECK ((turnaround >= '00:00:00'::interval))`
 - Check: `CHECK ((whole_vehicle_price > (0)::numeric))`
 
@@ -672,7 +712,7 @@ The actual driver of each trip. The vehicle is on the trip row.
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
 | trip_id | uuid | no |  | FK trips |  |
-| owner_id | uuid | no |  | FK drivers; FK trips | Forces trip, vehicle and driver to share one owner. Cross-owner lending is not supported at launch. |
+| owner_id | uuid | no |  | FK drivers; FK trips | Forces trip, vehicle and driver to belong to one company. |
 | driver_id | uuid | no |  | FK drivers |  |
 | occupied | tstzrange | no |  | FK trips | Follows trips.occupied through the cascading foreign key, so rescheduling a trip re-checks the driver for overlaps. |
 | status | text | no | `'ASSIGNED'::text` |  |  |
@@ -682,7 +722,7 @@ The actual driver of each trip. The vehicle is on the trip row.
 | ended_at | timestamp with time zone | yes |  |  |  |
 
 - Overlap rule: `EXCLUDE USING gist (driver_id WITH =, occupied WITH &&) WHERE ((status = ANY (ARRAY['ASSIGNED'::text, 'ACKNOWLEDGED'::text, 'ON_TRIP'::text])))`
-- Check: `CHECK ((status = ANY (ARRAY['ASSIGNED'::text, 'ACKNOWLEDGED'::text, 'ON_TRIP'::text, 'COMPLETED'::text, 'REPLACED'::text, 'RELEASED'::text])))`
+- Check: `CHECK ((status = ANY (ARRAY['ASSIGNED'::text, 'ACKNOWLEDGED'::text, 'PAUSED'::text, 'ON_TRIP'::text, 'COMPLETED'::text, 'REPLACED'::text, 'RELEASED'::text])))`
 
 ### trip_mode_overrides
 
@@ -756,7 +796,8 @@ Seat and whole-vehicle bookings. Fare is calculated by the server and frozen whe
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
 | reference | text | no |  |  |  |
-| trip_id | uuid | no |  | FK trip_stops; FK trips |  |
+| trip_id | uuid | no |  | FK trip_stops; FK trips | The trip the customer will travel on. A transfer changes it. |
+| original_trip_id | uuid | no |  | FK trips | The trip that was booked. Never changes. |
 | passenger_id | uuid | no |  | FK users |  |
 | booking_type | text | no |  |  |  |
 | payment_method | text | no |  |  |  |
@@ -764,7 +805,9 @@ Seat and whole-vehicle bookings. Fare is calculated by the server and frozen whe
 | dropoff_stop_id | uuid | yes |  | FK trip_stops |  |
 | fare_amount | numeric(12,2) | no |  |  |  |
 | fare_breakdown | jsonb | no |  |  |  |
-| cancellation_policy_id | uuid | yes |  | FK cancellation_policies |  |
+| commission_rule_id | uuid | no |  | FK business_rules | The rule in force when the booking was made. Later rule changes do not affect the booking. |
+| cancellation_rule_id | uuid | no |  | FK business_rules |  |
+| transfer_notice_version | text | yes |  |  | Which wording of "your booking may be transferred" the customer accepted. Required for seats. |
 | status | text | no | `'PENDING_PAYMENT'::text` |  |  |
 | confirmed_at | timestamp with time zone | yes |  |  |  |
 | cancelled_at | timestamp with time zone | yes |  |  |  |
@@ -773,6 +816,7 @@ Seat and whole-vehicle bookings. Fare is calculated by the server and frozen whe
 
 - Unique: `UNIQUE (id, trip_id)`
 - Unique: `UNIQUE (reference)`
+- Check: `CHECK (((booking_type <> 'SEAT'::text) OR (transfer_notice_version IS NOT NULL)))`
 - Check: `CHECK ((booking_type = ANY (ARRAY['SEAT'::text, 'WHOLE_VEHICLE'::text])))`
 - Check: `CHECK ((fare_amount > (0)::numeric))`
 - Check: `CHECK ((payment_method = ANY (ARRAY['ONLINE'::text, 'CASH'::text])))`
@@ -795,17 +839,98 @@ People travelling. Gender is asked only when a ladies-designated seat is chosen.
 
 ### booking_seats
 
-What each booking bought, kept after cancellation. Live occupancy is in trip_seats.
+Every seat a booking has had, kept after cancellation and transfer. Live occupancy is in trip_seats.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | booking_id | uuid | no |  | PK; FK booking_passengers; FK bookings |  |
-| trip_id | uuid | no |  | FK bookings; FK trip_seats |  |
+| trip_id | uuid | no |  | PK; FK trip_seats |  |
 | seat_no | smallint | no |  | PK; FK trip_seats |  |
 | passenger_id | uuid | yes |  | FK booking_passengers |  |
 | seat_fare | numeric(12,2) | no |  |  |  |
+| released_at | timestamp with time zone | yes |  |  |  |
 
 - Check: `CHECK ((seat_fare >= (0)::numeric))`
+
+### trip_transfers
+
+One decision to move customers from a trip with few bookings to another trip on the same route and day. Append-only.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| from_trip_id | uuid | no |  | FK trips |  |
+| to_trip_id | uuid | no |  | FK trips |  |
+| requested_by | uuid | no |  | FK users |  |
+| requested_as | text | no |  |  | CUSTOMER: somebody who was moved chose another trip instead. |
+| reason | text | no |  |  |  |
+| deadline_rule_id | uuid | no |  | FK business_rules |  |
+| refusal_rule_id | uuid | no |  | FK business_rules | The refusal terms the customers were told. Later rule changes do not affect them. |
+| difference_rule_id | uuid | yes |  | FK business_rules | The policy for the difference in force at the move. Null when none was set. |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Unique: `UNIQUE (id, from_trip_id, to_trip_id)`
+- Check: `CHECK ((from_trip_id <> to_trip_id))`
+- Check: `CHECK ((requested_as = ANY (ARRAY['OWNER'::text, 'ADMIN'::text, 'CUSTOMER'::text])))`
+
+### booking_transfers
+
+One moved booking. Its price and its commission stay the same; only the company that earns the rest changes. Append-only.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| transfer_id | uuid | no |  | FK trip_transfers |  |
+| booking_id | uuid | no |  | FK bookings |  |
+| from_trip_id | uuid | no |  | FK trip_transfers |  |
+| to_trip_id | uuid | no |  | FK trip_transfers |  |
+| seat_count | smallint | no |  |  |  |
+| customer_amount | numeric(12,2) | no |  |  | The confirmed price of the booking. The customer never pays more or less because of a transfer. |
+| receiver_list_amount | numeric(12,2) | no |  |  | The own price of the receiving company for the same number of seats. |
+| provider_amount | numeric(12,2) | no |  |  | What the receiving company earns: its own price, but never more than what is left after the one commission. |
+| difference_amount | numeric(12,2) | no |  |  | What is left after that. It is held until the policy says who gets it. |
+| transaction_id | xid8 | no | `pg_current_xact_id()` |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Unique: `UNIQUE (transfer_id, booking_id)`
+- Check: `CHECK ((customer_amount > (0)::numeric))`
+- Check: `CHECK ((difference_amount >= (0)::numeric))`
+- Check: `CHECK ((provider_amount >= (0)::numeric))`
+- Check: `CHECK ((receiver_list_amount > (0)::numeric))`
+- Check: `CHECK ((seat_count > 0))`
+
+### difference_decisions
+
+What an admin decided about one difference when the policy is EACH_TIME. The first company gets the rest. Append-only.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| booking_transfer_id | uuid | no |  | PK; FK booking_transfers |  |
+| platform_percent | numeric(5,2) | no |  |  |  |
+| decided_by | uuid | no |  | FK users |  |
+| reason | text | no |  |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK (((platform_percent >= (0)::numeric) AND (platform_percent <= (100)::numeric)))`
+
+### transfer_responses
+
+The customer answer to a transfer: agree, travel on another trip, or refuse and get a refund. No row means the customer has not answered.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| booking_transfer_id | uuid | no |  | PK; FK booking_transfers |  |
+| response | text | no |  |  |  |
+| replacement_id | uuid | yes |  | FK booking_transfers | The move to the trip that the customer chose instead. |
+| refund_amount | numeric(12,2) | yes |  |  |  |
+| responded_by | uuid | yes |  | FK users | Null when the time ran out and the terms say that silence means a refund. |
+| responded_at | timestamp with time zone | no | `now()` |  |  |
+
+- Unique: `UNIQUE (replacement_id)`
+- Check: `CHECK (((response = 'OTHER_TRIP'::text) = (replacement_id IS NOT NULL)))`
+- Check: `CHECK (((response = 'REFUSED'::text) = (refund_amount IS NOT NULL)))`
+- Check: `CHECK ((refund_amount >= (0)::numeric))`
+- Check: `CHECK ((response = ANY (ARRAY['ACCEPTED'::text, 'OTHER_TRIP'::text, 'REFUSED'::text])))`
 
 ## privatehire
 
@@ -886,6 +1011,27 @@ Extras, payable only after the passenger who made the booking approves them.
 
 ## payments
 
+### gateway_deposits
+
+Money the payment gateway sent to the bank account of the platform, matched with the bank statement. Owners are paid only from payments that are in a deposit.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| provider | text | no |  |  |  |
+| provider_reference | text | no |  |  |  |
+| gross_amount | numeric(12,2) | no |  |  |  |
+| fee_amount | numeric(12,2) | no |  |  |  |
+| refund_amount | numeric(12,2) | no | `0` |  |  |
+| net_amount | numeric(12,2) | no |  |  |  |
+| received_on | date | no |  |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Unique: `UNIQUE (provider, provider_reference)`
+- Check: `CHECK ((fee_amount >= (0)::numeric))`
+- Check: `CHECK ((net_amount = ((gross_amount - fee_amount) - refund_amount)))`
+- Check: `CHECK ((refund_amount >= (0)::numeric))`
+
 ### payments
 
 Online payment attempts. Status changes only from a validated provider message or reconciliation.
@@ -900,12 +1046,15 @@ Online payment attempts. Status changes only from a validated provider message o
 | amount | numeric(12,2) | no |  |  |  |
 | currency | character(3) | no | `'LKR'::bpchar` |  |  |
 | status | text | no | `'INITIATED'::text` |  |  |
+| gateway_deposit_id | uuid | yes |  | FK gateway_deposits |  |
+| gateway_fee | numeric(12,2) | yes |  |  | Paid by the platform out of its commission. It never reduces what the owner earns. |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 | updated_at | timestamp with time zone | no | `now()` |  |  |
 
 - Unique: `UNIQUE (provider, provider_reference)`
 - Check: `CHECK ((amount > (0)::numeric))`
 - Check: `CHECK ((currency = 'LKR'::bpchar))`
+- Check: `CHECK ((gateway_fee >= (0)::numeric))`
 - Check: `CHECK ((status = ANY (ARRAY['INITIATED'::text, 'PENDING'::text, 'SUCCESS'::text, 'FAILED'::text, 'EXPIRED'::text, 'REFUND_PENDING'::text, 'PARTIALLY_REFUNDED'::text, 'REFUNDED'::text])))`
 
 ### payment_events
@@ -968,7 +1117,7 @@ Append-only double-entry ledger. Debits are positive, credits negative, and ever
 | description | text | no |  |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
-- Check: `CHECK ((account = ANY (ARRAY['PROVIDER_CLEARING'::text, 'OWNER_PAYABLE'::text, 'PLATFORM_COMMISSION'::text, 'PASSENGER_REFUNDS'::text, 'CASH_WITH_OWNER'::text, 'OWNER_RECEIVABLE'::text, 'BANK'::text])))`
+- Check: `CHECK ((account = ANY (ARRAY['PROVIDER_CLEARING'::text, 'CUSTOMER_PREPAYMENT'::text, 'OWNER_PAYABLE'::text, 'PLATFORM_COMMISSION'::text, 'PLATFORM_DIFFERENCE'::text, 'DIFFERENCE_HELD'::text, 'GATEWAY_FEES'::text, 'PASSENGER_REFUNDS'::text, 'CASH_WITH_OWNER'::text, 'OWNER_RECEIVABLE'::text, 'BANK'::text])))`
 - Check: `CHECK ((amount <> (0)::numeric))`
 
 ## refunds
@@ -995,63 +1144,102 @@ Full or partial refunds. Together they cannot exceed the payment.
 
 ## commissions
 
-### commission_rules
-
-Commission rates by period. An owner-specific rule wins over a general one.
-
-| Column | Type | Null | Default | Key | Notes |
-|---|---|---|---|---|---|
-| id | uuid | no | `gen_random_uuid()` | PK |  |
-| owner_id | uuid | yes |  | FK owners |  |
-| product_type | text | yes |  |  |  |
-| rate_percent | numeric(5,2) | no |  |  |  |
-| effective | tstzrange | no |  |  |  |
-| created_by | uuid | no |  | FK users |  |
-
-- Check: `CHECK (((rate_percent >= (0)::numeric) AND (rate_percent <= (100)::numeric)))`
-- Check: `CHECK ((product_type = ANY (ARRAY['RETURN_TRIP'::text, 'SCHEDULED'::text, 'PRIVATE_HIRE'::text])))`
-
 ### commissions
 
-Commission earned per booking. Adjustments are new rows with a negative amount.
+The money trail of each booking, line by line. BOOKING takes the commission, once. TRANSFER_OUT and TRANSFER_IN move the earnings to the receiving company, DIFFERENCE holds what is left, DIFFERENCE_SHARE gives it out under the policy, REFUND takes back what the customer got back. Lines are never edited.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
+| line_no | bigint | no |  |  |  |
 | booking_id | uuid | no |  | FK bookings |  |
-| owner_id | uuid | no |  | FK owners |  |
-| rule_id | uuid | yes |  | FK commission_rules |  |
-| base_amount | numeric(12,2) | no |  |  |  |
-| rate_percent | numeric(5,2) | no |  |  |  |
-| commission_amount | numeric(12,2) | no |  |  |  |
+| owner_id | uuid | yes |  | FK owners | The company whose earnings the line changes. Null for lines of the platform. |
+| entry | text | no |  |  |  |
+| booking_transfer_id | uuid | yes |  | FK booking_transfers |  |
+| refund_id | uuid | yes |  | FK refunds |  |
+| rule_id | uuid | no |  | FK business_rules | The commission rule of the booking, or for DIFFERENCE_SHARE the policy that was applied. |
+| customer_amount | numeric(12,2) | no | `0` |  |  |
+| commission_amount | numeric(12,2) | no | `0` |  |  |
+| transferred_amount | numeric(12,2) | no | `0` |  |  |
+| held_amount | numeric(12,2) | no | `0` |  | Change of the difference that is held and belongs to nobody yet. |
+| platform_amount | numeric(12,2) | no | `0` |  | Part of the difference that the platform keeps. |
+| cash_amount | numeric(12,2) | no | `0` |  | For cash bookings, what that company collects itself. |
+| provider_net | numeric(12,2) | no | `0` |  | Change of the earnings of that company. |
 | settlement_id | uuid | yes |  | FK settlements |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK (
+CASE entry
+    WHEN 'BOOKING'::text THEN ((owner_id IS NOT NULL) AND (transferred_amount = (0)::numeric) AND (held_amount = (0)::numeric) AND (platform_amount = (0)::numeric))
+    WHEN 'TRANSFER_OUT'::text THEN ((owner_id IS NOT NULL) AND (transferred_amount <= (0)::numeric) AND (held_amount = (0)::numeric) AND (platform_amount = (0)::numeric))
+    WHEN 'TRANSFER_IN'::text THEN ((owner_id IS NOT NULL) AND (transferred_amount >= (0)::numeric) AND (held_amount = (0)::numeric) AND (platform_amount = (0)::numeric))
+    WHEN 'DIFFERENCE'::text THEN ((owner_id IS NULL) AND (held_amount <> (0)::numeric) AND (platform_amount = (0)::numeric))
+    WHEN 'DIFFERENCE_SHARE'::text THEN ((held_amount = (0)::numeric) AND ((owner_id IS NULL) = (platform_amount <> (0)::numeric)))
+    ELSE ((owner_id IS NOT NULL) AND (customer_amount < (0)::numeric) AND (commission_amount <= (0)::numeric) AND (platform_amount = (0)::numeric))
+END)`
+- Check: `CHECK (((entry = ANY (ARRAY['BOOKING'::text, 'REFUND'::text])) OR ((customer_amount = (0)::numeric) AND (commission_amount = (0)::numeric))))`
+- Check: `CHECK (((entry = ANY (ARRAY['BOOKING'::text, 'REFUND'::text])) OR (booking_transfer_id IS NOT NULL)))`
+- Check: `CHECK ((entry = ANY (ARRAY['BOOKING'::text, 'TRANSFER_OUT'::text, 'TRANSFER_IN'::text, 'DIFFERENCE'::text, 'DIFFERENCE_SHARE'::text, 'REFUND'::text])))`
+- Check: `CHECK ((provider_net = ((customer_amount - commission_amount) + transferred_amount)))`
 
 ## settlements
 
 ### settlements
 
-What the platform pays an owner for a period. A negative net means the owner owes commission on cash trips.
+The payout statement of one owner for one period. Its amounts are frozen once it leaves DRAFT.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
 | owner_id | uuid | no |  | FK owners |  |
 | period | daterange | no |  |  |  |
-| gross_amount | numeric(12,2) | no |  |  |  |
-| commission_amount | numeric(12,2) | no |  |  |  |
-| refund_amount | numeric(12,2) | no |  |  |  |
-| cash_offset_amount | numeric(12,2) | no |  |  |  |
-| net_amount | numeric(12,2) | no |  |  |  |
-| status | text | no | `'DRAFT'::text` |  |  |
-| payout_reference | text | yes |  |  |  |
-| approved_by | uuid | yes |  | FK users |  |
+| customer_amount | numeric(12,2) | no | `0` |  |  |
+| commission_amount | numeric(12,2) | no | `0` |  |  |
+| transferred_amount | numeric(12,2) | no | `0` |  | Earnings that came with customers moved to this company, minus those that left with customers moved away. |
+| cash_amount | numeric(12,2) | no | `0` |  | Price of cash bookings in this statement. The owner already has this money. |
+| carried_from_id | uuid | yes |  | FK settlements |  |
+| carried_amount | numeric(12,2) | no | `0` |  | Balance of the earlier CARRIED statement. Negative when the owner owes the platform. |
+| net_amount | numeric(12,2) | yes | `((((customer_amount - commission_amount) + transferred_amount) - cash_amount) + carried_amount)` |  |  |
+| status | text | no | `'DRAFT'::text` |  | CARRIED: too small or negative, so it moves to the next statement. |
+| payout_rule_id | uuid | no |  | FK business_rules |  |
+| payout_on | date | no |  |  |  |
+| approved_by | uuid | yes |  | FK users | Null when the payout rule approves automatically. |
 | paid_at | timestamp with time zone | yes |  |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
 - Overlap rule: `EXCLUDE USING gist (owner_id WITH =, period WITH &&) WHERE ((status <> 'CANCELLED'::text))`
-- Check: `CHECK ((net_amount = (((gross_amount - commission_amount) - refund_amount) - cash_offset_amount)))`
-- Check: `CHECK ((status = ANY (ARRAY['DRAFT'::text, 'APPROVED'::text, 'PAID'::text, 'CANCELLED'::text])))`
+- Unique: `UNIQUE (carried_from_id)`
+- Unique: `UNIQUE (id, owner_id)`
+- Check: `CHECK (((carried_from_id IS NULL) = (carried_amount = (0)::numeric)))`
+- Check: `CHECK (((status <> ALL (ARRAY['APPROVED'::text, 'PAID'::text])) OR (net_amount > (0)::numeric)))`
+- Check: `CHECK (((status = 'PAID'::text) = (paid_at IS NOT NULL)))`
+- Check: `CHECK ((NOT isempty(period)))`
+- Check: `CHECK ((status = ANY (ARRAY['DRAFT'::text, 'APPROVED'::text, 'PAID'::text, 'CARRIED'::text, 'CANCELLED'::text])))`
+
+### payouts
+
+Bank transfers to owners. A transfer that the bank returns stays on record, and the next attempt is a new row.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| settlement_id | uuid | no |  | FK settlements |  |
+| owner_id | uuid | no |  | FK owner_bank_accounts; FK settlements |  |
+| bank_account_id | uuid | no |  | FK owner_bank_accounts |  |
+| amount | numeric(12,2) | no |  |  |  |
+| status | text | no | `'CREATED'::text` |  |  |
+| channel | text | no |  |  | How it was sent, for example a file uploaded to the bank portal or the API of the bank. |
+| reference | text | no |  |  | Our own reference, sent to the bank, so that a repeated request cannot pay twice. |
+| bank_reference | text | yes |  |  |  |
+| failure_reason | text | yes |  |  |  |
+| sent_at | timestamp with time zone | yes |  |  |  |
+| finished_at | timestamp with time zone | yes |  |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Unique: `UNIQUE (reference)`
+- Check: `CHECK (((status <> 'RETURNED'::text) OR (failure_reason IS NOT NULL)))`
+- Check: `CHECK ((amount > (0)::numeric))`
+- Check: `CHECK ((status = ANY (ARRAY['CREATED'::text, 'SENT'::text, 'PAID'::text, 'RETURNED'::text])))`
 
 ## tickets
 
@@ -1213,7 +1401,7 @@ Message texts. A test fails when a customer-facing code lacks one of the three l
 
 ### roles
 
-PASSENGER, OWNER, DRIVER, SUPPORT, FINANCE, ADMIN.
+PASSENGER, OWNER, DRIVER, SUPPORT, FINANCE, ADMIN. One user can be both owner and driver.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
@@ -1233,7 +1421,7 @@ Roles held by each user.
 
 ### otp_challenges
 
-One-time codes, stored hashed. Rate limits run in Redis; this table is the audit record.
+One-time codes, stored hashed. rate_limits limits how many are sent.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
@@ -1259,12 +1447,35 @@ Rotating refresh tokens. Reuse of a rotated token revokes its whole family.
 | family_id | uuid | no |  |  |  |
 | token_hash | text | no |  |  |  |
 | device_label | text | yes |  |  |  |
+| second_factor | boolean | no | `false` |  | True after a login with password and second factor. Staff roles count only in such sessions. |
 | expires_at | timestamp with time zone | no |  |  |  |
 | rotated_at | timestamp with time zone | yes |  |  |  |
 | revoked_at | timestamp with time zone | yes |  |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
 - Unique: `UNIQUE (token_hash)`
+
+### second_factors
+
+Authenticator app secrets of staff, encrypted by the application. last_used_step stops a code from being used twice.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| user_id | uuid | no |  | PK; FK users |  |
+| secret_encrypted | bytea | no |  |  |  |
+| confirmed_at | timestamp with time zone | yes |  |  |  |
+| last_used_step | bigint | no | `0` |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+### rate_limits
+
+Counters that limit SMS codes and logins. Kept here so that the limits also hold when Redis is away. Buckets hold a hash, never a phone number or address.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| bucket | text | no |  | PK |  |
+| hits | integer | no |  |  |  |
+| resets_at | timestamp with time zone | no |  |  |  |
 
 ## audit
 
@@ -1307,7 +1518,7 @@ Append-only state changes of trips, bookings, payments and other state machines.
 
 ### system_settings
 
-Admin-editable configuration: brand name, hold minutes, GPS interval, retention days.
+Admin-editable configuration: technical settings such as hold minutes, GPS interval and retention days. Business terms are in business_rules.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|

@@ -3,13 +3,13 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { read, target, toArb } from "./generate-arb.mjs";
 
-const en = read("en");
 const scripts = { ta: /\p{Script=Tamil}/u, si: /\p{Script=Sinhala}/u };
 const placeholders = (text) => (text.match(/\{\w+\}/g) ?? []).sort();
 
-for (const [language, script] of Object.entries(scripts)) {
-  test(`${language} has every text, in its own script, with the same placeholders`, () => {
-    const other = read(language);
+for (const [language, script] of Object.entries(scripts)) for (const file of ["", "admin."]) {
+  test(`${file}${language} has every text, in its own script, with the same placeholders`, () => {
+    const en = read(`${file}en`);
+    const other = read(`${file}${language}`);
     assert.deepEqual(Object.keys(other), Object.keys(en));
     for (const [key, text] of Object.entries(other)) {
       assert.match(text, script, key);
@@ -17,6 +17,11 @@ for (const [language, script] of Object.entries(scripts)) {
     }
   });
 }
+
+test("admin texts do not replace shared ones", () => {
+  const shared = read("en");
+  assert.deepEqual(Object.keys(read("admin.en")).filter((key) => key in shared), []);
+});
 
 test("the generated mobile files are up to date (run pnpm generate:l10n)", () => {
   for (const language of ["en", "ta", "si"]) {

@@ -11,7 +11,8 @@
     "refunds",
     "settlements",
     "support",
-    "audit"
+    "audit",
+    "businessrules"
 })
 package app.marketplace.admin;
 

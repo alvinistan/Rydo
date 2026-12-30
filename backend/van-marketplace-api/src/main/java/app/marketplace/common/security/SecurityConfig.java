@@ -12,8 +12,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
@@ -23,7 +21,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Closed by default: a new endpoint answers nobody until it is opened here. Login arrives in Phase 3.
+ * Closed by default: a new endpoint answers nobody until it is opened here. Callers prove who they are with a
+ * signed token, which the identity module hands out.
  */
 @Configuration
 class SecurityConfig {
@@ -32,17 +31,34 @@ class SecurityConfig {
         "/api/v1/config",
         "/api/v1/openapi.json",
         "/api/v1/docs/**",
+        "/api/v1/vehicle-catalogue/**",
         "/actuator/health",
         "/actuator/health/liveness",
         "/actuator/health/readiness",
+    };
+
+    private static final String[] PUBLIC_POST = {
+        "/api/v1/auth/otp/request",
+        "/api/v1/auth/otp/verify",
+        "/api/v1/auth/login",
+        "/api/v1/auth/refresh",
+        "/api/v1/auth/logout",
     };
 
     @Bean
     SecurityFilterChain api(HttpSecurity http, JsonMapper json) throws Exception {
         return http.authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.GET, PUBLIC_GET).permitAll()
+                        .requestMatchers(HttpMethod.POST, PUBLIC_POST).permitAll()
+                        .requestMatchers("/api/v1/me").authenticated()
+                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .anyRequest().denyAll())
-                // No cookies are accepted yet, so there is nothing for CSRF to abuse.
+                .oauth2ResourceServer(tokens -> tokens
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(AccessTokens.roles()))
+                        .authenticationEntryPoint((request, response, e) -> write(
+                                json, response, HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", "Please log in.")))
+                // Access tokens travel in a header. Only refresh and logout read a cookie; it is SameSite=Strict, and
+                // both also need the X-App header, which other websites cannot send.
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> {})
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -57,21 +73,14 @@ class SecurityConfig {
                 .build();
     }
 
-    /** Declared so that Spring Boot does not create a default user with a generated password. */
-    @Bean
-    AuthenticationManager authenticationManager() {
-        return authentication -> {
-            throw new AuthenticationServiceException("Login is not available yet");
-        };
-    }
-
     @Bean
     CorsConfigurationSource corsConfigurationSource(MarketplaceProperties properties) {
         var cors = new CorsConfiguration();
         cors.setAllowedOrigins(properties.allowedOrigins());
         cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE"));
-        cors.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key", RequestIdFilter.HEADER));
+        cors.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key", "X-App", RequestIdFilter.HEADER));
         cors.setExposedHeaders(List.of(RequestIdFilter.HEADER));
+        cors.setAllowCredentials(true);
         cors.setMaxAge(Duration.ofHours(1));
         var source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", cors);

@@ -86,4 +86,91 @@ class TextsTa extends Texts {
 
   @override
   String get goHome => 'முகப்புப் பக்கத்திற்குச் செல்க';
+
+  @override
+  String get signIn => 'உள்நுழைக';
+
+  @override
+  String get signInOrRegister => 'உள்நுழைக அல்லது பதிவு செய்க';
+
+  @override
+  String get signOut => 'வெளியேறுக';
+
+  @override
+  String get phoneTitle => 'உங்கள் கைபேசி எண் என்ன?';
+
+  @override
+  String get phoneHelp =>
+      '6 இலக்கக் குறியீட்டை SMS மூலம் அனுப்புவோம். புதிய எண்களுக்குக் கணக்கு தானாக உருவாகும்.';
+
+  @override
+  String get phoneNumber => 'கைபேசி எண்';
+
+  @override
+  String get sendCode => 'குறியீட்டை அனுப்புக';
+
+  @override
+  String get codeTitle => 'குறியீட்டை உள்ளிடுக';
+
+  @override
+  String codeSentTo(String phone) {
+    return '$phone என்ற எண்ணுக்கு அனுப்பப்பட்டது';
+  }
+
+  @override
+  String get changeNumber => 'எண்ணை மாற்றுக';
+
+  @override
+  String get codeLabel => '6 இலக்கக் குறியீடு';
+
+  @override
+  String codeWait(String seconds) {
+    return '$seconds வினாடிகளில் புதிய குறியீட்டைக் கேட்கலாம்.';
+  }
+
+  @override
+  String get codeAgain => 'புதிய குறியீட்டை அனுப்புக';
+
+  @override
+  String get confirm => 'உறுதிப்படுத்துக';
+
+  @override
+  String get errorPhone =>
+      'இலங்கைக் கைபேசி எண்ணை உள்ளிடுக, உதாரணம் 077 123 4567.';
+
+  @override
+  String get errorCode => 'குறியீடு தவறானது அல்லது காலாவதியானது.';
+
+  @override
+  String get errorTooMany =>
+      'அதிக முயற்சிகள். சற்றுக் காத்திருந்து மீண்டும் முயலவும்.';
+
+  @override
+  String get errorSms =>
+      'இப்போது SMS அனுப்ப முடியவில்லை. பின்னர் மீண்டும் முயலவும்.';
+
+  @override
+  String get errorSuspended =>
+      'இந்தக் கணக்கு இடைநிறுத்தப்பட்டுள்ளது. ஆதரவுக் குழுவைத் தொடர்பு கொள்ளவும்.';
+
+  @override
+  String get errorConnection => 'சேவையை அணுக முடியவில்லை. மீண்டும் முயலவும்.';
+
+  @override
+  String get account => 'எனது கணக்கு';
+
+  @override
+  String get accountName => 'உங்கள் பெயர்';
+
+  @override
+  String get accountLanguage => 'செய்திகளுக்கான மொழி';
+
+  @override
+  String get save => 'சேமிக்க';
+
+  @override
+  String get saved => 'சேமிக்கப்பட்டது';
+
+  @override
+  String get errorName => 'உங்கள் பெயரை உள்ளிடுக.';
 }

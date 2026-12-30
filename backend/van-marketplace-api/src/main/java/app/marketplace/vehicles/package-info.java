@@ -1,4 +1,4 @@
-/** Individual vehicles, layouts, documents, primary and backup drivers. */
+/** Individual vehicles, layouts, documents, main and backup drivers. */
 @ApplicationModule(allowedDependencies = {"common", "owners", "drivers", "vehiclecatalog"})
 package app.marketplace.vehicles;
 

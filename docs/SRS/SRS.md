@@ -4,7 +4,7 @@ First version, Phase 1. Each phase extends its own part. The project owner's mas
 
 ## Purpose
 
-A marketplace that connects passengers in Sri Lanka with vehicle owners and drivers. It sells three products:
+A marketplace that connects passengers in Sri Lanka with vehicle owners and drivers. It sells three products, in two sections of the apps: Seat Reservation (the first two) and Full Van Hire:
 
 | Product | What is sold | Phase |
 |---|---|---|
@@ -19,8 +19,8 @@ First areas: Jaffna, Colombo and Bandaranaike International Airport.
 | User | App | Does |
 |---|---|---|
 | Passenger | Android, web | Searches, books, pays, travels, reviews |
-| Owner or manager | Web | Registers vehicles and drivers, sells trips, follows money |
-| Driver | Android | Carries out assigned trips, checks tickets, shares location during trips |
+| Owner | Web, Android | Runs the company account: registers vans, drivers and a bank account, sells trips, receives payouts. May also drive with the same login |
+| Driver | Android | Own login: drives assigned trips, checks tickets, collects cash where allowed, shares location during trips |
 | Support, finance, admin | Web | Verifies, resolves, refunds, settles, configures |
 
 ## Rules that must always hold
@@ -45,7 +45,7 @@ First areas: Jaffna, Colombo and Bandaranaike International Airport.
 | R16 | An unverified vehicle cannot be sold | 5, 8 |
 | R17 | A backup can be restored | 16 |
 
-R1 to R17 match the 17 mandatory scenarios of the brief.
+R1 to R17 match the 17 mandatory scenarios of the brief. The rules for the two booking sections (H1 to H4), transfers (T1 to T8), their money trail (M1 to M4, D1 to D9), refusing a transfer (F1 to F6) and business rules (B1 to B3) are in [Seat reservation, full van hire and business rules](seat-reservation-and-full-van-hire.md). The rules for vans and drivers (V1 to V3) and money (P1 to P15) are in [Payments and payouts](../payments/payments-and-payouts.md).
 
 ## Quality
 

@@ -26,7 +26,7 @@ flowchart LR
   API <--> EXT
 ```
 
-PostgreSQL holds every fact. Redis holds only what can be lost: rate-limit counters, caches and the latest GPS point. If Redis stops, bookings remain correct.
+PostgreSQL holds every fact. Redis holds only what can be lost: caches and the latest GPS point. If Redis stops, bookings remain correct.
 
 ## Versions
 
@@ -41,7 +41,7 @@ PostgreSQL holds every fact. Redis holds only what can be lost: rate-limit count
 
 ## Modules
 
-The 26 modules from the brief plus `common`. Ownership and allowed calls are in [modules.md](modules.md). The rules:
+The 26 modules from the brief plus `common` and `businessrules`. Ownership and allowed calls are in [modules.md](modules.md). The rules:
 
 1. A module's public API is the types in its root package. Everything in sub-packages is internal.
 2. Only the owning module writes to a table. Other modules call its service.
@@ -81,9 +81,22 @@ app.marketplace.bookings
 | Seats or whole van, never both | The trip row is locked first. A whole-van hold needs every seat to be free |
 | The mode stays locked after cancellation | `locked_mode` is set by the first confirmation. Clearing it needs a recorded authorization in the same transaction |
 | No overlapping trips for a vehicle or a driver | Exclusion constraints on the occupied period, which includes turnaround time |
+| A hire and a seat trip never share a van | The seat trip is paused before the hire takes the period, and only if it has no customer. The overlap constraint is the safety net |
+| A confirmed price never changes | A trigger refuses any change to the price or origin of a booking |
+| Transfers never overbook | Both trips are locked in a fixed order. Seats are freed and taken in one transaction, which is undone if one seat is missing |
 | Rescheduling re-checks the driver | The assignment copies the trip's period through a cascading foreign key |
 
 Every transaction takes locks in the same order: trip, driver, vehicle, seats, booking, payment. Services retry once on a deadlock or serialization error.
+
+### Business terms
+
+Commission, cancellation, payout, cash and transfer terms are rows in `business_rules` with a start and an end. Code asks the `businessrules` module for the rule at a moment and stores the id of the rule it used. Nothing falls back to a number in the code: without a rule, the feature is off.
+
+`commissions` is the money trail of each booking. The first line takes the commission, once. A move adds lines that pay the receiving company its own price and hold any difference, and a refund adds one line. Lines are never edited, and a check at the end of each transaction compares their sums with the booking.
+
+### Payouts
+
+[Payments and payouts](../payments/payments-and-payouts.md) describes the way of the money. The platform collects, waits for the trip and for the gateway's deposit, then writes one statement per owner and pays it by bank transfer. Statements, bank accounts and transfers are guarded by triggers, so that money cannot leave twice, to a wrong account or before it has arrived.
 
 ### Booking states
 
@@ -122,9 +135,12 @@ The browser's return from the payment page never changes a payment. Every moveme
 
 ## Security
 
-- Access tokens last 15 minutes. Refresh tokens rotate, and reuse of an old one ends the session everywhere it was copied. Web apps keep the refresh token in an HttpOnly cookie, mobile apps in the system keystore.
+- Access tokens last 15 minutes. Refresh tokens rotate, and reuse of an old one ends the session everywhere it was copied. Web apps keep the refresh token in an HttpOnly cookie, mobile apps in the system keystore. A copy that comes back within 30 seconds is accepted, because two tabs or a lost answer cause that too.
+- A suspended account or an ended session keeps its current access token until it runs out, at most 15 minutes.
+- SMS codes: 6 digits, 5 minutes, 5 attempts. At most 1 message a minute, 5 an hour and 10 a day per number, and 20 an hour per internet address. The counters are in PostgreSQL, so they also hold without Redis.
 - Endpoints are denied unless opened explicitly. Every owner request is filtered by membership of that owner, inside the query.
-- Admin accounts need a second factor.
+- Staff log in with email, password and an authenticator app. A login by SMS never gives staff rights. Staff sessions end after 12 hours. The authenticator secrets are encrypted with `DATA_KEY`.
+- Login cookies are SameSite=Strict, and the endpoints that read them need the header `X-App`, so other websites cannot use them.
 - Documents go to a private S3 bucket. Links are signed, short-lived and audited. File type is checked from content, not from the name.
 - QR codes hold a random token. The database stores only its hash.
 - GPS points are accepted only while the driver's assignment is on a trip, and are deleted after the configured retention period.
@@ -148,7 +164,7 @@ The suggested AWS region is Mumbai (`ap-south-1`), the nearest to Sri Lanka by d
 | Money is `NUMERIC(12,2)` in LKR | Exact, and readable in reports |
 | Times are stored in UTC, schedules as Asia/Colombo wall-clock time | "11:00 PM daily" means local time |
 | `trips` is one table for all three products | Overlap, tracking, tickets and reviews then work the same way for each |
-| Vehicle and driver must share an owner | Simplest safe rule. Lending drivers between owners can be added with explicit authorization |
+| Vehicle and driver belong to one company, and only the company is paid | Decision of the project owner on 30 December 2026. Drivers have their own login but no bank account |
 | Blocking any seat stops whole-van booking | A whole-van customer must get the whole van |
 | Statuses are text with checks | Easier to extend without downtime than enum types |
 | Readiness ignores Redis | An outage of the cache must not take the API offline. The full health answer still reports it |

@@ -8,28 +8,29 @@ A module may call only the modules in its "May call" column. "Stores ids of" is 
 |---|---|---|---|---|---|
 | `common` | Shared | Money, ids, clock, error format, current user, idempotency, and the interfaces for audit and settings | idempotency_keys | nothing |  |
 | `users` | People | Accounts, contact details, language | users, device_tokens | common only |  |
-| `owners` | People | Businesses, who may act for them, owner verification | owners, owner_members, owner_documents, owner_verification_history | users |  |
-| `drivers` | People | Drivers, licences, leave, eligibility answers | drivers, driver_documents, driver_verification_history, driver_availability, driver_unavailability | users, owners |  |
+| `owners` | People | Company accounts, their verification and bank accounts | owners, owner_documents, owner_verification_history, owner_bank_accounts | users |  |
+| `drivers` | People | Drivers and their logins, licences, leave, eligibility answers | drivers, driver_documents, driver_verification_history, driver_availability, driver_unavailability | users, owners |  |
 | `vehiclecatalog` | Vehicles | Reference data on brands, models, variants, features | vehicle_brands, vehicle_categories, vehicle_models, vehicle_variants, vehicle_features | common only |  |
-| `vehicles` | Vehicles | Individual vehicles, layouts, documents, primary and backup drivers | vehicles, vehicle_feature_values, vehicle_seat_layouts, vehicle_seats, vehicle_images, vehicle_documents, vehicle_driver_assignments | owners, drivers, vehiclecatalog |  |
+| `vehicles` | Vehicles | Individual vehicles, layouts, documents, main and backup drivers | vehicles, vehicle_feature_values, vehicle_seat_layouts, vehicle_seats, vehicle_images, vehicle_documents, vehicle_driver_assignments | owners, drivers, vehiclecatalog |  |
 | `vehicleverification` | Vehicles | The review workflow and the verified capacity decision | vehicle_verification_history | vehicles |  |
+| `businessrules` | Shared | Commission, cancellation, payout, cash and transfer rules with their dates | business_rules | owners, users |  |
 | `locations` | Places | Provinces to stops, autocomplete, spatial search | locations | owners |  |
 | `routes` | Places | Routes, distance, travel time, map provider adapter | routes, route_stops | locations |  |
-| `pricing` | Selling | Fare calculation and refund rules | cancellation_policies | routes |  |
+| `pricing` | Selling | Fare calculation and refund amounts |  | routes, businessrules |  |
 | `inventory` | Selling | Seat states and holds | trip_seats, seat_holds | common only | trips, bookings |
-| `trips` | Selling | Trips, booking mode, trip drivers, search, start and completion | trips, trip_stops, trip_assignments, trip_mode_overrides, driver_assignment_history | owners, drivers, vehicles, locations, routes, pricing, inventory | scheduledservices |
+| `trips` | Selling | Trips, booking mode, trip drivers, the timetable of each van, search, start and completion | trips, trip_stops, trip_assignments, trip_mode_overrides, driver_assignment_history | owners, drivers, vehicles, locations, routes, pricing, inventory | scheduledservices |
 | `scheduledservices` | Selling | Recurring schedules and trip generation | scheduled_services | owners, vehicles, drivers, routes, trips |  |
-| `bookings` | Selling | The booking transaction and booking states | bookings, booking_passengers, booking_seats | users, trips, inventory, pricing |  |
+| `bookings` | Selling | The booking transaction, booking states, moving customers to another trip and their answers | bookings, booking_passengers, booking_seats, trip_transfers, booking_transfers, difference_decisions, transfer_responses | users, trips, inventory, pricing, businessrules |  |
 | `privatehire` | Selling | Requests, quotes, extra charges and their approval | private_hire_requests, fare_quotes, additional_charges | users, owners, vehiclecatalog, vehicles, pricing, trips, bookings |  |
-| `payments` | Money | Provider adapters, webhooks, cash records, the ledger | payments, payment_events, cash_dues, cash_collections, ledger_entries | users, owners, bookings, privatehire |  |
+| `payments` | Money | Provider adapters, webhooks, gateway deposits, cash records, the ledger | gateway_deposits, payments, payment_events, cash_dues, cash_collections, ledger_entries | users, owners, bookings, privatehire |  |
 | `refunds` | Money | Full and partial refunds | refunds | users, payments, bookings, pricing |  |
-| `commissions` | Money | Commission rates and amounts | commission_rules, commissions | users, owners, bookings, payments | settlements |
-| `settlements` | Money | Owner payouts and reconciliation | settlements | users, owners, payments, refunds, commissions |  |
+| `commissions` | Money | The one commission of each booking and its money trail through moves, differences and refunds | commissions | users, owners, bookings, payments, businessrules | settlements, refunds |
+| `settlements` | Money | Payout statements, bank transfers to owners and reconciliation | settlements, payouts | users, owners, payments, refunds, commissions, businessrules |  |
 | `tickets` | Travel | QR tickets and boarding | tickets, ticket_scans | users, bookings, trips |  |
 | `tracking` | Travel | Live location and WebSocket feed | driver_locations | trips |  |
 | `reviews` | Travel | Ratings and moderation | reviews | users, owners, bookings |  |
 | `support` | Travel | Tickets, disputes, emergencies | support_tickets, support_messages | users, trips, bookings |  |
 | `notifications` | Platform | Templates, delivery, in-app inbox. Uses other modules only for their event types | notifications, notification_templates | users, owners, drivers, vehicleverification, trips, bookings, privatehire, payments, refunds, settlements |  |
-| `identity` | Platform | OTP, login, tokens, roles. No other module calls it | roles, user_roles, otp_challenges, refresh_tokens | users, notifications |  |
+| `identity` | Platform | SMS codes, login, second factor of staff, sessions, roles. No other module calls it | roles, user_roles, otp_challenges, refresh_tokens, second_factors, rate_limits | users, notifications |  |
 | `audit` | Platform | Implements the audit interface from common | audit_logs, status_history | common only |  |
-| `admin` | Platform | Dashboard figures, reports, settings. Writes always go through the owning module | system_settings | users, owners, drivers, vehicles, trips, bookings, payments, refunds, settlements, support, audit |  |
+| `admin` | Platform | Dashboard figures, reports, settings. Writes always go through the owning module | system_settings | users, owners, drivers, vehicles, trips, bookings, payments, refunds, settlements, support, audit, businessrules |  |

@@ -1,0 +1,164 @@
+# Seat reservation, full van hire and business rules
+
+Requirements from the project owner, 30 December 2026. They add to the master brief and win where the two differ. The later messages of the same day are included: no minimum number of seats, company accounts with several vans, and the right to refuse a move. Payments and payouts have [their own document](../payments/payments-and-payouts.md). The database part is designed and tested; the application code follows in the phases named below.
+
+## 1. Two booking sections, one availability
+
+The apps have two separate sections:
+
+| Section | Sells | Products behind it |
+|---|---|---|
+| Seat Reservation | Seats on trips with a fixed route and time | Return trips and daily vans |
+| Full Van Hire | A whole van for a private journey | Private hire, and return trips the owner also offers as a whole |
+
+Both use the same calendar of each van and driver. The first confirmed booking wins:
+
+| No. | Rule |
+|---|---|
+| H1 | An owner may quote a hire for a van that has a seat trip without customers. While the hire customer pays, the seat trip is paused and nobody can book it |
+| H2 | If the payment fails, the seat trip goes back on sale |
+| H3 | If the hire is confirmed, the seat trip is withdrawn |
+| H4 | As soon as one seat is booked, or held by a paying customer, the van cannot be hired for that time |
+
+The owner is warned about the seat trip when writing the quote.
+
+## 2. Moving customers to another trip
+
+For example, Nila Travels has 2 of 11 seats booked and Jana Travels has 9 of 11 on the same route and day. The 2 customers can be moved to Jana.
+
+1. There is no minimum number of seats, and one booking is enough. The system lists trips with the fewest seats sold first, and for each the trips on the same route and day with enough free seats.
+2. The owner of the trip or an admin chooses one and confirms. The system suggests and never moves anyone by itself.
+3. In one step the old seats are freed, new seats are taken, the tickets are replaced and the money is divided again.
+4. Customers get the new company, van, driver, time, pickup point and seat.
+5. Customers accept this notice before they pay for a seat: "Your booking may be transferred to another suitable van operating on the same route and date if the original van does not receive sufficient bookings. You will be notified in advance and provided with updated vehicle and travel details."
+6. When nobody is left, the first trip is cancelled and its van and driver are free, also for a hire.
+
+| No. | Rule |
+|---|---|
+| T1 | The receiving company earns its own seat price, at most what is left after the one commission. The first company earns nothing from the trip |
+| T2 | The booking reference, the confirmed price, the payments and the original trip never change |
+| T3 | A booking moves as a whole. Its seats are never split over two vans |
+| T4 | If the receiving company is dearer, the customer still never pays extra |
+| T5 | A booking moves only through a recorded transfer |
+| T6 | Both trips have the same route and the same date |
+| T7 | A transfer is possible until 3 hours before departure, counted from the earlier of the two trips |
+| T8 | Transfers and new bookings at the same moment can never overbook a van |
+
+### When the customer does not agree
+
+The move takes effect at once, so the customer has a sure seat. The message offers three answers:
+
+| Answer | What happens |
+|---|---|
+| Accept | Nothing more to do |
+| Choose another trip | Any trip on the same route and day with enough free seats, at the price already paid |
+| Refuse | The booking is cancelled and the money is paid back |
+
+| No. | Rule |
+|---|---|
+| F1 | Only the customer can answer, once for each move |
+| F2 | A refusal pays back the percentage in the policy. No company and no commission keeps any of the refunded part |
+| F3 | On another trip the customer still pays the original price. The new company earns as in T1 |
+| F4 | The answer is possible until the set number of hours before departure |
+| F5 | The policy that was in force at the move applies, even if an admin changes it later |
+| F6 | The policy says what silence means: travelling on the new trip, or a refund |
+
+### The money
+
+The platform takes its commission once, when the booking is made. The receiving company earns its own seat price, but never more than what is left after that commission. Anything still left is **the difference**.
+
+| | Jana's price 4,000 | Jana's price 4,400 or 5,000 |
+|---|---|---|
+| Customer paid at Nila Travels | LKR 4,800 | LKR 4,800 |
+| Platform commission, 10%, once | LKR 480 | LKR 480 |
+| Left | LKR 4,320 | LKR 4,320 |
+| Jana Travels receives | LKR 4,000 | LKR 4,320 |
+| Difference, by default to the platform | LKR 320 | LKR 0 |
+| **Platform in total** | **LKR 800** | **LKR 480** |
+| Nila Travels receives | LKR 0 | LKR 0 |
+
+The project owner confirmed both columns on 30 December 2026. The customer never pays extra, and the platform never pays out more than it received.
+
+**Who gets the difference** is a policy in the admin dashboard:
+
+| Choice | Effect on LKR 320 |
+|---|---|
+| **Platform keeps it (default)** | Platform 320 |
+| First company gets it | Nila 320 |
+| Shared, with percentages | For example 160 each |
+| Admin decides each time | Held until an admin decides and gives a reason. Jana is paid all the same |
+
+The money trail of a booking has one line for each step, and lines are never edited:
+
+| Line | For | Customer paid | Commission | Company earns | Held |
+|---|---|---|---|---|---|
+| BOOKING | Nila | 4,800 | 480 | 4,320 | |
+| TRANSFER_OUT | Nila | | | -4,320 | |
+| TRANSFER_IN | Jana | | | 4,000 | |
+| DIFFERENCE | held until the trip is finished | | | | 320 |
+
+When the difference is given out, a second DIFFERENCE line takes it out of "held", and a DIFFERENCE_SHARE line shows each receiver and the policy. A refund adds a REFUND line. The move itself is stored with who decided it, when and why.
+
+| No. | Rule |
+|---|---|
+| M1 | The trail shows the booking, the commission, the move, the adjustment of the first company and the receiving company |
+| M2 | A booking has one commission line. The database refuses a second one |
+| M3 | This also holds when a customer is moved more than once: only the last company earns |
+| M4 | With cash, Jana collects LKR 4,800, earns 4,000 and owes the platform 800: the commission of 480 and the difference of 320 |
+| D1 | The difference is a line of its own and is never added to the receiving company |
+| D2 | Until it is given out it is held, also when a policy has been ended without a new one. This does not delay the payout of the receiving company |
+| D3 | It is given out once, and the trail shows to whom and under which policy |
+| D4 | The policy in force at the move applies. If there was none, the policy in force when it is given out applies |
+| D5 | It is given out only after the trip is finished |
+| D6 | A refund reduces commission, earnings and difference in the same proportion. Shares already given out are taken back first |
+| D7 | When an admin decides each time, the decision is stored with name and reason and cannot be edited |
+| D8 | A move between two vans of the same company leaves no difference |
+| D9 | At the end of every transaction the lines must add up to the booking, or the database refuses it |
+
+A company whose price after commission is higher than what is left earns less than with its own sale. It can close its trips to transfers.
+
+## 3. Business rules in the admin dashboard
+
+| Rule | Default | Key |
+|---|---|---|
+| Platform commission | 10% | `COMMISSION` |
+| Free cancellation, and refund after it | Until 24 hours before departure, then 50% | `CANCELLATION` |
+| Owner payouts | Every Friday | `PAYOUT` |
+| Transfer deadline | 3 hours before departure | `TRANSFER_DEADLINE` |
+| Cash payment | Off | `CASH_PAYMENT` |
+| Difference after a move | The platform receives it | `TRANSFER_DIFFERENCE` |
+| Refusing a transfer | Allowed. *Suggested:* 100% back, another trip is offered, answer until 1 hour before departure, silence means travelling | `TRANSFER_REFUSAL` |
+
+A rule can apply to everyone, to one company or to one product. The most specific one wins.
+
+| No. | Rule |
+|---|---|
+| B1 | Every change has a start date, never in the past, and is kept with the name of the admin. Old rules cannot be edited or deleted |
+| B2 | A booking keeps the commission and cancellation rules it was made under. |
+| B3 | A planned change starts by itself on its date |
+
+The transfer deadline and the refusal policy are the rules in force at the moment of the transfer. The payout rule is the one in force when the payout is prepared.
+
+## 4. Where it is built
+
+| Part | Phase |
+|---|---|
+| Business rules, with admin screen | 3, right after login and roles |
+| Seat Reservation section, shared calendar | 8 and 9 |
+| Full Van Hire section, pausing and withdrawing seat trips | 10 |
+| Trips with few bookings, transfers, refusing a transfer | 11 |
+| Dividing the money, payouts | 12 |
+| Messages to moved customers. **Transfers are switched on only then** | 14 |
+
+## 5. Open questions
+
+| Question | Until answered |
+|---|---|
+| Are the suggested values for refusing a transfer right? | The suggested values apply. An admin can change them at any time |
+
+## 6. Assumptions
+
+- The receiving company does not approve each transfer. It can close a trip to transfers beforehand.
+- When a late cancellation keeps 50%, commission is taken from the kept part and the rest goes to the company that would have driven.
+- Ladies-designated seats are respected when new seats are given. If that is impossible, the transfer is not offered.
+- The owner of the first trip does not see the receiving company's price. Only the admin does.

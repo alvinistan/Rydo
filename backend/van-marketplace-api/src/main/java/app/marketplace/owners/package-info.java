@@ -1,4 +1,4 @@
-/** Businesses, who may act for them, owner verification. */
+/** Company accounts, their verification and bank accounts. */
 @ApplicationModule(allowedDependencies = {"common", "users"})
 package app.marketplace.owners;
 

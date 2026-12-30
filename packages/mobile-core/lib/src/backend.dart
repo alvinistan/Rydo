@@ -1,35 +1,19 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'api/marketplace_api.dart';
+import 'dio.dart';
+import 'session.dart';
 
-/// Set with `--dart-define=API_BASE_URL=…`. The default reaches the developer's machine from the Android emulator.
-const _configuredUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'http://10.0.2.2:8080');
-
-/// Refuses to run a release build that would send personal data unencrypted.
-String checkedBaseUrl(String url, {required bool release}) {
-  if (release && !url.startsWith('https://')) {
-    throw StateError('A release build needs an https API_BASE_URL, not "$url"');
-  }
-  return url;
-}
-
-final dioProvider = Provider<Dio>((ref) {
-  final dio = Dio(
-    BaseOptions(
-      baseUrl: checkedBaseUrl(_configuredUrl, release: kReleaseMode),
-      connectTimeout: const Duration(seconds: 10),
-      receiveTimeout: const Duration(seconds: 20),
-    ),
-  );
-  ref.onDispose(dio.close);
-  return dio;
+/// The API as the person who is logged in, if anyone is.
+final apiProvider = Provider<MarketplaceApi>((ref) {
+  final plain = ref.watch(dioProvider);
+  final dio = Dio(plain.options)..httpClientAdapter = plain.httpClientAdapter;
+  dio.interceptors.add(SessionInterceptor(ref, dio));
+  return MarketplaceApi(dio);
 });
-
-final apiProvider = Provider<MarketplaceApi>((ref) => MarketplaceApi(ref.watch(dioProvider)));
 
 final configProvider = FutureProvider<PublicConfig>((ref) => ref.watch(apiProvider).configuration.getConfig());
 

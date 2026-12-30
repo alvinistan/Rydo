@@ -25,30 +25,34 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 
 ## Phase 2: Vehicle catalogue
 
-- [ ] Brands, models, variants, categories, features
-- [ ] Seed data from the brief, uncertain capacity marked unknown
-- [ ] Custom Z model code checked, or left unverified
-- [ ] Catalogue APIs
-- [ ] Admin catalogue screens
-- [ ] Tests that no capacity is invented or copied to a vehicle
+- [x] Brands, models, variants, categories, features
+- [x] Seed data from the brief, uncertain capacity marked unknown
+- [x] Custom Z model code checked: left unverified
+- [x] Catalogue APIs
+- [x] Admin catalogue screens
+- [x] Tests that no capacity is invented or copied to a vehicle
 
 ## Phase 3: Authentication
 
-- [ ] OTP with rate limits, password login
-- [ ] Access and rotating refresh tokens
-- [ ] Roles and resource-level authorization
-- [ ] Second factor for admins
-- [ ] Registration and login in all five apps
-- [ ] Scenario 11: one owner cannot reach another's data
+- [x] OTP with rate limits, password login
+- [x] Access and rotating refresh tokens
+- [x] Roles, and access to the own account only
+- [x] Second factor for admins
+- [x] Registration and login in all five apps
+- [x] Business rules with dates, and their admin screen (B1 to B3)
 
 ## Phase 4: Owners and drivers
 
-- [ ] Business registration and verification
-- [ ] Driver registration, documents, licence expiry
+- [ ] Company account: registration and verification
+- [ ] Driver accounts with own login, documents, licence expiry
+- [ ] Bank account check (P4, P5)
 - [ ] Leave and availability
 - [ ] Private uploads with type checks
 - [ ] Admin review, suspension, history
 - [ ] Scenarios 4 and 5
+- [ ] Scenario 11: one owner cannot reach another's data (moved from Phase 3, because companies start here)
+- [ ] Business rules for one company, and the database reference from rules to companies
+- [ ] Admin page to add more staff
 
 ## Phase 5: Vehicles
 
@@ -61,10 +65,10 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 
 ## Phase 6: Vehicle-driver assignment
 
-- [ ] Primary and backup drivers with dates
+- [ ] Main and backup drivers with dates (V3)
 - [ ] Assignment history
 - [ ] Eligible driver list
-- [ ] Overlap rules
+- [ ] A timetable for each van, overlap rules (V1)
 - [ ] Owner and admin screens
 - [ ] Scenarios 2, 3 and 12 at vehicle and service level
 
@@ -80,9 +84,11 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 
 - [ ] Create, price, publish, cancel
 - [ ] Trip driver and vehicle assignment
+- [ ] Transfer notice before payment (P13)
 - [ ] Search with every filter in the brief
 - [ ] Seat inventory, holds, booking modes, mode lock
 - [ ] Authorized reopening
+- [ ] Seat Reservation section in the passenger apps
 - [ ] Scenarios 2, 3 and 7
 - [ ] Legal answer on permits received
 
@@ -100,6 +106,8 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [ ] Quotes and acceptance
 - [ ] Fixed and per-kilometre pricing
 - [ ] Extra charges with passenger approval
+- [ ] Full Van Hire section in the passenger apps
+- [ ] Pausing and withdrawing unsold seat trips (H1 to H4)
 - [ ] Scenario 13
 
 ## Phase 11: Booking engine
@@ -109,6 +117,7 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [ ] Expiry, late payment, cancellation
 - [ ] QR tickets and check-in API
 - [ ] State histories
+- [ ] Trips with few bookings, transfers to another trip (T1 to T8), and refusing them (F1 to F6)
 - [ ] 50 simultaneous attempts through the API
 - [ ] Scenarios 6, 7, 9 and 14
 
@@ -117,8 +126,12 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [ ] Provider interface and sandbox adapter
 - [ ] Signed, repeat-safe webhooks
 - [ ] Cash due and collected
-- [ ] Refunds, commission, ledger, settlements
+- [ ] Refunds, commission, ledger
+- [ ] Gateway deposits matched with the bank account
+- [ ] Payout statements and bank transfers (P1 to P12)
 - [ ] Reconciliation
+- [ ] Division of transferred bookings, difference policy (M1 to M4, D1 to D9), payout schedule
+- [ ] Admin screens for commission, payments, refunds and payouts
 - [ ] Scenarios 8 and 10
 
 ## Phase 13: Driver app
@@ -136,6 +149,7 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [ ] Live map over WebSocket
 - [ ] Retention job
 - [ ] In-app, push, email and SMS in three languages
+- [ ] Messages to transferred customers, then transfers are switched on
 - [ ] Scenario 15
 
 ## Phase 15: Frontend completion
@@ -166,7 +180,8 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [ ] Jaffna, Colombo and the airport
 - [ ] Legal, insurance and data protection sign-off
 - [ ] Real owners, vehicles and drivers verified
-- [ ] Live payments and refunds
+- [ ] Gateway and bank contracts signed, Central Bank and VAT questions answered
+- [ ] Live payments, refunds and payouts
 - [ ] Pilot criteria agreed and measured
 
 ## Documents from Part 24
@@ -181,6 +196,7 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 | Vehicle master catalogue | 2 |
 | Security documentation | 3 |
 | Vehicle verification workflow | 5 |
+| Payments and payouts | 12 (design done) |
 | Driver assignment specification | 6 |
 | Test plan | 1, completed in 16 |
 | AWS deployment, backup and recovery guides | 17 |
