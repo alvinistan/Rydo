@@ -1016,6 +1016,7 @@
   },
   "shareInsuranceEnds": "Insurance ends",
   "shareRevenueEnds": "Revenue licence ends",
+  "shareTripsLater": "Publishing trips is not ready yet.",
   "shareNoModel": "My model is not here",
   "shareModelName": "Brand, model and year",
   "shareModelAsk": "Ask us to add it",

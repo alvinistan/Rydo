@@ -2,7 +2,7 @@
 
 The third booking service, next to Seat Reservation and Full Van Hire. Private car owners offer the free seats of a journey they make anyway. Requirements: message of the project owner, 30 December 2026.
 
-**Status:** Phase 1 is done as far as it can go now. The database design is written and tested, and the backend rules for negotiation work. Two parts work from database to screen: the admin records the legal and the insurance approval and opens Car Sharing, and the admin changes its settings. Everything else has no screen or API yet. Car Sharing stays closed until [both approvals](legal-and-providers.md) are recorded and an admin opens it.
+**Status:** Phases 1 to 3 work from database to screen on the website: approvals, opening and settings, registration of car owners and their cars, and publishing, repeating and finding trips. Registration also works in the Android app; trips do not yet. Nobody can book a shared car yet. Car Sharing stays closed until [both approvals](legal-and-providers.md) are recorded and an admin opens it.
 
 **Decided by the project owner on 30 December 2026:** the car owner sets the price of a seat, and passengers can offer less. There is no cost sharing and no cost calculation. The normal vehicle insurance is enough to register a car. Passengers and owners see nothing about the approvals.
 
@@ -10,14 +10,14 @@ The third booking service, next to Seat Reservation and Full Van Hire. Private c
 
 | Part | Today | Car Sharing |
 |---|---|---|
-| Login, roles, users | Table `users` built. Login planned for main phase 3 | Reuses it. No second account |
-| Owner, licence, bank account | Designed, main phase 4 | Reuses `owners`, `drivers` and `owner_bank_accounts`, so nobody is checked twice |
-| Vehicles and documents | Catalogue in progress (main phase 2), vehicles in main phase 5 | Reuses both. The five car models are in the catalogue |
-| Business rules in the admin dashboard | Designed, main phase 3 | Same table, own product type `CAR_SHARING` |
-| Places, routes, map provider | Designed, main phase 7 | Reuses them |
-| Payments, refunds, ledger, payouts | Designed, main phase 12 | Reuses them. Every row names its own service |
+| Login, roles, users | Built | Reuses it. No second account |
+| Owner, licence, bank account | Built | Reuses `owners`, `drivers` and `owner_bank_accounts`, so nobody is checked twice |
+| Vehicles and documents | Built | Reuses both. The five car models are in the catalogue |
+| Business rules in the admin dashboard | Built | Same table, own product type `CAR_SHARING` |
+| Places, routes, map provider | Places and routes built. No map provider yet | Reuses them |
+| Payments, refunds, ledger, payouts | Test payment built. The rest is designed, main phase 12 | Reuses them. Every row names its own service |
 | Notifications, audit | Audit built, notifications in main phase 14 | Reuses them |
-| Trips, seats, bookings, transfers of the van services | Designed, main phases 8 to 11 | **Not used.** Car Sharing has its own |
+| Trips, seats, bookings, transfers of the van services | Seat Reservation built, the rest in main phases 10 and 11 | **Not used.** Car Sharing has its own |
 
 The approved van screens stay as they are. The Car Sharing screens are separate pages of the same design.
 
@@ -61,7 +61,7 @@ An accepted offer is not a booking. It holds no seat until the passenger starts 
 
 ## 3. Rules the database enforces
 
-Tested with `verify_car_sharing.py`: 95 checks, including 50 simultaneous attempts on one seat.
+Tested with `verify_car_sharing.py`: 98 checks, including 50 simultaneous attempts on one seat.
 
 | Group | Rule |
 |---|---|
@@ -101,8 +101,8 @@ Written when their base tables exist. They take the next free number at the mome
 |---|---|---|
 | Shared additions | Product type and rule keys in `business_rules`. Built as `V6` | 3 |
 | Approvals and opening | Legal and insurance approval, record of opening and closing. Built as `V5` | 1 |
-| Registration | Owner profiles, car approvals | 5 |
-| Trips | Plans, trips, stops, seats, and the calendar `occupancies` | 7; the van side of the calendar with 8 |
+| Registration | Owner profiles, car approvals. Built as `V11` | 5 |
+| Trips | Plans, trips, stops, seats, and their place in the calendar `occupancies`. Built as `V14` | 7 and 8 |
 | Offers and bookings | Offers, steps, bookings, passengers, tickets, blocks | After trips |
 | Money | `cs_booking_id` in `payments` and `ledger_entries`, money lines | 12 |
 | Travel | Positions, family links, emergency, reports, reviews | After bookings |
@@ -117,13 +117,14 @@ All under `/api/v1/car-sharing`, for admins under `/api/v1/admin/car-sharing`. O
 
 | Who | Endpoints |
 |---|---|
-| Everyone | `GET /status` (built: is Car Sharing open), `GET /trips` (search), `GET /trips/{id}`, `GET /owners/{id}`, `GET /follow/{token}` |
+| Everyone | `GET /status` (built: is Car Sharing open), `GET /trips` (built: search), `GET /trips/{id}` (built), `GET /owners/{id}`, `GET /follow/{token}` |
 | Passenger | `POST /trips/{id}/offers`, `GET /offers`, `POST /offers/{id}/counter`, `/accept`, `/refuse`, `/withdraw` |
 | Passenger | `POST /trips/{id}/bookings`, `GET /bookings`, `GET /bookings/{id}`, `POST /bookings/{id}/pay`, `/cancel`, `/share-links`, `/review` |
 | Passenger | `GET` and `PUT /emergency-contact`, `POST /trips/{id}/sos`, `POST /reports`, `PUT` and `DELETE /blocks/{userId}` |
 | Owner | `GET /owner`, `POST /owner/submit`, `PUT /emergency-contact`, `POST /cars/{vehicleId}/submit` (built). The person, licence, bank account and car use the endpoints of companies, drivers and vehicles |
-| Owner | `GET` and `POST /owner/trips`, `PUT /owner/trips/{id}`, `POST /owner/trips/{id}/publish`, `/start`, `/complete`, `/cancel`, `PUT /owner/trips/{id}/seats/{no}` |
-| Owner | `GET` and `POST /owner/plans`, `PUT /owner/plans/{id}`, `GET /owner/offers`, `GET /owner/trips/{id}/passengers`, `POST /owner/trips/{id}/positions`, `/scan`, `GET /owner/earnings`, `/payouts` |
+| Owner | `GET` and `POST /owner/trips`, `GET` and `PUT /owner/trips/{id}`, `POST /owner/trips/{id}/publish`, `/unpublish`, `/cancel`, `PUT /owner/trips/{id}/price`, `/seats`, `GET /owner/trip-choices` (built) |
+| Owner | `GET` and `POST /owner/plans`, `GET` and `PUT /owner/plans/{id}`, `POST /owner/plans/{id}/end` (built) |
+| Owner | `POST /owner/trips/{id}/start`, `/complete`, `/positions`, `/scan`, `GET /owner/trips/{id}/passengers`, `/owner/offers`, `/owner/earnings`, `/owner/payouts` |
 | Admin | `/opening`, `/approvals` and `/approvals/{id}/end`, `/owners` and `/cars` with `/{id}` and `/{id}/decision` (built), `/trips`, `/bookings`, `/offers`, `/reports`, `/sos` |
 | Admin | Prices and commission use the shared business rules page (built). Refunds and payouts use the shared admin endpoints with the service as a filter |
 
@@ -134,8 +135,8 @@ Live positions reach passengers over the shared WebSocket.
 | Phase | Backend | Screens | Can start |
 |---|---|---|---|
 | 1 Database and architecture | Tested design, module, negotiation rules, admin settings | | **Done now.** Migrations follow with their base tables |
-| 2 Registration and checks | Approvals and opening, owner, cars, admin approval (**done**) | Owner and admin | After main phase 5 |
-| 3 Trips and search | Create, repeat, return trip, search by place and date | Owner and passenger | After main phase 7 |
+| 2 Registration and checks | Approvals and opening, owner, cars, admin approval | Owner and admin | **Done**, website and Android app |
+| 3 Trips and search | Create, repeat, return trip, search by place and date | Owner and passenger | **Done on the website.** Android app next |
 | 4 Seats and booking | Seat hold, booking, tickets, expiry | Passenger | After phase 3, with a test payment |
 | 5 Negotiation and prices | Offers, answers, history | Passenger and owner | After phase 4 |
 | 6 Payment and payouts | Real payments, refunds, earnings, statements | All | After main phase 12 |
@@ -145,3 +146,10 @@ Live positions reach passengers over the shared WebSocket.
 | 10 Testing, security, deployment | Load, security, all scenarios | All | With main phases 16 and 17 |
 
 Each phase ends with working APIs, stored data, connected screens in three languages and automated tests. The passenger screens go into the existing passenger apps, and the owner screens into the owner web app and the driver app.
+
+### Left out of phase 3 on purpose
+
+- Booking, offers and the number of booked seats come with phases 4 and 5. The page of a car says that booking is not ready yet.
+- Passengers cannot ask for another pickup place yet. The longest detour is stored, but nothing uses it.
+- No photos of the owner and the car, no owner page with reviews, no overview of the cheapest price of each day.
+- Starting and finishing a trip comes with tracking (phase 7), a list of trips for admins with phase 9.

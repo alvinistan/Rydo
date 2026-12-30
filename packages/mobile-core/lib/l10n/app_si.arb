@@ -578,6 +578,7 @@
   "shareSeatsOffered": "ගමනකදී ආසන {count}ක් ලබා දිය හැකියි",
   "shareInsuranceEnds": "රක්ෂණය අවසන් වන දිනය",
   "shareRevenueEnds": "ආදායම් බලපත්‍රය අවසන් වන දිනය",
+  "shareTripsLater": "ගමන් පළ කිරීම තවම සූදානම් නැත.",
   "shareNoModel": "මගේ මාදිලිය මෙහි නැත",
   "shareModelName": "වෙළඳ නාමය, මාදිලිය සහ වර්ෂය",
   "shareModelAsk": "එය එක් කරන ලෙස ඉල්ලන්න",
