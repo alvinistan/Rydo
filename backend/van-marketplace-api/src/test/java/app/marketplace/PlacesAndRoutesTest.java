@@ -77,7 +77,9 @@ class PlacesAndRoutesTest {
     @Test
     void searchTreatsSignsAsLettersAndStartsWithTheMainPlaces() throws Exception {
         mvc.perform(get("/api/v1/places").param("q", "%")).andExpect(jsonPath("$", empty()));
-        mvc.perform(get("/api/v1/places")).andExpect(jsonPath("$", hasSize(3)));
+        var main = mvc.perform(get("/api/v1/places")).andExpect(jsonPath("$", hasSize(3))).andReturn().getResponse().getContentAsString();
+        mvc.perform(get("/api/v1/places/" + JsonPath.read(main, "$[0].id"))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.nameEn").value(JsonPath.<String>read(main, "$[0].nameEn")));
         mvc.perform(get("/api/v1/places").param("q", "x".repeat(61))).andExpect(status().isBadRequest());
         mvc.perform(get("/api/v1/places").param("q", "northern")).andExpect(jsonPath("$[*].type", not(hasItem("PROVINCE"))));
     }
@@ -102,6 +104,7 @@ class PlacesAndRoutesTest {
         as(other, get("/api/v1/owner/stops"), "").andExpect(jsonPath("$", empty()));
         as(other, put("/api/v1/owner/stops/" + id), stop("Mine", "")).andExpect(status().isNotFound());
         mvc.perform(get("/api/v1/places").param("q", "office")).andExpect(jsonPath("$", empty()));
+        mvc.perform(get("/api/v1/places/" + UUID.randomUUID())).andExpect(status().isUnprocessableContent());
         // Nor can a stranger use it for a route.
         mvc.perform(get("/api/v1/routes/travel").param("from", id).param("to", place("Colombo").toString()))
                 .andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.code").value("PLACE_UNKNOWN"));
@@ -128,19 +131,20 @@ class PlacesAndRoutesTest {
 
     @Test
     void distancesAreEstimatesUntilAnAdminKnowsBetter() throws Exception {
-        var from = place("Colombo");
-        var to = place("Jaffna");
+        // A pair that no other test travels, because trips keep their routes.
+        var from = place("Matara");
+        var to = place("Mannar");
         var travel = get("/api/v1/routes/travel").param("from", from.toString()).param("to", to.toString());
         var answer = mvc.perform(travel).andExpect(jsonPath("$.estimated").value(true)).andReturn().getResponse().getContentAsString();
-        assertThat(JsonPath.<Integer>read(answer, "$.distanceKm")).isBetween(360, 440);
-        assertThat(jdbc.sql("SELECT count(*) FROM routes").query(Integer.class).single()).isZero();
+        assertThat(JsonPath.<Integer>read(answer, "$.distanceKm")).isBetween(330, 480);
+        assertThat(jdbc.sql("SELECT count(*) FROM routes WHERE origin_id = ?").param(from).query(Integer.class).single()).isZero();
 
         var route = routes.between(from, to);
         assertThat(routes.between(from, to)).isEqualTo(route);
         as(admin, put("/api/v1/admin/routes"), "{\"originId\": \"%s\", \"destinationId\": \"%s\", \"distanceKm\": 396, \"minutes\": 480}".formatted(from, to))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(route.id().toString())).andExpect(jsonPath("$.estimated").value(false));
         mvc.perform(travel).andExpect(jsonPath("$.distanceKm").value(396)).andExpect(jsonPath("$.estimated").value(false));
-        as(admin, get("/api/v1/admin/routes"), "").andExpect(jsonPath("$", hasSize(1))).andExpect(jsonPath("$[0].origin").value("Colombo"));
+        as(admin, get("/api/v1/admin/routes"), "").andExpect(jsonPath("$[?(@.origin == 'Matara')]", hasSize(1)));
         mvc.perform(get("/api/v1/routes/travel").param("from", from.toString()).param("to", from.toString()))
                 .andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.code").value("SAME_PLACE"));
     }

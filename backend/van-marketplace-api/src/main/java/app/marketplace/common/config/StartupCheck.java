@@ -59,6 +59,9 @@ class StartupCheck implements InitializingBean {
         if (name.equals("production") && value("springdoc.api-docs.enabled").equals("true")) {
             problems.add("API_DOCS_ENABLED must be off");
         }
+        if (name.equals("production") && value("marketplace.payments.provider").equals("sandbox")) {
+            problems.add("PAYMENT_PROVIDER=sandbox would confirm bookings without money");
+        }
         if (value("marketplace.allowed-origins").contains("http://")) {
             problems.add("ALLOWED_ORIGINS must list the https addresses of the websites");
         }

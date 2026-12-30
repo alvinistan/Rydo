@@ -314,6 +314,435 @@ class TextsEn extends Texts {
   String get no => 'No';
 
   @override
+  String get placeFind => 'Type a town or place';
+
+  @override
+  String get placeNoneFound => 'No place found';
+
+  @override
+  String get goHeading => 'Where are you travelling?';
+
+  @override
+  String get goSeats => 'Seat Reservation';
+
+  @override
+  String get goVan => 'Full Van Hire';
+
+  @override
+  String get goCar => 'Car Sharing';
+
+  @override
+  String goSoon(String service) {
+    return '$service opens soon.';
+  }
+
+  @override
+  String get goSoonHelp => 'You can reserve seats now.';
+
+  @override
+  String get goFrom => 'From';
+
+  @override
+  String get goTo => 'To';
+
+  @override
+  String get goDate => 'Date';
+
+  @override
+  String get goPassengers => 'Passengers';
+
+  @override
+  String get goFind => 'Find seats';
+
+  @override
+  String get goDaily => 'See daily vans';
+
+  @override
+  String get goPlaces => 'Choose two different places.';
+
+  @override
+  String get goTitle => 'Going home? Share the van.';
+
+  @override
+  String get goIntro => 'Vans often drive back empty. Take a seat on one.';
+
+  @override
+  String get goChecked => 'Checked vans and drivers';
+
+  @override
+  String get goCheckedHelp => 'We check the papers and the seat number first.';
+
+  @override
+  String get goPriceStays => 'The price does not change';
+
+  @override
+  String get goPriceStaysHelp => 'You pay the price that you booked.';
+
+  @override
+  String findCount(String people, String count) {
+    return 'Vans with room for $people: $count';
+  }
+
+  @override
+  String findTitle(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String get findNone => 'No vans with free seats on this day';
+
+  @override
+  String get findNoneHelp =>
+      'Owners often publish the evening before. Try another day too.';
+
+  @override
+  String get findNoneFiltered => 'No van fits these filters';
+
+  @override
+  String get findClear => 'Remove the filters';
+
+  @override
+  String get findFilters => 'Filters';
+
+  @override
+  String findShow(String count) {
+    return 'Show vans: $count';
+  }
+
+  @override
+  String get findAir => 'Air conditioning';
+
+  @override
+  String get findAc => 'AC';
+
+  @override
+  String get findNoAc => 'Non-AC';
+
+  @override
+  String get findSize => 'Vehicle size (passenger seats)';
+
+  @override
+  String get findBrand => 'Brand';
+
+  @override
+  String get findComfort => 'Comfort';
+
+  @override
+  String get findHighRoof => 'High roof';
+
+  @override
+  String get findKind => 'Kind of trip';
+
+  @override
+  String get findReturn => 'Return trip';
+
+  @override
+  String get findDaily => 'Daily van';
+
+  @override
+  String get findPrice => 'Price for a seat';
+
+  @override
+  String get findPriceFrom => 'From, LKR';
+
+  @override
+  String get findPriceTo => 'To, LKR';
+
+  @override
+  String findSeatsLeft(String count) {
+    return 'Seats left: $count';
+  }
+
+  @override
+  String get findPerSeat => 'a seat';
+
+  @override
+  String get findVerified => 'Verified';
+
+  @override
+  String findBags(String count) {
+    return 'Large bags: $count';
+  }
+
+  @override
+  String findBack(String day) {
+    return 'All vans on $day';
+  }
+
+  @override
+  String seatChoose(String count) {
+    return 'Choose seats: $count';
+  }
+
+  @override
+  String get seatChooseButton => 'Choose seats';
+
+  @override
+  String get seatFront => 'Front of the van';
+
+  @override
+  String get seatFree => 'Free';
+
+  @override
+  String get seatYours => 'Yours';
+
+  @override
+  String get seatBooked => 'Booked';
+
+  @override
+  String get seatHeld => 'On hold';
+
+  @override
+  String get seatNotSold => 'Not for sale';
+
+  @override
+  String get seatWomen => 'Ladies';
+
+  @override
+  String seatOne(String label) {
+    return 'Seat $label';
+  }
+
+  @override
+  String seatMany(String labels) {
+    return 'Seats $labels';
+  }
+
+  @override
+  String get seatNoneChosen => 'No seat chosen';
+
+  @override
+  String get seatHoldNote =>
+      'Someone is paying for a seat on hold. It may become free again.';
+
+  @override
+  String get seatWomenNote =>
+      'Seats marked Ladies can be booked for women only.';
+
+  @override
+  String get seatFirstNote =>
+      'Nobody has booked yet. If someone hires the full van first, these seats are no longer for sale.';
+
+  @override
+  String get tripDetailsTitle => 'Trip details';
+
+  @override
+  String get tripInVan => 'In this van';
+
+  @override
+  String tripSeatCount(String count) {
+    return 'Passenger seats: $count';
+  }
+
+  @override
+  String get tripCancelling => 'Cancelling';
+
+  @override
+  String tripCancelTerms(String hours, String percent) {
+    return 'Full refund until $hours hours before departure. After that, $percent% of the fare. No refund once the van leaves.';
+  }
+
+  @override
+  String get payEachSeat => 'Each seat';
+
+  @override
+  String get payYourSeats => 'Your seats';
+
+  @override
+  String get payTotal => 'Total';
+
+  @override
+  String get goOn => 'Continue';
+
+  @override
+  String get stopsTitle => 'Pickup and drop-off';
+
+  @override
+  String get stopsPickup => 'Where do we pick you up?';
+
+  @override
+  String get stopsDropoff => 'Where do you get off?';
+
+  @override
+  String get whoTitle => 'Who is travelling?';
+
+  @override
+  String get whoYou => 'You';
+
+  @override
+  String get whoWoman => 'This seat is for a woman';
+
+  @override
+  String get whoWomanNeeded =>
+      'This seat can be booked for a woman only. Tick the box or choose another seat.';
+
+  @override
+  String get whoPrivacy =>
+      'Only the company and the driver of this trip see names and numbers.';
+
+  @override
+  String get whoPay => 'Continue to payment';
+
+  @override
+  String get payTitle => 'Review and pay';
+
+  @override
+  String payHeld(String time) {
+    return 'Your seats are held for $time';
+  }
+
+  @override
+  String payLine(String count, String price) {
+    return 'Seats: $count × $price';
+  }
+
+  @override
+  String get payNoChange =>
+      'This price will not change. Any extra needs your approval first.';
+
+  @override
+  String get noticeTitle => 'Your van may change';
+
+  @override
+  String get noticeText =>
+      'Your booking may be transferred to another suitable van operating on the same route and date if the original van does not receive sufficient bookings. You will be notified in advance and provided with updated vehicle and travel details.';
+
+  @override
+  String get noticeRight =>
+      'If that happens, you can say no and choose a refund or another trip.';
+
+  @override
+  String get noticeTick => 'I understand that my van may change';
+
+  @override
+  String payButton(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get payTick => 'Tick the box above to pay';
+
+  @override
+  String get payGiveUp => 'Give up these seats';
+
+  @override
+  String get payNotYet =>
+      'Online payment is not available yet. Your seats go back on sale when the time is over.';
+
+  @override
+  String get payTestTitle => 'Test payment';
+
+  @override
+  String get payTestHelp =>
+      'No payment company is connected yet. No money is taken. Choose how the test ends.';
+
+  @override
+  String get payTestGood => 'Payment works';
+
+  @override
+  String get payTestBad => 'Payment fails';
+
+  @override
+  String get payFailed =>
+      'The payment did not work. Nothing was taken. You can try again.';
+
+  @override
+  String get payTooLate =>
+      'Your payment came after the seats were gone. We will send the money back.';
+
+  @override
+  String get payOver => 'Your time is over';
+
+  @override
+  String get payOverHelp =>
+      'The seats went back on sale. Nothing was taken from you. Choose again to continue.';
+
+  @override
+  String get payChooseAgain => 'Choose seats again';
+
+  @override
+  String get bookedTitle => 'Your seats are booked';
+
+  @override
+  String bookedReference(String reference) {
+    return 'Booking $reference';
+  }
+
+  @override
+  String bookedVan(String plate, String driver) {
+    return 'Van $plate, driver $driver';
+  }
+
+  @override
+  String get ticketYours => 'Your tickets';
+
+  @override
+  String get ticketShow => 'Show my tickets';
+
+  @override
+  String get ticketReady => 'Ready to board';
+
+  @override
+  String get ticketUsed => 'Used';
+
+  @override
+  String get ticketPassenger => 'Passenger';
+
+  @override
+  String get ticketSeat => 'Seat';
+
+  @override
+  String get ticketHelp => 'Show this to the driver. It works once.';
+
+  @override
+  String get mineTitle => 'My trips';
+
+  @override
+  String get mineComing => 'Coming up';
+
+  @override
+  String get minePast => 'Past';
+
+  @override
+  String get mineNone => 'You have no trips yet.';
+
+  @override
+  String get minePay => 'Pay now';
+
+  @override
+  String get mineUnpaid => 'Not paid yet';
+
+  @override
+  String get mineConfirmed => 'Confirmed';
+
+  @override
+  String get mineCompleted => 'Completed';
+
+  @override
+  String get mineCancelled => 'Cancelled';
+
+  @override
+  String get mineExpired => 'Not paid in time';
+
+  @override
+  String get mineMissed => 'Did not travel';
+
+  @override
+  String get errorSeatTaken =>
+      'One of these seats is not free any more. Choose another seat.';
+
+  @override
+  String get errorTripGone =>
+      'This trip cannot be booked any more. Look for another van.';
+
+  @override
+  String get errorManyUnpaid =>
+      'You have other bookings that are not paid. Pay or give them up first.';
+
+  @override
+  String get errorPassengers => 'Enter a number from 1 to 20.';
+
+  @override
   String get fileOpen => 'Open full size';
 
   @override
@@ -374,10 +803,6 @@ class TextsEn extends Texts {
 
   @override
   String get ownOpen => 'Open';
-
-  @override
-  String get ownTripsLater =>
-      'Trips and bookings appear here when they are ready.';
 
   @override
   String get ownRegisterTitle => 'Register your company or van';
@@ -875,6 +1300,493 @@ class TextsEn extends Texts {
   @override
   String get ownAddVans =>
       'You are registered to share a car. To offer vans too, edit your details, add your address and send its proof. We then check your registration again.';
+
+  @override
+  String get tripSchedules => 'Trip schedules';
+
+  @override
+  String get tripTrips => 'Trips';
+
+  @override
+  String get tripReturnTrips => 'Return trips';
+
+  @override
+  String get tripNew => 'Create a return trip';
+
+  @override
+  String get tripWhere => 'Where and when';
+
+  @override
+  String get tripFrom => 'From';
+
+  @override
+  String get tripTo => 'To';
+
+  @override
+  String get tripDate => 'Date';
+
+  @override
+  String get tripLeaves => 'Leaves at';
+
+  @override
+  String get tripArrives => 'Arrives at';
+
+  @override
+  String tripEstimate(String time, String distance) {
+    return 'Arrives about $time. $distance km by road. Enter a time if you know it better.';
+  }
+
+  @override
+  String get tripEditStops => 'Edit stops';
+
+  @override
+  String get tripPickup => 'Pickup';
+
+  @override
+  String get tripDropoff => 'Drop-off';
+
+  @override
+  String tripPickupAt(String place, String time) {
+    return 'Pickup: $place, $time';
+  }
+
+  @override
+  String tripDropoffAt(String place, String time) {
+    return 'Drop-off: $place, $time';
+  }
+
+  @override
+  String get tripStopKind => 'Passengers';
+
+  @override
+  String get tripPlace => 'Place';
+
+  @override
+  String get tripTime => 'Time';
+
+  @override
+  String get tripAddPickup => 'Add a pickup';
+
+  @override
+  String get tripAddDropoff => 'Add a drop-off';
+
+  @override
+  String get tripPlainStops => 'Only start and end';
+
+  @override
+  String get tripOwnStop => 'Add your own stop, such as your office';
+
+  @override
+  String get tripOwnStopName => 'Name of the stop';
+
+  @override
+  String get tripOwnStopSave => 'Save stop';
+
+  @override
+  String get tripOwnStopSaved => 'Saved. You can choose it as a place now.';
+
+  @override
+  String get tripSell => 'Where do you want to sell it?';
+
+  @override
+  String get tripBoth => 'Both sections';
+
+  @override
+  String get tripBothHelp =>
+      'The first confirmed booking decides: seats or the full van';
+
+  @override
+  String get tripSeatsOnly => 'Seat Reservation only';
+
+  @override
+  String get tripSeatsOnlyHelp => 'Passengers share the van';
+
+  @override
+  String get tripFullVan => 'Full van';
+
+  @override
+  String get tripFullVanOnly => 'Full Van Hire only';
+
+  @override
+  String get tripFullVanHelp => 'One group takes the van';
+
+  @override
+  String get tripSeatPrice => 'Price for a seat, LKR';
+
+  @override
+  String get tripVanPrice => 'Price for the full van, LKR';
+
+  @override
+  String get tripTransfers =>
+      'Passengers from other companies can be moved to this trip';
+
+  @override
+  String get tripNote => 'Note for passengers';
+
+  @override
+  String get tripWhichVan => 'Which van?';
+
+  @override
+  String get tripTimesFirst =>
+      'Choose the places, the date and the time first.';
+
+  @override
+  String tripVanSeats(String vehicle, String count) {
+    return '$vehicle, $count seats';
+  }
+
+  @override
+  String tripDriverFree(String name) {
+    return 'Driver: $name, free at that time';
+  }
+
+  @override
+  String get tripVanNotApproved => 'Not approved yet, or not in use';
+
+  @override
+  String get tripVanPapers => 'A paper ends before the trip does';
+
+  @override
+  String get tripDriverNotApproved => 'Not approved yet';
+
+  @override
+  String get tripDriverLicence => 'The licence ends before the trip does';
+
+  @override
+  String get tripBusy => 'Has another trip at that time';
+
+  @override
+  String get tripPreview => 'What passengers see';
+
+  @override
+  String get tripSeats => 'Seats';
+
+  @override
+  String get tripSeat => 'Seat';
+
+  @override
+  String get tripIfAll => 'If all seats sell';
+
+  @override
+  String get tripIfVan => 'If the van is hired';
+
+  @override
+  String tripCommission(String percent) {
+    return 'Our commission, $percent%';
+  }
+
+  @override
+  String get tripYouGet => 'You get';
+
+  @override
+  String get tripPublish => 'Publish trip';
+
+  @override
+  String get tripSave => 'Save for later';
+
+  @override
+  String get tripSavedOnly =>
+      'The trip is saved as a draft, but it is not on sale.';
+
+  @override
+  String get tripComing => 'Coming up';
+
+  @override
+  String get tripOnRoad => 'On the road';
+
+  @override
+  String get tripFinished => 'Finished';
+
+  @override
+  String get tripCancelled => 'Cancelled';
+
+  @override
+  String get tripPaused => 'Paused';
+
+  @override
+  String get tripDraft => 'Draft';
+
+  @override
+  String get tripSoldOut => 'Sold out';
+
+  @override
+  String get tripNone => 'No trips here.';
+
+  @override
+  String get tripLeavesColumn => 'Leaves';
+
+  @override
+  String get tripRoute => 'Route';
+
+  @override
+  String get tripSeatsSold => 'Seats sold';
+
+  @override
+  String tripSold(String sold, String count) {
+    return '$sold of $count';
+  }
+
+  @override
+  String get tripType => 'Type';
+
+  @override
+  String get tripNext => 'Next trips';
+
+  @override
+  String get tripAll => 'All trips';
+
+  @override
+  String get tripEmpty => 'Returning empty?';
+
+  @override
+  String get tripEmptyHelp => 'Publish the way back and sell the seats.';
+
+  @override
+  String get tripDetails => 'Trip';
+
+  @override
+  String get tripReference => 'Reference';
+
+  @override
+  String get tripStops => 'Stops';
+
+  @override
+  String get tripDraftHelp =>
+      'Nobody sees this trip yet, and the van is not reserved.';
+
+  @override
+  String get tripContinue => 'Continue and publish';
+
+  @override
+  String get tripChange => 'Change this trip';
+
+  @override
+  String get tripUnpublish => 'Take off sale and change';
+
+  @override
+  String get tripCancel => 'Cancel trip';
+
+  @override
+  String get tripCancelSure => 'Cancel this trip for good?';
+
+  @override
+  String get tripReason => 'Reason';
+
+  @override
+  String get tripOtherDriver => 'Another driver';
+
+  @override
+  String get tripReplace => 'Replace driver';
+
+  @override
+  String get tripReplaceHelp => 'Both drivers get a message.';
+
+  @override
+  String tripSchedulesFrom(String from, String until) {
+    return 'Trip schedules, $from to $until';
+  }
+
+  @override
+  String get tripScheduleTitle => 'Each van has its own schedule';
+
+  @override
+  String get tripScheduleRules => 'What the schedule checks';
+
+  @override
+  String get tripScheduleRulesHelp =>
+      'Two vans can be on the road at the same time. One van, or one driver, cannot have two trips that overlap.';
+
+  @override
+  String get tripVanAndDriver => 'Van and driver';
+
+  @override
+  String get tripNotOnSale => 'Not on sale';
+
+  @override
+  String get tripDayOff => 'Day off';
+
+  @override
+  String get tripFree => 'Free';
+
+  @override
+  String get ownBack => 'Back';
+
+  @override
+  String get errorLeaveTrip =>
+      'The driver has a trip on these days. Give it to another driver first.';
+
+  @override
+  String get errorAmount => 'Enter an amount, for example 4500.';
+
+  @override
+  String get errorTripVanBusy => 'This van has another trip at that time.';
+
+  @override
+  String get errorTripDriverBusy =>
+      'This driver has another trip at that time.';
+
+  @override
+  String get errorTripDriver =>
+      'Choose an approved driver who is free at that time.';
+
+  @override
+  String get errorTripVan =>
+      'This van is not approved, or a paper ends before the trip does.';
+
+  @override
+  String get errorTripCompany =>
+      'Your company must be approved before it can sell trips.';
+
+  @override
+  String get errorTripTimes =>
+      'A trip starts in the future, at most 180 days ahead, and takes at most 36 hours.';
+
+  @override
+  String get errorTripStops =>
+      'Check the stops. The first is a pickup, the last a drop-off, all times are within the trip, and each place comes once.';
+
+  @override
+  String get errorTripChanged => 'This trip has changed. Load the page again.';
+
+  @override
+  String get errorTripPassengers =>
+      'Passengers have booked this trip. It cannot be changed or cancelled here now.';
+
+  @override
+  String get errorTripSamePlace => 'Choose two different places.';
+
+  @override
+  String get errorTripPlace => 'One of the places cannot be used any more.';
+
+  @override
+  String get errorTripStopExists =>
+      'You have a stop with this name in this town already.';
+
+  @override
+  String get errorTripStopTown => 'Choose a town for the stop.';
+
+  @override
+  String get errorTripChooseVan => 'Choose a van.';
+
+  @override
+  String get errorTripIncomplete =>
+      'Something is still missing. Check the marked fields.';
+
+  @override
+  String get serviceTitle => 'Daily services';
+
+  @override
+  String get serviceAdd => 'Add a daily service';
+
+  @override
+  String get serviceNew => 'New daily service';
+
+  @override
+  String get serviceNone =>
+      'You have no daily service yet. Add one if a van drives the same route again and again.';
+
+  @override
+  String serviceName(String from, String to, String time) {
+    return '$from to $to, $time';
+  }
+
+  @override
+  String get serviceRunning => 'Running';
+
+  @override
+  String serviceRunsOn(String days) {
+    return 'Runs on: $days';
+  }
+
+  @override
+  String get serviceEveryDay => 'Every day';
+
+  @override
+  String serviceDaysAWeek(String count) {
+    return '$count days a week';
+  }
+
+  @override
+  String get serviceFirstDay => 'First day';
+
+  @override
+  String get serviceLastDay => 'Last day (if there is one)';
+
+  @override
+  String get serviceUsualVan => 'Usual vehicle';
+
+  @override
+  String get serviceTransfers =>
+      'Passengers from other companies can be moved to these trips';
+
+  @override
+  String get serviceDriverNote =>
+      'The main driver of the van drives. When that driver is not free, a backup driver takes the day.';
+
+  @override
+  String get serviceChangeNote =>
+      'Changes apply to days with no bookings. Booked days stay as they are.';
+
+  @override
+  String get serviceStart => 'Start the service';
+
+  @override
+  String get serviceSave => 'Save changes';
+
+  @override
+  String get serviceSaved => 'Saved. The next days follow the new plan.';
+
+  @override
+  String get servicePause => 'Pause the service';
+
+  @override
+  String get serviceResume => 'Start again';
+
+  @override
+  String get serviceNextDays => 'Next days';
+
+  @override
+  String get serviceNoDays => 'No days on sale.';
+
+  @override
+  String get serviceDay => 'Day';
+
+  @override
+  String get serviceState => 'Status';
+
+  @override
+  String get serviceOpen => 'Open';
+
+  @override
+  String get serviceAsBefore => 'As before the change';
+
+  @override
+  String get serviceVanBusy => 'The van has another trip';
+
+  @override
+  String get serviceNoDriver => 'No driver of this van is free';
+
+  @override
+  String serviceAllDays(String count) {
+    return 'All $count days';
+  }
+
+  @override
+  String get serviceFewerDays => 'Fewer days';
+
+  @override
+  String get serviceTryAgain => 'Try the missing days again';
+
+  @override
+  String get errorServiceDays => 'Choose at least one day of the week.';
+
+  @override
+  String get errorServiceDates =>
+      'The last day cannot be in the past or before the first day.';
+
+  @override
+  String get errorServiceDayFixed =>
+      'A trip of a daily service stays on its day. Choose a time on the same day.';
 
   @override
   String get shareCar => 'Share your car';

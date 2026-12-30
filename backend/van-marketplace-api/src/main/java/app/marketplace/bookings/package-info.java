@@ -2,6 +2,8 @@
 @ApplicationModule(allowedDependencies = {
     "common",
     "users",
+    "owners",
+    "locations",
     "trips",
     "inventory",
     "pricing",

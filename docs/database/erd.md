@@ -373,7 +373,8 @@ erDiagram
   locations ||--o{ route_stops : "location_id"
   routes ||--o{ route_stops : "route_id"
   locations ||--o{ routes : "destination_id"
-  drivers |o--o{ scheduled_services : "default_driver_id, owner_id"
+  locations ||--o{ scheduled_service_stops : "location_id"
+  scheduled_services ||--o{ scheduled_service_stops : "service_id"
   owners ||--o{ scheduled_services : "owner_id"
   routes ||--o{ scheduled_services : "route_id"
   vehicles ||--o{ scheduled_services : "default_vehicle_id, owner_id"
@@ -433,19 +434,29 @@ erDiagram
     boolean active
     timestamptz updated_at
   }
+  scheduled_service_stops {
+    uuid service_id PK,FK
+    smallint stop_no PK
+    uuid location_id FK
+    boolean allows_pickup
+    boolean allows_dropoff
+    integer after_minutes
+  }
   scheduled_services {
     uuid id PK
     uuid owner_id FK
     uuid route_id FK
     uuid default_vehicle_id FK
-    uuid default_driver_id FK
     time departure_local_time
     smallint_array weekdays
     date starts_on
     date ends_on
+    integer duration_minutes
     numeric seat_price
+    boolean accepts_transfers
     text status
     timestamptz created_at
+    timestamptz updated_at
   }
   trip_assignments {
     uuid id PK

@@ -122,6 +122,266 @@
   "errorLocked": "These details are being checked or approved. Contact support to change them.",
   "yes": "Yes",
   "no": "No",
+  "placeFind": "Type a town or place",
+  "placeNoneFound": "No place found",
+  "goHeading": "Where are you travelling?",
+  "goSeats": "Seat Reservation",
+  "goVan": "Full Van Hire",
+  "goCar": "Car Sharing",
+  "goSoon": "{service} opens soon.",
+  "@goSoon": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "goSoonHelp": "You can reserve seats now.",
+  "goFrom": "From",
+  "goTo": "To",
+  "goDate": "Date",
+  "goPassengers": "Passengers",
+  "goFind": "Find seats",
+  "goDaily": "See daily vans",
+  "goPlaces": "Choose two different places.",
+  "goTitle": "Going home? Share the van.",
+  "goIntro": "Vans often drive back empty. Take a seat on one.",
+  "goChecked": "Checked vans and drivers",
+  "goCheckedHelp": "We check the papers and the seat number first.",
+  "goPriceStays": "The price does not change",
+  "goPriceStaysHelp": "You pay the price that you booked.",
+  "findCount": "Vans with room for {people}: {count}",
+  "@findCount": {
+    "placeholders": {
+      "people": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "findTitle": "{from} to {to}",
+  "@findTitle": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "findNone": "No vans with free seats on this day",
+  "findNoneHelp": "Owners often publish the evening before. Try another day too.",
+  "findNoneFiltered": "No van fits these filters",
+  "findClear": "Remove the filters",
+  "findFilters": "Filters",
+  "findShow": "Show vans: {count}",
+  "@findShow": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "findAir": "Air conditioning",
+  "findAc": "AC",
+  "findNoAc": "Non-AC",
+  "findSize": "Vehicle size (passenger seats)",
+  "findBrand": "Brand",
+  "findComfort": "Comfort",
+  "findHighRoof": "High roof",
+  "findKind": "Kind of trip",
+  "findReturn": "Return trip",
+  "findDaily": "Daily van",
+  "findPrice": "Price for a seat",
+  "findPriceFrom": "From, LKR",
+  "findPriceTo": "To, LKR",
+  "findSeatsLeft": "Seats left: {count}",
+  "@findSeatsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "findPerSeat": "a seat",
+  "findVerified": "Verified",
+  "findBags": "Large bags: {count}",
+  "@findBags": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "findBack": "All vans on {day}",
+  "@findBack": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "seatChoose": "Choose seats: {count}",
+  "@seatChoose": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "seatChooseButton": "Choose seats",
+  "seatFront": "Front of the van",
+  "seatFree": "Free",
+  "seatYours": "Yours",
+  "seatBooked": "Booked",
+  "seatHeld": "On hold",
+  "seatNotSold": "Not for sale",
+  "seatWomen": "Ladies",
+  "seatOne": "Seat {label}",
+  "@seatOne": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "seatMany": "Seats {labels}",
+  "@seatMany": {
+    "placeholders": {
+      "labels": {
+        "type": "String"
+      }
+    }
+  },
+  "seatNoneChosen": "No seat chosen",
+  "seatHoldNote": "Someone is paying for a seat on hold. It may become free again.",
+  "seatWomenNote": "Seats marked Ladies can be booked for women only.",
+  "seatFirstNote": "Nobody has booked yet. If someone hires the full van first, these seats are no longer for sale.",
+  "tripDetailsTitle": "Trip details",
+  "tripInVan": "In this van",
+  "tripSeatCount": "Passenger seats: {count}",
+  "@tripSeatCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tripCancelling": "Cancelling",
+  "tripCancelTerms": "Full refund until {hours} hours before departure. After that, {percent}% of the fare. No refund once the van leaves.",
+  "@tripCancelTerms": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "payEachSeat": "Each seat",
+  "payYourSeats": "Your seats",
+  "payTotal": "Total",
+  "goOn": "Continue",
+  "stopsTitle": "Pickup and drop-off",
+  "stopsPickup": "Where do we pick you up?",
+  "stopsDropoff": "Where do you get off?",
+  "whoTitle": "Who is travelling?",
+  "whoYou": "You",
+  "whoWoman": "This seat is for a woman",
+  "whoWomanNeeded": "This seat can be booked for a woman only. Tick the box or choose another seat.",
+  "whoPrivacy": "Only the company and the driver of this trip see names and numbers.",
+  "whoPay": "Continue to payment",
+  "payTitle": "Review and pay",
+  "payHeld": "Your seats are held for {time}",
+  "@payHeld": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "payLine": "Seats: {count} × {price}",
+  "@payLine": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "payNoChange": "This price will not change. Any extra needs your approval first.",
+  "noticeTitle": "Your van may change",
+  "noticeText": "Your booking may be transferred to another suitable van operating on the same route and date if the original van does not receive sufficient bookings. You will be notified in advance and provided with updated vehicle and travel details.",
+  "noticeRight": "If that happens, you can say no and choose a refund or another trip.",
+  "noticeTick": "I understand that my van may change",
+  "payButton": "Pay {amount}",
+  "@payButton": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payTick": "Tick the box above to pay",
+  "payGiveUp": "Give up these seats",
+  "payNotYet": "Online payment is not available yet. Your seats go back on sale when the time is over.",
+  "payTestTitle": "Test payment",
+  "payTestHelp": "No payment company is connected yet. No money is taken. Choose how the test ends.",
+  "payTestGood": "Payment works",
+  "payTestBad": "Payment fails",
+  "payFailed": "The payment did not work. Nothing was taken. You can try again.",
+  "payTooLate": "Your payment came after the seats were gone. We will send the money back.",
+  "payOver": "Your time is over",
+  "payOverHelp": "The seats went back on sale. Nothing was taken from you. Choose again to continue.",
+  "payChooseAgain": "Choose seats again",
+  "bookedTitle": "Your seats are booked",
+  "bookedReference": "Booking {reference}",
+  "@bookedReference": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "bookedVan": "Van {plate}, driver {driver}",
+  "@bookedVan": {
+    "placeholders": {
+      "plate": {
+        "type": "String"
+      },
+      "driver": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketYours": "Your tickets",
+  "ticketShow": "Show my tickets",
+  "ticketReady": "Ready to board",
+  "ticketUsed": "Used",
+  "ticketPassenger": "Passenger",
+  "ticketSeat": "Seat",
+  "ticketHelp": "Show this to the driver. It works once.",
+  "mineTitle": "My trips",
+  "mineComing": "Coming up",
+  "minePast": "Past",
+  "mineNone": "You have no trips yet.",
+  "minePay": "Pay now",
+  "mineUnpaid": "Not paid yet",
+  "mineConfirmed": "Confirmed",
+  "mineCompleted": "Completed",
+  "mineCancelled": "Cancelled",
+  "mineExpired": "Not paid in time",
+  "mineMissed": "Did not travel",
+  "errorSeatTaken": "One of these seats is not free any more. Choose another seat.",
+  "errorTripGone": "This trip cannot be booked any more. Look for another van.",
+  "errorManyUnpaid": "You have other bookings that are not paid. Pay or give them up first.",
+  "errorPassengers": "Enter a number from 1 to 20.",
   "fileOpen": "Open full size",
   "fileFailed": "The file cannot be shown.",
   "ownDashboard": "Dashboard",
@@ -174,7 +434,6 @@
     }
   },
   "ownOpen": "Open",
-  "ownTripsLater": "Trips and bookings appear here when they are ready.",
   "ownRegisterTitle": "Register your company or van",
   "ownDetails": "Your details",
   "ownWho": "Who owns the vehicles?",
@@ -438,6 +697,261 @@
   "errorCompanySuspended": "This company is suspended. Please contact support.",
   "errorManySeats": "There are more seats than this vehicle may have.",
   "ownAddVans": "You are registered to share a car. To offer vans too, edit your details, add your address and send its proof. We then check your registration again.",
+  "tripSchedules": "Trip schedules",
+  "tripTrips": "Trips",
+  "tripReturnTrips": "Return trips",
+  "tripNew": "Create a return trip",
+  "tripWhere": "Where and when",
+  "tripFrom": "From",
+  "tripTo": "To",
+  "tripDate": "Date",
+  "tripLeaves": "Leaves at",
+  "tripArrives": "Arrives at",
+  "tripEstimate": "Arrives about {time}. {distance} km by road. Enter a time if you know it better.",
+  "@tripEstimate": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "tripEditStops": "Edit stops",
+  "tripPickup": "Pickup",
+  "tripDropoff": "Drop-off",
+  "tripPickupAt": "Pickup: {place}, {time}",
+  "@tripPickupAt": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tripDropoffAt": "Drop-off: {place}, {time}",
+  "@tripDropoffAt": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tripStopKind": "Passengers",
+  "tripPlace": "Place",
+  "tripTime": "Time",
+  "tripAddPickup": "Add a pickup",
+  "tripAddDropoff": "Add a drop-off",
+  "tripPlainStops": "Only start and end",
+  "tripOwnStop": "Add your own stop, such as your office",
+  "tripOwnStopName": "Name of the stop",
+  "tripOwnStopSave": "Save stop",
+  "tripOwnStopSaved": "Saved. You can choose it as a place now.",
+  "tripSell": "Where do you want to sell it?",
+  "tripBoth": "Both sections",
+  "tripBothHelp": "The first confirmed booking decides: seats or the full van",
+  "tripSeatsOnly": "Seat Reservation only",
+  "tripSeatsOnlyHelp": "Passengers share the van",
+  "tripFullVan": "Full van",
+  "tripFullVanOnly": "Full Van Hire only",
+  "tripFullVanHelp": "One group takes the van",
+  "tripSeatPrice": "Price for a seat, LKR",
+  "tripVanPrice": "Price for the full van, LKR",
+  "tripTransfers": "Passengers from other companies can be moved to this trip",
+  "tripNote": "Note for passengers",
+  "tripWhichVan": "Which van?",
+  "tripTimesFirst": "Choose the places, the date and the time first.",
+  "tripVanSeats": "{vehicle}, {count} seats",
+  "@tripVanSeats": {
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tripDriverFree": "Driver: {name}, free at that time",
+  "@tripDriverFree": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tripVanNotApproved": "Not approved yet, or not in use",
+  "tripVanPapers": "A paper ends before the trip does",
+  "tripDriverNotApproved": "Not approved yet",
+  "tripDriverLicence": "The licence ends before the trip does",
+  "tripBusy": "Has another trip at that time",
+  "tripPreview": "What passengers see",
+  "tripSeats": "Seats",
+  "tripSeat": "Seat",
+  "tripIfAll": "If all seats sell",
+  "tripIfVan": "If the van is hired",
+  "tripCommission": "Our commission, {percent}%",
+  "@tripCommission": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "tripYouGet": "You get",
+  "tripPublish": "Publish trip",
+  "tripSave": "Save for later",
+  "tripSavedOnly": "The trip is saved as a draft, but it is not on sale.",
+  "tripComing": "Coming up",
+  "tripOnRoad": "On the road",
+  "tripFinished": "Finished",
+  "tripCancelled": "Cancelled",
+  "tripPaused": "Paused",
+  "tripDraft": "Draft",
+  "tripSoldOut": "Sold out",
+  "tripNone": "No trips here.",
+  "tripLeavesColumn": "Leaves",
+  "tripRoute": "Route",
+  "tripSeatsSold": "Seats sold",
+  "tripSold": "{sold} of {count}",
+  "@tripSold": {
+    "placeholders": {
+      "sold": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tripType": "Type",
+  "tripNext": "Next trips",
+  "tripAll": "All trips",
+  "tripEmpty": "Returning empty?",
+  "tripEmptyHelp": "Publish the way back and sell the seats.",
+  "tripDetails": "Trip",
+  "tripReference": "Reference",
+  "tripStops": "Stops",
+  "tripDraftHelp": "Nobody sees this trip yet, and the van is not reserved.",
+  "tripContinue": "Continue and publish",
+  "tripChange": "Change this trip",
+  "tripUnpublish": "Take off sale and change",
+  "tripCancel": "Cancel trip",
+  "tripCancelSure": "Cancel this trip for good?",
+  "tripReason": "Reason",
+  "tripOtherDriver": "Another driver",
+  "tripReplace": "Replace driver",
+  "tripReplaceHelp": "Both drivers get a message.",
+  "tripSchedulesFrom": "Trip schedules, {from} to {until}",
+  "@tripSchedulesFrom": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "tripScheduleTitle": "Each van has its own schedule",
+  "tripScheduleRules": "What the schedule checks",
+  "tripScheduleRulesHelp": "Two vans can be on the road at the same time. One van, or one driver, cannot have two trips that overlap.",
+  "tripVanAndDriver": "Van and driver",
+  "tripNotOnSale": "Not on sale",
+  "tripDayOff": "Day off",
+  "tripFree": "Free",
+  "ownBack": "Back",
+  "errorLeaveTrip": "The driver has a trip on these days. Give it to another driver first.",
+  "errorAmount": "Enter an amount, for example 4500.",
+  "errorTripVanBusy": "This van has another trip at that time.",
+  "errorTripDriverBusy": "This driver has another trip at that time.",
+  "errorTripDriver": "Choose an approved driver who is free at that time.",
+  "errorTripVan": "This van is not approved, or a paper ends before the trip does.",
+  "errorTripCompany": "Your company must be approved before it can sell trips.",
+  "errorTripTimes": "A trip starts in the future, at most 180 days ahead, and takes at most 36 hours.",
+  "errorTripStops": "Check the stops. The first is a pickup, the last a drop-off, all times are within the trip, and each place comes once.",
+  "errorTripChanged": "This trip has changed. Load the page again.",
+  "errorTripPassengers": "Passengers have booked this trip. It cannot be changed or cancelled here now.",
+  "errorTripSamePlace": "Choose two different places.",
+  "errorTripPlace": "One of the places cannot be used any more.",
+  "errorTripStopExists": "You have a stop with this name in this town already.",
+  "errorTripStopTown": "Choose a town for the stop.",
+  "errorTripChooseVan": "Choose a van.",
+  "errorTripIncomplete": "Something is still missing. Check the marked fields.",
+  "serviceTitle": "Daily services",
+  "serviceAdd": "Add a daily service",
+  "serviceNew": "New daily service",
+  "serviceNone": "You have no daily service yet. Add one if a van drives the same route again and again.",
+  "serviceName": "{from} to {to}, {time}",
+  "@serviceName": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceRunning": "Running",
+  "serviceRunsOn": "Runs on: {days}",
+  "@serviceRunsOn": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceEveryDay": "Every day",
+  "serviceDaysAWeek": "{count} days a week",
+  "@serviceDaysAWeek": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceFirstDay": "First day",
+  "serviceLastDay": "Last day (if there is one)",
+  "serviceUsualVan": "Usual vehicle",
+  "serviceTransfers": "Passengers from other companies can be moved to these trips",
+  "serviceDriverNote": "The main driver of the van drives. When that driver is not free, a backup driver takes the day.",
+  "serviceChangeNote": "Changes apply to days with no bookings. Booked days stay as they are.",
+  "serviceStart": "Start the service",
+  "serviceSave": "Save changes",
+  "serviceSaved": "Saved. The next days follow the new plan.",
+  "servicePause": "Pause the service",
+  "serviceResume": "Start again",
+  "serviceNextDays": "Next days",
+  "serviceNoDays": "No days on sale.",
+  "serviceDay": "Day",
+  "serviceState": "Status",
+  "serviceOpen": "Open",
+  "serviceAsBefore": "As before the change",
+  "serviceVanBusy": "The van has another trip",
+  "serviceNoDriver": "No driver of this van is free",
+  "serviceAllDays": "All {count} days",
+  "@serviceAllDays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceFewerDays": "Fewer days",
+  "serviceTryAgain": "Try the missing days again",
+  "errorServiceDays": "Choose at least one day of the week.",
+  "errorServiceDates": "The last day cannot be in the past or before the first day.",
+  "errorServiceDayFixed": "A trip of a daily service stays on its day. Choose a time on the same day.",
   "shareCar": "Share your car",
   "shareTitle": "Going that way anyway? Share your car.",
   "shareNeeds": "What you need",

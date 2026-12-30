@@ -7,6 +7,7 @@ const PASSENGER = "http://localhost:5173";
 test("a person registers to share a car, and an admin checks and approves both", async ({ page, browser }) => {
   test.setTimeout(120_000);
   await page.goto(PASSENGER);
+  await page.getByRole("button", { name: "Car Sharing" }).click();
   await page.getByRole("link", { name: "Share your car" }).click();
   await expect(page.getByRole("heading", { name: "What you need" })).toBeVisible();
   const phone = await loginWithSms(page, PASSENGER);

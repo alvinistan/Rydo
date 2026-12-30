@@ -27,6 +27,16 @@ public class Owners {
         public boolean isVerified() {
             return status.equals("VERIFIED");
         }
+
+        /** Refuses an owner that cannot offer van trips now. */
+        public void mustSellVanTrips() {
+            if (!isVerified()) {
+                throw new ApiException(HttpStatus.CONFLICT, "COMPANY_NOT_VERIFIED", "Your company must be approved before it can sell trips.");
+            }
+            if (carSharingOnly) {
+                throw new ApiException(HttpStatus.CONFLICT, "CAR_SHARING_ONLY", "You are registered to share a car. Add your address to offer vans too.");
+            }
+        }
     }
 
     private static final String SELECT = "SELECT id, user_id, display_name, verification_status AS status, car_sharing_only FROM owners WHERE ";
@@ -77,6 +87,15 @@ public class Owners {
         return jdbc.sql("SELECT id, display_name FROM owners WHERE id IN (:ids)").param("ids", ids)
                 .query((row, n) -> Map.entry(row.getObject("id", UUID.class), row.getString("display_name")))
                 .stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
+    /** Those of these companies that are approved, with their names. */
+    public Map<UUID, String> verifiedNames(Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        return jdbc.sql(SELECT + "id IN (:ids) AND verification_status = 'VERIFIED'").param("ids", ids).query(Owner.class).stream()
+                .collect(Collectors.toMap(Owner::id, Owner::displayName));
     }
 
     /** Nobody checks their own papers. */

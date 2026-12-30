@@ -4,6 +4,7 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
+import '../bookings/models/place_name.dart' as models show PlaceName;
 import 'models/company_stop.dart' as models show CompanyStop;
 import 'models/place.dart' as models show Place;
 import 'models/stop_input.dart' as models show StopInput;
@@ -172,5 +173,34 @@ class PlacesClient {
     return (response.data as List<Object?>)
         .map((item) => models.Place.fromJson(item as Map<String, Object?>))
         .toList();
+  }
+
+  /// The names of one place that anybody may use
+  Future<models.PlaceName> getPlace({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/places/" + Uri.encodeComponent(id),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.PlaceName.fromJson(response.data as Map<String, Object?>);
   }
 }

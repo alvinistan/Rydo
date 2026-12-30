@@ -12,11 +12,22 @@ export type DriverProfile = Schemas["DriverProfile"];
 export type CarOwner = Schemas["CarOwner"];
 export type Paper = Schemas["Document"];
 export type SeatPlace = Schemas["VehicleSeatInput"];
+export type Trip = Schemas["Trip"];
+export type TripInput = Schemas["TripInput"];
+export type VanChoice = Schemas["TripVanChoice"];
+export type DriverChoice = Schemas["TripDriverChoice"];
+export type Service = Schemas["Service"];
+export type ServicePlan = Schemas["ServicePlan"];
+export type CompanyStop = Schemas["CompanyStop"];
 export type PhotoView = Vehicle["photos"][number];
 
 const COMPANY = ["company"];
 const VEHICLES = ["vehicles"];
 const DRIVERS = ["drivers"];
+const TRIPS = ["trips"];
+const VANS_FOR_TRIP = ["vans-for-trip"];
+const SERVICES = ["services"];
+const STOPS = ["stops"];
 const ME_AS_DRIVER = ["driver-profile"];
 const CAR_SHARING = ["car-sharing-owner"];
 
@@ -58,6 +69,52 @@ export const useDrivers = (enabled = true) =>
     retry: false,
     enabled,
   });
+
+export const useTrips = (enabled = true) =>
+  useQuery<Trip[]>({
+    queryKey: TRIPS,
+    queryFn: async ({ signal }) => (await api.GET("/api/v1/trips", { signal })).data ?? [],
+    retry: false,
+    enabled,
+  });
+
+export const useTrip = (id: string | undefined) =>
+  useQuery<Trip | null>({
+    queryKey: [...TRIPS, id],
+    queryFn: async ({ signal }) => (id ? ((await api.GET("/api/v1/trips/{id}", { params: { path: { id } }, signal })).data ?? null) : null),
+    retry: false,
+    enabled: Boolean(id),
+  });
+
+export const useServices = (enabled = true) =>
+  useQuery<Service[]>({
+    queryKey: SERVICES,
+    queryFn: async ({ signal }) => (await api.GET("/api/v1/scheduled-services", { signal })).data ?? [],
+    retry: false,
+    enabled,
+  });
+
+/** Vans and drivers with what stops each of them at this time. */
+export const useVansForTrip = (times: { departsAt: string; arrivesAt: string } | undefined) =>
+  useQuery<VanChoice[]>({
+    queryKey: [...VANS_FOR_TRIP, times],
+    queryFn: async ({ signal }) => (times ? ((await api.GET("/api/v1/trips/vans", { params: { query: times }, signal })).data ?? []) : []),
+    retry: false,
+    enabled: Boolean(times),
+    placeholderData: (before) => before,
+  });
+
+export const useRoad = (from: string | undefined, to: string | undefined) =>
+  useQuery({
+    queryKey: ["road", from, to],
+    queryFn: async ({ signal }) => (from && to ? ((await api.GET("/api/v1/routes/travel", { params: { query: { from, to } }, signal })).data ?? null) : null),
+    retry: false,
+    enabled: Boolean(from && to && from !== to),
+    staleTime: 5 * 60_000,
+  });
+
+export const useCompanyStops = () =>
+  useQuery<CompanyStop[]>({ queryKey: STOPS, queryFn: async ({ signal }) => (await api.GET("/api/v1/owner/stops", { signal })).data ?? [], retry: false });
 
 /** The person as a driver, or null. */
 export const useDriverProfile = () =>
@@ -104,7 +161,7 @@ export function useChange<Input = void, Output = unknown>(change: (input: Input)
   return useMutation({
     mutationFn: change,
     // Also after an error, because a change can have several steps.
-    onSettled: () => Promise.all([COMPANY, VEHICLES, DRIVERS, ME_AS_DRIVER, CAR_SHARING].map((queryKey) => queries.invalidateQueries({ queryKey }))),
+    onSettled: () => Promise.all([COMPANY, VEHICLES, DRIVERS, TRIPS, SERVICES, VANS_FOR_TRIP, STOPS, ME_AS_DRIVER, CAR_SHARING].map((queryKey) => queries.invalidateQueries({ queryKey }))),
   });
 }
 

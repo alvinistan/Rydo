@@ -312,6 +312,435 @@ class TextsSi extends Texts {
   String get no => 'නැත';
 
   @override
+  String get placeFind => 'නගරයක් හෝ ස්ථානයක් ලියන්න';
+
+  @override
+  String get placeNoneFound => 'ස්ථානයක් හමු නොවීය';
+
+  @override
+  String get goHeading => 'ඔබ යන්නේ කොහේද?';
+
+  @override
+  String get goSeats => 'ආසන වෙන්කිරීම';
+
+  @override
+  String get goVan => 'සම්පූර්ණ වෑන් රථය කුලියට';
+
+  @override
+  String get goCar => 'කාර් හවුල් ගමන්';
+
+  @override
+  String goSoon(String service) {
+    return '$service ළඟදීම ආරම්භ වේ.';
+  }
+
+  @override
+  String get goSoonHelp => 'දැන් ආසන වෙන් කළ හැකියි.';
+
+  @override
+  String get goFrom => 'පිටත් වන ස්ථානය';
+
+  @override
+  String get goTo => 'ගමනාන්තය';
+
+  @override
+  String get goDate => 'දිනය';
+
+  @override
+  String get goPassengers => 'මගීන්';
+
+  @override
+  String get goFind => 'ආසන සොයන්න';
+
+  @override
+  String get goDaily => 'දිනපතා වෑන් බලන්න';
+
+  @override
+  String get goPlaces => 'වෙනස් ස්ථාන දෙකක් තෝරන්න.';
+
+  @override
+  String get goTitle => 'ගෙදර යනවාද? වෑන් රථය බෙදාගන්න.';
+
+  @override
+  String get goIntro => 'වෑන් රථ බොහෝ විට හිස්ව ආපසු යයි. එකක ආසනයක් ගන්න.';
+
+  @override
+  String get goChecked => 'පරීක්ෂා කළ වෑන් සහ රියදුරන්';
+
+  @override
+  String get goCheckedHelp => 'අපි පළමුව ලේඛන සහ ආසන ගණන පරීක්ෂා කරමු.';
+
+  @override
+  String get goPriceStays => 'මිල වෙනස් නොවේ';
+
+  @override
+  String get goPriceStaysHelp => 'ඔබ වෙන් කළ මිල පමණක් ගෙවන්න.';
+
+  @override
+  String findCount(String people, String count) {
+    return '$people දෙනෙකුට ඉඩ ඇති වෑන්: $count';
+  }
+
+  @override
+  String findTitle(String from, String to) {
+    return '$from සිට $to දක්වා';
+  }
+
+  @override
+  String get findNone => 'මෙම දිනයේ හිස් ආසන ඇති වෑන් නැත';
+
+  @override
+  String get findNoneHelp =>
+      'හිමිකරුවන් බොහෝ විට පෙර දින සවස පළ කරයි. වෙනත් දිනයක්ද උත්සාහ කරන්න.';
+
+  @override
+  String get findNoneFiltered => 'මෙම පෙරහන්වලට ගැළපෙන වෑන් නැත';
+
+  @override
+  String get findClear => 'පෙරහන් ඉවත් කරන්න';
+
+  @override
+  String get findFilters => 'පෙරහන්';
+
+  @override
+  String findShow(String count) {
+    return 'වෑන් පෙන්වන්න: $count';
+  }
+
+  @override
+  String get findAir => 'වායුසමනය';
+
+  @override
+  String get findAc => 'ඒසී';
+
+  @override
+  String get findNoAc => 'ඒසී නැත';
+
+  @override
+  String get findSize => 'වාහනයේ ප්‍රමාණය (මගී ආසන)';
+
+  @override
+  String get findBrand => 'වෙළඳ නාමය';
+
+  @override
+  String get findComfort => 'පහසුකම්';
+
+  @override
+  String get findHighRoof => 'උස් වහලය';
+
+  @override
+  String get findKind => 'ගමන් වර්ගය';
+
+  @override
+  String get findReturn => 'ආපසු ගමන';
+
+  @override
+  String get findDaily => 'දිනපතා වෑන්';
+
+  @override
+  String get findPrice => 'ආසනයක මිල';
+
+  @override
+  String get findPriceFrom => 'අවම, රු.';
+
+  @override
+  String get findPriceTo => 'උපරිම, රු.';
+
+  @override
+  String findSeatsLeft(String count) {
+    return 'ඉතිරි ආසන: $count';
+  }
+
+  @override
+  String get findPerSeat => 'ආසනයකට';
+
+  @override
+  String get findVerified => 'තහවුරු කළා';
+
+  @override
+  String findBags(String count) {
+    return 'විශාල බෑග්: $count';
+  }
+
+  @override
+  String findBack(String day) {
+    return '$day දින සියලු වෑන්';
+  }
+
+  @override
+  String seatChoose(String count) {
+    return 'තෝරන්න ආසන: $count';
+  }
+
+  @override
+  String get seatChooseButton => 'ආසන තෝරන්න';
+
+  @override
+  String get seatFront => 'වෑන් රථයේ ඉදිරිපස';
+
+  @override
+  String get seatFree => 'හිස්';
+
+  @override
+  String get seatYours => 'ඔබේ';
+
+  @override
+  String get seatBooked => 'වෙන් කළ';
+
+  @override
+  String get seatHeld => 'රඳවා ඇත';
+
+  @override
+  String get seatNotSold => 'විකිණීමට නැත';
+
+  @override
+  String get seatWomen => 'කාන්තා';
+
+  @override
+  String seatOne(String label) {
+    return 'ආසනය $label';
+  }
+
+  @override
+  String seatMany(String labels) {
+    return 'ආසන $labels';
+  }
+
+  @override
+  String get seatNoneChosen => 'ආසනයක් තෝරා නැත';
+
+  @override
+  String get seatHoldNote =>
+      'රඳවා ඇති ආසනයකට කෙනෙක් ගෙවමින් සිටී. එය නැවත හිස් විය හැක.';
+
+  @override
+  String get seatWomenNote =>
+      'කාන්තා ලෙස සලකුණු කළ ආසන කාන්තාවන්ට පමණක් වෙන් කළ හැක.';
+
+  @override
+  String get seatFirstNote =>
+      'තවම කිසිවෙකු වෙන් කර නැත. කෙනෙකු පළමුව සම්පූර්ණ වෑන් රථය කුලියට ගතහොත් මෙම ආසන විකිණීමට නැත.';
+
+  @override
+  String get tripDetailsTitle => 'ගමනේ විස්තර';
+
+  @override
+  String get tripInVan => 'මෙම වෑන් රථයේ';
+
+  @override
+  String tripSeatCount(String count) {
+    return 'මගී ආසන: $count';
+  }
+
+  @override
+  String get tripCancelling => 'අවලංගු කිරීම';
+
+  @override
+  String tripCancelTerms(String hours, String percent) {
+    return 'පිටත් වීමට පැය $hoursකට පෙර දක්වා සම්පූර්ණ මුදල ආපසු. ඉන් පසු ගාස්තුවෙන් $percent%. වෑන් රථය පිටත් වූ පසු මුදල් ආපසු නොලැබේ.';
+  }
+
+  @override
+  String get payEachSeat => 'එක් ආසනයක්';
+
+  @override
+  String get payYourSeats => 'ඔබේ ආසන';
+
+  @override
+  String get payTotal => 'එකතුව';
+
+  @override
+  String get goOn => 'ඉදිරියට';
+
+  @override
+  String get stopsTitle => 'නැගීම සහ බැසීම';
+
+  @override
+  String get stopsPickup => 'ඔබව රැගෙන යා යුත්තේ කොහෙන්ද?';
+
+  @override
+  String get stopsDropoff => 'ඔබ බසින්නේ කොහෙන්ද?';
+
+  @override
+  String get whoTitle => 'ගමන් කරන්නේ කවුද?';
+
+  @override
+  String get whoYou => 'ඔබ';
+
+  @override
+  String get whoWoman => 'මෙම ආසනය කාන්තාවකට';
+
+  @override
+  String get whoWomanNeeded =>
+      'මෙම ආසනය කාන්තාවකට පමණක් වෙන් කළ හැක. කොටුව සලකුණු කරන්න, නැතහොත් වෙනත් ආසනයක් තෝරන්න.';
+
+  @override
+  String get whoPrivacy => 'නම් සහ අංක දකින්නේ මෙම ගමනේ සමාගම සහ රියදුරු පමණි.';
+
+  @override
+  String get whoPay => 'ගෙවීමට ඉදිරියට';
+
+  @override
+  String get payTitle => 'පරීක්ෂා කර ගෙවන්න';
+
+  @override
+  String payHeld(String time) {
+    return 'ඔබේ ආසන තව මිනිත්තු $timeක් රඳවා තබයි';
+  }
+
+  @override
+  String payLine(String count, String price) {
+    return 'ආසන: $count × $price';
+  }
+
+  @override
+  String get payNoChange =>
+      'මෙම මිල වෙනස් නොවේ. අමතර ගාස්තුවකට පළමුව ඔබේ අනුමැතිය අවශ්‍යයි.';
+
+  @override
+  String get noticeTitle => 'ඔබේ වෑන් රථය වෙනස් විය හැක';
+
+  @override
+  String get noticeText =>
+      'මුල් වෑන් රථයට ප්‍රමාණවත් වෙන්කිරීම් නොලැබුණහොත්, ඔබේ වෙන්කිරීම එම මාර්ගයේ එම දිනයේම ධාවනය වන සුදුසු වෙනත් වෑන් රථයකට මාරු කළ හැක. ඔබට කලින් දැනුම් දෙන අතර යාවත්කාලීන වාහන සහ ගමන් විස්තර ලබා දෙනු ඇත.';
+
+  @override
+  String get noticeRight =>
+      'එසේ වුවහොත්, ඔබට එය ප්‍රතික්ෂේප කර මුදල් ආපසු ගැනීම හෝ වෙනත් ගමනක් තෝරා ගත හැක.';
+
+  @override
+  String get noticeTick => 'මගේ වෑන් රථය වෙනස් විය හැකි බව මට තේරෙනවා';
+
+  @override
+  String payButton(String amount) {
+    return '$amount ගෙවන්න';
+  }
+
+  @override
+  String get payTick => 'ගෙවීමට ඉහත කොටුව සලකුණු කරන්න';
+
+  @override
+  String get payGiveUp => 'මෙම ආසන අතහරින්න';
+
+  @override
+  String get payNotYet =>
+      'අන්තර්ජාල ගෙවීම් තවම නැත. කාලය අවසන් වූ විට ඔබේ ආසන නැවත විකිණීමට යයි.';
+
+  @override
+  String get payTestTitle => 'පරීක්ෂණ ගෙවීම';
+
+  @override
+  String get payTestHelp =>
+      'තවම ගෙවීම් සමාගමක් සම්බන්ධ කර නැත. මුදල් ගන්නේ නැත. පරීක්ෂණය අවසන් වන ආකාරය තෝරන්න.';
+
+  @override
+  String get payTestGood => 'ගෙවීම සාර්ථකයි';
+
+  @override
+  String get payTestBad => 'ගෙවීම අසාර්ථකයි';
+
+  @override
+  String get payFailed =>
+      'ගෙවීම සාර්ථක නොවීය. කිසිවක් ගෙන නැත. ඔබට නැවත උත්සාහ කළ හැක.';
+
+  @override
+  String get payTooLate =>
+      'ආසන අවසන් වූ පසු ඔබේ ගෙවීම ලැබුණි. අපි මුදල් ආපසු එවන්නෙමු.';
+
+  @override
+  String get payOver => 'ඔබේ කාලය අවසන්';
+
+  @override
+  String get payOverHelp =>
+      'ආසන නැවත විකිණීමට ගියා. ඔබෙන් කිසිවක් ගෙන නැත. ඉදිරියට යාමට නැවත තෝරන්න.';
+
+  @override
+  String get payChooseAgain => 'නැවත ආසන තෝරන්න';
+
+  @override
+  String get bookedTitle => 'ඔබේ ආසන වෙන් කර ඇත';
+
+  @override
+  String bookedReference(String reference) {
+    return 'වෙන්කිරීම $reference';
+  }
+
+  @override
+  String bookedVan(String plate, String driver) {
+    return 'වෑන් $plate, රියදුරු $driver';
+  }
+
+  @override
+  String get ticketYours => 'ඔබේ ටිකට්';
+
+  @override
+  String get ticketShow => 'මගේ ටිකට් පෙන්වන්න';
+
+  @override
+  String get ticketReady => 'නැගීමට සූදානම්';
+
+  @override
+  String get ticketUsed => 'භාවිත කළා';
+
+  @override
+  String get ticketPassenger => 'මගියා';
+
+  @override
+  String get ticketSeat => 'ආසනය';
+
+  @override
+  String get ticketHelp =>
+      'මෙය රියදුරුට පෙන්වන්න. එය ක්‍රියා කරන්නේ එක් වරක් පමණි.';
+
+  @override
+  String get mineTitle => 'මගේ ගමන්';
+
+  @override
+  String get mineComing => 'ඉදිරියේදී';
+
+  @override
+  String get minePast => 'පසුගිය';
+
+  @override
+  String get mineNone => 'ඔබට තවම ගමන් නැත.';
+
+  @override
+  String get minePay => 'දැන් ගෙවන්න';
+
+  @override
+  String get mineUnpaid => 'තවම ගෙවා නැත';
+
+  @override
+  String get mineConfirmed => 'තහවුරුයි';
+
+  @override
+  String get mineCompleted => 'අවසන්';
+
+  @override
+  String get mineCancelled => 'අවලංගුයි';
+
+  @override
+  String get mineExpired => 'නියමිත වේලාවට ගෙවා නැත';
+
+  @override
+  String get mineMissed => 'ගමන් කළේ නැත';
+
+  @override
+  String get errorSeatTaken =>
+      'මෙම ආසනවලින් එකක් තවදුරටත් හිස් නැත. වෙනත් ආසනයක් තෝරන්න.';
+
+  @override
+  String get errorTripGone =>
+      'මෙම ගමන තවදුරටත් වෙන් කළ නොහැක. වෙනත් වෑන් රථයක් සොයන්න.';
+
+  @override
+  String get errorManyUnpaid =>
+      'ඔබට නොගෙවූ වෙනත් වෙන්කිරීම් ඇත. පළමුව ඒවා ගෙවන්න හෝ අතහරින්න.';
+
+  @override
+  String get errorPassengers => '1 සිට 20 දක්වා අංකයක් ඇතුළත් කරන්න.';
+
+  @override
   String get fileOpen => 'සම්පූර්ණ ප්‍රමාණයෙන් විවෘත කරන්න';
 
   @override
@@ -372,9 +801,6 @@ class TextsSi extends Texts {
 
   @override
   String get ownOpen => 'විවෘත කරන්න';
-
-  @override
-  String get ownTripsLater => 'ගමන් සහ වෙන්කිරීම් සූදානම් වූ විට මෙහි දිස්වේ.';
 
   @override
   String get ownRegisterTitle => 'ඔබේ සමාගම හෝ වෑන් රථය ලියාපදිංචි කරන්න';
@@ -867,6 +1293,483 @@ class TextsSi extends Texts {
   @override
   String get ownAddVans =>
       'ඔබ කාරයක් බෙදාගැනීමට ලියාපදිංචි වී ඇත. වෑන් ද ලබා දීමට, ඔබේ විස්තර සංස්කරණය කර ලිපිනය එක් කර එහි සාක්ෂිය යවන්න. ඉන්පසු අපි ඔබේ ලියාපදිංචිය නැවත පරීක්ෂා කරමු.';
+
+  @override
+  String get tripSchedules => 'ගමන් කාලසටහන්';
+
+  @override
+  String get tripTrips => 'ගමන්';
+
+  @override
+  String get tripReturnTrips => 'ආපසු ගමන්';
+
+  @override
+  String get tripNew => 'ආපසු ගමනක් සාදන්න';
+
+  @override
+  String get tripWhere => 'කොහේද, කවදාද';
+
+  @override
+  String get tripFrom => 'සිට';
+
+  @override
+  String get tripTo => 'දක්වා';
+
+  @override
+  String get tripDate => 'දිනය';
+
+  @override
+  String get tripLeaves => 'පිටත් වන වේලාව';
+
+  @override
+  String get tripArrives => 'ළඟා වන වේලාව';
+
+  @override
+  String tripEstimate(String time, String distance) {
+    return '$time පමණ ළඟා වේ. මාර්ගයෙන් කි.මී. $distance. නිවැරදි වේලාව දන්නේ නම් ලියන්න.';
+  }
+
+  @override
+  String get tripEditStops => 'නැවතුම් වෙනස් කරන්න';
+
+  @override
+  String get tripPickup => 'නැගෙන ස්ථානය';
+
+  @override
+  String get tripDropoff => 'බසින ස්ථානය';
+
+  @override
+  String tripPickupAt(String place, String time) {
+    return 'නැගෙන ස්ථානය: $place, $time';
+  }
+
+  @override
+  String tripDropoffAt(String place, String time) {
+    return 'බසින ස්ථානය: $place, $time';
+  }
+
+  @override
+  String get tripStopKind => 'මගීන්';
+
+  @override
+  String get tripPlace => 'ස්ථානය';
+
+  @override
+  String get tripTime => 'වේලාව';
+
+  @override
+  String get tripAddPickup => 'නැගෙන ස්ථානයක් එක් කරන්න';
+
+  @override
+  String get tripAddDropoff => 'බසින ස්ථානයක් එක් කරන්න';
+
+  @override
+  String get tripPlainStops => 'ආරම්භය සහ අවසානය පමණි';
+
+  @override
+  String get tripOwnStop => 'ඔබේ කාර්යාලය වැනි ඔබේම නැවතුමක් එක් කරන්න';
+
+  @override
+  String get tripOwnStopName => 'නැවතුමේ නම';
+
+  @override
+  String get tripOwnStopSave => 'නැවතුම සුරකින්න';
+
+  @override
+  String get tripOwnStopSaved => 'සුරකින ලදී. දැන් එය ස්ථානයක් ලෙස තෝරාගත හැක.';
+
+  @override
+  String get tripSell => 'ඔබට එය විකුණන්න අවශ්‍ය කොහේද?';
+
+  @override
+  String get tripBoth => 'කොටස් දෙකේම';
+
+  @override
+  String get tripBothHelp =>
+      'මුලින්ම තහවුරු වන වෙන්කිරීම තීරණය කරයි: ආසනද, සම්පූර්ණ වෑනයද';
+
+  @override
+  String get tripSeatsOnly => 'ආසන වෙන්කිරීම පමණි';
+
+  @override
+  String get tripSeatsOnlyHelp => 'මගීන් වෑනය බෙදා ගනී';
+
+  @override
+  String get tripFullVan => 'සම්පූර්ණ වෑනය';
+
+  @override
+  String get tripFullVanOnly => 'සම්පූර්ණ වෑන් කුලියට පමණි';
+
+  @override
+  String get tripFullVanHelp => 'එක් කණ්ඩායමක් වෑනය ගනී';
+
+  @override
+  String get tripSeatPrice => 'ආසනයක මිල, LKR';
+
+  @override
+  String get tripVanPrice => 'සම්පූර්ණ වෑනයේ මිල, LKR';
+
+  @override
+  String get tripTransfers => 'වෙනත් සමාගම්වල මගීන් මෙම ගමනට මාරු කළ හැක';
+
+  @override
+  String get tripNote => 'මගීන් සඳහා සටහන';
+
+  @override
+  String get tripWhichVan => 'කුමන වෑනයද?';
+
+  @override
+  String get tripTimesFirst => 'පළමුව ස්ථාන, දිනය සහ වේලාව තෝරන්න.';
+
+  @override
+  String tripVanSeats(String vehicle, String count) {
+    return '$vehicle, ආසන $count';
+  }
+
+  @override
+  String tripDriverFree(String name) {
+    return 'රියදුරු: $name, එම වේලාවේ නිදහස්';
+  }
+
+  @override
+  String get tripVanNotApproved => 'තවම අනුමත කර නැත, හෝ භාවිතයේ නැත';
+
+  @override
+  String get tripVanPapers => 'ගමන අවසන් වීමට පෙර ලේඛනයක් කල් ඉකුත් වේ';
+
+  @override
+  String get tripDriverNotApproved => 'තවම අනුමත කර නැත';
+
+  @override
+  String get tripDriverLicence => 'ගමන අවසන් වීමට පෙර බලපත්‍රය කල් ඉකුත් වේ';
+
+  @override
+  String get tripBusy => 'එම වේලාවේ වෙනත් ගමනක් ඇත';
+
+  @override
+  String get tripPreview => 'මගීන් දකින දේ';
+
+  @override
+  String get tripSeats => 'ආසන';
+
+  @override
+  String get tripSeat => 'ආසනය';
+
+  @override
+  String get tripIfAll => 'සියලු ආසන විකිණුණහොත්';
+
+  @override
+  String get tripIfVan => 'වෑනය කුලියට ගතහොත්';
+
+  @override
+  String tripCommission(String percent) {
+    return 'අපගේ කොමිස් මුදල, $percent%';
+  }
+
+  @override
+  String get tripYouGet => 'ඔබට ලැබෙන්නේ';
+
+  @override
+  String get tripPublish => 'ගමන පළ කරන්න';
+
+  @override
+  String get tripSave => 'පසුවට සුරකින්න';
+
+  @override
+  String get tripSavedOnly => 'ගමන කෙටුම්පතක් ලෙස සුරැකි නමුත් විකිණීමට නැත.';
+
+  @override
+  String get tripComing => 'ඉදිරියට';
+
+  @override
+  String get tripOnRoad => 'ගමනේ';
+
+  @override
+  String get tripFinished => 'අවසන්';
+
+  @override
+  String get tripCancelled => 'අවලංගුයි';
+
+  @override
+  String get tripPaused => 'නවතා ඇත';
+
+  @override
+  String get tripDraft => 'කෙටුම්පත';
+
+  @override
+  String get tripSoldOut => 'විකිණී අවසන්';
+
+  @override
+  String get tripNone => 'මෙහි ගමන් නැත.';
+
+  @override
+  String get tripLeavesColumn => 'පිටත් වීම';
+
+  @override
+  String get tripRoute => 'මාර්ගය';
+
+  @override
+  String get tripSeatsSold => 'විකුණූ ආසන';
+
+  @override
+  String tripSold(String sold, String count) {
+    return '$count න් $sold';
+  }
+
+  @override
+  String get tripType => 'වර්ගය';
+
+  @override
+  String get tripNext => 'ඊළඟ ගමන්';
+
+  @override
+  String get tripAll => 'සියලු ගමන්';
+
+  @override
+  String get tripEmpty => 'හිස්ව ආපසු එනවාද?';
+
+  @override
+  String get tripEmptyHelp => 'ආපසු ගමන පළ කර ආසන විකුණන්න.';
+
+  @override
+  String get tripDetails => 'ගමන';
+
+  @override
+  String get tripReference => 'යොමු අංකය';
+
+  @override
+  String get tripStops => 'නැවතුම්';
+
+  @override
+  String get tripDraftHelp => 'මෙම ගමන තවම කිසිවෙකුට නොපෙනේ, වෑනය වෙන් කර නැත.';
+
+  @override
+  String get tripContinue => 'දිගටම කර පළ කරන්න';
+
+  @override
+  String get tripChange => 'මෙම ගමන වෙනස් කරන්න';
+
+  @override
+  String get tripUnpublish => 'විකිණීමෙන් ඉවත් කර වෙනස් කරන්න';
+
+  @override
+  String get tripCancel => 'ගමන අවලංගු කරන්න';
+
+  @override
+  String get tripCancelSure => 'මෙම ගමන සදහටම අවලංගු කරන්නද?';
+
+  @override
+  String get tripReason => 'හේතුව';
+
+  @override
+  String get tripOtherDriver => 'වෙනත් රියදුරෙක්';
+
+  @override
+  String get tripReplace => 'රියදුරු මාරු කරන්න';
+
+  @override
+  String get tripReplaceHelp => 'රියදුරන් දෙදෙනාටම පණිවිඩයක් ලැබේ.';
+
+  @override
+  String tripSchedulesFrom(String from, String until) {
+    return 'ගමන් කාලසටහන්, $from සිට $until දක්වා';
+  }
+
+  @override
+  String get tripScheduleTitle => 'සෑම වෑනයකටම වෙනම කාලසටහනක්';
+
+  @override
+  String get tripScheduleRules => 'කාලසටහන පරීක්ෂා කරන දේ';
+
+  @override
+  String get tripScheduleRulesHelp =>
+      'වෑන් දෙකක් එකවර ගමනේ යෙදිය හැක. එක් වෑනයකට හෝ එක් රියදුරෙකුට එකවර ගමන් දෙකක් තිබිය නොහැක.';
+
+  @override
+  String get tripVanAndDriver => 'වෑනය සහ රියදුරු';
+
+  @override
+  String get tripNotOnSale => 'විකිණීමට නැත';
+
+  @override
+  String get tripDayOff => 'නිවාඩු';
+
+  @override
+  String get tripFree => 'නිදහස්';
+
+  @override
+  String get ownBack => 'ආපසු';
+
+  @override
+  String get errorLeaveTrip =>
+      'මෙම දිනවල රියදුරුට ගමනක් ඇත. පළමුව එය වෙනත් රියදුරෙකුට දෙන්න.';
+
+  @override
+  String get errorAmount => 'මුදලක් ලියන්න, උදා. 4500.';
+
+  @override
+  String get errorTripVanBusy => 'එම වේලාවේ මෙම වෑනයට වෙනත් ගමනක් ඇත.';
+
+  @override
+  String get errorTripDriverBusy => 'එම වේලාවේ මෙම රියදුරුට වෙනත් ගමනක් ඇත.';
+
+  @override
+  String get errorTripDriver => 'එම වේලාවේ නිදහස්, අනුමත රියදුරෙකු තෝරන්න.';
+
+  @override
+  String get errorTripVan =>
+      'මෙම වෑනය අනුමත නැත, හෝ ගමන අවසන් වීමට පෙර ලේඛනයක් කල් ඉකුත් වේ.';
+
+  @override
+  String get errorTripCompany => 'ගමන් විකිණීමට පෙර ඔබේ සමාගම අනුමත විය යුතුය.';
+
+  @override
+  String get errorTripTimes =>
+      'ගමනක් අනාගතයේ, දින 180ක් ඇතුළත ආරම්භ විය යුතු අතර පැය 36 නොඉක්මවිය යුතුය.';
+
+  @override
+  String get errorTripStops =>
+      'නැවතුම් පරීක්ෂා කරන්න. පළමුවැන්න නැගෙන ස්ථානයක්, අවසාන එක බසින ස්ථානයක්, සියලු වේලාවන් ගමන තුළ, එක් ස්ථානයක් එක් වරක් පමණි.';
+
+  @override
+  String get errorTripChanged => 'මෙම ගමන වෙනස් වී ඇත. පිටුව නැවත පූරණය කරන්න.';
+
+  @override
+  String get errorTripPassengers =>
+      'මගීන් මෙම ගමන වෙන්කර ඇත. දැන් මෙහි වෙනස් කිරීමට හෝ අවලංගු කිරීමට නොහැක.';
+
+  @override
+  String get errorTripSamePlace => 'වෙනස් ස්ථාන දෙකක් තෝරන්න.';
+
+  @override
+  String get errorTripPlace => 'ස්ථානවලින් එකක් තවදුරටත් භාවිත කළ නොහැක.';
+
+  @override
+  String get errorTripStopExists => 'මෙම නගරයේ මෙම නමින් නැවතුමක් දැනටමත් ඇත.';
+
+  @override
+  String get errorTripStopTown => 'නැවතුම සඳහා නගරයක් තෝරන්න.';
+
+  @override
+  String get errorTripChooseVan => 'වෑනයක් තෝරන්න.';
+
+  @override
+  String get errorTripIncomplete => 'තව යමක් අඩුයි. සලකුණු කළ තැන් බලන්න.';
+
+  @override
+  String get serviceTitle => 'දෛනික සේවා';
+
+  @override
+  String get serviceAdd => 'දෛනික සේවාවක් එක් කරන්න';
+
+  @override
+  String get serviceNew => 'නව දෛනික සේවාවක්';
+
+  @override
+  String get serviceNone =>
+      'ඔබට තවම දෛනික සේවාවක් නැත. වෑනයක් එකම මාර්ගයේ නිතර ගමන් කරයි නම් එකක් එක් කරන්න.';
+
+  @override
+  String serviceName(String from, String to, String time) {
+    return '$from සිට $to දක්වා, $time';
+  }
+
+  @override
+  String get serviceRunning => 'ක්‍රියාත්මකයි';
+
+  @override
+  String serviceRunsOn(String days) {
+    return 'ධාවනය වන දින: $days';
+  }
+
+  @override
+  String get serviceEveryDay => 'සෑම දිනම';
+
+  @override
+  String serviceDaysAWeek(String count) {
+    return 'සතියට දින $count';
+  }
+
+  @override
+  String get serviceFirstDay => 'පළමු දිනය';
+
+  @override
+  String get serviceLastDay => 'අවසන් දිනය (ඇත්නම්)';
+
+  @override
+  String get serviceUsualVan => 'සුපුරුදු වාහනය';
+
+  @override
+  String get serviceTransfers => 'වෙනත් සමාගම්වල මගීන් මෙම ගමන්වලට මාරු කළ හැක';
+
+  @override
+  String get serviceDriverNote =>
+      'වෑනයේ ප්‍රධාන රියදුරු ධාවනය කරයි. ඔහු හෝ ඇය නිදහස් නැති විට අමතර රියදුරෙක් එම දිනය භාර ගනී.';
+
+  @override
+  String get serviceChangeNote =>
+      'වෙනස්කම් වෙන්කිරීම් නැති දිනවලට පමණක් අදාළයි. වෙන් කළ දින එලෙසම පවතී.';
+
+  @override
+  String get serviceStart => 'සේවාව ආරම්භ කරන්න';
+
+  @override
+  String get serviceSave => 'වෙනස්කම් සුරකින්න';
+
+  @override
+  String get serviceSaved => 'සුරැකුණා. ඉදිරි දින නව සැලැස්ම අනුගමනය කරයි.';
+
+  @override
+  String get servicePause => 'සේවාව තාවකාලිකව නවත්වන්න';
+
+  @override
+  String get serviceResume => 'නැවත ආරම්භ කරන්න';
+
+  @override
+  String get serviceNextDays => 'ඉදිරි දින';
+
+  @override
+  String get serviceNoDays => 'විකිණීමට දින නැත.';
+
+  @override
+  String get serviceDay => 'දිනය';
+
+  @override
+  String get serviceState => 'තත්ත්වය';
+
+  @override
+  String get serviceOpen => 'විවෘතයි';
+
+  @override
+  String get serviceAsBefore => 'වෙනසට පෙර පරිදි';
+
+  @override
+  String get serviceVanBusy => 'වෑනයට වෙනත් ගමනක් ඇත';
+
+  @override
+  String get serviceNoDriver => 'මෙම වෑනයේ රියදුරෙක් නිදහස් නැත';
+
+  @override
+  String serviceAllDays(String count) {
+    return 'දින $countම';
+  }
+
+  @override
+  String get serviceFewerDays => 'අඩු දින';
+
+  @override
+  String get serviceTryAgain => 'අඩු දින නැවත උත්සාහ කරන්න';
+
+  @override
+  String get errorServiceDays => 'සතියේ අවම වශයෙන් එක් දිනයක් තෝරන්න.';
+
+  @override
+  String get errorServiceDates =>
+      'අවසන් දිනය අතීතයේ හෝ පළමු දිනයට පෙර විය නොහැක.';
+
+  @override
+  String get errorServiceDayFixed =>
+      'දෛනික සේවාවක ගමනක් එම දිනයේම පවතී. එම දිනයේම වේලාවක් තෝරන්න.';
 
   @override
   String get shareCar => 'ඔබේ කාරය බෙදාගන්න';

@@ -1,0 +1,114 @@
+package app.marketplace.trips;
+
+import app.marketplace.locations.Places;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+final class TripDto {
+
+    private TripDto() {}
+
+    @Schema(name = "SellingMode", description = "SEAT_ONLY: single seats. PRIVATE_ONLY: the whole van. FLEXIBLE: whichever is booked first")
+    enum Mode { SEAT_ONLY, PRIVATE_ONLY, FLEXIBLE }
+
+    @Schema(name = "TripStatus")
+    enum Status { DRAFT, PUBLISHED, PAUSED, WITHDRAWN, IN_PROGRESS, COMPLETED, CANCELLED }
+
+    @Schema(name = "TripProduct")
+    enum Product { RETURN_TRIP, SCHEDULED, PRIVATE_HIRE }
+
+    @Schema(name = "TripStopKind")
+    enum StopKind { PICKUP, DROPOFF }
+
+    @Schema(name = "TripStopInput")
+    record StopInput(@NotNull UUID placeId, @NotNull StopKind kind, @NotNull Instant at) {}
+
+    /** Without stops, people get on at the start and off at the end. */
+    @Schema(name = "TripInput")
+    record TripInput(
+            @NotNull UUID fromId, @NotNull UUID toId, @NotNull Instant departsAt, @NotNull Instant arrivesAt,
+            @NotNull @Size(max = 20) List<@Valid @NotNull StopInput> stops, @NotNull UUID vehicleId, @NotNull Mode mode,
+            @DecimalMin("1") @DecimalMax("1000000") @Digits(integer = 7, fraction = 2) BigDecimal seatPrice,
+            @DecimalMin("1") @DecimalMax("10000000") @Digits(integer = 8, fraction = 2) BigDecimal wholeVehiclePrice,
+            @Schema(description = "Passengers of other companies may be moved to this trip") @NotNull Boolean acceptsTransfers,
+            @Size(max = 500) String description) {}
+
+    @Schema(name = "TripDriverInput")
+    record DriverInput(@NotNull UUID driverId) {}
+
+    @Schema(name = "TripDriverReplacement")
+    record Replacement(@NotNull UUID driverId, @NotBlank @Size(max = 300) String reason) {}
+
+    @Schema(name = "TripCancellation")
+    record CancelInput(@NotBlank @Size(max = 300) String reason) {}
+
+    @Schema(name = "TripStop")
+    record StopView(@NotNull UUID id, @NotNull Places.Name place, @NotNull StopKind kind, @NotNull Instant at) {}
+
+    @Schema(name = "TripVehicle")
+    record VehicleView(@NotNull UUID id, @NotNull String registrationNumber, @NotNull String title) {}
+
+    @Schema(name = "TripDriver")
+    record DriverView(@NotNull UUID id, @NotNull String fullName, @NotNull String phone, @NotNull Boolean acknowledged) {}
+
+    @Schema(name = "Trip")
+    record View(
+            @NotNull UUID id, @NotNull String reference, @NotNull Product product, @NotNull Status status, @NotNull Places.Name from,
+            @NotNull Places.Name to, @NotNull Instant departsAt, @NotNull Instant arrivesAt, @NotNull List<StopView> stops,
+            @NotNull VehicleView vehicle, @Schema(description = "Empty until the trip is on sale") DriverView driver, @NotNull Mode mode,
+            @Schema(description = "Set by the first confirmed booking") Mode lockedMode, BigDecimal seatPrice, BigDecimal wholeVehiclePrice,
+            @NotNull Boolean acceptsTransfers, String description, @NotNull Integer seats, @NotNull Integer seatsBooked,
+            @NotNull Integer seatsHeld, @NotNull BigDecimal commissionPercent) {}
+
+    @Schema(name = "VanProblem")
+    enum VanProblem { NOT_APPROVED, PAPERS_END, BUSY }
+
+    @Schema(name = "TripDriverProblem")
+    enum DriverProblem { NOT_APPROVED, LICENCE_ENDS, AWAY, BUSY }
+
+    @Schema(name = "TripDriverChoice")
+    record DriverChoice(
+            @NotNull UUID id, @NotNull String fullName, @Schema(description = "PRIMARY or BACKUP of this van, empty for others") String role,
+            DriverProblem problem) {}
+
+    /** The usual driver comes first. */
+    @Schema(name = "TripVanChoice")
+    record VanChoice(
+            @NotNull UUID id, @NotNull String registrationNumber, @NotNull String title, @NotNull Integer seats,
+            @Schema(description = "What the platform takes from each sale") @NotNull BigDecimal commissionPercent, VanProblem problem,
+            @NotNull List<DriverChoice> drivers) {}
+
+    // ---- for passengers
+
+    @Schema(name = "TripOffer")
+    record Offer(
+            @NotNull UUID id, @NotNull Product product, @NotNull String company, @NotNull String vehicle, @NotNull String brand, String roofType,
+            @NotNull UUID categoryId,
+            @NotNull Boolean airConditioned, Integer luggagePieces, String luggageNote, @NotNull List<UUID> features, @NotNull Places.Name from,
+            @NotNull Places.Name to, @Schema(description = "Where and when this passenger gets on") @NotNull StopView pickup,
+            @NotNull StopView dropoff, @NotNull Integer seats, @NotNull Integer freeSeats,
+            @Schema(description = "Empty when single seats are not for sale") BigDecimal seatPrice,
+            @Schema(description = "Empty when the whole van is not for sale, or not any more") BigDecimal wholeVehiclePrice,
+            @NotNull Integer freeCancellationHours, @NotNull BigDecimal lateRefundPercent) {}
+
+    @Schema(name = "TripSeatState")
+    enum SeatState { AVAILABLE, HELD, BOOKED, BLOCKED }
+
+    @Schema(name = "TripSeat")
+    record SeatView(
+            @NotNull Integer seatNo, @NotNull String label, @NotNull Integer row, @NotNull Integer column, @NotNull Boolean ladies,
+            @NotNull SeatState state) {}
+
+    @Schema(name = "TripOfferDetail")
+    record OfferDetail(@NotNull Offer offer, @NotNull List<StopView> stops, String description, @NotNull List<SeatView> seats) {}
+}

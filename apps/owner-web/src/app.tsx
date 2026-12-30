@@ -3,6 +3,11 @@ import { BankPage } from "./bank-page";
 import { DashboardPage } from "./dashboard-page";
 import { DriversPage } from "./drivers-page";
 import { RegistrationPage } from "./registration-page";
+import { SchedulePage } from "./trips/schedule-page";
+import { ServicesPage } from "./trips/services-page";
+import { NewTripPage } from "./trips/trip-form";
+import { TripPage } from "./trips/trip-page";
+import { TripsPage } from "./trips/trips-page";
 import { VehiclePage } from "./vehicle-page";
 import { VehiclesPage } from "./vehicles-page";
 
@@ -17,6 +22,10 @@ export const ownerApp: WebApp = {
     { to: "/bank-account", label: "ownBank" },
     { to: "/vehicles", label: "ownVehicles" },
     { to: "/drivers", label: "ownDrivers" },
+    { to: "/schedules", label: "tripSchedules" },
+    { to: "/trips", label: "tripTrips" },
+    { to: "/new-return-trip", label: "tripReturnTrips" },
+    { to: "/daily-services", label: "serviceTitle" },
   ],
   routes: [
     { path: "/registration", element: <Private><RegistrationPage /></Private> },
@@ -24,5 +33,10 @@ export const ownerApp: WebApp = {
     { path: "/vehicles", element: <Private><VehiclesPage /></Private> },
     { path: "/vehicles/:id", element: <Private><VehiclePage /></Private> },
     { path: "/drivers", element: <Private><DriversPage /></Private> },
+    { path: "/schedules", element: <Private><SchedulePage /></Private> },
+    { path: "/trips", element: <Private><TripsPage /></Private> },
+    { path: "/trips/:id", element: <Private><TripPage /></Private> },
+    { path: "/new-return-trip", element: <Private><NewTripPage /></Private> },
+    { path: "/daily-services", element: <Private><ServicesPage /></Private> },
   ],
 };

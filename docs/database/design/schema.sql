@@ -569,21 +569,32 @@ CREATE TABLE scheduled_services (
   owner_id uuid NOT NULL REFERENCES owners,
   route_id uuid NOT NULL REFERENCES routes,
   default_vehicle_id uuid NOT NULL,
-  default_driver_id uuid,
   departure_local_time time NOT NULL,
   weekdays smallint[] NOT NULL CHECK (weekdays <@ ARRAY[1,2,3,4,5,6,7]::smallint[] AND cardinality(weekdays) > 0),
   starts_on date NOT NULL, ends_on date,
+  duration_minutes int NOT NULL CHECK (duration_minutes BETWEEN 1 AND 2160),
   seat_price numeric(12,2) NOT NULL CHECK (seat_price > 0),
+  accepts_transfers boolean NOT NULL DEFAULT true,
   status text NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT','ACTIVE','PAUSED','ENDED')),
   created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (default_vehicle_id, owner_id) REFERENCES vehicles (id, owner_id),
-  FOREIGN KEY (default_driver_id, owner_id) REFERENCES drivers (id, owner_id),
   CHECK (ends_on IS NULL OR ends_on >= starts_on)
 );
 CREATE INDEX scheduled_services_owner_idx ON scheduled_services (owner_id);
 COMMENT ON TABLE scheduled_services IS 'Recurring service definition. It holds no inventory; each generated trip has its own.';
 COMMENT ON COLUMN scheduled_services.departure_local_time IS 'Asia/Colombo wall-clock time.';
 COMMENT ON COLUMN scheduled_services.weekdays IS 'ISO weekdays, 1 = Monday. Daily is all seven.';
+CREATE TABLE scheduled_service_stops (
+  service_id uuid NOT NULL REFERENCES scheduled_services,
+  stop_no smallint NOT NULL,
+  location_id uuid NOT NULL REFERENCES locations,
+  allows_pickup boolean NOT NULL, allows_dropoff boolean NOT NULL,
+  after_minutes int NOT NULL CHECK (after_minutes >= 0),
+  PRIMARY KEY (service_id, stop_no),
+  CHECK (allows_pickup OR allows_dropoff)
+);
+COMMENT ON TABLE scheduled_service_stops IS 'Stops of a recurring service, in minutes after departure. Without rows people get on at the start and off at the end.';
 
 -- ===================================================================== trips, inventory
 CREATE TABLE trips (
@@ -764,7 +775,7 @@ CREATE TABLE bookings (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (id, trip_id),
-  CONSTRAINT transfer_notice_accepted CHECK (booking_type <> 'SEAT' OR transfer_notice_version IS NOT NULL),
+  CONSTRAINT transfer_notice_accepted CHECK (booking_type <> 'SEAT' OR status IN ('PENDING_PAYMENT','CANCELLED','EXPIRED') OR transfer_notice_version IS NOT NULL),
   FOREIGN KEY (pickup_stop_id, trip_id) REFERENCES trip_stops (id, trip_id),
   FOREIGN KEY (dropoff_stop_id, trip_id) REFERENCES trip_stops (id, trip_id)
 );
@@ -773,7 +784,7 @@ CREATE INDEX bookings_passenger_idx ON bookings (passenger_id, created_at DESC);
 CREATE UNIQUE INDEX one_whole_vehicle_booking ON bookings (trip_id) WHERE booking_type = 'WHOLE_VEHICLE' AND status IN ('CONFIRMED','COMPLETED');
 COMMENT ON TABLE bookings IS 'Seat and whole-vehicle bookings. Fare is calculated by the server and frozen when the booking is created.';
 COMMENT ON COLUMN bookings.trip_id IS 'The trip the customer will travel on. A transfer changes it.';
-COMMENT ON COLUMN bookings.transfer_notice_version IS 'Which wording of "your booking may be transferred" the customer accepted. Required for seats.';
+COMMENT ON COLUMN bookings.transfer_notice_version IS 'Which wording of "your booking may be transferred" the customer accepted, before paying. A seat cannot be confirmed without it.';
 COMMENT ON COLUMN bookings.original_trip_id IS 'The trip that was booked. Never changes.';
 COMMENT ON COLUMN bookings.commission_rule_id IS 'The rule in force when the booking was made. Later rule changes do not affect the booking.';
 
@@ -1468,9 +1479,10 @@ BEGIN
     RETURN NEW;
   END IF;
   IF (NEW.reference, NEW.original_trip_id, NEW.passenger_id, NEW.booking_type, NEW.fare_amount, NEW.fare_breakdown,
-      NEW.commission_rule_id, NEW.cancellation_rule_id, NEW.transfer_notice_version)
+      NEW.commission_rule_id, NEW.cancellation_rule_id)
      IS DISTINCT FROM (OLD.reference, OLD.original_trip_id, OLD.passenger_id, OLD.booking_type, OLD.fare_amount, OLD.fare_breakdown,
-      OLD.commission_rule_id, OLD.cancellation_rule_id, OLD.transfer_notice_version) THEN
+      OLD.commission_rule_id, OLD.cancellation_rule_id)
+     OR OLD.transfer_notice_version IS NOT NULL AND NEW.transfer_notice_version IS DISTINCT FROM OLD.transfer_notice_version THEN
     RAISE EXCEPTION 'the price and origin of a booking cannot change' USING ERRCODE = 'restrict_violation';
   END IF;
   IF NEW.trip_id <> OLD.trip_id AND NOT EXISTS (

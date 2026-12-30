@@ -861,6 +861,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Own bookings, the newest first */
+        get: operations["listBookings"];
+        put?: never;
+        /** Hold seats while the passenger pays. The same key gives the same booking */
+        post: operations["bookSeats"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One own booking */
+        get: operations["getBooking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give up seats that are not paid yet */
+        post: operations["cancelBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The tickets of an own booking */
+        get: operations["listTickets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/car-sharing/cars/{vehicleId}/submit": {
         parameters: {
             query?: never;
@@ -1277,6 +1346,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/payments/initialize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start the online payment of an own booking */
+        post: operations["startPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/webhooks/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Signed messages of the payment provider */
+        post: operations["receivePaymentMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** State of an own payment */
+        get: operations["getPayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/{id}/test-result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Only without a real provider: decide how the test payment ends */
+        post: operations["finishTestPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/places": {
         parameters: {
             query?: never;
@@ -1311,6 +1448,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/places/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The names of one place that anybody may use */
+        get: operations["getPlace"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/routes/travel": {
         parameters: {
             query?: never;
@@ -1322,6 +1476,265 @@ export interface paths {
         get: operations["getRoadTravel"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduled-services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daily services of the company with their next days */
+        get: operations["listServices"];
+        put?: never;
+        /** Start a daily service. Its next days go on sale at once */
+        post: operations["createService"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduled-services/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One daily service */
+        get: operations["getService"];
+        /** Change a daily service. Days with bookings stay as they are */
+        put: operations["updateService"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduled-services/{id}/generate-trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Try the missing days again now, instead of within the hour */
+        post: operations["generateServiceTrips"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduled-services/{id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take all days without bookings off sale */
+        post: operations["pauseService"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduled-services/{id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Put the days on sale again */
+        post: operations["resumeService"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trips of the company: the last 90 days and all that are planned */
+        get: operations["listTrips"];
+        put?: never;
+        /** Write a return trip as a draft */
+        post: operations["createTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trips that can be booked now, by time of pickup */
+        get: operations["searchTrips"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/vans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Vans and drivers of the company, with what stops each at this time */
+        get: operations["listVansForTrip"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One trip of the company */
+        get: operations["getTrip"];
+        /** Change a draft */
+        put: operations["updateTrip"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/{id}/assignments/replace-driver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give a trip on sale to another driver */
+        post: operations["replaceTripDriver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a trip without passengers */
+        post: operations["cancelTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/{id}/offer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One trip for passengers, with its stops and seats */
+        get: operations["getTripOffer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/{id}/passengers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Passengers on a trip of the own company */
+        get: operations["listTripPassengers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Put a draft on sale with this driver. Reserves the van and the driver */
+        post: operations["publishTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/{id}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take a trip without passengers off sale, to change it */
+        post: operations["unpublishTrip"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1718,6 +2131,64 @@ export interface components {
             /** Format: date-time */
             sentAt: string;
             status: string;
+        };
+        Booking: {
+            /** Format: date-time */
+            arrivesAt: string;
+            company: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            departsAt: string;
+            /** @description Only for a confirmed booking */
+            driver?: string;
+            dropoff: components["schemas"]["BookingStop"];
+            fare: number;
+            /** Format: int32 */
+            freeCancellationHours: number;
+            from: components["schemas"]["PlaceName"];
+            /**
+             * Format: date-time
+             * @description Until when the seats are kept for the payment
+             */
+            heldUntil?: string;
+            /** Format: uuid */
+            id: string;
+            lateRefundPercent: number;
+            passengers: components["schemas"]["BookingPassenger"][];
+            pickup: components["schemas"]["BookingStop"];
+            product: string;
+            reference: string;
+            /** @description Only for a confirmed booking */
+            registrationNumber?: string;
+            seatPrice: number;
+            /** @enum {string} */
+            status: "PENDING_PAYMENT" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "EXPIRED" | "NO_SHOW";
+            to: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            tripId: string;
+            vehicle: string;
+        };
+        BookingPassenger: {
+            fullName: string;
+            phone?: string;
+            seat: string;
+            /** Format: int32 */
+            seatNo: number;
+        };
+        BookingPassengerInput: {
+            fullName: string;
+            /** @description With the country, such as +94775550142 */
+            phone: string;
+            /** Format: int32 */
+            seatNo: number;
+            /** @description Needed only for a seat that is kept for women */
+            woman: boolean;
+        };
+        BookingStop: {
+            /** Format: date-time */
+            at: string;
+            place: components["schemas"]["PlaceName"];
         };
         BusinessRule: {
             /** @description Empty for the starting rules */
@@ -2162,9 +2633,35 @@ export interface components {
             /** @example Toyota Aqua, 2015 */
             model: string;
         };
+        NewService: {
+            /** Format: uuid */
+            fromId: string;
+            plan: components["schemas"]["ServicePlan"];
+            /** Format: uuid */
+            toId: string;
+        };
         OperatingStatusInput: {
             /** @enum {string} */
             status: "ACTIVE" | "UNAVAILABLE";
+        };
+        Payment: {
+            amount: number;
+            /** Format: uuid */
+            bookingId: string;
+            /** @description Where the passenger pays */
+            checkoutUrl?: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "INITIATED" | "PENDING" | "SUCCESS" | "FAILED" | "EXPIRED" | "REFUND_PENDING" | "PARTIALLY_REFUNDED" | "REFUNDED";
+            /** @description True when no real provider is connected and no money moves */
+            test: boolean;
+        };
+        PaymentInput: {
+            /** Format: uuid */
+            bookingId: string;
+            /** @description The version of the notice that the van may change, which the passenger accepted */
+            transferNotice: string;
         };
         Place: {
             areaEn: string;
@@ -2205,6 +2702,13 @@ export interface components {
             /** @enum {string} */
             type: "TOWN" | "AIRPORT" | "BUS_STAND" | "LANDMARK" | "STOP";
         };
+        PlaceName: {
+            /** Format: uuid */
+            id: string;
+            nameEn: string;
+            nameSi?: string;
+            nameTa?: string;
+        };
         PublicConfig: {
             brandName: string;
             /** @example LKR */
@@ -2243,9 +2747,109 @@ export interface components {
             /** Format: uuid */
             originId: string;
         };
+        SeatBookingInput: {
+            /** Format: uuid */
+            dropoffStopId: string;
+            /** @description One for each seat */
+            passengers: components["schemas"]["BookingPassengerInput"][];
+            /** Format: uuid */
+            pickupStopId: string;
+            /** Format: uuid */
+            tripId: string;
+        };
         /** @description The driver sits in row 1, column 4 */
         SeatLayoutInput: {
             seats: components["schemas"]["VehicleSeatInput"][];
+        };
+        Service: {
+            acceptsTransfers: boolean;
+            /** @description From today on, as far ahead as seats are sold */
+            days: components["schemas"]["ServiceDay"][];
+            /** Format: date */
+            endsOn?: string;
+            from: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            id: string;
+            leaves: string;
+            /** Format: int32 */
+            minutes: number;
+            seatPrice: number;
+            /** Format: date */
+            startsOn: string;
+            /** @enum {string} */
+            status: "DRAFT" | "ACTIVE" | "PAUSED" | "ENDED";
+            stops: components["schemas"]["ServiceStop"][];
+            to: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            vehicleId: string;
+            vehicleNumber: string;
+            weekdays: number[];
+        };
+        ServiceDay: {
+            /** @description False when the day still follows an earlier plan, because somebody has booked */
+            asPlanned: boolean;
+            /** Format: date */
+            date: string;
+            /**
+             * @description Why there is no trip on this day
+             * @enum {string}
+             */
+            problem?: "VAN_NOT_APPROVED" | "VAN_PAPERS_END" | "VAN_BUSY" | "NO_DRIVER";
+            /** Format: int32 */
+            seats: number;
+            /** Format: int32 */
+            seatsBooked: number;
+            /** @description Status of the trip */
+            status?: string;
+            /**
+             * Format: uuid
+             * @description Empty while there is no trip on this day
+             */
+            tripId?: string;
+        };
+        ServicePlan: {
+            /** @description Passengers of other companies may be moved to these trips */
+            acceptsTransfers: boolean;
+            /**
+             * Format: date
+             * @description Empty: until the service is ended
+             */
+            endsOn?: string;
+            /**
+             * @description Time of day in Sri Lanka
+             * @example 23:00
+             */
+            leaves: string;
+            /**
+             * Format: int32
+             * @description Until the arrival. Empty: the estimate for the road
+             */
+            minutes?: number;
+            seatPrice: number;
+            /** Format: date */
+            startsOn: string;
+            stops: components["schemas"]["ServiceStopInput"][];
+            /** Format: uuid */
+            vehicleId: string;
+            /** @description 1 is Monday, 7 is Sunday */
+            weekdays: number[];
+        };
+        ServiceStop: {
+            /** Format: int32 */
+            minutes: number;
+            pickup: boolean;
+            place: components["schemas"]["PlaceName"];
+        };
+        ServiceStopInput: {
+            /**
+             * Format: int32
+             * @description After the departure
+             */
+            minutes: number;
+            /** @description People get on here. Otherwise they get off */
+            pickup: boolean;
+            /** Format: uuid */
+            placeId: string;
         };
         SharedCar: {
             /**
@@ -2334,6 +2938,205 @@ export interface components {
             name: string;
             /** Format: uuid */
             townId: string;
+        };
+        TestPaymentResult: {
+            paid: boolean;
+        };
+        Ticket: {
+            /** @description The text of the QR code */
+            qr: string;
+            reference: string;
+            /** Format: int32 */
+            seatNo: number;
+            /** @enum {string} */
+            status: "ISSUED" | "BOARDED" | "CANCELLED" | "EXPIRED";
+        };
+        Trip: {
+            acceptsTransfers: boolean;
+            /** Format: date-time */
+            arrivesAt: string;
+            commissionPercent: number;
+            /** Format: date-time */
+            departsAt: string;
+            description?: string;
+            /** @description Empty until the trip is on sale */
+            driver?: components["schemas"]["TripDriver"];
+            from: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Set by the first confirmed booking
+             * @enum {string}
+             */
+            lockedMode?: "SEAT_ONLY" | "PRIVATE_ONLY" | "FLEXIBLE";
+            /**
+             * @description SEAT_ONLY: single seats. PRIVATE_ONLY: the whole van. FLEXIBLE: whichever is booked first
+             * @enum {string}
+             */
+            mode: "SEAT_ONLY" | "PRIVATE_ONLY" | "FLEXIBLE";
+            /** @enum {string} */
+            product: "RETURN_TRIP" | "SCHEDULED" | "PRIVATE_HIRE";
+            reference: string;
+            seatPrice?: number;
+            /** Format: int32 */
+            seats: number;
+            /** Format: int32 */
+            seatsBooked: number;
+            /** Format: int32 */
+            seatsHeld: number;
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLISHED" | "PAUSED" | "WITHDRAWN" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+            stops: components["schemas"]["TripStop"][];
+            to: components["schemas"]["PlaceName"];
+            vehicle: components["schemas"]["TripVehicle"];
+            wholeVehiclePrice?: number;
+        };
+        TripCancellation: {
+            reason: string;
+        };
+        TripDriver: {
+            acknowledged: boolean;
+            fullName: string;
+            /** Format: uuid */
+            id: string;
+            phone: string;
+        };
+        TripDriverChoice: {
+            fullName: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            problem?: "NOT_APPROVED" | "LICENCE_ENDS" | "AWAY" | "BUSY";
+            /** @description PRIMARY or BACKUP of this van, empty for others */
+            role?: string;
+        };
+        TripDriverInput: {
+            /** Format: uuid */
+            driverId: string;
+        };
+        TripDriverReplacement: {
+            /** Format: uuid */
+            driverId: string;
+            reason: string;
+        };
+        TripInput: {
+            /** @description Passengers of other companies may be moved to this trip */
+            acceptsTransfers: boolean;
+            /** Format: date-time */
+            arrivesAt: string;
+            /** Format: date-time */
+            departsAt: string;
+            description?: string;
+            /** Format: uuid */
+            fromId: string;
+            /**
+             * @description SEAT_ONLY: single seats. PRIVATE_ONLY: the whole van. FLEXIBLE: whichever is booked first
+             * @enum {string}
+             */
+            mode: "SEAT_ONLY" | "PRIVATE_ONLY" | "FLEXIBLE";
+            seatPrice?: number;
+            stops: components["schemas"]["TripStopInput"][];
+            /** Format: uuid */
+            toId: string;
+            /** Format: uuid */
+            vehicleId: string;
+            wholeVehiclePrice?: number;
+        };
+        TripOffer: {
+            airConditioned: boolean;
+            brand: string;
+            /** Format: uuid */
+            categoryId: string;
+            company: string;
+            dropoff: components["schemas"]["TripStop"];
+            features: string[];
+            /** Format: int32 */
+            freeCancellationHours: number;
+            /** Format: int32 */
+            freeSeats: number;
+            from: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            id: string;
+            lateRefundPercent: number;
+            luggageNote?: string;
+            /** Format: int32 */
+            luggagePieces?: number;
+            /** @description Where and when this passenger gets on */
+            pickup: components["schemas"]["TripStop"];
+            /** @enum {string} */
+            product: "RETURN_TRIP" | "SCHEDULED" | "PRIVATE_HIRE";
+            roofType?: string;
+            /** @description Empty when single seats are not for sale */
+            seatPrice?: number;
+            /** Format: int32 */
+            seats: number;
+            to: components["schemas"]["PlaceName"];
+            vehicle: string;
+            /** @description Empty when the whole van is not for sale, or not any more */
+            wholeVehiclePrice?: number;
+        };
+        TripOfferDetail: {
+            description?: string;
+            offer: components["schemas"]["TripOffer"];
+            seats: components["schemas"]["TripSeat"][];
+            stops: components["schemas"]["TripStop"][];
+        };
+        TripPassenger: {
+            booking: string;
+            dropoff: components["schemas"]["BookingStop"];
+            fare: number;
+            fullName: string;
+            phone?: string;
+            pickup: components["schemas"]["BookingStop"];
+            seat: string;
+        };
+        TripSeat: {
+            /** Format: int32 */
+            column: number;
+            label: string;
+            ladies: boolean;
+            /** Format: int32 */
+            row: number;
+            /** Format: int32 */
+            seatNo: number;
+            /** @enum {string} */
+            state: "AVAILABLE" | "HELD" | "BOOKED" | "BLOCKED";
+        };
+        TripStop: {
+            /** Format: date-time */
+            at: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "PICKUP" | "DROPOFF";
+            place: components["schemas"]["PlaceName"];
+        };
+        TripStopInput: {
+            /** Format: date-time */
+            at: string;
+            /** @enum {string} */
+            kind: "PICKUP" | "DROPOFF";
+            /** Format: uuid */
+            placeId: string;
+        };
+        TripVanChoice: {
+            /** @description What the platform takes from each sale */
+            commissionPercent: number;
+            drivers: components["schemas"]["TripDriverChoice"][];
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            problem?: "NOT_APPROVED" | "PAPERS_END" | "BUSY";
+            registrationNumber: string;
+            /** Format: int32 */
+            seats: number;
+            title: string;
+        };
+        TripVehicle: {
+            /** Format: uuid */
+            id: string;
+            registrationNumber: string;
+            title: string;
         };
         Vehicle: {
             airConditioned: boolean;
@@ -3907,6 +4710,118 @@ export interface operations {
             };
         };
     };
+    listBookings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"][];
+                };
+            };
+        };
+    };
+    bookSeats: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeatBookingInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
+                };
+            };
+        };
+    };
+    getBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
+                };
+            };
+        };
+    };
+    cancelBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
+                };
+            };
+        };
+    };
+    listTickets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ticket"][];
+                };
+            };
+        };
+    };
     submitSharedCar: {
         parameters: {
             query?: never;
@@ -4625,6 +5540,104 @@ export interface operations {
             };
         };
     };
+    startPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+        };
+    };
+    receivePaymentMessage: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Signature"?: string;
+            };
+            path: {
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": string;
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+        };
+    };
+    finishTestPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestPaymentResult"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+        };
+    };
     searchPlaces: {
         parameters: {
             query?: {
@@ -4670,6 +5683,28 @@ export interface operations {
             };
         };
     };
+    getPlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceName"];
+                };
+            };
+        };
+    };
     getRoadTravel: {
         parameters: {
             query: {
@@ -4689,6 +5724,449 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RoadTravel"];
+                };
+            };
+        };
+    };
+    listServices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Service"][];
+                };
+            };
+        };
+    };
+    createService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewService"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Service"];
+                };
+            };
+        };
+    };
+    getService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Service"];
+                };
+            };
+        };
+    };
+    updateService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServicePlan"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Service"];
+                };
+            };
+        };
+    };
+    generateServiceTrips: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Service"];
+                };
+            };
+        };
+    };
+    pauseService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Service"];
+                };
+            };
+        };
+    };
+    resumeService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Service"];
+                };
+            };
+        };
+    };
+    listTrips: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Trip"][];
+                };
+            };
+        };
+    };
+    createTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Trip"];
+                };
+            };
+        };
+    };
+    searchTrips: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                date: string;
+                passengers?: number;
+                product?: "RETURN_TRIP" | "SCHEDULED" | "PRIVATE_HIRE";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripOffer"][];
+                };
+            };
+        };
+    };
+    listVansForTrip: {
+        parameters: {
+            query: {
+                departsAt: string;
+                arrivesAt: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripVanChoice"][];
+                };
+            };
+        };
+    };
+    getTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Trip"];
+                };
+            };
+        };
+    };
+    updateTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Trip"];
+                };
+            };
+        };
+    };
+    replaceTripDriver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripDriverReplacement"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Trip"];
+                };
+            };
+        };
+    };
+    cancelTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripCancellation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Trip"];
+                };
+            };
+        };
+    };
+    getTripOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripOfferDetail"];
+                };
+            };
+        };
+    };
+    listTripPassengers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripPassenger"][];
+                };
+            };
+        };
+    };
+    publishTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripDriverInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Trip"];
+                };
+            };
+        };
+    };
+    unpublishTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Trip"];
                 };
             };
         };

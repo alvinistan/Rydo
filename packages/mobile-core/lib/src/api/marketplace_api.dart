@@ -5,20 +5,25 @@ import 'package:dio/dio.dart' as transport;
 import 'exports.dart'
     as clients
     show
+        BookingsClient,
         BusinessRulesAdminClient,
         CarSharingClient,
         CarSharingAdminClient,
         CarSharingOwnerClient,
         CompaniesAdminClient,
         ConfigurationClient,
+        DailyServicesClient,
         DashboardAdminClient,
         DriversClient,
         LoginClient,
         MyAccountClient,
         MyCompanyClient,
+        PaymentsClient,
         PlacesClient,
         PlacesAdminClient,
         RoutesClient,
+        TicketsClient,
+        TripsClient,
         VehicleCatalogueClient,
         VehicleCatalogueAdminClient,
         VehicleChecksAdminClient,
@@ -39,6 +44,7 @@ final class MarketplaceApi {
   MarketplaceApi(this._client);
   final transport.Dio _client;
 
+  late final clients.BookingsClient bookings = clients.BookingsClient(_client);
   late final clients.BusinessRulesAdminClient businessRulesAdmin =
       clients.BusinessRulesAdminClient(_client);
   late final clients.CarSharingClient carSharing = clients.CarSharingClient(
@@ -52,6 +58,8 @@ final class MarketplaceApi {
       clients.CompaniesAdminClient(_client);
   late final clients.ConfigurationClient configuration =
       clients.ConfigurationClient(_client);
+  late final clients.DailyServicesClient dailyServices =
+      clients.DailyServicesClient(_client);
   late final clients.DashboardAdminClient dashboardAdmin =
       clients.DashboardAdminClient(_client);
   late final clients.DriversClient drivers = clients.DriversClient(_client);
@@ -62,11 +70,14 @@ final class MarketplaceApi {
   late final clients.MyCompanyClient myCompany = clients.MyCompanyClient(
     _client,
   );
+  late final clients.PaymentsClient payments = clients.PaymentsClient(_client);
   late final clients.PlacesClient places = clients.PlacesClient(_client);
   late final clients.PlacesAdminClient placesAdmin = clients.PlacesAdminClient(
     _client,
   );
   late final clients.RoutesClient routes = clients.RoutesClient(_client);
+  late final clients.TicketsClient tickets = clients.TicketsClient(_client);
+  late final clients.TripsClient trips = clients.TripsClient(_client);
   late final clients.VehicleCatalogueClient vehicleCatalogue =
       clients.VehicleCatalogueClient(_client);
   late final clients.VehicleCatalogueAdminClient vehicleCatalogueAdmin =

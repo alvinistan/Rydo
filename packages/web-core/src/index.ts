@@ -2,20 +2,33 @@ export { appRoutes, startWebApp, type WebApp } from "./app";
 export {
   type CarOwner,
   type Company,
+  type CompanyStop,
   type Driver,
+  type DriverChoice,
   type DriverProfile,
   hasCode,
   type PhotoView,
   type SeatPlace,
+  type Service,
+  type ServicePlan,
   sendCompanyPaper,
+  type Trip,
+  type TripInput,
   useCarSharing,
   useCatalogue,
   useChange,
   useCompany,
+  useCompanyStops,
   useDriverProfile,
   useDrivers,
+  useRoad,
+  useServices,
+  useTrip,
+  useTrips,
+  useVansForTrip,
   useVehicle,
   useVehicles,
+  type VanChoice,
   type Vehicle,
   type VehicleInput,
 } from "./company/api";
@@ -24,13 +37,15 @@ export { LicenceForm } from "./company/licence-form";
 export { Message } from "./company/message";
 export { photoViews, VehiclePhotos } from "./company/vehicle-photos";
 export { useConfig } from "./backend";
+export { NotFoundPage } from "./pages";
 export { changeLanguage, i18n, startI18n } from "./i18n";
 export { errorText } from "./errors";
 export { Field } from "./field";
-export { useDates } from "./dates";
+export { useDates, useMoney } from "./dates";
 export { FileButton, fileBody, PrivateFile, toJpeg } from "./files";
 export { HomePage } from "./pages";
 export { CheckPill, paperNames, PaperPill, PaperRow } from "./papers";
+export { type Place, PlaceField, usePlaceName } from "./place-field";
 export { Failure, Private, Waiting } from "./private";
 export { api, loginStaff, type LoginResult, startSession, useSessionStatus } from "./session";
 export type { NavigationItem } from "./shell";

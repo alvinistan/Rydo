@@ -8,9 +8,11 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Size;
 import java.time.Duration;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,15 +23,23 @@ import org.springframework.web.bind.annotation.RestController;
 class PlaceController {
 
     private final PlaceSearch search;
+    private final Places places;
 
-    PlaceController(PlaceSearch search) {
+    PlaceController(PlaceSearch search, Places places) {
         this.search = search;
+        this.places = places;
     }
 
     @GetMapping
     @Operation(operationId = "searchPlaces", summary = "Up to 10 places by name, in English, Tamil or Sinhala. Without words: the main places")
     ResponseEntity<List<PlaceView>> search(@RequestParam(required = false) @Size(max = 60) String q) {
         return ResponseEntity.ok().cacheControl(CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic()).body(search.byName(q));
+    }
+
+    @GetMapping("/{id}")
+    @Operation(operationId = "getPlace", summary = "The names of one place that anybody may use")
+    ResponseEntity<Places.Name> get(@PathVariable UUID id) {
+        return ResponseEntity.ok().cacheControl(CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic()).body(places.usable(id).name());
     }
 
     /** A position is personal, so the answer is not kept by shared caches. */

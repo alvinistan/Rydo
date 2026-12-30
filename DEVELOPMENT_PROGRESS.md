@@ -2,19 +2,19 @@
 
 Updated after each finished phase. A feature counts as completed only when its screens, its API and its database tables work together and are tested. The 14 phases are those of the [development analysis report](https://claude.ai/artifact/DTcD1hBautMsQopTidvHBb), which the project owner approved on 30 December 2026. The numbers in brackets are the phases of the main plan.
 
-**Last update:** 30 December 2026, after places and routes.
+**Last update:** 30 December 2026, after Seat Reservation on the server and the websites.
 
 | Phase | Status | Works today | Still missing |
 |---|---|---|---|
 | 1 Repository audit | Completed | The report | |
 | 2 Architecture and database (0 to 2) | Partly | Backend, three websites, two Android apps, vehicle catalogue | Tables are added together with their features |
 | 3 Login and users (3) | Partly | SMS code login, staff login with an authenticator app, sessions, passenger, company, driver, car owner and admin accounts | A page to add staff, **an SMS company** |
-| 4 Seat Reservation (7, 8, 9, 11) | Partly | Places of Sri Lanka with search in three languages, stops of a company (API only), distance and travel time | Trips, seats, bookings, tickets, moving passengers |
+| 4 Seat Reservation (7, 8, 9, 11) | Partly | Companies sell return trips and daily services. Passengers search, choose seats, pay in test mode, and get a QR ticket on the website. A van, a driver or a seat cannot be booked twice | The passenger Android app, ticket scanning, cancelling a paid booking, moving passengers |
 | 5 Full Van Hire (10) | Not started | | Everything |
-| 6 Companies, owners and drivers (4, 5, 6) | Partly | Company registration, papers, bank account check, several vans with photos, papers and seats, main and backup drivers, days off, the checks by an admin | Schedules and overlap rules for trips, earnings and payouts, business rules for one company |
+| 6 Companies, owners and drivers (4, 5, 6) | Partly | Company registration, papers, bank account check, several vans with photos, papers and seats, main and backup drivers, days off, the checks by an admin, the schedule of each van and driver | Earnings and payouts, business rules for one company |
 | 7 Car Sharing registration | Partly | On the website and in the Android app: registration of the person, licence, bank account and several cars. The checks and approval by an admin | A test on a real phone |
 | 8 Car Sharing trips and prices | Partly | Approvals, opening, price rules | Trips, seats, offers, bookings |
-| 9 Payments and finance (12) | Partly | Settings for commission, refunds, cash and payouts | All calculations and records, **a payment gateway** |
+| 9 Payments and finance (12) | Partly | Settings for commission, refunds, cash and payouts. A payment record for each booking and a test payment that is refused on a production server | Commission records, refunds, payouts, cash, **a payment gateway** |
 | 10 Admin panel | Partly | Dashboard of waiting checks, companies, drivers, vans, bank accounts, vehicle catalogue, places and routes, business rules, Car Sharing approvals, car owners and registered cars | A page comes with each feature |
 | 11 Maps, tracking, safety (7, 13, 14) | Not started | | Everything, **a map provider** |
 | 12 Screens and languages (15) | Partly | Login, account, company registration, vans, drivers, admin checks and the driver's papers in three languages, the logo | Most of the 190 approved screens, a language check by native speakers |
@@ -37,7 +37,7 @@ The Car Sharing work keeps this section up to date.
 | Service | State | What happens until then |
 |---|---|---|
 | SMS | **Pending.** No company is connected | Login codes cannot be sent. On development machines they go to a file; a real server refuses that setting |
-| Payment gateway | **Pending.** None is chosen, and there is no payment code | Nobody can pay |
+| Payment gateway | **Pending.** None is chosen | Only a test payment, marked as a test on the page. A production server refuses to start with it, so nobody can pay for real |
 | Maps | **Pending.** None is chosen | No maps. Distances are estimates until an admin enters the real ones |
 
 ## Milestones
@@ -51,4 +51,5 @@ The Car Sharing work keeps this section up to date.
 | 30 Dec 2026 | Company, van and driver registration with the checks by an admin | [PR 10](https://github.com/alvinistan/rydo/pull/10), merged as 6c1891b | V7 to V9: 16 | Backend 143, web 47, browser 20, Android code 17. [Report](docs/planning/phase-4-6-report.md) |
 | 30 Dec 2026 | Places and routes | [PR 11](https://github.com/alvinistan/rydo/pull/11), merged as b2354fd | V10: 2 | Backend 158, web 54, browser 21 |
 | 30 Dec 2026 | Car owner registration with the checks by an admin | [PR 12](https://github.com/alvinistan/rydo/pull/12), merged as 37e57e1 | V11: 5 new, 1 new column in `owners` | Backend 162, web 51, browser 22, Android code 17, database rules 97 for Car Sharing |
-| 30 Dec 2026 | Car owner registration in the Android app | See the pull request that adds this line | None | Android code 19 |
+| 30 Dec 2026 | Car owner registration in the Android app | [PR 13](https://github.com/alvinistan/rydo/pull/13), merged as 064b462 | None | Android code 19 |
+| 30 Dec 2026 | Seat Reservation on the server and the websites | See the pull request that adds this line | V12 and V13: 17 | Backend 203, web 73, browser 25, database rules 133 for vans and 97 for Car Sharing |

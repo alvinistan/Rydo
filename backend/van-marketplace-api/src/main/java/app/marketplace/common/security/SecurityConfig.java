@@ -34,6 +34,8 @@ class SecurityConfig {
         "/api/v1/vehicle-catalogue/**",
         "/api/v1/places/**",
         "/api/v1/routes/travel",
+        "/api/v1/trips/search",
+        "/api/v1/trips/*/offer",
         "/api/v1/car-sharing/status",
         "/actuator/health",
         "/actuator/health/liveness",
@@ -47,6 +49,13 @@ class SecurityConfig {
         "/api/v1/drivers/**",
         "/api/v1/driver/**",
         "/api/v1/vehicles/**",
+        "/api/v1/trips",
+        "/api/v1/trips/**",
+        "/api/v1/bookings",
+        "/api/v1/bookings/**",
+        "/api/v1/payments/**",
+        "/api/v1/scheduled-services",
+        "/api/v1/scheduled-services/**",
         "/api/v1/car-sharing/owner/**",
         "/api/v1/car-sharing/cars/**",
         "/api/v1/car-sharing/emergency-contact",
@@ -59,6 +68,8 @@ class SecurityConfig {
         "/api/v1/auth/login",
         "/api/v1/auth/refresh",
         "/api/v1/auth/logout",
+        // Checked by the signature of the provider.
+        "/api/v1/payments/webhooks/*",
     };
 
     @Bean

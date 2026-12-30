@@ -2,7 +2,7 @@ import { Button, MessagePage } from "@marketplace/design-system";
 import type { MessageKey } from "@marketplace/localization";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate } from "react-router";
+import { Navigate, useLocation } from "react-router";
 import { errorText } from "./errors";
 import { useSessionStatus } from "./session";
 
@@ -10,8 +10,9 @@ import { useSessionStatus } from "./session";
 export function Private({ children }: { children: ReactElement }) {
   const { t } = useTranslation();
   const session = useSessionStatus();
+  const { pathname, search } = useLocation();
   if (session === "checking") return <MessagePage title={t("loading")} />;
-  return session === "in" ? children : <Navigate to="/login" replace />;
+  return session === "in" ? children : <Navigate to="/login" replace state={{ next: pathname + search }} />;
 }
 
 type WaitingProps = { error?: unknown; retry: () => unknown; own?: Record<string, MessageKey>; part?: boolean };

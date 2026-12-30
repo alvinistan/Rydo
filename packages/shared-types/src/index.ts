@@ -14,3 +14,5 @@ export function parseMobileNumber(text: string): string | undefined {
 
 /** The state of a check in which the person can still change details and papers, and send them. */
 export const isOpen = (status: string) => ["DRAFT", "MORE_INFO", "REJECTED"].includes(status);
+
+export { clockTime, momentAt, nextTime } from "./moments";

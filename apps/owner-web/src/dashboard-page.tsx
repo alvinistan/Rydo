@@ -1,9 +1,11 @@
 import { Button, Panel } from "@marketplace/design-system";
 import type { MessageKey } from "@marketplace/localization";
-import { HomePage, paperNames, useCompany, useDates, useSessionStatus, useVehicles, Waiting } from "@marketplace/web-core";
+import { HomePage, paperNames, useCompany, useDates, useSessionStatus, useTrips, useVehicles, Waiting } from "@marketplace/web-core";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { type Todo, todos } from "./todo";
+import { TripTable } from "./trips/trip-table";
+import { groupOf } from "./trips/trips";
 
 const texts = {
   register: "ownTodoStart",
@@ -25,9 +27,17 @@ function Dashboard() {
   const company = useCompany();
   const registered = Boolean(company.data);
   const vehicles = useVehicles(registered);
-  if (company.data === undefined || (registered && !vehicles.data)) {
-    return <Waiting error={company.error ?? vehicles.error} retry={() => Promise.all([company.refetch(), registered && vehicles.refetch()])} />;
+  const trips = useTrips(registered);
+  if (company.data === undefined || (registered && (!vehicles.data || !trips.data))) {
+    return (
+      <Waiting
+        error={company.error ?? vehicles.error ?? trips.error}
+        retry={() => Promise.all([company.refetch(), registered && vehicles.refetch(), registered && trips.refetch()])}
+      />
+    );
   }
+  const now = new Date();
+  const coming = (trips.data ?? []).filter((trip) => groupOf(trip, now) === "coming");
   const list = todos(company.data, vehicles.data ?? [], today);
   const text = (todo: Todo) =>
     t(texts[todo.kind], {
@@ -36,7 +46,7 @@ function Dashboard() {
       date: todo.kind === "paper" ? day(todo.date) : "",
     });
   return (
-    <div className="flex max-w-4xl flex-col gap-5">
+    <div className="flex max-w-6xl flex-col gap-5">
       <h1 className="text-2xl font-bold">{company.data ? t("ownHello", { name: company.data.displayName }) : t("ownerWelcome")}</h1>
       <Panel title={t("ownTodo")}>
         {list.length === 0 && <p className="text-muted">{t("ownTodoNone")}</p>}
@@ -51,7 +61,26 @@ function Dashboard() {
           </div>
         ))}
       </Panel>
-      <p className="text-muted">{t("ownTripsLater")}</p>
+      {coming.length > 0 && (
+        <Panel
+          title={t("tripNext")}
+          className="p-0"
+          action={
+            <Link to="/trips" className="inline-flex min-h-11 items-center font-semibold text-blue-dark underline">
+              {t("tripAll")}
+            </Link>
+          }
+        >
+          <TripTable trips={coming.slice(0, 6)} />
+        </Panel>
+      )}
+      {vehicles.data?.some((vehicle) => vehicle.canTravel) && (
+        <Link to="/new-return-trip" className="flex flex-col gap-2 rounded-2xl bg-navy p-5 text-white">
+          <span className="text-xl font-bold">{t("tripEmpty")}</span>
+          <span className="text-canvas">{t("tripEmptyHelp")}</span>
+          <span className="font-semibold">{t("tripNew")}</span>
+        </Link>
+      )}
     </div>
   );
 }

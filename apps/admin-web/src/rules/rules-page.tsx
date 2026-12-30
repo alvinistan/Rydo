@@ -8,6 +8,7 @@ import { useChangeRules, useRules } from "./api";
 import {
   allowed, changedRules, currentValues, describe, frequencies, invalidFields, type Rule, type RuleForm, ruleNames, type Scope, scopes, toForm,
   weekdayName,
+  type Translate,
 } from "./rules";
 
 const errors = { RULE_IN_THE_PAST: "errorPast", RULE_VALUE_INVALID: "errorNumber" } as const;
@@ -177,7 +178,7 @@ function RulesForm({ rules, timeZone }: { rules: Rule[]; timeZone: string }) {
               {changes.map(({ key, value }) => (
                 <div key={key} className="border-b border-line pb-3">
                   <dt className="text-sm text-muted">{t(ruleNames[key] ?? "columnRule")}</dt>
-                  <dd className="font-bold">{describe(key, value, t, i18n.language)}</dd>
+                  <dd className="font-bold">{describe(key, value, t as unknown as Translate, i18n.language)}</dd>
                 </div>
               ))}
             </dl>

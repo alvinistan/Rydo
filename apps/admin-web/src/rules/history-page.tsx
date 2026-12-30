@@ -4,7 +4,7 @@ import { errorText, useConfig } from "@marketplace/web-core";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { useRemoveRule, useRules } from "./api";
-import { canEnd, describe, products, type Rule, ruleNames } from "./rules";
+import { canEnd, describe, products, type Rule, ruleNames, type Translate } from "./rules";
 
 const statuses = {
   CURRENT: "ruleCurrent",
@@ -61,7 +61,7 @@ export function RulesHistoryPage() {
               return (
                 <tr key={rule.id}>
                   <td className={cn(cell, "font-semibold")}>{name}</td>
-                  <td className={cell}>{describe(rule.key, rule.value, t, i18n.language)}</td>
+                  <td className={cell}>{describe(rule.key, rule.value, t as unknown as Translate, i18n.language)}</td>
                   <td className={cell}>{t(rule.productType ? (products[rule.productType] ?? "scopeEveryone") : "scopeEveryone")}</td>
                   <td className={cell}>{date.format(new Date(rule.startsAt))}</td>
                   <td className={cn(cell, "font-semibold", colours[rule.status])}>{t(statuses[rule.status])}</td>

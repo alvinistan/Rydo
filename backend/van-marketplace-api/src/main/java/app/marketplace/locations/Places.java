@@ -1,6 +1,8 @@
 package app.marketplace.locations;
 
 import app.marketplace.common.error.ApiException;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotNull;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -19,7 +21,18 @@ public class Places {
     /** Where a trip can start, stop or end. The area is the town or district around it. */
     public record Place(
             UUID id, String type, String nameEn, String nameTa, String nameSi, String areaEn, String areaTa, String areaSi,
-            double latitude, double longitude, UUID ownerId, boolean active) {}
+            double latitude, double longitude, UUID ownerId, boolean active) {
+
+        public Name name() {
+            return new Name(id, nameEn, nameTa, nameSi);
+        }
+    }
+
+    @Schema(name = "PlaceName")
+    public record Name(@NotNull UUID id, @NotNull String nameEn, String nameTa, String nameSi) {}
+
+    /** Somebody who asks for a place also accepts a stop this near. */
+    private static final int WALKING_METRES = 6_000;
 
     static final String SELECT = """
             SELECT l.id, l.location_type AS type, l.name_en, l.name_ta, l.name_si,
@@ -37,6 +50,15 @@ public class Places {
     public Map<UUID, Place> byId(Collection<UUID> ids) {
         return ids.isEmpty() ? Map.of() : jdbc.sql(SELECT + "WHERE l.geo IS NOT NULL AND l.id IN (:ids)").param("ids", ids)
                 .query(Place.class).stream().collect(Collectors.toMap(Place::id, place -> place));
+    }
+
+    /** The place, the town around it or the places in it, and what is near. Also stops of companies. */
+    public List<UUID> around(UUID id) {
+        return jdbc.sql("""
+                SELECT l.id FROM locations l JOIN locations asked ON asked.id = :id
+                WHERE l.geo IS NOT NULL AND (l.id = asked.id OR l.parent_id = asked.id AND asked.location_type = 'TOWN'
+                  OR l.id = asked.parent_id OR ST_DWithin(l.geo, asked.geo, :metres))
+                """).param("id", id).param("metres", WALKING_METRES).query(UUID.class).list();
     }
 
     /** A place that anybody may use. */

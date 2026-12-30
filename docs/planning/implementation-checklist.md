@@ -83,21 +83,21 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 
 ## Phase 8: Return trips
 
-- [ ] Create, price, publish, cancel
-- [ ] Trip driver and vehicle assignment
-- [ ] Transfer notice before payment (P13)
+- [x] Create, price, publish, cancel
+- [x] Trip driver and vehicle assignment
+- [x] Transfer notice before payment (P13)
 - [ ] Search with every filter in the brief
-- [ ] Seat inventory, holds, booking modes, mode lock
+- [x] Seat inventory, holds, booking modes, mode lock
 - [ ] Authorized reopening
 - [ ] Seat Reservation section in the passenger apps
-- [ ] Scenarios 2, 3 and 7
+- [x] Scenarios 2, 3 and 7
 - [ ] Legal answer on permits received
 
 ## Phase 9: Daily services
 
-- [ ] Schedules by weekday and date range
-- [ ] Repeatable trip generation
-- [ ] Ladies-designated seats
+- [x] Schedules by weekday and date range
+- [x] Repeatable trip generation
+- [x] Ladies-designated seats
 - [ ] Changes and cancellations that reach booked passengers
 - [ ] Owner management and reports
 
@@ -113,19 +113,19 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 
 ## Phase 11: Booking engine
 
-- [ ] Full booking flow with passengers and stops
-- [ ] Idempotency keys
+- [x] Full booking flow with passengers and stops
+- [x] Idempotency keys
 - [ ] Expiry, late payment, cancellation
 - [ ] QR tickets and check-in API
 - [ ] State histories
 - [ ] Trips with few bookings, transfers to another trip (T1 to T8), and refusing them (F1 to F6)
-- [ ] 50 simultaneous attempts through the API
+- [x] 50 simultaneous attempts through the API
 - [ ] Scenarios 6, 7, 9 and 14
 
 ## Phase 12: Payments and finance
 
-- [ ] Provider interface and sandbox adapter
-- [ ] Signed, repeat-safe webhooks
+- [x] Provider interface and sandbox adapter
+- [x] Signed, repeat-safe webhooks
 - [ ] Cash due and collected
 - [ ] Refunds, commission, ledger
 - [ ] Gateway deposits matched with the bank account
