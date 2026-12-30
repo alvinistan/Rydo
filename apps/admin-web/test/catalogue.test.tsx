@@ -1,4 +1,4 @@
-import { appRoutes, changeLanguage, i18n, startI18n } from "@marketplace/web-core";
+import { appRoutes, changeLanguage, i18n, startI18n, startSession } from "@marketplace/web-core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -72,6 +72,7 @@ beforeEach(async () => {
     "fetch",
     vi.fn(async (request: Request) => {
       const path = new URL(request.url).pathname;
+      if (path.endsWith("/auth/refresh")) return Response.json({ next: "DONE", accessToken: "admin-token" });
       if (path.endsWith("/config")) return Response.json({ brandName: "Test Brand" });
       if (request.method !== "GET") {
         sent.push({ method: request.method, path, body: await request.clone().json() });
@@ -81,6 +82,7 @@ beforeEach(async () => {
   );
   await startI18n();
   await changeLanguage("en");
+  await startSession("ADMIN_WEB");
 });
 
 describe("vehicle catalogue", () => {
@@ -172,7 +174,7 @@ describe("vehicle catalogue", () => {
   });
 
   it("asks for an admin when the server refuses", async () => {
-    answer = () => Response.json({ code: "UNAUTHENTICATED" }, { status: 401 });
+    answer = () => Response.json({ code: "FORBIDDEN" }, { status: 403 });
     open();
     expect(await screen.findByRole("heading", { name: "Only for admins" })).toBeTruthy();
   });

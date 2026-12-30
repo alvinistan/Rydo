@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+import { loginAsAdmin } from "./people";
 
 const apps = [
   { name: "Passenger", url: "http://localhost:5173" },
@@ -12,9 +13,15 @@ const languages = [
   { code: "si", connected: "සම්බන්ධයි", font: "Noto Sans Sinhala Variable" },
 ];
 
+/** The admin website shows its home page only to staff. */
+async function open(page: Page, app: (typeof apps)[number]) {
+  if (app.name === "Admin") await loginAsAdmin(page);
+  else await page.goto(app.url);
+}
+
 for (const app of apps) {
   test(`${app.name}: reaches the backend and shows the configured brand`, async ({ page }) => {
-    await page.goto(app.url);
+    await open(page, app);
     await expect(page.getByRole("status")).toHaveText("Connected");
     await expect(page.getByTestId("brand")).toHaveText("வேன் Test Brand");
     await expect(page).toHaveTitle(`வேன் Test Brand · ${app.name}`);
@@ -22,7 +29,7 @@ for (const app of apps) {
 
   test(`${app.name}: all languages use their own font and fit a phone`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
-    await page.goto(app.url);
+    await open(page, app);
     for (const { code, connected, font } of languages) {
       await page.locator("select").selectOption(code);
       await expect(page.getByRole("status")).toHaveText(connected);

@@ -1,15 +1,15 @@
 import { expect, test } from "@playwright/test";
-import { adminHeaders } from "./admin";
+import { loginAsAdmin } from "./people";
 
 const address = "http://localhost:5175/vehicle-catalogue";
 
 test("the catalogue is closed to visitors", async ({ page }) => {
   await page.goto(address);
-  await expect(page.getByRole("heading", { name: "Only for admins" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign in for staff" })).toBeVisible();
 });
 
 test.describe("as an admin", () => {
-  test.beforeEach(async ({ context }) => context.setExtraHTTPHeaders(adminHeaders()));
+  test.beforeEach(({ page }) => loginAsAdmin(page));
 
   test("records a seat number with its source, and takes it back", async ({ page, request }) => {
     const variants = async () => (await request.get("http://localhost:8080/api/v1/vehicle-catalogue/variants?q=kdh222")).json();

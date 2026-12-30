@@ -5,3 +5,9 @@ export type Language = (typeof LANGUAGES)[number];
 export function isLanguage(value: unknown): value is Language {
   return LANGUAGES.includes(value as Language);
 }
+
+/** Turns the ways people write a Sri Lankan mobile number, such as 077 123 4567, into +94771234567. */
+export function parseMobileNumber(text: string): string | undefined {
+  const match = /^(?:\+94|0094|94|0)?(7\d{8})$/.exec(text.replace(/[\s()-]/g, ""));
+  return match ? `+94${match[1]}` : undefined;
+}

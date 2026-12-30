@@ -21,9 +21,15 @@ export class ApiError extends Error {
   }
 }
 
-/** @param baseUrl address of the API, for example https://api.example.lk */
-export function createApiClient(baseUrl: string): ApiClient {
-  const client = createClient<paths>({ baseUrl, fetch: (request) => globalThis.fetch(request) });
+/**
+ * @param baseUrl address of the API, for example https://api.example.lk
+ * @param send sends one request; it can add the login
+ */
+export function createApiClient(
+  baseUrl: string,
+  send: (request: Request) => Promise<Response> = (request) => globalThis.fetch(request),
+): ApiClient {
+  const client = createClient<paths>({ baseUrl, fetch: send });
   client.use({
     async onResponse({ response }) {
       if (!response.ok) {

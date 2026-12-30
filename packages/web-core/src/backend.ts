@@ -1,9 +1,7 @@
-import { createApiClient, isBackendReady } from "@marketplace/api-client";
+import { isBackendReady } from "@marketplace/api-client";
 import { useQuery } from "@tanstack/react-query";
+import { api, baseUrl } from "./session";
 
-/** Set at build time. Without it, the API is expected at the app's own address. */
-const baseUrl: string = import.meta.env.VITE_API_BASE_URL || window.location.origin;
-export const api = createApiClient(baseUrl);
 
 export function useConfig() {
   return useQuery({
