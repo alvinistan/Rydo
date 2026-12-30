@@ -1,6 +1,7 @@
 import type { Trip } from "@marketplace/web-core";
 import { expect, it } from "vitest";
-import { amount, earnings, emptyForm, formOf, groupOf, inputOf, kindOf, timesOf } from "./trips";
+import { amount } from "@marketplace/shared-types";
+import { earnings, emptyForm, formOf, groupOf, inputOf, kindOf, timesOf } from "./trips";
 
 const COLOMBO = "Asia/Colombo";
 const from = { id: "c", nameEn: "Colombo" };

@@ -1,6 +1,6 @@
 import type { PillTone } from "@marketplace/design-system";
 import type { MessageKey } from "@marketplace/localization";
-import { clockTime, momentAt, nextTime } from "@marketplace/shared-types";
+import { amount, clockTime, momentAt, nextTime } from "@marketplace/shared-types";
 import type { DriverChoice, Place, Trip, TripInput, VanChoice } from "@marketplace/web-core";
 
 export const groups = ["coming", "road", "finished", "cancelled"] as const;
@@ -115,12 +115,6 @@ export function formOf(trip: Trip, day: string, timeZone: string): TripForm {
     vehicleId: trip.vehicle.id,
     driverId: "",
   };
-}
-
-/** An amount as people write it, such as "4,500" or "4500.50". */
-export function amount(text: string): number | undefined {
-  const plain = text.replace(/[,\s]/g, "");
-  return /^\d{1,8}(\.\d{1,2})?$/.test(plain) && Number(plain) >= 1 ? Number(plain) : undefined;
 }
 
 /** Departure and arrival. An arrival before the departure on the clock is on the next day. */

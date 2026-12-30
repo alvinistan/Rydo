@@ -98,7 +98,11 @@ function Overview({ registration }: { registration: Registration }) {
           <Link to="/share-your-car/cars/new">{t("shareAddCar")}</Link>
         </Button>
       )}
-      <p className="text-muted">{t("shareTripsLater")}</p>
+      {vehicles.length > 0 && driver?.joined && (
+        <Button asChild className="self-start">
+          <Link to="/share-your-car/trips">{t("rideMine")}</Link>
+        </Button>
+      )}
     </div>
   );
 }

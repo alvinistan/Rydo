@@ -17,7 +17,8 @@ export function usePlace(id: string) {
   }).data;
 }
 
-export function SearchForm({ start }: { start?: Search }) {
+/** Looks for van seats, or for shared cars. Each service has its own results. */
+export function SearchForm({ start, cars = false }: { start?: Search; cars?: boolean }) {
   const { t } = useTranslation();
   const { today } = useDates();
   const go = useNavigate();
@@ -39,7 +40,7 @@ export function SearchForm({ start }: { start?: Search }) {
     event.preventDefault();
     setChecked(true);
     if (!from || !to || wrongPlaces || wrongCount || day < today) return;
-    void go(`/trips?${writeSearch({ from: from.id, to: to.id, date: day, people: count })}`);
+    void go(`${cars ? "/cars" : "/trips"}?${writeSearch({ from: from.id, to: to.id, date: day, people: count })}`);
   };
 
   return (
@@ -66,7 +67,7 @@ export function SearchForm({ start }: { start?: Search }) {
         />
       </div>
       <Button type="submit" className="flex-[1_1_9rem]">
-        {t("goFind")}
+        {t(cars ? "rideFind" : "goFind")}
       </Button>
       {checked && wrongPlaces && (
         <p role="alert" className="w-full text-sm text-danger">

@@ -1,0 +1,206 @@
+package app.marketplace.carsharing;
+
+import app.marketplace.carsharing.CarTripDto.CarChoice;
+import app.marketplace.carsharing.CarTripDto.Choices;
+import app.marketplace.carsharing.CarTripDto.NewTrip;
+import app.marketplace.carsharing.CarTripDto.PriceInput;
+import app.marketplace.carsharing.CarTripDto.Status;
+import app.marketplace.carsharing.CarTripDto.TripInput;
+import app.marketplace.carsharing.CarTripDto.View;
+import app.marketplace.carsharing.CarTripRepository.Trip;
+import app.marketplace.common.audit.AuditRecorder;
+import app.marketplace.common.error.ApiException;
+import app.marketplace.common.security.CurrentUser;
+import app.marketplace.drivers.Drivers;
+import app.marketplace.locations.Places;
+import app.marketplace.owners.Owners;
+import app.marketplace.vehicles.TripVehicles;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** What car owners do with their trips. A draft reserves nothing. Publishing reserves the car and the driver. */
+@Service
+@Transactional
+class CarTrips {
+
+    private final JdbcClient jdbc;
+    private final CarTripRepository trips;
+    private final CarTripWriter writer;
+    private final Owners owners;
+    private final Drivers drivers;
+    private final TripVehicles vehicles;
+    private final Places places;
+    private final AuditRecorder audit;
+
+    CarTrips(
+            JdbcClient jdbc, CarTripRepository trips, CarTripWriter writer, Owners owners, Drivers drivers, TripVehicles vehicles, Places places,
+            AuditRecorder audit) {
+        this.jdbc = jdbc;
+        this.trips = trips;
+        this.writer = writer;
+        this.owners = owners;
+        this.drivers = drivers;
+        this.vehicles = vehicles;
+        this.places = places;
+        this.audit = audit;
+    }
+
+    /** Trips of the last 90 days and all that are planned, in the order of departure. */
+    @Transactional(readOnly = true)
+    List<View> list() {
+        return owners.ofUser(CurrentUser.id()).map(owner -> views(jdbc.sql(
+                        CarTripRepository.SELECT + "WHERE t.owner_id = ? AND t.departs_at > now() - interval '90 days' ORDER BY t.departs_at, t.id")
+                .param(owner.id()).query(Trip.class).list())).orElse(List.of());
+    }
+
+    @Transactional(readOnly = true)
+    View get(UUID id) {
+        return views(List.of(own(owners.current().id(), trips.find(id).orElseThrow(CarTrips::notFound)))).getFirst();
+    }
+
+    /** The cars of the owner with what stops each from driving at this time. */
+    @Transactional(readOnly = true)
+    Choices choices(Instant departsAt, Instant arrivesAt) {
+        if (!arrivesAt.isAfter(departsAt)) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "TIMES_WRONG", "The arrival is after the departure.");
+        }
+        var owner = owners.current();
+        var driver = CarOwners.self(drivers, owner).orElse(null);
+        var limits = writer.limits(owner.id());
+        return new Choices(
+                vehicles.ofOwner(owner.id()).stream().map(car -> new CarChoice(
+                        car.id(), car.registrationNumber(), car.title(), writer.mostSeats(car), writer.problem(owner, car, driver, departsAt, arrivesAt))).toList(),
+                writer.commission(owner.id()), limits.detourKm(), limits.lowest(), limits.highest());
+    }
+
+    /** The trip and, when asked for, the way back. They are booked separately. */
+    List<View> create(NewTrip in) {
+        var owner = owners.currentForChange();
+        var id = writer.create(owner, in.journey(), in.departsAt(), null, null);
+        log(id, "CREATE");
+        if (in.returnsAt() == null) {
+            return List.of(get(id));
+        }
+        if (in.returnsAt().isBefore(in.departsAt().plusSeconds(in.journey().minutes() * 60L))) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "RETURN_TOO_EARLY", "The way back starts after the arrival.");
+        }
+        var back = writer.create(owner, CarTripWriter.back(in.journey()), in.returnsAt(), null, id);
+        log(back, "CREATE");
+        return List.of(get(id), get(back));
+    }
+
+    View update(UUID id, TripInput in) {
+        var trip = lock(id);
+        require(trip.status() == Status.DRAFT);
+        notPlanned(trip);
+        writer.change(trip, in.journey(), in.departsAt());
+        log(id, "UPDATE");
+        return get(id);
+    }
+
+    View publish(UUID id) {
+        var trip = lock(id);
+        require(trip.status() == Status.DRAFT);
+        writer.publish(trip);
+        log(id, "PUBLISH");
+        return get(id);
+    }
+
+    /** Back to a draft, to change it. Only while nobody has asked for a seat. */
+    View unpublish(UUID id) {
+        var trip = lock(id);
+        require(trip.status() == Status.PUBLISHED);
+        notPlanned(trip);
+        writer.move(trip, Status.DRAFT);
+        log(id, "UNPUBLISH");
+        return get(id);
+    }
+
+    /** For a day of a weekly trip, this skips the day. */
+    View cancel(UUID id) {
+        var trip = lock(id);
+        require(trip.status() == Status.DRAFT || trip.status() == Status.PUBLISHED);
+        writer.move(trip, Status.CANCELLED);
+        log(id, "CANCEL");
+        return get(id);
+    }
+
+    View price(UUID id, PriceInput in) {
+        var trip = lock(id);
+        require(changeable(trip));
+        writer.price(trip, in.seatPrice(), in.negotiable());
+        audit.record(new AuditRecorder.Entry(
+                CurrentUser.id(), "OWNER", "PRICE", "CAR_TRIP", id, Map.of("seatPrice", trip.seatPrice()), Map.of("seatPrice", in.seatPrice())));
+        return get(id);
+    }
+
+    View seats(UUID id, int seats) {
+        var trip = lock(id);
+        require(changeable(trip));
+        writer.offer(trip, seats);
+        audit.record(new AuditRecorder.Entry(CurrentUser.id(), "OWNER", "SEATS", "CAR_TRIP", id, Map.of("seats", trip.openSeats()), Map.of("seats", seats)));
+        return get(id);
+    }
+
+    private static boolean changeable(Trip trip) {
+        return trip.status() == Status.DRAFT || trip.status() == Status.PUBLISHED && trip.departsAt().isAfter(Instant.now());
+    }
+
+    private Trip lock(UUID id) {
+        return own(owners.currentForChange().id(), trips.lock(id).orElseThrow(CarTrips::notFound));
+    }
+
+    /** A trip of someone else looks the same as one that does not exist. */
+    private static Trip own(UUID ownerId, Trip trip) {
+        if (!trip.ownerId().equals(ownerId)) {
+            throw notFound();
+        }
+        return trip;
+    }
+
+    private static void require(boolean possible) {
+        if (!possible) {
+            throw new ApiException(HttpStatus.CONFLICT, "TRIP_STATUS_WRONG", "This is not possible in the present state of the trip.");
+        }
+    }
+
+    private static void notPlanned(Trip trip) {
+        if (trip.planId() != null) {
+            throw new ApiException(HttpStatus.CONFLICT, "TRIP_IS_WEEKLY", "Change the weekly trip, or skip this day.");
+        }
+    }
+
+    private void log(UUID id, String action) {
+        audit.record(new AuditRecorder.Entry(CurrentUser.id(), "OWNER", action, "CAR_TRIP", id, null, null));
+    }
+
+    private List<View> views(List<Trip> list) {
+        if (list.isEmpty()) {
+            return List.of();
+        }
+        var stops = trips.stops(list.stream().map(Trip::id).toList());
+        var cars = vehicles.byId(list.stream().map(Trip::vehicleId).collect(Collectors.toSet()));
+        var names = places.byId(list.stream().flatMap(t -> Stream.of(t.originId(), t.destinationId())).collect(Collectors.toSet()));
+        var commission = writer.commission(list.getFirst().ownerId());
+        return list.stream().map(t -> {
+            var car = cars.get(t.vehicleId());
+            return new View(
+                    t.id(), t.reference(), t.status(), names.get(t.originId()).name(), names.get(t.destinationId()).name(), t.departsAt(), t.arrivesAt(),
+                    stops.get(t.id()), car.id(), car.title(), car.registrationNumber(), t.openSeats(), t.sharedSeats(), t.seatPrice(), t.negotiable(),
+                    t.detourKm(), t.bags(), t.bagKg(), t.wishes(), commission, t.planId(), t.returnOfId(),
+                    t.status() == Status.DRAFT ? writer.problem(t) : null);
+        }).toList();
+    }
+
+    private static ApiException notFound() {
+        return new ApiException(HttpStatus.NOT_FOUND, "TRIP_NOT_FOUND", "There is no such trip.");
+    }
+}

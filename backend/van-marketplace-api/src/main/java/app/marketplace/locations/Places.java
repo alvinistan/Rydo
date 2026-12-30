@@ -49,7 +49,7 @@ public class Places {
 
     public Map<UUID, Place> byId(Collection<UUID> ids) {
         return ids.isEmpty() ? Map.of() : jdbc.sql(SELECT + "WHERE l.geo IS NOT NULL AND l.id IN (:ids)").param("ids", ids)
-                .query(Place.class).stream().collect(Collectors.toMap(Place::id, place -> place));
+                .query(Place.class).list().stream().collect(Collectors.toMap(Place::id, place -> place));
     }
 
     /** The place, the town around it or the places in it, and what is near. Also stops of companies. */

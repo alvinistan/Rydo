@@ -1465,11 +1465,12 @@ One dated journey of one private car. Locking this row serializes bookings of th
 | arrives_at | timestamp with time zone | no |  |  |  |
 | distance_m | integer | yes |  |  |  |
 | path | geography(LineString,4326) | yes |  |  |  |
-| shared_seats | smallint | no |  |  | Seats on offer, without the driver. |
+| shared_seats | smallint | no |  |  | Passenger seats that the car may share. The owner keeps some of them back by blocking them in cs_trip_seats, also while the trip is on sale. |
 | seat_price | numeric(12,2) | no |  |  | What the owner asks for each seat. The owner decides it. |
 | negotiable | boolean | no | `true` |  |  |
 | max_detour_km | numeric(5,1) | no | `0` |  |  |
 | luggage_per_passenger | smallint | yes |  |  |  |
+| luggage_kg | smallint | yes |  |  | The most that one bag may weigh. |
 | preferences | jsonb | no | `'{}'::jsonb` |  |  |
 | status | text | no | `'DRAFT'::text` |  |  |
 | started_at | timestamp with time zone | yes |  |  |  |
@@ -1483,6 +1484,7 @@ One dated journey of one private car. Locking this row serializes bookings of th
 - Check: `CHECK (((origin_id <> destination_id) AND (arrives_at > departs_at)))`
 - Check: `CHECK (((plan_id IS NULL) = (service_date IS NULL)))`
 - Check: `CHECK ((distance_m > 0))`
+- Check: `CHECK ((luggage_kg > 0))`
 - Check: `CHECK ((luggage_per_passenger >= 0))`
 - Check: `CHECK ((max_detour_km >= (0)::numeric))`
 - Check: `CHECK ((seat_price > (0)::numeric))`

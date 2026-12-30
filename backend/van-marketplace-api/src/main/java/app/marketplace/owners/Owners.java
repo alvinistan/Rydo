@@ -86,7 +86,7 @@ public class Owners {
         }
         return jdbc.sql("SELECT id, display_name FROM owners WHERE id IN (:ids)").param("ids", ids)
                 .query((row, n) -> Map.entry(row.getObject("id", UUID.class), row.getString("display_name")))
-                .stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+                .list().stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     /** Those of these companies that are approved, with their names. */
@@ -94,7 +94,7 @@ public class Owners {
         if (ids.isEmpty()) {
             return Map.of();
         }
-        return jdbc.sql(SELECT + "id IN (:ids) AND verification_status = 'VERIFIED'").param("ids", ids).query(Owner.class).stream()
+        return jdbc.sql(SELECT + "id IN (:ids) AND verification_status = 'VERIFIED'").param("ids", ids).query(Owner.class).list().stream()
                 .collect(Collectors.toMap(Owner::id, Owner::displayName));
     }
 
