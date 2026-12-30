@@ -20,6 +20,10 @@ class Format {
     return DateTime(local.year, local.month, local.day, local.hour, local.minute);
   }
 
+  /// The moment at which the clock in Sri Lanka shows this time on this day.
+  static DateTime moment(DateTime day, TimeOfDay time) =>
+      DateTime.utc(day.year, day.month, day.day, time.hour, time.minute).subtract(_offset);
+
   /// Today there, without a time.
   static DateTime today() => DateUtils.dateOnly(there(DateTime.now()));
 
@@ -33,6 +37,9 @@ class Format {
 
   /// Weekday and day.
   String day(DateTime day) => DateFormat.MMMEd(language).format(day);
+
+  /// The short name of a day of the week. 1 is Monday.
+  String weekday(int number) => DateFormat.E(language).format(DateTime(2024, 1, number));
 
   /// Only the time of a moment.
   String time(DateTime moment) => DateFormat.jm(language).format(there(moment));

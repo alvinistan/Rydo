@@ -1952,10 +1952,6 @@ class TextsTa extends Texts {
   String get shareRevenueEnds => 'வருவாய் உரிமம் முடியும் நாள்';
 
   @override
-  String get shareTripsLater =>
-      'பயணங்களை வெளியிடும் வசதி இன்னும் தயாராகவில்லை.';
-
-  @override
   String get shareNoModel => 'எனது மாடல் இங்கே இல்லை';
 
   @override

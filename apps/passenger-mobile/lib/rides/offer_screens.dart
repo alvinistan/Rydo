@@ -1,0 +1,279 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mobile_core/mobile_core.dart';
+
+import '../seats/data.dart' show catalogueProvider;
+import '../seats/parts.dart';
+import '../seats/results_screen.dart' show journeyName;
+import '../seats/search.dart';
+import '../share/parts.dart' show Fact, Loaded, Panel;
+import 'data.dart';
+import 'parts.dart';
+import 'words.dart';
+
+/// Until Car Sharing is open, nobody can search or book here. Owners can register.
+class CarSharingClosed extends StatelessWidget {
+  const CarSharingClosed({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    return Panel(
+      children: [
+        Heading(texts.rideClosedTitle),
+        Text(texts.rideClosedHelp),
+        OutlinedButton(onPressed: () => context.push('/share'), child: Text(texts.shareCar)),
+      ],
+    );
+  }
+}
+
+bool _isClosed(AsyncValue<Object?> value) => value.error != null && errorCode(value.error!) == 'CAR_SHARING_CLOSED';
+
+RouteLines _route(CarTripStop on, CarTripStop off) => RouteLines(from: on.place, leaves: on.at, to: off.place, arrives: off.at);
+
+class CarsScreen extends ConsumerStatefulWidget {
+  const CarsScreen(this.search, {super.key});
+
+  final Search search;
+
+  @override
+  ConsumerState<CarsScreen> createState() => _CarsScreenState();
+}
+
+class _CarsScreenState extends ConsumerState<CarsScreen> {
+  bool _ac = false;
+  bool _negotiable = false;
+  bool _noSmoking = false;
+
+  bool _fits(CarOffer offer) =>
+      (!_ac || offer.airConditioned) &&
+      (!_negotiable || offer.negotiable) &&
+      (!_noSmoking || offer.wishes.contains(CarOfferWishesItem.noSmoking));
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    final search = widget.search;
+    final provider = carOffersProvider(search);
+    final offers = ref.watch(provider);
+    return Scaffold(
+      appBar: AppBar(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(journeyName(context, ref, search) ?? texts.goCar, overflow: TextOverflow.ellipsis),
+            Text(
+              '${Format.of(context).day(search.day)} · ${texts.goPassengers}: ${search.people}',
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 14, color: Colors.white70),
+            ),
+          ],
+        ),
+      ),
+      body: SafeArea(
+        child: _isClosed(offers)
+            ? const SingleChildScrollView(padding: EdgeInsets.all(16), child: CarSharingClosed())
+            : Loaded(
+                offers,
+                retry: () => ref.invalidate(provider),
+                explain: rideErrorText,
+                builder: (offers) => RefreshIndicator(onRefresh: () => ref.refresh(provider.future), child: _list(texts, offers)),
+              ),
+      ),
+    );
+  }
+
+  Widget _list(Texts texts, List<CarOffer> offers) {
+    final shown = offers.where(_fits).toList();
+    Widget chip(String label, bool on, ValueChanged<bool> change) =>
+        FilterChip(label: Text(label), selected: on, onSelected: (on) => setState(() => change(on)));
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        if (offers.isNotEmpty)
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              chip(texts.findAc, _ac, (on) => _ac = on),
+              chip(texts.rideOffers, _negotiable, (on) => _negotiable = on),
+              chip(texts.rideNoSmoking, _noSmoking, (on) => _noSmoking = on),
+            ],
+          ),
+        const SizedBox(height: 12),
+        Semantics(
+          liveRegion: true,
+          child: shown.isEmpty
+              ? Heading(offers.isEmpty ? texts.rideNoneFound : texts.rideNoneFiltered)
+              : Note(texts.rideCount('${widget.search.people}', '${shown.length}')),
+        ),
+        const SizedBox(height: 12),
+        if (offers.isEmpty) Text(texts.rideNoneHelp),
+        for (final offer in shown) Padding(padding: const EdgeInsets.only(bottom: 12), child: _OfferCard(offer, widget.search)),
+      ],
+    );
+  }
+}
+
+class _OfferCard extends StatelessWidget {
+  const _OfferCard(this.offer, this.search);
+
+  final CarOffer offer;
+  final Search search;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push(address('/cars/${offer.id}', {...search.query, 'on': offer.pickup.id, 'off': offer.dropoff.id})),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
+            children: [
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  Text(carName(offer), style: const TextStyle(fontWeight: FontWeight.w600)),
+                  Pill(texts.findVerified, AppColors.greenText),
+                ],
+              ),
+              _route(offer.pickup, offer.dropoff),
+              Text(
+                [offer.airConditioned ? texts.findAc : texts.findNoAc, ...offer.wishes.map((wish) => wishText(texts, wish.value))].join(' · '),
+              ),
+              const Divider(height: 1),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 12,
+                runSpacing: 8,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        texts.rideSeatsLeft('${offer.freeSeats}', '${offer.seats}'),
+                        style: const TextStyle(color: AppColors.greenText, fontWeight: FontWeight.w600),
+                      ),
+                      Note(offer.owner),
+                    ],
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(Format.of(context).money(offer.seatPrice), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                      Note(texts.findPerSeat),
+                    ],
+                  ),
+                ],
+              ),
+              if (offer.negotiable) Align(alignment: AlignmentDirectional.centerStart, child: Pill(texts.rideOffers, AppColors.muted)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class CarOfferScreen extends ConsumerWidget {
+  const CarOfferScreen(this.id, this.query, {super.key});
+
+  final String id;
+  final Map<String, String> query;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final detail = ref.watch(carOfferProvider(id));
+    return StepScaffold(
+      title: Texts.of(context).tripDetailsTitle,
+      children: [
+        if (_isClosed(detail))
+          const CarSharingClosed()
+        else
+          Loaded(
+            detail,
+            retry: () => ref.invalidate(carOfferProvider(id)),
+            explain: rideErrorText,
+            builder: (detail) => _details(context, detail, ref.watch(catalogueProvider).value?.comforts ?? const []),
+          ),
+      ],
+    );
+  }
+
+  Widget _details(BuildContext context, CarOfferDetail detail, List<VehicleFeature> catalogue) {
+    final texts = Texts.of(context);
+    final format = Format.of(context);
+    final CarOfferDetail(:offer, :stops) = detail;
+    CarTripStop stop(String? id, CarTripStop other) => stops.where((stop) => stop.id == id).firstOrNull ?? other;
+    final between = stops.sublist(1, stops.length - 1).map((stop) => '${format.place(stop.place)}, ${format.time(stop.at)}');
+    final gears = switch (offer.transmission) {
+      'AUTOMATIC' => texts.shareAutomatic,
+      'MANUAL' => texts.shareManual,
+      _ => null,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 16,
+      children: [
+        const ExcludeSemantics(
+          child: DecoratedBox(
+            decoration: BoxDecoration(color: AppColors.navy, borderRadius: BorderRadius.all(Radius.circular(16))),
+            child: SizedBox(height: 120, child: Icon(Icons.directions_car, size: 88, color: Colors.white)),
+          ),
+        ),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          children: [Heading(carName(offer)), Pill(texts.findVerified, AppColors.greenText)],
+        ),
+        Panel(
+          children: [
+            _route(stop(query['on'], offer.pickup), stop(query['off'], offer.dropoff)),
+            Fact(texts.rideStops, between.isEmpty ? texts.ownNone : between.join('; ')),
+            Fact(texts.tripSeats, texts.rideSeatsLeft('${offer.freeSeats}', '${offer.seats}')),
+            Fact(texts.rideLuggage, luggageText(texts, offer.bags, offer.bagKg)),
+            Fact(texts.rideOwnerWishes, wishesText(texts, offer.wishes.map((wish) => wish.value))),
+          ],
+        ),
+        Panel(
+          title: texts.findPrice,
+          children: [
+            Text(format.money(offer.seatPrice), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),
+            if (offer.negotiable) Align(alignment: AlignmentDirectional.centerStart, child: Pill(texts.rideOffers, AppColors.muted)),
+            Note(texts.rideBookingLater),
+          ],
+        ),
+        Panel(
+          title: texts.rideInCar,
+          children: [
+            Line(texts.findAc, offer.airConditioned ? texts.yes : texts.no),
+            if (gears != null) Line(texts.shareGears, gears),
+            if (offer.largeBags case final bags?) Line(texts.ownLuggage, '$bags'),
+            for (final feature in catalogue)
+              if (detail.features.where((one) => one.id == feature.id).firstOrNull case final has?)
+                Line(format.own(feature.name, feature.nameTa, feature.nameSi), has.value == 'true' ? texts.yes : has.value),
+          ],
+        ),
+        Panel(
+          title: texts.shareCarOwner,
+          children: [
+            Text(offer.owner, style: const TextStyle(fontWeight: FontWeight.w600)),
+            Note(texts.rideSince(MaterialLocalizations.of(context).formatMediumDate(DateTime.parse(detail.ownerSince)))),
+            Fact(texts.rideCheckedByUs, texts.rideCheckedList),
+          ],
+        ),
+        Text(texts.ridePrivate),
+      ],
+    );
+  }
+}
