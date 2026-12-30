@@ -14,7 +14,7 @@
 
 ## Extra charges
 
-Built after the rest of this phase, in a pull request of its own.
+Built right after the rest of this phase, in the same pull request.
 
 - On the page of a hired trip, the company chooses what the charge is for, an amount and a short note. The passenger gets a text message
 - The passenger sees the agreed price, this charge and the new total, and approves it or not. Only then can it be paid. The confirmed fare never changes, and the trip goes ahead either way
