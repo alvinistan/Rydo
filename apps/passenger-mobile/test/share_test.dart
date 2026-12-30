@@ -227,6 +227,7 @@ void main() {
 
   testWidgets('a person registers with a car and sends everything for the check', (tester) async {
     await open(tester);
+    await tap(tester, find.text('Car Sharing'));
     await tap(tester, find.text('Share your car'));
     await tap(tester, find.text('Register as a car owner'));
 

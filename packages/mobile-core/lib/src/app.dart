@@ -13,7 +13,7 @@ import 'theme.dart';
 
 /// What differs between the passenger and the driver app.
 class MobileApp {
-  const MobileApp({required this.name, required this.welcome, this.routes = const [], this.member});
+  const MobileApp({required this.name, required this.welcome, this.routes = const [], this.member, this.home});
 
   final String Function(Texts) name;
   final String Function(Texts) welcome;
@@ -21,6 +21,9 @@ class MobileApp {
 
   /// Shown on the home page to someone who is logged in.
   final Widget? member;
+
+  /// Takes the place of the plain home page.
+  final Widget? home;
 }
 
 Future<void> startMobileApp(MobileApp app) async {
@@ -50,10 +53,16 @@ class _MobileAppRootState extends ConsumerState<MobileAppRoot> {
   late final _router = GoRouter(
     initialLocation: widget.initialLocation,
     routes: [
-      GoRoute(path: '/', builder: (_, _) => HomeScreen(widget.app)),
-      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
-      GoRoute(path: '/account', builder: (_, _) => const AccountScreen()),
-      ...widget.app.routes,
+      // The other screens lie on top of the home page, so that "back" never leaves the app from one of them.
+      GoRoute(
+        path: '/',
+        builder: (_, _) => widget.app.home ?? HomeScreen(widget.app),
+        routes: [
+          GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+          GoRoute(path: '/account', builder: (_, _) => const AccountScreen()),
+          ...widget.app.routes,
+        ],
+      ),
     ],
     errorBuilder: (_, _) => const NotFoundScreen(),
   );

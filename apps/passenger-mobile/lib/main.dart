@@ -1,13 +1,14 @@
 import 'package:mobile_core/mobile_core.dart';
 
+import 'seats/home_screen.dart';
+import 'seats/routes.dart';
 import 'share/routes.dart';
-import 'share/share_card.dart';
 
 void main() => startMobileApp(app);
 
 final app = MobileApp(
   name: (texts) => texts.appPassenger,
   welcome: (texts) => texts.passengerWelcome,
-  member: const ShareCard(),
-  routes: shareRoutes,
+  home: const PassengerHome(),
+  routes: [...seatRoutes, ...shareRoutes],
 );

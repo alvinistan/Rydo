@@ -21,6 +21,13 @@ String errorText(Texts texts, Object error) {
     'REGISTRATION_IN_USE' => texts.errorPlateUsed,
     'REGISTRATION_NUMBER_WRONG' => texts.errorPlate,
     'BANK_ACCOUNT_WAITING' => texts.errorBankWaiting,
+    'SEAT_TAKEN' => texts.errorSeatTaken,
+    'LADIES_SEAT' => texts.whoWomanNeeded,
+    'TRIP_NOT_ON_SALE' || 'SEATS_NOT_SOLD' => texts.errorTripGone,
+    'TOO_MANY_UNPAID' => texts.errorManyUnpaid,
+    'SAME_PLACE' => texts.goPlaces,
+    'PAYMENTS_NOT_AVAILABLE' => texts.payNotYet,
+    'BOOKING_NOT_PAYABLE' => texts.payOver,
     _ => texts.errorBody,
   };
 }
