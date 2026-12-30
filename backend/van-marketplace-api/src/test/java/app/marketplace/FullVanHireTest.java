@@ -163,6 +163,36 @@ class FullVanHireTest extends CompanySteps {
     }
 
     @Test
+    void aPaidHireCanBeCancelledByThePassenger() throws Exception {
+        var trip = seatTrip("SEAT_ONLY");
+        var request = ask(passenger);
+        var booking = accepted(passenger, quoted(request));
+        paid(passenger, booking);
+        as(passenger, post("/api/v1/bookings/" + booking + "/cancel").content("{\"refund\": 52000}")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CANCELLED"));
+        assertThat(state(hireTrip(booking))).isEqualTo("WITHDRAWN");
+        assertThat(state(trip)).as("it had ended for good").isEqualTo("WITHDRAWN");
+        assertThat(SENT.get(driverPerson.phone())).contains("no longer yours");
+        as(passenger, get("/api/v1/private-hires/requests/" + request)).andExpect(jsonPath("$.status").value("CANCELLED"));
+        quoted(ask(passenger));
+    }
+
+    @Test
+    void aPaidHireCanBeCancelledByTheCompany() throws Exception {
+        var booking = accepted(passenger, quoted(ask(passenger)));
+        var hire = hireTrip(booking);
+        var cancel = post("/api/v1/trips/" + hire + "/cancel").content("{\"reason\": \"Engine\", \"refundPassengers\": true}");
+        as(owner, cancel).andExpect(jsonPath("$.code").value("TRIP_STATUS_WRONG"));
+        paid(passenger, booking);
+        as(owner, cancel).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CANCELLED"));
+        as(passenger, get("/api/v1/bookings/" + booking + "/refunds")).andExpect(jsonPath("$[0].amount").value(52000.0));
+    }
+
+    private String hireTrip(String booking) {
+        return jdbc.sql("SELECT trip_id::text FROM bookings WHERE id = ?::uuid").param(booking).query(String.class).single();
+    }
+
+    @Test
     void aSeatAndAHireAtTheSameMoment() throws Exception {
         for (int round = 0; round < 5; round++) {
             var trip = seatTrip("SEAT_ONLY");

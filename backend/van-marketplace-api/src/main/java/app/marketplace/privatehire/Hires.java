@@ -1,5 +1,6 @@
 package app.marketplace.privatehire;
 
+import app.marketplace.bookings.BookingCancelled;
 import app.marketplace.bookings.BookingConfirmed;
 import app.marketplace.bookings.BookingEnded;
 import app.marketplace.bookings.Bookings;
@@ -277,6 +278,17 @@ class Hires {
                     UPDATE fare_quotes q SET trip_id = NULL, status = CASE WHEN r.prices_until > now() THEN 'OFFERED' ELSE 'EXPIRED' END
                     FROM private_hire_requests r WHERE r.id = q.request_id AND q.id = ?
                     """).param(quote.id()).update();
+        });
+    }
+
+    @EventListener
+    void on(BookingCancelled event) {
+        quoteOf(event.trip().id()).ifPresent(quote -> {
+            var request = request(quote.requestId(), "FOR UPDATE").orElseThrow();
+            if (event.reason() != BookingCancelled.Reason.TRIP_CANCELLED) {
+                trips.cancelled(quote.tripId());
+            }
+            close(request, RequestStatus.CANCELLED, QuoteStatus.DECLINED, null);
         });
     }
 

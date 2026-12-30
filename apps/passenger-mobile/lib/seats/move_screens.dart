@@ -238,33 +238,3 @@ class _RefuseScreenState extends ConsumerState<RefuseScreen> with _Answering {
     );
   }
 }
-
-/// A cancelled booking. After a refusal it shows what comes back.
-class RefusedScreen extends StatelessWidget {
-  const RefusedScreen(this.booking, {super.key});
-
-  final Booking booking;
-
-  @override
-  Widget build(BuildContext context) {
-    final texts = Texts.of(context);
-    final format = Format.of(context);
-    final move = booking.move;
-    final refused = move != null && move.answer == BookingMoveAnswer.refused;
-    return StepScaffold(
-      title: texts.bookedReference(booking.reference),
-      footer: [FilledButton(onPressed: () => context.go('/my-trips'), child: Text(texts.mineTitle))],
-      children: [
-        Heading(refused ? texts.movedRefused : texts.mineCancelled),
-        if (refused)
-          Panel(
-            children: [
-              Line(texts.movedPaid, format.money(booking.fare)),
-              Line(texts.movedBack, format.money(move.refund), big: true),
-              Text(texts.movedRefusedHelp, style: _muted),
-            ],
-          ),
-      ],
-    );
-  }
-}

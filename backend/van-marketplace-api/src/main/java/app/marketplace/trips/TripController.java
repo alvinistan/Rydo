@@ -101,9 +101,9 @@ class TripController {
     }
 
     @PostMapping("/{id}/cancel")
-    @Operation(operationId = "cancelTrip", summary = "Cancel a trip without passengers")
+    @Operation(operationId = "cancelTrip", summary = "Cancel a trip. Passengers get the whole price back")
     View cancel(@PathVariable UUID id, @Valid @RequestBody CancelInput input) {
-        return trips.cancel(id, input.reason());
+        return trips.cancel(id, input.reason(), Boolean.TRUE.equals(input.refundPassengers()));
     }
 
     @PostMapping("/{id}/assignments/replace-driver")

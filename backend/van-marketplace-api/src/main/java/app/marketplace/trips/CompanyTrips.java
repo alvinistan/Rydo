@@ -103,11 +103,21 @@ class CompanyTrips {
         return get(id);
     }
 
-    /** Trips with passengers cannot be cancelled here until refunds exist, because their money must go back. */
-    View cancel(UUID id, String reason) {
+    /** @param refundPassengers the company knows that everybody who has booked gets the whole price back */
+    View cancel(UUID id, String reason, boolean refundPassengers) {
         var trip = own(owners.currentForChange().id(), id);
-        if (trip.product() == Product.PRIVATE_HIRE || trip.status() != Status.DRAFT && trip.status() != Status.PUBLISHED) {
+        var count = seats.counts(List.of(id)).get(id);
+        var sold = trip.status() == Status.PUBLISHED && count != null && count.booked() > 0;
+        if (trip.product() == Product.PRIVATE_HIRE && !sold || trip.status() != Status.DRAFT && trip.status() != Status.PUBLISHED) {
             throw wrongStatus();
+        }
+        if (sold && refundPassengers) {
+            if (!trip.departsAt().isAfter(Instant.now())) {
+                throw wrongStatus();
+            }
+            events.publishEvent(new TripCancelled(id));
+            writer.closeEmpty(trip, reason, Actor.current()).ifPresent(driver -> tell(trip, driver, false));
+            return get(id);
         }
         writer.takeOff(trip, Status.CANCELLED, "CANCEL", reason, reason, Actor.current()).ifPresent(driver -> tell(trip, driver, false));
         return get(id);

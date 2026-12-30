@@ -1,6 +1,5 @@
 package app.marketplace.payments;
 
-import app.marketplace.bookings.BookingRefused;
 import app.marketplace.bookings.Bookings;
 import app.marketplace.common.audit.StatusHistory;
 import app.marketplace.common.error.ApiException;
@@ -10,12 +9,13 @@ import app.marketplace.payments.PaymentDto.View;
 import app.marketplace.privatehire.Charges;
 import java.math.BigDecimal;
 import java.sql.Types;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.event.EventListener;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -37,10 +37,12 @@ class Payments {
     private final Bookings bookings;
     private final Charges charges;
     private final StatusHistory history;
+    private final Ledger ledger;
+    private final ApplicationEventPublisher events;
     private final Optional<PaymentProvider> provider;
 
     Payments(
-            JdbcClient jdbc, Bookings bookings, Charges charges, StatusHistory history, Optional<PaymentProvider> provider,
+            JdbcClient jdbc, Bookings bookings, Charges charges, StatusHistory history, Ledger ledger, ApplicationEventPublisher events, Optional<PaymentProvider> provider,
             @Value("${marketplace.payments.provider}") String configured) {
         if (provider.isEmpty() && !configured.equals("none")) {
             throw new IllegalStateException("Unknown PAYMENT_PROVIDER: " + configured);
@@ -49,6 +51,8 @@ class Payments {
         this.bookings = bookings;
         this.charges = charges;
         this.history = history;
+        this.ledger = ledger;
+        this.events = events;
         this.provider = provider;
     }
 
@@ -120,24 +124,27 @@ class Payments {
     private void paid(Row row, PaymentProvider.Event event) {
         if (event.amount().compareTo(row.amount()) != 0 || !"LKR".equals(event.currency())) {
             log.error("Payment {} has another amount than was asked for", row.id());
-            set(row, Status.REFUND_PENDING, "Amount " + event.amount() + " " + event.currency() + " does not fit");
+            var arrived = event.amount().min(row.amount());
+            book(row, arrived);
+            giveBack(row, arrived, MoneyToReturn.Reason.WRONG_AMOUNT);
             return;
         }
+        book(row, row.amount());
         switch (row.additionalChargeId() == null ? bookings.confirm(row.bookingId()) : charges.confirm(row.additionalChargeId())) {
             case CONFIRMED -> set(row, Status.SUCCESS, null);
-            case ALREADY_CONFIRMED -> set(row, Status.REFUND_PENDING, "This was already paid");
-            case NOT_POSSIBLE -> set(row, Status.REFUND_PENDING, "The money came too late");
+            case ALREADY_CONFIRMED -> giveBack(row, row.amount(), MoneyToReturn.Reason.PAID_TWICE);
+            case NOT_POSSIBLE -> giveBack(row, row.amount(), MoneyToReturn.Reason.PAID_TOO_LATE);
         }
     }
 
-    /** The finance phase sends the money back. Until then the payment waits with this mark. */
-    @EventListener
-    void on(BookingRefused event) {
-        if (event.refund().signum() == 0) {
-            return;
-        }
-        jdbc.sql(SELECT + "WHERE booking_id = ? AND additional_charge_id IS NULL AND status = 'SUCCESS' FOR UPDATE").param(event.bookingId()).query(Row.class).list()
-                .forEach(row -> set(row, Status.REFUND_PENDING, "The passenger did not want the other trip. Back: LKR " + event.refund()));
+    private void book(Row row, BigDecimal arrived) {
+        ledger.post(row.bookingId(), "Paid by the passenger", List.of(
+                new Ledger.Entry(Ledger.Account.PROVIDER_CLEARING, null, arrived), new Ledger.Entry(Ledger.Account.CUSTOMER_PREPAYMENT, null, arrived.negate())));
+    }
+
+    private void giveBack(Row row, BigDecimal amount, MoneyToReturn.Reason reason) {
+        set(row, Status.REFUND_PENDING, reason.name());
+        events.publishEvent(new MoneyToReturn(row.id(), row.bookingId(), amount, reason));
     }
 
     /** Payments that were left open. If the money comes after all, it is still handled. */

@@ -54,6 +54,15 @@ class FakeBackend implements HttpClientAdapter {
     };
   }
 
+  final List<Json> refunds = [];
+
+  void giveBack(num amount, String reason) {
+    final now = DateTime.now().toUtc().toIso8601String();
+    refunds.add({
+      'id': 'f1', 'amount': amount, 'paid': booking!['fare'], 'reason': reason, 'status': 'SENT', 'extraCharge': false, 'createdAt': now, 'sentAt': now, 'test': true,
+    });
+  }
+
   /// A paid booking of two seats that was moved from Nila Travels.
   void moved({int refund = 9600}) => booking = {
     ..._wholeVan(2, 9600), 'reference': 'BK-TEST', 'product': 'RETURN_TRIP', 'type': 'SEAT', 'status': 'CONFIRMED', 'company': 'Jana Travels',
@@ -176,7 +185,14 @@ class FakeBackend implements HttpClientAdapter {
       case ('GET', '/bookings/b1'):
         return (200, booking);
       case ('POST', '/bookings/b1/cancel'):
+        if (booking!['cancellation'] case {'refund': final num refund}) {
+          if (input['refund'] != refund) return (409, {'code': 'REFUND_CHANGED'});
+          giveBack(refund, 'PASSENGER_CANCELLED');
+          booking!.remove('cancellation');
+        }
         return (200, booking!..['status'] = 'CANCELLED');
+      case ('GET', '/bookings/b1/refunds'):
+        return (200, refunds);
       case ('GET', '/bookings/b1/move/trips'):
         return (200, [
           for (final (id, company) in [('t8', 'Sitha Cabs'), ('t9', 'Valvai Tours')])
@@ -192,6 +208,7 @@ class FakeBackend implements HttpClientAdapter {
         accepted = input;
         return (200, _answered('OTHER_TRIP')..['company'] = 'Valvai Tours');
       case ('POST', '/bookings/b1/move/refuse'):
+        giveBack((booking!['move']! as Json)['refund']! as num, 'MOVE_REFUSED');
         return (200, _answered('REFUSED')..['status'] = 'CANCELLED');
       case ('GET', '/bookings/b1/additional-charges'):
         return (200, [?charge]);
@@ -496,8 +513,30 @@ void main() {
     expect(find.text('LKR 600'), findsOneWidget);
     expect(find.textContaining('There is no fee'), findsNothing);
     await tap(tester, button('Refund LKR 9,000'));
-    expect(find.text('You refused the move'), findsOneWidget);
+    expect(find.text('You refused the move'), findsWidgets);
     expect(find.text('LKR 9,000'), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('a passenger cancels a paid booking and follows the refund', (tester) async {
+    backend.moved();
+    backend.booking!
+      ..remove('move')
+      ..['cancellation'] = {'refund': 4800, 'fee': 4800, 'freeUntil': DateTime.now().toUtc().toIso8601String()};
+    await open(tester, location: '/my-trips');
+    await tap(tester, find.text('Details'));
+    await tap(tester, find.text('Cancel this booking'));
+    expect(find.text('LKR 9,600'), findsOneWidget);
+    expect(find.textContaining('Free cancelling ended on'), findsOneWidget);
+    await tap(tester, button('Cancel and refund LKR 4,800'));
+    expect(find.text('Cancelled'), findsOneWidget);
+    expect(find.text('On its way to you'), findsOneWidget);
+    expect(find.text('You cancelled the booking'), findsOneWidget);
+    expect(find.textContaining('No real money moves'), findsOneWidget);
+
+    backend.refunds.clear();
+    await open(tester, location: '/bookings/b1');
+    expect(find.text('No refund is due for this booking.'), findsOneWidget);
     await close(tester);
   });
 
@@ -551,6 +590,10 @@ void main() {
         await open(tester, language: language, location: path);
         expect(tester.takeException(), isNull, reason: '$language $path');
       }
+      backend.booking!['cancellation'] = {'refund': 4800, 'fee': 4800, 'freeUntil': DateTime.now().toUtc().toIso8601String()};
+      await open(tester, language: language, location: '/bookings/b1/cancel');
+      expect(tester.takeException(), isNull, reason: '$language cancel');
+      backend.giveBack(4800, 'MOVE_REFUSED');
       backend._answered('REFUSED')['status'] = 'CANCELLED';
       await open(tester, language: language, location: '/bookings/b1');
       expect(tester.takeException(), isNull, reason: '$language refused');

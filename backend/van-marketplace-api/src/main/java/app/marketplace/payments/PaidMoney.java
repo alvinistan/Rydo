@@ -1,0 +1,69 @@
+package app.marketplace.payments;
+
+import app.marketplace.common.audit.StatusHistory;
+import app.marketplace.payments.PaymentDto.Status;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Money that passengers have paid, for sending it back. */
+@Service
+@Transactional(propagation = Propagation.MANDATORY)
+public class PaidMoney {
+
+    /** @param chargeId set when this paid an extra charge and not the fare */
+    public record Paid(UUID id, UUID chargeId, BigDecimal amount) {}
+
+    private final JdbcClient jdbc;
+    private final StatusHistory history;
+    private final Optional<PaymentProvider> provider;
+
+    PaidMoney(JdbcClient jdbc, StatusHistory history, Optional<PaymentProvider> provider) {
+        this.jdbc = jdbc;
+        this.history = history;
+        this.provider = provider;
+    }
+
+    /** Everything that counts as paid for a booking. */
+    public List<Paid> of(UUID bookingId) {
+        return jdbc.sql("SELECT id, additional_charge_id AS charge_id, amount FROM payments WHERE booking_id = ? AND status = 'SUCCESS' ORDER BY created_at FOR UPDATE")
+                .param(bookingId).query(Paid.class).list();
+    }
+
+    public void willGoBack(UUID paymentId, String reason) {
+        set(paymentId, Status.REFUND_PENDING, reason);
+    }
+
+    /** @param total everything of this payment that is back with the passenger */
+    public void isBack(UUID paymentId, BigDecimal total) {
+        var amount = jdbc.sql("SELECT amount FROM payments WHERE id = ?").param(paymentId).query(BigDecimal.class).single();
+        set(paymentId, total.compareTo(amount) < 0 ? Status.PARTIALLY_REFUNDED : Status.REFUNDED, null);
+    }
+
+    /**
+     * Asks the provider to send the money back. Called outside of a transaction, because the provider may take long to answer.
+     *
+     * @return true if the money is back already
+     */
+    @Transactional(propagation = Propagation.NEVER)
+    public boolean send(UUID paymentId, UUID refundId, BigDecimal amount) {
+        record Sent(String provider, String providerReference) {}
+        var payment = jdbc.sql("SELECT provider, provider_reference FROM payments WHERE id = ?").param(paymentId).query(Sent.class).single();
+        return provider.filter(known -> known.name().equals(payment.provider()))
+                .orElseThrow(() -> new IllegalStateException("The provider " + payment.provider() + " is not connected"))
+                .giveBack(refundId, payment.providerReference(), amount) == PaymentProvider.Return.DONE;
+    }
+
+    private void set(UUID id, Status to, String reason) {
+        var from = jdbc.sql("SELECT status FROM payments WHERE id = ? FOR UPDATE").param(id).query(String.class).single();
+        if (!from.equals(to.name())) {
+            jdbc.sql("UPDATE payments SET status = ?, updated_at = now() WHERE id = ?").params(to.name(), id).update();
+            history.record(StatusHistory.Kind.PAYMENT, id, from, to.name(), null, reason);
+        }
+    }
+}

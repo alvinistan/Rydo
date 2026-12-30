@@ -64,6 +64,14 @@ final ticketsProvider = FutureProvider.autoDispose.family<List<Ticket>, String>(
   return ref.watch(apiProvider).tickets.listTickets(id: id);
 }, retry: (_, _) => null);
 
+final refundsProvider = FutureProvider.autoDispose.family<List<Refund>, String>((ref, booking) {
+  _forThisPerson(ref);
+  // The money is sent soon after a booking ends.
+  final timer = Timer(const Duration(seconds: 30), ref.invalidateSelf);
+  ref.onDispose(timer.cancel);
+  return ref.watch(apiProvider).refunds.listBookingRefunds(id: booking);
+}, retry: (_, _) => null);
+
 /// Trips that a moved passenger can take instead.
 final otherTripsProvider = FutureProvider.autoDispose.family<List<OtherTrip>, String>((ref, booking) {
   _forThisPerson(ref);

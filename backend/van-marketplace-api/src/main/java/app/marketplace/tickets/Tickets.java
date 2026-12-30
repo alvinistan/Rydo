@@ -1,8 +1,8 @@
 package app.marketplace.tickets;
 
+import app.marketplace.bookings.BookingCancelled;
 import app.marketplace.bookings.BookingConfirmed;
 import app.marketplace.bookings.BookingMoved;
-import app.marketplace.bookings.BookingRefused;
 import app.marketplace.bookings.Bookings;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.common.security.SecretBox;
@@ -49,7 +49,7 @@ class Tickets {
     }
 
     @EventListener
-    void on(BookingRefused event) {
+    void on(BookingCancelled event) {
         cancel(event.bookingId());
     }
 

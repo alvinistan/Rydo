@@ -98,6 +98,54 @@
         "required" : [ "areas", "places" ],
         "type" : "object"
       },
+      "AdminRefund" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "bankReference" : {
+            "type" : "string"
+          },
+          "booking" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "finishedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "paid" : {
+            "type" : "number"
+          },
+          "passenger" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "enum" : [ "PASSENGER_CANCELLED", "MOVE_REFUSED", "TRIP_CANCELLED", "PAID_TWICE", "PAID_TOO_LATE", "WRONG_AMOUNT" ],
+            "type" : "string"
+          },
+          "sentAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "REQUESTED", "APPROVED", "SENT", "SUCCEEDED", "FAILED", "REJECTED" ],
+            "type" : "string"
+          },
+          "test" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "amount", "booking", "createdAt", "id", "paid", "passenger", "reason", "status", "test" ],
+        "type" : "object"
+      },
       "AdminRoute" : {
         "properties" : {
           "destination" : {
@@ -312,6 +360,10 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "cancellation" : {
+            "$ref" : "#/components/schemas/BookingCancellation",
+            "description" : "Only while a paid booking can still be cancelled"
+          },
           "company" : {
             "type" : "string"
           },
@@ -403,6 +455,70 @@
           }
         },
         "required" : [ "arrivesAt", "company", "createdAt", "departsAt", "dropoff", "fare", "freeCancellationHours", "from", "id", "lateRefundPercent", "passengerCount", "passengers", "pickup", "product", "reference", "status", "to", "tripId", "type", "vehicle" ],
+        "type" : "object"
+      },
+      "BookingCancellation" : {
+        "description" : "What a passenger who cancels now gets back",
+        "properties" : {
+          "fee" : {
+            "type" : "number"
+          },
+          "freeUntil" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "refund" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "fee", "freeUntil", "refund" ],
+        "type" : "object"
+      },
+      "BookingCancellationInput" : {
+        "properties" : {
+          "refund" : {
+            "description" : "For a paid booking: the refund that the passenger was shown",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "BookingMoney" : {
+        "description" : "Where the money of a booking went. The parts always add up to what the passenger paid",
+        "properties" : {
+          "bookingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "commission" : {
+            "type" : "number"
+          },
+          "companies" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CompanyShare"
+            },
+            "type" : "array"
+          },
+          "customer" : {
+            "type" : "number"
+          },
+          "held" : {
+            "type" : "number"
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MoneyLine"
+            },
+            "type" : "array"
+          },
+          "platformDifference" : {
+            "type" : "number"
+          },
+          "reference" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "bookingId", "commission", "companies", "customer", "held", "lines", "platformDifference", "reference" ],
         "type" : "object"
       },
       "BookingMove" : {
@@ -1676,6 +1792,18 @@
         "required" : [ "fullName", "identityNumber", "type" ],
         "type" : "object"
       },
+      "CompanyShare" : {
+        "properties" : {
+          "company" : {
+            "type" : "string"
+          },
+          "earns" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "company", "earns" ],
+        "type" : "object"
+      },
       "CompanyStop" : {
         "properties" : {
           "active" : {
@@ -2566,6 +2694,47 @@
         "required" : [ "model" ],
         "type" : "object"
       },
+      "MoneyLine" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "commission" : {
+            "type" : "number"
+          },
+          "company" : {
+            "description" : "Empty for lines of the platform",
+            "type" : "string"
+          },
+          "companyEarns" : {
+            "description" : "Change of what this company earns",
+            "type" : "number"
+          },
+          "customer" : {
+            "description" : "Change of what the passenger pays",
+            "type" : "number"
+          },
+          "entry" : {
+            "enum" : [ "BOOKING", "TRANSFER_OUT", "TRANSFER_IN", "DIFFERENCE", "DIFFERENCE_SHARE", "REFUND" ],
+            "type" : "string"
+          },
+          "held" : {
+            "description" : "Change of the price difference that belongs to nobody yet",
+            "type" : "number"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "platform" : {
+            "description" : "Part of the difference that the platform keeps",
+            "type" : "number"
+          }
+        },
+        "required" : [ "at", "commission", "companyEarns", "customer", "entry", "held", "id", "platform" ],
+        "type" : "object"
+      },
       "MoveInput" : {
         "properties" : {
           "toTripId" : {
@@ -3097,6 +3266,62 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "Refund" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "extraCharge" : {
+            "description" : "True when an extra charge comes back and not the fare",
+            "type" : "boolean"
+          },
+          "finishedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "paid" : {
+            "type" : "number"
+          },
+          "reason" : {
+            "enum" : [ "PASSENGER_CANCELLED", "MOVE_REFUSED", "TRIP_CANCELLED", "PAID_TWICE", "PAID_TOO_LATE", "WRONG_AMOUNT" ],
+            "type" : "string"
+          },
+          "sentAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "REQUESTED", "APPROVED", "SENT", "SUCCEEDED", "FAILED", "REJECTED" ],
+            "type" : "string"
+          },
+          "test" : {
+            "description" : "True when no real provider is connected and no money moves",
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "amount", "createdAt", "extraCharge", "id", "paid", "reason", "status", "test" ],
+        "type" : "object"
+      },
+      "RefundArrival" : {
+        "properties" : {
+          "reference" : {
+            "description" : "The number of the bank or the payment company",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "reference" ],
         "type" : "object"
       },
       "RoadTravel" : {
@@ -3715,6 +3940,10 @@
             "maxLength" : 300,
             "minLength" : 0,
             "type" : "string"
+          },
+          "refundPassengers" : {
+            "description" : "Must be true for a trip with passengers. They all get the whole price back",
+            "type" : "boolean"
           }
         },
         "required" : [ "reason" ],
@@ -5198,6 +5427,33 @@
         "tags" : [ "Companies, admin" ]
       }
     },
+    "/api/v1/admin/bookings/{reference}/money" : {
+      "get" : {
+        "operationId" : "getBookingMoney",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reference",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookingMoney"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Every step of the money of one booking, the oldest first",
+        "tags" : [ "Money, admin" ]
+      }
+    },
     "/api/v1/admin/business-rules" : {
       "get" : {
         "operationId" : "listBusinessRules",
@@ -5982,6 +6238,94 @@
         },
         "summary" : "Change a place, confirm its position or switch it off",
         "tags" : [ "Places, admin" ]
+      }
+    },
+    "/api/v1/admin/refunds" : {
+      "get" : {
+        "operationId" : "listRefunds",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AdminRefund"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Refunds, those that need an admin first",
+        "tags" : [ "Refunds" ]
+      }
+    },
+    "/api/v1/admin/refunds/{id}/approve" : {
+      "post" : {
+        "operationId" : "approveRefund",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminRefund"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Approve a refund that the terms do not decide, or send one again",
+        "tags" : [ "Refunds" ]
+      }
+    },
+    "/api/v1/admin/refunds/{id}/arrived" : {
+      "post" : {
+        "operationId" : "confirmRefund",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefundArrival"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminRefund"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The bank or the payment company confirmed that the money is back",
+        "tags" : [ "Refunds" ]
       }
     },
     "/api/v1/admin/routes" : {
@@ -6977,6 +7321,15 @@
             "type" : "string"
           }
         } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BookingCancellationInput"
+              }
+            }
+          }
+        },
         "responses" : {
           "200" : {
             "content" : {
@@ -6989,7 +7342,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Give up seats that are not paid yet",
+        "summary" : "Give up a booking. A paid one is refunded by its terms",
         "tags" : [ "Bookings" ]
       }
     },
@@ -7116,6 +7469,37 @@
         },
         "summary" : "Trips that a moved passenger can take instead, at the price already paid",
         "tags" : [ "Moving passengers" ]
+      }
+    },
+    "/api/v1/bookings/{id}/refunds" : {
+      "get" : {
+        "operationId" : "listBookingRefunds",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Refund"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Money that comes back from an own booking",
+        "tags" : [ "Refunds" ]
       }
     },
     "/api/v1/bookings/{id}/tickets" : {
@@ -9594,7 +9978,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Cancel a trip without passengers",
+        "summary" : "Cancel a trip. Passengers get the whole price back",
         "tags" : [ "Trips" ]
       }
     },

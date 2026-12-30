@@ -1,5 +1,6 @@
 package app.marketplace.bookings;
 
+import app.marketplace.bookings.BookingDto.CancelInput;
 import app.marketplace.bookings.BookingDto.SeatInput;
 import app.marketplace.bookings.BookingDto.TripPassenger;
 import app.marketplace.bookings.BookingDto.VanInput;
@@ -59,9 +60,9 @@ class BookingController {
     }
 
     @PostMapping("/bookings/{id}/cancel")
-    @Operation(operationId = "cancelBooking", summary = "Give up seats that are not paid yet")
-    View cancel(@PathVariable UUID id) {
-        return bookings.cancel(id);
+    @Operation(operationId = "cancelBooking", summary = "Give up a booking. A paid one is refunded by its terms")
+    View cancel(@PathVariable UUID id, @Valid @RequestBody(required = false) CancelInput input) {
+        return bookings.cancel(id, input == null ? null : input.refund());
     }
 
     @GetMapping("/trips/{id}/passengers")

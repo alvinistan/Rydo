@@ -25,7 +25,7 @@ function Details({ trip }: { trip: Trip }) {
   const [editing, setEditing] = useState(false);
   const path = { params: { path: { id: trip.id } } };
   const unpublish = useChange(() => api.POST("/api/v1/trips/{id}/unpublish", path));
-  const cancel = useChange((reason: string) => api.POST("/api/v1/trips/{id}/cancel", { ...path, body: { reason } }));
+  const cancel = useChange((reason: string) => api.POST("/api/v1/trips/{id}/cancel", { ...path, body: { reason, refundPassengers: trip.seatsBooked > 0 } }));
   const untouched = trip.seatsBooked === 0 && trip.seatsHeld === 0;
   const draft = trip.status === "DRAFT";
   if (editing && draft) {
@@ -86,7 +86,12 @@ function Details({ trip }: { trip: Trip }) {
                 {t("tripUnpublish")}
               </Button>
             )}
-            <WithReason action={t("tripCancel")} title={t("tripCancelSure")} disabled={!untouched || cancel.isPending} onSure={(reason) => cancel.mutate(reason)} />
+            <WithReason
+              action={t("tripCancel")}
+              title={trip.seatsBooked > 0 ? t("tripCancelRefund", { count: trip.seatsBooked }) : t("tripCancelSure")}
+              disabled={(trip.seatsBooked === 0 && !untouched) || cancel.isPending || new Date(trip.departsAt) <= new Date()}
+              onSure={(reason) => cancel.mutate(reason)}
+            />
           </div>
         </Panel>
       )}

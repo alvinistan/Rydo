@@ -1,5 +1,6 @@
 package app.marketplace.bookings;
 
+import app.marketplace.bookings.BookingDto.Cancellation;
 import app.marketplace.bookings.BookingDto.PassengerInput;
 import app.marketplace.bookings.BookingDto.PassengerView;
 import app.marketplace.bookings.BookingDto.SeatInput;
@@ -14,6 +15,7 @@ import app.marketplace.common.security.CurrentUser;
 import app.marketplace.inventory.Seats;
 import app.marketplace.owners.Owners;
 import app.marketplace.pricing.Pricing;
+import app.marketplace.trips.TripCancelled;
 import app.marketplace.trips.TripSales;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -33,6 +35,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -221,17 +224,74 @@ public class Bookings {
         return views(List.of(own(id))).getFirst();
     }
 
-    /** Gives up seats that are not paid yet. Paid bookings need a refund, which comes with the finance phase. */
-    View cancel(UUID id) {
+    /**
+     * Gives up a booking. What comes back for a paid one follows the terms it was made under.
+     *
+     * @param expected the refund that the passenger was shown. The free time may have ended since then
+     */
+    View cancel(UUID id, BigDecimal expected) {
         var row = lockWithTrip(own(id));
         if (row.status() == Status.CONFIRMED) {
-            throw new ApiException(HttpStatus.CONFLICT, "REFUNDS_NOT_READY", "Paid bookings cannot be cancelled here yet. Please contact support.");
+            var trip = trips.summaries(List.of(row.tripId())).get(row.tripId());
+            var move = moves.views(List.of(id)).get(id);
+            if (move != null && move.answer() == TransferDto.Answer.WAITING && move.mayRefuse()) {
+                throw new ApiException(HttpStatus.CONFLICT, "ANSWER_MOVE_FIRST", "Refuse the new trip instead. That gives you the refund for a move.");
+            }
+            var terms = cancellation(row, trip);
+            if (terms == null) {
+                throw new ApiException(HttpStatus.CONFLICT, "TOO_LATE_TO_CANCEL", "This trip has already left, so it cannot be cancelled.");
+            }
+            if (expected == null || expected.compareTo(terms.refund()) != 0) {
+                throw new ApiException(HttpStatus.CONFLICT, "REFUND_CHANGED", "The refund is LKR " + terms.refund() + " now.");
+            }
+            endPaid(row, trip, terms.refund(), CurrentUser.id(), BookingCancelled.Reason.PASSENGER_CANCELLED);
+            return get(id);
         }
         if (row.status() != Status.PENDING_PAYMENT) {
             throw new ApiException(HttpStatus.CONFLICT, "BOOKING_STATUS_WRONG", "This booking has already ended.");
         }
         end(row, Status.CANCELLED, CurrentUser.id());
         return get(id);
+    }
+
+    /** The company cancelled the trip, so everybody gets the whole fare back. */
+    @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
+    void on(TripCancelled event) {
+        var trip = trips.summaries(List.of(event.tripId())).get(event.tripId());
+        var open = jdbc.sql("SELECT id FROM bookings WHERE trip_id = ? AND status IN ('CONFIRMED','PENDING_PAYMENT') ORDER BY id").param(event.tripId()).query(UUID.class).list();
+        for (var id : open) {
+            var row = lock(id);
+            if (row.status() == Status.CONFIRMED) {
+                endPaid(row, trip, row.fareAmount(), CurrentUser.id(), BookingCancelled.Reason.TRIP_CANCELLED);
+            } else if (row.status() == Status.PENDING_PAYMENT) {
+                end(row, Status.CANCELLED, CurrentUser.id());
+            }
+        }
+    }
+
+    /** What the passenger gets back now, or null when the trip has left. */
+    private Cancellation cancellation(Row row, TripSales.Summary trip) {
+        if (row.status() != Status.CONFIRMED || !trip.status().equals("PUBLISHED") || !trip.departsAt().isAfter(Instant.now())) {
+            return null;
+        }
+        var terms = pricing.cancellation(row.cancellationRuleId());
+        var freeUntil = trip.departsAt().minus(Duration.ofHours(terms.freeUntilHours()));
+        var refund = !Instant.now().isAfter(freeUntil) ? row.fareAmount()
+                : row.fareAmount().multiply(terms.lateRefundPercent()).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+        return new Cancellation(refund, row.fareAmount().subtract(refund), freeUntil);
+    }
+
+    private void endPaid(Row row, TripSales.Summary trip, BigDecimal refund, UUID actor, BookingCancelled.Reason reason) {
+        seats.giveBack(row.tripId(), row.id());
+        jdbc.sql("UPDATE booking_seats SET released_at = now() WHERE booking_id = ? AND released_at IS NULL").param(row.id()).update();
+        cancelled(row, trip, refund, actor, reason);
+    }
+
+    private void cancelled(Row row, TripSales.Summary trip, BigDecimal refund, UUID actor, BookingCancelled.Reason reason) {
+        jdbc.sql("UPDATE bookings SET status = 'CANCELLED', cancelled_at = now(), updated_at = now() WHERE id = ?").param(row.id()).update();
+        history.record(StatusHistory.Kind.BOOKING, row.id(), Status.CONFIRMED.name(), Status.CANCELLED.name(), actor, reason.name());
+        events.publishEvent(new BookingCancelled(row.id(), row.reference(), row.passengerId(), trip, row.fareAmount(), refund, row.commissionRuleId(), reason));
     }
 
     /** Who travels on a trip of the company that is logged in. */
@@ -344,14 +404,15 @@ public class Bookings {
         var trip = trips.summaries(List.of(tripId)).get(tripId);
         events.publishEvent(new BookingConfirmed(
                 bookingId, row.reference(), row.passengerId(), trip, stop(trip, row.pickupStopId()).at(),
-                people.stream().map(person -> new BookingConfirmed.Traveller(person.id(), person.seatNo(), person.label())).toList()));
+                people.stream().map(person -> new BookingConfirmed.Traveller(person.id(), person.seatNo(), person.label())).toList(),
+                row.fareAmount(), row.commissionRuleId()));
         return Confirmation.CONFIRMED;
     }
 
     /** The passenger did not want to travel on the trip that the booking was moved to. Its seats are free already. */
-    void refused(UUID bookingId, UUID actor) {
-        jdbc.sql("UPDATE bookings SET status = 'CANCELLED', cancelled_at = now(), updated_at = now() WHERE id = ?").param(bookingId).update();
-        history.record(StatusHistory.Kind.BOOKING, bookingId, Status.CONFIRMED.name(), Status.CANCELLED.name(), actor, "Did not want the other trip");
+    void refused(UUID bookingId, BigDecimal refund, UUID actor) {
+        var row = lock(bookingId);
+        cancelled(row, trips.summaries(List.of(row.tripId())).get(row.tripId()), refund, actor, BookingCancelled.Reason.MOVE_REFUSED);
     }
 
     /** Ends bookings that nobody paid in time. The seats were free from that moment already. */
@@ -424,11 +485,11 @@ public class Bookings {
                     stop(trip, row.pickupStopId()), stop(trip, row.dropoffStopId()),
                     travellers.stream().map(p -> new PassengerView(p.seatNo(), p.label(), p.fullName(), p.phone())).toList(),
                     row.passengerCount() == null ? travellers.size() : row.passengerCount(), seatPrice(row, travellers), row.fareAmount(), row.status() == Status.PENDING_PAYMENT ? row.heldUntil() : null,
-                    terms.freeUntilHours(), terms.lateRefundPercent(), row.createdAt(), moved.get(row.id()));
+                    terms.freeUntilHours(), terms.lateRefundPercent(), cancellation(row, trip), row.createdAt(), moved.get(row.id()));
         }).toList();
     }
 
-    /** Every seat of a booking has the same price. A refused booking has no seats any more. */
+    /** Every seat of a booking has the same price. A cancelled booking has no seats any more. */
     private static BigDecimal seatPrice(Row row, List<Person> travellers) {
         return row.type() == BookingDto.Type.WHOLE_VEHICLE ? null : row.fareAmount().divide(BigDecimal.valueOf(travellers.size()), 2, RoundingMode.HALF_UP);
     }

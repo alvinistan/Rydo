@@ -49,6 +49,11 @@ class SandboxProvider implements PaymentProvider {
         return json.readValue(body, Event.class);
     }
 
+    @Override
+    public Return giveBack(UUID refundId, String paymentReference, BigDecimal amount) {
+        return Return.DONE;
+    }
+
     private String sign(String body) {
         return secrets.fingerprint("sandbox-payment:" + body);
     }

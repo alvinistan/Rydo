@@ -98,7 +98,7 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [x] Schedules by weekday and date range
 - [x] Repeatable trip generation
 - [x] Ladies-designated seats
-- [ ] Changes and cancellations that reach booked passengers
+- [x] Changes and cancellations that reach booked passengers
 - [ ] Owner management and reports
 
 ## Phase 10: Private hire
@@ -116,7 +116,7 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 
 - [x] Full booking flow with passengers and stops
 - [x] Idempotency keys
-- [ ] Expiry, late payment, cancellation
+- [x] Expiry, late payment, cancellation
 - [ ] QR tickets and check-in API
 - [ ] State histories
 - [x] Trips with few bookings, transfers to another trip (T1 to T8), and refusing them (F1 to F6)
@@ -128,7 +128,7 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [x] Provider interface and sandbox adapter
 - [x] Signed, repeat-safe webhooks
 - [ ] Cash due and collected
-- [ ] Refunds, commission, ledger
+- [x] Refunds, commission, ledger
 - [ ] Gateway deposits matched with the bank account
 - [ ] Payout statements and bank transfers (P1 to P12)
 - [ ] Reconciliation

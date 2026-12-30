@@ -426,7 +426,7 @@ root.commit()
 
 
 def refund(c, booking, amount, commission):
-    r = one(c, "INSERT INTO refunds(payment_id,amount,reason) SELECT id,%s,'Cancelled' FROM payments WHERE cs_booking_id=%s RETURNING id", amount, booking)
+    r = one(c, "INSERT INTO refunds(payment_id,amount,reason) SELECT id,%s,'PASSENGER_CANCELLED' FROM payments WHERE cs_booking_id=%s RETURNING id", amount, booking)
     c.execute("INSERT INTO cs_money_lines(booking_id,owner_id,entry,refund_id,customer_amount,commission_amount) VALUES (%s,%s,'REFUND',%s,%s,%s)",
               (booking, q.id, r, -amount, -commission))
 
@@ -441,7 +441,7 @@ refused("M9 the service fee is part of the payment", "needs its payment", lambda
 with connect() as c: k = pay(c, book(c, w, person(), [3]))
 check("M10 a service fee of LKR 100 goes to the platform, not to the owner", root.execute(LINE, (k,)).fetchone() == (4600, 450, 4050))
 def refund_all(c, fee):
-    r = one(c, "INSERT INTO refunds(payment_id,amount,reason) SELECT id,amount,'Cancelled' FROM payments WHERE cs_booking_id=%s RETURNING id", k)
+    r = one(c, "INSERT INTO refunds(payment_id,amount,reason) SELECT id,amount,'PASSENGER_CANCELLED' FROM payments WHERE cs_booking_id=%s RETURNING id", k)
     c.execute("INSERT INTO cs_money_lines(booking_id,owner_id,entry,refund_id,customer_amount,fee_amount,commission_amount) VALUES (%s,%s,'REFUND',%s,-4600,%s,-450)", (k, q.id, r, -fee))
 refused("M11 a full refund gives back the fee too", "do not match the booking", lambda c: refund_all(c, 0))
 with connect() as c:
