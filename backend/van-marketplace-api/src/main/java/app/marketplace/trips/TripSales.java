@@ -114,6 +114,12 @@ public class TripSales {
         return trips.findForChange(tripId).filter(trip -> trip.status() == TripDto.Status.PUBLISHED && trip.departsAt().isAfter(Instant.now())).isPresent();
     }
 
+    /** Whether this person is the driver of the trip, now or when it ended. */
+    public boolean drives(UUID tripId, UUID userId) {
+        var assignment = trips.assignments(List.of(tripId)).get(tripId);
+        return assignment != null && drivers.ofUser(userId).stream().anyMatch(driver -> driver.id().equals(assignment.driverId()));
+    }
+
     public Map<UUID, Summary> summaries(Collection<UUID> ids) {
         if (ids.isEmpty()) {
             return Map.of();

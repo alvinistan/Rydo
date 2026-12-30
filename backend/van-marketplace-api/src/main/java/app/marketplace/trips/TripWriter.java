@@ -42,6 +42,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -66,10 +67,18 @@ class TripWriter {
      *
      * @param system true when a plan of the company is carried out without anybody asking for it now
      */
-    record Actor(UUID userId, boolean system) {
+    record Actor(UUID userId, boolean system, boolean driver) {
+
+        Actor(UUID userId, boolean system) {
+            this(userId, system, false);
+        }
 
         static Actor current() {
             return new Actor(CurrentUser.id(), false);
+        }
+
+        static Actor currentDriver() {
+            return new Actor(CurrentUser.id(), false, true);
         }
 
         private UUID recorded() {
@@ -91,11 +100,12 @@ class TripWriter {
     private final AuditRecorder audit;
     private final StatusHistory history;
     private final ZoneId zone;
+    private final ApplicationEventPublisher events;
     private final SecureRandom random = new SecureRandom();
 
     TripWriter(
             JdbcClient jdbc, TripRepository trips, Drivers drivers, TripVehicles vehicles, Places places, Routes routes, Seats seats, Pricing pricing,
-            AuditRecorder audit, StatusHistory history, MarketplaceProperties properties) {
+            AuditRecorder audit, StatusHistory history, MarketplaceProperties properties, ApplicationEventPublisher events) {
         this.jdbc = jdbc;
         this.trips = trips;
         this.drivers = drivers;
@@ -107,6 +117,7 @@ class TripWriter {
         this.audit = audit;
         this.history = history;
         this.zone = properties.timeZone();
+        this.events = events;
     }
 
     /** The vans of the company with what stops each from driving at this time. */
@@ -228,8 +239,16 @@ class TripWriter {
     }
 
     void move(Trip trip, Status to, String action, String reason, Actor actor) {
-        jdbc.sql("UPDATE trips SET status = ?, updated_at = now() WHERE id = ?").params(to.name(), trip.id()).update();
+        jdbc.sql("""
+                UPDATE trips SET status = :to, updated_at = now(),
+                  actual_started_at = CASE WHEN :to = 'IN_PROGRESS' THEN now() ELSE actual_started_at END,
+                  actual_completed_at = CASE WHEN :to = 'COMPLETED' THEN now() ELSE actual_completed_at END
+                WHERE id = :id
+                """).param("to", to.name()).param("id", trip.id()).update();
         record(trip.id(), trip.status(), to, action, reason, actor);
+        if (to == Status.COMPLETED || to == Status.CANCELLED) {
+            events.publishEvent(new TripEnded(trip.id(), to == Status.COMPLETED));
+        }
     }
 
     void replaceDriver(Trip trip, Assignment before, UUID driverId, String reason, Actor actor) {
@@ -350,7 +369,7 @@ class TripWriter {
     }
 
     private void log(UUID id, String action, Map<String, ?> after, Actor actor) {
-        audit.record(new AuditRecorder.Entry(actor.recorded(), actor.system() ? "SYSTEM" : "OWNER", action, "TRIP", id, null, after));
+        audit.record(new AuditRecorder.Entry(actor.recorded(), actor.system() ? "SYSTEM" : actor.driver() ? "DRIVER" : "OWNER", action, "TRIP", id, null, after));
     }
 
     /** Short enough to read out on the phone, without letters that look alike. */

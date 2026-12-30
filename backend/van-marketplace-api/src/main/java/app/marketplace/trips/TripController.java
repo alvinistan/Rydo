@@ -37,9 +37,11 @@ class TripController {
 
     private final CompanyTrips trips;
     private final TripSearch search;
+    private final TripRuns runs;
 
-    TripController(CompanyTrips trips, TripSearch search) {
+    TripController(CompanyTrips trips, TripSearch search, TripRuns runs) {
         this.trips = trips;
+        this.runs = runs;
         this.search = search;
     }
 
@@ -104,6 +106,20 @@ class TripController {
     @Operation(operationId = "cancelTrip", summary = "Cancel a trip. Passengers get the whole price back")
     View cancel(@PathVariable UUID id, @Valid @RequestBody CancelInput input) {
         return trips.cancel(id, input.reason(), Boolean.TRUE.equals(input.refundPassengers()));
+    }
+
+    @PostMapping("/{id}/start")
+    @Operation(operationId = "startTrip", summary = "Start a trip instead of its driver, from one hour before departure")
+    View start(@PathVariable UUID id) {
+        runs.startOwn(id);
+        return trips.get(id);
+    }
+
+    @PostMapping("/{id}/complete")
+    @Operation(operationId = "completeTrip", summary = "Finish a trip instead of its driver. The company can then be paid for it")
+    View complete(@PathVariable UUID id) {
+        runs.completeOwn(id);
+        return trips.get(id);
     }
 
     @PostMapping("/{id}/assignments/replace-driver")

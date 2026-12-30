@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
-import '../share/parts.dart' show Loaded;
 
 final _placesProvider = FutureProvider.autoDispose.family<List<Place>, String>(
   (ref, words) => ref.watch(apiProvider).places.searchPlaces(q: words),

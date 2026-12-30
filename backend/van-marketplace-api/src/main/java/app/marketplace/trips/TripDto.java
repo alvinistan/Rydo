@@ -70,7 +70,8 @@ final class TripDto {
             @NotNull VehicleView vehicle, @Schema(description = "Empty until the trip is on sale") DriverView driver, @NotNull Mode mode,
             @Schema(description = "Set by the first confirmed booking") Mode lockedMode, BigDecimal seatPrice, BigDecimal wholeVehiclePrice,
             @NotNull Boolean acceptsTransfers, String description, @NotNull Integer seats, @NotNull Integer seatsBooked,
-            @NotNull Integer seatsHeld, @NotNull BigDecimal commissionPercent) {}
+            @NotNull Integer seatsHeld, @NotNull BigDecimal commissionPercent,
+            @Schema(description = "From when the trip can be started") @NotNull Instant startsFrom, Instant startedAt, Instant completedAt) {}
 
     @Schema(name = "VanProblem")
     enum VanProblem { NOT_APPROVED, PAPERS_END, BUSY }
@@ -89,6 +90,14 @@ final class TripDto {
             @NotNull UUID id, @NotNull String registrationNumber, @NotNull String title, @NotNull Integer seats,
             @Schema(description = "What the platform takes from each sale") @NotNull BigDecimal commissionPercent, VanProblem problem,
             @NotNull List<DriverChoice> drivers) {}
+
+    /** Without prices, because a driver sees no money of the company. */
+    @Schema(name = "DriverTrip")
+    record DriverTrip(
+            @NotNull UUID id, @NotNull String reference, @NotNull Status status, @NotNull String company, @NotNull VehicleView vehicle,
+            @NotNull Places.Name from, @NotNull Places.Name to, @NotNull Instant departsAt, @NotNull Instant arrivesAt, @NotNull List<StopView> stops,
+            @NotNull Integer seats, @NotNull Integer bookedSeats, @NotNull Boolean acknowledged,
+            @Schema(description = "From when the trip can be started") @NotNull Instant startsFrom, Instant startedAt, Instant completedAt) {}
 
     // ---- for passengers
 

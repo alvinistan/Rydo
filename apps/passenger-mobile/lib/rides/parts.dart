@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
-import '../seats/parts.dart' show Pill;
 
 /// "Mon, Tue"
 String weekdaysText(BuildContext context, Iterable<int> weekdays) => weekdays.map(Format.of(context).weekday).join(', ');

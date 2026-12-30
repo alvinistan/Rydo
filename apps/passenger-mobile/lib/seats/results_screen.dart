@@ -3,10 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
-import '../share/parts.dart' show Loaded;
 import 'data.dart';
 import 'filters_screen.dart';
-import 'parts.dart';
 import 'search.dart';
 
 /// "Colombo to Jaffna", or nothing until both names are known.

@@ -132,15 +132,16 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [ ] Gateway deposits matched with the bank account
 - [ ] Payout statements and bank transfers (P1 to P12)
 - [ ] Reconciliation
-- [ ] Division of transferred bookings, difference policy (M1 to M4, D1 to D9), payout schedule
+- [x] Division of transferred bookings, difference policy (M1 to M4, D1 to D9)
+- [ ] Payout schedule
 - [ ] Admin screens for commission, payments, refunds and payouts
 - [ ] Scenarios 8 and 10
 
 ## Phase 13: Driver app
 
-- [ ] Trips, acknowledgement, passenger list
+- [x] Trips, acknowledgement, passenger list
 - [ ] QR scanning, also with poor signal
-- [ ] Start and complete trip
+- [x] Start and complete trip
 - [ ] Extra charges, issues, emergency support
 - [ ] Earnings and history
 - [ ] Final application IDs

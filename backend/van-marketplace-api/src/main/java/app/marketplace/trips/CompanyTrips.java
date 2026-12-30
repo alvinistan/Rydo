@@ -189,7 +189,8 @@ class CompanyTrips {
                     t.arrivesAt(), stops.getOrDefault(t.id(), List.of()), new VehicleView(van.id(), van.registrationNumber(), van.title()),
                     driver == null ? null : new DriverView(driver.id(), driver.fullName(), driver.phone(), !assignment.status().equals("ASSIGNED")),
                     t.mode(), t.lockedMode(), t.seatPrice(), t.wholeVehiclePrice(), t.acceptsTransfers(), t.description(), t.passengerSeats(),
-                    count == null ? 0 : count.booked(), count == null ? 0 : count.held(), percent.get(t.product()));
+                    count == null ? 0 : count.booked(), count == null ? 0 : count.held(), percent.get(t.product()),
+                    TripRuns.startsFrom(t), t.startedAt(), t.completedAt());
         }).toList();
     }
 

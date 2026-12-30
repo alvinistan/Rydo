@@ -8,6 +8,7 @@ import 'models/booking.dart' as models show Booking;
 import 'models/booking_cancellation_input.dart'
     as models
     show BookingCancellationInput;
+import 'models/driver_passenger.dart' as models show DriverPassenger;
 import 'models/seat_booking_input.dart' as models show SeatBookingInput;
 import 'models/trip_passenger.dart' as models show TripPassenger;
 import 'models/van_booking_input.dart' as models show VanBookingInput;
@@ -178,6 +179,40 @@ class BookingsClient {
       cancelToken: cancelToken,
     );
     return models.Booking.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Passengers on an own trip of the driver, without prices
+  Future<List<models.DriverPassenger>> listDriverPassengers({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/driver/trips/" + Uri.encodeComponent(id) + "/passengers",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map(
+          (item) =>
+              models.DriverPassenger.fromJson(item as Map<String, Object?>),
+        )
+        .toList();
   }
 
   /// Passengers on a trip of the own company

@@ -638,6 +638,8 @@ CREATE TABLE trips (
   CHECK ((product_type = 'SCHEDULED') = (scheduled_service_id IS NOT NULL)),
   CHECK (scheduled_service_id IS NULL OR service_date IS NOT NULL),
   CHECK (status <> 'PAUSED' OR paused_for_trip_id IS NOT NULL),
+  CONSTRAINT trip_times_follow_status CHECK (
+    (status NOT IN ('IN_PROGRESS','COMPLETED') OR actual_started_at IS NOT NULL) AND (status = 'COMPLETED') = (actual_completed_at IS NOT NULL)),
   CONSTRAINT vehicle_not_double_scheduled EXCLUDE USING gist (vehicle_id WITH =, occupied WITH &&) WHERE (status IN ('PUBLISHED','IN_PROGRESS'))
 );
 CREATE UNIQUE INDEX vehicle_one_trip_in_progress ON trips (vehicle_id) WHERE status = 'IN_PROGRESS';

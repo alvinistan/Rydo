@@ -72,6 +72,23 @@ abstract class TravelSteps extends CompanySteps {
         as(person, post("/api/v1/payments/" + payment + "/test-result").content("{\"paid\": true}")).andExpect(jsonPath("$.status").value("SUCCESS"));
     }
 
+    /** The trip of this booking leaves in so many minutes. */
+    void leavesIn(String booking, int minutes) {
+        jdbc.sql("""
+                UPDATE trips SET departs_at = x.at, arrives_at = x.at + interval '8 hours', occupied = tstzrange(x.at, x.at + interval '8 hours 30 minutes')
+                FROM (SELECT now() + make_interval(mins => ?) AS at) x WHERE id = (SELECT trip_id FROM bookings WHERE id = ?::uuid)
+                """).params(minutes, booking).update();
+    }
+
+    /** The login of the person who drives the trip. */
+    Person driverOf(String trip) {
+        var driver = jdbc.sql("""
+                SELECT u.id, u.phone FROM trip_assignments a JOIN drivers d ON d.id = a.driver_id JOIN users u ON u.id = d.user_id
+                WHERE a.trip_id = ?::uuid AND a.status NOT IN ('REPLACED','RELEASED')
+                """).param(trip).query((row, n) -> new Person(row.getObject("id", UUID.class), row.getString("phone"), null)).single();
+        return new Person(driver.id(), driver.phone(), tokens.issue(driver.id(), List.of("PASSENGER", "DRIVER")));
+    }
+
     List<String> tickets(Person person, String id) throws Exception {
         return JsonPath.read(as(person, get("/api/v1/bookings/" + id + "/tickets")).andReturn().getResponse().getContentAsString(), "$[*].qr");
     }

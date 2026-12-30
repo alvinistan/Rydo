@@ -210,13 +210,6 @@ class RefundsTest extends TravelSteps {
         return id;
     }
 
-    private void leavesIn(String booking, int minutes) {
-        jdbc.sql("""
-                UPDATE trips SET departs_at = x.at, arrives_at = x.at + interval '8 hours', occupied = tstzrange(x.at, x.at + interval '8 hours 30 minutes')
-                FROM (SELECT now() + make_interval(mins => ?) AS at) x WHERE id = (SELECT trip_id FROM bookings WHERE id = ?::uuid)
-                """).params(minutes, booking).update();
-    }
-
     private ResultActions cancel(Person person, String booking, String refund) throws Exception {
         return as(person, post("/api/v1/bookings/" + booking + "/cancel").content(refund == null ? "{}" : "{\"refund\": %s}".formatted(refund)));
     }

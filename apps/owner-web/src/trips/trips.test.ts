@@ -61,8 +61,17 @@ it("shows what the approved screen shows for 14 seats", () => {
 it("puts each trip in one list", () => {
   const before = new Date("2027-01-01T00:00:00Z");
   const after = new Date("2027-02-01T00:00:00Z");
-  expect([groupOf(trip, before), groupOf(trip, after)]).toEqual(["coming", "finished"]);
+  expect([groupOf(trip, before), groupOf(trip, after)]).toEqual(["coming", "road"]);
   expect(groupOf({ ...trip, status: "DRAFT" }, after)).toBe("coming");
   expect(kindOf({ ...trip, seatsBooked: 11 }).text).toBe("tripSoldOut");
   expect(kindOf({ ...trip, lockedMode: "PRIVATE_ONLY" }).text).toBe("tripFullVan");
+});
+
+it("keeps a trip with passengers open until somebody has finished it", () => {
+  const later = new Date("2027-01-06T00:00:00Z");
+  expect(groupOf(trip, later)).toBe("road");
+  expect(groupOf({ ...trip, seatsBooked: 0 }, later)).toBe("finished");
+  expect(groupOf({ ...trip, status: "COMPLETED" }, later)).toBe("finished");
+  expect(kindOf({ ...trip, arrivesAt: "2020-01-01T00:00:00Z" }).text).toBe("tripNotFinished");
+  expect(kindOf({ ...trip, status: "IN_PROGRESS" }).text).toBe("tripOnRoad");
 });

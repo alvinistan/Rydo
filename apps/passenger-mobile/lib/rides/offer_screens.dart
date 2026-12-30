@@ -4,10 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
 import '../seats/data.dart' show catalogueProvider;
-import '../seats/parts.dart';
 import '../seats/results_screen.dart' show journeyName;
 import '../seats/search.dart';
-import '../share/parts.dart' show Fact, Loaded, Panel;
+import '../share/parts.dart' show Fact;
 import 'booking_screens.dart';
 import 'data.dart';
 import 'parts.dart';
