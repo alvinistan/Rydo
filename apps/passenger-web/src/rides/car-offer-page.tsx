@@ -5,6 +5,7 @@ import { Link, useParams, useSearchParams } from "react-router";
 import { RouteLine } from "../route-line";
 import { readSearch, writeSearch } from "../search";
 import { Closed } from "./cars-page";
+import { isAgreed, usePriceOffer } from "./offers";
 import { useLuggage } from "./ride-page";
 import { carName, type OfferDetail, wishes } from "./rides";
 import { SeatPicker } from "./seat-picker";
@@ -30,6 +31,8 @@ function Details({ detail }: { detail: OfferDetail }) {
   const search = readSearch(params, today);
   const on = stops.find((stop) => stop.id === params.get("on")) ?? offer.pickup;
   const off = stops.find((stop) => stop.id === params.get("off")) ?? offer.dropoff;
+  const priceOffer = usePriceOffer("passenger", params.get("offer")).data;
+  const agreed = priceOffer && priceOffer.tripId === offer.id && isAgreed(priceOffer) ? priceOffer : undefined;
   const features = (catalogue.data?.features ?? []).flatMap((feature) => {
     const value = detail.features.find((one) => one.id === feature.id)?.value;
     const label = (i18n.language === "ta" ? feature.nameTa : i18n.language === "si" ? feature.nameSi : undefined) ?? feature.name;
@@ -70,14 +73,19 @@ function Details({ detail }: { detail: OfferDetail }) {
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-5">
           <Panel title={t("findPrice")}>
-            <p className="text-2xl font-bold">{money(offer.seatPrice)}</p>
-            {offer.negotiable && (
+            <p className="text-2xl font-bold">{money((agreed ?? offer).seatPrice)}</p>
+            {agreed && (
+              <span>
+                <Pill tone="good">{t("offerAgreed")}</Pill>
+              </span>
+            )}
+            {offer.negotiable && !agreed && (
               <span>
                 <Pill tone="plain">{t("rideOffers")}</Pill>
               </span>
             )}
           </Panel>
-          <SeatPicker detail={detail} on={on.id} off={off.id} />
+          <SeatPicker detail={detail} on={on.id} off={off.id} agreed={agreed} />
           <Panel title={t("shareCarOwner")}>
             <p className="font-semibold">{offer.owner}</p>
             <p className="text-muted">{t("rideSince", { date: day(detail.ownerSince) })}</p>

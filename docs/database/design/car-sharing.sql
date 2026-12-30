@@ -409,6 +409,8 @@ CREATE TABLE cs_offers (
   UNIQUE (id, trip_id, passenger_id, seat_count),
   CHECK (status = 'NEW' OR (seat_price IS NOT NULL AND valid_until IS NOT NULL))
 );
+CREATE INDEX cs_offers_passenger_idx ON cs_offers (passenger_id, created_at DESC);
+CREATE INDEX cs_offers_expiry_idx ON cs_offers (valid_until) WHERE status IN ('SENT','COUNTERED','ACCEPTED');
 CREATE UNIQUE INDEX one_open_offer ON cs_offers (trip_id, passenger_id) WHERE status IN ('NEW','SENT','COUNTERED','ACCEPTED');
 COMMENT ON TABLE cs_offers IS 'One negotiation between a passenger and an owner. It holds no seats. Only cs_offer_steps changes it.';
 COMMENT ON COLUMN cs_offers.status IS 'SENT: the owner has to answer. COUNTERED: the passenger has to answer. ACCEPTED: can be booked at seat_price until valid_until.';

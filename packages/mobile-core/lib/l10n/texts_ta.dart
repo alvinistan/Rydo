@@ -2985,6 +2985,159 @@ class TextsTa extends Texts {
   }
 
   @override
+  String get offerMake => 'உங்கள் விலையைச் சொல்லுங்கள்';
+
+  @override
+  String get offerAsks => 'ஒரு இருக்கைக்கு உரிமையாளர் கேட்பது';
+
+  @override
+  String get offerPrice => 'ஒரு இருக்கைக்கு உங்கள் விலை, LKR';
+
+  @override
+  String get offerLess => 'குறைவாக';
+
+  @override
+  String get offerMore => 'கூடுதலாக';
+
+  @override
+  String offerRange(String low, String high) {
+    return 'இந்தப் பயணத்திற்கு $low முதல் $high வரை சொல்லலாம்.';
+  }
+
+  @override
+  String offerSeats(String count) {
+    return 'இருக்கைகள்: $count';
+  }
+
+  @override
+  String get offerMessage => 'செய்தி, விரும்பினால்';
+
+  @override
+  String get offerSeen =>
+      'உரிமையாளர் உங்கள் பெயரையும் செய்தியையும் பார்ப்பார், எண்ணைப் பார்க்க மாட்டார்.';
+
+  @override
+  String get offerHow =>
+      'உரிமையாளர் ஏற்கலாம், மறுக்கலாம் அல்லது வேறு விலை சொல்லலாம். இருவரும் ஒப்புக்கொண்டு நீங்கள் பணம் செலுத்திய பிறகே இருக்கைகள் உறுதியாகும்.';
+
+  @override
+  String get offerOpen =>
+      'நீங்கள் பணம் செலுத்தும் வரை இந்த இருக்கைகளை மற்றவர்களும் முன்பதிவு செய்யலாம்.';
+
+  @override
+  String get offerSend => 'என் விலையை அனுப்பு';
+
+  @override
+  String get offerMine => 'என் விலைச் சலுகைகள்';
+
+  @override
+  String get offerNone => 'நீங்கள் இன்னும் விலைச் சலுகை அனுப்பவில்லை.';
+
+  @override
+  String get offerReceived => 'என் பயணங்களுக்கான விலைச் சலுகைகள்';
+
+  @override
+  String get offerReceivedNone => 'இன்னும் யாரும் விலைச் சலுகை அனுப்பவில்லை.';
+
+  @override
+  String offerToAnswer(String count) {
+    return 'உங்கள் பதிலுக்குக் காத்திருக்கும் விலைச் சலுகைகள்: $count';
+  }
+
+  @override
+  String get offerTitle => 'விலைச் சலுகை';
+
+  @override
+  String get offerYourTurn => 'நீங்கள் பதிலளிக்க வேண்டும்';
+
+  @override
+  String get offerWaiting => 'பதிலுக்குக் காத்திருக்கிறது';
+
+  @override
+  String get offerAgreed => 'விலை ஒப்புக்கொள்ளப்பட்டது';
+
+  @override
+  String get offerRefused => 'மறுக்கப்பட்டது';
+
+  @override
+  String get offerWithdrawn => 'திரும்பப் பெறப்பட்டது';
+
+  @override
+  String get offerExpired => 'பதில் அல்லது முன்பதிவு இல்லாமல் முடிந்தது';
+
+  @override
+  String offerUntil(String time) {
+    return '$time க்குள் பதில்';
+  }
+
+  @override
+  String offerBookUntil(String time) {
+    return '$time க்குள் முன்பதிவு';
+  }
+
+  @override
+  String get offerFirst => 'முதல் விலை';
+
+  @override
+  String get offerYou => 'நீங்கள்';
+
+  @override
+  String get offerAccepted => 'ஏற்கப்பட்டது';
+
+  @override
+  String offerEach(String price) {
+    return 'ஒரு இருக்கைக்கு $price';
+  }
+
+  @override
+  String offerAccept(String price) {
+    return 'ஒரு இருக்கைக்கு $price ஏற்கிறேன்';
+  }
+
+  @override
+  String get offerRefuse => 'மறுக்கிறேன்';
+
+  @override
+  String get offerRefuseSure =>
+      'இந்த விலையை மறுக்கவா? இத்துடன் பேச்சு முடியும்.';
+
+  @override
+  String get offerCounter => 'வேறு விலையுடன் பதிலளிக்கவும்';
+
+  @override
+  String get offerCounterSend => 'இந்த விலையை அனுப்பு';
+
+  @override
+  String get offerLastWord =>
+      'இனி வேறு விலை சொல்ல முடியாது. ஏற்கவும் அல்லது மறுக்கவும்.';
+
+  @override
+  String get offerTakeBack => 'என் சலுகையைத் திரும்பப் பெறு';
+
+  @override
+  String get offerTakeBackSure =>
+      'உங்கள் சலுகையைத் திரும்பப் பெறவா? இத்துடன் பேச்சு முடியும்.';
+
+  @override
+  String get offerChoose => 'இருக்கைகளைத் தேர்ந்து பணம் செலுத்து';
+
+  @override
+  String offerExact(String count) {
+    return 'ஒப்புக்கொண்ட விலைக்குத் தேர்வு செய்ய வேண்டிய இருக்கைகள்: $count';
+  }
+
+  @override
+  String get offerOwnerAgreed =>
+      'இருவரும் ஒப்புக்கொண்டீர்கள். பயணி பணம் செலுத்தியதும் உங்களுக்குச் செய்தி வரும்.';
+
+  @override
+  String get offerKept =>
+      'ஒவ்வொரு சலுகையையும் பதிவாக வைத்திருக்கிறோம். பணம் செலுத்திய பிறகு விலை மாறாது.';
+
+  @override
+  String get offerSomebody => 'பயணி';
+
+  @override
   String get errorRidePast => 'புறப்படும் நேரம் கடந்துவிட்டது.';
 
   @override
@@ -3225,4 +3378,45 @@ class TextsTa extends Texts {
   @override
   String get errorRidePaid =>
       'பயணிகள் இந்தப் பயணத்திற்குப் பணம் செலுத்தியுள்ளனர். ரத்துசெய்ய ஆதரவைத் தொடர்புகொள்ளவும்.';
+
+  @override
+  String get errorOfferRange =>
+      'இந்த விலை இப்பயணத்திற்கு அனுமதிக்கப்படவில்லை. வரம்புக்குள் தேர்வு செய்யவும்.';
+
+  @override
+  String get errorOfferExists =>
+      'இந்தப் பயணத்திற்கு உங்கள் விலைச் சலுகை ஏற்கனவே உள்ளது. என் விலைச் சலுகைகளில் பார்க்கவும்.';
+
+  @override
+  String get errorOfferMany =>
+      'அதிக சலுகைகள் அனுப்பிவிட்டீர்கள். கேட்ட விலையில் இன்னும் முன்பதிவு செய்யலாம்.';
+
+  @override
+  String get errorOfferSeats =>
+      'இந்தப் பயணத்தில் இத்தனை காலி இருக்கைகள் இப்போது இல்லை.';
+
+  @override
+  String get errorOfferTurn => 'முதலில் மற்றவர் பதிலளிக்க வேண்டும்.';
+
+  @override
+  String get errorOfferOver =>
+      'இந்தச் சலுகை முடிந்தது. நேரம் கடந்துவிட்டது அல்லது யாரோ முடித்துவிட்டார்.';
+
+  @override
+  String get errorOfferFixed => 'இந்தப் பயணத்திற்கு இப்போது நிலையான விலை.';
+
+  @override
+  String get errorOfferBooked =>
+      'இந்த விலையில் ஏற்கனவே முன்பதிவு செய்துள்ளீர்கள். என் கார் பயணங்களில் பார்க்கவும்.';
+
+  @override
+  String get errorOfferCount =>
+      'வேறு எண்ணிக்கை இருக்கைகளுக்கு விலை ஒப்புக்கொள்ளப்பட்டது.';
+
+  @override
+  String get errorOfferChanged =>
+      'சலுகை மாறிவிட்டது. கடைசி விலையை மீண்டும் பார்க்கவும்.';
+
+  @override
+  String get errorOfferOwn => 'உங்கள் சொந்த காருக்குச் சலுகை அனுப்ப முடியாது.';
 }

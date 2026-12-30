@@ -5358,6 +5358,264 @@ abstract class Texts {
   /// **'Not published: {reason}'**
   String rideNotPublished(String reason);
 
+  /// No description provided for @offerMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer your own price'**
+  String get offerMake;
+
+  /// No description provided for @offerAsks.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner asks for a seat'**
+  String get offerAsks;
+
+  /// No description provided for @offerPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your price for a seat, LKR'**
+  String get offerPrice;
+
+  /// No description provided for @offerLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Less'**
+  String get offerLess;
+
+  /// No description provided for @offerMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get offerMore;
+
+  /// No description provided for @offerRange.
+  ///
+  /// In en, this message translates to:
+  /// **'You can offer between {low} and {high} for this trip.'**
+  String offerRange(String low, String high);
+
+  /// No description provided for @offerSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats: {count}'**
+  String offerSeats(String count);
+
+  /// No description provided for @offerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message, if you like'**
+  String get offerMessage;
+
+  /// No description provided for @offerSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner sees your name and your message, but not your number.'**
+  String get offerSeen;
+
+  /// No description provided for @offerHow.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner can accept, refuse or answer with another price. Your seats are booked only when you both agree and you have paid.'**
+  String get offerHow;
+
+  /// No description provided for @offerOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Until you pay, others can still book these seats.'**
+  String get offerOpen;
+
+  /// No description provided for @offerSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send my offer'**
+  String get offerSend;
+
+  /// No description provided for @offerMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My price offers'**
+  String get offerMine;
+
+  /// No description provided for @offerNone.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not made a price offer yet.'**
+  String get offerNone;
+
+  /// No description provided for @offerReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Price offers for my trips'**
+  String get offerReceived;
+
+  /// No description provided for @offerReceivedNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has made a price offer yet.'**
+  String get offerReceivedNone;
+
+  /// No description provided for @offerToAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Price offers that wait for your answer: {count}'**
+  String offerToAnswer(String count);
+
+  /// No description provided for @offerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Price offer'**
+  String get offerTitle;
+
+  /// No description provided for @offerYourTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn to answer'**
+  String get offerYourTurn;
+
+  /// No description provided for @offerWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for an answer'**
+  String get offerWaiting;
+
+  /// No description provided for @offerAgreed.
+  ///
+  /// In en, this message translates to:
+  /// **'Price agreed'**
+  String get offerAgreed;
+
+  /// No description provided for @offerRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused'**
+  String get offerRefused;
+
+  /// No description provided for @offerWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken back'**
+  String get offerWithdrawn;
+
+  /// No description provided for @offerExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended without an answer or a booking'**
+  String get offerExpired;
+
+  /// No description provided for @offerUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer by {time}'**
+  String offerUntil(String time);
+
+  /// No description provided for @offerBookUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Book by {time}'**
+  String offerBookUntil(String time);
+
+  /// No description provided for @offerFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'First price'**
+  String get offerFirst;
+
+  /// No description provided for @offerYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get offerYou;
+
+  /// No description provided for @offerAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get offerAccepted;
+
+  /// No description provided for @offerEach.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} a seat'**
+  String offerEach(String price);
+
+  /// No description provided for @offerAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept {price} a seat'**
+  String offerAccept(String price);
+
+  /// No description provided for @offerRefuse.
+  ///
+  /// In en, this message translates to:
+  /// **'Refuse'**
+  String get offerRefuse;
+
+  /// No description provided for @offerRefuseSure.
+  ///
+  /// In en, this message translates to:
+  /// **'Refuse this price? This ends the talks.'**
+  String get offerRefuseSure;
+
+  /// No description provided for @offerCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer with another price'**
+  String get offerCounter;
+
+  /// No description provided for @offerCounterSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this price'**
+  String get offerCounterSend;
+
+  /// No description provided for @offerLastWord.
+  ///
+  /// In en, this message translates to:
+  /// **'No other price is possible now. Accept or refuse.'**
+  String get offerLastWord;
+
+  /// No description provided for @offerTakeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Take my offer back'**
+  String get offerTakeBack;
+
+  /// No description provided for @offerTakeBackSure.
+  ///
+  /// In en, this message translates to:
+  /// **'Take your offer back? This ends the talks.'**
+  String get offerTakeBackSure;
+
+  /// No description provided for @offerChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose seats and pay'**
+  String get offerChoose;
+
+  /// No description provided for @offerExact.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats to choose for the agreed price: {count}'**
+  String offerExact(String count);
+
+  /// No description provided for @offerOwnerAgreed.
+  ///
+  /// In en, this message translates to:
+  /// **'You both agree. You get a message when the passenger has paid.'**
+  String get offerOwnerAgreed;
+
+  /// No description provided for @offerKept.
+  ///
+  /// In en, this message translates to:
+  /// **'We keep every offer. After payment, the price is fixed.'**
+  String get offerKept;
+
+  /// No description provided for @offerSomebody.
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger'**
+  String get offerSomebody;
+
   /// No description provided for @errorRidePast.
   ///
   /// In en, this message translates to:
@@ -5747,6 +6005,72 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Passengers have paid for this trip. Please contact support to cancel it.'**
   String get errorRidePaid;
+
+  /// No description provided for @errorOfferRange.
+  ///
+  /// In en, this message translates to:
+  /// **'This price is not allowed for this trip. Choose one in the range.'**
+  String get errorOfferRange;
+
+  /// No description provided for @errorOfferExists.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a price offer for this trip. Look under My price offers.'**
+  String get errorOfferExists;
+
+  /// No description provided for @errorOfferMany.
+  ///
+  /// In en, this message translates to:
+  /// **'You have made too many offers. You can still book at the asked price.'**
+  String get errorOfferMany;
+
+  /// No description provided for @errorOfferSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip does not have so many free seats any more.'**
+  String get errorOfferSeats;
+
+  /// No description provided for @errorOfferTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'The other side has to answer first.'**
+  String get errorOfferTurn;
+
+  /// No description provided for @errorOfferOver.
+  ///
+  /// In en, this message translates to:
+  /// **'This offer is over. The time has passed, or somebody has closed it.'**
+  String get errorOfferOver;
+
+  /// No description provided for @errorOfferFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip has a fixed price now.'**
+  String get errorOfferFixed;
+
+  /// No description provided for @errorOfferBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already booked at this price. Look under My car rides.'**
+  String get errorOfferBooked;
+
+  /// No description provided for @errorOfferCount.
+  ///
+  /// In en, this message translates to:
+  /// **'The price was agreed for another number of seats.'**
+  String get errorOfferCount;
+
+  /// No description provided for @errorOfferChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The offer has changed. Look at the last price again.'**
+  String get errorOfferChanged;
+
+  /// No description provided for @errorOfferOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot make an offer for your own car.'**
+  String get errorOfferOwn;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

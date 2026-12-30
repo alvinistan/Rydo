@@ -125,5 +125,6 @@ final class CarTripDto {
 
     @Schema(name = "CarOfferDetail")
     record OfferDetail(
-            @NotNull Offer offer, @NotNull List<StopView> stops, @NotNull List<SeatView> seats, @NotNull List<FeatureView> features, @NotNull LocalDate ownerSince) {}
+            @NotNull Offer offer, @NotNull List<StopView> stops, @NotNull List<SeatView> seats, @NotNull List<FeatureView> features, @NotNull LocalDate ownerSince,
+            @Schema(description = "The lowest price that a passenger may offer for a seat. Missing when the price is fixed") BigDecimal lowestOffer) {}
 }

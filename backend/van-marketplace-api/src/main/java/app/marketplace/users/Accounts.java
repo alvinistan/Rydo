@@ -71,6 +71,14 @@ public class Accounts implements AccountStatus {
                 .list().stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
+    /** Only names that people have given themselves. */
+    @Transactional(readOnly = true)
+    public Map<UUID, String> givenNames(Collection<UUID> ids) {
+        return ids.isEmpty() ? Map.of() : jdbc.sql("SELECT id, full_name FROM users WHERE id IN (:ids) AND full_name IS NOT NULL").param("ids", ids)
+                .query((row, n) -> Map.entry(row.getObject("id", UUID.class), row.getString("full_name")))
+                .list().stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
     Account update(UUID id, String fullName, String locale) {
         return jdbc.sql("UPDATE users SET full_name = ?, locale = ?, updated_at = now() WHERE id = ? RETURNING " + COLUMNS)
                 .params(fullName, locale, id).query(Account.class).single();

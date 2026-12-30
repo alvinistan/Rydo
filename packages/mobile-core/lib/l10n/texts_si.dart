@@ -2930,6 +2930,157 @@ class TextsSi extends Texts {
   }
 
   @override
+  String get offerMake => 'ඔබේ මිල යෝජනා කරන්න';
+
+  @override
+  String get offerAsks => 'ආසනයකට හිමිකරු ඉල්ලන මිල';
+
+  @override
+  String get offerPrice => 'ආසනයකට ඔබේ මිල, LKR';
+
+  @override
+  String get offerLess => 'අඩු';
+
+  @override
+  String get offerMore => 'වැඩි';
+
+  @override
+  String offerRange(String low, String high) {
+    return 'මෙම ගමනට $low සිට $high දක්වා යෝජනා කළ හැක.';
+  }
+
+  @override
+  String offerSeats(String count) {
+    return 'ආසන: $count';
+  }
+
+  @override
+  String get offerMessage => 'පණිවිඩයක්, කැමති නම්';
+
+  @override
+  String get offerSeen => 'හිමිකරු ඔබේ නම සහ පණිවිඩය දකී, නමුත් අංකය නොපෙනේ.';
+
+  @override
+  String get offerHow =>
+      'හිමිකරුට පිළිගැනීමට, ප්‍රතික්ෂේප කිරීමට හෝ වෙනත් මිලක් යෝජනා කිරීමට හැක. දෙදෙනාම එකඟ වී ඔබ ගෙවූ පසුව පමණක් ආසන වෙන් වේ.';
+
+  @override
+  String get offerOpen => 'ඔබ ගෙවන තෙක් මෙම ආසන අන් අයටද වෙන් කළ හැක.';
+
+  @override
+  String get offerSend => 'මගේ මිල යවන්න';
+
+  @override
+  String get offerMine => 'මගේ මිල යෝජනා';
+
+  @override
+  String get offerNone => 'ඔබ තවම මිල යෝජනාවක් කර නැත.';
+
+  @override
+  String get offerReceived => 'මගේ ගමන් සඳහා මිල යෝජනා';
+
+  @override
+  String get offerReceivedNone => 'තවම කිසිවෙකු මිල යෝජනාවක් කර නැත.';
+
+  @override
+  String offerToAnswer(String count) {
+    return 'ඔබේ පිළිතුර බලාපොරොත්තු වන මිල යෝජනා: $count';
+  }
+
+  @override
+  String get offerTitle => 'මිල යෝජනාව';
+
+  @override
+  String get offerYourTurn => 'ඔබ පිළිතුරු දිය යුතුයි';
+
+  @override
+  String get offerWaiting => 'පිළිතුරක් බලාපොරොත්තුවෙන්';
+
+  @override
+  String get offerAgreed => 'මිල එකඟයි';
+
+  @override
+  String get offerRefused => 'ප්‍රතික්ෂේප විය';
+
+  @override
+  String get offerWithdrawn => 'ආපසු ගන්නා ලදී';
+
+  @override
+  String get offerExpired => 'පිළිතුරක් හෝ වෙන්කිරීමක් නැතිව අවසන් විය';
+
+  @override
+  String offerUntil(String time) {
+    return '$time ට පෙර පිළිතුරු';
+  }
+
+  @override
+  String offerBookUntil(String time) {
+    return '$time ට පෙර වෙන් කරන්න';
+  }
+
+  @override
+  String get offerFirst => 'පළමු මිල';
+
+  @override
+  String get offerYou => 'ඔබ';
+
+  @override
+  String get offerAccepted => 'පිළිගත්තා';
+
+  @override
+  String offerEach(String price) {
+    return 'ආසනයකට $price';
+  }
+
+  @override
+  String offerAccept(String price) {
+    return 'ආසනයකට $price පිළිගන්න';
+  }
+
+  @override
+  String get offerRefuse => 'ප්‍රතික්ෂේප කරන්න';
+
+  @override
+  String get offerRefuseSure =>
+      'මෙම මිල ප්‍රතික්ෂේප කරනවාද? එයින් සාකච්ඡාව අවසන් වේ.';
+
+  @override
+  String get offerCounter => 'වෙනත් මිලකින් පිළිතුරු දෙන්න';
+
+  @override
+  String get offerCounterSend => 'මෙම මිල යවන්න';
+
+  @override
+  String get offerLastWord =>
+      'දැන් වෙනත් මිලක් යෝජනා කළ නොහැක. පිළිගන්න හෝ ප්‍රතික්ෂේප කරන්න.';
+
+  @override
+  String get offerTakeBack => 'මගේ යෝජනාව ආපසු ගන්න';
+
+  @override
+  String get offerTakeBackSure =>
+      'ඔබේ යෝජනාව ආපසු ගන්නවාද? එයින් සාකච්ඡාව අවසන් වේ.';
+
+  @override
+  String get offerChoose => 'ආසන තෝරා ගෙවන්න';
+
+  @override
+  String offerExact(String count) {
+    return 'එකඟ වූ මිලට තෝරා ගත යුතු ආසන: $count';
+  }
+
+  @override
+  String get offerOwnerAgreed =>
+      'ඔබ දෙදෙනාම එකඟයි. මගියා ගෙවූ පසු ඔබට පණිවිඩයක් ලැබේ.';
+
+  @override
+  String get offerKept =>
+      'අපි සෑම යෝජනාවක්ම තබා ගනිමු. ගෙවීමෙන් පසු මිල වෙනස් නොවේ.';
+
+  @override
+  String get offerSomebody => 'මගියා';
+
+  @override
   String get errorRidePast => 'පිටත් වන වේලාව පසු වී ඇත.';
 
   @override
@@ -3155,4 +3306,42 @@ class TextsSi extends Texts {
   @override
   String get errorRidePaid =>
       'මගීන් මෙම ගමනට ගෙවා ඇත. අවලංගු කිරීමට සහාය අමතන්න.';
+
+  @override
+  String get errorOfferRange =>
+      'මෙම මිල මෙම ගමනට අවසර නැත. පරාසය තුළ මිලක් තෝරන්න.';
+
+  @override
+  String get errorOfferExists =>
+      'මෙම ගමනට ඔබේ මිල යෝජනාවක් දැනටමත් ඇත. මගේ මිල යෝජනා තුළ බලන්න.';
+
+  @override
+  String get errorOfferMany =>
+      'ඔබ යෝජනා වැඩි ගණනක් කර ඇත. ඉල්ලූ මිලට තවමත් වෙන් කළ හැක.';
+
+  @override
+  String get errorOfferSeats => 'මෙම ගමනේ දැන් එපමණ හිස් ආසන නැත.';
+
+  @override
+  String get errorOfferTurn => 'පළමුව අනෙක් පාර්ශ්වය පිළිතුරු දිය යුතුයි.';
+
+  @override
+  String get errorOfferOver =>
+      'මෙම යෝජනාව අවසන්. කාලය ඉකුත් වී ඇත, නැතහොත් කවුරුන් හෝ එය වසා ඇත.';
+
+  @override
+  String get errorOfferFixed => 'මෙම ගමනට දැන් ස්ථාවර මිලක් ඇත.';
+
+  @override
+  String get errorOfferBooked =>
+      'ඔබ මෙම මිලට දැනටමත් වෙන් කර ඇත. මගේ කාර් ගමන් තුළ බලන්න.';
+
+  @override
+  String get errorOfferCount => 'මිල එකඟ වූයේ වෙනත් ආසන ගණනකටයි.';
+
+  @override
+  String get errorOfferChanged => 'යෝජනාව වෙනස් වී ඇත. අවසන් මිල නැවත බලන්න.';
+
+  @override
+  String get errorOfferOwn => 'ඔබේම කාරයට යෝජනාවක් කළ නොහැක.';
 }
