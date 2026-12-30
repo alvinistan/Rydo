@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Link, Navigate, useParams } from "react-router";
 import { type Booking, useBooking } from "./api";
 import { Extras } from "./hire/extras";
-import { RefusedCard } from "./move-pages";
+import { CancelledBooking, Refunds } from "./refunds";
 import { RouteLine } from "./route-line";
 
 /** A paid booking with its tickets. */
@@ -17,8 +17,7 @@ export function BookingPage() {
   const { data: booking, error, isFetching, refetch } = useBooking(id);
   if (!booking) return <Waiting error={isFetching ? undefined : error} retry={refetch} />;
   if (booking.status === "PENDING_PAYMENT" || booking.status === "EXPIRED") return <Navigate to={`/bookings/${id}/pay`} replace />;
-  if (booking.status === "CANCELLED" && booking.move?.answer === "REFUSED") return <RefusedCard booking={booking} move={booking.move} />;
-  if (booking.status === "CANCELLED") return <Navigate to="/my-trips" replace />;
+  if (booking.status === "CANCELLED") return <CancelledBooking booking={booking} />;
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
       <div className="rounded-2xl bg-green-text p-6 text-white">
@@ -49,10 +48,16 @@ export function BookingPage() {
         <p className="text-sm text-muted">{t("tripCancelTerms", { hours: booking.freeCancellationHours, percent: booking.lateRefundPercent })}</p>
       </Card>
       {booking.type === "WHOLE_VEHICLE" && <Extras booking={id} />}
+      <Refunds booking={id} />
       <Tickets id={id} names={new Map(booking.passengers.map((person) => [person.seatNo, person]))} />
       <Button variant="outline" asChild>
         <Link to="/my-trips">{t("mineTitle")}</Link>
       </Button>
+      {booking.cancellation && (
+        <Link to={`/bookings/${id}/cancel`} className="inline-flex min-h-11 items-center self-center font-semibold text-danger underline">
+          {t("cancelLink")}
+        </Link>
+      )}
     </div>
   );
 }

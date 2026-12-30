@@ -10,7 +10,9 @@ import { ListPage } from "./checks/list-page";
 import { SharedCarPage } from "./checks/shared-car-page";
 import { VehiclePage } from "./checks/vehicle-page";
 import { MovePage, MovesPage } from "./moves-page";
+import { MoneyPage } from "./money-page";
 import { PlacesPage } from "./places/places-page";
+import { RefundsPage } from "./refunds-page";
 import { RulesHistoryPage } from "./rules/history-page";
 import { RulesPage } from "./rules/rules-page";
 import { StaffLogin } from "./staff-login";
@@ -28,6 +30,7 @@ export const adminApp: WebApp = {
     { to: "/vehicles", label: "adminVehicles" },
     { to: "/bank-accounts", label: "adminBankAccounts" },
     { to: "/transfers", label: "adminMoves" },
+    { to: "/refunds", label: "adminRefunds" },
     { to: "/vehicle-catalogue", label: "adminCatalogue" },
     { to: "/places", label: "adminPlaces" },
     { to: "/business-rules", label: "rules" },
@@ -50,6 +53,8 @@ export const adminApp: WebApp = {
     { path: "/shared-cars/:id", element: <SharedCarPage /> },
     { path: "/transfers", element: <MovesPage /> },
     { path: "/transfers/:id", element: <MovePage /> },
+    { path: "/refunds", element: <RefundsPage /> },
+    { path: "/bookings/:reference/money", element: <MoneyPage /> },
     { path: "/vehicle-catalogue", element: <CataloguePage /> },
     { path: "/places", element: <PlacesPage /> },
     { path: "/business-rules", element: <RulesPage /> },

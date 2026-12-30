@@ -1140,6 +1140,108 @@ class TextsEn extends Texts {
       'The time to answer is over, or you have already answered.';
 
   @override
+  String get cancelTitle => 'Cancel this booking?';
+
+  @override
+  String get cancelLink => 'Cancel this booking';
+
+  @override
+  String cancelFree(String time) {
+    return 'Free, because it is before $time.';
+  }
+
+  @override
+  String cancelLate(String time) {
+    return 'Free cancelling ended on $time.';
+  }
+
+  @override
+  String get cancelBackTo => 'The money goes back the way you paid.';
+
+  @override
+  String get cancelGone =>
+      'Your ticket stops working and others can book your place.';
+
+  @override
+  String cancelDo(String amount) {
+    return 'Cancel and refund $amount';
+  }
+
+  @override
+  String get cancelDoNone => 'Cancel without a refund';
+
+  @override
+  String get cancelKeep => 'Keep my booking';
+
+  @override
+  String get refundTitle => 'Refund';
+
+  @override
+  String get refundOnWay => 'On its way to you';
+
+  @override
+  String get refundBack => 'Paid back to you';
+
+  @override
+  String get refundCheck => 'We are checking this refund';
+
+  @override
+  String get refundRefused => 'This refund was not approved';
+
+  @override
+  String get refundCancelled => 'You cancelled the booking';
+
+  @override
+  String get refundCompany => 'The company cancelled the trip';
+
+  @override
+  String get refundTwice => 'You paid twice';
+
+  @override
+  String get refundLate => 'Your payment came too late';
+
+  @override
+  String get refundAmount => 'The amount was not right';
+
+  @override
+  String get refundApproved => 'Refund approved';
+
+  @override
+  String get refundSent => 'Sent to your bank';
+
+  @override
+  String get refundReceived => 'Money received';
+
+  @override
+  String get refundNotYet => 'Not yet';
+
+  @override
+  String get refundDepends => 'Depends on your bank';
+
+  @override
+  String get refundExtra => 'For an extra charge';
+
+  @override
+  String get refundTest =>
+      'Test only. No real money moves, because no payment company is connected yet.';
+
+  @override
+  String get refundNone => 'No refund is due for this booking.';
+
+  @override
+  String get mineDetails => 'Details';
+
+  @override
+  String get errorCancelChanged =>
+      'The refund has changed. Check the new amount.';
+
+  @override
+  String get errorCancelMove => 'Your van has changed. Answer that first.';
+
+  @override
+  String get errorCancelLate => 'This booking can no longer be cancelled.';
+
+  @override
   String get fileOpen => 'Open full size';
 
   @override
@@ -2047,7 +2149,7 @@ class TextsEn extends Texts {
 
   @override
   String get errorTripPassengers =>
-      'Passengers have booked this trip. It cannot be changed or cancelled here now.';
+      'Passengers have booked this trip, so it cannot be changed. You can cancel it, and they get the whole price back.';
 
   @override
   String get errorTripSamePlace => 'Choose two different places.';
@@ -2531,6 +2633,11 @@ class TextsEn extends Texts {
   @override
   String get moveReceiveHelp =>
       'For a moved passenger you get your own seat price, or what is left after the first commission if that is less. We never take commission twice.';
+
+  @override
+  String tripCancelRefund(String count) {
+    return 'Cancel this trip for good? Passengers: $count. They all get the whole price back, and you earn nothing from this trip.';
+  }
 
   @override
   String get shareCar => 'Share your car';

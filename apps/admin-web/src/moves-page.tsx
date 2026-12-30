@@ -91,6 +91,11 @@ function Shares({ money, booking, from, fromGets, to }: { money: Money; booking?
       />
       {difference === undefined && money.difference > 0 && <p className="text-orange-text">{t("moveDifferenceOpen")}</p>}
       <p className="text-sm text-muted">{t("moveOnce")}</p>
+      {booking && (
+        <Link to={`/bookings/${booking}/money`} className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
+          {t("moneyRecord")}
+        </Link>
+      )}
     </Panel>
   );
 }

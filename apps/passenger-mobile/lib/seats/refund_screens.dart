@@ -1,0 +1,195 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mobile_core/mobile_core.dart';
+
+import '../share/parts.dart' show Loaded, Panel;
+import 'data.dart';
+import 'parts.dart';
+
+const _muted = TextStyle(color: AppColors.muted);
+
+/// Shows what comes back before a paid booking is cancelled.
+class CancelScreen extends ConsumerStatefulWidget {
+  const CancelScreen(this.booking, {super.key});
+
+  final Booking booking;
+
+  @override
+  ConsumerState<CancelScreen> createState() => _CancelScreenState();
+}
+
+class _CancelScreenState extends ConsumerState<CancelScreen> {
+  bool _busy = false;
+
+  Future<void> _cancel(num refund) async {
+    final id = widget.booking.id;
+    final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
+    final router = GoRouter.of(context);
+    final texts = Texts.of(context);
+    setState(() => _busy = true);
+    try {
+      await ref.read(apiProvider).bookings.cancelBooking(id: id, body: BookingCancellationInput(refund: refund));
+      router.go('/bookings/$id');
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(errorText(texts, e))));
+    }
+    container
+      ..invalidate(bookingProvider(id))
+      ..invalidate(bookingsProvider)
+      ..invalidate(ticketsProvider(id))
+      ..invalidate(refundsProvider(id))
+      ..invalidate(hireRequestsProvider);
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final booking = widget.booking;
+    final terms = booking.cancellation;
+    final texts = Texts.of(context);
+    final format = Format.of(context);
+    if (booking.status == BookingStatus.cancelled) return CancelledScreen(booking);
+    if (terms == null) {
+      return StepScaffold(
+        title: texts.bookedReference(booking.reference),
+        footer: [FilledButton(onPressed: () => context.go('/my-trips'), child: Text(texts.mineTitle))],
+        children: [Text(texts.errorCancelLate)],
+      );
+    }
+    final free = format.dayTime(terms.freeUntil);
+    return StepScaffold(
+      title: texts.cancelTitle,
+      subtitle: texts.bookedReference(booking.reference),
+      footer: [
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+          onPressed: _busy ? null : () => _cancel(terms.refund),
+          child: Text(terms.refund > 0 ? texts.cancelDo(format.money(terms.refund)) : texts.cancelDoNone),
+        ),
+        OutlinedButton(onPressed: _busy ? null : () => context.go('/bookings/${booking.id}'), child: Text(texts.cancelKeep)),
+      ],
+      children: [
+        Panel(children: [RouteLines.booking(booking)]),
+        Panel(
+          children: [
+            Line(texts.movedPaid, format.money(terms.refund + terms.fee)),
+            Line(texts.movedFee, format.money(terms.fee)),
+            const Divider(height: 1),
+            Line(texts.movedBack, format.money(terms.refund), big: true),
+            Text(
+              [terms.fee == 0 ? texts.cancelFree(free) : texts.cancelLate(free), if (terms.refund > 0) texts.cancelBackTo].join(' '),
+              style: _muted,
+            ),
+          ],
+        ),
+        Text(texts.cancelGone, style: _muted),
+      ],
+    );
+  }
+}
+
+/// A booking that has ended, with the way of the money.
+class CancelledScreen extends StatelessWidget {
+  const CancelledScreen(this.booking, {super.key});
+
+  final Booking booking;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    return StepScaffold(
+      title: texts.bookedReference(booking.reference),
+      footer: [FilledButton(onPressed: () => context.go('/my-trips'), child: Text(texts.mineTitle))],
+      children: [
+        Heading(booking.move?.answer == BookingMoveAnswer.refused ? texts.movedRefused : texts.mineCancelled),
+        Panel(children: [RouteLines.booking(booking)]),
+        Refunds(booking.id, none: Text(texts.refundNone, style: _muted)),
+      ],
+    );
+  }
+}
+
+/// Every refund of a booking.
+class Refunds extends ConsumerWidget {
+  const Refunds(this.booking, {this.none = const SizedBox.shrink(), super.key});
+
+  final String booking;
+  final Widget none;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Loaded(
+    ref.watch(refundsProvider(booking)),
+    retry: () => ref.invalidate(refundsProvider(booking)),
+    builder: (refunds) => refunds.isEmpty
+        ? none
+        : Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: [for (final refund in refunds) _RefundPanel(refund)]),
+  );
+}
+
+class _RefundPanel extends StatelessWidget {
+  const _RefundPanel(this.refund);
+
+  final Refund refund;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    final format = Format.of(context);
+    final status = refund.status;
+    final received = status == RefundStatus.succeeded;
+    final sent = received || status == RefundStatus.sent;
+    final approved = sent || status == RefundStatus.approved;
+    final (sentAt, finishedAt) = (refund.sentAt, refund.finishedAt);
+    final state = switch (status) {
+      RefundStatus.approved || RefundStatus.sent => texts.refundOnWay,
+      RefundStatus.succeeded => texts.refundBack,
+      RefundStatus.rejected => texts.refundRefused,
+      _ => texts.refundCheck,
+    };
+    final reason = switch (refund.reason) {
+      RefundReason.moveRefused => texts.movedRefused,
+      RefundReason.tripCancelled => texts.refundCompany,
+      RefundReason.paidTwice => texts.refundTwice,
+      RefundReason.paidTooLate => texts.refundLate,
+      RefundReason.wrongAmount => texts.refundAmount,
+      _ => texts.refundCancelled,
+    };
+    return Panel(
+      children: [
+        Text(refund.extraCharge ? '$state · ${texts.refundExtra}' : state, style: _muted),
+        Text(format.money(refund.amount), style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800)),
+        _step(true, reason, format.dayTime(refund.createdAt)),
+        if (status != RefundStatus.rejected) ...[
+          _step(approved, texts.refundApproved, approved ? null : texts.refundNotYet),
+          _step(sent, texts.refundSent, sent && sentAt != null ? format.dayTime(sentAt) : texts.refundNotYet),
+          _step(received, texts.refundReceived, received && finishedAt != null ? format.dayTime(finishedAt) : texts.refundDepends),
+        ],
+        if (refund.paid != refund.amount) ...[
+          const Divider(height: 1),
+          Line(texts.movedPaid, format.money(refund.paid)),
+          Line(texts.movedFee, format.money(refund.paid - refund.amount)),
+        ],
+        if (refund.test) Text(texts.refundTest, style: const TextStyle(color: AppColors.orangeText)),
+      ],
+    );
+  }
+
+  Widget _step(bool done, String title, String? note) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 12,
+    children: [
+      Icon(done ? Icons.check_circle : Icons.circle_outlined, color: done ? AppColors.greenText : AppColors.muted),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: TextStyle(fontWeight: FontWeight.w600, color: done ? null : AppColors.muted)),
+            if (note != null) Text(note, style: _muted),
+          ],
+        ),
+      ),
+    ],
+  );
+}

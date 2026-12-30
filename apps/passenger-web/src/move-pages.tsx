@@ -192,27 +192,3 @@ function Refuse({ booking, move }: Step) {
     </>
   );
 }
-
-/** A booking that ended because the passenger refused the other van. */
-export function RefusedCard({ booking, move }: Step) {
-  const { t } = useTranslation();
-  const money = useMoney();
-  return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
-      <h1 className="text-2xl font-bold">{t("movedRefused")}</h1>
-      <p className="font-semibold text-muted">{t("bookedReference", { reference: booking.reference })}</p>
-      <Card className="flex flex-col gap-4">
-        <Facts
-          rows={[
-            [t("movedPaid"), money(booking.fare)],
-            [t("movedBack"), money(move.refund)],
-          ]}
-        />
-        <p className="text-muted">{t("movedRefusedHelp")}</p>
-      </Card>
-      <Button variant="outline" asChild>
-        <Link to="/my-trips">{t("mineTitle")}</Link>
-      </Button>
-    </div>
-  );
-}
