@@ -1,6 +1,5 @@
 import { Facts, Panel, Pill } from "@marketplace/design-system";
-import { api, hasCode, useCatalogue, useDates, useMoney, usePlaceName, Waiting } from "@marketplace/web-core";
-import { useQuery } from "@tanstack/react-query";
+import { hasCode, useCatalogue, useDates, useMoney, usePlaceName, Waiting } from "@marketplace/web-core";
 import { useTranslation } from "react-i18next";
 import { Link, useParams, useSearchParams } from "react-router";
 import { RouteLine } from "../route-line";
@@ -8,14 +7,12 @@ import { readSearch, writeSearch } from "../search";
 import { Closed } from "./cars-page";
 import { useLuggage } from "./ride-page";
 import { carName, type OfferDetail, wishes } from "./rides";
+import { SeatPicker } from "./seat-picker";
+import { useCarOffer } from "./use-rides";
 
 export function CarOfferPage() {
   const { id = "" } = useParams();
-  const { data, error, isFetching, refetch } = useQuery({
-    queryKey: ["car-offer", id],
-    queryFn: async ({ signal }) => (await api.GET("/api/v1/car-sharing/trips/{id}", { params: { path: { id } }, signal })).data ?? null,
-    retry: false,
-  });
+  const { data, error, isFetching, refetch } = useCarOffer(id);
   if (data) return <Details detail={data} />;
   if (hasCode(error, "CAR_SHARING_CLOSED")) return <Closed />;
   return <Waiting error={isFetching ? undefined : error} retry={refetch} own={{ TRIP_NOT_ON_SALE: "rideGone" }} />;
@@ -79,8 +76,8 @@ function Details({ detail }: { detail: OfferDetail }) {
                 <Pill tone="plain">{t("rideOffers")}</Pill>
               </span>
             )}
-            <p className="text-muted">{t("rideBookingLater")}</p>
           </Panel>
+          <SeatPicker detail={detail} on={on.id} off={off.id} />
           <Panel title={t("shareCarOwner")}>
             <p className="font-semibold">{offer.owner}</p>
             <p className="text-muted">{t("rideSince", { date: day(detail.ownerSince) })}</p>

@@ -5394,17 +5394,167 @@ abstract class Texts {
   /// **'All cars on {day}'**
   String rideBackToAll(String day);
 
-  /// No description provided for @rideBookingLater.
-  ///
-  /// In en, this message translates to:
-  /// **'Booking a car is not ready yet.'**
-  String get rideBookingLater;
-
   /// No description provided for @rideGone.
   ///
   /// In en, this message translates to:
   /// **'This trip cannot be booked any more. Look for another car.'**
   String get rideGone;
+
+  /// No description provided for @rideKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Not offered'**
+  String get rideKept;
+
+  /// No description provided for @rideBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book these seats'**
+  String get rideBook;
+
+  /// No description provided for @rideHoldNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seats are held for a few minutes while you pay.'**
+  String get rideHoldNote;
+
+  /// No description provided for @rideAllWomen.
+  ///
+  /// In en, this message translates to:
+  /// **'All passengers are women'**
+  String get rideAllWomen;
+
+  /// No description provided for @rideAllWomenNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'This owner takes women only. Tick the box, or look for another car.'**
+  String get rideAllWomenNeeded;
+
+  /// No description provided for @rideNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the owner of this car sees names and numbers, and only after you have paid.'**
+  String get rideNames;
+
+  /// No description provided for @rideFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Service fee'**
+  String get rideFee;
+
+  /// No description provided for @ridePriceFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'After you pay, the price is fixed.'**
+  String get ridePriceFixed;
+
+  /// No description provided for @rideCancelTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Full refund until {hours} hours before departure. After that, {percent}% of the fare.'**
+  String rideCancelTerms(String hours, String percent);
+
+  /// No description provided for @rideBookedCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Car {plate}, owner {owner}'**
+  String rideBookedCar(String plate, String owner);
+
+  /// No description provided for @rideCallOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Call the owner: {phone}'**
+  String rideCallOwner(String phone);
+
+  /// No description provided for @rideTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'Your ticket'**
+  String get rideTicket;
+
+  /// No description provided for @rideTicketShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show my ticket'**
+  String get rideTicketShow;
+
+  /// No description provided for @rideTicketHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this to the owner. It works once. Check the number plate before you get in.'**
+  String get rideTicketHelp;
+
+  /// No description provided for @rideBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'My car rides'**
+  String get rideBooked;
+
+  /// No description provided for @rideBookedNone.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not booked a car yet.'**
+  String get rideBookedNone;
+
+  /// No description provided for @rideVanTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Van bookings are in My trips'**
+  String get rideVanTrips;
+
+  /// No description provided for @rideSold.
+  ///
+  /// In en, this message translates to:
+  /// **'{booked} of {count} seats booked'**
+  String rideSold(String booked, String count);
+
+  /// No description provided for @ridePeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Passengers'**
+  String get ridePeople;
+
+  /// No description provided for @ridePeopleNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has paid for a seat yet.'**
+  String get ridePeopleNone;
+
+  /// No description provided for @ridePaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats that somebody is paying for now: {count}'**
+  String ridePaying(String count);
+
+  /// No description provided for @errorRideOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot book a seat in your own car.'**
+  String get errorRideOwn;
+
+  /// No description provided for @errorRidePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner has changed the price. Look at the trip again.'**
+  String get errorRidePrice;
+
+  /// No description provided for @errorRideSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Passengers have already booked more seats than this.'**
+  String get errorRideSold;
+
+  /// No description provided for @errorRideKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Passengers have asked for this trip, so it stays as it is.'**
+  String get errorRideKept;
+
+  /// No description provided for @errorRidePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Passengers have paid for this trip. Please contact support to cancel it.'**
+  String get errorRidePaid;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

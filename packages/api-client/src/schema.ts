@@ -1135,6 +1135,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/car-sharing/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Own bookings of shared cars, the newest first */
+        get: operations["listCarBookings"];
+        put?: never;
+        /** Hold seats in a shared car while the passenger pays. The same key gives the same booking */
+        post: operations["bookCarSeats"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/bookings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One own booking of a shared car, with its ticket */
+        get: operations["getCarBooking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/bookings/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give up seats that are not paid yet */
+        post: operations["cancelCarBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/car-sharing/cars/{vehicleId}/submit": {
         parameters: {
             query?: never;
@@ -1338,6 +1390,23 @@ export interface paths {
         put?: never;
         /** Cancel a trip, or skip a day of a weekly trip */
         post: operations["cancelCarTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/trips/{id}/passengers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who has paid for a seat on my trip */
+        get: operations["listCarTripPassengers"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2883,6 +2952,82 @@ export interface components {
              */
             startsOn: string;
         };
+        CarBooking: {
+            /** Format: date-time */
+            arrivesAt: string;
+            car: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            departsAt: string;
+            dropoff: components["schemas"]["CarBookingStop"];
+            fare: number;
+            /** @description Service fee of the platform */
+            fee: number;
+            /** Format: int32 */
+            freeCancellationHours: number;
+            from: components["schemas"]["PlaceName"];
+            /**
+             * Format: date-time
+             * @description Until when the seats are kept for the payment
+             */
+            heldUntil?: string;
+            /** Format: uuid */
+            id: string;
+            lateRefundPercent: number;
+            owner: string;
+            /** @description Only for a paid booking, until the trip is over */
+            ownerPhone?: string;
+            passengers: components["schemas"]["CarBookingPassenger"][];
+            pickup: components["schemas"]["CarBookingStop"];
+            reference: string;
+            /** @description Only for a paid booking */
+            registrationNumber?: string;
+            seatPrice: number;
+            /** @enum {string} */
+            status: "PENDING_PAYMENT" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "EXPIRED" | "NO_SHOW";
+            /** @description Only for a paid booking */
+            ticket?: components["schemas"]["CarTicket"];
+            to: components["schemas"]["PlaceName"];
+            total: number;
+            /** Format: uuid */
+            tripId: string;
+        };
+        CarBookingInput: {
+            /** @description Needed only when the owner takes women only */
+            allWomen: boolean;
+            /** Format: uuid */
+            dropoffStopId: string;
+            /** @description One for each seat */
+            passengers: components["schemas"]["CarBookingPassengerInput"][];
+            /** Format: uuid */
+            pickupStopId: string;
+            /** @description The price for a seat that the passenger saw. Refused when the owner has changed it */
+            seatPrice: number;
+            /** Format: uuid */
+            tripId: string;
+        };
+        CarBookingPassenger: {
+            fullName: string;
+            phone?: string;
+            seat: string;
+            /** Format: int32 */
+            seatNo: number;
+        };
+        CarBookingPassengerInput: {
+            fullName: string;
+            /** @description With the country, such as +94775550142 */
+            phone: string;
+            /** Format: int32 */
+            seatNo: number;
+        };
+        CarBookingStop: {
+            /** Format: date-time */
+            at: string;
+            /** Format: uuid */
+            id: string;
+            place: components["schemas"]["PlaceName"];
+        };
         CarFeature: {
             /** Format: uuid */
             id: string;
@@ -3022,6 +3167,8 @@ export interface components {
         CarSeat: {
             free: boolean;
             label: string;
+            /** @description False when the owner keeps this seat */
+            offered: boolean;
             /** Format: int32 */
             seatNo: number;
         };
@@ -3097,6 +3244,13 @@ export interface components {
             /** Format: uuid */
             placeId: string;
         };
+        /** @description One for all seats of the booking */
+        CarTicket: {
+            /** @description The text of the QR code */
+            qr: string;
+            /** @enum {string} */
+            status: "ISSUED" | "BOARDED" | "CANCELLED";
+        };
         CarTrip: {
             /** Format: date-time */
             arrivesAt: string;
@@ -3104,12 +3258,22 @@ export interface components {
             bagKg?: number;
             /** Format: int32 */
             bags?: number;
+            /**
+             * Format: int32
+             * @description Paid for
+             */
+            bookedSeats: number;
             commissionPercent: number;
             /** Format: date-time */
             departsAt: string;
             /** Format: int32 */
             detourKm: number;
             from: components["schemas"]["PlaceName"];
+            /**
+             * Format: int32
+             * @description Somebody is paying for them at this moment
+             */
+            heldSeats: number;
             /** Format: uuid */
             id: string;
             /**
@@ -3166,6 +3330,16 @@ export interface components {
             departsAt: string;
             journey: components["schemas"]["CarJourney"];
         };
+        CarTripPassenger: {
+            booking: string;
+            dropoff: components["schemas"]["CarBookingStop"];
+            fullName: string;
+            /** @description Until the trip is over */
+            phone?: string;
+            pickup: components["schemas"]["CarBookingStop"];
+            seat: string;
+            seatPrice: number;
+        };
         CarTripPlan: {
             active: boolean;
             /** @description The next days */
@@ -3184,6 +3358,8 @@ export interface components {
             weekdays: number[];
         };
         CarTripPlanDay: {
+            /** Format: int32 */
+            bookedSeats?: number;
             /** Format: date */
             date: string;
             /**
@@ -3824,6 +4000,11 @@ export interface components {
             checkoutUrl?: string;
             /** Format: uuid */
             id: string;
+            /**
+             * @description VAN: Seat Reservation and Full Van Hire
+             * @enum {string}
+             */
+            service: "VAN" | "CAR_SHARING";
             /** @enum {string} */
             status: "INITIATED" | "PENDING" | "SUCCESS" | "FAILED" | "EXPIRED" | "REFUND_PENDING" | "PARTIALLY_REFUNDED" | "REFUNDED";
             /** @description True when no real provider is connected and no money moves */
@@ -3837,6 +4018,11 @@ export interface components {
              * @description Set to pay an approved extra charge of the booking and not its fare
              */
             chargeId?: string;
+            /**
+             * @description Which service the booking belongs to. VAN when it is left out
+             * @enum {string}
+             */
+            service?: "VAN" | "CAR_SHARING";
             /** @description The version of the notice that the van may change, which the passenger accepted. Needed for seats, not for a whole van */
             transferNotice?: string;
         };
@@ -6343,6 +6529,96 @@ export interface operations {
             };
         };
     };
+    listCarBookings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarBooking"][];
+                };
+            };
+        };
+    };
+    bookCarSeats: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarBookingInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarBooking"];
+                };
+            };
+        };
+    };
+    getCarBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarBooking"];
+                };
+            };
+        };
+    };
+    cancelCarBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarBooking"];
+                };
+            };
+        };
+    };
     submitSharedCar: {
         parameters: {
             query?: never;
@@ -6718,6 +6994,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CarTrip"];
+                };
+            };
+        };
+    };
+    listCarTripPassengers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTripPassenger"][];
                 };
             };
         };

@@ -14,6 +14,10 @@ import { MyTripsPage } from "./my-trips-page";
 import { PayPage } from "./pay-page";
 import { ResultsPage } from "./results-page";
 import { TripPage } from "./trip-page";
+import { CarBookingPage } from "./rides/car-booking-page";
+import { CarCheckoutPage } from "./rides/car-checkout-page";
+import { CarPayPage } from "./rides/car-pay-page";
+import { CarRidesPage } from "./rides/car-rides-page";
 import { CarOfferPage } from "./rides/car-offer-page";
 import { CarsPage } from "./rides/cars-page";
 import { MyRidesPage } from "./rides/my-rides-page";
@@ -58,6 +62,10 @@ export const passengerApp: WebApp = {
     { path: "/my-trips", element: own(<MyTripsPage />) },
     { path: "/cars", element: <CarsPage /> },
     { path: "/cars/:id", element: <CarOfferPage /> },
+    { path: "/cars/:id/book", element: own(<CarCheckoutPage />) },
+    { path: "/car-bookings/:id/pay", element: own(<CarPayPage />) },
+    { path: "/car-bookings/:id", element: own(<CarBookingPage />) },
+    { path: "/my-car-rides", element: own(<CarRidesPage />) },
     { path: "/share-your-car/trips", element: own(<MyRidesPage />) },
     { path: "/share-your-car/trips/new", element: own(<NewRidePage />) },
     { path: "/share-your-car/trips/:id", element: own(<RidePage />) },

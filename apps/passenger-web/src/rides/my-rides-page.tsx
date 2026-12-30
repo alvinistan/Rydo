@@ -87,7 +87,7 @@ function RideCard({ ride, finished = false }: { ride: Ride; finished?: boolean }
       pill={finished ? <Pill tone="plain">{t("tripFinished")}</Pill> : <RidePill ride={ride} />}
       route={t("findTitle", { from: name(ride.from), to: name(ride.to) })}
     >
-      <span className="text-muted">{`${ride.vehicle}, ${t("tripSeatCount", { count: ride.seats })}`}</span>
+      <span className="text-muted">{`${ride.vehicle}, ${t("rideSold", { booked: ride.bookedSeats, count: ride.seats })}`}</span>
       {ride.problem && <span className="text-orange-text">{t(problems[ride.problem])}</span>}
     </Row>
   );

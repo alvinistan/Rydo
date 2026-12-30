@@ -4,6 +4,9 @@ class CarSeat {
   const CarSeat({
     required this.free,
     required this.label,
+
+    /// False when the owner keeps this seat
+    required this.offered,
     required this.seatNo,
     this.additionalProperties = const {},
   });
@@ -11,6 +14,7 @@ class CarSeat {
   factory CarSeat.fromJson(Map<String, Object?> json) => CarSeat(
     free: json["free"] as bool,
     label: json["label"] as String,
+    offered: json["offered"] as bool,
     seatNo: json["seatNo"] as int,
     additionalProperties: {
       for (final entry in json.entries)
@@ -22,9 +26,12 @@ class CarSeat {
 
   final String label;
 
+  /// False when the owner keeps this seat
+  final bool offered;
+
   final int seatNo;
 
-  static const _knownKeys = <String>{"free", "label", "seatNo"};
+  static const _knownKeys = <String>{"free", "label", "offered", "seatNo"};
 
   final Map<String, Object?> additionalProperties;
 
@@ -33,6 +40,7 @@ class CarSeat {
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "free": this.free,
     "label": this.label,
+    "offered": this.offered,
     "seatNo": this.seatNo,
   };
 }

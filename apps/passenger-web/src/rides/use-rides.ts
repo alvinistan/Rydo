@@ -1,6 +1,6 @@
 import { api } from "@marketplace/web-core";
 import { useQuery } from "@tanstack/react-query";
-import type { Choices, Plan, Ride } from "./rides";
+import type { CarBooking, Choices, OfferDetail, Plan, Ride } from "./rides";
 
 // Under the key of the registration, so that every change of the owner loads them again.
 const key = (...parts: unknown[]) => ["car-sharing-owner", ...parts];
@@ -9,6 +9,33 @@ export const useCarSharingOpen = () =>
   useQuery({
     queryKey: ["car-sharing-status"],
     queryFn: async ({ signal }) => (await api.GET("/api/v1/car-sharing/status", { signal })).data?.open ?? false,
+    retry: false,
+  });
+
+/** One shared car for passengers. Others book at the same time. */
+export const useCarOffer = (id: string) =>
+  useQuery<OfferDetail | null>({
+    queryKey: ["car-offer", id],
+    queryFn: async ({ signal }) => (await api.GET("/api/v1/car-sharing/trips/{id}", { params: { path: { id } }, signal })).data ?? null,
+    refetchInterval: 15_000,
+    retry: false,
+  });
+
+export const useCarBookings = () =>
+  useQuery<CarBooking[]>({ queryKey: ["car-bookings"], queryFn: async ({ signal }) => (await api.GET("/api/v1/car-sharing/bookings", { signal })).data ?? [], retry: false });
+
+export const useCarBooking = (id: string) =>
+  useQuery<CarBooking | null>({
+    queryKey: ["car-bookings", id],
+    queryFn: async ({ signal }) => (await api.GET("/api/v1/car-sharing/bookings/{id}", { params: { path: { id } }, signal })).data ?? null,
+    retry: false,
+  });
+
+/** Who has paid for a seat on my trip. */
+export const useRidePeople = (id: string) =>
+  useQuery({
+    queryKey: key("trips", id, "people"),
+    queryFn: async ({ signal }) => (await api.GET("/api/v1/car-sharing/owner/trips/{id}/passengers", { params: { path: { id } }, signal })).data ?? [],
     retry: false,
   });
 

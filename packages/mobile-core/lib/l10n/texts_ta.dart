@@ -3016,9 +3016,104 @@ class TextsTa extends Texts {
   }
 
   @override
-  String get rideBookingLater => 'கார் முன்பதிவு இன்னும் தயாராகவில்லை.';
-
-  @override
   String get rideGone =>
       'இந்தப் பயணத்தை இனி முன்பதிவு செய்ய முடியாது. வேறு காரைத் தேடுங்கள்.';
+
+  @override
+  String get rideKept => 'வழங்கப்படவில்லை';
+
+  @override
+  String get rideBook => 'இந்த இருக்கைகளை முன்பதிவு செய்யவும்';
+
+  @override
+  String get rideHoldNote =>
+      'நீங்கள் பணம் செலுத்தும் சில நிமிடங்களுக்கு உங்கள் இருக்கைகள் ஒதுக்கப்படும்.';
+
+  @override
+  String get rideAllWomen => 'பயணிகள் அனைவரும் பெண்கள்';
+
+  @override
+  String get rideAllWomenNeeded =>
+      'இந்த உரிமையாளர் பெண்களை மட்டுமே ஏற்றுகிறார். பெட்டியில் குறியிடவும் அல்லது வேறு காரைத் தேடவும்.';
+
+  @override
+  String get rideNames =>
+      'இந்தக் காரின் உரிமையாளர் மட்டுமே பெயர்களையும் எண்களையும் பார்ப்பார், அதுவும் நீங்கள் பணம் செலுத்திய பிறகே.';
+
+  @override
+  String get rideFee => 'சேவைக் கட்டணம்';
+
+  @override
+  String get ridePriceFixed => 'நீங்கள் பணம் செலுத்திய பிறகு விலை மாறாது.';
+
+  @override
+  String rideCancelTerms(String hours, String percent) {
+    return 'புறப்படுவதற்கு $hours மணி நேரம் முன்பு வரை முழுப் பணமும் திரும்பக் கிடைக்கும். அதன் பிறகு கட்டணத்தில் $percent%.';
+  }
+
+  @override
+  String rideBookedCar(String plate, String owner) {
+    return 'கார் $plate, உரிமையாளர் $owner';
+  }
+
+  @override
+  String rideCallOwner(String phone) {
+    return 'உரிமையாளரை அழைக்கவும்: $phone';
+  }
+
+  @override
+  String get rideTicket => 'உங்கள் டிக்கெட்';
+
+  @override
+  String get rideTicketShow => 'எனது டிக்கெட்டைக் காட்டு';
+
+  @override
+  String get rideTicketHelp =>
+      'இதை உரிமையாளரிடம் காட்டவும். இது ஒருமுறை மட்டுமே செல்லும். ஏறும் முன் வாகன எண்ணைச் சரிபார்க்கவும்.';
+
+  @override
+  String get rideBooked => 'எனது கார் பயணங்கள்';
+
+  @override
+  String get rideBookedNone => 'நீங்கள் இன்னும் கார் முன்பதிவு செய்யவில்லை.';
+
+  @override
+  String get rideVanTrips => 'வேன் முன்பதிவுகள் எனது பயணங்களில் உள்ளன';
+
+  @override
+  String rideSold(String booked, String count) {
+    return '$count இருக்கைகளில் $booked முன்பதிவாகியுள்ளன';
+  }
+
+  @override
+  String get ridePeople => 'பயணிகள்';
+
+  @override
+  String get ridePeopleNone =>
+      'இன்னும் யாரும் இருக்கைக்குப் பணம் செலுத்தவில்லை.';
+
+  @override
+  String ridePaying(String count) {
+    return 'இப்போது ஒருவர் பணம் செலுத்தும் இருக்கைகள்: $count';
+  }
+
+  @override
+  String get errorRideOwn =>
+      'உங்கள் சொந்தக் காரில் இருக்கையை முன்பதிவு செய்ய முடியாது.';
+
+  @override
+  String get errorRidePrice =>
+      'உரிமையாளர் விலையை மாற்றியுள்ளார். பயணத்தை மீண்டும் பார்க்கவும்.';
+
+  @override
+  String get errorRideSold =>
+      'பயணிகள் ஏற்கனவே இதைவிட அதிக இருக்கைகளை முன்பதிவு செய்துள்ளனர்.';
+
+  @override
+  String get errorRideKept =>
+      'பயணிகள் இந்தப் பயணத்தைக் கேட்டுள்ளனர், எனவே இது மாறாது.';
+
+  @override
+  String get errorRidePaid =>
+      'பயணிகள் இந்தப் பயணத்திற்குப் பணம் செலுத்தியுள்ளனர். ரத்துசெய்ய ஆதரவைத் தொடர்புகொள்ளவும்.';
 }

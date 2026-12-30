@@ -2978,9 +2978,102 @@ class TextsEn extends Texts {
   }
 
   @override
-  String get rideBookingLater => 'Booking a car is not ready yet.';
-
-  @override
   String get rideGone =>
       'This trip cannot be booked any more. Look for another car.';
+
+  @override
+  String get rideKept => 'Not offered';
+
+  @override
+  String get rideBook => 'Book these seats';
+
+  @override
+  String get rideHoldNote =>
+      'Your seats are held for a few minutes while you pay.';
+
+  @override
+  String get rideAllWomen => 'All passengers are women';
+
+  @override
+  String get rideAllWomenNeeded =>
+      'This owner takes women only. Tick the box, or look for another car.';
+
+  @override
+  String get rideNames =>
+      'Only the owner of this car sees names and numbers, and only after you have paid.';
+
+  @override
+  String get rideFee => 'Service fee';
+
+  @override
+  String get ridePriceFixed => 'After you pay, the price is fixed.';
+
+  @override
+  String rideCancelTerms(String hours, String percent) {
+    return 'Full refund until $hours hours before departure. After that, $percent% of the fare.';
+  }
+
+  @override
+  String rideBookedCar(String plate, String owner) {
+    return 'Car $plate, owner $owner';
+  }
+
+  @override
+  String rideCallOwner(String phone) {
+    return 'Call the owner: $phone';
+  }
+
+  @override
+  String get rideTicket => 'Your ticket';
+
+  @override
+  String get rideTicketShow => 'Show my ticket';
+
+  @override
+  String get rideTicketHelp =>
+      'Show this to the owner. It works once. Check the number plate before you get in.';
+
+  @override
+  String get rideBooked => 'My car rides';
+
+  @override
+  String get rideBookedNone => 'You have not booked a car yet.';
+
+  @override
+  String get rideVanTrips => 'Van bookings are in My trips';
+
+  @override
+  String rideSold(String booked, String count) {
+    return '$booked of $count seats booked';
+  }
+
+  @override
+  String get ridePeople => 'Passengers';
+
+  @override
+  String get ridePeopleNone => 'Nobody has paid for a seat yet.';
+
+  @override
+  String ridePaying(String count) {
+    return 'Seats that somebody is paying for now: $count';
+  }
+
+  @override
+  String get errorRideOwn => 'You cannot book a seat in your own car.';
+
+  @override
+  String get errorRidePrice =>
+      'The owner has changed the price. Look at the trip again.';
+
+  @override
+  String get errorRideSold =>
+      'Passengers have already booked more seats than this.';
+
+  @override
+  String get errorRideKept =>
+      'Passengers have asked for this trip, so it stays as it is.';
+
+  @override
+  String get errorRidePaid =>
+      'Passengers have paid for this trip. Please contact support to cancel it.';
 }

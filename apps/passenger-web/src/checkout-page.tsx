@@ -120,13 +120,13 @@ function Checkout({ detail, seats, me }: { detail: Detail; seats: Seat[]; me: Tr
 
 interface StopsProps {
   title: string;
-  stops: Detail["stops"];
+  stops: Pick<Detail["stops"][number], "id" | "place" | "at">[];
   value: string;
   onChange: (id: string) => void;
   name: (place: Detail["stops"][number]["place"]) => string;
 }
 
-function Stops({ title, stops, value, onChange, name }: StopsProps) {
+export function Stops({ title, stops, value, onChange, name }: StopsProps) {
   const { dayTime } = useDates();
   return (
     <fieldset className="flex flex-col gap-2">

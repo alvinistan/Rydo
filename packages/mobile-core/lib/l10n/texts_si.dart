@@ -2955,8 +2955,97 @@ class TextsSi extends Texts {
   }
 
   @override
-  String get rideBookingLater => 'කාරයක් වෙන් කිරීම තවම සූදානම් නැත.';
+  String get rideGone => 'මේ ගමන තවදුරටත් වෙන් කළ නොහැක. වෙනත් කාරයක් සොයන්න.';
 
   @override
-  String get rideGone => 'මේ ගමන තවදුරටත් වෙන් කළ නොහැක. වෙනත් කාරයක් සොයන්න.';
+  String get rideKept => 'ලබා නොදේ';
+
+  @override
+  String get rideBook => 'මෙම ආසන වෙන් කරන්න';
+
+  @override
+  String get rideHoldNote => 'ඔබ ගෙවන අතර මිනිත්තු කිහිපයකට ඔබේ ආසන රඳවා තබයි.';
+
+  @override
+  String get rideAllWomen => 'සියලු මගීන් කාන්තාවන්ය';
+
+  @override
+  String get rideAllWomenNeeded =>
+      'මෙම හිමිකරු කාන්තාවන් පමණක් රැගෙන යයි. කොටුව සලකුණු කරන්න, නැතහොත් වෙනත් කාරයක් සොයන්න.';
+
+  @override
+  String get rideNames =>
+      'නම් සහ අංක දකින්නේ මෙම කාරයේ හිමිකරු පමණි, ඒ ද ඔබ ගෙවූ පසුව පමණි.';
+
+  @override
+  String get rideFee => 'සේවා ගාස්තුව';
+
+  @override
+  String get ridePriceFixed => 'ඔබ ගෙවූ පසු මිල වෙනස් නොවේ.';
+
+  @override
+  String rideCancelTerms(String hours, String percent) {
+    return 'පිටත් වීමට පැය $hours කට පෙර දක්වා සම්පූර්ණ මුදල ආපසු ලැබේ. ඉන්පසු ගාස්තුවෙන් $percent%.';
+  }
+
+  @override
+  String rideBookedCar(String plate, String owner) {
+    return 'කාරය $plate, හිමිකරු $owner';
+  }
+
+  @override
+  String rideCallOwner(String phone) {
+    return 'හිමිකරු අමතන්න: $phone';
+  }
+
+  @override
+  String get rideTicket => 'ඔබේ ටිකට් පත';
+
+  @override
+  String get rideTicketShow => 'මගේ ටිකට් පත පෙන්වන්න';
+
+  @override
+  String get rideTicketHelp =>
+      'මෙය හිමිකරුට පෙන්වන්න. එය එක් වරක් පමණක් වලංගුය. නැගීමට පෙර වාහන අංකය පරීක්ෂා කරන්න.';
+
+  @override
+  String get rideBooked => 'මගේ කාර් ගමන්';
+
+  @override
+  String get rideBookedNone => 'ඔබ තවම කාරයක් වෙන් කර නැත.';
+
+  @override
+  String get rideVanTrips => 'වෑන් වෙන්කිරීම් මගේ ගමන් තුළ ඇත';
+
+  @override
+  String rideSold(String booked, String count) {
+    return 'ආසන $count න් $booked ක් වෙන් කර ඇත';
+  }
+
+  @override
+  String get ridePeople => 'මගීන්';
+
+  @override
+  String get ridePeopleNone => 'තවම කිසිවෙකු ආසනයකට ගෙවා නැත.';
+
+  @override
+  String ridePaying(String count) {
+    return 'දැන් කෙනෙකු ගෙවමින් සිටින ආසන: $count';
+  }
+
+  @override
+  String get errorRideOwn => 'ඔබේම කාරයේ ආසනයක් වෙන් කළ නොහැක.';
+
+  @override
+  String get errorRidePrice => 'හිමිකරු මිල වෙනස් කර ඇත. ගමන නැවත බලන්න.';
+
+  @override
+  String get errorRideSold => 'මගීන් දැනටමත් මෙයට වඩා ආසන වෙන් කර ඇත.';
+
+  @override
+  String get errorRideKept => 'මගීන් මෙම ගමන ඉල්ලා ඇත, එබැවින් එය එලෙසම පවතී.';
+
+  @override
+  String get errorRidePaid =>
+      'මගීන් මෙම ගමනට ගෙවා ඇත. අවලංගු කිරීමට සහාය අමතන්න.';
 }

@@ -11,10 +11,16 @@ class CarTrip {
     required this.arrivesAt,
     this.bagKg,
     this.bags,
+
+    /// Paid for
+    required this.bookedSeats,
     required this.commissionPercent,
     required this.departsAt,
     required this.detourKm,
     required this.from,
+
+    /// Somebody is paying for them at this moment
+    required this.heldSeats,
     required this.id,
 
     /// The most that this trip may offer
@@ -50,10 +56,12 @@ class CarTrip {
     arrivesAt: DateTime.parse(json["arrivesAt"] as String).toUtc(),
     bagKg: json.containsKey("bagKg") ? json["bagKg"] as int : null,
     bags: json.containsKey("bags") ? json["bags"] as int : null,
+    bookedSeats: json["bookedSeats"] as int,
     commissionPercent: json["commissionPercent"] as num,
     departsAt: DateTime.parse(json["departsAt"] as String).toUtc(),
     detourKm: json["detourKm"] as int,
     from: PlaceName.fromJson(json["from"] as Map<String, Object?>),
+    heldSeats: json["heldSeats"] as int,
     id: json["id"] as String,
     mostSeats: json["mostSeats"] as int,
     negotiable: json["negotiable"] as bool,
@@ -90,6 +98,9 @@ class CarTrip {
 
   final int? bags;
 
+  /// Paid for
+  final int bookedSeats;
+
   final num commissionPercent;
 
   final DateTime departsAt;
@@ -97,6 +108,9 @@ class CarTrip {
   final int detourKm;
 
   final PlaceName from;
+
+  /// Somebody is paying for them at this moment
+  final int heldSeats;
 
   final String id;
 
@@ -140,10 +154,12 @@ class CarTrip {
     "arrivesAt",
     "bagKg",
     "bags",
+    "bookedSeats",
     "commissionPercent",
     "departsAt",
     "detourKm",
     "from",
+    "heldSeats",
     "id",
     "mostSeats",
     "negotiable",
@@ -170,10 +186,12 @@ class CarTrip {
     "arrivesAt": this.arrivesAt.toUtc().toIso8601String(),
     if (this.bagKg != null) "bagKg": this.bagKg,
     if (this.bags != null) "bags": this.bags,
+    "bookedSeats": this.bookedSeats,
     "commissionPercent": this.commissionPercent,
     "departsAt": this.departsAt.toUtc().toIso8601String(),
     "detourKm": this.detourKm,
     "from": this.from.toJson(),
+    "heldSeats": this.heldSeats,
     "id": this.id,
     "mostSeats": this.mostSeats,
     "negotiable": this.negotiable,
