@@ -20,6 +20,10 @@ class Format {
     return DateTime(local.year, local.month, local.day, local.hour, local.minute);
   }
 
+  /// The moment at which the clock in Sri Lanka shows this time on this day.
+  static DateTime moment(DateTime day, TimeOfDay time) =>
+      DateTime.utc(day.year, day.month, day.day, time.hour, time.minute).subtract(_offset);
+
   /// Today there, without a time.
   static DateTime today() => DateUtils.dateOnly(there(DateTime.now()));
 

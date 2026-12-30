@@ -4,14 +4,20 @@ class PaymentInput {
   const PaymentInput({
     required this.bookingId,
 
-    /// The version of the notice that the van may change, which the passenger accepted
-    required this.transferNotice,
+    /// Set to pay an approved extra charge of the booking and not its fare
+    this.chargeId,
+
+    /// The version of the notice that the van may change, which the passenger accepted. Needed for seats, not for a whole van
+    this.transferNotice,
     this.additionalProperties = const {},
   });
 
   factory PaymentInput.fromJson(Map<String, Object?> json) => PaymentInput(
     bookingId: json["bookingId"] as String,
-    transferNotice: json["transferNotice"] as String,
+    chargeId: json.containsKey("chargeId") ? json["chargeId"] as String : null,
+    transferNotice: json.containsKey("transferNotice")
+        ? json["transferNotice"] as String
+        : null,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -20,10 +26,13 @@ class PaymentInput {
 
   final String bookingId;
 
-  /// The version of the notice that the van may change, which the passenger accepted
-  final String transferNotice;
+  /// Set to pay an approved extra charge of the booking and not its fare
+  final String? chargeId;
 
-  static const _knownKeys = <String>{"bookingId", "transferNotice"};
+  /// The version of the notice that the van may change, which the passenger accepted. Needed for seats, not for a whole van
+  final String? transferNotice;
+
+  static const _knownKeys = <String>{"bookingId", "chargeId", "transferNotice"};
 
   final Map<String, Object?> additionalProperties;
 
@@ -31,6 +40,7 @@ class PaymentInput {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "bookingId": this.bookingId,
-    "transferNotice": this.transferNotice,
+    if (this.chargeId != null) "chargeId": this.chargeId,
+    if (this.transferNotice != null) "transferNotice": this.transferNotice,
   };
 }

@@ -1428,6 +1428,474 @@ abstract class Texts {
   /// **'Evening'**
   String get findEvening;
 
+  /// No description provided for @hireFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find full vans'**
+  String get hireFind;
+
+  /// No description provided for @hireTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Full vans, {from} to {to}'**
+  String hireTitle(String from, String to);
+
+  /// No description provided for @hireCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Full vans at a fixed price: {count}'**
+  String hireCount(String count);
+
+  /// No description provided for @hireNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No full van has a fixed price on this day'**
+  String get hireNone;
+
+  /// No description provided for @hireThePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'the full van'**
+  String get hireThePrice;
+
+  /// No description provided for @hireOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Need something different?'**
+  String get hireOther;
+
+  /// No description provided for @hireOtherHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell owners your time, stops and bags. They send you a price.'**
+  String get hireOtherHelp;
+
+  /// No description provided for @hireAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask owners for a price'**
+  String get hireAsk;
+
+  /// No description provided for @hireOnlyYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your group travels'**
+  String get hireOnlyYou;
+
+  /// No description provided for @hireFirstNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This van can also be booked by the seat. The first confirmed booking decides, so pay to make it yours.'**
+  String get hireFirstNote;
+
+  /// No description provided for @hireButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Hire the full van'**
+  String get hireButton;
+
+  /// No description provided for @hireContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can the driver call?'**
+  String get hireContact;
+
+  /// No description provided for @hireVan.
+  ///
+  /// In en, this message translates to:
+  /// **'Full van'**
+  String get hireVan;
+
+  /// No description provided for @hirePeople.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} passengers'**
+  String hirePeople(String count);
+
+  /// No description provided for @hireHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'This van is held for {time}'**
+  String hireHeld(String time);
+
+  /// No description provided for @hirePayNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Online payment is not available yet. The van becomes free again when the time is over.'**
+  String get hirePayNotYet;
+
+  /// No description provided for @hireGiveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Give up this van'**
+  String get hireGiveUp;
+
+  /// No description provided for @hireOverHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The van is no longer held. Nothing was taken from you.'**
+  String get hireOverHelp;
+
+  /// No description provided for @hireBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your van is booked'**
+  String get hireBooked;
+
+  /// No description provided for @hireAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for a private van'**
+  String get hireAskTitle;
+
+  /// No description provided for @hireTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup time'**
+  String get hireTime;
+
+  /// No description provided for @hireBags.
+  ///
+  /// In en, this message translates to:
+  /// **'Large bags'**
+  String get hireBags;
+
+  /// No description provided for @hireSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle size'**
+  String get hireSize;
+
+  /// No description provided for @hireAnySize.
+  ///
+  /// In en, this message translates to:
+  /// **'Any size that fits'**
+  String get hireAnySize;
+
+  /// No description provided for @hireAc.
+  ///
+  /// In en, this message translates to:
+  /// **'Air conditioned'**
+  String get hireAc;
+
+  /// No description provided for @hireNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything owners should know?'**
+  String get hireNote;
+
+  /// No description provided for @hireSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to owners'**
+  String get hireSend;
+
+  /// No description provided for @hireFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free. You pay only if you accept a price.'**
+  String get hireFree;
+
+  /// No description provided for @hirePrices.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices for you: {count}'**
+  String hirePrices(String count);
+
+  /// No description provided for @hireWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'No price yet. Owners can answer until {time}.'**
+  String hireWaiting(String time);
+
+  /// No description provided for @hireValid.
+  ///
+  /// In en, this message translates to:
+  /// **'You can accept a price until {time}.'**
+  String hireValid(String time);
+
+  /// No description provided for @hireAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get hireAccept;
+
+  /// No description provided for @hireIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Included'**
+  String get hireIncluded;
+
+  /// No description provided for @hireExtra.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay extra'**
+  String get hireExtra;
+
+  /// No description provided for @hireFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel'**
+  String get hireFuel;
+
+  /// No description provided for @hireTolls.
+  ///
+  /// In en, this message translates to:
+  /// **'Tolls'**
+  String get hireTolls;
+
+  /// No description provided for @hireParking.
+  ///
+  /// In en, this message translates to:
+  /// **'Parking'**
+  String get hireParking;
+
+  /// No description provided for @hireWaitingHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting, hours: {count}'**
+  String hireWaitingHours(String count);
+
+  /// No description provided for @hireExtraHour.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} for each extra waiting hour'**
+  String hireExtraHour(String amount);
+
+  /// No description provided for @hireStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop asking'**
+  String get hireStop;
+
+  /// No description provided for @hireMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Your price requests'**
+  String get hireMine;
+
+  /// No description provided for @hireOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for prices'**
+  String get hireOpen;
+
+  /// No description provided for @hireEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get hireEnded;
+
+  /// No description provided for @hireSee.
+  ///
+  /// In en, this message translates to:
+  /// **'See the prices'**
+  String get hireSee;
+
+  /// No description provided for @hireBeingPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'You are paying this price'**
+  String get hireBeingPaid;
+
+  /// No description provided for @errorVanGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This van is no longer free. Choose another one.'**
+  String get errorVanGone;
+
+  /// No description provided for @errorVanSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'This van does not have enough seats.'**
+  String get errorVanSmall;
+
+  /// No description provided for @errorHireTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time at least 3 hours from now.'**
+  String get errorHireTime;
+
+  /// No description provided for @errorHirePaying.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already accepted a price. Pay or give up that booking first.'**
+  String get errorHirePaying;
+
+  /// No description provided for @errorHireMany.
+  ///
+  /// In en, this message translates to:
+  /// **'You have too many open requests. Stop one of them first.'**
+  String get errorHireMany;
+
+  /// No description provided for @errorHireEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'This request has already ended.'**
+  String get errorHireEnded;
+
+  /// No description provided for @errorBags.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from 0 to 100.'**
+  String get errorBags;
+
+  /// No description provided for @extraTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra charge'**
+  String get extraTitle;
+
+  /// No description provided for @extraMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra charges'**
+  String get extraMany;
+
+  /// No description provided for @extraAsks.
+  ///
+  /// In en, this message translates to:
+  /// **'{company} asks for'**
+  String extraAsks(String company);
+
+  /// No description provided for @extraRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is added unless you approve. The trip goes ahead either way.'**
+  String get extraRule;
+
+  /// No description provided for @extraApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve {amount}'**
+  String extraApprove(String amount);
+
+  /// No description provided for @extraReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not approve'**
+  String get extraReject;
+
+  /// No description provided for @extraAgreed.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed price'**
+  String get extraAgreed;
+
+  /// No description provided for @extraThis.
+  ///
+  /// In en, this message translates to:
+  /// **'This extra'**
+  String get extraThis;
+
+  /// No description provided for @extraEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Extras approved before'**
+  String get extraEarlier;
+
+  /// No description provided for @extraTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'New total'**
+  String get extraTotal;
+
+  /// No description provided for @extraLook.
+  ///
+  /// In en, this message translates to:
+  /// **'See and answer'**
+  String get extraLook;
+
+  /// No description provided for @extraWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your answer'**
+  String get extraWaiting;
+
+  /// No description provided for @extraApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved, not paid yet'**
+  String get extraApproved;
+
+  /// No description provided for @extraRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not approved'**
+  String get extraRejected;
+
+  /// No description provided for @extraPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get extraPaid;
+
+  /// No description provided for @extraGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This charge was already answered, paid or taken back.'**
+  String get extraGone;
+
+  /// No description provided for @extraPayNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Online payment is not available yet. Your approval is saved.'**
+  String get extraPayNotYet;
+
+  /// No description provided for @extraRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'This charge was taken back while you paid. The money goes back to you.'**
+  String get extraRefund;
+
+  /// No description provided for @extraWaitTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting time'**
+  String get extraWaitTime;
+
+  /// No description provided for @extraStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra stop'**
+  String get extraStop;
+
+  /// No description provided for @extraRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Change of route'**
+  String get extraRoute;
+
+  /// No description provided for @extraNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night charge'**
+  String get extraNight;
+
+  /// No description provided for @extraToll.
+  ///
+  /// In en, this message translates to:
+  /// **'Toll'**
+  String get extraToll;
+
+  /// No description provided for @extraParking.
+  ///
+  /// In en, this message translates to:
+  /// **'Parking'**
+  String get extraParking;
+
+  /// No description provided for @extraOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get extraOther;
+
+  /// No description provided for @extraTakenBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken back'**
+  String get extraTakenBack;
+
   /// No description provided for @fileOpen.
   ///
   /// In en, this message translates to:
@@ -3317,6 +3785,264 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'A trip of a daily service stays on its day. Choose a time on the same day.'**
   String get errorServiceDayFixed;
+
+  /// No description provided for @leadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Full van hire'**
+  String get leadTitle;
+
+  /// No description provided for @leadRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get leadRequests;
+
+  /// No description provided for @leadNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No open requests that your vans could drive. New ones appear here.'**
+  String get leadNone;
+
+  /// No description provided for @leadAnswerBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer by {time}'**
+  String leadAnswerBy(String time);
+
+  /// No description provided for @leadWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get leadWhen;
+
+  /// No description provided for @leadBags.
+  ///
+  /// In en, this message translates to:
+  /// **'Large bags: {count}'**
+  String leadBags(String count);
+
+  /// No description provided for @leadWants.
+  ///
+  /// In en, this message translates to:
+  /// **'Wants'**
+  String get leadWants;
+
+  /// No description provided for @leadDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get leadDistance;
+
+  /// No description provided for @leadKm.
+  ///
+  /// In en, this message translates to:
+  /// **'About {count} km'**
+  String leadKm(String count);
+
+  /// No description provided for @leadYourPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your price'**
+  String get leadYourPrice;
+
+  /// No description provided for @leadPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price for the trip, LKR'**
+  String get leadPrice;
+
+  /// No description provided for @leadWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting included, hours'**
+  String get leadWaiting;
+
+  /// No description provided for @leadExtraHour.
+  ///
+  /// In en, this message translates to:
+  /// **'Each extra hour, LKR'**
+  String get leadExtraHour;
+
+  /// No description provided for @leadGivesWay.
+  ///
+  /// In en, this message translates to:
+  /// **'This van also sells seats: {trip}, {time}.'**
+  String leadGivesWay(String trip, String time);
+
+  /// No description provided for @leadGivesWayHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has booked yet. That seat trip pauses while this customer pays, and is removed when the hire is confirmed.'**
+  String get leadGivesWayHelp;
+
+  /// No description provided for @leadFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel included'**
+  String get leadFuel;
+
+  /// No description provided for @leadTolls.
+  ///
+  /// In en, this message translates to:
+  /// **'Tolls included'**
+  String get leadTolls;
+
+  /// No description provided for @leadParking.
+  ///
+  /// In en, this message translates to:
+  /// **'Parking included'**
+  String get leadParking;
+
+  /// No description provided for @leadSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send price'**
+  String get leadSend;
+
+  /// No description provided for @leadDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Not interested'**
+  String get leadDismiss;
+
+  /// No description provided for @leadNoVan.
+  ///
+  /// In en, this message translates to:
+  /// **'None of your vans and drivers is free for this trip.'**
+  String get leadNoVan;
+
+  /// No description provided for @leadSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Price sent. The customer can accept it until {time}.'**
+  String leadSent(String time);
+
+  /// No description provided for @leadPaying.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer accepted your price and is paying.'**
+  String get leadPaying;
+
+  /// No description provided for @leadWon.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer hired your van. The trip is in your list of trips.'**
+  String get leadWon;
+
+  /// No description provided for @leadLost.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer did not take this price.'**
+  String get leadLost;
+
+  /// No description provided for @leadWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the price back'**
+  String get leadWithdraw;
+
+  /// No description provided for @leadPillSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Price sent'**
+  String get leadPillSent;
+
+  /// No description provided for @leadPillPaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Being paid'**
+  String get leadPillPaying;
+
+  /// No description provided for @leadPillWon.
+  ///
+  /// In en, this message translates to:
+  /// **'Hired'**
+  String get leadPillWon;
+
+  /// No description provided for @leadPillLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Not taken'**
+  String get leadPillLost;
+
+  /// No description provided for @errorLeadAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already sent a price for this trip.'**
+  String get errorLeadAnswered;
+
+  /// No description provided for @errorLeadTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer is paying this price, so it cannot be taken back.'**
+  String get errorLeadTaken;
+
+  /// No description provided for @errorLeadWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from 0 to 12.'**
+  String get errorLeadWaiting;
+
+  /// No description provided for @extraWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it for?'**
+  String get extraWhat;
+
+  /// No description provided for @extraAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount, LKR'**
+  String get extraAmount;
+
+  /// No description provided for @extraNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Short note for the passenger'**
+  String get extraNote;
+
+  /// No description provided for @extraMust.
+  ///
+  /// In en, this message translates to:
+  /// **'The passenger must approve it. They pay in the app.'**
+  String get extraMust;
+
+  /// No description provided for @extraSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to the passenger'**
+  String get extraSend;
+
+  /// No description provided for @extraBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Take back'**
+  String get extraBack;
+
+  /// No description provided for @extraAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the passenger'**
+  String get extraAsked;
+
+  /// No description provided for @errorExtraInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what it is for and enter an amount and a short note.'**
+  String get errorExtraInput;
+
+  /// No description provided for @errorExtraLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra charges can be sent until one day after the arrival.'**
+  String get errorExtraLate;
+
+  /// No description provided for @errorExtraMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait until the passenger has answered the other charges.'**
+  String get errorExtraMany;
 
   /// No description provided for @shareCar.
   ///

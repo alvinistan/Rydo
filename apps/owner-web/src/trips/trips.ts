@@ -22,10 +22,14 @@ export function kindOf(trip: Trip): { text: MessageKey; tone: PillTone } {
   if (trip.status === "CANCELLED") return { text: "tripCancelled", tone: "bad" };
   if (trip.status === "WITHDRAWN") return { text: "tripNotOnSale", tone: "plain" };
   if (trip.status === "PAUSED") return { text: "tripPaused", tone: "wait" };
-  if (trip.seatsBooked === trip.seats) return { text: "tripSoldOut", tone: "good" };
   const mode = trip.lockedMode ?? trip.mode;
+  if (trip.seatsBooked === trip.seats) return { text: mode === "PRIVATE_ONLY" ? "tripFullVan" : "tripSoldOut", tone: "good" };
   return { text: mode === "SEAT_ONLY" ? "tripSeatsOnly" : mode === "PRIVATE_ONLY" ? "tripFullVan" : "tripBoth", tone: "plain" };
 }
+
+/** One group has booked the whole van. */
+export const isHired = (trip: Trip) =>
+  (trip.lockedMode ?? trip.mode) === "PRIVATE_ONLY" && trip.seatsBooked > 0 && (trip.status === "PUBLISHED" || trip.status === "IN_PROGRESS" || trip.status === "COMPLETED");
 
 export const vanProblems = { NOT_APPROVED: "tripVanNotApproved", PAPERS_END: "tripVanPapers", BUSY: "tripBusy" } as const satisfies Record<NonNullable<VanChoice["problem"]>, MessageKey>;
 export const driverProblems = {
@@ -51,6 +55,9 @@ export const tripErrors = {
   SAME_PLACE: "errorTripSamePlace",
   PLACE_UNKNOWN: "errorTripPlace",
   PLACE_EXISTS: "errorTripStopExists",
+  TOO_LATE_FOR_CHARGE: "errorExtraLate",
+  TOO_MANY_CHARGES_OPEN: "errorExtraMany",
+  CHARGE_DECIDED: "extraGone",
 } as const satisfies Record<string, MessageKey>;
 
 // ---- the form
@@ -155,6 +162,11 @@ export function inputOf(form: TripForm, times: { departs: Date; arrives: Date } 
 export function earnings(form: TripForm, seats: number, percent: number) {
   const bySeats = form.mode === "PRIVATE_ONLY" ? 0 : (amount(form.seatPrice) ?? 0) * seats;
   const sum = form.mode === "PRIVATE_ONLY" ? (amount(form.vanPrice) ?? 0) : bySeats;
+  return { sum, ...shares(sum, percent) };
+}
+
+/** What the platform keeps and what the company gets, in whole cents. */
+export function shares(sum: number, percent: number) {
   const commission = Math.round(sum * percent) / 100;
-  return { sum, commission, rest: Math.round((sum - commission) * 100) / 100 };
+  return { commission, rest: Math.round((sum - commission) * 100) / 100 };
 }

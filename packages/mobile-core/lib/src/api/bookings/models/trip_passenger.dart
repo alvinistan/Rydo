@@ -8,9 +8,12 @@ class TripPassenger {
     required this.dropoff,
     required this.fare,
     required this.fullName,
+    required this.people,
     this.phone,
     required this.pickup,
-    required this.seat,
+
+    /// Empty for the contact person of a whole van
+    this.seat,
     this.additionalProperties = const {},
   });
 
@@ -19,9 +22,10 @@ class TripPassenger {
     dropoff: BookingStop.fromJson(json["dropoff"] as Map<String, Object?>),
     fare: json["fare"] as num,
     fullName: json["fullName"] as String,
+    people: json["people"] as int,
     phone: json.containsKey("phone") ? json["phone"] as String : null,
     pickup: BookingStop.fromJson(json["pickup"] as Map<String, Object?>),
-    seat: json["seat"] as String,
+    seat: json.containsKey("seat") ? json["seat"] as String : null,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -36,17 +40,21 @@ class TripPassenger {
 
   final String fullName;
 
+  final int people;
+
   final String? phone;
 
   final BookingStop pickup;
 
-  final String seat;
+  /// Empty for the contact person of a whole van
+  final String? seat;
 
   static const _knownKeys = <String>{
     "booking",
     "dropoff",
     "fare",
     "fullName",
+    "people",
     "phone",
     "pickup",
     "seat",
@@ -61,8 +69,9 @@ class TripPassenger {
     "dropoff": this.dropoff.toJson(),
     "fare": this.fare,
     "fullName": this.fullName,
+    "people": this.people,
     if (this.phone != null) "phone": this.phone,
     "pickup": this.pickup.toJson(),
-    "seat": this.seat,
+    if (this.seat != null) "seat": this.seat,
   };
 }

@@ -61,7 +61,8 @@ class CompanyTrips {
     /** Trips of the last 90 days and all that are planned, in the order of departure. */
     @Transactional(readOnly = true)
     List<View> list() {
-        return views(jdbc.sql(TripRepository.SELECT + "WHERE t.owner_id = ? AND t.departs_at > now() - interval '90 days' ORDER BY t.departs_at")
+        return views(jdbc.sql(TripRepository.SELECT + "WHERE t.owner_id = ? AND t.departs_at > now() - interval '90 days'"
+                        + " AND NOT (t.product_type = 'PRIVATE_HIRE' AND t.status = 'WITHDRAWN') ORDER BY t.departs_at")
                 .param(owners.current().id()).query(Trip.class).list());
     }
 
@@ -95,7 +96,7 @@ class CompanyTrips {
     /** Back to a draft, to change it. Only while nobody has booked. */
     View unpublish(UUID id) {
         var trip = own(owners.currentForChange().id(), id);
-        if (trip.status() != Status.PUBLISHED) {
+        if (trip.product() == Product.PRIVATE_HIRE || trip.status() != Status.PUBLISHED) {
             throw wrongStatus();
         }
         writer.takeOff(trip, Status.DRAFT, "UNPUBLISH", "Taken off sale", null, Actor.current()).ifPresent(driver -> tell(trip, driver, false));
@@ -105,7 +106,7 @@ class CompanyTrips {
     /** Trips with passengers cannot be cancelled here until refunds exist, because their money must go back. */
     View cancel(UUID id, String reason) {
         var trip = own(owners.currentForChange().id(), id);
-        if (trip.status() != Status.DRAFT && trip.status() != Status.PUBLISHED) {
+        if (trip.product() == Product.PRIVATE_HIRE || trip.status() != Status.DRAFT && trip.status() != Status.PUBLISHED) {
             throw wrongStatus();
         }
         writer.takeOff(trip, Status.CANCELLED, "CANCEL", reason, reason, Actor.current()).ifPresent(driver -> tell(trip, driver, false));

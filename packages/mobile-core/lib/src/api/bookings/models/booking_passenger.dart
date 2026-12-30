@@ -4,8 +4,10 @@ class BookingPassenger {
   const BookingPassenger({
     required this.fullName,
     this.phone,
-    required this.seat,
-    required this.seatNo,
+
+    /// Empty for the contact person of a whole van
+    this.seat,
+    this.seatNo,
     this.additionalProperties = const {},
   });
 
@@ -13,8 +15,8 @@ class BookingPassenger {
       BookingPassenger(
         fullName: json["fullName"] as String,
         phone: json.containsKey("phone") ? json["phone"] as String : null,
-        seat: json["seat"] as String,
-        seatNo: json["seatNo"] as int,
+        seat: json.containsKey("seat") ? json["seat"] as String : null,
+        seatNo: json.containsKey("seatNo") ? json["seatNo"] as int : null,
         additionalProperties: {
           for (final entry in json.entries)
             if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -25,9 +27,10 @@ class BookingPassenger {
 
   final String? phone;
 
-  final String seat;
+  /// Empty for the contact person of a whole van
+  final String? seat;
 
-  final int seatNo;
+  final int? seatNo;
 
   static const _knownKeys = <String>{"fullName", "phone", "seat", "seatNo"};
 
@@ -38,7 +41,7 @@ class BookingPassenger {
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "fullName": this.fullName,
     if (this.phone != null) "phone": this.phone,
-    "seat": this.seat,
-    "seatNo": this.seatNo,
+    if (this.seat != null) "seat": this.seat,
+    if (this.seatNo != null) "seatNo": this.seatNo,
   };
 }

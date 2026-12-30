@@ -384,6 +384,164 @@
   "errorPassengers": "Enter a number from 1 to 20.",
   "findAfternoon": "Afternoon",
   "findEvening": "Evening",
+  "hireFind": "Find full vans",
+  "hireTitle": "Full vans, {from} to {to}",
+  "@hireTitle": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "hireCount": "Full vans at a fixed price: {count}",
+  "@hireCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "hireNone": "No full van has a fixed price on this day",
+  "hireThePrice": "the full van",
+  "hireOther": "Need something different?",
+  "hireOtherHelp": "Tell owners your time, stops and bags. They send you a price.",
+  "hireAsk": "Ask owners for a price",
+  "hireOnlyYou": "Only your group travels",
+  "hireFirstNote": "This van can also be booked by the seat. The first confirmed booking decides, so pay to make it yours.",
+  "hireButton": "Hire the full van",
+  "hireContact": "Who can the driver call?",
+  "hireVan": "Full van",
+  "hirePeople": "{count} passengers",
+  "@hirePeople": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "hireHeld": "This van is held for {time}",
+  "@hireHeld": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hirePayNotYet": "Online payment is not available yet. The van becomes free again when the time is over.",
+  "hireGiveUp": "Give up this van",
+  "hireOverHelp": "The van is no longer held. Nothing was taken from you.",
+  "hireBooked": "Your van is booked",
+  "hireAskTitle": "Ask for a private van",
+  "hireTime": "Pickup time",
+  "hireBags": "Large bags",
+  "hireSize": "Vehicle size",
+  "hireAnySize": "Any size that fits",
+  "hireAc": "Air conditioned",
+  "hireNote": "Anything owners should know?",
+  "hireSend": "Send to owners",
+  "hireFree": "Free. You pay only if you accept a price.",
+  "hirePrices": "Prices for you: {count}",
+  "@hirePrices": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "hireWaiting": "No price yet. Owners can answer until {time}.",
+  "@hireWaiting": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hireValid": "You can accept a price until {time}.",
+  "@hireValid": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hireAccept": "Accept",
+  "hireIncluded": "Included",
+  "hireExtra": "You pay extra",
+  "hireFuel": "Fuel",
+  "hireTolls": "Tolls",
+  "hireParking": "Parking",
+  "hireWaitingHours": "Waiting, hours: {count}",
+  "@hireWaitingHours": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "hireExtraHour": "{amount} for each extra waiting hour",
+  "@hireExtraHour": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "hireStop": "Stop asking",
+  "hireMine": "Your price requests",
+  "hireOpen": "Waiting for prices",
+  "hireEnded": "Ended",
+  "hireSee": "See the prices",
+  "hireBeingPaid": "You are paying this price",
+  "errorVanGone": "This van is no longer free. Choose another one.",
+  "errorVanSmall": "This van does not have enough seats.",
+  "errorHireTime": "Choose a time at least 3 hours from now.",
+  "errorHirePaying": "You have already accepted a price. Pay or give up that booking first.",
+  "errorHireMany": "You have too many open requests. Stop one of them first.",
+  "errorHireEnded": "This request has already ended.",
+  "errorBags": "Enter a number from 0 to 100.",
+  "extraTitle": "Extra charge",
+  "extraMany": "Extra charges",
+  "extraAsks": "{company} asks for",
+  "@extraAsks": {
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "extraRule": "Nothing is added unless you approve. The trip goes ahead either way.",
+  "extraApprove": "Approve {amount}",
+  "@extraApprove": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "extraReject": "Do not approve",
+  "extraAgreed": "Agreed price",
+  "extraThis": "This extra",
+  "extraEarlier": "Extras approved before",
+  "extraTotal": "New total",
+  "extraLook": "See and answer",
+  "extraWaiting": "Waiting for your answer",
+  "extraApproved": "Approved, not paid yet",
+  "extraRejected": "Not approved",
+  "extraPaid": "Paid",
+  "extraGone": "This charge was already answered, paid or taken back.",
+  "extraPayNotYet": "Online payment is not available yet. Your approval is saved.",
+  "extraRefund": "This charge was taken back while you paid. The money goes back to you.",
+  "extraWaitTime": "Waiting time",
+  "extraStop": "Extra stop",
+  "extraRoute": "Change of route",
+  "extraNight": "Night charge",
+  "extraToll": "Toll",
+  "extraParking": "Parking",
+  "extraOther": "Something else",
+  "extraTakenBack": "Taken back",
   "fileOpen": "Open full size",
   "fileFailed": "The file cannot be shown.",
   "ownDashboard": "Dashboard",
@@ -954,6 +1112,87 @@
   "errorServiceDays": "Choose at least one day of the week.",
   "errorServiceDates": "The last day cannot be in the past or before the first day.",
   "errorServiceDayFixed": "A trip of a daily service stays on its day. Choose a time on the same day.",
+  "leadTitle": "Full van hire",
+  "leadRequests": "Requests",
+  "leadNone": "No open requests that your vans could drive. New ones appear here.",
+  "leadAnswerBy": "Answer by {time}",
+  "@leadAnswerBy": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "leadWhen": "When",
+  "leadBags": "Large bags: {count}",
+  "@leadBags": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "leadWants": "Wants",
+  "leadDistance": "Distance",
+  "leadKm": "About {count} km",
+  "@leadKm": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "leadYourPrice": "Your price",
+  "leadPrice": "Price for the trip, LKR",
+  "leadWaiting": "Waiting included, hours",
+  "leadExtraHour": "Each extra hour, LKR",
+  "leadGivesWay": "This van also sells seats: {trip}, {time}.",
+  "@leadGivesWay": {
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "leadGivesWayHelp": "Nobody has booked yet. That seat trip pauses while this customer pays, and is removed when the hire is confirmed.",
+  "leadFuel": "Fuel included",
+  "leadTolls": "Tolls included",
+  "leadParking": "Parking included",
+  "leadSend": "Send price",
+  "leadDismiss": "Not interested",
+  "leadNoVan": "None of your vans and drivers is free for this trip.",
+  "leadSent": "Price sent. The customer can accept it until {time}.",
+  "@leadSent": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "leadPaying": "The customer accepted your price and is paying.",
+  "leadWon": "The customer hired your van. The trip is in your list of trips.",
+  "leadLost": "The customer did not take this price.",
+  "leadWithdraw": "Take the price back",
+  "leadPillSent": "Price sent",
+  "leadPillPaying": "Being paid",
+  "leadPillWon": "Hired",
+  "leadPillLost": "Not taken",
+  "errorLeadAnswered": "You have already sent a price for this trip.",
+  "errorLeadTaken": "The customer is paying this price, so it cannot be taken back.",
+  "errorLeadWaiting": "Enter a number from 0 to 12.",
+  "extraWhat": "What is it for?",
+  "extraAmount": "Amount, LKR",
+  "extraNote": "Short note for the passenger",
+  "extraMust": "The passenger must approve it. They pay in the app.",
+  "extraSend": "Send to the passenger",
+  "extraBack": "Take back",
+  "extraAsked": "Waiting for the passenger",
+  "errorExtraInput": "Choose what it is for and enter an amount and a short note.",
+  "errorExtraLate": "Extra charges can be sent until one day after the arrival.",
+  "errorExtraMany": "Wait until the passenger has answered the other charges.",
   "shareCar": "Share your car",
   "shareTitle": "Going that way anyway? Share your car.",
   "shareNeeds": "What you need",

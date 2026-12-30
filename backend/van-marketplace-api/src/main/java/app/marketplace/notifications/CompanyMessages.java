@@ -5,11 +5,16 @@ import app.marketplace.common.config.MarketplaceProperties;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.drivers.DriverInvited;
 import app.marketplace.owners.BankAccountSent;
+import app.marketplace.privatehire.ChargeAsked;
 import app.marketplace.trips.TripDriverChanged;
 import app.marketplace.users.Accounts;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -53,10 +58,19 @@ class CompanyMessages {
             "ta", "இந்தப் பயணங்கள் இனி உங்களுடையவை அல்ல: %s, %4$d பயணங்கள், முதலாவது %2$s, வேன் %3$s.",
             "si", "මෙම ගමන් තවදුරටත් ඔබට අයත් නැත: %s, ගමන් %4$d, පළමුවැන්න %2$s, වෑන් %3$s.");
 
+    private static final Map<String, String> VAN_BOOKED = Map.of(
+            "en", "Booking %s is confirmed: %s, pickup %s, the full van %s. Your ticket is in the app.",
+            "ta", "முன்பதிவு %s உறுதியானது: %s, ஏறும் நேரம் %s, முழு வேன் %s. உங்கள் டிக்கெட் செயலியில் உள்ளது.",
+            "si", "වෙන්කිරීම %s තහවුරුයි: %s, නැගීමේ වේලාව %s, සම්පූර්ණ වෑන් %s. ඔබේ ටිකට් පත යෙදුමේ ඇත.");
     private static final Map<String, String> BOOKED = Map.of(
             "en", "Booking %s is confirmed: %s, pickup %s, van %s, seats %s. Your tickets are in the app.",
             "ta", "முன்பதிவு %s உறுதியானது: %s, ஏறும் நேரம் %s, வேன் %s, இருக்கைகள் %s. உங்கள் டிக்கெட்டுகள் செயலியில் உள்ளன.",
             "si", "වෙන්කිරීම %s තහවුරුයි: %s, නැගීමේ වේලාව %s, වෑන් %s, ආසන %s. ඔබේ ටිකට් යෙදුමේ ඇත.");
+
+    private static final Map<String, String> CHARGE_ASKED = Map.of(
+            "en", "%s asks for LKR %s extra for booking %s. You pay it only if you approve it under My trips.",
+            "ta", "முன்பதிவு %3$s க்கு %1$s கூடுதலாக LKR %2$s கேட்கிறது. எனது பயணங்களில் நீங்கள் ஏற்றால் மட்டுமே செலுத்துவீர்கள்.",
+            "si", "වෙන්කිරීම %3$s සඳහා %1$s අමතර LKR %2$s ක් ඉල්ලයි. මගේ ගමන් තුළ ඔබ අනුමත කළහොත් පමණක් ගෙවන්න.");
 
     private final SmsSender sms;
     private final Accounts accounts;
@@ -88,10 +102,16 @@ class CompanyMessages {
 
     @TransactionalEventListener
     void on(BookingConfirmed event) {
-        var seats = event.travellers().stream().map(BookingConfirmed.Traveller::seat).collect(Collectors.joining(", "));
-        accounts.find(event.passengerUserId()).ifPresent(user -> send(user.phone(), BOOKED.get(user.locale()).formatted(
+        var seats = event.travellers().stream().map(BookingConfirmed.Traveller::seat).filter(Objects::nonNull).collect(Collectors.joining(", "));
+        accounts.find(event.passengerUserId()).ifPresent(user -> send(user.phone(), (seats.isEmpty() ? VAN_BOOKED : BOOKED).get(user.locale()).formatted(
                 event.reference(), event.trip().route(user.locale()), DAY_AND_TIME.format(event.pickupAt().atZone(zone)),
                 event.trip().registrationNumber(), seats)));
+    }
+
+    @TransactionalEventListener
+    void on(ChargeAsked event) {
+        accounts.find(event.passengerUserId()).ifPresent(user -> send(user.phone(), CHARGE_ASKED.get(user.locale()).formatted(
+                event.company(), new DecimalFormat("#,##0.##", DecimalFormatSymbols.getInstance(Locale.ENGLISH)).format(event.amount()), event.bookingReference())));
     }
 
     private void send(String phone, String text) {

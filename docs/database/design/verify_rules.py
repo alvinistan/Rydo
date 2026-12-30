@@ -101,11 +101,12 @@ def confirm(c, trip, user, h, method='ONLINE'):
     if not row:
         return "HOLD_EXPIRED"
     b = one(c, """INSERT INTO bookings(reference,trip_id,original_trip_id,passenger_id,booking_type,payment_method,fare_amount,fare_breakdown,
-                    commission_rule_id,cancellation_rule_id,transfer_notice_version,status,confirmed_at)
+                    commission_rule_id,cancellation_rule_id,transfer_notice_version,passenger_count,status,confirmed_at)
                   SELECT %s,t.id,t.id,%s,h.hold_type,%s,
                     CASE h.hold_type WHEN 'SEAT' THEN t.seat_price * (SELECT count(*) FROM trip_seats WHERE hold_id=h.id) ELSE t.whole_vehicle_price END,
                     '{}', (business_rule('COMMISSION',t.owner_id,t.product_type,now())).id,
-                    (business_rule('CANCELLATION',t.owner_id,t.product_type,now())).id, 'v1', 'CONFIRMED', now()
+                    (business_rule('CANCELLATION',t.owner_id,t.product_type,now())).id, 'v1',
+                    CASE h.hold_type WHEN 'WHOLE_VEHICLE' THEN 4 END, 'CONFIRMED', now()
                   FROM trips t JOIN seat_holds h ON h.trip_id=t.id WHERE h.id=%s RETURNING id""", f"B{next(ids)}", user, method, h)
     c.execute("""INSERT INTO booking_seats(booking_id,trip_id,seat_no,seat_fare)
                  SELECT %s,s.trip_id,s.seat_no,t.seat_price FROM trip_seats s JOIN trips t ON t.id=s.trip_id WHERE s.hold_id=%s""", (b, h))
@@ -671,6 +672,9 @@ driver_user = one(root, "INSERT INTO users(phone) VALUES ('+94770000001') RETURN
 CHARGE = "INSERT INTO additional_charges(booking_id,charge_type,description,amount,requested_by,status,decided_by,decided_at) VALUES (%s,'WAITING','x',500,%s,'APPROVED',%s,now())"
 refused("13 the driver cannot approve an extra charge", errors.CheckViolation, (CHARGE, b, driver_user, driver_user))
 with connect() as c: check("13 the passenger can approve it", c.execute(CHARGE, (b, driver_user, user)).rowcount == 1)
+charge = one(root, "INSERT INTO additional_charges(booking_id,charge_type,description,amount,requested_by) VALUES (%s,'TOLL','x',300,%s) RETURNING id", b, driver_user); root.commit()
+refused("13 a charge cannot be paid before the approval", errors.CheckViolation, ("UPDATE additional_charges SET status='PAID',decided_by=%s,decided_at=now() WHERE id=%s", user, charge))
+refused("13 the amount of a charge cannot change", errors.CheckViolation, ("UPDATE additional_charges SET amount=400 WHERE id=%s", charge))
 LEDGER = "INSERT INTO ledger_entries(transaction_id,account,amount,description) VALUES (%s,%s,%s,'x')"
 x = uuid.uuid4()
 refused("   an unbalanced ledger transaction is refused", errors.CheckViolation, (LEDGER, x, "BANK", 100), (LEDGER, x, "OWNER_PAYABLE", -90))

@@ -93,6 +93,10 @@ marketplace:
   bookings:
     # How long the seats are kept while a passenger pays.
     hold-minutes: ${SEAT_HOLD_MINUTES:8}
+  hire:
+    # How long companies can send a price, and how long the passenger can decide after that.
+    answer-hours: ${HIRE_ANSWER_HOURS:24}
+    decision-hours: ${HIRE_DECISION_HOURS:12}
   payments:
     # PENDING: no payment gateway is connected. none, or sandbox for tests: nothing is charged, and the passenger
     # decides on a test page whether the payment works. Production refuses to start with it.

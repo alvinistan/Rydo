@@ -125,7 +125,8 @@ public class PlannedTrips {
                 // Somebody started to book in this moment.
                 return List.of();
             }
-        } else if (trip != null && trip.status() != Status.WITHDRAWN) {
+        } else if (trip != null && (trip.status() != Status.WITHDRAWN || seats.counts(List.of(trip.id())).containsKey(trip.id()))) {
+            // A withdrawn trip that still has its seats was booked once. It cannot start again.
             return List.of();
         }
         if (!runs || !departs.isAfter(Instant.now())) {

@@ -2,6 +2,7 @@ package app.marketplace.trips;
 
 import app.marketplace.common.error.ApiException;
 import app.marketplace.drivers.Drivers;
+import app.marketplace.inventory.Seats;
 import app.marketplace.locations.Places;
 import app.marketplace.owners.Owners;
 import app.marketplace.trips.TripDto.Mode;
@@ -33,6 +34,9 @@ public class TripSales {
     /** A trip that sells single seats at this moment. */
     public record Sale(UUID tripId, UUID ownerId, String product, BigDecimal seatPrice, Instant departsAt, List<Stop> stops) {}
 
+    /** A trip that sells its whole van at this moment. */
+    public record VanSale(UUID tripId, UUID ownerId, String product, BigDecimal price, int seats, Instant departsAt, List<Stop> stops) {}
+
     /** What a passenger with a booking sees of the trip. */
     public record Summary(
             UUID id, UUID ownerId, String product, String status, String company, String vehicle, String registrationNumber, String driver,
@@ -51,9 +55,11 @@ public class TripSales {
     private final Drivers drivers;
     private final TripVehicles vehicles;
     private final Places places;
+    private final Seats seats;
 
     TripSales(
-            JdbcClient jdbc, TripRepository trips, TripSearch search, Owners owners, Drivers drivers, TripVehicles vehicles, Places places) {
+            JdbcClient jdbc, TripRepository trips, TripSearch search, Owners owners, Drivers drivers, TripVehicles vehicles, Places places,
+            Seats seats) {
         this.jdbc = jdbc;
         this.trips = trips;
         this.search = search;
@@ -61,6 +67,7 @@ public class TripSales {
         this.drivers = drivers;
         this.vehicles = vehicles;
         this.places = places;
+        this.seats = seats;
     }
 
     /** Refuses a trip that is not on sale, and keeps the company from changing it until the transaction ends. */
@@ -73,6 +80,32 @@ public class TripSales {
             throw new ApiException(HttpStatus.CONFLICT, "SEATS_NOT_SOLD", "This trip does not sell single seats.");
         }
         return new Sale(tripId, trip.ownerId(), trip.product().name(), trip.seatPrice(), trip.departsAt(), stops(List.of(tripId)).get(tripId));
+    }
+
+    /** The same for the whole van at the fixed price of the company. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public VanSale van(UUID tripId) {
+        jdbc.sql("SELECT 1 FROM trips WHERE id = ? FOR SHARE").param(tripId).query(Integer.class).optional();
+        var offer = search.detail(tripId).offer();
+        if (offer.wholeVehiclePrice() == null) {
+            throw new ApiException(HttpStatus.CONFLICT, "VAN_NOT_FREE", "This van cannot be hired as a whole, or not any more.");
+        }
+        return vanSale(trips.find(tripId).orElseThrow());
+    }
+
+    /** A van that was reserved for one hire, from the moment its price was accepted. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public VanSale hire(UUID tripId) {
+        return vanSale(trips.findForChange(tripId).filter(trip -> trip.product() == TripDto.Product.PRIVATE_HIRE && trip.status() == TripDto.Status.PUBLISHED)
+                .orElseThrow());
+    }
+
+    private VanSale vanSale(Trip trip) {
+        // Its size, not what is free now: whether every seat is free is checked when the van is held.
+        var counts = seats.counts(List.of(trip.id())).get(trip.id());
+        return new VanSale(
+                trip.id(), trip.ownerId(), trip.product().name(), trip.wholeVehiclePrice(), counts.free() + counts.held() + counts.booked(),
+                trip.departsAt(), stops(List.of(trip.id())).get(trip.id()));
     }
 
     /** Before a booking is confirmed, so that confirmations and changes of one trip wait for each other. */

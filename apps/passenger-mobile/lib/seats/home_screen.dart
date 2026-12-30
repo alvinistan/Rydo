@@ -83,8 +83,8 @@ class _PassengerHomeState extends ConsumerState<PassengerHome> {
               spacing: 16,
               children: [
                 // Not removed for another service, so that nothing chosen is lost.
-                Offstage(offstage: _service != _Service.seats, child: const SearchForm()),
-                if (_service != _Service.seats)
+                Offstage(offstage: _service == _Service.car, child: SearchForm(van: _service == _Service.van)),
+                if (_service == _Service.car)
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(20),
@@ -92,9 +92,9 @@ class _PassengerHomeState extends ConsumerState<PassengerHome> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: 12,
                         children: [
-                          Heading(texts.goSoon(name(_service))),
+                          Heading(texts.goSoon(texts.goCar)),
                           Text(texts.goSoonHelp),
-                          if (_service == _Service.car) OutlinedButton(onPressed: () => context.push('/share'), child: Text(texts.shareCar)),
+                          OutlinedButton(onPressed: () => context.push('/share'), child: Text(texts.shareCar)),
                         ],
                       ),
                     ),
@@ -146,7 +146,10 @@ class _ServiceButton extends StatelessWidget {
 }
 
 class SearchForm extends StatefulWidget {
-  const SearchForm({super.key});
+  const SearchForm({super.key, required this.van});
+
+  /// Full vans for one group, not single seats.
+  final bool van;
 
   @override
   State<SearchForm> createState() => _SearchFormState();
@@ -170,7 +173,13 @@ class _SearchFormState extends State<SearchForm> {
     setState(() => _checked = true);
     if (_wrong) return;
     final search = Search(from: _from!.id, to: _to!.id, day: _date, people: _people);
-    context.push(address('/trips', {...search.query, if (daily) 'daily': '1'}));
+    context.push(address(widget.van ? '/full-van' : '/trips', {...search.query, if (daily) 'daily': '1'}));
+  }
+
+  /// The places can still be chosen there.
+  void _ask() {
+    final search = Search(from: _from?.id ?? '', to: _to?.id ?? '', day: _date, people: _people);
+    context.push(address('/hire', search.query));
   }
 
   Future<void> _choosePlace(String title, void Function(PlaceName place) save) async {
@@ -208,37 +217,17 @@ class _SearchFormState extends State<SearchForm> {
               const Divider(height: 1),
               _row(Icons.calendar_today_outlined, texts.goDate, format.day(_date), _chooseDay),
               const Divider(height: 1),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
-                child: Row(
-                  spacing: 16,
-                  children: [
-                    const Icon(Icons.person_outline, color: AppColors.muted),
-                    Expanded(child: Text(texts.goPassengers)),
-                    IconButton(
-                      tooltip: '${texts.goPassengers}: ${_people - 1}',
-                      onPressed: _people > 1 ? () => setState(() => _people--) : null,
-                      icon: const Icon(Icons.remove_circle_outline),
-                    ),
-                    Semantics(
-                      liveRegion: true,
-                      child: Text('$_people', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-                    ),
-                    IconButton(
-                      tooltip: '${texts.goPassengers}: ${_people + 1}',
-                      onPressed: _people < Search.mostPeople ? () => setState(() => _people++) : null,
-                      icon: const Icon(Icons.add_circle_outline),
-                    ),
-                  ],
-                ),
-              ),
+              Counter(Icons.person_outline, texts.goPassengers, _people, 1, Search.mostPeople, (n) => setState(() => _people = n)),
             ],
           ),
         ),
         if (_checked && _wrong)
           Semantics(liveRegion: true, child: Text(texts.goPlaces, style: const TextStyle(color: AppColors.danger))),
-        FilledButton.icon(onPressed: _find, icon: const Icon(Icons.search), label: Text(texts.goFind)),
-        OutlinedButton.icon(
+        FilledButton.icon(onPressed: _find, icon: const Icon(Icons.search), label: Text(widget.van ? texts.hireFind : texts.goFind)),
+        if (widget.van)
+          OutlinedButton.icon(onPressed: _ask, icon: const Icon(Icons.request_quote_outlined), label: Text(texts.hireAsk))
+        else
+          OutlinedButton.icon(
           onPressed: () => _find(daily: true),
           icon: const Icon(Icons.calendar_today_outlined),
           label: Text(texts.goDaily),

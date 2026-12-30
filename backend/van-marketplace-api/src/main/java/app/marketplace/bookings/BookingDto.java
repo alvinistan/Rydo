@@ -3,6 +3,7 @@ package app.marketplace.bookings;
 import app.marketplace.locations.Places;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -32,24 +33,35 @@ final class BookingDto {
             @NotNull UUID tripId, @NotNull UUID pickupStopId, @NotNull UUID dropoffStopId,
             @Schema(description = "One for each seat") @NotEmpty @Size(max = 20) List<@Valid @NotNull PassengerInput> passengers) {}
 
+    @Schema(name = "BookingType")
+    enum Type { SEAT, WHOLE_VEHICLE }
+
+    @Schema(name = "VanBookingInput")
+    record VanInput(
+            @NotNull UUID tripId, @NotNull UUID pickupStopId, @NotNull UUID dropoffStopId, @NotNull @Min(1) @Max(100) Integer passengers,
+            @Schema(description = "The person whom the driver can call") @NotBlank @Size(max = 100) String fullName,
+            @Schema(description = "With the country, such as +94775550142") @NotNull @Pattern(regexp = "\\+[1-9]\\d{7,14}") String phone) {}
+
     @Schema(name = "BookingStop")
     record StopView(@NotNull Places.Name place, @NotNull Instant at) {}
 
     @Schema(name = "BookingPassenger")
-    record PassengerView(@NotNull Integer seatNo, @NotNull String seat, @NotNull String fullName, String phone) {}
+    record PassengerView(Integer seatNo, @Schema(description = "Empty for the contact person of a whole van") String seat, @NotNull String fullName, String phone) {}
 
     @Schema(name = "Booking")
     record View(
-            @NotNull UUID id, @NotNull String reference, @NotNull Status status, @NotNull UUID tripId, @NotNull String product, @NotNull String company,
+            @NotNull UUID id, @NotNull String reference, @NotNull Type type, @NotNull Status status, @NotNull UUID tripId, @NotNull String product, @NotNull String company,
             @NotNull String vehicle, @Schema(description = "Only for a confirmed booking") String registrationNumber,
             @Schema(description = "Only for a confirmed booking") String driver, @NotNull Places.Name from, @NotNull Places.Name to,
             @NotNull Instant departsAt, @NotNull Instant arrivesAt, @NotNull StopView pickup, @NotNull StopView dropoff,
-            @NotNull List<PassengerView> passengers, @NotNull BigDecimal seatPrice, @NotNull BigDecimal fare,
+            @NotNull List<PassengerView> passengers, @NotNull Integer passengerCount,
+            @Schema(description = "Empty for a whole van") BigDecimal seatPrice, @NotNull BigDecimal fare,
             @Schema(description = "Until when the seats are kept for the payment") Instant heldUntil, @NotNull Integer freeCancellationHours,
             @NotNull BigDecimal lateRefundPercent, @NotNull Instant createdAt) {}
 
     @Schema(name = "TripPassenger")
     record TripPassenger(
-            @NotNull String booking, @NotNull String seat, @NotNull String fullName, String phone, @NotNull StopView pickup, @NotNull StopView dropoff,
+            @NotNull String booking, @Schema(description = "Empty for the contact person of a whole van") String seat, @NotNull Integer people,
+            @NotNull String fullName, String phone, @NotNull StopView pickup, @NotNull StopView dropoff,
             @NotNull BigDecimal fare) {}
 }

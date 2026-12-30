@@ -53,6 +53,11 @@ public class Routes {
         });
     }
 
+    @Transactional(readOnly = true)
+    public int kilometresBetween(UUID originId, UUID destinationId) {
+        return travel(originId, destinationId).distanceKm();
+    }
+
     /** The same answer without saving anything, because anybody may ask. */
     @Transactional(readOnly = true)
     TravelView travel(UUID originId, UUID destinationId) {

@@ -8,6 +8,8 @@ export type Offer = Schemas["TripOffer"];
 export type Seat = Schemas["TripSeat"];
 export type Detail = Schemas["TripOfferDetail"];
 export type Booking = Schemas["Booking"];
+export type HireRequest = Schemas["HireRequest"];
+export type Quote = Schemas["HireQuote"];
 
 /** The version of the text "noticeText". The server accepts only the current one. */
 export const TRANSFER_NOTICE = "2026-12";
@@ -20,6 +22,14 @@ export const bookingErrors = {
   TOO_MANY_UNPAID: "errorManyUnpaid",
   PAYMENTS_NOT_AVAILABLE: "payNotYet",
   BOOKING_NOT_PAYABLE: "payOver",
+  VAN_NOT_FREE: "errorVanGone",
+  QUOTE_GONE: "errorVanGone",
+  TOO_MANY_PASSENGERS: "errorVanSmall",
+  REQUEST_BEING_PAID: "errorHirePaying",
+  REQUEST_ENDED: "errorHireEnded",
+  TOO_MANY_REQUESTS_OPEN: "errorHireMany",
+  TIMES_WRONG: "errorHireTime",
+  SAME_PLACE: "goPlaces",
 } as const satisfies Record<string, MessageKey>;
 
 export function useOffer(id: string) {
@@ -28,6 +38,28 @@ export function useOffer(id: string) {
     queryFn: async ({ signal }) => (await api.GET("/api/v1/trips/{id}/offer", { params: { path: { id } }, signal })).data,
     // Others book at the same time.
     refetchInterval: 15_000,
+    retry: false,
+  });
+}
+
+export function useHireRequest(id: string) {
+  return useQuery({
+    queryKey: ["hire-requests", id],
+    queryFn: async ({ signal }) => (await api.GET("/api/v1/private-hires/requests/{id}", { params: { path: { id } }, signal })).data,
+    // Owners may answer at any time.
+    refetchInterval: 15_000,
+    retry: false,
+  });
+}
+
+/** Extra charges of a hired van, the newest first. */
+export function useCharges(booking: string, enabled = true) {
+  return useQuery({
+    queryKey: ["charges", booking],
+    queryFn: async ({ signal }) => (await api.GET("/api/v1/bookings/{id}/additional-charges", { params: { path: { id: booking } }, signal })).data ?? [],
+    // The company may ask at any time during the trip.
+    refetchInterval: 30_000,
+    enabled,
     retry: false,
   });
 }

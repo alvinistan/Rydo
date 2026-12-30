@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-100 tables, grouped by owning module. Only the owning module writes to a table.
+101 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -865,6 +865,7 @@ Seat and whole-vehicle bookings. Fare is calculated by the server and frozen whe
 | payment_method | text | no |  |  |  |
 | pickup_stop_id | uuid | yes |  | FK trip_stops |  |
 | dropoff_stop_id | uuid | yes |  | FK trip_stops |  |
+| passenger_count | smallint | yes |  |  | How many travel in a van that is booked as a whole. Its seats have no names. |
 | fare_amount | numeric(12,2) | no |  |  |  |
 | fare_breakdown | jsonb | no |  |  |  |
 | commission_rule_id | uuid | no |  | FK business_rules | The rule in force when the booking was made. Later rule changes do not affect the booking. |
@@ -879,8 +880,10 @@ Seat and whole-vehicle bookings. Fare is calculated by the server and frozen whe
 - Unique: `UNIQUE (id, trip_id)`
 - Unique: `UNIQUE (reference)`
 - Check: `CHECK (((booking_type <> 'SEAT'::text) OR (status = ANY (ARRAY['PENDING_PAYMENT'::text, 'CANCELLED'::text, 'EXPIRED'::text])) OR (transfer_notice_version IS NOT NULL)))`
+- Check: `CHECK (((booking_type = 'SEAT'::text) OR (passenger_count IS NOT NULL)))`
 - Check: `CHECK ((booking_type = ANY (ARRAY['SEAT'::text, 'WHOLE_VEHICLE'::text])))`
 - Check: `CHECK ((fare_amount > (0)::numeric))`
+- Check: `CHECK ((passenger_count > 0))`
 - Check: `CHECK ((payment_method = ANY (ARRAY['ONLINE'::text, 'CASH'::text])))`
 - Check: `CHECK ((status = ANY (ARRAY['PENDING_PAYMENT'::text, 'CONFIRMED'::text, 'COMPLETED'::text, 'CANCELLED'::text, 'EXPIRED'::text, 'NO_SHOW'::text])))`
 
@@ -1004,50 +1007,64 @@ A passenger asking for a whole vehicle.
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
 | passenger_id | uuid | no |  | FK users |  |
-| pickup_label | text | no |  |  |  |
-| pickup_geo | geography(Point,4326) | no |  |  |  |
-| destination_label | text | no |  |  |  |
-| destination_geo | geography(Point,4326) | no |  |  |  |
+| origin_id | uuid | no |  | FK locations |  |
+| destination_id | uuid | no |  | FK locations |  |
 | departs_at | timestamp with time zone | no |  |  |  |
-| returns_at | timestamp with time zone | yes |  |  |  |
+| arrives_at | timestamp with time zone | no |  |  | Estimated from the route. The van and the driver are reserved until then. |
 | passenger_count | smallint | no |  |  |  |
-| luggage_note | text | yes |  |  |  |
+| large_bags | smallint | no | `0` |  |  |
 | category_id | uuid | yes |  | FK vehicle_categories |  |
-| air_conditioned | boolean | yes |  |  |  |
-| preferences | jsonb | no | `'{}'::jsonb` |  |  |
+| air_conditioned | boolean | no | `false` |  |  |
+| note | text | yes |  |  |  |
 | status | text | no | `'OPEN'::text` |  |  |
-| expires_at | timestamp with time zone | no |  |  |  |
+| answers_until | timestamp with time zone | no |  |  | Companies can send a price until then. The passenger can accept one until prices_until. |
+| prices_until | timestamp with time zone | no |  |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
+- Check: `CHECK (((answers_until <= prices_until) AND (prices_until <= departs_at)))`
+- Check: `CHECK ((arrives_at > departs_at))`
+- Check: `CHECK ((large_bags >= 0))`
+- Check: `CHECK ((origin_id <> destination_id))`
 - Check: `CHECK ((passenger_count > 0))`
-- Check: `CHECK ((status = ANY (ARRAY['OPEN'::text, 'QUOTED'::text, 'ACCEPTED'::text, 'EXPIRED'::text, 'CANCELLED'::text])))`
+- Check: `CHECK ((status = ANY (ARRAY['OPEN'::text, 'ACCEPTED'::text, 'EXPIRED'::text, 'CANCELLED'::text])))`
 
 ### fare_quotes
 
-Owner offers. Accepting one creates a PRIVATE_HIRE trip and its whole-vehicle booking.
+Prices of companies. Accepting one creates a PRIVATE_HIRE trip and its whole-vehicle booking, which the passenger then pays.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
 | request_id | uuid | no |  | FK private_hire_requests |  |
-| owner_id | uuid | no |  | FK vehicles |  |
+| owner_id | uuid | no |  | FK drivers; FK vehicles |  |
 | vehicle_id | uuid | no |  | FK vehicles |  |
-| pricing_type | text | no |  |  |  |
+| driver_id | uuid | no |  | FK drivers |  |
 | total_amount | numeric(12,2) | no |  |  |  |
-| per_km_rate | numeric(12,2) | yes |  |  |  |
-| minimum_fare | numeric(12,2) | yes |  |  |  |
-| waiting_rate_per_hour | numeric(12,2) | yes |  |  |  |
-| breakdown | jsonb | no |  |  |  |
-| status | text | no | `'OFFERED'::text` |  |  |
-| valid_until | timestamp with time zone | no |  |  |  |
+| fuel_included | boolean | no |  |  |  |
+| tolls_included | boolean | no |  |  |  |
+| parking_included | boolean | no |  |  |  |
+| waiting_hours_included | smallint | no | `0` |  |  |
+| extra_hour_price | numeric(12,2) | yes |  |  |  |
+| status | text | no | `'OFFERED'::text` |  | ACCEPTED from the moment the passenger starts to pay. It goes back to OFFERED when the payment does not come. |
 | trip_id | uuid | yes |  | FK trips |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
 - Unique: `UNIQUE (trip_id)`
-- Check: `CHECK (((pricing_type <> 'PER_KM'::text) OR (per_km_rate IS NOT NULL)))`
-- Check: `CHECK ((pricing_type = ANY (ARRAY['FIXED'::text, 'PER_KM'::text])))`
+- Check: `CHECK (((status = 'ACCEPTED'::text) = (trip_id IS NOT NULL)))`
+- Check: `CHECK (((waiting_hours_included >= 0) AND (waiting_hours_included <= 48)))`
+- Check: `CHECK ((extra_hour_price > (0)::numeric))`
 - Check: `CHECK ((status = ANY (ARRAY['OFFERED'::text, 'ACCEPTED'::text, 'DECLINED'::text, 'EXPIRED'::text, 'WITHDRAWN'::text])))`
 - Check: `CHECK ((total_amount > (0)::numeric))`
+
+### private_hire_dismissals
+
+Requests that a company does not want to answer. They leave its list.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| request_id | uuid | no |  | PK; FK private_hire_requests |  |
+| owner_id | uuid | no |  | PK; FK owners |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
 
 ### additional_charges
 
@@ -1066,6 +1083,7 @@ Extras, payable only after the passenger who made the booking approves them.
 | decided_at | timestamp with time zone | yes |  |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
+- Unique: `UNIQUE (id, booking_id)`
 - Check: `CHECK (((status <> ALL (ARRAY['APPROVED'::text, 'PAID'::text])) OR ((decided_by IS NOT NULL) AND (decided_at IS NOT NULL))))`
 - Check: `CHECK ((amount > (0)::numeric))`
 - Check: `CHECK ((charge_type = ANY (ARRAY['WAITING'::text, 'EXTRA_STOP'::text, 'ROUTE_CHANGE'::text, 'NIGHT'::text, 'TOLL'::text, 'PARKING'::text, 'OTHER'::text])))`
@@ -1101,8 +1119,8 @@ Online payment attempts. Status changes only from a validated provider message o
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
-| booking_id | uuid | yes |  | FK bookings |  |
-| additional_charge_id | uuid | yes |  | FK additional_charges |  |
+| booking_id | uuid | yes |  | FK additional_charges; FK bookings |  |
+| additional_charge_id | uuid | yes |  | FK additional_charges | Set when this pays an extra charge of the booking and not the fare. |
 | provider | text | no |  |  |  |
 | provider_reference | text | yes |  |  |  |
 | amount | numeric(12,2) | no |  |  |  |

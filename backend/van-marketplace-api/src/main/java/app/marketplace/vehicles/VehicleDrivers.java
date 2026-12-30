@@ -54,7 +54,9 @@ class VehicleDrivers {
         if (until != null && !until.isAfter(from)) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "DATES_WRONG", "Check the two dates.");
         }
+        // The vehicle first and then the driver, so that two vehicles that want one driver at the same moment wait for each other.
         jdbc.sql("SELECT 1 FROM vehicles WHERE id = ? FOR UPDATE").param(vehicleId).query(Integer.class).single();
+        jdbc.sql("SELECT 1 FROM (SELECT pg_advisory_xact_lock(hashtextextended(?, 0))) x").param(driver.id().toString()).query(Integer.class).single();
         // The new choice wins: it ends what it replaces on this vehicle.
         end("vehicle_id = :vehicle AND (driver_id = :driver OR (:primary AND assignment_role = 'PRIMARY'))", from,
                 Map.of("vehicle", vehicleId, "driver", driver.id(), "primary", role.equals("PRIMARY")));

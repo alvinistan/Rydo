@@ -21,7 +21,7 @@ class Tickets {
 
     private static final String LETTERS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 
-    private record Row(UUID id, String reference, int seatNo, TicketDto.Status status) {}
+    private record Row(UUID id, String reference, Integer seatNo, TicketDto.Status status) {}
 
     private final JdbcClient jdbc;
     private final Bookings bookings;
