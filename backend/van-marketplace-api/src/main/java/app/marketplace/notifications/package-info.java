@@ -10,7 +10,8 @@
     "privatehire",
     "payments",
     "refunds",
-    "settlements"
+    "settlements",
+    "carsharing"
 })
 package app.marketplace.notifications;
 

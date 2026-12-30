@@ -12,7 +12,8 @@
     "settlements",
     "support",
     "audit",
-    "businessrules"
+    "businessrules",
+    "carsharing"
 })
 package app.marketplace.admin;
 

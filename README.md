@@ -13,6 +13,7 @@ A marketplace for return-trip seats, daily van services and private van hire in 
 | [Phase 1 report](docs/planning/phase-1-report.md) and [plan](docs/planning/phase-1-plan.md) | What was built, tested and left open |
 | [Vehicle catalogue](docs/vehicle-catalogue/vehicle-catalogue.md) | Its rules, starting data and API |
 | [Requirements](docs/SRS/SRS.md), [booking and business rules](docs/SRS/seat-reservation-and-full-van-hire.md), [payments and payouts](docs/payments/payments-and-payouts.md), [test plan](docs/testing/test-plan.md), [UI specification](docs/ui-ux/ui-specification.md) | What the product must do and how it is checked |
+| [Car Sharing plan](docs/car-sharing/plan.md), and its [law, payment and map research](docs/car-sharing/legal-and-providers.md) | The third booking service |
 | [Contributing](CONTRIBUTING.md) | Working rules |
 | [Implementation checklist](docs/planning/implementation-checklist.md) | All phases |
 
@@ -69,7 +70,9 @@ Needs PostgreSQL 16 or later with PostGIS, and Python 3.
 pip install 'psycopg[binary]'
 createdb design_check
 python3 docs/database/design/verify_rules.py "dbname=design_check"     # loads schema.sql, then tests the rules
-python3 docs/database/design/generate_docs.py "dbname=design_check"    # rebuilds the ERD, dictionary and module table
+createdb car_sharing_check
+python3 docs/database/design/verify_car_sharing.py "dbname=car_sharing_check"  # the same for Car Sharing
+python3 docs/database/design/generate_docs.py "dbname=car_sharing_check"       # rebuilds the ERD, dictionary and module table
 ```
 
 The database user must be allowed to create the `postgis` and `btree_gist` extensions.
