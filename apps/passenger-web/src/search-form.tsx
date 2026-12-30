@@ -17,7 +17,8 @@ export function usePlace(id: string) {
   }).data;
 }
 
-export function SearchForm({ start }: { start?: Search }) {
+/** Looks for seats, or for full vans when `page` is "/full-van". */
+export function SearchForm({ start, page = "/trips" }: { start?: Search; page?: "/trips" | "/full-van" }) {
   const { t } = useTranslation();
   const { today } = useDates();
   const go = useNavigate();
@@ -39,7 +40,7 @@ export function SearchForm({ start }: { start?: Search }) {
     event.preventDefault();
     setChecked(true);
     if (!from || !to || wrongPlaces || wrongCount || day < today) return;
-    void go(`/trips?${writeSearch({ from: from.id, to: to.id, date: day, people: count })}`);
+    void go(`${page}?${writeSearch({ from: from.id, to: to.id, date: day, people: count })}`);
   };
 
   return (
@@ -66,7 +67,7 @@ export function SearchForm({ start }: { start?: Search }) {
         />
       </div>
       <Button type="submit" className="flex-[1_1_9rem]">
-        {t("goFind")}
+        {t(page === "/trips" ? "goFind" : "hireFind")}
       </Button>
       {checked && wrongPlaces && (
         <p role="alert" className="w-full text-sm text-danger">

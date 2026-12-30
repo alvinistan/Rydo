@@ -7,7 +7,9 @@ class Ticket {
     /// The text of the QR code
     required this.qr,
     required this.reference,
-    required this.seatNo,
+
+    /// Empty for a ticket for the whole van
+    this.seatNo,
     required this.status,
     this.additionalProperties = const {},
   });
@@ -15,7 +17,7 @@ class Ticket {
   factory Ticket.fromJson(Map<String, Object?> json) => Ticket(
     qr: json["qr"] as String,
     reference: json["reference"] as String,
-    seatNo: json["seatNo"] as int,
+    seatNo: json.containsKey("seatNo") ? json["seatNo"] as int : null,
     status: TicketStatus.fromJson(json["status"]),
     additionalProperties: {
       for (final entry in json.entries)
@@ -28,7 +30,8 @@ class Ticket {
 
   final String reference;
 
-  final int seatNo;
+  /// Empty for a ticket for the whole van
+  final int? seatNo;
 
   final TicketStatus status;
 
@@ -41,7 +44,7 @@ class Ticket {
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "qr": this.qr,
     "reference": this.reference,
-    "seatNo": this.seatNo,
+    if (this.seatNo != null) "seatNo": this.seatNo,
     "status": this.status.toJson(),
   };
 }

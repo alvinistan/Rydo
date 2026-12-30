@@ -3,6 +3,7 @@
 import 'booking_passenger.dart';
 import 'booking_status.dart';
 import 'booking_stop.dart';
+import 'booking_type.dart';
 import 'place_name.dart';
 
 class Booking {
@@ -23,6 +24,7 @@ class Booking {
     this.heldUntil,
     required this.id,
     required this.lateRefundPercent,
+    required this.passengerCount,
     required this.passengers,
     required this.pickup,
     required this.product,
@@ -30,10 +32,13 @@ class Booking {
 
     /// Only for a confirmed booking
     this.registrationNumber,
-    required this.seatPrice,
+
+    /// Empty for a whole van
+    this.seatPrice,
     required this.status,
     required this.to,
     required this.tripId,
+    required this.type,
     required this.vehicle,
     this.additionalProperties = const {},
   });
@@ -53,6 +58,7 @@ class Booking {
         : null,
     id: json["id"] as String,
     lateRefundPercent: json["lateRefundPercent"] as num,
+    passengerCount: json["passengerCount"] as int,
     passengers: (json["passengers"] as List<Object?>)
         .map((item) => BookingPassenger.fromJson(item as Map<String, Object?>))
         .toList(),
@@ -62,10 +68,11 @@ class Booking {
     registrationNumber: json.containsKey("registrationNumber")
         ? json["registrationNumber"] as String
         : null,
-    seatPrice: json["seatPrice"] as num,
+    seatPrice: json.containsKey("seatPrice") ? json["seatPrice"] as num : null,
     status: BookingStatus.fromJson(json["status"]),
     to: PlaceName.fromJson(json["to"] as Map<String, Object?>),
     tripId: json["tripId"] as String,
+    type: BookingType.fromJson(json["type"]),
     vehicle: json["vehicle"] as String,
     additionalProperties: {
       for (final entry in json.entries)
@@ -99,6 +106,8 @@ class Booking {
 
   final num lateRefundPercent;
 
+  final int passengerCount;
+
   final List<BookingPassenger> passengers;
 
   final BookingStop pickup;
@@ -110,13 +119,16 @@ class Booking {
   /// Only for a confirmed booking
   final String? registrationNumber;
 
-  final num seatPrice;
+  /// Empty for a whole van
+  final num? seatPrice;
 
   final BookingStatus status;
 
   final PlaceName to;
 
   final String tripId;
+
+  final BookingType type;
 
   final String vehicle;
 
@@ -133,6 +145,7 @@ class Booking {
     "heldUntil",
     "id",
     "lateRefundPercent",
+    "passengerCount",
     "passengers",
     "pickup",
     "product",
@@ -142,6 +155,7 @@ class Booking {
     "status",
     "to",
     "tripId",
+    "type",
     "vehicle",
   };
 
@@ -163,16 +177,18 @@ class Booking {
       "heldUntil": this.heldUntil?.toUtc().toIso8601String(),
     "id": this.id,
     "lateRefundPercent": this.lateRefundPercent,
+    "passengerCount": this.passengerCount,
     "passengers": this.passengers.map((item) => item.toJson()).toList(),
     "pickup": this.pickup.toJson(),
     "product": this.product,
     "reference": this.reference,
     if (this.registrationNumber != null)
       "registrationNumber": this.registrationNumber,
-    "seatPrice": this.seatPrice,
+    if (this.seatPrice != null) "seatPrice": this.seatPrice,
     "status": this.status.toJson(),
     "to": this.to.toJson(),
     "tripId": this.tripId,
+    "type": this.type.toJson(),
     "vehicle": this.vehicle,
   };
 }

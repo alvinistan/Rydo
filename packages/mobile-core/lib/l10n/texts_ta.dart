@@ -757,6 +757,188 @@ class TextsTa extends Texts {
   String get findEvening => 'மாலை';
 
   @override
+  String get hireFind => 'முழு வேன்களைத் தேடு';
+
+  @override
+  String hireTitle(String from, String to) {
+    return 'முழு வேன்கள், $from முதல் $to வரை';
+  }
+
+  @override
+  String hireCount(String count) {
+    return 'நிலையான விலையில் முழு வேன்கள்: $count';
+  }
+
+  @override
+  String get hireNone => 'இந்த நாளில் நிலையான விலையில் முழு வேன் இல்லை';
+
+  @override
+  String get hireThePrice => 'முழு வேனுக்கு';
+
+  @override
+  String get hireOther => 'வேறு ஏதாவது வேண்டுமா?';
+
+  @override
+  String get hireOtherHelp =>
+      'உங்கள் நேரம், நிறுத்தங்கள், பைகளைச் சொல்லுங்கள். உரிமையாளர்கள் விலை அனுப்புவார்கள்.';
+
+  @override
+  String get hireAsk => 'உரிமையாளர்களிடம் விலை கேளுங்கள்';
+
+  @override
+  String get hireOnlyYou => 'உங்கள் குழு மட்டும் பயணிக்கும்';
+
+  @override
+  String get hireFirstNote =>
+      'இந்த வேனில் இருக்கைகளையும் முன்பதிவு செய்யலாம். முதலில் உறுதியாகும் முன்பதிவே முடிவு செய்யும். எனவே பணம் செலுத்தி உங்களுடையதாக்குங்கள்.';
+
+  @override
+  String get hireButton => 'முழு வேனை வாடகைக்கு எடு';
+
+  @override
+  String get hireContact => 'ஓட்டுநர் யாரை அழைக்கலாம்?';
+
+  @override
+  String get hireVan => 'முழு வேன்';
+
+  @override
+  String hirePeople(String count) {
+    return '$count பயணிகள்';
+  }
+
+  @override
+  String hireHeld(String time) {
+    return 'இந்த வேன் $time வரை உங்களுக்காக வைக்கப்பட்டுள்ளது';
+  }
+
+  @override
+  String get hirePayNotYet =>
+      'இணையவழிப் பணம் செலுத்துதல் இன்னும் இல்லை. நேரம் முடிந்ததும் வேன் மீண்டும் கிடைக்கும்.';
+
+  @override
+  String get hireGiveUp => 'இந்த வேனை விட்டுவிடு';
+
+  @override
+  String get hireOverHelp =>
+      'வேன் இனி உங்களுக்காக வைக்கப்படவில்லை. உங்களிடமிருந்து பணம் எடுக்கப்படவில்லை.';
+
+  @override
+  String get hireBooked => 'உங்கள் வேன் முன்பதிவு செய்யப்பட்டது';
+
+  @override
+  String get hireAskTitle => 'தனி வேனைக் கேளுங்கள்';
+
+  @override
+  String get hireTime => 'ஏறும் நேரம்';
+
+  @override
+  String get hireBags => 'பெரிய பைகள்';
+
+  @override
+  String get hireSize => 'வாகன அளவு';
+
+  @override
+  String get hireAnySize => 'பொருந்தும் எந்த அளவும்';
+
+  @override
+  String get hireAc => 'குளிரூட்டப்பட்டது';
+
+  @override
+  String get hireNote => 'உரிமையாளர்கள் அறிய வேண்டியது ஏதாவது?';
+
+  @override
+  String get hireSend => 'உரிமையாளர்களுக்கு அனுப்பு';
+
+  @override
+  String get hireFree => 'இலவசம். விலையை ஏற்றால் மட்டுமே பணம் செலுத்துவீர்கள்.';
+
+  @override
+  String hirePrices(String count) {
+    return 'உங்களுக்கான விலைகள்: $count';
+  }
+
+  @override
+  String hireWaiting(String time) {
+    return 'இன்னும் விலை இல்லை. உரிமையாளர்கள் $time வரை பதிலளிக்கலாம்.';
+  }
+
+  @override
+  String hireValid(String time) {
+    return '$time வரை விலையை ஏற்கலாம்.';
+  }
+
+  @override
+  String get hireAccept => 'ஏற்றுக்கொள்';
+
+  @override
+  String get hireIncluded => 'உள்ளடங்கியது';
+
+  @override
+  String get hireExtra => 'நீங்கள் கூடுதலாகச் செலுத்துவது';
+
+  @override
+  String get hireFuel => 'எரிபொருள்';
+
+  @override
+  String get hireTolls => 'சுங்கக் கட்டணம்';
+
+  @override
+  String get hireParking => 'வாகன நிறுத்தக் கட்டணம்';
+
+  @override
+  String hireWaitingHours(String count) {
+    return 'காத்திருப்பு, மணிநேரம்: $count';
+  }
+
+  @override
+  String hireExtraHour(String amount) {
+    return 'கூடுதல் காத்திருப்பு மணிநேரத்திற்கு $amount';
+  }
+
+  @override
+  String get hireStop => 'கேட்பதை நிறுத்து';
+
+  @override
+  String get hireMine => 'உங்கள் விலைக் கோரிக்கைகள்';
+
+  @override
+  String get hireOpen => 'விலைகளுக்காகக் காத்திருக்கிறது';
+
+  @override
+  String get hireEnded => 'முடிந்தது';
+
+  @override
+  String get hireSee => 'விலைகளைப் பார்';
+
+  @override
+  String get hireBeingPaid => 'இந்த விலையைச் செலுத்துகிறீர்கள்';
+
+  @override
+  String get errorVanGone =>
+      'இந்த வேன் இனி கிடைக்காது. வேறொன்றைத் தேர்ந்தெடுக்கவும்.';
+
+  @override
+  String get errorVanSmall => 'இந்த வேனில் போதுமான இருக்கைகள் இல்லை.';
+
+  @override
+  String get errorHireTime =>
+      'இப்போதிலிருந்து குறைந்தது 3 மணிநேரத்திற்குப் பின் உள்ள நேரத்தைத் தேர்ந்தெடுக்கவும்.';
+
+  @override
+  String get errorHirePaying =>
+      'ஏற்கனவே ஒரு விலையை ஏற்றுள்ளீர்கள். முதலில் அதைச் செலுத்தவும் அல்லது விட்டுவிடவும்.';
+
+  @override
+  String get errorHireMany =>
+      'திறந்த கோரிக்கைகள் அதிகம் உள்ளன. முதலில் ஒன்றை நிறுத்தவும்.';
+
+  @override
+  String get errorHireEnded => 'இந்தக் கோரிக்கை ஏற்கனவே முடிந்துவிட்டது.';
+
+  @override
+  String get errorBags => '0 முதல் 100 வரை ஓர் எண்ணை உள்ளிடவும்.';
+
+  @override
   String get fileOpen => 'முழு அளவில் திற';
 
   @override
@@ -1813,6 +1995,122 @@ class TextsTa extends Texts {
   @override
   String get errorServiceDayFixed =>
       'தினசரி சேவையின் பயணம் அதே நாளில் இருக்க வேண்டும். அதே நாளில் ஒரு நேரத்தைத் தேர்ந்தெடுக்கவும்.';
+
+  @override
+  String get leadTitle => 'முழு வேன் வாடகை';
+
+  @override
+  String get leadRequests => 'கோரிக்கைகள்';
+
+  @override
+  String get leadNone =>
+      'உங்கள் வேன்களுக்குப் பொருத்தமான கோரிக்கைகள் இல்லை. புதியவை இங்கே தோன்றும்.';
+
+  @override
+  String leadAnswerBy(String time) {
+    return '$time க்குள் பதிலளிக்கவும்';
+  }
+
+  @override
+  String get leadWhen => 'எப்போது';
+
+  @override
+  String leadBags(String count) {
+    return 'பெரிய பைகள்: $count';
+  }
+
+  @override
+  String get leadWants => 'விரும்புவது';
+
+  @override
+  String get leadDistance => 'தூரம்';
+
+  @override
+  String leadKm(String count) {
+    return 'சுமார் $count கி.மீ.';
+  }
+
+  @override
+  String get leadYourPrice => 'உங்கள் விலை';
+
+  @override
+  String get leadPrice => 'பயணத்திற்கான விலை, LKR';
+
+  @override
+  String get leadWaiting => 'உள்ளடங்கிய காத்திருப்பு, மணிநேரம்';
+
+  @override
+  String get leadExtraHour => 'ஒவ்வொரு கூடுதல் மணிநேரம், LKR';
+
+  @override
+  String leadGivesWay(String trip, String time) {
+    return 'இந்த வேன் இருக்கைகளையும் விற்கிறது: $trip, $time.';
+  }
+
+  @override
+  String get leadGivesWayHelp =>
+      'இன்னும் யாரும் முன்பதிவு செய்யவில்லை. இந்த வாடிக்கையாளர் பணம் செலுத்தும்போது அந்தப் பயணம் இடைநிறுத்தப்படும்; வாடகை உறுதியானதும் நீக்கப்படும்.';
+
+  @override
+  String get leadFuel => 'எரிபொருள் உள்ளடங்கியது';
+
+  @override
+  String get leadTolls => 'சுங்கக் கட்டணம் உள்ளடங்கியது';
+
+  @override
+  String get leadParking => 'வாகன நிறுத்தக் கட்டணம் உள்ளடங்கியது';
+
+  @override
+  String get leadSend => 'விலையை அனுப்பு';
+
+  @override
+  String get leadDismiss => 'ஆர்வமில்லை';
+
+  @override
+  String get leadNoVan =>
+      'இந்தப் பயணத்திற்கு உங்கள் வேன் அல்லது ஓட்டுநர் யாரும் கிடைக்கவில்லை.';
+
+  @override
+  String leadSent(String time) {
+    return 'விலை அனுப்பப்பட்டது. வாடிக்கையாளர் $time வரை ஏற்கலாம்.';
+  }
+
+  @override
+  String get leadPaying =>
+      'வாடிக்கையாளர் உங்கள் விலையை ஏற்று பணம் செலுத்துகிறார்.';
+
+  @override
+  String get leadWon =>
+      'வாடிக்கையாளர் உங்கள் வேனை எடுத்துக்கொண்டார். பயணம் உங்கள் பட்டியலில் உள்ளது.';
+
+  @override
+  String get leadLost => 'வாடிக்கையாளர் இந்த விலையை ஏற்கவில்லை.';
+
+  @override
+  String get leadWithdraw => 'விலையைத் திரும்பப் பெறு';
+
+  @override
+  String get leadPillSent => 'விலை அனுப்பப்பட்டது';
+
+  @override
+  String get leadPillPaying => 'செலுத்தப்படுகிறது';
+
+  @override
+  String get leadPillWon => 'வாடகைக்கு எடுக்கப்பட்டது';
+
+  @override
+  String get leadPillLost => 'ஏற்கப்படவில்லை';
+
+  @override
+  String get errorLeadAnswered =>
+      'இந்தப் பயணத்திற்கு ஏற்கனவே விலை அனுப்பியுள்ளீர்கள்.';
+
+  @override
+  String get errorLeadTaken =>
+      'வாடிக்கையாளர் இந்த விலையைச் செலுத்துகிறார். திரும்பப் பெற முடியாது.';
+
+  @override
+  String get errorLeadWaiting => '0 முதல் 12 வரை ஓர் எண்ணை உள்ளிடவும்.';
 
   @override
   String get shareCar => 'உங்கள் காரைப் பகிருங்கள்';

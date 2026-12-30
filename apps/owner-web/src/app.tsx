@@ -3,6 +3,7 @@ import { BankPage } from "./bank-page";
 import { DashboardPage } from "./dashboard-page";
 import { DriversPage } from "./drivers-page";
 import { RegistrationPage } from "./registration-page";
+import { HirePage } from "./trips/hire-page";
 import { SchedulePage } from "./trips/schedule-page";
 import { ServicesPage } from "./trips/services-page";
 import { NewTripPage } from "./trips/trip-form";
@@ -26,6 +27,7 @@ export const ownerApp: WebApp = {
     { to: "/trips", label: "tripTrips" },
     { to: "/new-return-trip", label: "tripReturnTrips" },
     { to: "/daily-services", label: "serviceTitle" },
+    { to: "/full-van-hire", label: "leadTitle" },
   ],
   routes: [
     { path: "/registration", element: <Private><RegistrationPage /></Private> },
@@ -37,6 +39,7 @@ export const ownerApp: WebApp = {
     { path: "/trips", element: <Private><TripsPage /></Private> },
     { path: "/trips/:id", element: <Private><TripPage /></Private> },
     { path: "/new-return-trip", element: <Private><NewTripPage /></Private> },
+    { path: "/full-van-hire", element: <Private><HirePage /></Private> },
     { path: "/daily-services", element: <Private><ServicesPage /></Private> },
   ],
 };

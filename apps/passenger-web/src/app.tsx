@@ -2,6 +2,11 @@ import { Private, type WebApp } from "@marketplace/web-core";
 import type { ReactElement } from "react";
 import { BookingPage } from "./booking-page";
 import { CheckoutPage } from "./checkout-page";
+import { AskPage } from "./hire/ask-page";
+import { AcceptPage, VanCheckoutPage } from "./hire/contact-page";
+import { QuotesPage } from "./hire/quotes-page";
+import { VanListPage } from "./hire/van-list-page";
+import { VanPage } from "./hire/van-page";
 import { HomePage } from "./home-page";
 import { MyTripsPage } from "./my-trips-page";
 import { PayPage } from "./pay-page";
@@ -23,12 +28,19 @@ export const passengerApp: WebApp = {
   home: <HomePage />,
   navigation: [
     { to: "/trips", label: "goSeats" },
+    { to: "/full-van", label: "goVan" },
     { to: "/my-trips", label: "mineTitle" },
   ],
   routes: [
     { path: "/trips", element: <ResultsPage /> },
     { path: "/trips/:id", element: <TripPage /> },
     { path: "/trips/:id/book", element: own(<CheckoutPage />) },
+    { path: "/full-van", element: <VanListPage /> },
+    { path: "/full-van/:id", element: <VanPage /> },
+    { path: "/full-van/:id/book", element: own(<VanCheckoutPage />) },
+    { path: "/hire", element: own(<AskPage />) },
+    { path: "/hire/:id", element: own(<QuotesPage />) },
+    { path: "/hire/:id/accept/:quoteId", element: own(<AcceptPage />) },
     { path: "/bookings/:id/pay", element: own(<PayPage />) },
     { path: "/bookings/:id", element: own(<BookingPage />) },
     { path: "/my-trips", element: own(<MyTripsPage />) },
