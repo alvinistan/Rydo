@@ -100,7 +100,7 @@ class Sessions {
     /** An SMS code alone never gives staff rights. */
     private List<String> roles(UUID userId, boolean secondFactor) {
         return jdbc.sql("SELECT role_code FROM user_roles WHERE user_id = ? ORDER BY role_code").param(userId)
-                .query(String.class).stream().filter(role -> secondFactor || !STAFF.contains(role)).toList();
+                .query(String.class).list().stream().filter(role -> secondFactor || !STAFF.contains(role)).toList();
     }
 
     @Transactional

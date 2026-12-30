@@ -41,7 +41,7 @@ public class Catalogue {
     }
 
     public Map<UUID, Model> models(Collection<UUID> variantIds) {
-        return variantIds.isEmpty() ? Map.of() : jdbc.sql(SELECT + "WHERE v.id IN (:ids)").param("ids", variantIds).query(Model.class).stream()
+        return variantIds.isEmpty() ? Map.of() : jdbc.sql(SELECT + "WHERE v.id IN (:ids)").param("ids", variantIds).query(Model.class).list().stream()
                 .collect(Collectors.toMap(Model::variantId, model -> model));
     }
 
@@ -63,7 +63,7 @@ public class Catalogue {
             return;
         }
         var types = jdbc.sql("SELECT id, value_type FROM vehicle_features WHERE active AND id IN (:ids)").param("ids", values.keySet())
-                .query((row, n) -> Map.entry(row.getObject("id", UUID.class), row.getString("value_type"))).stream()
+                .query((row, n) -> Map.entry(row.getObject("id", UUID.class), row.getString("value_type"))).list().stream()
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         values.forEach((id, value) -> {
             var fits = switch (types.getOrDefault(id, "")) {

@@ -1,13 +1,13 @@
 import { parseMobileNumber } from "@marketplace/shared-types";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { appRoutes, type WebApp } from "../src/app";
-import { startSession } from "../src/session";
+import { logout, startSession } from "../src/session";
 import { changeLanguage, i18n, initialLanguage, startI18n } from "../src/i18n";
 
 const app: WebApp = {
@@ -23,8 +23,24 @@ const app: WebApp = {
       },
       element: <p />,
     },
+    { path: "/offer", element: <Offer /> },
   ],
 };
+
+/** A page everybody may see, with data that is still on its way when the session is known. */
+function Offer() {
+  const { data } = useQuery({ queryKey: ["offer"], queryFn: ({ signal }) => slowOffer(signal) });
+  return <h1>{data ?? "Loading"}</h1>;
+}
+
+const slowOffer = (signal: AbortSignal) =>
+  new Promise<string>((resolve, reject) => {
+    const timer = setTimeout(() => resolve("Offer 1"), 50);
+    signal.addEventListener("abort", () => {
+      clearTimeout(timer);
+      reject(new Error("aborted"));
+    });
+  });
 
 let backendUp: boolean;
 let answer: (path: string, request: Request) => Response | undefined | Promise<Response | undefined>;
@@ -153,6 +169,25 @@ describe("login", () => {
       { path: "/auth/otp/verify", body: { phone: "+94771234567", code: "123456", locale: "en" }, app: "PASSENGER_WEB" },
       { path: "/auth/logout", body: undefined, app: "PASSENGER_WEB" },
     ]);
+  });
+
+  it("loads an open page for a visitor who is not logged in", async () => {
+    answer = (path) => (path === "/auth/refresh" ? problem(401, "SESSION_ENDED") : undefined);
+    const known = startSession("PASSENGER_WEB");
+    open("/offer");
+    await known;
+    expect(await screen.findByRole("link", { name: "Sign in or register" })).toBeTruthy();
+    expect(await screen.findByText("Offer 1")).toBeTruthy();
+  });
+
+  it("loads an open page again when the session ends on it", async () => {
+    await startSession("PASSENGER_WEB");
+    open("/offer");
+    expect(await screen.findByRole("link", { name: "My account" })).toBeTruthy();
+    expect(await screen.findByText("Offer 1")).toBeTruthy();
+    await act(logout);
+    expect(await screen.findByRole("link", { name: "Sign in or register" })).toBeTruthy();
+    expect(await screen.findByText("Offer 1")).toBeTruthy();
   });
 
   it("gets a new token when the old one has run out", async () => {

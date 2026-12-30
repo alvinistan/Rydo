@@ -100,7 +100,7 @@ class CompanyServices {
     }
 
     List<View> list() {
-        return jdbc.sql(SELECT + "WHERE s.owner_id = ? ORDER BY s.created_at").param(owners.current().id()).query(Row.class).stream().map(this::view).toList();
+        return jdbc.sql(SELECT + "WHERE s.owner_id = ? ORDER BY s.created_at").param(owners.current().id()).query(Row.class).list().stream().map(this::view).toList();
     }
 
     View get(UUID id) {
