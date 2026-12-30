@@ -2106,6 +2106,36 @@
         "required" : [ "from", "to" ],
         "type" : "object"
       },
+      "DriverPassenger" : {
+        "properties" : {
+          "booking" : {
+            "type" : "string"
+          },
+          "dropoff" : {
+            "$ref" : "#/components/schemas/BookingStop"
+          },
+          "fullName" : {
+            "type" : "string"
+          },
+          "people" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "phone" : {
+            "description" : "Empty when the trip is over",
+            "type" : "string"
+          },
+          "pickup" : {
+            "$ref" : "#/components/schemas/BookingStop"
+          },
+          "seat" : {
+            "description" : "Empty for the contact person of a whole van",
+            "type" : "string"
+          }
+        },
+        "required" : [ "booking", "dropoff", "fullName", "people", "pickup" ],
+        "type" : "object"
+      },
       "DriverProfile" : {
         "properties" : {
           "company" : {
@@ -2219,6 +2249,73 @@
           }
         },
         "required" : [ "company", "fullName", "id", "renewal", "state", "verificationStatus" ],
+        "type" : "object"
+      },
+      "DriverTrip" : {
+        "properties" : {
+          "acknowledged" : {
+            "type" : "boolean"
+          },
+          "arrivesAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "bookedSeats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "company" : {
+            "type" : "string"
+          },
+          "completedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "seats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "startedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "startsFrom" : {
+            "description" : "From when the trip can be started",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "PUBLISHED", "PAUSED", "WITHDRAWN", "IN_PROGRESS", "COMPLETED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "stops" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TripStop"
+            },
+            "type" : "array"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "vehicle" : {
+            "$ref" : "#/components/schemas/TripVehicle"
+          }
+        },
+        "required" : [ "acknowledged", "arrivesAt", "bookedSeats", "company", "departsAt", "from", "id", "reference", "seats", "startsFrom", "status", "stops", "to", "vehicle" ],
         "type" : "object"
       },
       "EmergencyContactInput" : {
@@ -3227,6 +3324,81 @@
         "required" : [ "id", "nameEn" ],
         "type" : "object"
       },
+      "PriceDifference" : {
+        "description" : "What is left of a moved booking after the new company got its own price",
+        "properties" : {
+          "afterCommission" : {
+            "description" : "What the passenger pays, without the commission",
+            "type" : "number"
+          },
+          "bookingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "decidedEachTime" : {
+            "description" : "An admin decides about each difference",
+            "type" : "boolean"
+          },
+          "difference" : {
+            "type" : "number"
+          },
+          "firstCompany" : {
+            "type" : "string"
+          },
+          "firstCompanyGets" : {
+            "description" : "Empty while the difference is held",
+            "type" : "number"
+          },
+          "movedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "newCompany" : {
+            "type" : "string"
+          },
+          "newCompanyGets" : {
+            "type" : "number"
+          },
+          "newCompanyPrice" : {
+            "description" : "What the new company charges for the same seats",
+            "type" : "number"
+          },
+          "platformGets" : {
+            "description" : "Empty while the difference is held",
+            "type" : "number"
+          },
+          "platformInTotal" : {
+            "description" : "Commission and its part of the difference",
+            "type" : "number"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "state" : {
+            "enum" : [ "NOTHING_LEFT", "TRIP_NOT_FINISHED", "DECISION_NEEDED", "GIVEN_OUT" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "afterCommission", "bookingId", "decidedEachTime", "difference", "firstCompany", "movedAt", "newCompany", "newCompanyGets", "newCompanyPrice", "platformInTotal", "reference", "state" ],
+        "type" : "object"
+      },
+      "PriceDifferenceDecision" : {
+        "properties" : {
+          "platformPercent" : {
+            "description" : "The first company gets the rest",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "reason" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "platformPercent", "reason" ],
+        "type" : "object"
+      },
       "PublicConfig" : {
         "properties" : {
           "brandName" : {
@@ -3861,6 +4033,10 @@
           "commissionPercent" : {
             "type" : "number"
           },
+          "completedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
           "departsAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -3911,6 +4087,15 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "startedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "startsFrom" : {
+            "description" : "From when the trip can be started",
+            "format" : "date-time",
+            "type" : "string"
+          },
           "status" : {
             "enum" : [ "DRAFT", "PUBLISHED", "PAUSED", "WITHDRAWN", "IN_PROGRESS", "COMPLETED", "CANCELLED" ],
             "type" : "string"
@@ -3931,7 +4116,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "acceptsTransfers", "arrivesAt", "commissionPercent", "departsAt", "from", "id", "mode", "product", "reference", "seats", "seatsBooked", "seatsHeld", "status", "stops", "to", "vehicle" ],
+        "required" : [ "acceptsTransfers", "arrivesAt", "commissionPercent", "departsAt", "from", "id", "mode", "product", "reference", "seats", "seatsBooked", "seatsHeld", "startsFrom", "status", "stops", "to", "vehicle" ],
         "type" : "object"
       },
       "TripCancellation" : {
@@ -6240,6 +6425,66 @@
         "tags" : [ "Places, admin" ]
       }
     },
+    "/api/v1/admin/price-differences" : {
+      "get" : {
+        "operationId" : "listPriceDifferences",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PriceDifference"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What was left after passengers were moved: the last 200 moved bookings",
+        "tags" : [ "Money, admin" ]
+      }
+    },
+    "/api/v1/admin/price-differences/{bookingId}/decision" : {
+      "post" : {
+        "operationId" : "decidePriceDifference",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "bookingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PriceDifferenceDecision"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PriceDifference"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Say who gets one difference, when the rules leave it to an admin",
+        "tags" : [ "Money, admin" ]
+      }
+    },
     "/api/v1/admin/refunds" : {
       "get" : {
         "operationId" : "listRefunds",
@@ -8396,6 +8641,171 @@
         "tags" : [ "Drivers" ]
       }
     },
+    "/api/v1/driver/trips" : {
+      "get" : {
+        "operationId" : "listDriverTrips",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/DriverTrip"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Own trips: the last 90 days and all that are planned",
+        "tags" : [ "Trips of a driver" ]
+      }
+    },
+    "/api/v1/driver/trips/{id}" : {
+      "get" : {
+        "operationId" : "getDriverTrip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DriverTrip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One own trip",
+        "tags" : [ "Trips of a driver" ]
+      }
+    },
+    "/api/v1/driver/trips/{id}/acknowledge" : {
+      "post" : {
+        "operationId" : "acknowledgeDriverTrip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DriverTrip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Tell the company that the driver has seen the trip",
+        "tags" : [ "Trips of a driver" ]
+      }
+    },
+    "/api/v1/driver/trips/{id}/complete" : {
+      "post" : {
+        "operationId" : "completeDriverTrip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DriverTrip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Finish the trip. The company can then be paid for it",
+        "tags" : [ "Trips of a driver" ]
+      }
+    },
+    "/api/v1/driver/trips/{id}/passengers" : {
+      "get" : {
+        "operationId" : "listDriverPassengers",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/DriverPassenger"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Passengers on an own trip of the driver, without prices",
+        "tags" : [ "Bookings" ]
+      }
+    },
+    "/api/v1/driver/trips/{id}/start" : {
+      "post" : {
+        "operationId" : "startDriverTrip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DriverTrip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Start the trip, from one hour before departure",
+        "tags" : [ "Trips of a driver" ]
+      }
+    },
     "/api/v1/drivers" : {
       "get" : {
         "operationId" : "listDrivers",
@@ -9982,6 +10392,34 @@
         "tags" : [ "Trips" ]
       }
     },
+    "/api/v1/trips/{id}/complete" : {
+      "post" : {
+        "operationId" : "completeTrip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Trip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Finish a trip instead of its driver. The company can then be paid for it",
+        "tags" : [ "Trips" ]
+      }
+    },
     "/api/v1/trips/{id}/offer" : {
       "get" : {
         "operationId" : "getTripOffer",
@@ -10076,6 +10514,34 @@
           }
         },
         "summary" : "Put a draft on sale with this driver. Reserves the van and the driver",
+        "tags" : [ "Trips" ]
+      }
+    },
+    "/api/v1/trips/{id}/start" : {
+      "post" : {
+        "operationId" : "startTrip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Trip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Start a trip instead of its driver, from one hour before departure",
         "tags" : [ "Trips" ]
       }
     },

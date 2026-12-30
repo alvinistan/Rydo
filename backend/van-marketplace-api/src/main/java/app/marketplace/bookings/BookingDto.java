@@ -75,4 +75,9 @@ final class BookingDto {
             @Schema(description = "What the company gets, after the commission") @NotNull BigDecimal companyGets,
             @Schema(description = "The answer of a passenger who was moved here") TransferDto.Answer moved,
             @Schema(description = "Until when a moved passenger can still refuse") Instant answerBy) {}
+
+    @Schema(name = "DriverPassenger")
+    record DriverPassenger(
+            @NotNull String booking, @Schema(description = "Empty for the contact person of a whole van") String seat, @NotNull Integer people,
+            @NotNull String fullName, @Schema(description = "Empty when the trip is over") String phone, @NotNull StopView pickup, @NotNull StopView dropoff) {}
 }

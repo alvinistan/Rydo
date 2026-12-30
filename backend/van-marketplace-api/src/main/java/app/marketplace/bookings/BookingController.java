@@ -1,6 +1,7 @@
 package app.marketplace.bookings;
 
 import app.marketplace.bookings.BookingDto.CancelInput;
+import app.marketplace.bookings.BookingDto.DriverPassenger;
 import app.marketplace.bookings.BookingDto.SeatInput;
 import app.marketplace.bookings.BookingDto.TripPassenger;
 import app.marketplace.bookings.BookingDto.VanInput;
@@ -69,5 +70,11 @@ class BookingController {
     @Operation(operationId = "listTripPassengers", summary = "Passengers on a trip of the own company")
     List<TripPassenger> passengers(@PathVariable UUID id) {
         return bookings.passengers(id);
+    }
+
+    @GetMapping("/driver/trips/{id}/passengers")
+    @Operation(operationId = "listDriverPassengers", summary = "Passengers on an own trip of the driver, without prices")
+    List<DriverPassenger> driverPassengers(@PathVariable UUID id) {
+        return bookings.passengersForDriver(id);
     }
 }

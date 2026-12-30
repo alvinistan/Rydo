@@ -964,20 +964,6 @@ One moved booking. Its price and its commission stay the same; only the company 
 - Check: `CHECK ((receiver_list_amount > (0)::numeric))`
 - Check: `CHECK ((seat_count > 0))`
 
-### difference_decisions
-
-What an admin decided about one difference when the policy is EACH_TIME. The first company gets the rest. Append-only.
-
-| Column | Type | Null | Default | Key | Notes |
-|---|---|---|---|---|---|
-| booking_transfer_id | uuid | no |  | PK; FK booking_transfers |  |
-| platform_percent | numeric(5,2) | no |  |  |  |
-| decided_by | uuid | no |  | FK users |  |
-| reason | text | no |  |  |  |
-| created_at | timestamp with time zone | no | `now()` |  |  |
-
-- Check: `CHECK (((platform_percent >= (0)::numeric) AND (platform_percent <= (100)::numeric)))`
-
 ### transfer_responses
 
 The customer answer to a transfer: agree, travel on another trip, or refuse and get a refund. No row means the customer has not answered.
@@ -1269,6 +1255,20 @@ END)`
 - Check: `CHECK (((entry = ANY (ARRAY['BOOKING'::text, 'REFUND'::text])) OR (booking_transfer_id IS NOT NULL)))`
 - Check: `CHECK ((entry = ANY (ARRAY['BOOKING'::text, 'TRANSFER_OUT'::text, 'TRANSFER_IN'::text, 'DIFFERENCE'::text, 'DIFFERENCE_SHARE'::text, 'REFUND'::text])))`
 - Check: `CHECK ((provider_net = ((customer_amount - commission_amount) + transferred_amount)))`
+
+### difference_decisions
+
+What an admin decided about one difference when the policy is EACH_TIME. The first company gets the rest. Append-only.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| booking_transfer_id | uuid | no |  | PK; FK booking_transfers |  |
+| platform_percent | numeric(5,2) | no |  |  |  |
+| decided_by | uuid | no |  | FK users |  |
+| reason | text | no |  |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK (((platform_percent >= (0)::numeric) AND (platform_percent <= (100)::numeric)))`
 
 ## settlements
 

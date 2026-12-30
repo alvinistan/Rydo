@@ -1,6 +1,7 @@
 package app.marketplace.bookings;
 
 import app.marketplace.bookings.BookingDto.Cancellation;
+import app.marketplace.bookings.BookingDto.DriverPassenger;
 import app.marketplace.bookings.BookingDto.PassengerInput;
 import app.marketplace.bookings.BookingDto.PassengerView;
 import app.marketplace.bookings.BookingDto.SeatInput;
@@ -16,6 +17,7 @@ import app.marketplace.inventory.Seats;
 import app.marketplace.owners.Owners;
 import app.marketplace.pricing.Pricing;
 import app.marketplace.trips.TripCancelled;
+import app.marketplace.trips.TripEnded;
 import app.marketplace.trips.TripSales;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -270,6 +272,19 @@ public class Bookings {
         }
     }
 
+    @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
+    void on(TripEnded event) {
+        var ids = jdbc.sql("SELECT id FROM bookings WHERE trip_id = ? AND confirmed_at IS NOT NULL ORDER BY id FOR UPDATE").param(event.tripId()).query(UUID.class).list();
+        for (var id : ids) {
+            if (event.driven() && find(id, "").orElseThrow().status() == Status.CONFIRMED) {
+                jdbc.sql("UPDATE bookings SET status = 'COMPLETED', updated_at = now() WHERE id = ?").param(id).update();
+                history.record(StatusHistory.Kind.BOOKING, id, Status.CONFIRMED.name(), Status.COMPLETED.name(), CurrentUser.id(), "Trip finished");
+            }
+        }
+        events.publishEvent(new BookingsFinished(ids));
+    }
+
     /** What the passenger gets back now, or null when the trip has left. */
     private Cancellation cancellation(Row row, TripSales.Summary trip) {
         if (row.status() != Status.CONFIRMED || !trip.status().equals("PUBLISHED") || !trip.departsAt().isAfter(Instant.now())) {
@@ -292,6 +307,22 @@ public class Bookings {
         jdbc.sql("UPDATE bookings SET status = 'CANCELLED', cancelled_at = now(), updated_at = now() WHERE id = ?").param(row.id()).update();
         history.record(StatusHistory.Kind.BOOKING, row.id(), Status.CONFIRMED.name(), Status.CANCELLED.name(), actor, reason.name());
         events.publishEvent(new BookingCancelled(row.id(), row.reference(), row.passengerId(), trip, row.fareAmount(), refund, row.commissionRuleId(), reason));
+    }
+
+    /** For the driver of the trip. Phone numbers disappear when the trip is over. */
+    @Transactional(readOnly = true)
+    List<DriverPassenger> passengersForDriver(UUID tripId) {
+        var trip = trips.summaries(List.of(tripId)).get(tripId);
+        if (trip == null || !trips.drives(tripId, CurrentUser.id())) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "TRIP_NOT_FOUND", "There is no such trip.");
+        }
+        var over = !trip.status().equals("PUBLISHED") && !trip.status().equals("IN_PROGRESS");
+        var rows = jdbc.sql(SELECT + "WHERE b.trip_id = ? AND b.status IN ('CONFIRMED','COMPLETED','NO_SHOW')").param(tripId).query(Row.class).list();
+        var people = people(rows.stream().map(Row::id).toList());
+        return rows.stream().flatMap(row -> people.get(row.id()).stream().map(person -> Map.entry(person.seatNo() == null ? 0 : person.seatNo(), new DriverPassenger(
+                        row.reference(), person.label(), row.passengerCount() == null ? 1 : row.passengerCount(), person.fullName(), over ? null : person.phone(),
+                        stop(trip, row.pickupStopId()), stop(trip, row.dropoffStopId())))))
+                .sorted(Map.Entry.comparingByKey()).map(Map.Entry::getValue).toList();
     }
 
     /** Who travels on a trip of the company that is logged in. */
