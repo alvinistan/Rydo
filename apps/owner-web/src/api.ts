@@ -10,11 +10,19 @@ export type Driver = Schemas["Driver"];
 export type DriverProfile = Schemas["DriverProfile"];
 export type Paper = Schemas["Document"];
 export type SeatPlace = Schemas["VehicleSeatInput"];
+export type Trip = Schemas["Trip"];
+export type TripInput = Schemas["TripInput"];
+export type VanChoice = Schemas["TripVanChoice"];
+export type DriverChoice = Schemas["TripDriverChoice"];
+export type CompanyStop = Schemas["CompanyStop"];
 export type PhotoView = Vehicle["photos"][number];
 
 const COMPANY = ["company"];
 const VEHICLES = ["vehicles"];
 const DRIVERS = ["drivers"];
+const TRIPS = ["trips"];
+const VANS_FOR_TRIP = ["vans-for-trip"];
+const STOPS = ["stops"];
 const ME_AS_DRIVER = ["driver-profile"];
 
 /** Null when the person has not registered a company yet. */
@@ -56,6 +64,44 @@ export const useDrivers = (enabled = true) =>
     enabled,
   });
 
+export const useTrips = (enabled = true) =>
+  useQuery<Trip[]>({
+    queryKey: TRIPS,
+    queryFn: async ({ signal }) => (await api.GET("/api/v1/trips", { signal })).data ?? [],
+    retry: false,
+    enabled,
+  });
+
+export const useTrip = (id: string | undefined) =>
+  useQuery<Trip | null>({
+    queryKey: [...TRIPS, id],
+    queryFn: async ({ signal }) => (id ? ((await api.GET("/api/v1/trips/{id}", { params: { path: { id } }, signal })).data ?? null) : null),
+    retry: false,
+    enabled: Boolean(id),
+  });
+
+/** Vans and drivers with what stops each of them at this time. */
+export const useVansForTrip = (times: { departsAt: string; arrivesAt: string } | undefined) =>
+  useQuery<VanChoice[]>({
+    queryKey: [...VANS_FOR_TRIP, times],
+    queryFn: async ({ signal }) => (times ? ((await api.GET("/api/v1/trips/vans", { params: { query: times }, signal })).data ?? []) : []),
+    retry: false,
+    enabled: Boolean(times),
+    placeholderData: (before) => before,
+  });
+
+export const useRoad = (from: string | undefined, to: string | undefined) =>
+  useQuery({
+    queryKey: ["road", from, to],
+    queryFn: async ({ signal }) => (from && to ? ((await api.GET("/api/v1/routes/travel", { params: { query: { from, to } }, signal })).data ?? null) : null),
+    retry: false,
+    enabled: Boolean(from && to && from !== to),
+    staleTime: 5 * 60_000,
+  });
+
+export const useCompanyStops = () =>
+  useQuery<CompanyStop[]>({ queryKey: STOPS, queryFn: async ({ signal }) => (await api.GET("/api/v1/owner/stops", { signal })).data ?? [], retry: false });
+
 /** The owner as a driver of the own company. */
 export const useDriverProfile = () =>
   useQuery<DriverProfile | null>({
@@ -85,7 +131,7 @@ export function useChange<Input = void, Output = unknown>(change: (input: Input)
   const queries = useQueryClient();
   return useMutation({
     mutationFn: change,
-    onSuccess: () => Promise.all([COMPANY, VEHICLES, DRIVERS, ME_AS_DRIVER].map((queryKey) => queries.invalidateQueries({ queryKey }))),
+    onSuccess: () => Promise.all([COMPANY, VEHICLES, DRIVERS, TRIPS, VANS_FOR_TRIP, STOPS, ME_AS_DRIVER].map((queryKey) => queries.invalidateQueries({ queryKey }))),
   });
 }
 

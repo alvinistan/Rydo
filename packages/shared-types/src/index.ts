@@ -11,3 +11,4 @@ export function parseMobileNumber(text: string): string | undefined {
   const match = /^(?:\+94|0094|94|0)?(7\d{8})$/.exec(text.replace(/[\s()-]/g, ""));
   return match ? `+94${match[1]}` : undefined;
 }
+export { clockTime, momentAt, nextTime } from "./moments";

@@ -121,5 +121,7 @@
   "errorPapersMissing": "Some papers are still missing.",
   "errorLocked": "These details are being checked or approved. Contact support to change them.",
   "yes": "Yes",
-  "no": "No"
+  "no": "No",
+  "placeFind": "Type a town or place",
+  "placeNoneFound": "No place found"
 }

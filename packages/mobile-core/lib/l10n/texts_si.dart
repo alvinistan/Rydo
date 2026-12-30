@@ -310,4 +310,10 @@ class TextsSi extends Texts {
 
   @override
   String get no => 'නැත';
+
+  @override
+  String get placeFind => 'නගරයක් හෝ ස්ථානයක් ලියන්න';
+
+  @override
+  String get placeNoneFound => 'ස්ථානයක් හමු නොවීය';
 }

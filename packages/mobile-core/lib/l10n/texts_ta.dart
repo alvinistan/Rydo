@@ -315,4 +315,10 @@ class TextsTa extends Texts {
 
   @override
   String get no => 'இல்லை';
+
+  @override
+  String get placeFind => 'ஊர் அல்லது இடத்தை எழுதவும்';
+
+  @override
+  String get placeNoneFound => 'இடம் எதுவும் கிடைக்கவில்லை';
 }

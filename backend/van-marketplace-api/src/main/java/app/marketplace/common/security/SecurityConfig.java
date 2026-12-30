@@ -34,6 +34,8 @@ class SecurityConfig {
         "/api/v1/vehicle-catalogue/**",
         "/api/v1/places/**",
         "/api/v1/routes/travel",
+        "/api/v1/trips/search",
+        "/api/v1/trips/*/offer",
         "/api/v1/car-sharing/status",
         "/actuator/health",
         "/actuator/health/liveness",
@@ -47,6 +49,8 @@ class SecurityConfig {
         "/api/v1/drivers/**",
         "/api/v1/driver/**",
         "/api/v1/vehicles/**",
+        "/api/v1/trips",
+        "/api/v1/trips/**",
     };
 
     private static final String[] PUBLIC_POST = {

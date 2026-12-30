@@ -1,9 +1,13 @@
 package app.marketplace.notifications;
 
+import app.marketplace.common.config.MarketplaceProperties;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.drivers.DriverInvited;
 import app.marketplace.owners.BankAccountSent;
+import app.marketplace.trips.TripDriverChanged;
 import app.marketplace.users.Accounts;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,6 +23,8 @@ class CompanyMessages {
 
     private static final Logger log = LoggerFactory.getLogger(CompanyMessages.class);
 
+    private static final DateTimeFormatter DAY_AND_TIME = DateTimeFormatter.ofPattern("dd/MM HH:mm");
+
     private static final Map<String, String> INVITATION = Map.of(
             "en", "%s added you as a driver. Open the driver app and log in with this number.",
             "ta", "%s உங்களை ஓட்டுநராகச் சேர்த்துள்ளது. ஓட்டுநர் செயலியில் இந்த எண்ணால் உள்நுழையவும்.",
@@ -28,12 +34,23 @@ class CompanyMessages {
             "ta", "உங்கள் நிறுவனத்திற்கு %s என முடியும் புதிய வங்கிக் கணக்கு அனுப்பப்பட்டது. நீங்கள் இல்லையெனில் உடனே அறிவிக்கவும்.",
             "si", "ඔබේ සමාගමට %s න් අවසන් නව බැංකු ගිණුමක් යවා ඇත. ඔබ නොවේ නම් වහාම දන්වන්න.");
 
+    private static final Map<String, String> TRIP_GIVEN = Map.of(
+            "en", "New trip for you: %s, %s, van %s.",
+            "ta", "உங்களுக்குப் புதிய பயணம்: %s, %s, வேன் %s.",
+            "si", "ඔබට නව ගමනක්: %s, %s, වෑන් %s.");
+    private static final Map<String, String> TRIP_TAKEN = Map.of(
+            "en", "This trip is no longer yours: %s, %s, van %s.",
+            "ta", "இந்தப் பயணம் இனி உங்களுடையது அல்ல: %s, %s, வேன் %s.",
+            "si", "මෙම ගමන තවදුරටත් ඔබට අයත් නැත: %s, %s, වෑන් %s.");
+
     private final SmsSender sms;
     private final Accounts accounts;
+    private final ZoneId zone;
 
-    CompanyMessages(SmsSender sms, Accounts accounts) {
+    CompanyMessages(SmsSender sms, Accounts accounts, MarketplaceProperties properties) {
         this.sms = sms;
         this.accounts = accounts;
+        this.zone = properties.timeZone();
     }
 
     /** The driver may have no account yet, so the message is in the language of the company. */
@@ -45,6 +62,12 @@ class CompanyMessages {
     @TransactionalEventListener
     void on(BankAccountSent event) {
         accounts.find(event.userId()).ifPresent(owner -> send(owner.phone(), BANK_ACCOUNT.get(owner.locale()).formatted(event.lastDigits())));
+    }
+
+    @TransactionalEventListener
+    void on(TripDriverChanged event) {
+        accounts.find(event.driverUserId()).ifPresent(driver -> send(driver.phone(), (event.assigned() ? TRIP_GIVEN : TRIP_TAKEN).get(driver.locale())
+                .formatted(event.route(driver.locale()), DAY_AND_TIME.format(event.departsAt().atZone(zone)), event.vehicle())));
     }
 
     private void send(String phone, String text) {

@@ -1376,6 +1376,25 @@
         "required" : [ "active", "featured", "latitude", "longitude", "nameEn", "parentId", "positionChecked", "type" ],
         "type" : "object"
       },
+      "PlaceName" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nameEn" : {
+            "type" : "string"
+          },
+          "nameSi" : {
+            "type" : "string"
+          },
+          "nameTa" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "nameEn" ],
+        "type" : "object"
+      },
       "PublicConfig" : {
         "properties" : {
           "brandName" : {
@@ -1524,6 +1543,443 @@
           }
         },
         "required" : [ "active", "name", "townId" ],
+        "type" : "object"
+      },
+      "Trip" : {
+        "properties" : {
+          "acceptsTransfers" : {
+            "type" : "boolean"
+          },
+          "arrivesAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "commissionPercent" : {
+            "type" : "number"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "driver" : {
+            "$ref" : "#/components/schemas/TripDriver",
+            "description" : "Empty until the trip is on sale"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lockedMode" : {
+            "description" : "Set by the first confirmed booking",
+            "enum" : [ "SEAT_ONLY", "PRIVATE_ONLY", "FLEXIBLE" ],
+            "type" : "string"
+          },
+          "mode" : {
+            "description" : "SEAT_ONLY: single seats. PRIVATE_ONLY: the whole van. FLEXIBLE: whichever is booked first",
+            "enum" : [ "SEAT_ONLY", "PRIVATE_ONLY", "FLEXIBLE" ],
+            "type" : "string"
+          },
+          "product" : {
+            "enum" : [ "RETURN_TRIP", "SCHEDULED", "PRIVATE_HIRE" ],
+            "type" : "string"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "seatPrice" : {
+            "type" : "number"
+          },
+          "seats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "seatsBooked" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "seatsHeld" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "PUBLISHED", "PAUSED", "WITHDRAWN", "IN_PROGRESS", "COMPLETED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "stops" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TripStop"
+            },
+            "type" : "array"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "vehicle" : {
+            "$ref" : "#/components/schemas/TripVehicle"
+          },
+          "wholeVehiclePrice" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "acceptsTransfers", "arrivesAt", "commissionPercent", "departsAt", "from", "id", "mode", "product", "reference", "seats", "seatsBooked", "seatsHeld", "status", "stops", "to", "vehicle" ],
+        "type" : "object"
+      },
+      "TripCancellation" : {
+        "properties" : {
+          "reason" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ],
+        "type" : "object"
+      },
+      "TripDriver" : {
+        "properties" : {
+          "acknowledged" : {
+            "type" : "boolean"
+          },
+          "fullName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "acknowledged", "fullName", "id", "phone" ],
+        "type" : "object"
+      },
+      "TripDriverChoice" : {
+        "properties" : {
+          "fullName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "problem" : {
+            "enum" : [ "NOT_APPROVED", "LICENCE_ENDS", "AWAY", "BUSY" ],
+            "type" : "string"
+          },
+          "role" : {
+            "description" : "PRIMARY or BACKUP of this van, empty for others",
+            "type" : "string"
+          }
+        },
+        "required" : [ "fullName", "id" ],
+        "type" : "object"
+      },
+      "TripDriverInput" : {
+        "properties" : {
+          "driverId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "driverId" ],
+        "type" : "object"
+      },
+      "TripDriverReplacement" : {
+        "properties" : {
+          "driverId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "reason" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "driverId", "reason" ],
+        "type" : "object"
+      },
+      "TripInput" : {
+        "properties" : {
+          "acceptsTransfers" : {
+            "description" : "Passengers of other companies may be moved to this trip",
+            "type" : "boolean"
+          },
+          "arrivesAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "description" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "fromId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "mode" : {
+            "description" : "SEAT_ONLY: single seats. PRIVATE_ONLY: the whole van. FLEXIBLE: whichever is booked first",
+            "enum" : [ "SEAT_ONLY", "PRIVATE_ONLY", "FLEXIBLE" ],
+            "type" : "string"
+          },
+          "seatPrice" : {
+            "maximum" : 1000000,
+            "minimum" : 1,
+            "type" : "number"
+          },
+          "stops" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TripStopInput"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "toId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "vehicleId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "wholeVehiclePrice" : {
+            "maximum" : 10000000,
+            "minimum" : 1,
+            "type" : "number"
+          }
+        },
+        "required" : [ "acceptsTransfers", "arrivesAt", "departsAt", "fromId", "mode", "stops", "toId", "vehicleId" ],
+        "type" : "object"
+      },
+      "TripOffer" : {
+        "properties" : {
+          "airConditioned" : {
+            "type" : "boolean"
+          },
+          "categoryId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "company" : {
+            "type" : "string"
+          },
+          "dropoff" : {
+            "$ref" : "#/components/schemas/TripStop"
+          },
+          "features" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "freeCancellationHours" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "freeSeats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lateRefundPercent" : {
+            "type" : "number"
+          },
+          "luggageNote" : {
+            "type" : "string"
+          },
+          "luggagePieces" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pickup" : {
+            "$ref" : "#/components/schemas/TripStop",
+            "description" : "Where and when this passenger gets on"
+          },
+          "product" : {
+            "enum" : [ "RETURN_TRIP", "SCHEDULED", "PRIVATE_HIRE" ],
+            "type" : "string"
+          },
+          "seatPrice" : {
+            "description" : "Empty when single seats are not for sale",
+            "type" : "number"
+          },
+          "seats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "vehicle" : {
+            "type" : "string"
+          },
+          "wholeVehiclePrice" : {
+            "description" : "Empty when the whole van is not for sale, or not any more",
+            "type" : "number"
+          }
+        },
+        "required" : [ "airConditioned", "categoryId", "company", "dropoff", "features", "freeCancellationHours", "freeSeats", "from", "id", "lateRefundPercent", "pickup", "product", "seats", "to", "vehicle" ],
+        "type" : "object"
+      },
+      "TripOfferDetail" : {
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "offer" : {
+            "$ref" : "#/components/schemas/TripOffer"
+          },
+          "seats" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TripSeat"
+            },
+            "type" : "array"
+          },
+          "stops" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TripStop"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "offer", "seats", "stops" ],
+        "type" : "object"
+      },
+      "TripSeat" : {
+        "properties" : {
+          "column" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "ladies" : {
+            "type" : "boolean"
+          },
+          "row" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "seatNo" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "state" : {
+            "enum" : [ "AVAILABLE", "HELD", "BOOKED", "BLOCKED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "column", "label", "ladies", "row", "seatNo", "state" ],
+        "type" : "object"
+      },
+      "TripStop" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "PICKUP", "DROPOFF" ],
+            "type" : "string"
+          },
+          "place" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          }
+        },
+        "required" : [ "at", "id", "kind", "place" ],
+        "type" : "object"
+      },
+      "TripStopInput" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "PICKUP", "DROPOFF" ],
+            "type" : "string"
+          },
+          "placeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "at", "kind", "placeId" ],
+        "type" : "object"
+      },
+      "TripVanChoice" : {
+        "properties" : {
+          "commissionPercent" : {
+            "description" : "What the platform takes from each sale",
+            "type" : "number"
+          },
+          "drivers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TripDriverChoice"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "problem" : {
+            "enum" : [ "NOT_APPROVED", "PAPERS_END", "BUSY" ],
+            "type" : "string"
+          },
+          "registrationNumber" : {
+            "type" : "string"
+          },
+          "seats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "commissionPercent", "drivers", "id", "registrationNumber", "seats", "title" ],
+        "type" : "object"
+      },
+      "TripVehicle" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "registrationNumber" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "registrationNumber", "title" ],
         "type" : "object"
       },
       "Vehicle" : {
@@ -4559,6 +5015,394 @@
         },
         "summary" : "Distance and travel time between two places",
         "tags" : [ "Routes" ]
+      }
+    },
+    "/api/v1/trips" : {
+      "get" : {
+        "operationId" : "listTrips",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Trip"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Trips of the company: the last 90 days and all that are planned",
+        "tags" : [ "Trips" ]
+      },
+      "post" : {
+        "operationId" : "createTrip",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TripInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Trip"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Write a return trip as a draft",
+        "tags" : [ "Trips" ]
+      }
+    },
+    "/api/v1/trips/search" : {
+      "get" : {
+        "operationId" : "searchTrips",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "date",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "passengers",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "format" : "int32",
+            "maximum" : 60,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "product",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "RETURN_TRIP", "SCHEDULED", "PRIVATE_HIRE" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TripOffer"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Trips that can be booked now, by time of pickup",
+        "tags" : [ "Trips" ]
+      }
+    },
+    "/api/v1/trips/vans" : {
+      "get" : {
+        "operationId" : "listVansForTrip",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "departsAt",
+          "required" : true,
+          "schema" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "arrivesAt",
+          "required" : true,
+          "schema" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TripVanChoice"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Vans and drivers of the company, with what stops each at this time",
+        "tags" : [ "Trips" ]
+      }
+    },
+    "/api/v1/trips/{id}" : {
+      "get" : {
+        "operationId" : "getTrip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Trip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One trip of the company",
+        "tags" : [ "Trips" ]
+      },
+      "put" : {
+        "operationId" : "updateTrip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TripInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Trip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a draft",
+        "tags" : [ "Trips" ]
+      }
+    },
+    "/api/v1/trips/{id}/assignments/replace-driver" : {
+      "post" : {
+        "operationId" : "replaceTripDriver",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TripDriverReplacement"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Trip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Give a trip on sale to another driver",
+        "tags" : [ "Trips" ]
+      }
+    },
+    "/api/v1/trips/{id}/cancel" : {
+      "post" : {
+        "operationId" : "cancelTrip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TripCancellation"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Trip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cancel a trip without passengers",
+        "tags" : [ "Trips" ]
+      }
+    },
+    "/api/v1/trips/{id}/offer" : {
+      "get" : {
+        "operationId" : "getTripOffer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TripOfferDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One trip for passengers, with its stops and seats",
+        "tags" : [ "Trips" ]
+      }
+    },
+    "/api/v1/trips/{id}/publish" : {
+      "post" : {
+        "operationId" : "publishTrip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TripDriverInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Trip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Put a draft on sale with this driver. Reserves the van and the driver",
+        "tags" : [ "Trips" ]
+      }
+    },
+    "/api/v1/trips/{id}/unpublish" : {
+      "post" : {
+        "operationId" : "unpublishTrip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Trip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Take a trip without passengers off sale, to change it",
+        "tags" : [ "Trips" ]
       }
     },
     "/api/v1/vehicle-catalogue/brands" : {

@@ -14,6 +14,7 @@ const errors = {
   DRIVER_SUSPENDED: "errorDriverUnavailable",
   DATES_WRONG: "errorDates",
   LEAVE_OVERLAPS: "errorLeave",
+  DRIVER_HAS_TRIPS: "errorLeaveTrip",
 } as const;
 
 export function DriversPage() {

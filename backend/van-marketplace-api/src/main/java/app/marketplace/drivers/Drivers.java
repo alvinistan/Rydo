@@ -5,10 +5,15 @@ import app.marketplace.common.error.ApiException;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -53,6 +58,19 @@ public class Drivers {
     public List<Driver> ofOwner(UUID ownerId) {
         return jdbc.sql(SELECT + "WHERE d.owner_id = ? ORDER BY d.account_status = 'INACTIVE', d.full_name").param(ownerId)
                 .query(Drivers::driver).list();
+    }
+
+    public Map<UUID, Driver> byId(Collection<UUID> ids) {
+        return ids.isEmpty() ? Map.of() : jdbc.sql(SELECT + "WHERE d.id IN (:ids)").param("ids", ids).query(Drivers::driver).stream()
+                .collect(Collectors.toMap(Driver::id, driver -> driver));
+    }
+
+    /** Drivers of a company who have a day off in this period. */
+    public Set<UUID> away(UUID ownerId, OffsetDateTime from, OffsetDateTime until) {
+        return Set.copyOf(jdbc.sql("""
+                SELECT DISTINCT u.driver_id FROM driver_unavailability u JOIN drivers d ON d.id = u.driver_id
+                WHERE d.owner_id = ? AND u.period && tstzrange(?, ?)
+                """).params(ownerId, from, until).query(UUID.class).list());
     }
 
     /** A driver of another company looks the same as one that does not exist. */

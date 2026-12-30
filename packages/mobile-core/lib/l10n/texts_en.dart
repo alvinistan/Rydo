@@ -312,4 +312,10 @@ class TextsEn extends Texts {
 
   @override
   String get no => 'No';
+
+  @override
+  String get placeFind => 'Type a town or place';
+
+  @override
+  String get placeNoneFound => 'No place found';
 }

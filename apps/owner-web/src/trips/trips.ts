@@ -1,0 +1,164 @@
+import type { PillTone } from "@marketplace/design-system";
+import type { MessageKey } from "@marketplace/localization";
+import { clockTime, momentAt, nextTime } from "@marketplace/shared-types";
+import type { Place } from "@marketplace/web-core";
+import type { DriverChoice, Trip, TripInput, VanChoice } from "../api";
+
+export const groups = ["coming", "road", "finished", "cancelled"] as const;
+export type Group = (typeof groups)[number];
+
+export const groupNames = { coming: "tripComing", road: "tripOnRoad", finished: "tripFinished", cancelled: "tripCancelled" } as const satisfies Record<Group, MessageKey>;
+
+/** Drafts stay with the coming trips, also after their time, because somebody has to change or cancel them. */
+export function groupOf(trip: Trip, now: Date): Group {
+  if (trip.status === "CANCELLED" || trip.status === "WITHDRAWN") return "cancelled";
+  if (trip.status === "IN_PROGRESS") return "road";
+  if (trip.status === "COMPLETED" || (trip.status !== "DRAFT" && new Date(trip.arrivesAt) < now)) return "finished";
+  return "coming";
+}
+
+/** What the trip sells now, or why it does not sell. */
+export function kindOf(trip: Trip): { text: MessageKey; tone: PillTone } {
+  if (trip.status === "DRAFT") return { text: "tripDraft", tone: "wait" };
+  if (trip.status === "CANCELLED") return { text: "tripCancelled", tone: "bad" };
+  if (trip.status === "PAUSED") return { text: "tripPaused", tone: "wait" };
+  if (trip.seatsBooked === trip.seats) return { text: "tripSoldOut", tone: "good" };
+  const mode = trip.lockedMode ?? trip.mode;
+  return { text: mode === "SEAT_ONLY" ? "tripSeatsOnly" : mode === "PRIVATE_ONLY" ? "tripFullVan" : "tripBoth", tone: "plain" };
+}
+
+export const vanProblems = { NOT_APPROVED: "tripVanNotApproved", PAPERS_END: "tripVanPapers", BUSY: "tripBusy" } as const satisfies Record<NonNullable<VanChoice["problem"]>, MessageKey>;
+export const driverProblems = {
+  NOT_APPROVED: "tripDriverNotApproved",
+  LICENCE_ENDS: "tripDriverLicence",
+  AWAY: "ownAway",
+  BUSY: "tripBusy",
+} as const satisfies Record<NonNullable<DriverChoice["problem"]>, MessageKey>;
+
+export const tripErrors = {
+  VEHICLE_BUSY: "errorTripVanBusy",
+  DRIVER_BUSY: "errorTripDriverBusy",
+  DRIVER_CANNOT_DRIVE: "errorTripDriver",
+  VEHICLE_CANNOT_TRAVEL: "errorTripVan",
+  COMPANY_NOT_VERIFIED: "errorTripCompany",
+  TIMES_WRONG: "errorTripTimes",
+  STOPS_WRONG: "errorTripStops",
+  TRIP_STATUS_WRONG: "errorTripChanged",
+  TRIP_HAS_PASSENGERS: "errorTripPassengers",
+  TRIP_NOT_FOUND: "notFoundTitle",
+  SAME_PLACE: "errorTripSamePlace",
+  PLACE_UNKNOWN: "errorTripPlace",
+  PLACE_EXISTS: "errorTripStopExists",
+} as const satisfies Record<string, MessageKey>;
+
+// ---- the form
+
+export interface StopRow {
+  key: number;
+  kind: "PICKUP" | "DROPOFF";
+  place: Place | undefined;
+  time: string;
+}
+
+export interface TripForm {
+  from: Place | undefined;
+  to: Place | undefined;
+  day: string;
+  leaves: string;
+  /** Empty while the estimate of the road is used. */
+  arrives: string;
+  /** Empty: on at the start, off at the end. */
+  stops: StopRow[];
+  mode: Trip["mode"];
+  seatPrice: string;
+  vanPrice: string;
+  transfers: boolean;
+  description: string;
+  vehicleId: string;
+  driverId: string;
+}
+
+export const emptyForm: TripForm = {
+  from: undefined,
+  to: undefined,
+  day: "",
+  leaves: "",
+  arrives: "",
+  stops: [],
+  mode: "FLEXIBLE",
+  seatPrice: "",
+  vanPrice: "",
+  transfers: true,
+  description: "",
+  vehicleId: "",
+  driverId: "",
+};
+
+export function formOf(trip: Trip, day: string, timeZone: string): TripForm {
+  const clock = (at: string) => clockTime(new Date(at), timeZone);
+  const plain =
+    trip.stops.length === 2 && trip.stops[0]?.place.id === trip.from.id && trip.stops[1]?.place.id === trip.to.id && trip.stops[0].at === trip.departsAt && trip.stops[1].at === trip.arrivesAt;
+  return {
+    from: trip.from,
+    to: trip.to,
+    day,
+    leaves: clock(trip.departsAt),
+    arrives: clock(trip.arrivesAt),
+    stops: plain ? [] : trip.stops.map((stop, key) => ({ key, kind: stop.kind, place: stop.place, time: clock(stop.at) })),
+    mode: trip.mode,
+    seatPrice: trip.seatPrice?.toString() ?? "",
+    vanPrice: trip.wholeVehiclePrice?.toString() ?? "",
+    transfers: trip.acceptsTransfers,
+    description: trip.description ?? "",
+    vehicleId: trip.vehicle.id,
+    driverId: "",
+  };
+}
+
+/** An amount as people write it, such as "4,500" or "4500.50". */
+export function amount(text: string): number | undefined {
+  const plain = text.replace(/[,\s]/g, "");
+  return /^\d{1,8}(\.\d{1,2})?$/.test(plain) && Number(plain) >= 1 ? Number(plain) : undefined;
+}
+
+/** Departure and arrival. An arrival before the departure on the clock is on the next day. */
+export function timesOf(form: TripForm, minutes: number | undefined, timeZone: string): { departs: Date; arrives: Date } | undefined {
+  if (!form.day || !form.leaves) return undefined;
+  const departs = momentAt(form.day, form.leaves, timeZone);
+  if (form.arrives) return { departs, arrives: nextTime(new Date(departs.getTime() + 60_000), form.arrives, timeZone) };
+  return minutes === undefined ? undefined : { departs, arrives: new Date(departs.getTime() + minutes * 60_000) };
+}
+
+/** What the server needs, or undefined while something is missing. */
+export function inputOf(form: TripForm, times: { departs: Date; arrives: Date } | undefined, timeZone: string): TripInput | undefined {
+  const seatPrice = amount(form.seatPrice);
+  const wholeVehiclePrice = amount(form.vanPrice);
+  if (!form.from || !form.to || !times || !form.vehicleId) return undefined;
+  if ((form.mode !== "PRIVATE_ONLY" && !seatPrice) || (form.mode !== "SEAT_ONLY" && !wholeVehiclePrice)) return undefined;
+  const stops: TripInput["stops"] = [];
+  for (const { place, time, kind } of form.stops) {
+    if (!place || !time) return undefined;
+    stops.push({ placeId: place.id, kind, at: nextTime(times.departs, time, timeZone).toISOString() });
+  }
+  return {
+    fromId: form.from.id,
+    toId: form.to.id,
+    departsAt: times.departs.toISOString(),
+    arrivesAt: times.arrives.toISOString(),
+    stops: stops.sort((a, b) => a.at.localeCompare(b.at)),
+    vehicleId: form.vehicleId,
+    mode: form.mode,
+    ...(form.mode !== "PRIVATE_ONLY" && seatPrice && { seatPrice }),
+    ...(form.mode !== "SEAT_ONLY" && wholeVehiclePrice && { wholeVehiclePrice }),
+    acceptsTransfers: form.transfers,
+    ...(form.description.trim() && { description: form.description.trim() }),
+  };
+}
+
+/** The most that one trip can bring, in whole cents, and what is left after commission. */
+export function earnings(form: TripForm, seats: number, percent: number) {
+  const bySeats = form.mode === "PRIVATE_ONLY" ? 0 : (amount(form.seatPrice) ?? 0) * seats;
+  const sum = form.mode === "PRIVATE_ONLY" ? (amount(form.vanPrice) ?? 0) : bySeats;
+  const commission = Math.round(sum * percent) / 100;
+  return { sum, commission, rest: Math.round((sum - commission) * 100) / 100 };
+}

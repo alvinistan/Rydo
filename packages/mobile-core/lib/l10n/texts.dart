@@ -659,6 +659,18 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'No'**
   String get no;
+
+  /// No description provided for @placeFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a town or place'**
+  String get placeFind;
+
+  /// No description provided for @placeNoneFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No place found'**
+  String get placeNoneFound;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

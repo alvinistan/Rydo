@@ -10,6 +10,7 @@ import app.marketplace.drivers.DriverDto.Leave;
 import app.marketplace.drivers.DriverDto.LeaveInput;
 import app.marketplace.drivers.DriverDto.OwnerView;
 import app.marketplace.owners.Owners;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
@@ -118,6 +119,10 @@ class CompanyDrivers {
                             input.reason(), CurrentUser.id())
                     .update();
         } catch (DataIntegrityViolationException e) {
+            // Two absences overlap by a constraint, an absence and a trip by a rule of the database.
+            if (e.getMostSpecificCause() instanceof SQLException cause && "23514".equals(cause.getSQLState())) {
+                throw new ApiException(HttpStatus.CONFLICT, "DRIVER_HAS_TRIPS", "The driver has a trip on these days. Give it to another driver first.");
+            }
             throw new ApiException(HttpStatus.CONFLICT, "LEAVE_OVERLAPS", "The driver is away on some of these days already.");
         }
         log(driverId, "ADD_LEAVE");

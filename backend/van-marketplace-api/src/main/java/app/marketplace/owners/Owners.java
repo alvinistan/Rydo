@@ -65,6 +65,15 @@ public class Owners {
                 .stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
+    /** Those of these companies that are approved, with their names. */
+    public Map<UUID, String> verifiedNames(Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        return jdbc.sql(SELECT + "id IN (:ids) AND verification_status = 'VERIFIED'").param("ids", ids).query(Owner.class).stream()
+                .collect(Collectors.toMap(Owner::id, Owner::displayName));
+    }
+
     /** Nobody checks their own papers. */
     public void refuseOwnCheck(UUID ownerId, UUID staffId) {
         if (find(ownerId).filter(owner -> owner.userId().equals(staffId)).isPresent()) {
