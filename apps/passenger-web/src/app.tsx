@@ -9,6 +9,7 @@ import { QuotesPage } from "./hire/quotes-page";
 import { VanListPage } from "./hire/van-list-page";
 import { VanPage } from "./hire/van-page";
 import { HomePage } from "./home-page";
+import { MovedPage, OtherTripPage, RefusePage } from "./move-pages";
 import { MyTripsPage } from "./my-trips-page";
 import { PayPage } from "./pay-page";
 import { ResultsPage } from "./results-page";
@@ -50,6 +51,9 @@ export const passengerApp: WebApp = {
     { path: "/hire/:id/accept/:quoteId", element: own(<AcceptPage />) },
     { path: "/bookings/:id/pay", element: own(<PayPage />) },
     { path: "/bookings/:id/extras/:chargeId", element: own(<ExtraPage />) },
+    { path: "/bookings/:id/move", element: own(<MovedPage />) },
+    { path: "/bookings/:id/move/other", element: own(<OtherTripPage />) },
+    { path: "/bookings/:id/move/refuse", element: own(<RefusePage />) },
     { path: "/bookings/:id", element: own(<BookingPage />) },
     { path: "/my-trips", element: own(<MyTripsPage />) },
     { path: "/cars", element: <CarsPage /> },

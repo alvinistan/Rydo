@@ -73,6 +73,16 @@ function List({ title, bookings }: { title: string; bookings: Booking[] }) {
                     <Link to={`/bookings/${booking.id}/pay`}>{t("minePay")}</Link>
                   </Button>
                 )}
+                {booking.move?.answer === "WAITING" && (
+                  <Button asChild>
+                    <Link to={`/bookings/${booking.id}/move`}>{t("movedLook")}</Link>
+                  </Button>
+                )}
+                {booking.status === "CANCELLED" && booking.move?.answer === "REFUSED" && (
+                  <Button asChild variant="outline">
+                    <Link to={`/bookings/${booking.id}`}>{t("movedRefused")}</Link>
+                  </Button>
+                )}
                 {(booking.status === "CONFIRMED" || booking.status === "COMPLETED") && (
                   <Button asChild variant="outline">
                     <Link to={`/bookings/${booking.id}`}>{t("ticketShow")}</Link>

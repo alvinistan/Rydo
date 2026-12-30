@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Link, Navigate, useParams } from "react-router";
 import { type Booking, useBooking } from "./api";
 import { Extras } from "./hire/extras";
+import { RefusedCard } from "./move-pages";
 import { RouteLine } from "./route-line";
 
 /** A paid booking with its tickets. */
@@ -16,13 +17,23 @@ export function BookingPage() {
   const { data: booking, error, isFetching, refetch } = useBooking(id);
   if (!booking) return <Waiting error={isFetching ? undefined : error} retry={refetch} />;
   if (booking.status === "PENDING_PAYMENT" || booking.status === "EXPIRED") return <Navigate to={`/bookings/${id}/pay`} replace />;
+  if (booking.status === "CANCELLED" && booking.move?.answer === "REFUSED") return <RefusedCard booking={booking} move={booking.move} />;
   if (booking.status === "CANCELLED") return <Navigate to="/my-trips" replace />;
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
       <div className="rounded-2xl bg-green-text p-6 text-white">
-        <h1 className="text-3xl font-bold">{t(booking.type === "WHOLE_VEHICLE" ? "hireBooked" : "bookedTitle")}</h1>
+        <h1 className="text-3xl font-bold">{t(booking.type === "WHOLE_VEHICLE" ? "hireBooked" : booking.move?.answer === "OTHER_TRIP" ? "movedNewTrip" : "bookedTitle")}</h1>
         <p>{t("bookedReference", { reference: booking.reference })}</p>
       </div>
+      {booking.move?.answer === "WAITING" && (
+        <Card className="flex flex-col items-start gap-3">
+          <h2 className="text-xl font-bold">{t("movedTitle")}</h2>
+          <p>{t("movedTo", { company: booking.company })}</p>
+          <Button asChild>
+            <Link to={`/bookings/${id}/move`}>{t("movedLook")}</Link>
+          </Button>
+        </Card>
+      )}
       <Card className="flex flex-col gap-4">
         <RouteLine on={booking.pickup} off={booking.dropoff} />
         <p className="font-semibold">

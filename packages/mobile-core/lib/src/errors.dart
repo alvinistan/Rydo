@@ -34,6 +34,8 @@ String errorText(Texts texts, Object error) {
     'TIMES_WRONG' => texts.errorHireTime,
     'CHARGE_DECIDED' || 'CHARGE_NOT_PAYABLE' || 'CHARGE_NOT_FOUND' => texts.extraGone,
     'PAYMENTS_NOT_AVAILABLE' => texts.payNotYet,
+    'TRIP_NOT_POSSIBLE' || 'NOT_ENOUGH_SEATS' => texts.errorMoveGone,
+    'ANSWER_NOT_POSSIBLE' => texts.errorMoveAnswered,
     'BOOKING_NOT_PAYABLE' => texts.payOver,
     _ => texts.errorBody,
   };

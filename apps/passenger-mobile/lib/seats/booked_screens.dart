@@ -9,6 +9,7 @@ import '../hire/extras.dart';
 import '../hire/hire_requests.dart';
 import 'data.dart';
 import 'home_screen.dart';
+import 'move_screens.dart';
 import 'parts.dart';
 
 class BookedScreen extends StatelessWidget {
@@ -19,6 +20,7 @@ class BookedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
+    if (booking.status == BookingStatus.cancelled) return RefusedScreen(booking);
     return StepScaffold(
       title: texts.bookedReference(booking.reference),
       footer: [
@@ -40,7 +42,11 @@ class BookedScreen extends StatelessWidget {
               children: [
                 const Icon(Icons.check_circle, size: 56, color: Colors.white),
                 Text(
-                  booking.type == BookingType.wholeVehicle ? texts.hireBooked : texts.bookedTitle,
+                  switch (booking) {
+                    Booking(type: BookingType.wholeVehicle) => texts.hireBooked,
+                    Booking(move: BookingMove(answer: BookingMoveAnswer.otherTrip)) => texts.movedNewTrip,
+                    _ => texts.bookedTitle,
+                  },
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
                 ),
               ],
@@ -196,6 +202,12 @@ class MyTripsScreen extends ConsumerWidget {
             style: const TextStyle(color: AppColors.muted),
           ),
           if (van && booking.status == BookingStatus.confirmed) Extras(booking.id, onlyOpen: true),
+          if (booking.move?.answer == BookingMoveAnswer.waiting) ...[
+            Text(texts.movedTo(booking.company), style: const TextStyle(fontWeight: FontWeight.w600)),
+            FilledButton(onPressed: () => context.push('/bookings/${booking.id}/move'), child: Text(texts.movedLook)),
+          ],
+          if (booking.status == BookingStatus.cancelled && booking.move?.answer == BookingMoveAnswer.refused)
+            OutlinedButton(onPressed: () => context.push('/bookings/${booking.id}'), child: Text(texts.movedRefused)),
           if (payable) FilledButton(onPressed: () => context.push('/bookings/${booking.id}/pay'), child: Text(texts.minePay)),
           if (booking.status == BookingStatus.confirmed || booking.status == BookingStatus.completed)
             OutlinedButton(onPressed: () => context.push('/bookings/${booking.id}/tickets'), child: Text(texts.ticketShow)),
