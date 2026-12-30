@@ -742,6 +742,67 @@
   "errorGoNobody": "Nobody has booked this trip, so it cannot be started.",
   "errorGoBlocked": "The van or the driver is still on another trip, or may not drive any more.",
   "errorGoChanged": "This trip has changed. Please look again.",
+  "earnTitle": "Earnings and payouts",
+  "earnNext": "Next payout, {day}",
+  "@earnNext": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "earnTo": "To {bank}, ending {digits}",
+  "@earnTo": {
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      },
+      "digits": {
+        "type": "String"
+      }
+    }
+  },
+  "earnNoBank": "We can pay you only after your bank account is approved.",
+  "earnWaiting": "Not paid out yet",
+  "earnWaitingHelp": "A trip joins a payout when it is finished and the payment company has paid us. That can take 2 days.",
+  "earnNoneWaiting": "No earnings are waiting.",
+  "earnEarlier": "Payouts",
+  "earnNone": "No payouts yet.",
+  "earnTrip": "Trip",
+  "earnVan": "Van",
+  "earnPaid": "Passengers paid",
+  "earnCommission": "Commission",
+  "earnMoved": "Moved passengers",
+  "earnBefore": "Brought forward",
+  "earnYouGet": "You get",
+  "earnExpected": "Expected",
+  "earnDay": "Payout day",
+  "earnAmount": "Amount",
+  "earnReference": "Reference",
+  "earnState": "State",
+  "earnStatement": "Your statement",
+  "earnOpen": "Statement",
+  "earnOf": "Payout on {day}",
+  "@earnOf": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "earnTrips": "Trips in this payout",
+  "earnTripOpen": "Trip not finished",
+  "earnOnWay": "Card money on its way",
+  "earnReady": "Ready",
+  "payToApprove": "Waits for approval",
+  "payNoAccount": "Waits for a bank account",
+  "paySent": "Sent to the bank",
+  "payDone": "In your bank",
+  "payReturned": "Returned by the bank",
+  "payNextTime": "Moves to the next payout",
+  "payNothing": "Nothing to pay",
+  "errorPayoutNone": "This payout does not exist.",
+  "earnLeaves": "Departure",
   "fileOpen": "Open full size",
   "fileFailed": "The file cannot be shown.",
   "ownDashboard": "Dashboard",
@@ -1564,6 +1625,10 @@
   "tripStarted": "Started",
   "tripEnded": "Finished",
   "tripNotFinished": "Not finished yet",
+  "earnDownload": "Download report",
+  "earnBankLink": "Go to my bank account",
+  "earnBankChange": "Change account",
+  "earnReturnedHelp": "The bank sent this money back. Please check your bank account. We send it again after that.",
   "shareCar": "Share your car",
   "shareTitle": "Going that way anyway? Share your car.",
   "shareNeeds": "What you need",

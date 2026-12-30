@@ -1328,6 +1328,125 @@ class TextsSi extends Texts {
   String get errorGoChanged => 'මෙම ගමන වෙනස් වී ඇත. නැවත බලන්න.';
 
   @override
+  String get earnTitle => 'ආදායම සහ ගෙවීම්';
+
+  @override
+  String earnNext(String day) {
+    return 'ඊළඟ ගෙවීම, $day';
+  }
+
+  @override
+  String earnTo(String bank, String digits) {
+    return '$bank, අග $digits';
+  }
+
+  @override
+  String get earnNoBank =>
+      'ඔබේ බැංකු ගිණුම අනුමත කළ පසු පමණක් මුදල් යැවිය හැක.';
+
+  @override
+  String get earnWaiting => 'තවම ගෙවා නැති';
+
+  @override
+  String get earnWaitingHelp =>
+      'ගමන අවසන් වී ගෙවීම් සමාගම අපට මුදල් එවූ පසු එය ගෙවීමට එක් වේ. මේ සඳහා දින 2ක් ගත විය හැක.';
+
+  @override
+  String get earnNoneWaiting => 'බලා සිටින ආදායමක් නැත.';
+
+  @override
+  String get earnEarlier => 'ගෙවීම්';
+
+  @override
+  String get earnNone => 'තවම ගෙවීම් නැත.';
+
+  @override
+  String get earnTrip => 'ගමන';
+
+  @override
+  String get earnVan => 'වෑන්';
+
+  @override
+  String get earnPaid => 'මගීන් ගෙවූ මුදල';
+
+  @override
+  String get earnCommission => 'කොමිස්';
+
+  @override
+  String get earnMoved => 'මාරු කළ මගීන්';
+
+  @override
+  String get earnBefore => 'ඉදිරියට ගෙනා මුදල';
+
+  @override
+  String get earnYouGet => 'ඔබට ලැබෙන';
+
+  @override
+  String get earnExpected => 'අපේක්ෂිත දිනය';
+
+  @override
+  String get earnDay => 'ගෙවීම් දිනය';
+
+  @override
+  String get earnAmount => 'මුදල';
+
+  @override
+  String get earnReference => 'යොමු අංකය';
+
+  @override
+  String get earnState => 'තත්ත්වය';
+
+  @override
+  String get earnStatement => 'ඔබේ ප්‍රකාශය';
+
+  @override
+  String get earnOpen => 'ප්‍රකාශය';
+
+  @override
+  String earnOf(String day) {
+    return '$day ගෙවීම';
+  }
+
+  @override
+  String get earnTrips => 'මෙම ගෙවීමේ ගමන්';
+
+  @override
+  String get earnTripOpen => 'ගමන අවසන් නැත';
+
+  @override
+  String get earnOnWay => 'කාඩ් මුදල් එමින් පවතී';
+
+  @override
+  String get earnReady => 'සූදානම්';
+
+  @override
+  String get payToApprove => 'අනුමැතිය බලාපොරොත්තුවෙන්';
+
+  @override
+  String get payNoAccount => 'බැංකු ගිණුමක් බලාපොරොත්තුවෙන්';
+
+  @override
+  String get paySent => 'බැංකුවට යවා ඇත';
+
+  @override
+  String get payDone => 'ඔබේ බැංකුවේ';
+
+  @override
+  String get payReturned => 'බැංකුව ආපසු එවා ඇත';
+
+  @override
+  String get payNextTime => 'ඊළඟ ගෙවීමට යයි';
+
+  @override
+  String get payNothing => 'ගෙවීමට කිසිවක් නැත';
+
+  @override
+  String get errorPayoutNone => 'මෙම ගෙවීම නොපවතී.';
+
+  @override
+  String get earnLeaves => 'පිටත්වීම';
+
+  @override
   String get fileOpen => 'සම්පූර්ණ ප්‍රමාණයෙන් විවෘත කරන්න';
 
   @override
@@ -2721,6 +2840,19 @@ class TextsSi extends Texts {
 
   @override
   String get tripNotFinished => 'තවම අවසන් කර නැත';
+
+  @override
+  String get earnDownload => 'වාර්තාව බාගන්න';
+
+  @override
+  String get earnBankLink => 'මගේ බැංකු ගිණුමට යන්න';
+
+  @override
+  String get earnBankChange => 'ගිණුම වෙනස් කරන්න';
+
+  @override
+  String get earnReturnedHelp =>
+      'බැංකුව මෙම මුදල ආපසු එවා ඇත. ඔබේ බැංකු ගිණුම පරීක්ෂා කරන්න. ඉන්පසු අපි නැවත යවමු.';
 
   @override
   String get shareCar => 'ඔබේ කාරය බෙදාගන්න';

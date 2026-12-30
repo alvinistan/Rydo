@@ -31,6 +31,24 @@ export async function toJpeg(file: Blob): Promise<Blob> {
   });
 }
 
+/** Hands a file to the browser, which puts it with the other downloads. */
+export function saveFile(file: Blob, name: string) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+}
+
+/** A table that Excel and similar programs open. A text never becomes a formula. */
+export function tableFile(rows: (string | number)[][]) {
+  const cell = (value: string | number) => {
+    if (typeof value === "number") return String(value);
+    return `"${(/^[=+\-@\t\r]/.test(value) ? `'${value}` : value).replaceAll('"', '""')}"`;
+  };
+  return new Blob([`\uFEFF${rows.map((row) => row.map(cell).join(",")).join("\r\n")}\r\n`], { type: "text/csv;charset=utf-8" });
+}
+
 /** Opens the file picker. The button carries the label, so the input itself stays hidden. */
 export function FileButton({
   label,

@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import jakarta.validation.ValidatorFactory;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -16,6 +17,7 @@ import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -188,7 +190,7 @@ class PayoutsTest extends TravelSteps {
         var id = paid(priya, trip(owner, LATER, 4800, true, "Colombo", "Jaffna"), false, 3);
         var payment = payment(id);
         var body = "{\"reference\": \"%s\", \"receivedOn\": \"%s\", \"paymentIds\": [\"%s\"], \"fee\": %s, \"refunds\": 0, \"arrived\": %s}";
-        var today = LocalDate.now(ZONE).minusDays(1);
+        var today = LocalDate.now(ZONE);
         var name = "D-" + UUID.randomUUID();
         as(admin, get("/api/v1/admin/deposits")).andExpect(jsonPath("$.waiting[?(@.id == '%s')].amount".formatted(payment)).value(4800.0));
         add(body.formatted(name, today, payment, 140, 4800)).andExpect(jsonPath("$.code").value("DEPOSIT_DOES_NOT_ADD_UP"));
@@ -261,6 +263,11 @@ class PayoutsTest extends TravelSteps {
         var account = jdbc.sql("SELECT id::text FROM owner_bank_accounts WHERE owner_id = ?").param(company(company)).query(String.class).single();
         decide("bank-accounts", account, "{\"approved\": true}").andExpect(status().isOk());
         daily(company, minimum, automatic);
+    }
+
+    @Test
+    void daysAreThoseOfSriLanka(@Autowired ValidatorFactory validation) {
+        assertThat(validation.getClockProvider().getClock().getZone()).isEqualTo(ZONE);
     }
 
     private void daily(Person company, int minimum, boolean automatic) {

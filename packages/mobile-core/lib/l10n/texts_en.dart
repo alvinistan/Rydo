@@ -1334,6 +1334,125 @@ class TextsEn extends Texts {
   String get errorGoChanged => 'This trip has changed. Please look again.';
 
   @override
+  String get earnTitle => 'Earnings and payouts';
+
+  @override
+  String earnNext(String day) {
+    return 'Next payout, $day';
+  }
+
+  @override
+  String earnTo(String bank, String digits) {
+    return 'To $bank, ending $digits';
+  }
+
+  @override
+  String get earnNoBank =>
+      'We can pay you only after your bank account is approved.';
+
+  @override
+  String get earnWaiting => 'Not paid out yet';
+
+  @override
+  String get earnWaitingHelp =>
+      'A trip joins a payout when it is finished and the payment company has paid us. That can take 2 days.';
+
+  @override
+  String get earnNoneWaiting => 'No earnings are waiting.';
+
+  @override
+  String get earnEarlier => 'Payouts';
+
+  @override
+  String get earnNone => 'No payouts yet.';
+
+  @override
+  String get earnTrip => 'Trip';
+
+  @override
+  String get earnVan => 'Van';
+
+  @override
+  String get earnPaid => 'Passengers paid';
+
+  @override
+  String get earnCommission => 'Commission';
+
+  @override
+  String get earnMoved => 'Moved passengers';
+
+  @override
+  String get earnBefore => 'Brought forward';
+
+  @override
+  String get earnYouGet => 'You get';
+
+  @override
+  String get earnExpected => 'Expected';
+
+  @override
+  String get earnDay => 'Payout day';
+
+  @override
+  String get earnAmount => 'Amount';
+
+  @override
+  String get earnReference => 'Reference';
+
+  @override
+  String get earnState => 'State';
+
+  @override
+  String get earnStatement => 'Your statement';
+
+  @override
+  String get earnOpen => 'Statement';
+
+  @override
+  String earnOf(String day) {
+    return 'Payout on $day';
+  }
+
+  @override
+  String get earnTrips => 'Trips in this payout';
+
+  @override
+  String get earnTripOpen => 'Trip not finished';
+
+  @override
+  String get earnOnWay => 'Card money on its way';
+
+  @override
+  String get earnReady => 'Ready';
+
+  @override
+  String get payToApprove => 'Waits for approval';
+
+  @override
+  String get payNoAccount => 'Waits for a bank account';
+
+  @override
+  String get paySent => 'Sent to the bank';
+
+  @override
+  String get payDone => 'In your bank';
+
+  @override
+  String get payReturned => 'Returned by the bank';
+
+  @override
+  String get payNextTime => 'Moves to the next payout';
+
+  @override
+  String get payNothing => 'Nothing to pay';
+
+  @override
+  String get errorPayoutNone => 'This payout does not exist.';
+
+  @override
+  String get earnLeaves => 'Departure';
+
+  @override
   String get fileOpen => 'Open full size';
 
   @override
@@ -2746,6 +2865,19 @@ class TextsEn extends Texts {
 
   @override
   String get tripNotFinished => 'Not finished yet';
+
+  @override
+  String get earnDownload => 'Download report';
+
+  @override
+  String get earnBankLink => 'Go to my bank account';
+
+  @override
+  String get earnBankChange => 'Change account';
+
+  @override
+  String get earnReturnedHelp =>
+      'The bank sent this money back. Please check your bank account. We send it again after that.';
 
   @override
   String get shareCar => 'Share your car';

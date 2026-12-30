@@ -119,7 +119,7 @@ class Payouts {
     // ---- the run
 
     /** From noon on payout days, so that deposits of the morning count. A day that was missed is made up for. */
-    @Scheduled(fixedDelay = 600_000, initialDelay = 180_000)
+    @Scheduled(fixedDelayString = "${PAYOUT_CHECK:PT10M}", initialDelayString = "${PAYOUT_CHECK:PT3M}")
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public void run() {
         var now = ZonedDateTime.now(zone);

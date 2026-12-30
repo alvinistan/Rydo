@@ -418,5 +418,9 @@
   "tripRunHelp": "The driver does this in the driver app. You can do it here if the driver cannot. You are paid only for finished trips.",
   "tripStarted": "Started",
   "tripEnded": "Finished",
-  "tripNotFinished": "Not finished yet"
+  "tripNotFinished": "Not finished yet",
+  "earnDownload": "Download report",
+  "earnBankLink": "Go to my bank account",
+  "earnBankChange": "Change account",
+  "earnReturnedHelp": "The bank sent this money back. Please check your bank account. We send it again after that."
 }

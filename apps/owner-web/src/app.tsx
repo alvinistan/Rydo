@@ -2,6 +2,7 @@ import { Private, type WebApp } from "@marketplace/web-core";
 import { BankPage } from "./bank-page";
 import { DashboardPage } from "./dashboard-page";
 import { DriversPage } from "./drivers-page";
+import { EarningsPage, StatementPage } from "./earnings-page";
 import { RegistrationPage } from "./registration-page";
 import { HirePage } from "./trips/hire-page";
 import { MovePage } from "./trips/move-page";
@@ -29,6 +30,7 @@ export const ownerApp: WebApp = {
     { to: "/new-return-trip", label: "tripReturnTrips" },
     { to: "/daily-services", label: "serviceTitle" },
     { to: "/full-van-hire", label: "leadTitle" },
+    { to: "/earnings", label: "earnTitle" },
   ],
   routes: [
     { path: "/registration", element: <Private><RegistrationPage /></Private> },
@@ -42,6 +44,8 @@ export const ownerApp: WebApp = {
     { path: "/trips/:id/move", element: <Private><MovePage /></Private> },
     { path: "/new-return-trip", element: <Private><NewTripPage /></Private> },
     { path: "/full-van-hire", element: <Private><HirePage /></Private> },
+    { path: "/earnings", element: <Private><EarningsPage /></Private> },
+    { path: "/earnings/:id", element: <Private><StatementPage /></Private> },
     { path: "/daily-services", element: <Private><ServicesPage /></Private> },
   ],
 };

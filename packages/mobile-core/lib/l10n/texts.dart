@@ -2448,6 +2448,228 @@ abstract class Texts {
   /// **'This trip has changed. Please look again.'**
   String get errorGoChanged;
 
+  /// No description provided for @earnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings and payouts'**
+  String get earnTitle;
+
+  /// No description provided for @earnNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next payout, {day}'**
+  String earnNext(String day);
+
+  /// No description provided for @earnTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To {bank}, ending {digits}'**
+  String earnTo(String bank, String digits);
+
+  /// No description provided for @earnNoBank.
+  ///
+  /// In en, this message translates to:
+  /// **'We can pay you only after your bank account is approved.'**
+  String get earnNoBank;
+
+  /// No description provided for @earnWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid out yet'**
+  String get earnWaiting;
+
+  /// No description provided for @earnWaitingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A trip joins a payout when it is finished and the payment company has paid us. That can take 2 days.'**
+  String get earnWaitingHelp;
+
+  /// No description provided for @earnNoneWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'No earnings are waiting.'**
+  String get earnNoneWaiting;
+
+  /// No description provided for @earnEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Payouts'**
+  String get earnEarlier;
+
+  /// No description provided for @earnNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No payouts yet.'**
+  String get earnNone;
+
+  /// No description provided for @earnTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip'**
+  String get earnTrip;
+
+  /// No description provided for @earnVan.
+  ///
+  /// In en, this message translates to:
+  /// **'Van'**
+  String get earnVan;
+
+  /// No description provided for @earnPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Passengers paid'**
+  String get earnPaid;
+
+  /// No description provided for @earnCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission'**
+  String get earnCommission;
+
+  /// No description provided for @earnMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved passengers'**
+  String get earnMoved;
+
+  /// No description provided for @earnBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Brought forward'**
+  String get earnBefore;
+
+  /// No description provided for @earnYouGet.
+  ///
+  /// In en, this message translates to:
+  /// **'You get'**
+  String get earnYouGet;
+
+  /// No description provided for @earnExpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected'**
+  String get earnExpected;
+
+  /// No description provided for @earnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout day'**
+  String get earnDay;
+
+  /// No description provided for @earnAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get earnAmount;
+
+  /// No description provided for @earnReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get earnReference;
+
+  /// No description provided for @earnState.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get earnState;
+
+  /// No description provided for @earnStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Your statement'**
+  String get earnStatement;
+
+  /// No description provided for @earnOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement'**
+  String get earnOpen;
+
+  /// No description provided for @earnOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout on {day}'**
+  String earnOf(String day);
+
+  /// No description provided for @earnTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips in this payout'**
+  String get earnTrips;
+
+  /// No description provided for @earnTripOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip not finished'**
+  String get earnTripOpen;
+
+  /// No description provided for @earnOnWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Card money on its way'**
+  String get earnOnWay;
+
+  /// No description provided for @earnReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get earnReady;
+
+  /// No description provided for @payToApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Waits for approval'**
+  String get payToApprove;
+
+  /// No description provided for @payNoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Waits for a bank account'**
+  String get payNoAccount;
+
+  /// No description provided for @paySent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to the bank'**
+  String get paySent;
+
+  /// No description provided for @payDone.
+  ///
+  /// In en, this message translates to:
+  /// **'In your bank'**
+  String get payDone;
+
+  /// No description provided for @payReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned by the bank'**
+  String get payReturned;
+
+  /// No description provided for @payNextTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Moves to the next payout'**
+  String get payNextTime;
+
+  /// No description provided for @payNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to pay'**
+  String get payNothing;
+
+  /// No description provided for @errorPayoutNone.
+  ///
+  /// In en, this message translates to:
+  /// **'This payout does not exist.'**
+  String get errorPayoutNone;
+
+  /// No description provided for @earnLeaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Departure'**
+  String get earnLeaves;
+
   /// No description provided for @fileOpen.
   ///
   /// In en, this message translates to:
@@ -4967,6 +5189,30 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Not finished yet'**
   String get tripNotFinished;
+
+  /// No description provided for @earnDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download report'**
+  String get earnDownload;
+
+  /// No description provided for @earnBankLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to my bank account'**
+  String get earnBankLink;
+
+  /// No description provided for @earnBankChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change account'**
+  String get earnBankChange;
+
+  /// No description provided for @earnReturnedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The bank sent this money back. Please check your bank account. We send it again after that.'**
+  String get earnReturnedHelp;
 
   /// No description provided for @shareCar.
   ///

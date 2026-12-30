@@ -1350,6 +1350,125 @@ class TextsTa extends Texts {
   String get errorGoChanged => 'இந்தப் பயணம் மாறிவிட்டது. மீண்டும் பாருங்கள்.';
 
   @override
+  String get earnTitle => 'வருமானமும் கொடுப்பனவுகளும்';
+
+  @override
+  String earnNext(String day) {
+    return 'அடுத்த கொடுப்பனவு, $day';
+  }
+
+  @override
+  String earnTo(String bank, String digits) {
+    return '$bank, முடிவு $digits';
+  }
+
+  @override
+  String get earnNoBank =>
+      'உங்கள் வங்கிக் கணக்கு அங்கீகரிக்கப்பட்ட பின்னரே பணம் அனுப்ப முடியும்.';
+
+  @override
+  String get earnWaiting => 'இன்னும் அனுப்பப்படாதவை';
+
+  @override
+  String get earnWaitingHelp =>
+      'பயணம் முடிந்து, கட்டண நிறுவனம் எங்களுக்குப் பணம் அனுப்பியதும் அது கொடுப்பனவில் சேரும். இதற்கு 2 நாட்கள் ஆகலாம்.';
+
+  @override
+  String get earnNoneWaiting => 'காத்திருக்கும் வருமானம் இல்லை.';
+
+  @override
+  String get earnEarlier => 'கொடுப்பனவுகள்';
+
+  @override
+  String get earnNone => 'இதுவரை கொடுப்பனவுகள் இல்லை.';
+
+  @override
+  String get earnTrip => 'பயணம்';
+
+  @override
+  String get earnVan => 'வேன்';
+
+  @override
+  String get earnPaid => 'பயணிகள் செலுத்தியது';
+
+  @override
+  String get earnCommission => 'தரகுக் கட்டணம்';
+
+  @override
+  String get earnMoved => 'மாற்றப்பட்ட பயணிகள்';
+
+  @override
+  String get earnBefore => 'முன்பிருந்து கொண்டுவரப்பட்டது';
+
+  @override
+  String get earnYouGet => 'உங்களுக்கு';
+
+  @override
+  String get earnExpected => 'எதிர்பார்க்கும் நாள்';
+
+  @override
+  String get earnDay => 'கொடுப்பனவு நாள்';
+
+  @override
+  String get earnAmount => 'தொகை';
+
+  @override
+  String get earnReference => 'குறிப்பு எண்';
+
+  @override
+  String get earnState => 'நிலை';
+
+  @override
+  String get earnStatement => 'உங்கள் கணக்கு அறிக்கை';
+
+  @override
+  String get earnOpen => 'அறிக்கை';
+
+  @override
+  String earnOf(String day) {
+    return '$day கொடுப்பனவு';
+  }
+
+  @override
+  String get earnTrips => 'இந்தக் கொடுப்பனவில் உள்ள பயணங்கள்';
+
+  @override
+  String get earnTripOpen => 'பயணம் முடியவில்லை';
+
+  @override
+  String get earnOnWay => 'அட்டைப் பணம் வந்துகொண்டிருக்கிறது';
+
+  @override
+  String get earnReady => 'தயார்';
+
+  @override
+  String get payToApprove => 'அங்கீகாரத்திற்குக் காத்திருக்கிறது';
+
+  @override
+  String get payNoAccount => 'வங்கிக் கணக்கிற்குக் காத்திருக்கிறது';
+
+  @override
+  String get paySent => 'வங்கிக்கு அனுப்பப்பட்டது';
+
+  @override
+  String get payDone => 'உங்கள் வங்கியில்';
+
+  @override
+  String get payReturned => 'வங்கி திருப்பி அனுப்பியது';
+
+  @override
+  String get payNextTime => 'அடுத்த கொடுப்பனவிற்குச் செல்கிறது';
+
+  @override
+  String get payNothing => 'செலுத்த எதுவும் இல்லை';
+
+  @override
+  String get errorPayoutNone => 'இந்தக் கொடுப்பனவு இல்லை.';
+
+  @override
+  String get earnLeaves => 'புறப்பாடு';
+
+  @override
   String get fileOpen => 'முழு அளவில் திற';
 
   @override
@@ -2777,6 +2896,19 @@ class TextsTa extends Texts {
 
   @override
   String get tripNotFinished => 'இன்னும் முடிக்கவில்லை';
+
+  @override
+  String get earnDownload => 'அறிக்கையைப் பதிவிறக்கு';
+
+  @override
+  String get earnBankLink => 'எனது வங்கிக் கணக்கிற்குச் செல்';
+
+  @override
+  String get earnBankChange => 'கணக்கை மாற்று';
+
+  @override
+  String get earnReturnedHelp =>
+      'வங்கி இந்தப் பணத்தைத் திருப்பி அனுப்பியது. உங்கள் வங்கிக் கணக்கைச் சரிபார்க்கவும். பின்னர் மீண்டும் அனுப்புவோம்.';
 
   @override
   String get shareCar => 'உங்கள் காரைப் பகிருங்கள்';
