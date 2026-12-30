@@ -1416,6 +1416,18 @@ abstract class Texts {
   /// **'Enter a number from 1 to 20.'**
   String get errorPassengers;
 
+  /// No description provided for @findAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon'**
+  String get findAfternoon;
+
+  /// No description provided for @findEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get findEvening;
+
   /// No description provided for @fileOpen.
   ///
   /// In en, this message translates to:

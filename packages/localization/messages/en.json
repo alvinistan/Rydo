@@ -218,5 +218,7 @@
   "errorSeatTaken": "One of these seats is not free any more. Choose another seat.",
   "errorTripGone": "This trip cannot be booked any more. Look for another van.",
   "errorManyUnpaid": "You have other bookings that are not paid. Pay or give them up first.",
-  "errorPassengers": "Enter a number from 1 to 20."
+  "errorPassengers": "Enter a number from 1 to 20.",
+  "findAfternoon": "Afternoon",
+  "findEvening": "Evening"
 }

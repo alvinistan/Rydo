@@ -382,6 +382,8 @@
   "errorTripGone": "This trip cannot be booked any more. Look for another van.",
   "errorManyUnpaid": "You have other bookings that are not paid. Pay or give them up first.",
   "errorPassengers": "Enter a number from 1 to 20.",
+  "findAfternoon": "Afternoon",
+  "findEvening": "Evening",
   "fileOpen": "Open full size",
   "fileFailed": "The file cannot be shown.",
   "ownDashboard": "Dashboard",

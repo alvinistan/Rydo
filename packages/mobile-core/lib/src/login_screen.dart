@@ -75,7 +75,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _confirm() => _run(() async {
     await ref.read(sessionProvider.notifier).logIn(_phone!, _code.text, _locale);
-    if (mounted) context.go('/');
+    if (!mounted) return;
+    // Back to what the person was doing.
+    context.canPop() ? context.pop() : context.go('/');
   });
 
   @override
