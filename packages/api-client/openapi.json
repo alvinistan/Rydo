@@ -20,6 +20,113 @@
         "required" : [ "bankAccounts", "companies", "drivers", "vehicles" ],
         "type" : "object"
       },
+      "AdminPlace" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "aliases" : {
+            "type" : "string"
+          },
+          "companyName" : {
+            "type" : "string"
+          },
+          "featured" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "latitude" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "longitude" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "nameEn" : {
+            "type" : "string"
+          },
+          "nameSi" : {
+            "type" : "string"
+          },
+          "nameTa" : {
+            "type" : "string"
+          },
+          "parentId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "parentName" : {
+            "type" : "string"
+          },
+          "positionSource" : {
+            "enum" : [ "GEONAMES", "ESTIMATE", "TOWN", "COMPANY", "ADMIN" ],
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "TOWN", "AIRPORT", "BUS_STAND", "LANDMARK", "STOP" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "aliases", "featured", "id", "latitude", "longitude", "nameEn", "parentId", "parentName", "positionSource", "type" ],
+        "type" : "object"
+      },
+      "AdminPlaceList" : {
+        "properties" : {
+          "areas" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PlaceArea"
+            },
+            "type" : "array"
+          },
+          "places" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AdminPlace"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "areas", "places" ],
+        "type" : "object"
+      },
+      "AdminRoute" : {
+        "properties" : {
+          "destination" : {
+            "type" : "string"
+          },
+          "destinationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "distanceKm" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "estimated" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "minutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "origin" : {
+            "type" : "string"
+          },
+          "originId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "destination", "destinationId", "distanceKm", "estimated", "id", "minutes", "origin", "originId" ],
+        "type" : "object"
+      },
       "Bank" : {
         "properties" : {
           "code" : {
@@ -613,6 +720,47 @@
         "required" : [ "address", "fullName", "identityNumber", "town", "type" ],
         "type" : "object"
       },
+      "CompanyStop" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "latitude" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "longitude" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "positionSource" : {
+            "enum" : [ "GEONAMES", "ESTIMATE", "TOWN", "COMPANY", "ADMIN" ],
+            "type" : "string"
+          },
+          "townEn" : {
+            "type" : "string"
+          },
+          "townId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "townSi" : {
+            "type" : "string"
+          },
+          "townTa" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "id", "latitude", "longitude", "name", "positionSource", "townEn", "townId" ],
+        "type" : "object"
+      },
       "CompanySummary" : {
         "properties" : {
           "displayName" : {
@@ -1117,6 +1265,117 @@
         "required" : [ "status" ],
         "type" : "object"
       },
+      "Place" : {
+        "properties" : {
+          "areaEn" : {
+            "type" : "string"
+          },
+          "areaSi" : {
+            "type" : "string"
+          },
+          "areaTa" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "latitude" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "longitude" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "nameEn" : {
+            "type" : "string"
+          },
+          "nameSi" : {
+            "type" : "string"
+          },
+          "nameTa" : {
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "TOWN", "AIRPORT", "BUS_STAND", "LANDMARK", "STOP" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "areaEn", "id", "latitude", "longitude", "nameEn", "type" ],
+        "type" : "object"
+      },
+      "PlaceArea" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name", "type" ],
+        "type" : "object"
+      },
+      "PlaceInput" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "aliases" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "featured" : {
+            "type" : "boolean"
+          },
+          "latitude" : {
+            "format" : "double",
+            "maximum" : 10.0,
+            "minimum" : 5.8,
+            "type" : "number"
+          },
+          "longitude" : {
+            "format" : "double",
+            "maximum" : 82.0,
+            "minimum" : 79.4,
+            "type" : "number"
+          },
+          "nameEn" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nameSi" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nameTa" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "parentId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "positionChecked" : {
+            "type" : "boolean"
+          },
+          "type" : {
+            "enum" : [ "TOWN", "AIRPORT", "BUS_STAND", "LANDMARK", "STOP" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "featured", "latitude", "longitude", "nameEn", "parentId", "positionChecked", "type" ],
+        "type" : "object"
+      },
       "PublicConfig" : {
         "properties" : {
           "brandName" : {
@@ -1158,6 +1417,49 @@
         },
         "type" : "object"
       },
+      "RoadTravel" : {
+        "properties" : {
+          "distanceKm" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "estimated" : {
+            "type" : "boolean"
+          },
+          "minutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "distanceKm", "estimated", "minutes" ],
+        "type" : "object"
+      },
+      "RouteInput" : {
+        "properties" : {
+          "destinationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "distanceKm" : {
+            "format" : "int32",
+            "maximum" : 1000,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "minutes" : {
+            "format" : "int32",
+            "maximum" : 1440,
+            "minimum" : 5,
+            "type" : "integer"
+          },
+          "originId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "destinationId", "distanceKm", "minutes", "originId" ],
+        "type" : "object"
+      },
       "SeatLayoutInput" : {
         "description" : "The driver sits in row 1, column 4",
         "properties" : {
@@ -1192,6 +1494,36 @@
           }
         },
         "required" : [ "email", "password" ],
+        "type" : "object"
+      },
+      "StopInput" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "latitude" : {
+            "format" : "double",
+            "maximum" : 10.0,
+            "minimum" : 5.8,
+            "type" : "number"
+          },
+          "longitude" : {
+            "format" : "double",
+            "maximum" : 82.0,
+            "minimum" : 79.4,
+            "type" : "number"
+          },
+          "name" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "townId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "name", "townId" ],
         "type" : "object"
       },
       "Vehicle" : {
@@ -2593,6 +2925,139 @@
         "tags" : [ "Companies, admin" ]
       }
     },
+    "/api/v1/admin/places" : {
+      "get" : {
+        "operationId" : "listAdminPlaces",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminPlaceList"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "All places, also what is switched off, and the areas they belong to",
+        "tags" : [ "Places, admin" ]
+      },
+      "post" : {
+        "operationId" : "createPlace",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlaceInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminPlace"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a place",
+        "tags" : [ "Places, admin" ]
+      }
+    },
+    "/api/v1/admin/places/{id}" : {
+      "put" : {
+        "operationId" : "updatePlace",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlaceInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminPlace"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a place, confirm its position or switch it off",
+        "tags" : [ "Places, admin" ]
+      }
+    },
+    "/api/v1/admin/routes" : {
+      "get" : {
+        "operationId" : "listAdminRoutes",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AdminRoute"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Routes in use, with distance and travel time",
+        "tags" : [ "Routes" ]
+      },
+      "put" : {
+        "operationId" : "saveRoute",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RouteInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminRoute"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Set the real distance and travel time between two places",
+        "tags" : [ "Routes" ]
+      }
+    },
     "/api/v1/admin/vehicle-catalogue" : {
       "get" : {
         "operationId" : "getVehicleCatalogue",
@@ -3879,6 +4344,93 @@
         "tags" : [ "My company" ]
       }
     },
+    "/api/v1/owner/stops" : {
+      "get" : {
+        "operationId" : "listCompanyStops",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CompanyStop"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Own pickup and drop-off points of the company",
+        "tags" : [ "Places" ]
+      },
+      "post" : {
+        "operationId" : "createCompanyStop",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StopInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CompanyStop"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a pickup or drop-off point",
+        "tags" : [ "Places" ]
+      }
+    },
+    "/api/v1/owner/stops/{id}" : {
+      "put" : {
+        "operationId" : "updateCompanyStop",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StopInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CompanyStop"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a stop or switch it off",
+        "tags" : [ "Places" ]
+      }
+    },
     "/api/v1/owner/submit" : {
       "post" : {
         "operationId" : "submitCompany",
@@ -3896,6 +4448,117 @@
         },
         "summary" : "Send the company for checking",
         "tags" : [ "My company" ]
+      }
+    },
+    "/api/v1/places" : {
+      "get" : {
+        "operationId" : "searchPlaces",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Place"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Up to 10 places by name, in English, Tamil or Sinhala. Without words: the main places",
+        "tags" : [ "Places" ]
+      }
+    },
+    "/api/v1/places/nearby" : {
+      "get" : {
+        "operationId" : "nearbyPlaces",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "latitude",
+          "required" : true,
+          "schema" : {
+            "format" : "double",
+            "maximum" : 10.0,
+            "minimum" : 5.8,
+            "type" : "number"
+          }
+        }, {
+          "in" : "query",
+          "name" : "longitude",
+          "required" : true,
+          "schema" : {
+            "format" : "double",
+            "maximum" : 82.0,
+            "minimum" : 79.4,
+            "type" : "number"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Place"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Up to 10 places within 30 km, nearest first",
+        "tags" : [ "Places" ]
+      }
+    },
+    "/api/v1/routes/travel" : {
+      "get" : {
+        "operationId" : "getRoadTravel",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoadTravel"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Distance and travel time between two places",
+        "tags" : [ "Routes" ]
       }
     },
     "/api/v1/vehicle-catalogue/brands" : {

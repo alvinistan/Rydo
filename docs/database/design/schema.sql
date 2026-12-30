@@ -15,6 +15,7 @@
 
 CREATE EXTENSION IF NOT EXISTS postgis;
 CREATE EXTENSION IF NOT EXISTS btree_gist;
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 CREATE FUNCTION forbid_change() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
@@ -453,30 +454,45 @@ CREATE TABLE locations (
   owner_id uuid REFERENCES owners,
   location_type text NOT NULL CHECK (location_type IN ('PROVINCE','DISTRICT','TOWN','AIRPORT','BUS_STAND','LANDMARK','STOP')),
   name_en text NOT NULL, name_ta text, name_si text,
+  aliases text NOT NULL DEFAULT '',
   geo geography(Point,4326),
+  geo_source text CHECK (geo_source IN ('GEONAMES','ESTIMATE','TOWN','COMPANY','ADMIN')),
+  featured boolean NOT NULL DEFAULT false,
   active boolean NOT NULL DEFAULT true,
+  search_text text NOT NULL GENERATED ALWAYS AS
+    (lower(name_en || ' ' || coalesce(name_ta, '') || ' ' || coalesce(name_si, '') || ' ' || aliases)) STORED,
   created_at timestamptz NOT NULL DEFAULT now(),
-  CHECK (location_type IN ('PROVINCE','DISTRICT') OR geo IS NOT NULL)
+  CHECK (location_type IN ('PROVINCE','DISTRICT') OR (geo IS NOT NULL AND parent_id IS NOT NULL)),
+  CHECK ((geo IS NULL) = (geo_source IS NULL)),
+  CHECK (owner_id IS NULL OR location_type = 'STOP')
 );
 CREATE INDEX locations_geo_idx ON locations USING gist (geo);
-CREATE INDEX locations_parent_idx ON locations (parent_id);
+CREATE INDEX locations_search_idx ON locations USING gin (search_text gin_trgm_ops);
+CREATE INDEX locations_owner_idx ON locations (owner_id);
+CREATE UNIQUE INDEX one_name_per_parent ON locations (parent_id, location_type, owner_id, lower(name_en)) NULLS NOT DISTINCT;
 COMMENT ON TABLE locations IS 'Province, district, town and stop hierarchy with names in three languages.';
 COMMENT ON COLUMN locations.owner_id IS 'Set only for stops that an operator defined for itself.';
+COMMENT ON COLUMN locations.aliases IS 'Other names and spellings that people search for, separated by commas.';
+COMMENT ON COLUMN locations.geo_source IS 'Where the position comes from. ESTIMATE: an admin still has to check it. TOWN: only the town is known.';
+COMMENT ON COLUMN locations.featured IS 'Offered before the first letter is typed.';
 
 CREATE TABLE routes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   origin_id uuid NOT NULL REFERENCES locations,
   destination_id uuid NOT NULL REFERENCES locations,
-  name text NOT NULL,
-  distance_m integer CHECK (distance_m > 0),
-  duration_s integer CHECK (duration_s > 0),
+  name text NOT NULL DEFAULT '',
+  distance_m integer NOT NULL CHECK (distance_m > 0),
+  duration_s integer NOT NULL CHECK (duration_s > 0),
   path geography(LineString,4326),
-  distance_source text,
+  distance_source text NOT NULL CHECK (distance_source IN ('ESTIMATE','ADMIN','MAP_PROVIDER')),
   active boolean NOT NULL DEFAULT true,
-  CHECK (origin_id <> destination_id)
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (origin_id <> destination_id),
+  UNIQUE (origin_id, destination_id, name)
 );
-CREATE INDEX routes_pair_idx ON routes (origin_id, destination_id);
-COMMENT ON TABLE routes IS 'Reusable routes. distance_source records the map provider or manual entry.';
+CREATE INDEX routes_destination_idx ON routes (destination_id);
+COMMENT ON TABLE routes IS 'Reusable routes, one per direction. The name tells two ways between the same places apart and is empty for the usual one.';
+COMMENT ON COLUMN routes.distance_source IS 'ESTIMATE is worked out from the straight line until an admin or a map provider gives the real distance.';
 
 CREATE TABLE route_stops (
   route_id uuid NOT NULL REFERENCES routes,

@@ -567,32 +567,42 @@ Province, district, town and stop hierarchy with names in three languages.
 | name_en | text | no |  |  |  |
 | name_ta | text | yes |  |  |  |
 | name_si | text | yes |  |  |  |
+| aliases | text | no | `''::text` |  | Other names and spellings that people search for, separated by commas. |
 | geo | geography(Point,4326) | yes |  |  |  |
+| geo_source | text | yes |  |  | Where the position comes from. ESTIMATE: an admin still has to check it. TOWN: only the town is known. |
+| featured | boolean | no | `false` |  | Offered before the first letter is typed. |
 | active | boolean | no | `true` |  |  |
+| search_text | text | no | `lower(((((((name_en \|\| ' '::text) \|\| COALESCE(name_ta, ''::text)) \|\| ' '::text) \|\| COALESCE(name_si, ''::text)) \|\| ' '::text) \|\| aliases))` |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
-- Check: `CHECK (((location_type = ANY (ARRAY['PROVINCE'::text, 'DISTRICT'::text])) OR (geo IS NOT NULL)))`
+- Check: `CHECK (((geo IS NULL) = (geo_source IS NULL)))`
+- Check: `CHECK (((location_type = ANY (ARRAY['PROVINCE'::text, 'DISTRICT'::text])) OR ((geo IS NOT NULL) AND (parent_id IS NOT NULL))))`
+- Check: `CHECK (((owner_id IS NULL) OR (location_type = 'STOP'::text)))`
+- Check: `CHECK ((geo_source = ANY (ARRAY['GEONAMES'::text, 'ESTIMATE'::text, 'TOWN'::text, 'COMPANY'::text, 'ADMIN'::text])))`
 - Check: `CHECK ((location_type = ANY (ARRAY['PROVINCE'::text, 'DISTRICT'::text, 'TOWN'::text, 'AIRPORT'::text, 'BUS_STAND'::text, 'LANDMARK'::text, 'STOP'::text])))`
 
 ## routes
 
 ### routes
 
-Reusable routes. distance_source records the map provider or manual entry.
+Reusable routes, one per direction. The name tells two ways between the same places apart and is empty for the usual one.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
 | origin_id | uuid | no |  | FK locations |  |
 | destination_id | uuid | no |  | FK locations |  |
-| name | text | no |  |  |  |
-| distance_m | integer | yes |  |  |  |
-| duration_s | integer | yes |  |  |  |
+| name | text | no | `''::text` |  |  |
+| distance_m | integer | no |  |  |  |
+| duration_s | integer | no |  |  |  |
 | path | geography(LineString,4326) | yes |  |  |  |
-| distance_source | text | yes |  |  |  |
+| distance_source | text | no |  |  | ESTIMATE is worked out from the straight line until an admin or a map provider gives the real distance. |
 | active | boolean | no | `true` |  |  |
+| updated_at | timestamp with time zone | no | `now()` |  |  |
 
+- Unique: `UNIQUE (origin_id, destination_id, name)`
 - Check: `CHECK ((distance_m > 0))`
+- Check: `CHECK ((distance_source = ANY (ARRAY['ESTIMATE'::text, 'ADMIN'::text, 'MAP_PROVIDER'::text])))`
 - Check: `CHECK ((duration_s > 0))`
 - Check: `CHECK ((origin_id <> destination_id))`
 
