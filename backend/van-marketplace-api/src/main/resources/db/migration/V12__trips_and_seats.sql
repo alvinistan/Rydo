@@ -173,7 +173,7 @@ CREATE TABLE bookings (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (id, trip_id),
-  CONSTRAINT transfer_notice_accepted CHECK (booking_type <> 'SEAT' OR transfer_notice_version IS NOT NULL),
+  CONSTRAINT transfer_notice_accepted CHECK (booking_type <> 'SEAT' OR status IN ('PENDING_PAYMENT','CANCELLED','EXPIRED') OR transfer_notice_version IS NOT NULL),
   FOREIGN KEY (pickup_stop_id, trip_id) REFERENCES trip_stops (id, trip_id),
   FOREIGN KEY (dropoff_stop_id, trip_id) REFERENCES trip_stops (id, trip_id)
 );
@@ -182,7 +182,7 @@ CREATE INDEX bookings_passenger_idx ON bookings (passenger_id, created_at DESC);
 CREATE UNIQUE INDEX one_whole_vehicle_booking ON bookings (trip_id) WHERE booking_type = 'WHOLE_VEHICLE' AND status IN ('CONFIRMED','COMPLETED');
 COMMENT ON TABLE bookings IS 'Seat and whole-vehicle bookings. Fare is calculated by the server and frozen when the booking is created.';
 COMMENT ON COLUMN bookings.trip_id IS 'The trip the customer will travel on. A transfer changes it.';
-COMMENT ON COLUMN bookings.transfer_notice_version IS 'Which wording of "your booking may be transferred" the customer accepted. Required for seats.';
+COMMENT ON COLUMN bookings.transfer_notice_version IS 'Which wording of "your booking may be transferred" the customer accepted, before paying. A seat cannot be confirmed without it.';
 COMMENT ON COLUMN bookings.original_trip_id IS 'The trip that was booked. Never changes.';
 COMMENT ON COLUMN bookings.commission_rule_id IS 'The rule in force when the booking was made. Later rule changes do not affect the booking.';
 
@@ -364,9 +364,10 @@ BEGIN
     RETURN NEW;
   END IF;
   IF (NEW.reference, NEW.original_trip_id, NEW.passenger_id, NEW.booking_type, NEW.fare_amount, NEW.fare_breakdown,
-      NEW.commission_rule_id, NEW.cancellation_rule_id, NEW.transfer_notice_version)
+      NEW.commission_rule_id, NEW.cancellation_rule_id)
      IS DISTINCT FROM (OLD.reference, OLD.original_trip_id, OLD.passenger_id, OLD.booking_type, OLD.fare_amount, OLD.fare_breakdown,
-      OLD.commission_rule_id, OLD.cancellation_rule_id, OLD.transfer_notice_version) THEN
+      OLD.commission_rule_id, OLD.cancellation_rule_id)
+     OR OLD.transfer_notice_version IS NOT NULL AND NEW.transfer_notice_version IS DISTINCT FROM OLD.transfer_notice_version THEN
     RAISE EXCEPTION 'the price and origin of a booking cannot change' USING ERRCODE = 'restrict_violation';
   END IF;
   -- Moving customers comes with its own table later. That migration replaces this check.

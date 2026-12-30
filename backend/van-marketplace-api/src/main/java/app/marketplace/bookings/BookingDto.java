@@ -30,9 +30,7 @@ final class BookingDto {
     @Schema(name = "SeatBookingInput")
     record SeatInput(
             @NotNull UUID tripId, @NotNull UUID pickupStopId, @NotNull UUID dropoffStopId,
-            @Schema(description = "One for each seat") @NotEmpty @Size(max = 20) List<@Valid @NotNull PassengerInput> passengers,
-            @Schema(description = "The version of the notice that the van may change, which the passenger accepted") @NotBlank @Size(max = 20)
-            String transferNotice) {}
+            @Schema(description = "One for each seat") @NotEmpty @Size(max = 20) List<@Valid @NotNull PassengerInput> passengers) {}
 
     @Schema(name = "BookingStop")
     record StopView(@NotNull Places.Name place, @NotNull Instant at) {}

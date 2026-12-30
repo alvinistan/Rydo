@@ -134,7 +134,7 @@ class TripSearch {
             var term = terms.computeIfAbsent(List.of(t.ownerId(), t.product()), key -> pricing.cancellation(t.ownerId(), t.product().name()));
             var mode = t.lockedMode() == null ? t.mode() : t.lockedMode();
             return new Offer(
-                    t.id(), t.product(), companies.get(t.ownerId()), van.title(), van.categoryId(), van.airConditioned(), van.luggagePieces(),
+                    t.id(), t.product(), companies.get(t.ownerId()), van.title(), van.brand(), van.roofType(), van.categoryId(), van.airConditioned(), van.luggagePieces(),
                     van.luggageNote(), van.features(), names.get(t.originId()).name(), names.get(t.destinationId()).name(),
                     stop(stops.get(t.id()), match.pickupId()), stop(stops.get(t.id()), match.dropoffId()), count.total(), count.free(),
                     mode == Mode.PRIVATE_ONLY ? null : t.seatPrice(),

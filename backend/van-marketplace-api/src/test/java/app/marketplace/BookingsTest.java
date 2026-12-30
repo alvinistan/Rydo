@@ -32,6 +32,8 @@ class BookingsTest extends CompanySteps {
 
     private static final Instant MORNING = TODAY.plusDays(10).atTime(LocalTime.of(9, 0)).atZone(ZoneId.of("Asia/Colombo")).toInstant();
 
+    private static final String PAY = "{\"bookingId\": \"%s\", \"transferNotice\": \"2026-12\"}";
+
     @Autowired
     Bookings bookings;
 
@@ -99,8 +101,17 @@ class BookingsTest extends CompanySteps {
         var id = read(book(passenger, 1), "$.id");
         as(passenger, post("/api/v1/bookings/" + id + "/cancel")).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CANCELLED"));
         assertThat(seat(1)).isEqualTo("AVAILABLE");
-        as(passenger, post("/api/v1/payments/initialize").content("{\"bookingId\": \"%s\"}".formatted(id))).andExpect(jsonPath("$.code").value("BOOKING_NOT_PAYABLE"));
+        as(passenger, post("/api/v1/payments/initialize").content(PAY.formatted(id))).andExpect(jsonPath("$.code").value("BOOKING_NOT_PAYABLE"));
         book(person("PASSENGER"), 1).andExpect(status().isCreated());
+    }
+
+    @Test
+    void nobodyPaysWithoutAcceptingThatTheVanMayChange() throws Exception {
+        var id = read(book(passenger, 1), "$.id");
+        as(passenger, post("/api/v1/payments/initialize").content(PAY.formatted(id).replace("2026-12", "old"))).andExpect(jsonPath("$.code").value("NOTICE_NOT_ACCEPTED"));
+        as(passenger, post("/api/v1/payments/initialize").content("{\"bookingId\": \"%s\"}".formatted(id))).andExpect(status().isBadRequest());
+        pay(passenger, id);
+        assertThat(jdbc.sql("SELECT transfer_notice_version FROM bookings WHERE id = ?::uuid").param(id).query(String.class).single()).isEqualTo("2026-12");
     }
 
     // ---- one seat, one passenger
@@ -219,7 +230,6 @@ class BookingsTest extends CompanySteps {
         book(passenger, 15).andExpect(jsonPath("$.code").value("SEATS_WRONG"));
         book(passenger, 2, 2).andExpect(jsonPath("$.code").value("SEATS_WRONG"));
         send(passenger, body(2).replace(pickup, dropoff)).andExpect(jsonPath("$.code").value("STOPS_WRONG"));
-        send(passenger, body(2).replace("2026-12\"", "old\"")).andExpect(jsonPath("$.code").value("NOTICE_NOT_ACCEPTED"));
         send(passenger, body(2).replace("+94775550142", "0775550142")).andExpect(status().isBadRequest());
         send(passenger, body().replace("[]", "[null]")).andExpect(status().isBadRequest());
         send(passenger, body()).andExpect(status().isBadRequest());
@@ -248,7 +258,7 @@ class BookingsTest extends CompanySteps {
         as(stranger, post("/api/v1/bookings/" + id + "/cancel")).andExpect(status().isNotFound());
         as(stranger, get("/api/v1/payments/" + payment)).andExpect(status().isNotFound());
         result(stranger, payment, true).andExpect(status().isNotFound());
-        as(stranger, post("/api/v1/payments/initialize").content("{\"bookingId\": \"%s\"}".formatted(id))).andExpect(status().isNotFound());
+        as(stranger, post("/api/v1/payments/initialize").content(PAY.formatted(id))).andExpect(status().isNotFound());
         as(stranger, get("/api/v1/bookings")).andExpect(jsonPath("$", hasSize(0)));
         as(passenger, get("/api/v1/bookings")).andExpect(jsonPath("$", hasSize(1)));
         assertThat(as(stranger, get("/api/v1/trips/" + trip + "/passengers")).andReturn().getResponse().getStatus()).isIn(403, 404);
@@ -261,7 +271,7 @@ class BookingsTest extends CompanySteps {
         var people = List.of(seats).stream().map(seat -> "{\"seatNo\": %d, \"fullName\": \"Test Passenger\", \"phone\": \"+94775550142\", \"woman\": false}".formatted(seat))
                 .collect(Collectors.joining(","));
         return """
-                {"tripId": "%s", "pickupStopId": "%s", "dropoffStopId": "%s", "transferNotice": "2026-12", "passengers": [%s]}"""
+                {"tripId": "%s", "pickupStopId": "%s", "dropoffStopId": "%s", "passengers": [%s]}"""
                 .formatted(trip, pickup, dropoff, people);
     }
 
@@ -278,7 +288,7 @@ class BookingsTest extends CompanySteps {
     }
 
     private String pay(Person person, String booking) throws Exception {
-        return read(as(person, post("/api/v1/payments/initialize").content("{\"bookingId\": \"%s\"}".formatted(booking))).andExpect(status().isOk()), "$.id");
+        return read(as(person, post("/api/v1/payments/initialize").content(PAY.formatted(booking))).andExpect(status().isOk()), "$.id");
     }
 
     private ResultActions result(Person person, String payment, boolean paid) throws Exception {

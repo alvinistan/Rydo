@@ -47,9 +47,9 @@ class Payments {
     }
 
     /** Asking twice gives the same payment, as long as it has not failed. */
-    View initialize(UUID bookingId) {
+    View initialize(UUID bookingId, String transferNotice) {
         var with = provider();
-        var due = bookings.due(bookingId);
+        var due = bookings.due(bookingId, transferNotice);
         var open = jdbc.sql(SELECT + "WHERE booking_id = ? AND provider = ? AND status IN ('INITIATED','PENDING')").params(bookingId, with.name())
                 .query(Row.class).optional();
         var id = open.map(Row::id).orElseGet(() -> {

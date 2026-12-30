@@ -725,6 +725,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Own bookings, the newest first */
+        get: operations["listBookings"];
+        put?: never;
+        /** Hold seats while the passenger pays. The same key gives the same booking */
+        post: operations["bookSeats"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One own booking */
+        get: operations["getBooking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give up seats that are not paid yet */
+        post: operations["cancelBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The tickets of an own booking */
+        get: operations["listTickets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/car-sharing/status": {
         parameters: {
             query?: never;
@@ -1055,6 +1124,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/payments/initialize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start the online payment of an own booking */
+        post: operations["startPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/webhooks/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Signed messages of the payment provider */
+        post: operations["receivePaymentMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** State of an own payment */
+        get: operations["getPayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/{id}/test-result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Only without a real provider: decide how the test payment ends */
+        post: operations["finishTestPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/places": {
         parameters: {
             query?: never;
@@ -1306,6 +1443,23 @@ export interface paths {
         };
         /** One trip for passengers, with its stops and seats */
         get: operations["getTripOffer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/{id}/passengers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Passengers on a trip of the own company */
+        get: operations["listTripPassengers"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1737,6 +1891,64 @@ export interface components {
             sentAt: string;
             status: string;
         };
+        Booking: {
+            /** Format: date-time */
+            arrivesAt: string;
+            company: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            departsAt: string;
+            /** @description Only for a confirmed booking */
+            driver?: string;
+            dropoff: components["schemas"]["BookingStop"];
+            fare: number;
+            /** Format: int32 */
+            freeCancellationHours: number;
+            from: components["schemas"]["PlaceName"];
+            /**
+             * Format: date-time
+             * @description Until when the seats are kept for the payment
+             */
+            heldUntil?: string;
+            /** Format: uuid */
+            id: string;
+            lateRefundPercent: number;
+            passengers: components["schemas"]["BookingPassenger"][];
+            pickup: components["schemas"]["BookingStop"];
+            product: string;
+            reference: string;
+            /** @description Only for a confirmed booking */
+            registrationNumber?: string;
+            seatPrice: number;
+            /** @enum {string} */
+            status: "PENDING_PAYMENT" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "EXPIRED" | "NO_SHOW";
+            to: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            tripId: string;
+            vehicle: string;
+        };
+        BookingPassenger: {
+            fullName: string;
+            phone?: string;
+            seat: string;
+            /** Format: int32 */
+            seatNo: number;
+        };
+        BookingPassengerInput: {
+            fullName: string;
+            /** @description With the country, such as +94775550142 */
+            phone: string;
+            /** Format: int32 */
+            seatNo: number;
+            /** @description Needed only for a seat that is kept for women */
+            woman: boolean;
+        };
+        BookingStop: {
+            /** Format: date-time */
+            at: string;
+            place: components["schemas"]["PlaceName"];
+        };
         BusinessRule: {
             /** @description Empty for the starting rules */
             changedBy?: string;
@@ -2105,6 +2317,25 @@ export interface components {
             /** @enum {string} */
             status: "ACTIVE" | "UNAVAILABLE";
         };
+        Payment: {
+            amount: number;
+            /** Format: uuid */
+            bookingId: string;
+            /** @description Where the passenger pays */
+            checkoutUrl?: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "INITIATED" | "PENDING" | "SUCCESS" | "FAILED" | "EXPIRED" | "REFUND_PENDING" | "PARTIALLY_REFUNDED" | "REFUNDED";
+            /** @description True when no real provider is connected and no money moves */
+            test: boolean;
+        };
+        PaymentInput: {
+            /** Format: uuid */
+            bookingId: string;
+            /** @description The version of the notice that the van may change, which the passenger accepted */
+            transferNotice: string;
+        };
         Place: {
             areaEn: string;
             areaSi?: string;
@@ -2188,6 +2419,16 @@ export interface components {
             minutes: number;
             /** Format: uuid */
             originId: string;
+        };
+        SeatBookingInput: {
+            /** Format: uuid */
+            dropoffStopId: string;
+            /** @description One for each seat */
+            passengers: components["schemas"]["BookingPassengerInput"][];
+            /** Format: uuid */
+            pickupStopId: string;
+            /** Format: uuid */
+            tripId: string;
         };
         /** @description The driver sits in row 1, column 4 */
         SeatLayoutInput: {
@@ -2299,6 +2540,18 @@ export interface components {
             /** Format: uuid */
             townId: string;
         };
+        TestPaymentResult: {
+            paid: boolean;
+        };
+        Ticket: {
+            /** @description The text of the QR code */
+            qr: string;
+            reference: string;
+            /** Format: int32 */
+            seatNo: number;
+            /** @enum {string} */
+            status: "ISSUED" | "BOARDED" | "CANCELLED" | "EXPIRED";
+        };
         Trip: {
             acceptsTransfers: boolean;
             /** Format: date-time */
@@ -2392,6 +2645,7 @@ export interface components {
         };
         TripOffer: {
             airConditioned: boolean;
+            brand: string;
             /** Format: uuid */
             categoryId: string;
             company: string;
@@ -2412,6 +2666,7 @@ export interface components {
             pickup: components["schemas"]["TripStop"];
             /** @enum {string} */
             product: "RETURN_TRIP" | "SCHEDULED" | "PRIVATE_HIRE";
+            roofType?: string;
             /** @description Empty when single seats are not for sale */
             seatPrice?: number;
             /** Format: int32 */
@@ -2426,6 +2681,15 @@ export interface components {
             offer: components["schemas"]["TripOffer"];
             seats: components["schemas"]["TripSeat"][];
             stops: components["schemas"]["TripStop"][];
+        };
+        TripPassenger: {
+            booking: string;
+            dropoff: components["schemas"]["BookingStop"];
+            fare: number;
+            fullName: string;
+            phone?: string;
+            pickup: components["schemas"]["BookingStop"];
+            seat: string;
         };
         TripSeat: {
             /** Format: int32 */
@@ -3865,6 +4129,118 @@ export interface operations {
             };
         };
     };
+    listBookings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"][];
+                };
+            };
+        };
+    };
+    bookSeats: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeatBookingInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
+                };
+            };
+        };
+    };
+    getBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
+                };
+            };
+        };
+    };
+    cancelBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
+                };
+            };
+        };
+    };
+    listTickets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ticket"][];
+                };
+            };
+        };
+    };
     getCarSharingStatus: {
         parameters: {
             query?: never;
@@ -4453,6 +4829,104 @@ export interface operations {
             };
         };
     };
+    startPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+        };
+    };
+    receivePaymentMessage: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Signature"?: string;
+            };
+            path: {
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": string;
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+        };
+    };
+    finishTestPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestPaymentResult"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+        };
+    };
     searchPlaces: {
         parameters: {
             query?: {
@@ -4890,6 +5364,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TripOfferDetail"];
+                };
+            };
+        };
+    };
+    listTripPassengers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripPassenger"][];
                 };
             };
         };

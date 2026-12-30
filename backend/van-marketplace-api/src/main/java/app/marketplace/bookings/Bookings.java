@@ -101,9 +101,6 @@ public class Bookings {
         if (earlier != null) {
             return get(earlier);
         }
-        if (!in.transferNotice().equals(TRANSFER_NOTICE)) {
-            throw invalid("NOTICE_NOT_ACCEPTED", "Please read and accept the notice that your van may change.");
-        }
         // One user after the other, so that the limit holds for requests at the same moment.
         jdbc.sql("SELECT 1 FROM users WHERE id = ? FOR UPDATE").param(user).query(Integer.class).single();
         var unpaid = jdbc.sql("SELECT count(*) FROM seat_holds WHERE user_id = ? AND status = 'ACTIVE' AND expires_at > now()").param(user).query(Integer.class).single();
@@ -129,14 +126,14 @@ public class Bookings {
         var fare = sale.seatPrice().multiply(BigDecimal.valueOf(seatNos.size()));
         var id = jdbc.sql("""
                 INSERT INTO bookings (reference, trip_id, original_trip_id, passenger_id, booking_type, payment_method, pickup_stop_id, dropoff_stop_id,
-                  fare_amount, fare_breakdown, commission_rule_id, cancellation_rule_id, transfer_notice_version)
+                  fare_amount, fare_breakdown, commission_rule_id, cancellation_rule_id)
                 VALUES (:reference, :trip, :trip, :user, 'SEAT', 'ONLINE', :pickup, :dropoff, :fare,
-                  jsonb_build_object('seats', :count::int, 'seatPrice', :price::numeric), :commission, :cancellation, :notice) RETURNING id
+                  jsonb_build_object('seats', :count::int, 'seatPrice', :price::numeric), :commission, :cancellation) RETURNING id
                 """).param("reference", reference()).param("trip", in.tripId()).param("user", user).param("pickup", in.pickupStopId())
                 .param("dropoff", in.dropoffStopId()).param("fare", fare).param("count", seatNos.size()).param("price", sale.seatPrice())
                 .param("commission", pricing.commission(sale.ownerId(), sale.product()).ruleId())
                 .param("cancellation", pricing.cancellation(sale.ownerId(), sale.product()).ruleId())
-                .param("notice", TRANSFER_NOTICE).query(UUID.class).single();
+                .query(UUID.class).single();
         var until = Instant.now().plus(holdTime);
         seats.hold(in.tripId(), user, id, seatNos, until.isBefore(sale.departsAt()) ? until : sale.departsAt());
         for (var passenger : in.passengers()) {
@@ -191,12 +188,20 @@ public class Bookings {
 
     // ---- for payments and tickets
 
-    /** What the person who is logged in still has to pay for this booking. */
-    public Due due(UUID bookingId) {
+    /**
+     * What the person who is logged in still has to pay for this booking.
+     *
+     * @param transferNotice the version of the notice that the van may change, which this person has accepted
+     */
+    public Due due(UUID bookingId, String transferNotice) {
         var row = lock(own(bookingId).id());
         if (row.status() != Status.PENDING_PAYMENT || row.heldUntil() == null || !row.heldUntil().isAfter(Instant.now())) {
             throw new ApiException(HttpStatus.CONFLICT, "BOOKING_NOT_PAYABLE", "The seats are no longer held for this booking.");
         }
+        if (!TRANSFER_NOTICE.equals(transferNotice)) {
+            throw invalid("NOTICE_NOT_ACCEPTED", "Please read and accept the notice that your van may change.");
+        }
+        jdbc.sql("UPDATE bookings SET transfer_notice_version = coalesce(transfer_notice_version, ?) WHERE id = ?").params(TRANSFER_NOTICE, bookingId).update();
         return new Due(row.id(), row.fareAmount(), row.heldUntil());
     }
 

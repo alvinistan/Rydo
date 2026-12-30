@@ -2,6 +2,7 @@ package app.marketplace.payments;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.UUID;
 
@@ -13,7 +14,10 @@ final class PaymentDto {
     enum Status { INITIATED, PENDING, SUCCESS, FAILED, EXPIRED, REFUND_PENDING, PARTIALLY_REFUNDED, REFUNDED }
 
     @Schema(name = "PaymentInput")
-    record Input(@NotNull UUID bookingId) {}
+    record Input(
+            @NotNull UUID bookingId,
+            @Schema(description = "The version of the notice that the van may change, which the passenger accepted") @NotNull @Size(max = 20)
+            String transferNotice) {}
 
     @Schema(name = "TestPaymentResult")
     record TestResult(@NotNull Boolean paid) {}

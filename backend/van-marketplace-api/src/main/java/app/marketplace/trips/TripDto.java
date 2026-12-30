@@ -92,7 +92,8 @@ final class TripDto {
 
     @Schema(name = "TripOffer")
     record Offer(
-            @NotNull UUID id, @NotNull Product product, @NotNull String company, @NotNull String vehicle, @NotNull UUID categoryId,
+            @NotNull UUID id, @NotNull Product product, @NotNull String company, @NotNull String vehicle, @NotNull String brand, String roofType,
+            @NotNull UUID categoryId,
             @NotNull Boolean airConditioned, Integer luggagePieces, String luggageNote, @NotNull List<UUID> features, @NotNull Places.Name from,
             @NotNull Places.Name to, @Schema(description = "Where and when this passenger gets on") @NotNull StopView pickup,
             @NotNull StopView dropoff, @NotNull Integer seats, @NotNull Integer freeSeats,
