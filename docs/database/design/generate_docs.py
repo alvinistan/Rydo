@@ -53,7 +53,7 @@ AREAS = [
     ("People and access", ["users", "identity", "owners", "drivers"]),
     ("Vehicle catalogue and vehicles", ["vehiclecatalog", "vehicles", "vehicleverification"]),
     ("Places, trips and schedules", ["locations", "routes", "scheduledservices", "trips"]),
-    ("Inventory and bookings", ["inventory", "bookings", "pricing", "privatehire"]),
+    ("Inventory and bookings", ["businessrules", "inventory", "bookings", "pricing", "privatehire"]),
     ("Money", ["payments", "refunds", "commissions", "settlements"]),
     ("Tickets, tracking and reviews", ["tickets", "tracking", "reviews", "support"]),
     ("Platform", ["common", "notifications", "audit", "admin"]),

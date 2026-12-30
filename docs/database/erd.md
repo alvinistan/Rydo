@@ -336,10 +336,10 @@ erDiagram
   trips ||--o{ trip_mode_overrides : "trip_id"
   locations ||--o{ trip_stops : "location_id"
   trips ||--o{ trip_stops : "trip_id"
-  cancellation_policies |o--o{ trips : "cancellation_policy_id"
   locations ||--o{ trips : "destination_id"
   routes |o--o{ trips : "route_id"
   scheduled_services |o--o{ trips : "scheduled_service_id"
+  trips |o--o{ trips : "paused_for_trip_id"
   vehicle_seat_layouts |o--o{ trips : "layout_id"
   vehicles ||--o{ trips : "vehicle_id, owner_id"
   driver_assignment_history {
@@ -448,10 +448,11 @@ erDiagram
     uuid layout_id FK
     numeric seat_price
     numeric whole_vehicle_price
-    uuid cancellation_policy_id FK
     text luggage_note
     text description
     text status
+    uuid paused_for_trip_id FK
+    boolean accepts_transfers
     timestamptz actual_started_at
     timestamptz actual_completed_at
     uuid created_by FK
@@ -469,21 +470,28 @@ erDiagram
   booking_passengers |o--o{ booking_seats : "passenger_id, booking_id"
   bookings ||--o{ booking_seats : "booking_id"
   trip_seats ||--o{ booking_seats : "trip_id, seat_no"
-  cancellation_policies |o--o{ bookings : "cancellation_policy_id"
+  bookings ||--o{ booking_transfers : "booking_id"
+  trip_transfers ||--o{ booking_transfers : "transfer_id, from_trip_id, to_trip_id"
+  business_rules ||--o{ bookings : "cancellation_rule_id"
   trip_stops |o--o{ bookings : "dropoff_stop_id, trip_id"
-  trips ||--o{ bookings : "trip_id"
+  trips ||--o{ bookings : "original_trip_id"
   users ||--o{ bookings : "passenger_id"
+  owners |o--o{ business_rules : "owner_id"
   private_hire_requests ||--o{ fare_quotes : "request_id"
   trips |o--o{ fare_quotes : "trip_id"
   vehicles ||--o{ fare_quotes : "vehicle_id, owner_id"
   users ||--o{ private_hire_requests : "passenger_id"
   vehicle_categories |o--o{ private_hire_requests : "category_id"
-  bookings |o--o{ seat_holds : "booking_id, trip_id"
+  bookings |o--o{ seat_holds : "booking_id"
   trips ||--o{ seat_holds : "trip_id"
   users ||--o{ seat_holds : "user_id"
+  booking_transfers ||--o{ transfer_responses : "booking_transfer_id"
+  business_rules |o--o{ transfer_responses : "refusal_rule_id"
   bookings |o--o{ trip_seats : "booking_id, trip_id"
   seat_holds |o--o{ trip_seats : "hold_id, trip_id"
   trips ||--o{ trip_seats : "trip_id, passenger_seats"
+  business_rules ||--o{ trip_transfers : "deadline_rule_id"
+  trips ||--o{ trip_transfers : "from_trip_id"
   additional_charges {
     uuid id PK
     uuid booking_id FK
@@ -505,15 +513,31 @@ erDiagram
   }
   booking_seats {
     uuid booking_id PK,FK
-    uuid trip_id FK
+    uuid trip_id PK,FK
     smallint seat_no PK,FK
     uuid passenger_id FK
     numeric seat_fare
+    timestamptz released_at
+  }
+  booking_transfers {
+    uuid id PK
+    uuid transfer_id FK
+    uuid booking_id FK
+    uuid from_trip_id FK
+    uuid to_trip_id FK
+    smallint seat_count
+    numeric customer_amount
+    numeric receiver_list_amount
+    numeric provider_amount
+    numeric platform_difference
+    xid8 transaction_id
+    timestamptz created_at
   }
   bookings {
     uuid id PK
     text reference
     uuid trip_id FK
+    uuid original_trip_id FK
     uuid passenger_id FK
     text booking_type
     text payment_method
@@ -521,18 +545,23 @@ erDiagram
     uuid dropoff_stop_id FK
     numeric fare_amount
     jsonb fare_breakdown
-    uuid cancellation_policy_id FK
+    uuid commission_rule_id FK
+    uuid cancellation_rule_id FK
     text status
     timestamptz confirmed_at
     timestamptz cancelled_at
     timestamptz created_at
     timestamptz updated_at
   }
-  cancellation_policies {
+  business_rules {
     uuid id PK
-    text code
-    integer version
-    jsonb rules
+    text rule_key
+    uuid owner_id FK
+    text product_type
+    jsonb value
+    tstzrange effective
+    text reason
+    uuid created_by FK
     timestamptz created_at
   }
   fare_quotes {
@@ -579,6 +608,12 @@ erDiagram
     timestamptz expires_at
     timestamptz created_at
   }
+  transfer_responses {
+    uuid booking_transfer_id PK,FK
+    text response
+    uuid refusal_rule_id FK
+    timestamptz responded_at
+  }
   trip_seats {
     uuid trip_id PK,FK
     smallint seat_no PK
@@ -590,6 +625,17 @@ erDiagram
     uuid booking_id FK
     timestamptz updated_at
   }
+  trip_transfers {
+    uuid id PK
+    uuid from_trip_id FK
+    uuid to_trip_id FK
+    uuid requested_by FK
+    text requested_as
+    text reason
+    uuid deadline_rule_id FK
+    uuid split_rule_id FK
+    timestamptz created_at
+  }
 ```
 
 ## Money
@@ -598,17 +644,21 @@ erDiagram
 erDiagram
   cash_dues ||--o{ cash_collections : "booking_id"
   bookings ||--o{ cash_dues : "booking_id"
-  owners |o--o{ commission_rules : "owner_id"
+  booking_transfers |o--o{ commissions : "booking_transfer_id"
   bookings ||--o{ commissions : "booking_id"
-  commission_rules |o--o{ commissions : "rule_id"
+  business_rules |o--o{ commissions : "rule_id"
+  commissions |o--o{ commissions : "reverses_id"
   owners ||--o{ commissions : "owner_id"
   settlements |o--o{ commissions : "settlement_id"
+  business_rules ||--o{ driver_payments : "rule_id"
+  trip_assignments ||--o{ driver_payments : "assignment_id"
   bookings |o--o{ ledger_entries : "booking_id"
   owners |o--o{ ledger_entries : "owner_id"
   payments |o--o{ payment_events : "payment_id"
   additional_charges |o--o{ payments : "additional_charge_id"
   bookings ||--o{ payments : "booking_id"
   payments ||--o{ refunds : "payment_id"
+  business_rules |o--o{ settlements : "payout_rule_id"
   owners ||--o{ settlements : "owner_id"
   cash_collections {
     uuid id PK
@@ -624,24 +674,27 @@ erDiagram
     numeric amount_due
     timestamptz created_at
   }
-  commission_rules {
-    uuid id PK
-    uuid owner_id FK
-    text product_type
-    numeric rate_percent
-    tstzrange effective
-    uuid created_by FK
-  }
   commissions {
     uuid id PK
     uuid booking_id FK
     uuid owner_id FK
+    uuid booking_transfer_id FK
+    uuid reverses_id FK
     uuid rule_id FK
-    numeric base_amount
+    numeric customer_amount
+    numeric platform_difference
     numeric rate_percent
     numeric commission_amount
+    numeric provider_net
     uuid settlement_id FK
     timestamptz created_at
+  }
+  driver_payments {
+    uuid assignment_id PK,FK
+    uuid rule_id FK
+    numeric amount
+    text status
+    timestamptz paid_at
   }
   ledger_entries {
     bigint id PK
@@ -696,6 +749,8 @@ erDiagram
     numeric cash_offset_amount
     numeric net_amount
     text status
+    uuid payout_rule_id FK
+    date payout_on
     text payout_reference
     uuid approved_by FK
     timestamptz paid_at

@@ -4,7 +4,7 @@ First version, Phase 1. Each phase extends its own part. The project owner's mas
 
 ## Purpose
 
-A marketplace that connects passengers in Sri Lanka with vehicle owners and drivers. It sells three products:
+A marketplace that connects passengers in Sri Lanka with vehicle owners and drivers. It sells three products, in two sections of the apps: Seat Reservation (the first two) and Full Van Hire:
 
 | Product | What is sold | Phase |
 |---|---|---|
@@ -45,7 +45,7 @@ First areas: Jaffna, Colombo and Bandaranaike International Airport.
 | R16 | An unverified vehicle cannot be sold | 5, 8 |
 | R17 | A backup can be restored | 16 |
 
-R1 to R17 match the 17 mandatory scenarios of the brief.
+R1 to R17 match the 17 mandatory scenarios of the brief. The rules for the two booking sections (H1 to H4), transfers (T1 to T8) and business rules (B1 to B3) are in [Seat reservation, full van hire and business rules](seat-reservation-and-full-van-hire.md).
 
 ## Quality
 

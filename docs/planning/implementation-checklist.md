@@ -40,6 +40,7 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [ ] Second factor for admins
 - [ ] Registration and login in all five apps
 - [ ] Scenario 11: one owner cannot reach another's data
+- [ ] Business rules with dates, and their admin screen (B1 to B3)
 
 ## Phase 4: Owners and drivers
 
@@ -83,6 +84,7 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [ ] Search with every filter in the brief
 - [ ] Seat inventory, holds, booking modes, mode lock
 - [ ] Authorized reopening
+- [ ] Seat Reservation section in the passenger apps
 - [ ] Scenarios 2, 3 and 7
 - [ ] Legal answer on permits received
 
@@ -100,6 +102,8 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [ ] Quotes and acceptance
 - [ ] Fixed and per-kilometre pricing
 - [ ] Extra charges with passenger approval
+- [ ] Full Van Hire section in the passenger apps
+- [ ] Pausing and withdrawing unsold seat trips (H1 to H4)
 - [ ] Scenario 13
 
 ## Phase 11: Booking engine
@@ -109,6 +113,7 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [ ] Expiry, late payment, cancellation
 - [ ] QR tickets and check-in API
 - [ ] State histories
+- [ ] Trips with few bookings, and transfers to another trip (T1 to T8)
 - [ ] 50 simultaneous attempts through the API
 - [ ] Scenarios 6, 7, 9 and 14
 
@@ -119,6 +124,7 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [ ] Cash due and collected
 - [ ] Refunds, commission, ledger, settlements
 - [ ] Reconciliation
+- [ ] Division of transferred bookings, payout schedule, driver payments
 - [ ] Scenarios 8 and 10
 
 ## Phase 13: Driver app
@@ -136,6 +142,7 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [ ] Live map over WebSocket
 - [ ] Retention job
 - [ ] In-app, push, email and SMS in three languages
+- [ ] Messages to transferred customers, then transfers are switched on
 - [ ] Scenario 15
 
 ## Phase 15: Frontend completion

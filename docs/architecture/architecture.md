@@ -41,7 +41,7 @@ PostgreSQL holds every fact. Redis holds only what can be lost: rate-limit count
 
 ## Modules
 
-The 26 modules from the brief plus `common`. Ownership and allowed calls are in [modules.md](modules.md). The rules:
+The 26 modules from the brief plus `common` and `businessrules`. Ownership and allowed calls are in [modules.md](modules.md). The rules:
 
 1. A module's public API is the types in its root package. Everything in sub-packages is internal.
 2. Only the owning module writes to a table. Other modules call its service.
@@ -81,9 +81,18 @@ app.marketplace.bookings
 | Seats or whole van, never both | The trip row is locked first. A whole-van hold needs every seat to be free |
 | The mode stays locked after cancellation | `locked_mode` is set by the first confirmation. Clearing it needs a recorded authorization in the same transaction |
 | No overlapping trips for a vehicle or a driver | Exclusion constraints on the occupied period, which includes turnaround time |
+| A hire and a seat trip never share a van | The seat trip is paused before the hire takes the period, and only if it has no customer. The overlap constraint is the safety net |
+| A confirmed price never changes | A trigger refuses any change to the price or origin of a booking |
+| Transfers never overbook | Both trips are locked in a fixed order. Seats are freed and taken in one transaction, which is undone if one seat is missing |
 | Rescheduling re-checks the driver | The assignment copies the trip's period through a cascading foreign key |
 
 Every transaction takes locks in the same order: trip, driver, vehicle, seats, booking, payment. Services retry once on a deadlock or serialization error.
+
+### Business terms
+
+Commission, cancellation, payout, driver pay and transfer terms are rows in `business_rules` with a start and an end. Code asks the `businessrules` module for the rule at a moment and stores the id of the rule it used. Nothing falls back to a number in the code: without a rule, the feature is off.
+
+`commissions` records how each price is divided. A transfer or refund adds a row that reverses the earlier one and then a new row, so history stays complete and every row adds up to what the customer paid.
 
 ### Booking states
 

@@ -1,5 +1,5 @@
-/** Fare calculation and refund rules. */
-@ApplicationModule(allowedDependencies = {"common", "routes"})
+/** Fare calculation and refund amounts. */
+@ApplicationModule(allowedDependencies = {"common", "routes", "businessrules"})
 package app.marketplace.pricing;
 
 import org.springframework.modulith.ApplicationModule;

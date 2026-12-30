@@ -426,16 +426,58 @@ CREATE TABLE route_stops (
 );
 COMMENT ON TABLE route_stops IS 'Ordered default stops of a route.';
 
--- ===================================================================== scheduled services
-CREATE TABLE cancellation_policies (
+-- ===================================================================== business rules
+CREATE TABLE business_rules (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  code text NOT NULL, version integer NOT NULL,
-  rules jsonb NOT NULL,
+  rule_key text NOT NULL,
+  owner_id uuid REFERENCES owners,
+  product_type text CHECK (product_type IN ('RETURN_TRIP','SCHEDULED','PRIVATE_HIRE')),
+  value jsonb NOT NULL,
+  effective tstzrange NOT NULL CHECK (NOT isempty(effective) AND lower(effective) IS NOT NULL),
+  reason text,
+  created_by uuid REFERENCES users,
   created_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (code, version)
+  CONSTRAINT rule_value_valid CHECK (COALESCE(CASE rule_key
+    WHEN 'COMMISSION' THEN (value->>'percent')::numeric BETWEEN 0 AND 100
+    WHEN 'CANCELLATION' THEN (value->>'freeUntilHours')::numeric >= 0 AND (value->>'lateRefundPercent')::numeric BETWEEN 0 AND 100
+    WHEN 'PAYOUT' THEN (value->>'frequency' IN ('WEEKLY','FORTNIGHTLY') AND (value->>'weekday')::int BETWEEN 1 AND 7)
+                    OR (value->>'frequency' = 'MONTHLY' AND (value->>'dayOfMonth')::int BETWEEN 1 AND 28)
+    WHEN 'DRIVER_PAYMENT' THEN (value->>'amountPerTrip')::numeric >= 0
+    WHEN 'TRANSFER_DEADLINE' THEN (value->>'hoursBeforeDeparture')::numeric >= 0
+    WHEN 'TRANSFER_SPLIT' THEN (value->>'differenceToPlatformPercent')::numeric BETWEEN 0 AND 100
+                           AND jsonb_typeof(value->'commissionApplies') = 'boolean'
+    WHEN 'TRANSFER_REFUSAL' THEN jsonb_typeof(value->'allowed') = 'boolean' AND (value->>'refundPercent')::numeric BETWEEN 0 AND 100
+    WHEN 'MINIMUM_BOOKINGS' THEN (value->>'seats')::int >= 1
+  END, false)),
+  CONSTRAINT one_rule_at_a_time EXCLUDE USING gist (
+    rule_key WITH =,
+    (COALESCE(owner_id, '00000000-0000-0000-0000-000000000000'::uuid)) WITH =,
+    (COALESCE(product_type, '*')) WITH =,
+    effective WITH &&)
 );
-COMMENT ON TABLE cancellation_policies IS 'Versioned refund rules. A booking keeps the version it was sold under.';
+COMMENT ON TABLE business_rules IS 'Percentages, fees, deadlines and schedules that admins change. Each change is a new row with its own dates, so bookings and money records can keep pointing at the rule they were made under.';
+COMMENT ON COLUMN business_rules.owner_id IS 'Set when the rule is for one company only. It wins over a general rule.';
+COMMENT ON COLUMN business_rules.product_type IS 'Set when the rule is for one product only.';
+COMMENT ON COLUMN business_rules.effective IS 'From and until when the rule applies. Never starts in the past.';
 
+-- The defaults given by the project owner on 30 December 2026. DRIVER_PAYMENT, MINIMUM_BOOKINGS and
+-- TRANSFER_REFUSAL have no default yet, so features that need them stay off until an admin sets them.
+INSERT INTO business_rules (rule_key, value, effective, reason) VALUES
+  ('COMMISSION', '{"percent": 10}', tstzrange(now(), NULL), 'Default'),
+  ('CANCELLATION', '{"freeUntilHours": 24, "lateRefundPercent": 50}', tstzrange(now(), NULL), 'Default'),
+  ('PAYOUT', '{"frequency": "WEEKLY", "weekday": 5}', tstzrange(now(), NULL), 'Default: every Friday'),
+  ('TRANSFER_DEADLINE', '{"hoursBeforeDeparture": 3}', tstzrange(now(), NULL), 'Default'),
+  ('TRANSFER_SPLIT', '{"differenceToPlatformPercent": 100, "commissionApplies": false}', tstzrange(now(), NULL), 'Default from the examples. Whether commission applies is an open question');
+
+CREATE FUNCTION business_rule(wanted_key text, for_owner uuid, for_product text, moment timestamptz) RETURNS business_rules
+LANGUAGE sql STABLE AS $$
+  SELECT * FROM business_rules
+  WHERE rule_key = wanted_key AND effective @> moment
+    AND (owner_id IS NULL OR owner_id = for_owner) AND (product_type IS NULL OR product_type = for_product)
+  ORDER BY owner_id IS NULL, product_type IS NULL LIMIT 1
+$$;
+
+-- ===================================================================== scheduled services
 CREATE TABLE scheduled_services (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   owner_id uuid NOT NULL REFERENCES owners,
@@ -479,9 +521,10 @@ CREATE TABLE trips (
   layout_id uuid REFERENCES vehicle_seat_layouts,
   seat_price numeric(12,2) CHECK (seat_price > 0),
   whole_vehicle_price numeric(12,2) CHECK (whole_vehicle_price > 0),
-  cancellation_policy_id uuid REFERENCES cancellation_policies,
   luggage_note text, description text,
-  status text NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT','PUBLISHED','IN_PROGRESS','COMPLETED','CANCELLED')),
+  status text NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT','PUBLISHED','PAUSED','WITHDRAWN','IN_PROGRESS','COMPLETED','CANCELLED')),
+  paused_for_trip_id uuid REFERENCES trips,
+  accepts_transfers boolean NOT NULL DEFAULT true,
   actual_started_at timestamptz, actual_completed_at timestamptz,
   created_by uuid NOT NULL REFERENCES users,
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -497,6 +540,7 @@ CREATE TABLE trips (
   CHECK (declared_mode = 'SEAT_ONLY' OR whole_vehicle_price IS NOT NULL),
   CHECK ((product_type = 'SCHEDULED') = (scheduled_service_id IS NOT NULL)),
   CHECK (scheduled_service_id IS NULL OR service_date IS NOT NULL),
+  CHECK (status <> 'PAUSED' OR paused_for_trip_id IS NOT NULL),
   CONSTRAINT vehicle_not_double_scheduled EXCLUDE USING gist (vehicle_id WITH =, occupied WITH &&) WHERE (status IN ('PUBLISHED','IN_PROGRESS'))
 );
 CREATE UNIQUE INDEX vehicle_one_trip_in_progress ON trips (vehicle_id) WHERE status = 'IN_PROGRESS';
@@ -506,6 +550,8 @@ COMMENT ON TABLE trips IS 'One dated journey of one vehicle, for all three produ
 COMMENT ON COLUMN trips.occupied IS 'Period the vehicle and driver are reserved: departure to arrival plus turnaround. Widened when a trip runs late.';
 COMMENT ON COLUMN trips.declared_mode IS 'What the owner offered.';
 COMMENT ON COLUMN trips.locked_mode IS 'Set by the first confirmed booking and kept after cancellation. Clearing it needs a trip_mode_overrides row.';
+COMMENT ON COLUMN trips.status IS 'PAUSED: not on sale while a customer pays for a full van hire of the same van. WITHDRAWN: that hire was confirmed.';
+COMMENT ON COLUMN trips.accepts_transfers IS 'Whether customers of other companies may be moved to this trip.';
 COMMENT ON COLUMN trips.passenger_seats IS 'Seats on sale, copied from the verified capacity or lower.';
 
 CREATE TABLE trip_mode_overrides (
@@ -539,7 +585,7 @@ CREATE TABLE trip_assignments (
   driver_id uuid NOT NULL,
   occupied tstzrange NOT NULL,
   status text NOT NULL DEFAULT 'ASSIGNED'
-    CHECK (status IN ('ASSIGNED','ACKNOWLEDGED','ON_TRIP','COMPLETED','REPLACED','RELEASED')),
+    CHECK (status IN ('ASSIGNED','ACKNOWLEDGED','PAUSED','ON_TRIP','COMPLETED','REPLACED','RELEASED')),
   assigned_by uuid NOT NULL REFERENCES users,
   assigned_at timestamptz NOT NULL DEFAULT now(),
   acknowledged_at timestamptz, ended_at timestamptz,
@@ -616,13 +662,15 @@ CREATE TABLE bookings (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   reference text NOT NULL UNIQUE,
   trip_id uuid NOT NULL REFERENCES trips,
+  original_trip_id uuid NOT NULL REFERENCES trips,
   passenger_id uuid NOT NULL REFERENCES users,
   booking_type text NOT NULL CHECK (booking_type IN ('SEAT','WHOLE_VEHICLE')),
   payment_method text NOT NULL CHECK (payment_method IN ('ONLINE','CASH')),
   pickup_stop_id uuid, dropoff_stop_id uuid,
   fare_amount numeric(12,2) NOT NULL CHECK (fare_amount > 0),
   fare_breakdown jsonb NOT NULL,
-  cancellation_policy_id uuid REFERENCES cancellation_policies,
+  commission_rule_id uuid NOT NULL REFERENCES business_rules,
+  cancellation_rule_id uuid NOT NULL REFERENCES business_rules,
   status text NOT NULL DEFAULT 'PENDING_PAYMENT'
     CHECK (status IN ('PENDING_PAYMENT','CONFIRMED','COMPLETED','CANCELLED','EXPIRED','NO_SHOW')),
   confirmed_at timestamptz, cancelled_at timestamptz,
@@ -636,6 +684,9 @@ CREATE INDEX bookings_trip_idx ON bookings (trip_id);
 CREATE INDEX bookings_passenger_idx ON bookings (passenger_id, created_at DESC);
 CREATE UNIQUE INDEX one_whole_vehicle_booking ON bookings (trip_id) WHERE booking_type = 'WHOLE_VEHICLE' AND status IN ('CONFIRMED','COMPLETED');
 COMMENT ON TABLE bookings IS 'Seat and whole-vehicle bookings. Fare is calculated by the server and frozen when the booking is created.';
+COMMENT ON COLUMN bookings.trip_id IS 'The trip the customer will travel on. A transfer changes it.';
+COMMENT ON COLUMN bookings.original_trip_id IS 'The trip that was booked. Never changes.';
+COMMENT ON COLUMN bookings.commission_rule_id IS 'The rule in force when the booking was made. Later rule changes do not affect the booking.';
 
 CREATE TABLE seat_holds (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -647,7 +698,7 @@ CREATE TABLE seat_holds (
   expires_at timestamptz NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (id, trip_id),
-  FOREIGN KEY (booking_id, trip_id) REFERENCES bookings (id, trip_id)
+  FOREIGN KEY (booking_id) REFERENCES bookings (id)
 );
 CREATE INDEX seat_holds_expiry_idx ON seat_holds (expires_at) WHERE status = 'ACTIVE';
 CREATE INDEX seat_holds_trip_idx ON seat_holds (trip_id) WHERE status = 'ACTIVE';
@@ -694,12 +745,64 @@ CREATE TABLE booking_seats (
   seat_no smallint NOT NULL,
   passenger_id uuid,
   seat_fare numeric(12,2) NOT NULL CHECK (seat_fare >= 0),
-  PRIMARY KEY (booking_id, seat_no),
-  FOREIGN KEY (booking_id, trip_id) REFERENCES bookings (id, trip_id),
+  released_at timestamptz,
+  PRIMARY KEY (booking_id, trip_id, seat_no),
   FOREIGN KEY (trip_id, seat_no) REFERENCES trip_seats (trip_id, seat_no),
   FOREIGN KEY (passenger_id, booking_id) REFERENCES booking_passengers (id, booking_id)
 );
-COMMENT ON TABLE booking_seats IS 'What each booking bought, kept after cancellation. Live occupancy is in trip_seats.';
+COMMENT ON TABLE booking_seats IS 'Every seat a booking has had, kept after cancellation and transfer. Live occupancy is in trip_seats.';
+
+CREATE TABLE trip_transfers (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  from_trip_id uuid NOT NULL REFERENCES trips,
+  to_trip_id uuid NOT NULL REFERENCES trips,
+  requested_by uuid NOT NULL REFERENCES users,
+  requested_as text NOT NULL CHECK (requested_as IN ('OWNER','ADMIN')),
+  reason text NOT NULL,
+  deadline_rule_id uuid NOT NULL REFERENCES business_rules,
+  split_rule_id uuid NOT NULL REFERENCES business_rules,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (id, from_trip_id, to_trip_id),
+  CHECK (from_trip_id <> to_trip_id)
+);
+CREATE INDEX trip_transfers_from_idx ON trip_transfers (from_trip_id);
+CREATE INDEX trip_transfers_to_idx ON trip_transfers (to_trip_id);
+COMMENT ON TABLE trip_transfers IS 'One decision to move customers from a trip with few bookings to another trip on the same route and day. Append-only.';
+
+CREATE TABLE booking_transfers (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  transfer_id uuid NOT NULL,
+  booking_id uuid NOT NULL REFERENCES bookings,
+  from_trip_id uuid NOT NULL,
+  to_trip_id uuid NOT NULL,
+  seat_count smallint NOT NULL CHECK (seat_count > 0),
+  customer_amount numeric(12,2) NOT NULL CHECK (customer_amount > 0),
+  receiver_list_amount numeric(12,2) NOT NULL CHECK (receiver_list_amount > 0),
+  provider_amount numeric(12,2) NOT NULL,
+  platform_difference numeric(12,2) NOT NULL,
+  transaction_id xid8 NOT NULL DEFAULT pg_current_xact_id(),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (transfer_id, booking_id),
+  FOREIGN KEY (transfer_id, from_trip_id, to_trip_id) REFERENCES trip_transfers (id, from_trip_id, to_trip_id),
+  CONSTRAINT price_is_protected CHECK (
+    provider_amount + platform_difference = customer_amount
+    AND platform_difference BETWEEN 0 AND GREATEST(customer_amount - receiver_list_amount, 0))
+);
+CREATE INDEX booking_transfers_booking_idx ON booking_transfers (booking_id);
+COMMENT ON TABLE booking_transfers IS 'One moved booking and how its unchanged price is divided. Append-only.';
+COMMENT ON COLUMN booking_transfers.customer_amount IS 'The confirmed price of the booking. The customer never pays more or less because of a transfer.';
+COMMENT ON COLUMN booking_transfers.receiver_list_amount IS 'What the receiving company charges for the same number of seats.';
+COMMENT ON COLUMN booking_transfers.provider_amount IS 'What the receiving company earns: its own price, or the customer price if that is lower.';
+COMMENT ON COLUMN booking_transfers.platform_difference IS 'What is left for the platform when the receiving company is cheaper.';
+
+CREATE TABLE transfer_responses (
+  booking_transfer_id uuid PRIMARY KEY REFERENCES booking_transfers,
+  response text NOT NULL CHECK (response IN ('ACCEPTED','REFUSED')),
+  refusal_rule_id uuid REFERENCES business_rules,
+  responded_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (response = 'ACCEPTED' OR refusal_rule_id IS NOT NULL)
+);
+COMMENT ON TABLE transfer_responses IS 'The customer answer to a transfer. A refusal needs a TRANSFER_REFUSAL rule, which decides the refund.';
 
 CREATE TABLE additional_charges (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -799,16 +902,6 @@ CREATE VIEW cash_balances AS
   FROM cash_dues d LEFT JOIN cash_collections c USING (booking_id)
   GROUP BY d.booking_id, d.amount_due;
 
-CREATE TABLE commission_rules (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  owner_id uuid REFERENCES owners,
-  product_type text CHECK (product_type IN ('RETURN_TRIP','SCHEDULED','PRIVATE_HIRE')),
-  rate_percent numeric(5,2) NOT NULL CHECK (rate_percent BETWEEN 0 AND 100),
-  effective tstzrange NOT NULL,
-  created_by uuid NOT NULL REFERENCES users
-);
-COMMENT ON TABLE commission_rules IS 'Commission rates by period. An owner-specific rule wins over a general one.';
-
 CREATE TABLE settlements (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   owner_id uuid NOT NULL REFERENCES owners,
@@ -817,6 +910,7 @@ CREATE TABLE settlements (
   refund_amount numeric(12,2) NOT NULL, cash_offset_amount numeric(12,2) NOT NULL,
   net_amount numeric(12,2) NOT NULL,
   status text NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT','APPROVED','PAID','CANCELLED')),
+  payout_rule_id uuid REFERENCES business_rules, payout_on date NOT NULL,
   payout_reference text, approved_by uuid REFERENCES users, paid_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   CHECK (net_amount = gross_amount - commission_amount - refund_amount - cash_offset_amount),
@@ -828,20 +922,38 @@ CREATE TABLE commissions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   booking_id uuid NOT NULL REFERENCES bookings,
   owner_id uuid NOT NULL REFERENCES owners,
-  rule_id uuid REFERENCES commission_rules,
-  base_amount numeric(12,2) NOT NULL, rate_percent numeric(5,2) NOT NULL,
+  booking_transfer_id uuid REFERENCES booking_transfers,
+  reverses_id uuid UNIQUE REFERENCES commissions,
+  rule_id uuid REFERENCES business_rules,
+  customer_amount numeric(12,2) NOT NULL,
+  platform_difference numeric(12,2) NOT NULL DEFAULT 0,
+  rate_percent numeric(5,2) NOT NULL CHECK (rate_percent BETWEEN 0 AND 100),
   commission_amount numeric(12,2) NOT NULL,
+  provider_net numeric(12,2) NOT NULL,
   settlement_id uuid REFERENCES settlements,
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT split_adds_up CHECK (provider_net + commission_amount + platform_difference = customer_amount),
+  CHECK (commission_amount = round((customer_amount - platform_difference) * rate_percent / 100, 2)),
+  CHECK ((customer_amount < 0) = (reverses_id IS NOT NULL))
 );
 CREATE INDEX commissions_booking_idx ON commissions (booking_id);
 CREATE INDEX commissions_unsettled_idx ON commissions (owner_id) WHERE settlement_id IS NULL;
-COMMENT ON TABLE commissions IS 'Commission earned per booking. Adjustments are new rows with a negative amount.';
+COMMENT ON TABLE commissions IS 'How the price of each booking is divided between the company and the platform. A transfer or refund adds a negative row that reverses the old one, and then a new row.';
+
+CREATE TABLE driver_payments (
+  assignment_id uuid PRIMARY KEY REFERENCES trip_assignments,
+  rule_id uuid NOT NULL REFERENCES business_rules,
+  amount numeric(12,2) NOT NULL CHECK (amount >= 0),
+  status text NOT NULL DEFAULT 'AGREED' CHECK (status IN ('AGREED','EARNED','PAID','CANCELLED')),
+  paid_at timestamptz,
+  CHECK ((status = 'PAID') = (paid_at IS NOT NULL))
+);
+COMMENT ON TABLE driver_payments IS 'The fixed amount a driver gets for one trip, agreed when the driver is assigned and earned when the trip is completed.';
 
 CREATE TABLE ledger_entries (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   transaction_id uuid NOT NULL,
-  account text NOT NULL CHECK (account IN ('PROVIDER_CLEARING','OWNER_PAYABLE','PLATFORM_COMMISSION','PASSENGER_REFUNDS','CASH_WITH_OWNER','OWNER_RECEIVABLE','BANK')),
+  account text NOT NULL CHECK (account IN ('PROVIDER_CLEARING','OWNER_PAYABLE','PLATFORM_COMMISSION','PLATFORM_PRICE_DIFFERENCE','DRIVER_PAYABLE','PASSENGER_REFUNDS','CASH_WITH_OWNER','OWNER_RECEIVABLE','BANK')),
   owner_id uuid REFERENCES owners,
   booking_id uuid REFERENCES bookings,
   amount numeric(12,2) NOT NULL CHECK (amount <> 0),
@@ -976,7 +1088,7 @@ CREATE TABLE system_settings (
   updated_by uuid REFERENCES users,
   updated_at timestamptz NOT NULL DEFAULT now()
 );
-COMMENT ON TABLE system_settings IS 'Admin-editable configuration: brand name, hold minutes, GPS interval, retention days.';
+COMMENT ON TABLE system_settings IS 'Admin-editable configuration: technical settings such as hold minutes, GPS interval and retention days. Business terms are in business_rules.';
 
 CREATE TABLE status_history (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -1008,7 +1120,7 @@ DO $$
 DECLARE t text;
 BEGIN
   FOREACH t IN ARRAY ARRAY['owner_verification_history','driver_verification_history','vehicle_verification_history',
-    'driver_assignment_history','trip_mode_overrides','payment_events','cash_collections','ledger_entries',
+    'driver_assignment_history','trip_mode_overrides','trip_transfers','booking_transfers','transfer_responses','payment_events','cash_collections','ledger_entries',
     'ticket_scans','status_history','audit_logs'] LOOP
     EXECUTE format('CREATE TRIGGER append_only BEFORE UPDATE OR DELETE ON %I FOR EACH ROW EXECUTE FUNCTION forbid_change()', t);
     EXECUTE format('CREATE TRIGGER append_only_truncate BEFORE TRUNCATE ON %I EXECUTE FUNCTION forbid_change()', t);
@@ -1077,7 +1189,7 @@ CREATE FUNCTION lock_mode_on_confirm() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE wanted text := CASE NEW.booking_type WHEN 'SEAT' THEN 'SEAT_ONLY' ELSE 'PRIVATE_ONLY' END;
         t trips;
 BEGIN
-  IF NEW.status <> 'CONFIRMED' OR (TG_OP = 'UPDATE' AND OLD.status = 'CONFIRMED') THEN RETURN NEW; END IF;
+  IF NEW.status <> 'CONFIRMED' OR (TG_OP = 'UPDATE' AND OLD.status = 'CONFIRMED' AND OLD.trip_id = NEW.trip_id) THEN RETURN NEW; END IF;
   SELECT * INTO t FROM trips WHERE id = NEW.trip_id FOR UPDATE;
   IF t.declared_mode NOT IN ('FLEXIBLE', wanted) OR COALESCE(t.locked_mode, wanted) <> wanted THEN
     RAISE EXCEPTION 'trip is not open for this booking type' USING ERRCODE = 'check_violation';
@@ -1085,7 +1197,7 @@ BEGIN
   IF t.locked_mode IS NULL THEN UPDATE trips SET locked_mode = wanted WHERE id = t.id; END IF;
   RETURN NEW;
 END $$;
-CREATE TRIGGER booking_locks_mode BEFORE INSERT OR UPDATE OF status ON bookings
+CREATE TRIGGER booking_locks_mode BEFORE INSERT OR UPDATE OF status, trip_id ON bookings
   FOR EACH ROW EXECUTE FUNCTION lock_mode_on_confirm();
 
 CREATE FUNCTION protect_locked_mode() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -1144,3 +1256,108 @@ BEGIN
   RETURN NEW;
 END $$;
 CREATE TRIGGER tracking_allowed BEFORE INSERT ON driver_locations FOR EACH ROW EXECUTE FUNCTION check_tracking_allowed();
+
+-- Rules are history. A running rule can only be given an end, and one that has not started can be removed.
+CREATE FUNCTION protect_business_rule() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    IF lower(OLD.effective) <= now() THEN
+      RAISE EXCEPTION 'a rule that has applied cannot be removed' USING ERRCODE = 'restrict_violation';
+    END IF;
+    RETURN OLD;
+  END IF;
+  IF TG_OP = 'INSERT' THEN
+    IF lower(NEW.effective) < now() THEN
+      RAISE EXCEPTION 'a rule cannot start in the past' USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF to_jsonb(NEW) - 'effective' <> to_jsonb(OLD) - 'effective' OR lower(NEW.effective) <> lower(OLD.effective)
+     OR upper(OLD.effective) <= now() OR upper(NEW.effective) < now() THEN
+    RAISE EXCEPTION 'only the end of a current rule can change' USING ERRCODE = 'restrict_violation';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER business_rule_protected BEFORE INSERT OR UPDATE OR DELETE ON business_rules
+  FOR EACH ROW EXECUTE FUNCTION protect_business_rule();
+
+-- The confirmed price and the original booking never change. Only a recorded transfer moves a booking.
+CREATE FUNCTION protect_booking() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.original_trip_id <> NEW.trip_id THEN
+      RAISE EXCEPTION 'a new booking starts on its original trip' USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF (NEW.reference, NEW.original_trip_id, NEW.passenger_id, NEW.booking_type, NEW.fare_amount, NEW.fare_breakdown,
+      NEW.commission_rule_id, NEW.cancellation_rule_id)
+     IS DISTINCT FROM (OLD.reference, OLD.original_trip_id, OLD.passenger_id, OLD.booking_type, OLD.fare_amount, OLD.fare_breakdown,
+      OLD.commission_rule_id, OLD.cancellation_rule_id) THEN
+    RAISE EXCEPTION 'the price and origin of a booking cannot change' USING ERRCODE = 'restrict_violation';
+  END IF;
+  IF NEW.trip_id <> OLD.trip_id AND NOT EXISTS (
+    SELECT 1 FROM booking_transfers t WHERE t.booking_id = OLD.id AND t.from_trip_id = OLD.trip_id
+      AND t.to_trip_id = NEW.trip_id AND t.transaction_id = pg_current_xact_id()) THEN
+    RAISE EXCEPTION 'a booking moves only through a recorded transfer' USING ERRCODE = 'restrict_violation';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER booking_protected BEFORE INSERT OR UPDATE ON bookings FOR EACH ROW EXECUTE FUNCTION protect_booking();
+
+CREATE FUNCTION check_trip_transfer() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE a trips; b trips; d business_rules; s business_rules;
+BEGIN
+  -- Always in the same order, so that two opposite transfers cannot block each other.
+  PERFORM 1 FROM trips WHERE id IN (NEW.from_trip_id, NEW.to_trip_id) ORDER BY id FOR UPDATE;
+  SELECT * INTO a FROM trips WHERE id = NEW.from_trip_id;
+  SELECT * INTO b FROM trips WHERE id = NEW.to_trip_id;
+  IF a.status <> 'PUBLISHED' OR b.status <> 'PUBLISHED' OR NOT b.accepts_transfers THEN
+    RAISE EXCEPTION 'both trips must be on sale and the receiving trip open for transfers' USING ERRCODE = 'check_violation';
+  END IF;
+  IF (a.origin_id, a.destination_id, (a.departs_at AT TIME ZONE 'Asia/Colombo')::date)
+     <> (b.origin_id, b.destination_id, (b.departs_at AT TIME ZONE 'Asia/Colombo')::date) THEN
+    RAISE EXCEPTION 'the trips differ in route or date' USING ERRCODE = 'check_violation';
+  END IF;
+  d := business_rule('TRANSFER_DEADLINE', a.owner_id, a.product_type, now());
+  s := business_rule('TRANSFER_SPLIT', a.owner_id, a.product_type, now());
+  IF NEW.deadline_rule_id IS DISTINCT FROM d.id OR NEW.split_rule_id IS DISTINCT FROM s.id THEN
+    RAISE EXCEPTION 'the transfer must use the rules in force' USING ERRCODE = 'check_violation';
+  END IF;
+  IF now() > LEAST(a.departs_at, b.departs_at) - make_interval(secs => (d.value->>'hoursBeforeDeparture')::numeric::float8 * 3600) THEN
+    RAISE EXCEPTION 'the transfer deadline has passed' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER trip_transfer_allowed BEFORE INSERT ON trip_transfers FOR EACH ROW EXECUTE FUNCTION check_trip_transfer();
+
+CREATE FUNCTION check_booking_transfer() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE k bookings; price numeric; to_platform numeric; seats int;
+BEGIN
+  SELECT * INTO k FROM bookings WHERE id = NEW.booking_id FOR UPDATE;
+  IF k.trip_id <> NEW.from_trip_id OR k.booking_type <> 'SEAT' OR k.status <> 'CONFIRMED' THEN
+    RAISE EXCEPTION 'only a confirmed seat booking of this trip can move' USING ERRCODE = 'check_violation';
+  END IF;
+  SELECT seat_price INTO price FROM trips WHERE id = NEW.to_trip_id;
+  SELECT count(*) INTO seats FROM booking_seats WHERE booking_id = k.id AND trip_id = NEW.from_trip_id AND released_at IS NULL;
+  SELECT (r.value->>'differenceToPlatformPercent')::numeric INTO to_platform
+    FROM trip_transfers t JOIN business_rules r ON r.id = t.split_rule_id WHERE t.id = NEW.transfer_id;
+  IF NEW.seat_count <> seats OR NEW.customer_amount <> k.fare_amount OR NEW.receiver_list_amount <> price * seats
+     OR NEW.platform_difference <> round(GREATEST(k.fare_amount - price * seats, 0) * to_platform / 100, 2) THEN
+    RAISE EXCEPTION 'the amounts do not follow the booking and the split rule' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER booking_transfer_allowed BEFORE INSERT ON booking_transfers FOR EACH ROW EXECUTE FUNCTION check_booking_transfer();
+
+-- A full van hire may take the van from a seat trip only while nobody has a seat on that trip.
+CREATE FUNCTION protect_sold_trip() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.status IN ('PAUSED','WITHDRAWN') AND EXISTS (
+    SELECT 1 FROM trip_seats s LEFT JOIN seat_holds h ON h.id = s.hold_id
+    WHERE s.trip_id = NEW.id AND (s.state = 'BOOKED' OR (s.state = 'HELD' AND h.expires_at > now()))) THEN
+    RAISE EXCEPTION 'the trip already has customers' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER sold_trip_protected BEFORE UPDATE OF status ON trips FOR EACH ROW EXECUTE FUNCTION protect_sold_trip();
