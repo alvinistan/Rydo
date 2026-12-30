@@ -988,6 +988,7 @@ erDiagram
     boolean negotiable
     numeric max_detour_km
     smallint luggage_per_passenger
+    smallint luggage_kg
     jsonb preferences
     text status
     timestamptz started_at

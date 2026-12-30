@@ -1946,10 +1946,6 @@ class TextsTa extends Texts {
   String get shareRevenueEnds => 'வருவாய் உரிமம் முடியும் நாள்';
 
   @override
-  String get shareTripsLater =>
-      'பயணங்களை வெளியிடும் வசதி இன்னும் தயாராகவில்லை.';
-
-  @override
   String get shareNoModel => 'எனது மாடல் இங்கே இல்லை';
 
   @override
@@ -1967,4 +1963,311 @@ class TextsTa extends Texts {
 
   @override
   String get shareModelRefused => 'இந்த மாடலை ஏற்க முடியாது.';
+
+  @override
+  String get rideMine => 'என் காரில் பயணங்கள்';
+
+  @override
+  String get rideNew => 'பயணத்தை உருவாக்குங்கள்';
+
+  @override
+  String get rideClosedOwner =>
+      'கார் பகிர்வு இன்னும் திறக்கவில்லை. இப்போது பயணங்களைத் தயாரித்து, திறந்ததும் வெளியிடுங்கள்.';
+
+  @override
+  String get rideNone => 'உங்களுக்கு இன்னும் பயணங்கள் இல்லை.';
+
+  @override
+  String get rideWeekly => 'வாராந்தப் பயணங்கள்';
+
+  @override
+  String get rideWeeklyOne => 'வாராந்தப் பயணம்';
+
+  @override
+  String get rideOften => 'எத்தனை முறை?';
+
+  @override
+  String get rideOnce => 'ஒரு வழி';
+
+  @override
+  String get rideOnceHelp => 'இந்தப் பயணம் மட்டும்';
+
+  @override
+  String get rideReturn => 'திரும்பும் பயணத்துடன்';
+
+  @override
+  String get rideReturnHelp => 'இரண்டு பயணங்கள், தனித்தனியாக முன்பதிவு';
+
+  @override
+  String get rideWeek => 'ஒவ்வொரு வாரமும்';
+
+  @override
+  String get rideWeekHelp => 'ஒவ்வொரு வாரமும் அதே நாட்கள், அதே நேரம்';
+
+  @override
+  String get rideBackDay => 'திரும்பும் திகதி';
+
+  @override
+  String get rideBackLeaves => 'திரும்பப் புறப்படும் நேரம்';
+
+  @override
+  String get rideMonFri => 'திங்கள் முதல் வெள்ளி வரை';
+
+  @override
+  String get rideSatSun => 'சனி, ஞாயிறு';
+
+  @override
+  String get rideStops => 'வழியில் நிறுத்தங்கள்';
+
+  @override
+  String rideStop(String number) {
+    return 'நிறுத்தம் $number';
+  }
+
+  @override
+  String get rideStopAdd => 'நிறுத்தம் சேர்க்கவும்';
+
+  @override
+  String get rideStopOn => 'இங்கே ஏறலாம்';
+
+  @override
+  String get rideStopOff => 'இங்கே இறங்கலாம்';
+
+  @override
+  String get rideCar => 'கார்';
+
+  @override
+  String get rideSeats => 'நீங்கள் வழங்கும் இருக்கைகள்';
+
+  @override
+  String rideUpTo(String count) {
+    return 'அதிகபட்சம் $count';
+  }
+
+  @override
+  String get rideDetour => 'அதிகபட்ச சுற்றுவழி, கி.மீ.';
+
+  @override
+  String get rideBags => 'ஒருவருக்குப் பைகள்';
+
+  @override
+  String get rideBagKg => 'ஒரு பையின் எடை, கிலோ';
+
+  @override
+  String get rideWishes => 'உங்கள் விருப்பங்கள்';
+
+  @override
+  String get rideOwnerWishes => 'உரிமையாளரின் விருப்பங்கள்';
+
+  @override
+  String get rideNoSmoking => 'புகைபிடிக்கக் கூடாது';
+
+  @override
+  String get ridePets => 'செல்லப்பிராணிகளை அழைத்து வரலாம்';
+
+  @override
+  String get rideQuiet => 'அமைதியான பயணம்';
+
+  @override
+  String get rideWomen => 'பெண் பயணிகள் மட்டும்';
+
+  @override
+  String get ridePrice => 'ஒவ்வொரு இருக்கைக்கும் உங்கள் விலை';
+
+  @override
+  String get ridePriceHelp =>
+      'விலையை நீங்களே தீர்மானிக்கிறீர்கள். பின்னர் மாற்றலாம், ஆனால் பணம் செலுத்திய இருக்கைகளின் விலை மாறாது.';
+
+  @override
+  String get rideNegotiable => 'பயணிகள் குறைந்த விலையைக் கேட்கலாம்';
+
+  @override
+  String get ridePublished => 'வெளியிடப்பட்டது';
+
+  @override
+  String get rideDraftHelp =>
+      'பயணிகளுக்கு இந்தப் பயணம் இன்னும் தெரியாது. காரும் ஒதுக்கப்படவில்லை.';
+
+  @override
+  String get rideEdit => 'பயணத்தை மாற்றவும்';
+
+  @override
+  String get rideSeatsSave => 'இருக்கைகளை மாற்றவும்';
+
+  @override
+  String get ridePriceSave => 'விலையை மாற்றவும்';
+
+  @override
+  String get rideSkip => 'இந்த நாளைத் தவிர்க்கவும்';
+
+  @override
+  String get rideSkipSure =>
+      'இந்த நாளைத் தவிர்க்கவா? மீண்டும் கொண்டுவர முடியாது.';
+
+  @override
+  String get rideSkipped => 'இந்த நாளைத் தவிர்க்கிறீர்கள்';
+
+  @override
+  String get rideEnd => 'வாராந்தப் பயணத்தை முடிக்கவும்';
+
+  @override
+  String get rideEndSure =>
+      'இந்த வாராந்தப் பயணத்தை முடிக்கவா? வரும் நாட்கள் விற்பனையிலிருந்து நீக்கப்படும்.';
+
+  @override
+  String rideSeatsPrice(String count, String price) {
+    return '$count இருக்கைகள், ஒவ்வொன்றும் $price';
+  }
+
+  @override
+  String rideNotPublished(String reason) {
+    return 'வெளியிடப்படவில்லை: $reason';
+  }
+
+  @override
+  String get errorRidePast => 'புறப்படும் நேரம் கடந்துவிட்டது.';
+
+  @override
+  String get errorRideClosed =>
+      'இந்த நாளுக்குக் கார் பகிர்வு இன்னும் திறக்கவில்லை.';
+
+  @override
+  String get errorRideOwner =>
+      'நீங்கள் இன்னும் கார் உரிமையாளராக அனுமதிக்கப்படவில்லை.';
+
+  @override
+  String get errorRideCar =>
+      'இந்தக் கார் இன்னும் அனுமதிக்கப்படவில்லை, அல்லது பயன்பாட்டில் இல்லை.';
+
+  @override
+  String get errorRidePapers =>
+      'காரின் காப்பீடு அல்லது வருவாய் உரிமம் பயணத்திற்கு முன் முடிகிறது.';
+
+  @override
+  String get errorRideDriver =>
+      'உங்கள் ஓட்டுநர் உரிமம் இன்னும் அனுமதிக்கப்படவில்லை.';
+
+  @override
+  String get errorRideLicence =>
+      'உங்கள் ஓட்டுநர் உரிமம் பயணத்திற்கு முன் முடிகிறது.';
+
+  @override
+  String get errorRideAway => 'அந்த நேரத்தில் உங்களுக்கு விடுமுறை.';
+
+  @override
+  String get errorRideBusy =>
+      'அந்த நேரத்தில் உங்களுக்கோ இந்தக் காருக்கோ வேறு பயணம் உள்ளது.';
+
+  @override
+  String get errorRideSeats => 'இந்தக் கார் இவ்வளவு இருக்கைகளை வழங்க முடியாது.';
+
+  @override
+  String get errorRideDetour => 'சுற்றுவழி அனுமதித்ததை விட நீளமானது.';
+
+  @override
+  String get errorRideLow => 'விலை அனுமதித்ததை விடக் குறைவு.';
+
+  @override
+  String get errorRideHigh => 'விலை அனுமதித்ததை விட அதிகம்.';
+
+  @override
+  String get errorRideBack => 'திரும்பும் பயணம் வந்து சேர்ந்த பிறகே தொடங்கும்.';
+
+  @override
+  String get errorRideStops =>
+      'நிறுத்தங்களைச் சரிபாருங்கள். பயண வரிசையில், ஒவ்வொரு இடமும் ஒரு முறை, அங்கே ஏற அல்லது இறங்க வேண்டும்.';
+
+  @override
+  String errorRideNumber(String from, String to) {
+    return '$from முதல் $to வரை ஒரு எண்ணை உள்ளிடுங்கள்.';
+  }
+
+  @override
+  String get errorRideCarNone => 'ஒரு காரைத் தேர்ந்தெடுங்கள்.';
+
+  @override
+  String get errorRideUnregistered =>
+      'முதலில் கார் உரிமையாளர் பதிவை அனுப்புங்கள்.';
+
+  @override
+  String get rideTitle => 'உங்கள் வழியில் ஒரு காரைப் பகிருங்கள்';
+
+  @override
+  String get rideFind => 'கார் தேடுங்கள்';
+
+  @override
+  String rideCount(String people, String count) {
+    return '$people பேருக்கு இடமுள்ள கார்கள்: $count';
+  }
+
+  @override
+  String get rideNoneFound => 'இந்த நாளில் காலி இருக்கைகளுடன் கார்கள் இல்லை';
+
+  @override
+  String get rideNoneHelp => 'வேறு நாளைப் பாருங்கள், அல்லது வேன் தேடுங்கள்.';
+
+  @override
+  String get rideNoneFiltered =>
+      'இந்த வடிகட்டிகளுக்கு எந்தக் காரும் பொருந்தவில்லை';
+
+  @override
+  String get rideOffers => 'விலை கேட்கலாம்';
+
+  @override
+  String get rideClosedTitle => 'கார் பகிர்வு விரைவில் திறக்கும்';
+
+  @override
+  String get rideClosedHelp => 'நீங்கள் இன்னும் காரை முன்பதிவு செய்ய முடியாது.';
+
+  @override
+  String get rideVanInstead => 'பதிலாக வேன் இருக்கையை முன்பதிவு செய்யுங்கள்';
+
+  @override
+  String rideSeatsLeft(String free, String count) {
+    return '$count இல் $free இருக்கைகள் உள்ளன';
+  }
+
+  @override
+  String get rideInCar => 'காரில்';
+
+  @override
+  String rideSince(String date) {
+    return '$date முதல் பகிர்கிறார்';
+  }
+
+  @override
+  String get rideCheckedByUs => 'நாங்கள் சரிபார்த்தவை';
+
+  @override
+  String get rideCheckedList =>
+      'அடையாளம், ஓட்டுநர் உரிமம், வாகனக் காப்பீடு, வருவாய் உரிமம்';
+
+  @override
+  String get ridePrivate =>
+      'இது தனியார் கார், வாடகைக் கார் அல்ல. உரிமையாளர் எப்படியும் இந்தப் பயணத்தைச் செய்கிறார்.';
+
+  @override
+  String rideBagsEach(String count) {
+    return 'ஒருவருக்கு $count';
+  }
+
+  @override
+  String rideBagsKg(String count, String kg) {
+    return 'ஒருவருக்கு $count, ஒவ்வொன்றும் $kg கிலோ';
+  }
+
+  @override
+  String get rideLuggage => 'பயணப் பொதிகள்';
+
+  @override
+  String rideBackToAll(String day) {
+    return '$day அன்று எல்லாக் கார்களும்';
+  }
+
+  @override
+  String get rideBookingLater => 'கார் முன்பதிவு இன்னும் தயாராகவில்லை.';
+
+  @override
+  String get rideGone =>
+      'இந்தப் பயணத்தை இனி முன்பதிவு செய்ய முடியாது. வேறு காரைத் தேடுங்கள்.';
 }

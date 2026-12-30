@@ -16,3 +16,9 @@ export function parseMobileNumber(text: string): string | undefined {
 export const isOpen = (status: string) => ["DRAFT", "MORE_INFO", "REJECTED"].includes(status);
 
 export { clockTime, momentAt, nextTime } from "./moments";
+
+/** An amount as people write it, such as "4,500" or "4500.50". */
+export function amount(text: string): number | undefined {
+  const plain = text.replace(/[,\s]/g, "");
+  return /^\d{1,8}(\.\d{1,2})?$/.test(plain) && Number(plain) >= 1 ? Number(plain) : undefined;
+}

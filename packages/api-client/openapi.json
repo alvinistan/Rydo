@@ -529,6 +529,200 @@
         "required" : [ "changes", "scope", "startsOn" ],
         "type" : "object"
       },
+      "CarFeature" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "value" : {
+            "description" : "true, a number or a text",
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "value" ],
+        "type" : "object"
+      },
+      "CarJourney" : {
+        "properties" : {
+          "bagKg" : {
+            "description" : "The most that one bag may weigh",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "bags" : {
+            "description" : "Bags for each person",
+            "format" : "int32",
+            "maximum" : 20,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "detourKm" : {
+            "format" : "int32",
+            "maximum" : 1000,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "fromId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "minutes" : {
+            "description" : "From departure to arrival",
+            "format" : "int32",
+            "maximum" : 2160,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "negotiable" : {
+            "description" : "Passengers can offer a lower price",
+            "type" : "boolean"
+          },
+          "seatPrice" : {
+            "maximum" : 1000000,
+            "minimum" : 1,
+            "type" : "number"
+          },
+          "seats" : {
+            "description" : "Seats on offer",
+            "format" : "int32",
+            "maximum" : 60,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "stops" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CarStopInput"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "toId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "vehicleId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "wishes" : {
+            "items" : {
+              "enum" : [ "NO_SMOKING", "PETS_WELCOME", "QUIET", "WOMEN_ONLY" ],
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "detourKm", "fromId", "minutes", "negotiable", "seatPrice", "seats", "stops", "toId", "vehicleId", "wishes" ],
+        "type" : "object"
+      },
+      "CarOffer" : {
+        "properties" : {
+          "airConditioned" : {
+            "type" : "boolean"
+          },
+          "bagKg" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "bags" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "car" : {
+            "type" : "string"
+          },
+          "dropoff" : {
+            "$ref" : "#/components/schemas/CarTripStop"
+          },
+          "freeSeats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "largeBags" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "negotiable" : {
+            "type" : "boolean"
+          },
+          "owner" : {
+            "type" : "string"
+          },
+          "pickup" : {
+            "$ref" : "#/components/schemas/CarTripStop",
+            "description" : "Where and when this passenger gets on"
+          },
+          "seatPrice" : {
+            "type" : "number"
+          },
+          "seats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "transmission" : {
+            "type" : "string"
+          },
+          "wishes" : {
+            "items" : {
+              "enum" : [ "NO_SMOKING", "PETS_WELCOME", "QUIET", "WOMEN_ONLY" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "year" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "airConditioned", "car", "dropoff", "freeSeats", "from", "id", "negotiable", "owner", "pickup", "seatPrice", "seats", "to", "wishes" ],
+        "type" : "object"
+      },
+      "CarOfferDetail" : {
+        "properties" : {
+          "features" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CarFeature"
+            },
+            "type" : "array"
+          },
+          "offer" : {
+            "$ref" : "#/components/schemas/CarOffer"
+          },
+          "ownerSince" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "seats" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CarSeat"
+            },
+            "type" : "array"
+          },
+          "stops" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CarTripStop"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "features", "offer", "ownerSince", "seats", "stops" ],
+        "type" : "object"
+      },
       "CarOwner" : {
         "description" : "What Car Sharing adds to the company, its driver and its vehicles",
         "properties" : {
@@ -645,6 +839,48 @@
           }
         },
         "required" : [ "id", "name", "status", "submittedAt" ],
+        "type" : "object"
+      },
+      "CarSeat" : {
+        "properties" : {
+          "free" : {
+            "type" : "boolean"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "seatNo" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "free", "label", "seatNo" ],
+        "type" : "object"
+      },
+      "CarSeatPriceInput" : {
+        "properties" : {
+          "negotiable" : {
+            "type" : "boolean"
+          },
+          "seatPrice" : {
+            "maximum" : 1000000,
+            "minimum" : 1,
+            "type" : "number"
+          }
+        },
+        "required" : [ "negotiable", "seatPrice" ],
+        "type" : "object"
+      },
+      "CarSeatsInput" : {
+        "properties" : {
+          "seats" : {
+            "format" : "int32",
+            "maximum" : 60,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "seats" ],
         "type" : "object"
       },
       "CarSharingApproval" : {
@@ -774,6 +1010,307 @@
           }
         },
         "required" : [ "open" ],
+        "type" : "object"
+      },
+      "CarStopInput" : {
+        "description" : "A place between the start and the end",
+        "properties" : {
+          "dropoff" : {
+            "type" : "boolean"
+          },
+          "minutes" : {
+            "description" : "After the departure",
+            "format" : "int32",
+            "maximum" : 2160,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "pickup" : {
+            "type" : "boolean"
+          },
+          "placeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "dropoff", "minutes", "pickup", "placeId" ],
+        "type" : "object"
+      },
+      "CarTrip" : {
+        "properties" : {
+          "arrivesAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "bagKg" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "bags" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "commissionPercent" : {
+            "type" : "number"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "detourKm" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "mostSeats" : {
+            "description" : "The most that this trip may offer",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "negotiable" : {
+            "type" : "boolean"
+          },
+          "planId" : {
+            "description" : "The weekly trip it belongs to",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "problem" : {
+            "description" : "Only for drafts",
+            "enum" : [ "IN_THE_PAST", "CLOSED", "OWNER_NOT_APPROVED", "CAR_NOT_APPROVED", "CAR_PAPERS_END", "DRIVER_NOT_APPROVED", "LICENCE_ENDS", "DRIVER_AWAY", "BUSY", "TOO_MANY_SEATS", "DETOUR_TOO_LONG", "PRICE_TOO_LOW", "PRICE_TOO_HIGH" ],
+            "type" : "string"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "registrationNumber" : {
+            "type" : "string"
+          },
+          "returnOfId" : {
+            "description" : "The outward trip, when this is the way back",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "seatPrice" : {
+            "type" : "number"
+          },
+          "seats" : {
+            "description" : "Seats on offer",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "PUBLISHED", "IN_PROGRESS", "COMPLETED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "stops" : {
+            "description" : "With the start and the end",
+            "items" : {
+              "$ref" : "#/components/schemas/CarTripStop"
+            },
+            "type" : "array"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "vehicle" : {
+            "type" : "string"
+          },
+          "vehicleId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "wishes" : {
+            "items" : {
+              "enum" : [ "NO_SMOKING", "PETS_WELCOME", "QUIET", "WOMEN_ONLY" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "arrivesAt", "commissionPercent", "departsAt", "detourKm", "from", "id", "mostSeats", "negotiable", "reference", "registrationNumber", "seatPrice", "seats", "status", "stops", "to", "vehicle", "vehicleId", "wishes" ],
+        "type" : "object"
+      },
+      "CarTripChoices" : {
+        "properties" : {
+          "cars" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SharedCarChoice"
+            },
+            "type" : "array"
+          },
+          "commissionPercent" : {
+            "type" : "number"
+          },
+          "highestPrice" : {
+            "description" : "Empty without a limit",
+            "type" : "number"
+          },
+          "lowestPrice" : {
+            "description" : "Empty without a limit",
+            "type" : "number"
+          },
+          "mostDetourKm" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "cars", "commissionPercent", "mostDetourKm" ],
+        "type" : "object"
+      },
+      "CarTripInput" : {
+        "properties" : {
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "journey" : {
+            "$ref" : "#/components/schemas/CarJourney"
+          }
+        },
+        "required" : [ "departsAt", "journey" ],
+        "type" : "object"
+      },
+      "CarTripPlan" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "days" : {
+            "description" : "The next days",
+            "items" : {
+              "$ref" : "#/components/schemas/CarTripPlanDay"
+            },
+            "type" : "array"
+          },
+          "endsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "journey" : {
+            "$ref" : "#/components/schemas/CarJourney"
+          },
+          "leaves" : {
+            "type" : "string"
+          },
+          "places" : {
+            "description" : "All places of the journey",
+            "items" : {
+              "$ref" : "#/components/schemas/PlaceName"
+            },
+            "type" : "array"
+          },
+          "startsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "vehicle" : {
+            "type" : "string"
+          },
+          "weekdays" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "active", "days", "id", "journey", "leaves", "places", "startsOn", "vehicle", "weekdays" ],
+        "type" : "object"
+      },
+      "CarTripPlanDay" : {
+        "properties" : {
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "problem" : {
+            "description" : "Why it is not on sale",
+            "enum" : [ "IN_THE_PAST", "CLOSED", "OWNER_NOT_APPROVED", "CAR_NOT_APPROVED", "CAR_PAPERS_END", "DRIVER_NOT_APPROVED", "LICENCE_ENDS", "DRIVER_AWAY", "BUSY", "TOO_MANY_SEATS", "DETOUR_TOO_LONG", "PRICE_TOO_LOW", "PRICE_TOO_HIGH" ],
+            "type" : "string"
+          },
+          "seats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "PUBLISHED", "IN_PROGRESS", "COMPLETED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "tripId" : {
+            "description" : "Missing when the day has no trip yet",
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "date" ],
+        "type" : "object"
+      },
+      "CarTripPlanInput" : {
+        "properties" : {
+          "endsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "journey" : {
+            "$ref" : "#/components/schemas/CarJourney"
+          },
+          "leaves" : {
+            "example" : "07:00",
+            "pattern" : "([01][0-9]|2[0-3]):[0-5][0-9]",
+            "type" : "string"
+          },
+          "startsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "weekdays" : {
+            "description" : "1 is Monday",
+            "items" : {
+              "format" : "int32",
+              "maximum" : 7,
+              "minimum" : 1,
+              "type" : "integer"
+            },
+            "minItems" : 1,
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "journey", "leaves", "startsOn", "weekdays" ],
+        "type" : "object"
+      },
+      "CarTripStop" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "dropoff" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "pickup" : {
+            "type" : "boolean"
+          },
+          "place" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          }
+        },
+        "required" : [ "at", "dropoff", "id", "pickup", "place" ],
         "type" : "object"
       },
       "CheckHistoryEntry" : {
@@ -1588,6 +2125,24 @@
         "required" : [ "model" ],
         "type" : "object"
       },
+      "NewCarTrip" : {
+        "properties" : {
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "journey" : {
+            "$ref" : "#/components/schemas/CarJourney"
+          },
+          "returnsAt" : {
+            "description" : "Also writes the way back, as a trip of its own",
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "departsAt", "journey" ],
+        "type" : "object"
+      },
       "NewService" : {
         "properties" : {
           "fromId" : {
@@ -2196,6 +2751,31 @@
           }
         },
         "required" : [ "history", "id", "owner", "ownerId", "ownerStatus", "registrationNumber", "status", "submittedAt", "title", "vehicleStatus" ],
+        "type" : "object"
+      },
+      "SharedCarChoice" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "mostSeats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "problem" : {
+            "description" : "Also when the driver has another trip at that time",
+            "enum" : [ "IN_THE_PAST", "CLOSED", "OWNER_NOT_APPROVED", "CAR_NOT_APPROVED", "CAR_PAPERS_END", "DRIVER_NOT_APPROVED", "LICENCE_ENDS", "DRIVER_AWAY", "BUSY", "TOO_MANY_SEATS", "DETOUR_TOO_LONG", "PRICE_TOO_LOW", "PRICE_TOO_HIGH" ],
+            "type" : "string"
+          },
+          "registrationNumber" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "mostSeats", "registrationNumber", "title" ],
         "type" : "object"
       },
       "SharedCarDecisionInput" : {
@@ -5534,6 +6114,140 @@
         "tags" : [ "Car Sharing, owner" ]
       }
     },
+    "/api/v1/car-sharing/owner/plans" : {
+      "get" : {
+        "operationId" : "listCarTripPlans",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CarTripPlan"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My weekly trips with their next days",
+        "tags" : [ "Car Sharing, trips" ]
+      },
+      "post" : {
+        "operationId" : "createCarTripPlan",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CarTripPlanInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarTripPlan"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Repeat a trip every week. Its next days go on sale at once",
+        "tags" : [ "Car Sharing, trips" ]
+      }
+    },
+    "/api/v1/car-sharing/owner/plans/{id}" : {
+      "get" : {
+        "operationId" : "getCarTripPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarTripPlan"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One weekly trip",
+        "tags" : [ "Car Sharing, trips" ]
+      },
+      "put" : {
+        "operationId" : "updateCarTripPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CarTripPlanInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarTripPlan"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a weekly trip and its coming days that nobody has asked for",
+        "tags" : [ "Car Sharing, trips" ]
+      }
+    },
+    "/api/v1/car-sharing/owner/plans/{id}/end" : {
+      "post" : {
+        "operationId" : "endCarTripPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "End a weekly trip and take its coming days off sale",
+        "tags" : [ "Car Sharing, trips" ]
+      }
+    },
     "/api/v1/car-sharing/owner/submit" : {
       "post" : {
         "operationId" : "submitMyCarSharing",
@@ -5553,6 +6267,318 @@
         "tags" : [ "Car Sharing, owner" ]
       }
     },
+    "/api/v1/car-sharing/owner/trip-choices" : {
+      "get" : {
+        "operationId" : "getCarTripChoices",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "departsAt",
+          "required" : true,
+          "schema" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "arrivesAt",
+          "required" : true,
+          "schema" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarTripChoices"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My cars with what stops each at this time, and the limits for a trip",
+        "tags" : [ "Car Sharing, trips" ]
+      }
+    },
+    "/api/v1/car-sharing/owner/trips" : {
+      "get" : {
+        "operationId" : "listMyCarTrips",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CarTrip"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My trips: the last 90 days and all that are planned",
+        "tags" : [ "Car Sharing, trips" ]
+      },
+      "post" : {
+        "operationId" : "createCarTrip",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewCarTrip"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CarTrip"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Write a trip as a draft, and the way back as a second one",
+        "tags" : [ "Car Sharing, trips" ]
+      }
+    },
+    "/api/v1/car-sharing/owner/trips/{id}" : {
+      "get" : {
+        "operationId" : "getMyCarTrip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarTrip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One of my trips",
+        "tags" : [ "Car Sharing, trips" ]
+      },
+      "put" : {
+        "operationId" : "updateCarTrip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CarTripInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarTrip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a draft",
+        "tags" : [ "Car Sharing, trips" ]
+      }
+    },
+    "/api/v1/car-sharing/owner/trips/{id}/cancel" : {
+      "post" : {
+        "operationId" : "cancelCarTrip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarTrip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cancel a trip, or skip a day of a weekly trip",
+        "tags" : [ "Car Sharing, trips" ]
+      }
+    },
+    "/api/v1/car-sharing/owner/trips/{id}/price" : {
+      "put" : {
+        "operationId" : "changeCarTripPrice",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CarSeatPriceInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarTrip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change the price for new bookings",
+        "tags" : [ "Car Sharing, trips" ]
+      }
+    },
+    "/api/v1/car-sharing/owner/trips/{id}/publish" : {
+      "post" : {
+        "operationId" : "publishCarTrip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarTrip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Show a draft to passengers. Reserves the car and the driver",
+        "tags" : [ "Car Sharing, trips" ]
+      }
+    },
+    "/api/v1/car-sharing/owner/trips/{id}/seats" : {
+      "put" : {
+        "operationId" : "changeCarTripSeats",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CarSeatsInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarTrip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Offer more or fewer seats",
+        "tags" : [ "Car Sharing, trips" ]
+      }
+    },
+    "/api/v1/car-sharing/owner/trips/{id}/unpublish" : {
+      "post" : {
+        "operationId" : "unpublishCarTrip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarTrip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Take a trip that nobody has asked for off sale, to change it",
+        "tags" : [ "Car Sharing, trips" ]
+      }
+    },
     "/api/v1/car-sharing/status" : {
       "get" : {
         "operationId" : "getCarSharingStatus",
@@ -5570,6 +6596,92 @@
         },
         "summary" : "Whether Car Sharing is open",
         "tags" : [ "Car Sharing" ]
+      }
+    },
+    "/api/v1/car-sharing/trips" : {
+      "get" : {
+        "operationId" : "searchCarTrips",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "date",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "passengers",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "format" : "int32",
+            "maximum" : 20,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CarOffer"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Shared cars that can be booked now, by time of pickup. Refused while Car Sharing is closed",
+        "tags" : [ "Car Sharing, trips" ]
+      }
+    },
+    "/api/v1/car-sharing/trips/{id}" : {
+      "get" : {
+        "operationId" : "getCarOffer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarOfferDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One shared car for passengers, with its stops, seats and features",
+        "tags" : [ "Car Sharing, trips" ]
       }
     },
     "/api/v1/config" : {

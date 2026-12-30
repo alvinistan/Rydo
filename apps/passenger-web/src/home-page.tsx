@@ -3,6 +3,7 @@ import type { MessageKey } from "@marketplace/localization";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { useCarSharingOpen } from "./rides/use-rides";
 import { SearchForm } from "./search-form";
 
 const services = ["goSeats", "goVan", "goCar"] as const satisfies MessageKey[];
@@ -13,6 +14,7 @@ const promises = [
 
 export function HomePage() {
   const { t } = useTranslation();
+  const carsOpen = useCarSharingOpen().data ?? false;
   const [service, setService] = useState<(typeof services)[number]>("goSeats");
   return (
     <div className="flex flex-col gap-8">
@@ -36,6 +38,13 @@ export function HomePage() {
         </div>
         {service === "goSeats" ? (
           <SearchForm />
+        ) : service === "goCar" && carsOpen ? (
+          <div className="flex flex-col gap-3">
+            <SearchForm cars />
+            <Link to="/share-your-car" className="inline-flex min-h-11 items-center self-start font-semibold text-white underline">
+              {t("shareCar")}
+            </Link>
+          </div>
         ) : (
           <div role="status" className="rounded-2xl bg-surface p-5 text-navy">
             <p className="font-semibold">{t("goSoon", { service: t(service) })}</p>
