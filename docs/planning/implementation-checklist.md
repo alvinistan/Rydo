@@ -44,8 +44,9 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 
 ## Phase 4: Owners and drivers
 
-- [ ] Business registration and verification
-- [ ] Driver registration, documents, licence expiry
+- [ ] One owner/driver account: registration and verification
+- [ ] Driving licence, documents, licence expiry
+- [ ] Bank account check (P4, P5)
 - [ ] Leave and availability
 - [ ] Private uploads with type checks
 - [ ] Admin review, suspension, history
@@ -60,14 +61,12 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [ ] Verification workflow
 - [ ] Scenarios 1 and 16
 
-## Phase 6: Vehicle-driver assignment
+## Phase 6: The owner's timetable (replaces vehicle-driver assignment)
 
-- [ ] Primary and backup drivers with dates
-- [ ] Assignment history
-- [ ] Eligible driver list
+- [ ] One timetable for all vans of an owner
 - [ ] Overlap rules
 - [ ] Owner and admin screens
-- [ ] Scenarios 2, 3 and 12 at vehicle and service level
+- [ ] Scenarios 2 and 3 at vehicle and service level
 
 ## Phase 7: Locations and routes
 
@@ -80,7 +79,8 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 ## Phase 8: Return trips
 
 - [ ] Create, price, publish, cancel
-- [ ] Trip driver and vehicle assignment
+- [ ] Trip vehicle, with the owner as driver
+- [ ] Transfer notice before payment (P13)
 - [ ] Search with every filter in the brief
 - [ ] Seat inventory, holds, booking modes, mode lock
 - [ ] Authorized reopening
@@ -122,9 +122,12 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [ ] Provider interface and sandbox adapter
 - [ ] Signed, repeat-safe webhooks
 - [ ] Cash due and collected
-- [ ] Refunds, commission, ledger, settlements
+- [ ] Refunds, commission, ledger
+- [ ] Gateway deposits matched with the bank account
+- [ ] Payout statements and bank transfers (P1 to P12)
 - [ ] Reconciliation
-- [ ] Division of transferred bookings, payout schedule, driver payments
+- [ ] Division of transferred bookings, payout schedule
+- [ ] Admin screens for commission, payments, refunds and payouts
 - [ ] Scenarios 8 and 10
 
 ## Phase 13: Driver app
@@ -173,7 +176,8 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [ ] Jaffna, Colombo and the airport
 - [ ] Legal, insurance and data protection sign-off
 - [ ] Real owners, vehicles and drivers verified
-- [ ] Live payments and refunds
+- [ ] Gateway and bank contracts signed, Central Bank and VAT questions answered
+- [ ] Live payments, refunds and payouts
 - [ ] Pilot criteria agreed and measured
 
 ## Documents from Part 24
@@ -188,7 +192,8 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 | Vehicle master catalogue | 2 |
 | Security documentation | 3 |
 | Vehicle verification workflow | 5 |
-| Driver assignment specification | 6 |
+| Payments and payouts | 12 (design done) |
+| Timetable rules, in place of the driver assignment specification | 6 |
 | Test plan | 1, completed in 16 |
 | AWS deployment, backup and recovery guides | 17 |
 | Operations manual, passenger, driver, owner and admin guides | 15 to 18 |

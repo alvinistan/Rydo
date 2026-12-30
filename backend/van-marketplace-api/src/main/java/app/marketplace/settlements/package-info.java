@@ -1,9 +1,8 @@
-/** Company payouts, driver pay and reconciliation. */
+/** Payout statements, bank transfers to owners and reconciliation. */
 @ApplicationModule(allowedDependencies = {
     "common",
     "users",
     "owners",
-    "trips",
     "payments",
     "refunds",
     "commissions",

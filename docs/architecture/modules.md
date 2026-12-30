@@ -8,24 +8,24 @@ A module may call only the modules in its "May call" column. "Stores ids of" is 
 |---|---|---|---|---|---|
 | `common` | Shared | Money, ids, clock, error format, current user, idempotency, and the interfaces for audit and settings | idempotency_keys | nothing |  |
 | `users` | People | Accounts, contact details, language | users, device_tokens | common only |  |
-| `owners` | People | Businesses, who may act for them, owner verification | owners, owner_members, owner_documents, owner_verification_history | users |  |
-| `drivers` | People | Drivers, licences, leave, eligibility answers | drivers, driver_documents, driver_verification_history, driver_availability, driver_unavailability | users, owners |  |
+| `owners` | People | Owner accounts, their verification and bank accounts | owners, owner_documents, owner_verification_history, owner_bank_accounts | users |  |
+| `drivers` | People | The licence, leave and eligibility of the owner as driver | drivers, driver_documents, driver_verification_history, driver_availability, driver_unavailability | users, owners |  |
 | `vehiclecatalog` | Vehicles | Reference data on brands, models, variants, features | vehicle_brands, vehicle_categories, vehicle_models, vehicle_variants, vehicle_features | common only |  |
-| `vehicles` | Vehicles | Individual vehicles, layouts, documents, primary and backup drivers | vehicles, vehicle_feature_values, vehicle_seat_layouts, vehicle_seats, vehicle_images, vehicle_documents, vehicle_driver_assignments | owners, drivers, vehiclecatalog |  |
+| `vehicles` | Vehicles | Individual vehicles, layouts and documents | vehicles, vehicle_feature_values, vehicle_seat_layouts, vehicle_seats, vehicle_images, vehicle_documents | owners, vehiclecatalog |  |
 | `vehicleverification` | Vehicles | The review workflow and the verified capacity decision | vehicle_verification_history | vehicles |  |
-| `businessrules` | Shared | Commission, cancellation, payout, driver pay and transfer rules with their dates | business_rules | owners |  |
+| `businessrules` | Shared | Commission, cancellation, payout, cash and transfer rules with their dates | business_rules | owners |  |
 | `locations` | Places | Provinces to stops, autocomplete, spatial search | locations | owners |  |
 | `routes` | Places | Routes, distance, travel time, map provider adapter | routes, route_stops | locations |  |
 | `pricing` | Selling | Fare calculation and refund amounts |  | routes, businessrules |  |
 | `inventory` | Selling | Seat states and holds | trip_seats, seat_holds | common only | trips, bookings |
-| `trips` | Selling | Trips, booking mode, trip drivers, search, start and completion | trips, trip_stops, trip_assignments, trip_mode_overrides, driver_assignment_history | owners, drivers, vehicles, locations, routes, pricing, inventory | scheduledservices |
-| `scheduledservices` | Selling | Recurring schedules and trip generation | scheduled_services | owners, vehicles, drivers, routes, trips |  |
+| `trips` | Selling | Trips, booking mode, the owner's timetable, search, start and completion | trips, trip_stops, trip_assignments, trip_mode_overrides | owners, drivers, vehicles, locations, routes, pricing, inventory | scheduledservices |
+| `scheduledservices` | Selling | Recurring schedules and trip generation | scheduled_services | owners, vehicles, routes, trips |  |
 | `bookings` | Selling | The booking transaction, booking states and moving customers to another trip | bookings, booking_passengers, booking_seats, trip_transfers, booking_transfers, transfer_responses | users, trips, inventory, pricing, businessrules |  |
 | `privatehire` | Selling | Requests, quotes, extra charges and their approval | private_hire_requests, fare_quotes, additional_charges | users, owners, vehiclecatalog, vehicles, pricing, trips, bookings |  |
-| `payments` | Money | Provider adapters, webhooks, cash records, the ledger | payments, payment_events, cash_dues, cash_collections, ledger_entries | users, owners, bookings, privatehire |  |
+| `payments` | Money | Provider adapters, webhooks, gateway deposits, cash records, the ledger | gateway_deposits, payments, payment_events, cash_dues, cash_collections, ledger_entries | users, owners, bookings, privatehire |  |
 | `refunds` | Money | Full and partial refunds | refunds | users, payments, bookings, pricing |  |
 | `commissions` | Money | Dividing each booking price between company and platform | commissions | users, owners, bookings, payments, businessrules | settlements |
-| `settlements` | Money | Company payouts, driver pay and reconciliation | settlements, driver_payments | users, owners, trips, payments, refunds, commissions, businessrules |  |
+| `settlements` | Money | Payout statements, bank transfers to owners and reconciliation | settlements, payouts | users, owners, payments, refunds, commissions, businessrules |  |
 | `tickets` | Travel | QR tickets and boarding | tickets, ticket_scans | users, bookings, trips |  |
 | `tracking` | Travel | Live location and WebSocket feed | driver_locations | trips |  |
 | `reviews` | Travel | Ratings and moderation | reviews | users, owners, bookings |  |

@@ -1,5 +1,5 @@
-/** Individual vehicles, layouts, documents, primary and backup drivers. */
-@ApplicationModule(allowedDependencies = {"common", "owners", "drivers", "vehiclecatalog"})
+/** Individual vehicles, layouts and documents. */
+@ApplicationModule(allowedDependencies = {"common", "owners", "vehiclecatalog"})
 package app.marketplace.vehicles;
 
 import org.springframework.modulith.ApplicationModule;

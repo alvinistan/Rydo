@@ -11,7 +11,7 @@ A marketplace for return-trip seats, daily van services and private van hire in 
 | [Backend modules](docs/architecture/modules.md) | Module boundaries and allowed dependencies |
 | [Database ERD](docs/database/erd.md) and [data dictionary](docs/database/data-dictionary.md) | The database design |
 | [Phase 1 report](docs/planning/phase-1-report.md) and [plan](docs/planning/phase-1-plan.md) | What was built, tested and left open |
-| [Requirements](docs/SRS/SRS.md), [booking and business rules](docs/SRS/seat-reservation-and-full-van-hire.md), [test plan](docs/testing/test-plan.md), [UI specification](docs/ui-ux/ui-specification.md) | What the product must do and how it is checked |
+| [Requirements](docs/SRS/SRS.md), [booking and business rules](docs/SRS/seat-reservation-and-full-van-hire.md), [payments and payouts](docs/payments/payments-and-payouts.md), [test plan](docs/testing/test-plan.md), [UI specification](docs/ui-ux/ui-specification.md) | What the product must do and how it is checked |
 | [Contributing](CONTRIBUTING.md) | Working rules |
 | [Implementation checklist](docs/planning/implementation-checklist.md) | All phases |
 

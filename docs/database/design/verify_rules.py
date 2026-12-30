@@ -99,11 +99,11 @@ def confirm(c, trip, user, h):
     if not row:
         return "HOLD_EXPIRED"
     b = one(c, """INSERT INTO bookings(reference,trip_id,original_trip_id,passenger_id,booking_type,payment_method,fare_amount,fare_breakdown,
-                    commission_rule_id,cancellation_rule_id,status,confirmed_at)
+                    commission_rule_id,cancellation_rule_id,transfer_notice_version,status,confirmed_at)
                   SELECT %s,t.id,t.id,%s,h.hold_type,'ONLINE',
                     CASE h.hold_type WHEN 'SEAT' THEN t.seat_price * (SELECT count(*) FROM trip_seats WHERE hold_id=h.id) ELSE t.whole_vehicle_price END,
                     '{}', (business_rule('COMMISSION',t.owner_id,t.product_type,now())).id,
-                    (business_rule('CANCELLATION',t.owner_id,t.product_type,now())).id, 'CONFIRMED', now()
+                    (business_rule('CANCELLATION',t.owner_id,t.product_type,now())).id, 'v1', 'CONFIRMED', now()
                   FROM trips t JOIN seat_holds h ON h.trip_id=t.id WHERE h.id=%s RETURNING id""", f"B{next(ids)}", user, h)
     c.execute("""INSERT INTO booking_seats(booking_id,trip_id,seat_no,seat_fare)
                  SELECT %s,s.trip_id,s.seat_no,t.seat_price FROM trip_seats s JOIN trips t ON t.id=s.trip_id WHERE s.hold_id=%s""", (b, h))
@@ -145,8 +145,8 @@ def transfer(c, bookings, source, target, requested_as="ADMIN"):
     return t
 
 
-def split(c, b):
-    """Writes who earns what: the first time for a new booking, and again after a transfer."""
+def split(c, b, kept=None):
+    """Writes who earns what: for a new booking, and again after a transfer or a refund. kept is what the customer still pays."""
     old = c.execute("""SELECT id FROM commissions k WHERE booking_id=%s AND reverses_id IS NULL
                        AND NOT EXISTS (SELECT 1 FROM commissions r WHERE r.reverses_id=k.id)""", (b,)).fetchone()
     if old:
@@ -155,14 +155,15 @@ def split(c, b):
                      SELECT booking_id,owner_id,booking_transfer_id,id,rule_id,-customer_amount,-platform_difference,rate_percent,
                        -commission_amount,-provider_net FROM commissions WHERE id=%s""", old)
     c.execute("""INSERT INTO commissions(booking_id,owner_id,booking_transfer_id,rule_id,customer_amount,platform_difference,rate_percent,commission_amount,provider_net)
-                 SELECT k.id,t.owner_id,m.id,k.commission_rule_id,k.fare_amount,x.diff,x.rate,round((k.fare_amount-x.diff)*x.rate/100,2),
-                   k.fare_amount-x.diff-round((k.fare_amount-x.diff)*x.rate/100,2)
+                 SELECT k.id,t.owner_id,m.id,k.commission_rule_id,y.paid,x.diff,x.rate,round((y.paid-x.diff)*x.rate/100,2),
+                   y.paid-x.diff-round((y.paid-x.diff)*x.rate/100,2)
                  FROM bookings k JOIN trips t ON t.id=k.trip_id JOIN business_rules r ON r.id=k.commission_rule_id
                  LEFT JOIN LATERAL (SELECT * FROM booking_transfers WHERE booking_id=k.id ORDER BY created_at DESC LIMIT 1) m ON true
                  LEFT JOIN trip_transfers tt ON tt.id=m.transfer_id LEFT JOIN business_rules s ON s.id=tt.split_rule_id,
-                 LATERAL (SELECT COALESCE(m.platform_difference,0) diff,
+                 LATERAL (SELECT COALESCE(%s, k.fare_amount) paid) y,
+                 LATERAL (SELECT round(COALESCE(m.platform_difference,0)*y.paid/k.fare_amount,2) diff,
                    CASE WHEN m.id IS NULL OR (s.value->>'commissionApplies')::boolean THEN (r.value->>'percent')::numeric ELSE 0 END rate) x
-                 WHERE k.id=%s""", (b,))
+                 WHERE k.id=%s AND y.paid > 0""", (kept, b))
     return c.execute("SELECT owner_id,customer_amount,provider_net,commission_amount,platform_difference FROM commissions WHERE booking_id=%s AND reverses_id IS NULL ORDER BY created_at DESC, id LIMIT 1", (b,)).fetchone()
 
 
@@ -174,7 +175,7 @@ def hire_van(c, hire):
         c.execute("UPDATE trips SET status='PAUSED', paused_for_trip_id=%s WHERE id=%s", (hire, t))
         c.execute("UPDATE trip_assignments SET status='PAUSED' WHERE trip_id=%s AND status IN ('ASSIGNED','ACKNOWLEDGED')", (t,))
     c.execute("INSERT INTO trip_assignments(trip_id,owner_id,driver_id,occupied,assigned_by) SELECT h.id,h.owner_id,%s,h.occupied,%s FROM trips h WHERE h.id=%s",
-              (hire_driver[hire], user, hire))
+              (one(c, "SELECT driver_id FROM trips h JOIN (SELECT id AS driver_id, owner_id AS o FROM drivers) d ON d.o=h.owner_id WHERE h.id=%s", hire), user, hire))
     c.execute("UPDATE trips SET status='PUBLISHED' WHERE id=%s", (hire,))
     return "HELD"
 
@@ -190,11 +191,58 @@ def end_hire(c, hire, paid):
         c.execute("UPDATE trips SET status='WITHDRAWN' WHERE status='PAUSED' AND paused_for_trip_id=%s", (hire,))
 
 
+def settle(c, owner, first, last):
+    """One payout run for one owner: collects what is ready, then approves it or carries it to the next statement."""
+    c.execute("SELECT 1 FROM owners WHERE id=%s FOR UPDATE", (owner,))
+    rule, value = c.execute("SELECT (r).id, (r).value FROM (SELECT business_rule('PAYOUT',%s,NULL,now()) r) x", (owner,)).fetchone()
+    before = c.execute("""SELECT id, net_amount FROM settlements o WHERE owner_id=%s AND status='CARRIED' AND net_amount<>0
+                          AND NOT EXISTS (SELECT 1 FROM settlements n WHERE n.carried_from_id=o.id)""", (owner,)).fetchone() or (None, 0)
+    s = one(c, """INSERT INTO settlements(owner_id,period,payout_rule_id,payout_on,carried_from_id,carried_amount)
+                  VALUES (%s,daterange(%s,%s),%s,%s,%s,%s) RETURNING id""", owner, first, last, rule, last, *before)
+    c.execute("""UPDATE commissions c SET settlement_id=%s FROM bookings b JOIN trips t ON t.id=b.trip_id
+                 WHERE b.id=c.booking_id AND c.owner_id=%s AND c.settlement_id IS NULL
+                 AND (b.status='CANCELLED' OR (b.status IN ('COMPLETED','NO_SHOW') AND t.actual_completed_at <= now()))
+                 AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.booking_id=b.id AND p.gateway_deposit_id IS NULL
+                                 AND p.status IN ('SUCCESS','REFUND_PENDING','PARTIALLY_REFUNDED'))""", (s, owner))
+    c.execute("""UPDATE settlements s SET (customer_amount,platform_difference,commission_amount,cash_amount) =
+                   (SELECT COALESCE(sum(c.customer_amount),0), COALESCE(sum(c.platform_difference),0), COALESCE(sum(c.commission_amount),0),
+                      COALESCE(sum(c.customer_amount) FILTER (WHERE b.payment_method='CASH'),0)
+                    FROM commissions c JOIN bookings b ON b.id=c.booking_id WHERE c.settlement_id=s.id) WHERE id=%s""", (s,))
+    net = one(c, "SELECT net_amount FROM settlements WHERE id=%s", s)
+    c.execute("UPDATE settlements SET status=%s WHERE id=%s", ("APPROVED" if net > value["minimumAmount"] else "CARRIED", s))
+    return s
+
+
+def pay_out(c, s):
+    """Creates the bank transfer for an approved statement, or says why it has to wait."""
+    owner, amount = c.execute("SELECT owner_id, net_amount FROM settlements WHERE id=%s", (s,)).fetchone()
+    account = c.execute("SELECT id FROM owner_bank_accounts WHERE owner_id=%s AND status='VERIFIED'", (owner,)).fetchone()
+    if not account:
+        return "NO_VERIFIED_BANK"
+    return one(c, "INSERT INTO payouts(settlement_id,owner_id,bank_account_id,amount,channel,reference) VALUES (%s,%s,%s,%s,'BANK_FILE',%s) RETURNING id",
+               s, owner, account[0], amount, f"PO{next(ids)}")
+
+
 # --- fixtures -----------------------------------------------------------------
 root = connect()
 root.execute(pathlib.Path(__file__).with_name("schema.sql").read_text())
 user = one(root, "INSERT INTO users(phone) VALUES ('+94770000000') RETURNING id")
-owner, owner2 = [one(root, "INSERT INTO owners(owner_type,display_name,legal_name,contact_phone) VALUES ('INDIVIDUAL',%s,%s,'x') RETURNING id", n, n) for n in ("A", "B")]
+admin = one(root, "INSERT INTO users(phone) VALUES ('+94770000099') RETURNING id")
+own, driver_of = {}, {}  # vehicle or trip -> owner, owner -> driver
+
+
+def account(status="VERIFIED", state="ACTIVE", licence="2035-01-01"):
+    """A registered owner, who is also the driver."""
+    n = next(ids)
+    u = one(root, "INSERT INTO users(phone) VALUES (%s) RETURNING id", f"+9476{n:07}")
+    o = one(root, "INSERT INTO owners(user_id,owner_type,display_name,legal_name,contact_phone) VALUES (%s,'INDIVIDUAL','A','A','x') RETURNING id", u)
+    driver_of[o] = one(root, """INSERT INTO drivers(owner_id,full_name,phone,licence_number,licence_class,licence_expires_on,verification_status,account_status)
+                                VALUES (%s,'D','x',%s,'B',%s,%s,%s) RETURNING id""", o, f"L{n}", licence, status, state)
+    root.commit()
+    return o
+
+
+owner, owner2 = account(), account()
 brand = one(root, "INSERT INTO vehicle_brands(name) VALUES ('Toyota') RETURNING id")
 model = one(root, "INSERT INTO vehicle_models(brand_id,name) VALUES (%s,'Hiace') RETURNING id", brand)
 variant = one(root, "INSERT INTO vehicle_variants(model_id,model_code,name) VALUES (%s,'KDH201','KDH201') RETURNING id", model)
@@ -204,19 +252,14 @@ jaffna, colombo = [one(root, "INSERT INTO locations(location_type,name_en,geo) V
 root.commit()
 
 
-def vehicle(o=owner, verified=True):
+def vehicle(o=None, verified=True):
+    o = o or account()
     v = one(root, """INSERT INTO vehicles(owner_id,variant_id,category_id,registration_number,air_conditioned,declared_passenger_seats,
                      document_passenger_seats,verified_passenger_seats,verification_status) VALUES (%s,%s,%s,%s,true,14,14,%s,%s) RETURNING id""",
             o, variant, category, f"V{next(ids)}", 14 if verified else None, "VERIFIED" if verified else "PENDING")
     root.commit()
+    own[v] = o
     return v
-
-
-def driver(o=owner, status="VERIFIED", account="ACTIVE", licence="2035-01-01"):
-    d = one(root, """INSERT INTO drivers(owner_id,full_name,phone,licence_number,licence_class,licence_expires_on,verification_status,account_status)
-                     VALUES (%s,'D','x',%s,'B',%s,%s,%s) RETURNING id""", o, f"L{next(ids)}", licence, status, account)
-    root.commit()
-    return d
 
 
 TRIP = f"""INSERT INTO trips(reference,owner_id,vehicle_id,origin_id,destination_id,product_type,departs_at,arrives_at,occupied,
@@ -226,16 +269,18 @@ TRIP = f"""INSERT INTO trips(reference,owner_id,vehicle_id,origin_id,destination
 ASSIGN = "INSERT INTO trip_assignments(trip_id,owner_id,driver_id,occupied,assigned_by) SELECT id,owner_id,%s,occupied,%s FROM trips WHERE id=%s"
 
 
-def draft(v, hour=0, mode="FLEXIBLE", seats=14, o=owner):
-    t = one(root, TRIP, f"T{next(ids)}", o, v, colombo, jaffna, mode, seats, user, hour)
+def draft(v, hour=0, mode="FLEXIBLE", seats=14):
+    t = one(root, TRIP, f"T{next(ids)}", own[v], v, colombo, jaffna, mode, seats, user, hour)
     root.execute("INSERT INTO trip_seats(trip_id,seat_no,passenger_seats,label) SELECT %s,n,%s,n::text FROM generate_series(1,%s) n", (t, seats, seats))
     root.commit()
+    own[t] = own[v]
     return t
 
 
-def published(hour=0, mode="FLEXIBLE", o=owner, seats=14, price=4500):
-    v, d = vehicle(o), driver(o)
-    t = draft(v, hour, mode, seats, o)
+def published(hour=0, mode="FLEXIBLE", seats=14, price=4500):
+    v = vehicle()
+    d = driver_of[own[v]]
+    t = draft(v, hour, mode, seats)
     root.execute("UPDATE trips SET seat_price=%s WHERE id=%s", (price, t))
     root.execute(ASSIGN, (d, user, t))
     root.execute("UPDATE trips SET status='PUBLISHED' WHERE id=%s", (t,))
@@ -248,46 +293,49 @@ print("Capacity and verification")
 t, v, d = published()
 refused("1  a seat beyond capacity is refused", errors.CheckViolation,
         ("INSERT INTO trip_seats(trip_id,seat_no,passenger_seats,label) VALUES (%s,15,14,'15')", t))
-v15 = vehicle(); t15 = draft(v15, seats=15); root.execute(ASSIGN, (driver(), user, t15)); root.commit()
+v15 = vehicle(); t15 = draft(v15, seats=15); root.execute(ASSIGN, (driver_of[own[v15]], user, t15)); root.commit()
 refused("1  a trip above verified capacity cannot be published", errors.CheckViolation, ("UPDATE trips SET status='PUBLISHED' WHERE id=%s", t15))
-vu = vehicle(verified=False); tu = draft(vu); root.execute(ASSIGN, (driver(), user, tu)); root.commit()
+vu = vehicle(verified=False); tu = draft(vu); root.execute(ASSIGN, (driver_of[own[vu]], user, tu)); root.commit()
 refused("16 an unverified vehicle cannot be published", errors.CheckViolation, ("UPDATE trips SET status='PUBLISHED' WHERE id=%s", tu))
 refused("16 VERIFIED needs a verified capacity", errors.CheckViolation, ("UPDATE vehicles SET verification_status='VERIFIED' WHERE id=%s", vu))
 refused("   a trip without a driver cannot be published", errors.CheckViolation, ("UPDATE trips SET status='PUBLISHED' WHERE id=%s", draft(vehicle())))
 
-print("Assignments")
-free = draft(vehicle(), 2)
-refused("2  a driver cannot take an overlapping trip", errors.ExclusionViolation, (ASSIGN, d, user, free))
-refused("4  an unverified driver is refused", errors.CheckViolation, (ASSIGN, driver(status="PENDING"), user, free))
-refused("5  a suspended driver is refused", errors.CheckViolation, (ASSIGN, driver(account="SUSPENDED"), user, free))
-refused("   a licence that expires before the trip is refused", errors.CheckViolation, (ASSIGN, driver(licence=BASE - datetime.timedelta(days=20)), user, free))
-refused("11 another owner's driver is refused", errors.ForeignKeyViolation, (ASSIGN, driver(o=owner2), user, free))
-same = draft(v, 4); root.execute(ASSIGN, (driver(), user, same)); root.commit()
-refused("3  a vehicle cannot be on overlapping trips", errors.ExclusionViolation, ("UPDATE trips SET status='PUBLISHED' WHERE id=%s", same))
-later, _, _ = published(48); ld = one(root, "SELECT driver_id FROM trip_assignments WHERE trip_id=%s", later)
-early = draft(vehicle(), 0); root.execute(ASSIGN, (ld, user, early)); root.commit()
-refused("2  rescheduling into the driver's other trip is refused", errors.ExclusionViolation,
+print("Owner as driver")
+
+
+def second_trip(hour=2, **kw):
+    o = account(**kw)
+    return (ASSIGN, driver_of[o], user, draft(vehicle(o), hour))
+
+
+refused("2  an owner with two vans cannot drive both at once", errors.ExclusionViolation, (ASSIGN, d, user, draft(vehicle(own[v]), 2)))
+refused("3  one van cannot be on overlapping trips", errors.ExclusionViolation, (ASSIGN, d, user, draft(v, 4)))
+refused("4  an unverified driver is refused", errors.CheckViolation, second_trip(status="PENDING"))
+refused("5  a suspended driver is refused", errors.CheckViolation, second_trip(state="SUSPENDED"))
+refused("   a licence that expires before the trip is refused", errors.CheckViolation, second_trip(licence=BASE - datetime.timedelta(days=20)))
+refused("11 another owner cannot be the driver", errors.ForeignKeyViolation, (ASSIGN, d, user, draft(vehicle(), 60)))
+refused("   an owner account has one driver only", errors.UniqueViolation,
+        ("INSERT INTO drivers(owner_id,full_name,phone,licence_number,licence_class,licence_expires_on) VALUES (%s,'E','x','E','B','2035-01-01')", own[v]))
+refused("   a person has one owner account only", errors.UniqueViolation,
+        ("INSERT INTO owners(user_id,owner_type,display_name,legal_name,contact_phone) SELECT user_id,'INDIVIDUAL','E','E','x' FROM owners WHERE id=%s", own[v]))
+later, lv, ld = published(48)
+early = draft(vehicle(own[lv]), 0); root.execute(ASSIGN, (ld, user, early)); root.commit()
+refused("2  rescheduling into the owner's other trip is refused", errors.ExclusionViolation,
         ("""UPDATE trips SET departs_at=departs_at+interval '44 hours', arrives_at=arrives_at+interval '44 hours',
             occupied=tstzrange(lower(occupied)+interval '44 hours', upper(occupied)+interval '44 hours') WHERE id=%s""", early))
-shared, drafts = driver(), [draft(vehicle(), 1) for _ in range(20)]
-r = race(20, lambda c, i: c.execute(ASSIGN, (shared, user, drafts[i])).rowcount)
-check("2  20 simultaneous assignments of one driver: one wins", r.count(1) == 1, f"{r.count(1)} won")
-sv, vt = vehicle(), []
-for i in range(20):
-    x = draft(sv, 1); root.execute(ASSIGN, (driver(), user, x)); vt.append(x)
-root.commit()
-r = race(20, lambda c, i: c.execute("UPDATE trips SET status='PUBLISHED' WHERE id=%s", (vt[i],)).rowcount)
-check("3  20 simultaneous publishes of one vehicle: one wins", r.count(1) == 1, f"{r.count(1)} won")
+o = account(); vans = [vehicle(o), vehicle(o)]; drafts = [draft(vans[i % 2], 1) for i in range(20)]
+def offer(c, i):
+    c.execute(ASSIGN, (driver_of[o], user, drafts[i]))
+    return c.execute("UPDATE trips SET status='PUBLISHED' WHERE id=%s", (drafts[i],)).rowcount
+r = race(20, offer)
+check("3  20 simultaneous overlapping trips on two vans of one owner: one wins", r.count(1) == 1, f"{r.count(1)} won")
 both = 0
 for _ in range(10):
-    ad, at = driver(), draft(vehicle(), 1)
+    o = account(); at = draft(vehicle(o), 1)
     leave = "INSERT INTO driver_unavailability(driver_id,period,created_by) SELECT %s,occupied,%s FROM trips WHERE id=%s"
-    r = race(2, lambda c, i: c.execute(ASSIGN if i else leave, (ad, user, at)).rowcount)
+    r = race(2, lambda c, i: c.execute(ASSIGN if i else leave, (driver_of[o], user, at)).rowcount)
     both += r.count(1) != 1
-check("   assignment against leave request, 10 races: never both", both == 0)
-refused("12 assignment history cannot be edited", errors.RestrictViolation,
-        ("INSERT INTO driver_assignment_history(trip_id,action,new_driver_id,performed_by) VALUES (%s,'ASSIGN',%s,%s)", t, d, user),
-        ("DELETE FROM driver_assignment_history",))
+check("   a trip against a leave request, 10 races: never both", both == 0)
 
 print("Booking engine")
 t, _, _ = published(100)
@@ -325,26 +373,26 @@ with connect() as c:
 
 engine_trip = t
 print("Transfers between companies")
-nila, _, _ = published(100, "SEAT_ONLY", owner, 11, 4800)
-jana, _, _ = published(101, "SEAT_ONLY", owner2, 11, 4400)
+nila, _, _ = published(100, "SEAT_ONLY", 11, 4800)
+jana, _, _ = published(101, "SEAT_ONLY", 11, 4400)
 with connect() as c: k = confirm(c, nila, user, hold(c, nila, user, [1, 2]))
 root.execute("INSERT INTO payments(booking_id,provider,provider_reference,amount,status) VALUES (%s,'sandbox','p2',9600,'SUCCESS')", (k,)); root.commit()
 KEEP = "SELECT reference, fare_amount, original_trip_id, passenger_id, (SELECT array_agg((id,amount,status)::text) FROM payments WHERE booking_id=k.id) FROM bookings k WHERE id=%s"
 before = root.execute(KEEP, (k,)).fetchone(); root.commit()
-with connect() as c: check("   commission is 10% by default", split(c, k) == (owner, 9600, 8640, 960, 0))
+with connect() as c: check("   commission is 10% by default", split(c, k) == (own[nila], 9600, 8640, 960, 0))
 with connect() as c: transfer(c, [k], nila, jana)
 with connect() as c: got = split(c, k)
-check("T1 two seats at 4,800 moved to a 4,400 trip: customer 9,600, Jana 8,800, platform 800", got == (owner2, 9600, 8800, 0, 800))
+check("T1 two seats at 4,800 moved to a 4,400 trip: customer 9,600, Jana 8,800, platform 800", got == (own[jana], 9600, 8800, 0, 800))
 check("T2 reference, price, payment and original trip are unchanged", root.execute(KEEP, (k,)).fetchone() == before)
 taken = dict(root.execute("SELECT trip_id, count(*) FROM trip_seats WHERE state='BOOKED' AND trip_id IN (%s,%s) GROUP BY 1", (nila, jana)).fetchall()); root.commit()
 check("T3 the old seats are free and the new ones taken", taken == {jana: 2})
 total = root.execute("SELECT owner_id, sum(provider_net) FROM commissions WHERE booking_id=%s GROUP BY 1", (k,)).fetchall(); root.commit()
-check("   the first company ends with nothing, the second with 8,800", dict(total) == {owner: 0, owner2: 8800})
-dear, _, _ = published(102, "SEAT_ONLY", owner2, 11, 5000)
-nila2, _, _ = published(100, "SEAT_ONLY", owner, 11, 4800)
+check("   the first company ends with nothing, the second with 8,800", dict(total) == {own[nila]: 0, own[jana]: 8800})
+dear, _, _ = published(102, "SEAT_ONLY", 11, 5000)
+nila2, _, _ = published(100, "SEAT_ONLY", 11, 4800)
 with connect() as c: k2 = confirm(c, nila2, user, hold(c, nila2, user, [1]))
 with connect() as c: transfer(c, [k2], nila2, dear, "OWNER"); got = split(c, k2)
-check("T4 moved to a 5,000 trip: customer 4,800, Jana 4,800, platform 0", got == (owner2, 4800, 4800, 0, 0))
+check("T4 moved to a 5,000 trip: customer 4,800, Jana 4,800, platform 0", got == (own[dear], 4800, 4800, 0, 0))
 refused("T5 the price of a booking cannot change", errors.RestrictViolation, ("UPDATE bookings SET fare_amount=5000 WHERE id=%s", k2))
 refused("T5 a booking cannot move without a recorded transfer", errors.RestrictViolation, ("UPDATE bookings SET trip_id=%s WHERE id=%s", nila2, k2))
 
@@ -356,13 +404,13 @@ def refused_transfer(name, bookings, source, target):
     else: check(name, False, "was accepted")
 
 
-other_day, _, _ = published(130, "SEAT_ONLY", owner2, 11)
-nila3, _, _ = published(100, "SEAT_ONLY", owner, 11, 4800)
+other_day, _, _ = published(130, "SEAT_ONLY", 11)
+nila3, _, _ = published(100, "SEAT_ONLY", 11, 4800)
 with connect() as c: k3 = confirm(c, nila3, user, hold(c, nila3, user, [1]))
 refused_transfer("T6 a trip on another day is refused", [k3], nila3, other_day)
 root.execute("UPDATE trips SET accepts_transfers=false WHERE id=%s", (dear,)); root.commit()
 refused_transfer("   a company can close a trip to transfers", [k3], nila3, dear)
-hired, _, _ = published(103, "FLEXIBLE", owner2, 11)
+hired, _, _ = published(103, "FLEXIBLE", 11)
 with connect() as c: confirm(c, hired, user, hold(c, hired, user, None))
 with connect() as c: check("   nobody is moved into a fully hired van", transfer(c, [k3], nila3, hired) == "MODE_CLOSED")
 
@@ -374,21 +422,21 @@ def depart_in(minutes, *trips):
     root.commit()
 
 
-near, _, _ = published(100, "SEAT_ONLY", owner2, 11)
+near, _, _ = published(100, "SEAT_ONLY", 11)
 depart_in(181, nila3, near)
 with connect() as c: check("T7 a transfer 3 hours and 1 minute before departure works", isinstance(transfer(c, [k3], nila3, near), uuid.UUID))
-nila4, _, _ = published(100, "SEAT_ONLY", owner, 11); near2, _, _ = published(100, "SEAT_ONLY", owner2, 11)
+nila4, _, _ = published(100, "SEAT_ONLY", 11); near2, _, _ = published(100, "SEAT_ONLY", 11)
 with connect() as c: k4 = confirm(c, nila4, user, hold(c, nila4, user, [1]))
 depart_in(179, nila4, near2)
 refused_transfer("T7 a transfer 2 hours and 59 minutes before departure is refused", [k4], nila4, near2)
 
 bad = 0
 for _ in range(10):
-    target, _, _ = published(101, "SEAT_ONLY", owner2, 11)
+    target, _, _ = published(101, "SEAT_ONLY", 11)
     with connect() as c: confirm(c, target, user, hold(c, target, user, list(range(3, 12))))
     sources = []
     for _ in range(4):
-        x, _, _ = published(100, "SEAT_ONLY", owner, 11)
+        x, _, _ = published(100, "SEAT_ONLY", 11)
         with connect() as c: sources.append((x, confirm(c, x, user, hold(c, x, user, [1, 2]))))
     def fill(c, i):
         if i < 4:
@@ -403,15 +451,13 @@ for _ in range(10):
 check("T8 4 transfers and 6 buyers for the last 2 seats, 10 races: never overbooked, nobody loses a seat", bad == 0)
 
 print("Seat trips and full van hire of the same van")
-hire_driver = {}
 
 
 def hire_trip(v, hour):
-    t = draft(v, hour, "PRIVATE_ONLY"); hire_driver[t] = driver()
-    return t
+    return draft(v, hour, "PRIVATE_ONLY")
 
 
-t, v, d = published(200, "SEAT_ONLY"); h = hire_trip(v, 203); hire_driver[h] = d
+t, v, d = published(200, "SEAT_ONLY"); h = hire_trip(v, 203)
 with connect() as c: hire_van(c, h)
 STATUS = "SELECT status FROM trips WHERE id=%s"
 with connect() as c: check("H1 an unsold seat trip pauses while a hire of the van is paid, with the same driver", one(c, STATUS, t) == "PAUSED")
@@ -459,7 +505,7 @@ refused("   a refusal needs a rule that says what is refunded", errors.CheckViol
 
 print("Money")
 t = engine_trip
-with connect() as c: b = confirm(c, t, user, hold(c, t, user, [4]))
+with connect() as c: b = engine_booking = confirm(c, t, user, hold(c, t, user, [4]))
 pay = one(root, "INSERT INTO payments(booking_id,provider,provider_reference,amount,status) VALUES (%s,'sandbox','p1',4500,'SUCCESS') RETURNING id", b); root.commit()
 r = race(20, lambda c, i: c.execute("""INSERT INTO payment_events(payment_id,provider,provider_event_id,event_type,payload)
                                       VALUES (%s,'sandbox','evt-1','success','{}') ON CONFLICT DO NOTHING""", (pay,)).rowcount)
@@ -476,7 +522,127 @@ LEDGER = "INSERT INTO ledger_entries(transaction_id,account,amount,description) 
 x = uuid.uuid4()
 refused("   an unbalanced ledger transaction is refused", errors.CheckViolation, (LEDGER, x, "BANK", 100), (LEDGER, x, "OWNER_PAYABLE", -90))
 
+print("Payouts")
+with connect() as c:  # back to 10% after the change to 12% above
+    c.execute("UPDATE business_rules SET effective=tstzrange(lower(effective),now()) WHERE rule_key='COMMISSION' AND owner_id IS NULL AND upper_inf(effective)")
+    c.execute("INSERT INTO business_rules(rule_key,value,effective) VALUES ('COMMISSION',%s,tstzrange(now(),NULL))", (Json({"percent": 10}),))
+
+
+def bank(o, verify=True):
+    a = one(root, """INSERT INTO owner_bank_accounts(owner_id,bank_code,branch_code,holder_name,account_number_encrypted,account_last4,proof_storage_key)
+                     VALUES (%s,'7010','001','A','secret','1234','k') RETURNING id""", o)
+    if verify:
+        root.execute("UPDATE owner_bank_accounts SET status='REPLACED' WHERE owner_id=%s AND status='VERIFIED'", (o,))
+        root.execute("UPDATE owner_bank_accounts SET status='VERIFIED',verification_method='DOCUMENT',verified_by=%s,decided_at=now() WHERE id=%s", (admin, a))
+    root.commit()
+    return a
+
+
+def paid_booking(t, seats, arrived=True):
+    with connect() as c:
+        b = confirm(c, t, user, hold(c, t, user, seats)); split(c, b)
+        amount = one(c, "SELECT fare_amount FROM bookings WHERE id=%s", b)
+        p = one(c, "INSERT INTO payments(booking_id,provider,provider_reference,amount,status) VALUES (%s,'sandbox',%s,%s,'SUCCESS') RETURNING id", b, f"P{next(ids)}", amount)
+        if arrived: deposit(c, p)
+    return b, p
+
+
+def deposit(c, p):
+    """The gateway sends the money to the bank account of the platform and keeps its fee."""
+    fee = "round(amount*0.03,2)"
+    g = one(c, f"""INSERT INTO gateway_deposits(provider,provider_reference,gross_amount,fee_amount,net_amount,received_on)
+                   SELECT 'sandbox',%s,amount,{fee},amount-{fee},current_date FROM payments WHERE id=%s RETURNING id""", f"G{next(ids)}", p)
+    c.execute(f"UPDATE payments SET gateway_deposit_id=%s, gateway_fee={fee} WHERE id=%s", (g, p))
+
+
+def finish(t):
+    root.execute("UPDATE trips SET status='IN_PROGRESS' WHERE id=%s", (t,))
+    root.execute("UPDATE trips SET status='COMPLETED',actual_completed_at=now() WHERE id=%s", (t,))
+    root.execute("UPDATE bookings SET status='COMPLETED' WHERE trip_id=%s AND status='CONFIRMED'", (t,)); root.commit()
+
+
+TODAY = datetime.date.today()
+week = lambda n: (TODAY + datetime.timedelta(days=7 * n), TODAY + datetime.timedelta(days=7 * n + 7))
+LINES = "SELECT customer_amount,platform_difference,commission_amount,cash_amount,carried_amount,net_amount,status FROM settlements WHERE id=%s"
+t, _, _ = published(300, "SEAT_ONLY", 11, 4800); o = own[t]
+b, p = paid_booking(t, [1])
+refused("P1 nothing is paid out before the trip is finished", errors.CheckViolation,
+        ("INSERT INTO settlements(owner_id,period,payout_rule_id,payout_on) SELECT %s,daterange(%s,%s),(business_rule('PAYOUT',%s,NULL,now())).id,%s", o, *week(9), o, TODAY),
+        ("UPDATE commissions SET settlement_id=(SELECT id FROM settlements WHERE owner_id=%s) WHERE booking_id=%s", o, b))
+late, lp = paid_booking(t, [2], arrived=False)
+finish(t)
+with connect() as c: s1 = settle(c, o, *week(0))
+with connect() as c: check("P2 the example: customer 4,800, commission 480, owner 4,320", c.execute(LINES, (s1,)).fetchone() == (4800, 0, 480, 0, 0, 4320, "APPROVED"))
+with connect() as c: check("P3 a payment that has not reached the platform waits", one(c, "SELECT settlement_id IS NULL FROM commissions WHERE booking_id=%s", late))
+with connect() as c: check("P4 without a verified bank account the payout waits", pay_out(c, s1) == "NO_VERIFIED_BANK")
+pending = bank(o, verify=False)
+PAYOUT = "INSERT INTO payouts(settlement_id,owner_id,bank_account_id,amount,channel,reference) VALUES (%s,%s,%s,%s,'BANK_FILE',%s)"
+refused("P4 an unchecked account is refused", errors.CheckViolation, (PAYOUT, s1, o, pending, 4320, "X1"))
+VERIFY = "UPDATE owner_bank_accounts SET status='VERIFIED',verification_method='DOCUMENT',verified_by=%s,decided_at=now() WHERE id=%s"
+o_user = one(root, "SELECT user_id FROM owners WHERE id=%s", o); root.commit()
+refused("P4 owners cannot approve their own account", errors.CheckViolation, (VERIFY, o_user, pending))
+root.execute(VERIFY, (admin, pending)); root.commit()
+refused("P5 bank details cannot be changed in place", errors.RestrictViolation, ("UPDATE owner_bank_accounts SET account_number_encrypted='other' WHERE id=%s", pending))
+stranger = account(); foreign = bank(stranger)
+refused("P5 money cannot go to the account of someone else", errors.ForeignKeyViolation, (PAYOUT, s1, o, foreign, 4320, "X2"))
+refused("P5 a payout must match its statement", errors.CheckViolation, (PAYOUT, s1, o, pending, 5000, "X3"))
+r = race(10, lambda c, i: pay_out(c, s1))
+check("P6 10 simultaneous payout runs send the money once", sum(isinstance(x, uuid.UUID) for x in r) == 1)
+po = next(x for x in r if isinstance(x, uuid.UUID))
+refused("P7 a statement is paid only after the bank confirms", errors.CheckViolation, ("UPDATE settlements SET status='PAID',paid_at=now() WHERE id=%s", s1))
+root.execute("UPDATE payouts SET status='SENT' WHERE id=%s", (po,))
+root.execute("UPDATE payouts SET status='RETURNED',failure_reason='Account closed' WHERE id=%s", (po,)); root.commit()
+new_account = bank(o)
+with connect() as c: again = pay_out(c, s1)
+check("P7 a returned transfer is sent again to the new checked account", one(root, "SELECT bank_account_id FROM payouts WHERE id=%s", again) == new_account)
+root.execute("UPDATE payouts SET status='SENT' WHERE id=%s", (again,)); root.execute("UPDATE payouts SET status='PAID' WHERE id=%s", (again,))
+root.execute("UPDATE settlements SET status='PAID',paid_at=now() WHERE id=%s", (s1,)); root.commit()
+refused("P8 a closed statement cannot change", errors.RestrictViolation, ("UPDATE settlements SET commission_amount=0 WHERE id=%s", s1))
+refused("P8 an amount cannot be paid out twice", errors.RestrictViolation, ("UPDATE commissions SET settlement_id=NULL WHERE settlement_id=%s", s1))
+refused("P8 a split cannot be edited", errors.RestrictViolation, ("UPDATE commissions SET rate_percent=5 WHERE booking_id=%s", b))
+with connect() as c: split(c, b, 0); c.execute("UPDATE bookings SET status='CANCELLED' WHERE id=%s", (b,))
+with connect() as c: s2 = settle(c, o, *week(1))
+with connect() as c: check("P9 a full refund after the payout becomes a debt of 4,320 on the next statement",
+                           c.execute(LINES, (s2,)).fetchone() == (-4800, 0, -480, 0, 0, -4320, "CARRIED"))
+with connect() as c: deposit(c, lp)
+with connect() as c: s3 = settle(c, o, *week(2))
+with connect() as c: check("P9 the next earnings pay the debt first", c.execute(LINES, (s3,)).fetchone() == (4800, 0, 480, 0, -4320, 0, "CARRIED"))
+t, _, _ = published(300, "SEAT_ONLY", 11, 4800); o = own[t]; b, p = paid_booking(t, [1])
+with connect() as c: got = split(c, b, 2400); c.execute("UPDATE bookings SET status='CANCELLED' WHERE id=%s", (b,))
+check("P10 late cancellation with 50% back: platform 240, owner 2,160", got == (o, 2400, 2160, 240, 0))
+with connect() as c: s = settle(c, o, *week(0))
+with connect() as c: check("P10 the statement shows the same", c.execute(LINES, (s,)).fetchone() == (2400, 0, 240, 0, 0, 2160, "APPROVED"))
+src, _, _ = published(300, "SEAT_ONLY", 11, 4800); dst, _, _ = published(301, "SEAT_ONLY", 11, 4400)
+b, p = paid_booking(src, [1])
+with connect() as c: transfer(c, [b], src, dst); split(c, b)
+finish(dst)
+with connect() as c: s, z = settle(c, own[dst], *week(0)), settle(c, own[src], *week(0))
+with connect() as c: check("P11 a moved customer: the driving owner is paid 4,400, the first owner nothing",
+                           (c.execute(LINES, (s,)).fetchone(), c.execute(LINES, (z,)).fetchone()) == ((4800, 400, 0, 0, 0, 4400, "APPROVED"), (0, 0, 0, 0, 0, 0, "CARRIED")))
+t, _, _ = published(300, "SEAT_ONLY", 11, 4800)
+CASH = """INSERT INTO bookings(reference,trip_id,original_trip_id,passenger_id,booking_type,payment_method,fare_amount,fare_breakdown,commission_rule_id,cancellation_rule_id,transfer_notice_version,status)
+          SELECT %s,id,id,%s,'SEAT','CASH',4800,'{}',(business_rule('COMMISSION',owner_id,product_type,now())).id,(business_rule('CANCELLATION',owner_id,product_type,now())).id,%s,'CONFIRMED' FROM trips WHERE id=%s"""
+refused("P12 cash is refused while the rule is off", errors.CheckViolation, (CASH, "C1", user, "v1", t))
+root.execute("INSERT INTO business_rules(rule_key,owner_id,value,effective) VALUES ('CASH_PAYMENT',%s,'{\"enabled\":true}',tstzrange(now(),NULL))", (own[t],)); root.commit()
+refused("P13 a seat needs the accepted transfer notice", errors.CheckViolation, (CASH, "C2", user, None, t))
+b = one(root, CASH + " RETURNING id", "C3", user, "v1", t); split(root, b)
+root.execute("INSERT INTO cash_dues VALUES (%s,4800)", (b,))
+root.execute("INSERT INTO cash_collections(booking_id,amount_collected,collected_by,collected_at,receipt_reference) VALUES (%s,4800,%s,now(),'R1')", (b, user)); root.commit()
+finish(t)
+with connect() as c: s = settle(c, own[t], *week(0))
+with connect() as c: check("P12 cash in the owner's hand: the owner owes the commission of 480", c.execute(LINES, (s,)).fetchone() == (4800, 0, 480, 4800, 0, -480, "CARRIED"))
+refused("P14 a payout rule needs every setting", errors.CheckViolation,
+        ("INSERT INTO business_rules(rule_key,owner_id,value,effective) VALUES ('PAYOUT',%s,'{\"frequency\":\"DAILY\"}',tstzrange(now(),NULL))", own[t]))
+with connect() as c:
+    x, y, z = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    for tx, account_name, amount in ((x, "PROVIDER_CLEARING", 4800), (x, "CUSTOMER_PREPAYMENT", -4800),
+                                     (y, "BANK", 4656), (y, "GATEWAY_FEES", 144), (y, "PROVIDER_CLEARING", -4800),
+                                     (z, "CUSTOMER_PREPAYMENT", 4800), (z, "OWNER_PAYABLE", -4320), (z, "PLATFORM_COMMISSION", -480)):
+        c.execute(LEDGER, (tx, account_name, amount))
+check("P15 the bookkeeping of the example balances", True)
+
 print("Tickets and tracking")
+t = engine_trip; b = engine_booking
 ticket = one(root, "INSERT INTO tickets(reference,booking_id,token_hash) VALUES ('K1',%s,'h') RETURNING id", b); root.commit()
 r = race(20, lambda c, i: c.execute("UPDATE tickets SET status='BOARDED',boarded_at=now() WHERE id=%s AND status='ISSUED'", (ticket,)).rowcount)
 check("14 20 simultaneous scans of one ticket: one boards", r.count(1) == 1)

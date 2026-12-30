@@ -14,11 +14,10 @@ erDiagram
   drivers ||--o{ driver_unavailability : "driver_id"
   drivers ||--o{ driver_verification_history : "driver_id"
   owners ||--o{ drivers : "owner_id"
-  users |o--o{ drivers : "user_id"
+  owners ||--o{ owner_bank_accounts : "owner_id"
   owners ||--o{ owner_documents : "owner_id"
-  owners ||--o{ owner_members : "owner_id"
-  users ||--o{ owner_members : "user_id"
   owners ||--o{ owner_verification_history : "owner_id"
+  users ||--o{ owners : "user_id"
   users ||--o{ refresh_tokens : "user_id"
   roles ||--o{ user_roles : "role_code"
   users ||--o{ user_roles : "user_id"
@@ -65,7 +64,6 @@ erDiagram
   drivers {
     uuid id PK
     uuid owner_id FK
-    uuid user_id FK
     text full_name
     text phone
     text email
@@ -90,6 +88,22 @@ erDiagram
     timestamptz consumed_at
     timestamptz created_at
   }
+  owner_bank_accounts {
+    uuid id PK
+    uuid owner_id FK
+    text bank_code
+    text branch_code
+    text holder_name
+    text account_number_encrypted
+    character account_last4
+    text proof_storage_key
+    text status
+    text verification_method
+    uuid verified_by FK
+    timestamptz decided_at
+    text reason
+    timestamptz created_at
+  }
   owner_documents {
     uuid id PK
     uuid owner_id FK
@@ -98,12 +112,6 @@ erDiagram
     text content_type
     text status
     uuid uploaded_by FK
-    timestamptz created_at
-  }
-  owner_members {
-    uuid owner_id PK,FK
-    uuid user_id PK,FK
-    text member_role
     timestamptz created_at
   }
   owner_verification_history {
@@ -117,6 +125,7 @@ erDiagram
   }
   owners {
     uuid id PK
+    uuid user_id FK
     text owner_type
     text display_name
     text legal_name
@@ -124,7 +133,6 @@ erDiagram
     text contact_phone
     text address
     text verification_status
-    boolean cash_enabled
     timestamptz created_at
     timestamptz updated_at
   }
@@ -167,8 +175,6 @@ erDiagram
 ```mermaid
 erDiagram
   vehicles ||--o{ vehicle_documents : "vehicle_id"
-  drivers ||--o{ vehicle_driver_assignments : "driver_id, owner_id"
-  vehicles ||--o{ vehicle_driver_assignments : "vehicle_id, owner_id"
   vehicle_features ||--o{ vehicle_feature_values : "feature_id"
   vehicles ||--o{ vehicle_feature_values : "vehicle_id"
   vehicles ||--o{ vehicle_images : "vehicle_id"
@@ -204,16 +210,6 @@ erDiagram
     date expires_on
     text status
     uuid uploaded_by FK
-    timestamptz created_at
-  }
-  vehicle_driver_assignments {
-    uuid id PK
-    uuid owner_id FK
-    uuid vehicle_id FK
-    uuid driver_id FK
-    text assignment_role
-    tstzrange effective
-    uuid assigned_by FK
     timestamptz created_at
   }
   vehicle_feature_values {
@@ -319,15 +315,11 @@ erDiagram
 
 ```mermaid
 erDiagram
-  drivers |o--o{ driver_assignment_history : "new_driver_id"
-  trips |o--o{ driver_assignment_history : "trip_id"
-  vehicles |o--o{ driver_assignment_history : "vehicle_id"
   locations |o--o{ locations : "parent_id"
   owners |o--o{ locations : "owner_id"
   locations ||--o{ route_stops : "location_id"
   routes ||--o{ route_stops : "route_id"
   locations ||--o{ routes : "destination_id"
-  drivers |o--o{ scheduled_services : "default_driver_id, owner_id"
   owners ||--o{ scheduled_services : "owner_id"
   routes ||--o{ scheduled_services : "route_id"
   vehicles ||--o{ scheduled_services : "default_vehicle_id, owner_id"
@@ -342,17 +334,6 @@ erDiagram
   trips |o--o{ trips : "paused_for_trip_id"
   vehicle_seat_layouts |o--o{ trips : "layout_id"
   vehicles ||--o{ trips : "vehicle_id, owner_id"
-  driver_assignment_history {
-    uuid id PK
-    uuid trip_id FK
-    uuid vehicle_id FK
-    text action
-    uuid previous_driver_id FK
-    uuid new_driver_id FK
-    text reason
-    uuid performed_by FK
-    timestamptz created_at
-  }
   locations {
     uuid id PK
     uuid parent_id FK
@@ -387,7 +368,6 @@ erDiagram
     uuid owner_id FK
     uuid route_id FK
     uuid default_vehicle_id FK
-    uuid default_driver_id FK
     time departure_local_time
     smallint_array weekdays
     date starts_on
@@ -547,6 +527,7 @@ erDiagram
     jsonb fare_breakdown
     uuid commission_rule_id FK
     uuid cancellation_rule_id FK
+    text transfer_notice_version
     text status
     timestamptz confirmed_at
     timestamptz cancelled_at
@@ -650,16 +631,18 @@ erDiagram
   commissions |o--o{ commissions : "reverses_id"
   owners ||--o{ commissions : "owner_id"
   settlements |o--o{ commissions : "settlement_id"
-  business_rules ||--o{ driver_payments : "rule_id"
-  trip_assignments ||--o{ driver_payments : "assignment_id"
   bookings |o--o{ ledger_entries : "booking_id"
   owners |o--o{ ledger_entries : "owner_id"
   payments |o--o{ payment_events : "payment_id"
   additional_charges |o--o{ payments : "additional_charge_id"
   bookings ||--o{ payments : "booking_id"
+  gateway_deposits |o--o{ payments : "gateway_deposit_id"
+  owner_bank_accounts ||--o{ payouts : "bank_account_id, owner_id"
+  settlements ||--o{ payouts : "settlement_id, owner_id"
   payments ||--o{ refunds : "payment_id"
-  business_rules |o--o{ settlements : "payout_rule_id"
+  business_rules ||--o{ settlements : "payout_rule_id"
   owners ||--o{ settlements : "owner_id"
+  settlements |o--o{ settlements : "carried_from_id"
   cash_collections {
     uuid id PK
     uuid booking_id FK
@@ -689,12 +672,16 @@ erDiagram
     uuid settlement_id FK
     timestamptz created_at
   }
-  driver_payments {
-    uuid assignment_id PK,FK
-    uuid rule_id FK
-    numeric amount
-    text status
-    timestamptz paid_at
+  gateway_deposits {
+    uuid id PK
+    text provider
+    text provider_reference
+    numeric gross_amount
+    numeric fee_amount
+    numeric refund_amount
+    numeric net_amount
+    date received_on
+    timestamptz created_at
   }
   ledger_entries {
     bigint id PK
@@ -724,8 +711,25 @@ erDiagram
     numeric amount
     character currency
     text status
+    uuid gateway_deposit_id FK
+    numeric gateway_fee
     timestamptz created_at
     timestamptz updated_at
+  }
+  payouts {
+    uuid id PK
+    uuid settlement_id FK
+    uuid owner_id FK
+    uuid bank_account_id FK
+    numeric amount
+    text status
+    text channel
+    text reference
+    text bank_reference
+    text failure_reason
+    timestamptz sent_at
+    timestamptz finished_at
+    timestamptz created_at
   }
   refunds {
     uuid id PK
@@ -743,15 +747,16 @@ erDiagram
     uuid id PK
     uuid owner_id FK
     daterange period
-    numeric gross_amount
+    numeric customer_amount
+    numeric platform_difference
     numeric commission_amount
-    numeric refund_amount
-    numeric cash_offset_amount
+    numeric cash_amount
+    uuid carried_from_id FK
+    numeric carried_amount
     numeric net_amount
     text status
     uuid payout_rule_id FK
     date payout_on
-    text payout_reference
     uuid approved_by FK
     timestamptz paid_at
     timestamptz created_at

@@ -90,9 +90,13 @@ Every transaction takes locks in the same order: trip, driver, vehicle, seats, b
 
 ### Business terms
 
-Commission, cancellation, payout, driver pay and transfer terms are rows in `business_rules` with a start and an end. Code asks the `businessrules` module for the rule at a moment and stores the id of the rule it used. Nothing falls back to a number in the code: without a rule, the feature is off.
+Commission, cancellation, payout, cash and transfer terms are rows in `business_rules` with a start and an end. Code asks the `businessrules` module for the rule at a moment and stores the id of the rule it used. Nothing falls back to a number in the code: without a rule, the feature is off.
 
 `commissions` records how each price is divided. A transfer or refund adds a row that reverses the earlier one and then a new row, so history stays complete and every row adds up to what the customer paid.
+
+### Payouts
+
+[Payments and payouts](../payments/payments-and-payouts.md) describes the way of the money. The platform collects, waits for the trip and for the gateway's deposit, then writes one statement per owner and pays it by bank transfer. Statements, bank accounts and transfers are guarded by triggers, so that money cannot leave twice, to a wrong account or before it has arrived.
 
 ### Booking states
 
@@ -157,7 +161,7 @@ The suggested AWS region is Mumbai (`ap-south-1`), the nearest to Sri Lanka by d
 | Money is `NUMERIC(12,2)` in LKR | Exact, and readable in reports |
 | Times are stored in UTC, schedules as Asia/Colombo wall-clock time | "11:00 PM daily" means local time |
 | `trips` is one table for all three products | Overlap, tracking, tickets and reviews then work the same way for each |
-| Vehicle and driver must share an owner | Simplest safe rule. Lending drivers between owners can be added with explicit authorization |
+| Owner and driver are one account | Decision of the project owner on 30 December 2026. It replaces driver assignment. The licence is a separate record of the account, so other drivers could be added later |
 | Blocking any seat stops whole-van booking | A whole-van customer must get the whole van |
 | Statuses are text with checks | Easier to extend without downtime than enum types |
 | Readiness ignores Redis | An outage of the cache must not take the API offline. The full health answer still reports it |
