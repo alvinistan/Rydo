@@ -44,8 +44,8 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 
 ## Phase 4: Owners and drivers
 
-- [ ] One owner/driver account: registration and verification
-- [ ] Driving licence, documents, licence expiry
+- [ ] Company account: registration and verification
+- [ ] Driver accounts with own login, documents, licence expiry
 - [ ] Bank account check (P4, P5)
 - [ ] Leave and availability
 - [ ] Private uploads with type checks
@@ -61,12 +61,14 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [ ] Verification workflow
 - [ ] Scenarios 1 and 16
 
-## Phase 6: The owner's timetable (replaces vehicle-driver assignment)
+## Phase 6: Vehicle-driver assignment
 
-- [ ] One timetable for all vans of an owner
-- [ ] Overlap rules
+- [ ] Main and backup drivers with dates (V3)
+- [ ] Assignment history
+- [ ] Eligible driver list
+- [ ] A timetable for each van, overlap rules (V1)
 - [ ] Owner and admin screens
-- [ ] Scenarios 2 and 3 at vehicle and service level
+- [ ] Scenarios 2, 3 and 12 at vehicle and service level
 
 ## Phase 7: Locations and routes
 
@@ -79,7 +81,7 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 ## Phase 8: Return trips
 
 - [ ] Create, price, publish, cancel
-- [ ] Trip vehicle, with the owner as driver
+- [ ] Trip driver and vehicle assignment
 - [ ] Transfer notice before payment (P13)
 - [ ] Search with every filter in the brief
 - [ ] Seat inventory, holds, booking modes, mode lock
@@ -113,7 +115,7 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [ ] Expiry, late payment, cancellation
 - [ ] QR tickets and check-in API
 - [ ] State histories
-- [ ] Trips with few bookings, and transfers to another trip (T1 to T8)
+- [ ] Trips with few bookings, transfers to another trip (T1 to T8), and refusing them (F1 to F6)
 - [ ] 50 simultaneous attempts through the API
 - [ ] Scenarios 6, 7, 9 and 14
 
@@ -193,7 +195,7 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 | Security documentation | 3 |
 | Vehicle verification workflow | 5 |
 | Payments and payouts | 12 (design done) |
-| Timetable rules, in place of the driver assignment specification | 6 |
+| Driver assignment specification | 6 |
 | Test plan | 1, completed in 16 |
 | AWS deployment, backup and recovery guides | 17 |
 | Operations manual, passenger, driver, owner and admin guides | 15 to 18 |

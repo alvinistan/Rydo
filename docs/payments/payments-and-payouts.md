@@ -1,6 +1,6 @@
 # Payments and payouts
 
-Design for the project owner's requirements of 30 December 2026 (second message). The database part is written and tested. The application code follows in the phases in section 8. Nothing is connected to a real gateway or bank yet.
+Design for the project owner's requirements of 30 December 2026 (second and third message). The database part is written and tested. The application code follows in the phases in section 8. Nothing is connected to a real gateway or bank yet.
 
 ## 1. How PickMe and Uber do it
 
@@ -16,12 +16,19 @@ Neither company publishes its full settlement rules for Sri Lanka. Several figur
 
 **The important difference:** a taxi ride is paid when it ends. Our customers pay days before they travel. So the money is not the owner's until the trip is finished, and refunds before departure never touch a payout.
 
-## 2. One account for owner and driver
+## 2. Company, vans and drivers
 
-- One person has one account with one login. That person owns the vans, drives them and receives the money. There is no separate driver account, driver payment or driver assignment.
-- An account can hold several vans. Because the owner drives, trips of those vans cannot overlap.
-- The account holds the identity, the driving licence and one checked bank account. Each van is registered under it with its own documents.
-- This replaces "primary and backup drivers" and "driver assignment" in Part 8 of the brief.
+- One company account, also for a person with one van. It holds any number of vans and one checked bank account. All earnings go there.
+- Each van has its own documents, main driver and timetable. Vans of one company can travel at the same time, each with its own driver.
+- Each driver has an own login and belongs to one company. Drivers see their trips, passengers and tickets, not the company's money. Backup drivers are possible.
+- An owner who drives uses one login for both.
+- Drivers have no bank account and no payouts here. What a company pays its drivers is its own matter.
+
+| No. | Rule |
+|---|---|
+| V1 | Two vans of one company can run at the same time with two drivers. One van or one driver is never on two overlapping trips |
+| V2 | A driver needs an own login, a verified licence and an active account before getting a trip |
+| V3 | A van has one main driver at a time, and a driver is the main driver of one van. A driver can be the backup for others |
 
 ## 3. The way of the money
 
@@ -67,7 +74,7 @@ sequenceDiagram
 | P9 | If a refund comes after the payout, the owner's share is taken from the next payouts |
 | P10 | After a late cancellation the commission applies to what the customer did not get back. With 50% of LKR 4,800: platform 240, owner 2,160 |
 | P11 | After a transfer the owner who drives is paid, and the first owner gets nothing |
-| P12 | Cash is off until the admin allows it, for everyone or for one owner. The owner then owes the commission |
+| P12 | Cash is off until the admin allows it, for everyone or for one company. The commission is the same as online. The company owes it, and it is taken from the next payouts |
 | P13 | A seat booking stores which version of the transfer notice the customer accepted |
 | P14 | Every payout setting must be filled in. Nothing falls back to a number in the code |
 | P15 | Every movement is written twice in the ledger, and each transaction adds up to zero |
@@ -140,9 +147,9 @@ Gateway and bank are adapters in the code, so either can be changed. Development
 | Part | Phase |
 |---|---|
 | Settings with dates | 3 |
-| One owner/driver account, bank account check | 4 |
-| Vans registered under the account | 5 |
-| The owner's timetable, which replaces driver assignment | 6 |
+| Company account with bank account check, driver accounts | 4 |
+| Vans registered under the company | 5 |
+| Main and backup driver, timetable of each van | 6 |
 | Transfer notice in the booking steps | 8 |
 | Payments, refunds, statements, payouts, admin money screens | 12 |
 | Payout messages | 14 |

@@ -43,9 +43,9 @@ CREATE TABLE roles (
   code text PRIMARY KEY,
   description text NOT NULL
 );
-COMMENT ON TABLE roles IS 'PASSENGER, OWNER, SUPPORT, FINANCE, ADMIN. The registered owner is also the driver, so there is no driver role.';
+COMMENT ON TABLE roles IS 'PASSENGER, OWNER, DRIVER, SUPPORT, FINANCE, ADMIN. One user can be both owner and driver.';
 INSERT INTO roles VALUES
-  ('PASSENGER','Books trips'),('OWNER','Registered owner and driver of vans'),
+  ('PASSENGER','Books trips'),('OWNER','Runs a company account with its vans, drivers and money'),('DRIVER','Drives assigned trips'),
   ('SUPPORT','Handles tickets and disputes'),('FINANCE','Handles refunds and settlements'),('ADMIN','Full administration');
 
 CREATE TABLE user_roles (
@@ -100,7 +100,7 @@ CREATE TABLE owners (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
-COMMENT ON TABLE owners IS 'The one account of a registered vehicle owner, who is also the driver and receives the earnings. Tenancy boundary for vehicles, trips and money.';
+COMMENT ON TABLE owners IS 'The company account of a van owner, also for a person with one van. It holds any number of vans and drivers, and receives all earnings. Tenancy boundary for vehicles, drivers, trips and money.';
 COMMENT ON COLUMN owners.user_id IS 'The login. One person has one owner account.';
 COMMENT ON COLUMN owners.display_name IS 'The name customers see, for example Nila Travels.';
 
@@ -153,7 +153,8 @@ COMMENT ON COLUMN owner_bank_accounts.proof_storage_key IS 'Private S3 object ke
 -- ===================================================================== drivers
 CREATE TABLE drivers (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  owner_id uuid NOT NULL UNIQUE REFERENCES owners,
+  owner_id uuid NOT NULL REFERENCES owners,
+  user_id uuid UNIQUE REFERENCES users,
   full_name text NOT NULL,
   phone text NOT NULL,
   email text,
@@ -170,7 +171,9 @@ CREATE TABLE drivers (
   updated_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (id, owner_id)
 );
-COMMENT ON TABLE drivers IS 'The licence side of an owner account: exactly one per owner, the same person. Suspension is separate from verification so that lifting it restores the earlier decision.';
+CREATE INDEX drivers_owner_idx ON drivers (owner_id);
+COMMENT ON COLUMN drivers.user_id IS 'The own login of the driver. The same user as the owner when the owner drives. Empty until the driver has signed in for the first time.';
+COMMENT ON TABLE drivers IS 'A driver of one company. Drivers have no bank account or earnings here; the company receives the money. Suspension is separate from verification so that lifting it restores the earlier decision.';
 COMMENT ON COLUMN drivers.identity_document_ref IS 'Encrypted by the application before storage. Never returned by public APIs.';
 
 CREATE TABLE driver_documents (
@@ -380,6 +383,24 @@ CREATE TABLE vehicle_verification_history (
 CREATE INDEX vehicle_verification_history_vehicle_idx ON vehicle_verification_history (vehicle_id, created_at);
 COMMENT ON TABLE vehicle_verification_history IS 'Append-only history of status, capacity and layout changes.';
 
+CREATE TABLE vehicle_driver_assignments (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id uuid NOT NULL,
+  vehicle_id uuid NOT NULL,
+  driver_id uuid NOT NULL,
+  assignment_role text NOT NULL CHECK (assignment_role IN ('PRIMARY','BACKUP')),
+  effective tstzrange NOT NULL CHECK (NOT isempty(effective)),
+  assigned_by uuid NOT NULL REFERENCES users,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  FOREIGN KEY (vehicle_id, owner_id) REFERENCES vehicles (id, owner_id),
+  FOREIGN KEY (driver_id, owner_id) REFERENCES drivers (id, owner_id),
+  CONSTRAINT one_primary_driver_at_a_time EXCLUDE USING gist (vehicle_id WITH =, effective WITH &&) WHERE (assignment_role = 'PRIMARY'),
+  CONSTRAINT main_driver_of_one_vehicle EXCLUDE USING gist (driver_id WITH =, effective WITH &&) WHERE (assignment_role = 'PRIMARY'),
+  CONSTRAINT one_role_per_driver_at_a_time EXCLUDE USING gist (vehicle_id WITH =, driver_id WITH =, effective WITH &&)
+);
+CREATE INDEX vehicle_driver_assignments_driver_idx ON vehicle_driver_assignments (driver_id);
+COMMENT ON TABLE vehicle_driver_assignments IS 'The main driver of each vehicle, and optional backup drivers. It does not reserve anyone for a trip.';
+
 -- ===================================================================== locations, routes
 CREATE TABLE locations (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -444,7 +465,9 @@ CREATE TABLE business_rules (
     WHEN 'TRANSFER_DEADLINE' THEN (value->>'hoursBeforeDeparture')::numeric >= 0
     WHEN 'TRANSFER_SPLIT' THEN (value->>'differenceToPlatformPercent')::numeric BETWEEN 0 AND 100
                            AND jsonb_typeof(value->'commissionApplies') = 'boolean'
-    WHEN 'TRANSFER_REFUSAL' THEN jsonb_typeof(value->'allowed') = 'boolean' AND (value->>'refundPercent')::numeric BETWEEN 0 AND 100
+    WHEN 'TRANSFER_REFUSAL' THEN jsonb_typeof(value->'allowed') = 'boolean' AND jsonb_typeof(value->'offerOtherTrip') = 'boolean'
+                             AND (value->>'refundPercent')::numeric BETWEEN 0 AND 100 AND (value->>'answerUntilHours')::numeric >= 0
+                             AND value->>'withoutAnswer' IN ('ACCEPT','REFUND')
   END, false)),
   CONSTRAINT one_rule_at_a_time EXCLUDE USING gist (
     rule_key WITH =,
@@ -457,15 +480,16 @@ COMMENT ON COLUMN business_rules.owner_id IS 'Set when the rule is for one compa
 COMMENT ON COLUMN business_rules.product_type IS 'Set when the rule is for one product only.';
 COMMENT ON COLUMN business_rules.effective IS 'From and until when the rule applies. Never starts in the past.';
 
--- The defaults given by the project owner on 30 December 2026. TRANSFER_REFUSAL has no default yet,
--- so customers cannot refuse a transfer until an admin sets it.
+-- The defaults given by the project owner on 30 December 2026. In TRANSFER_REFUSAL the right to refuse is
+-- theirs; the other values are suggested start values.
 INSERT INTO business_rules (rule_key, value, effective, reason) VALUES
   ('COMMISSION', '{"percent": 10}', tstzrange(now(), NULL), 'Default'),
   ('CANCELLATION', '{"freeUntilHours": 24, "lateRefundPercent": 50}', tstzrange(now(), NULL), 'Default'),
   ('PAYOUT', '{"frequency": "WEEKLY", "weekday": 5, "minimumAmount": 0, "hoursAfterTrip": 0, "automatic": true}', tstzrange(now(), NULL), 'Default: every Friday'),
   ('CASH_PAYMENT', '{"enabled": false}', tstzrange(now(), NULL), 'Default: customers pay through the platform'),
   ('TRANSFER_DEADLINE', '{"hoursBeforeDeparture": 3}', tstzrange(now(), NULL), 'Default'),
-  ('TRANSFER_SPLIT', '{"differenceToPlatformPercent": 100, "commissionApplies": false}', tstzrange(now(), NULL), 'Default from the examples. Whether commission applies is an open question');
+  ('TRANSFER_SPLIT', '{"differenceToPlatformPercent": 100, "commissionApplies": false}', tstzrange(now(), NULL), 'Default from the examples. Whether commission applies is an open question'),
+  ('TRANSFER_REFUSAL', '{"allowed": true, "refundPercent": 100, "offerOtherTrip": true, "answerUntilHours": 1, "withoutAnswer": "ACCEPT"}', tstzrange(now(), NULL), 'Default, everything except the right to refuse is suggested');
 
 CREATE FUNCTION business_rule(wanted_key text, for_owner uuid, for_product text, moment timestamptz) RETURNS business_rules
 LANGUAGE sql STABLE AS $$
@@ -481,6 +505,7 @@ CREATE TABLE scheduled_services (
   owner_id uuid NOT NULL REFERENCES owners,
   route_id uuid NOT NULL REFERENCES routes,
   default_vehicle_id uuid NOT NULL,
+  default_driver_id uuid,
   departure_local_time time NOT NULL,
   weekdays smallint[] NOT NULL CHECK (weekdays <@ ARRAY[1,2,3,4,5,6,7]::smallint[] AND cardinality(weekdays) > 0),
   starts_on date NOT NULL, ends_on date,
@@ -488,6 +513,7 @@ CREATE TABLE scheduled_services (
   status text NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT','ACTIVE','PAUSED','ENDED')),
   created_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (default_vehicle_id, owner_id) REFERENCES vehicles (id, owner_id),
+  FOREIGN KEY (default_driver_id, owner_id) REFERENCES drivers (id, owner_id),
   CHECK (ends_on IS NULL OR ends_on >= starts_on)
 );
 CREATE INDEX scheduled_services_owner_idx ON scheduled_services (owner_id);
@@ -581,7 +607,7 @@ CREATE TABLE trip_assignments (
   driver_id uuid NOT NULL,
   occupied tstzrange NOT NULL,
   status text NOT NULL DEFAULT 'ASSIGNED'
-    CHECK (status IN ('ASSIGNED','ACKNOWLEDGED','PAUSED','ON_TRIP','COMPLETED','RELEASED')),
+    CHECK (status IN ('ASSIGNED','ACKNOWLEDGED','PAUSED','ON_TRIP','COMPLETED','REPLACED','RELEASED')),
   assigned_by uuid NOT NULL REFERENCES users,
   assigned_at timestamptz NOT NULL DEFAULT now(),
   acknowledged_at timestamptz, ended_at timestamptz,
@@ -592,9 +618,26 @@ CREATE TABLE trip_assignments (
 );
 CREATE UNIQUE INDEX trip_one_active_driver ON trip_assignments (trip_id) WHERE status IN ('ASSIGNED','ACKNOWLEDGED','ON_TRIP');
 CREATE UNIQUE INDEX driver_one_trip_in_progress ON trip_assignments (driver_id) WHERE status = 'ON_TRIP';
-COMMENT ON TABLE trip_assignments IS 'Reserves the owner as driver for the period of each trip, across all of that owner''s vans.';
+COMMENT ON TABLE trip_assignments IS 'The actual driver of each trip. The vehicle is on the trip row.';
 COMMENT ON COLUMN trip_assignments.occupied IS 'Follows trips.occupied through the cascading foreign key, so rescheduling a trip re-checks the driver for overlaps.';
-COMMENT ON COLUMN trip_assignments.owner_id IS 'Forces trip, vehicle and driver to belong to one account.';
+COMMENT ON COLUMN trip_assignments.owner_id IS 'Forces trip, vehicle and driver to belong to one company.';
+
+CREATE TABLE driver_assignment_history (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  trip_id uuid REFERENCES trips,
+  vehicle_id uuid REFERENCES vehicles,
+  action text NOT NULL CHECK (action IN ('ASSIGN','REPLACE','RELEASE','SET_PRIMARY','ADD_BACKUP','REMOVE')),
+  previous_driver_id uuid REFERENCES drivers,
+  new_driver_id uuid REFERENCES drivers,
+  reason text,
+  performed_by uuid NOT NULL REFERENCES users,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (trip_id IS NOT NULL OR vehicle_id IS NOT NULL),
+  CHECK (action <> 'REPLACE' OR (previous_driver_id IS NOT NULL AND new_driver_id IS NOT NULL AND reason IS NOT NULL))
+);
+CREATE INDEX driver_assignment_history_trip_idx ON driver_assignment_history (trip_id);
+CREATE INDEX driver_assignment_history_vehicle_idx ON driver_assignment_history (vehicle_id);
+COMMENT ON TABLE driver_assignment_history IS 'Append-only record of vehicle-level and trip-level driver changes.';
 
 -- ===================================================================== private hire
 CREATE TABLE private_hire_requests (
@@ -739,16 +782,19 @@ CREATE TABLE trip_transfers (
   from_trip_id uuid NOT NULL REFERENCES trips,
   to_trip_id uuid NOT NULL REFERENCES trips,
   requested_by uuid NOT NULL REFERENCES users,
-  requested_as text NOT NULL CHECK (requested_as IN ('OWNER','ADMIN')),
+  requested_as text NOT NULL CHECK (requested_as IN ('OWNER','ADMIN','CUSTOMER')),
   reason text NOT NULL,
   deadline_rule_id uuid NOT NULL REFERENCES business_rules,
   split_rule_id uuid NOT NULL REFERENCES business_rules,
+  refusal_rule_id uuid NOT NULL REFERENCES business_rules,
   created_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (id, from_trip_id, to_trip_id),
   CHECK (from_trip_id <> to_trip_id)
 );
 CREATE INDEX trip_transfers_from_idx ON trip_transfers (from_trip_id);
 CREATE INDEX trip_transfers_to_idx ON trip_transfers (to_trip_id);
+COMMENT ON COLUMN trip_transfers.requested_as IS 'CUSTOMER: somebody who was moved chose another trip instead.';
+COMMENT ON COLUMN trip_transfers.refusal_rule_id IS 'The refusal terms the customers were told. Later rule changes do not affect them.';
 COMMENT ON TABLE trip_transfers IS 'One decision to move customers from a trip with few bookings to another trip on the same route and day. Append-only.';
 
 CREATE TABLE booking_transfers (
@@ -779,12 +825,17 @@ COMMENT ON COLUMN booking_transfers.platform_difference IS 'What is left for the
 
 CREATE TABLE transfer_responses (
   booking_transfer_id uuid PRIMARY KEY REFERENCES booking_transfers,
-  response text NOT NULL CHECK (response IN ('ACCEPTED','REFUSED')),
-  refusal_rule_id uuid REFERENCES business_rules,
+  response text NOT NULL CHECK (response IN ('ACCEPTED','OTHER_TRIP','REFUSED')),
+  replacement_id uuid UNIQUE REFERENCES booking_transfers,
+  refund_amount numeric(12,2) CHECK (refund_amount >= 0),
+  responded_by uuid REFERENCES users,
   responded_at timestamptz NOT NULL DEFAULT now(),
-  CHECK (response = 'ACCEPTED' OR refusal_rule_id IS NOT NULL)
+  CHECK ((response = 'OTHER_TRIP') = (replacement_id IS NOT NULL)),
+  CHECK ((response = 'REFUSED') = (refund_amount IS NOT NULL))
 );
-COMMENT ON TABLE transfer_responses IS 'The customer answer to a transfer. A refusal needs a TRANSFER_REFUSAL rule, which decides the refund.';
+COMMENT ON TABLE transfer_responses IS 'The customer answer to a transfer: agree, travel on another trip, or refuse and get a refund. No row means the customer has not answered.';
+COMMENT ON COLUMN transfer_responses.responded_by IS 'Null when the time ran out and the terms say that silence means a refund.';
+COMMENT ON COLUMN transfer_responses.replacement_id IS 'The move to the trip that the customer chose instead.';
 
 CREATE TABLE additional_charges (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -1145,7 +1196,7 @@ DO $$
 DECLARE t text;
 BEGIN
   FOREACH t IN ARRAY ARRAY['owner_verification_history','driver_verification_history','vehicle_verification_history',
-    'trip_mode_overrides','trip_transfers','booking_transfers','transfer_responses','payment_events','cash_collections','ledger_entries',
+    'driver_assignment_history','trip_mode_overrides','trip_transfers','booking_transfers','transfer_responses','payment_events','cash_collections','ledger_entries',
     'ticket_scans','status_history','audit_logs'] LOOP
     EXECUTE format('CREATE TRIGGER append_only BEFORE UPDATE OR DELETE ON %I FOR EACH ROW EXECUTE FUNCTION forbid_change()', t);
     EXECUTE format('CREATE TRIGGER append_only_truncate BEFORE TRUNCATE ON %I EXECUTE FUNCTION forbid_change()', t);
@@ -1185,6 +1236,9 @@ BEGIN
   SELECT * INTO d FROM drivers WHERE id = NEW.driver_id FOR NO KEY UPDATE;
   IF d.verification_status <> 'VERIFIED' OR d.account_status <> 'ACTIVE' THEN
     RAISE EXCEPTION 'driver is not verified and active' USING ERRCODE = 'check_violation';
+  END IF;
+  IF d.user_id IS NULL THEN
+    RAISE EXCEPTION 'the driver has no login yet' USING ERRCODE = 'check_violation';
   END IF;
   IF d.licence_expires_on < (upper(NEW.occupied) AT TIME ZONE 'Asia/Colombo')::date THEN
     RAISE EXCEPTION 'driving licence expires before the trip ends' USING ERRCODE = 'check_violation';
@@ -1335,7 +1389,7 @@ END $$;
 CREATE TRIGGER booking_protected BEFORE INSERT OR UPDATE ON bookings FOR EACH ROW EXECUTE FUNCTION protect_booking();
 
 CREATE FUNCTION check_trip_transfer() RETURNS trigger LANGUAGE plpgsql AS $$
-DECLARE a trips; b trips; d business_rules; s business_rules;
+DECLARE a trips; b trips; d business_rules; s business_rules; r business_rules; hours numeric;
 BEGIN
   -- Always in the same order, so that two opposite transfers cannot block each other.
   PERFORM 1 FROM trips WHERE id IN (NEW.from_trip_id, NEW.to_trip_id) ORDER BY id FOR UPDATE;
@@ -1350,10 +1404,24 @@ BEGIN
   END IF;
   d := business_rule('TRANSFER_DEADLINE', a.owner_id, a.product_type, now());
   s := business_rule('TRANSFER_SPLIT', a.owner_id, a.product_type, now());
-  IF NEW.deadline_rule_id IS DISTINCT FROM d.id OR NEW.split_rule_id IS DISTINCT FROM s.id THEN
+  r := business_rule('TRANSFER_REFUSAL', a.owner_id, a.product_type, now());
+  IF NEW.deadline_rule_id IS DISTINCT FROM d.id OR NEW.split_rule_id IS DISTINCT FROM s.id OR NEW.refusal_rule_id IS DISTINCT FROM r.id THEN
     RAISE EXCEPTION 'the transfer must use the rules in force' USING ERRCODE = 'check_violation';
   END IF;
-  IF now() > LEAST(a.departs_at, b.departs_at) - make_interval(secs => (d.value->>'hoursBeforeDeparture')::numeric::float8 * 3600) THEN
+  hours := (d.value->>'hoursBeforeDeparture')::numeric;
+  IF NEW.requested_as = 'CUSTOMER' THEN
+    -- Only somebody who was moved to this trip and has not answered yet, under the terms of that move.
+    SELECT (q.value->>'answerUntilHours')::numeric INTO hours
+      FROM bookings k JOIN booking_transfers m ON m.booking_id = k.id AND m.to_trip_id = k.trip_id
+      JOIN trip_transfers o ON o.id = m.transfer_id AND o.requested_as <> 'CUSTOMER' JOIN business_rules q ON q.id = o.refusal_rule_id
+      WHERE k.trip_id = a.id AND k.passenger_id = NEW.requested_by AND k.status = 'CONFIRMED' AND (q.value->>'offerOtherTrip')::boolean
+        AND NOT EXISTS (SELECT 1 FROM transfer_responses x WHERE x.booking_transfer_id = m.id)
+      ORDER BY m.created_at DESC LIMIT 1;
+    IF hours IS NULL THEN
+      RAISE EXCEPTION 'this customer has no open choice of another trip' USING ERRCODE = 'check_violation';
+    END IF;
+  END IF;
+  IF now() > LEAST(a.departs_at, b.departs_at) - make_interval(secs => hours::float8 * 3600) THEN
     RAISE EXCEPTION 'the transfer deadline has passed' USING ERRCODE = 'check_violation';
   END IF;
   RETURN NEW;
@@ -1366,6 +1434,9 @@ BEGIN
   SELECT * INTO k FROM bookings WHERE id = NEW.booking_id FOR UPDATE;
   IF k.trip_id <> NEW.from_trip_id OR k.booking_type <> 'SEAT' OR k.status <> 'CONFIRMED' THEN
     RAISE EXCEPTION 'only a confirmed seat booking of this trip can move' USING ERRCODE = 'check_violation';
+  END IF;
+  IF EXISTS (SELECT 1 FROM trip_transfers WHERE id = NEW.transfer_id AND requested_as = 'CUSTOMER' AND requested_by <> k.passenger_id) THEN
+    RAISE EXCEPTION 'customers can move only their own booking' USING ERRCODE = 'check_violation';
   END IF;
   SELECT seat_price INTO price FROM trips WHERE id = NEW.to_trip_id;
   SELECT count(*) INTO seats FROM booking_seats WHERE booking_id = k.id AND trip_id = NEW.from_trip_id AND released_at IS NULL;
@@ -1535,3 +1606,39 @@ BEGIN
   RETURN NEW;
 END $$;
 CREATE TRIGGER payout_protected BEFORE INSERT OR UPDATE OR DELETE ON payouts FOR EACH ROW EXECUTE FUNCTION protect_payout();
+
+-- An answer counts once, comes from the customer, is in time and follows the terms of the move.
+CREATE FUNCTION check_transfer_response() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE m booking_transfers; k bookings; o trip_transfers; terms jsonb; departs timestamptz; too_late boolean;
+BEGIN
+  SELECT * INTO m FROM booking_transfers WHERE id = NEW.booking_transfer_id;
+  SELECT * INTO k FROM bookings WHERE id = m.booking_id FOR UPDATE;
+  SELECT * INTO o FROM trip_transfers WHERE id = m.transfer_id;
+  SELECT value INTO terms FROM business_rules WHERE id = o.refusal_rule_id;
+  SELECT departs_at INTO departs FROM trips WHERE id = m.to_trip_id;
+  IF NEW.responded_by IS DISTINCT FROM k.passenger_id AND NOT (NEW.responded_by IS NULL AND NEW.response = 'REFUSED' AND terms->>'withoutAnswer' = 'REFUND') OR o.requested_as = 'CUSTOMER' OR k.status <> 'CONFIRMED' THEN
+    RAISE EXCEPTION 'only the moved customer can answer' USING ERRCODE = 'check_violation';
+  END IF;
+  IF NEW.response = 'OTHER_TRIP' THEN
+    IF NOT EXISTS (SELECT 1 FROM booking_transfers x JOIN trip_transfers y ON y.id = x.transfer_id WHERE x.id = NEW.replacement_id
+                   AND x.booking_id = k.id AND x.from_trip_id = m.to_trip_id AND y.requested_as = 'CUSTOMER') THEN
+      RAISE EXCEPTION 'the booking was not moved to the chosen trip' USING ERRCODE = 'check_violation';
+    END IF;
+  ELSIF k.trip_id <> m.to_trip_id THEN
+    RAISE EXCEPTION 'this move is no longer current' USING ERRCODE = 'check_violation';
+  END IF;
+  too_late := now() > departs - make_interval(secs => (terms->>'answerUntilHours')::numeric::float8 * 3600);
+  IF NEW.response = 'REFUSED' THEN
+    IF NOT (terms->>'allowed')::boolean THEN
+      RAISE EXCEPTION 'refusing is not allowed' USING ERRCODE = 'check_violation';
+    END IF;
+    IF too_late <> (NEW.responded_by IS NULL) THEN
+      RAISE EXCEPTION 'the time to refuse has passed, or has not yet passed for an automatic refund' USING ERRCODE = 'check_violation';
+    END IF;
+    IF NEW.refund_amount <> round(k.fare_amount * (terms->>'refundPercent')::numeric / 100, 2) THEN
+      RAISE EXCEPTION 'the refund does not follow the terms of the move' USING ERRCODE = 'check_violation';
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER transfer_response_allowed BEFORE INSERT ON transfer_responses FOR EACH ROW EXECUTE FUNCTION check_transfer_response();

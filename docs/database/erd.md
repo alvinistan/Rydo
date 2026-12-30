@@ -14,6 +14,7 @@ erDiagram
   drivers ||--o{ driver_unavailability : "driver_id"
   drivers ||--o{ driver_verification_history : "driver_id"
   owners ||--o{ drivers : "owner_id"
+  users |o--o{ drivers : "user_id"
   owners ||--o{ owner_bank_accounts : "owner_id"
   owners ||--o{ owner_documents : "owner_id"
   owners ||--o{ owner_verification_history : "owner_id"
@@ -64,6 +65,7 @@ erDiagram
   drivers {
     uuid id PK
     uuid owner_id FK
+    uuid user_id FK
     text full_name
     text phone
     text email
@@ -175,6 +177,8 @@ erDiagram
 ```mermaid
 erDiagram
   vehicles ||--o{ vehicle_documents : "vehicle_id"
+  drivers ||--o{ vehicle_driver_assignments : "driver_id, owner_id"
+  vehicles ||--o{ vehicle_driver_assignments : "vehicle_id, owner_id"
   vehicle_features ||--o{ vehicle_feature_values : "feature_id"
   vehicles ||--o{ vehicle_feature_values : "vehicle_id"
   vehicles ||--o{ vehicle_images : "vehicle_id"
@@ -210,6 +214,16 @@ erDiagram
     date expires_on
     text status
     uuid uploaded_by FK
+    timestamptz created_at
+  }
+  vehicle_driver_assignments {
+    uuid id PK
+    uuid owner_id FK
+    uuid vehicle_id FK
+    uuid driver_id FK
+    text assignment_role
+    tstzrange effective
+    uuid assigned_by FK
     timestamptz created_at
   }
   vehicle_feature_values {
@@ -315,11 +329,15 @@ erDiagram
 
 ```mermaid
 erDiagram
+  drivers |o--o{ driver_assignment_history : "new_driver_id"
+  trips |o--o{ driver_assignment_history : "trip_id"
+  vehicles |o--o{ driver_assignment_history : "vehicle_id"
   locations |o--o{ locations : "parent_id"
   owners |o--o{ locations : "owner_id"
   locations ||--o{ route_stops : "location_id"
   routes ||--o{ route_stops : "route_id"
   locations ||--o{ routes : "destination_id"
+  drivers |o--o{ scheduled_services : "default_driver_id, owner_id"
   owners ||--o{ scheduled_services : "owner_id"
   routes ||--o{ scheduled_services : "route_id"
   vehicles ||--o{ scheduled_services : "default_vehicle_id, owner_id"
@@ -334,6 +352,17 @@ erDiagram
   trips |o--o{ trips : "paused_for_trip_id"
   vehicle_seat_layouts |o--o{ trips : "layout_id"
   vehicles ||--o{ trips : "vehicle_id, owner_id"
+  driver_assignment_history {
+    uuid id PK
+    uuid trip_id FK
+    uuid vehicle_id FK
+    text action
+    uuid previous_driver_id FK
+    uuid new_driver_id FK
+    text reason
+    uuid performed_by FK
+    timestamptz created_at
+  }
   locations {
     uuid id PK
     uuid parent_id FK
@@ -368,6 +397,7 @@ erDiagram
     uuid owner_id FK
     uuid route_id FK
     uuid default_vehicle_id FK
+    uuid default_driver_id FK
     time departure_local_time
     smallint_array weekdays
     date starts_on
@@ -466,7 +496,6 @@ erDiagram
   trips ||--o{ seat_holds : "trip_id"
   users ||--o{ seat_holds : "user_id"
   booking_transfers ||--o{ transfer_responses : "booking_transfer_id"
-  business_rules |o--o{ transfer_responses : "refusal_rule_id"
   bookings |o--o{ trip_seats : "booking_id, trip_id"
   seat_holds |o--o{ trip_seats : "hold_id, trip_id"
   trips ||--o{ trip_seats : "trip_id, passenger_seats"
@@ -592,7 +621,9 @@ erDiagram
   transfer_responses {
     uuid booking_transfer_id PK,FK
     text response
-    uuid refusal_rule_id FK
+    uuid replacement_id FK
+    numeric refund_amount
+    uuid responded_by FK
     timestamptz responded_at
   }
   trip_seats {
@@ -615,6 +646,7 @@ erDiagram
     text reason
     uuid deadline_rule_id FK
     uuid split_rule_id FK
+    uuid refusal_rule_id FK
     timestamptz created_at
   }
 ```

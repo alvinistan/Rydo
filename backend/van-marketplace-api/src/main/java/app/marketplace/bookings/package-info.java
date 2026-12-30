@@ -1,4 +1,4 @@
-/** The booking transaction, booking states and moving customers to another trip. */
+/** The booking transaction, booking states, moving customers to another trip and their answers. */
 @ApplicationModule(allowedDependencies = {
     "common",
     "users",

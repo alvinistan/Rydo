@@ -161,7 +161,7 @@ The suggested AWS region is Mumbai (`ap-south-1`), the nearest to Sri Lanka by d
 | Money is `NUMERIC(12,2)` in LKR | Exact, and readable in reports |
 | Times are stored in UTC, schedules as Asia/Colombo wall-clock time | "11:00 PM daily" means local time |
 | `trips` is one table for all three products | Overlap, tracking, tickets and reviews then work the same way for each |
-| Owner and driver are one account | Decision of the project owner on 30 December 2026. It replaces driver assignment. The licence is a separate record of the account, so other drivers could be added later |
+| Vehicle and driver belong to one company, and only the company is paid | Decision of the project owner on 30 December 2026. Drivers have their own login but no bank account |
 | Blocking any seat stops whole-van booking | A whole-van customer must get the whole van |
 | Statuses are text with checks | Easier to extend without downtime than enum types |
 | Readiness ignores Redis | An outage of the cache must not take the API offline. The full health answer still reports it |

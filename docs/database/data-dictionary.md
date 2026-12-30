@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-69 tables, grouped by owning module. Only the owning module writes to a table.
+71 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -63,7 +63,7 @@ Push tokens of installed mobile apps.
 
 ### owners
 
-The one account of a registered vehicle owner, who is also the driver and receives the earnings. Tenancy boundary for vehicles, trips and money.
+The company account of a van owner, also for a person with one van. It holds any number of vans and drivers, and receives all earnings. Tenancy boundary for vehicles, drivers, trips and money.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
@@ -146,12 +146,13 @@ Where earnings are paid. New details are a new row that must be verified again; 
 
 ### drivers
 
-The licence side of an owner account: exactly one per owner, the same person. Suspension is separate from verification so that lifting it restores the earlier decision.
+A driver of one company. Drivers have no bank account or earnings here; the company receives the money. Suspension is separate from verification so that lifting it restores the earlier decision.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
 | owner_id | uuid | no |  | FK owners |  |
+| user_id | uuid | yes |  | FK users | The own login of the driver. The same user as the owner when the owner drives. Empty until the driver has signed in for the first time. |
 | full_name | text | no |  |  |  |
 | phone | text | no |  |  |  |
 | email | text | yes |  |  |  |
@@ -168,7 +169,7 @@ The licence side of an owner account: exactly one per owner, the same person. Su
 
 - Unique: `UNIQUE (id, owner_id)`
 - Unique: `UNIQUE (licence_number)`
-- Unique: `UNIQUE (owner_id)`
+- Unique: `UNIQUE (user_id)`
 - Check: `CHECK ((account_status = ANY (ARRAY['ACTIVE'::text, 'SUSPENDED'::text, 'INACTIVE'::text])))`
 - Check: `CHECK ((verification_status = ANY (ARRAY['PENDING'::text, 'MORE_INFO'::text, 'VERIFIED'::text, 'REJECTED'::text])))`
 
@@ -442,6 +443,27 @@ Private S3 object keys. The list of documents required to publish is configurati
 - Check: `CHECK ((document_type = ANY (ARRAY['REGISTRATION'::text, 'REVENUE_LICENCE'::text, 'INSURANCE'::text, 'FITNESS'::text, 'PASSENGER_PERMIT'::text, 'OTHER'::text])))`
 - Check: `CHECK ((status = ANY (ARRAY['PENDING'::text, 'ACCEPTED'::text, 'REJECTED'::text, 'EXPIRED'::text])))`
 
+### vehicle_driver_assignments
+
+The main driver of each vehicle, and optional backup drivers. It does not reserve anyone for a trip.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| owner_id | uuid | no |  | FK drivers; FK vehicles |  |
+| vehicle_id | uuid | no |  | FK vehicles |  |
+| driver_id | uuid | no |  | FK drivers |  |
+| assignment_role | text | no |  |  |  |
+| effective | tstzrange | no |  |  |  |
+| assigned_by | uuid | no |  | FK users |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Overlap rule: `EXCLUDE USING gist (driver_id WITH =, effective WITH &&) WHERE ((assignment_role = 'PRIMARY'::text))`
+- Overlap rule: `EXCLUDE USING gist (vehicle_id WITH =, driver_id WITH =, effective WITH &&)`
+- Overlap rule: `EXCLUDE USING gist (vehicle_id WITH =, effective WITH &&) WHERE ((assignment_role = 'PRIMARY'::text))`
+- Check: `CHECK ((NOT isempty(effective)))`
+- Check: `CHECK ((assignment_role = ANY (ARRAY['PRIMARY'::text, 'BACKUP'::text])))`
+
 ## vehicleverification
 
 ### vehicle_verification_history
@@ -491,7 +513,7 @@ CASE rule_key
     WHEN 'CASH_PAYMENT'::text THEN (jsonb_typeof((value -> 'enabled'::text)) = 'boolean'::text)
     WHEN 'TRANSFER_DEADLINE'::text THEN (((value ->> 'hoursBeforeDeparture'::text))::numeric >= (0)::numeric)
     WHEN 'TRANSFER_SPLIT'::text THEN (((((value ->> 'differenceToPlatformPercent'::text))::numeric >= (0)::numeric) AND (((value ->> 'differenceToPlatformPercent'::text))::numeric <= (100)::numeric)) AND (jsonb_typeof((value -> 'commissionApplies'::text)) = 'boolean'::text))
-    WHEN 'TRANSFER_REFUSAL'::text THEN ((jsonb_typeof((value -> 'allowed'::text)) = 'boolean'::text) AND ((((value ->> 'refundPercent'::text))::numeric >= (0)::numeric) AND (((value ->> 'refundPercent'::text))::numeric <= (100)::numeric)))
+    WHEN 'TRANSFER_REFUSAL'::text THEN ((jsonb_typeof((value -> 'allowed'::text)) = 'boolean'::text) AND (jsonb_typeof((value -> 'offerOtherTrip'::text)) = 'boolean'::text) AND ((((value ->> 'refundPercent'::text))::numeric >= (0)::numeric) AND (((value ->> 'refundPercent'::text))::numeric <= (100)::numeric)) AND (((value ->> 'answerUntilHours'::text))::numeric >= (0)::numeric) AND ((value ->> 'withoutAnswer'::text) = ANY (ARRAY['ACCEPT'::text, 'REFUND'::text])))
     ELSE NULL::boolean
 END, false))`
 
@@ -681,13 +703,13 @@ Pickup and drop-off points of one trip, copied from the route so later route edi
 
 ### trip_assignments
 
-Reserves the owner as driver for the period of each trip, across all of that owner's vans.
+The actual driver of each trip. The vehicle is on the trip row.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
 | trip_id | uuid | no |  | FK trips |  |
-| owner_id | uuid | no |  | FK drivers; FK trips | Forces trip, vehicle and driver to belong to one account. |
+| owner_id | uuid | no |  | FK drivers; FK trips | Forces trip, vehicle and driver to belong to one company. |
 | driver_id | uuid | no |  | FK drivers |  |
 | occupied | tstzrange | no |  | FK trips | Follows trips.occupied through the cascading foreign key, so rescheduling a trip re-checks the driver for overlaps. |
 | status | text | no | `'ASSIGNED'::text` |  |  |
@@ -697,7 +719,7 @@ Reserves the owner as driver for the period of each trip, across all of that own
 | ended_at | timestamp with time zone | yes |  |  |  |
 
 - Overlap rule: `EXCLUDE USING gist (driver_id WITH =, occupied WITH &&) WHERE ((status = ANY (ARRAY['ASSIGNED'::text, 'ACKNOWLEDGED'::text, 'ON_TRIP'::text])))`
-- Check: `CHECK ((status = ANY (ARRAY['ASSIGNED'::text, 'ACKNOWLEDGED'::text, 'PAUSED'::text, 'ON_TRIP'::text, 'COMPLETED'::text, 'RELEASED'::text])))`
+- Check: `CHECK ((status = ANY (ARRAY['ASSIGNED'::text, 'ACKNOWLEDGED'::text, 'PAUSED'::text, 'ON_TRIP'::text, 'COMPLETED'::text, 'REPLACED'::text, 'RELEASED'::text])))`
 
 ### trip_mode_overrides
 
@@ -715,6 +737,26 @@ Authorization for the rare case of reopening a locked mode. It must be written i
 
 - Check: `CHECK ((length(TRIM(BOTH FROM reason)) >= 10))`
 
+### driver_assignment_history
+
+Append-only record of vehicle-level and trip-level driver changes.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| trip_id | uuid | yes |  | FK trips |  |
+| vehicle_id | uuid | yes |  | FK vehicles |  |
+| action | text | no |  |  |  |
+| previous_driver_id | uuid | yes |  | FK drivers |  |
+| new_driver_id | uuid | yes |  | FK drivers |  |
+| reason | text | yes |  |  |  |
+| performed_by | uuid | no |  | FK users |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK (((action <> 'REPLACE'::text) OR ((previous_driver_id IS NOT NULL) AND (new_driver_id IS NOT NULL) AND (reason IS NOT NULL))))`
+- Check: `CHECK (((trip_id IS NOT NULL) OR (vehicle_id IS NOT NULL)))`
+- Check: `CHECK ((action = ANY (ARRAY['ASSIGN'::text, 'REPLACE'::text, 'RELEASE'::text, 'SET_PRIMARY'::text, 'ADD_BACKUP'::text, 'REMOVE'::text])))`
+
 ## scheduledservices
 
 ### scheduled_services
@@ -724,9 +766,10 @@ Recurring service definition. It holds no inventory; each generated trip has its
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
-| owner_id | uuid | no |  | FK owners; FK vehicles |  |
+| owner_id | uuid | no |  | FK drivers; FK owners; FK vehicles |  |
 | route_id | uuid | no |  | FK routes |  |
 | default_vehicle_id | uuid | no |  | FK vehicles |  |
+| default_driver_id | uuid | yes |  | FK drivers |  |
 | departure_local_time | time without time zone | no |  |  | Asia/Colombo wall-clock time. |
 | weekdays | smallint[] | no |  |  | ISO weekdays, 1 = Monday. Daily is all seven. |
 | starts_on | date | no |  |  |  |
@@ -816,15 +859,16 @@ One decision to move customers from a trip with few bookings to another trip on 
 | from_trip_id | uuid | no |  | FK trips |  |
 | to_trip_id | uuid | no |  | FK trips |  |
 | requested_by | uuid | no |  | FK users |  |
-| requested_as | text | no |  |  |  |
+| requested_as | text | no |  |  | CUSTOMER: somebody who was moved chose another trip instead. |
 | reason | text | no |  |  |  |
 | deadline_rule_id | uuid | no |  | FK business_rules |  |
 | split_rule_id | uuid | no |  | FK business_rules |  |
+| refusal_rule_id | uuid | no |  | FK business_rules | The refusal terms the customers were told. Later rule changes do not affect them. |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
 - Unique: `UNIQUE (id, from_trip_id, to_trip_id)`
 - Check: `CHECK ((from_trip_id <> to_trip_id))`
-- Check: `CHECK ((requested_as = ANY (ARRAY['OWNER'::text, 'ADMIN'::text])))`
+- Check: `CHECK ((requested_as = ANY (ARRAY['OWNER'::text, 'ADMIN'::text, 'CUSTOMER'::text])))`
 
 ### booking_transfers
 
@@ -853,17 +897,22 @@ One moved booking and how its unchanged price is divided. Append-only.
 
 ### transfer_responses
 
-The customer answer to a transfer. A refusal needs a TRANSFER_REFUSAL rule, which decides the refund.
+The customer answer to a transfer: agree, travel on another trip, or refuse and get a refund. No row means the customer has not answered.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | booking_transfer_id | uuid | no |  | PK; FK booking_transfers |  |
 | response | text | no |  |  |  |
-| refusal_rule_id | uuid | yes |  | FK business_rules |  |
+| replacement_id | uuid | yes |  | FK booking_transfers | The move to the trip that the customer chose instead. |
+| refund_amount | numeric(12,2) | yes |  |  |  |
+| responded_by | uuid | yes |  | FK users | Null when the time ran out and the terms say that silence means a refund. |
 | responded_at | timestamp with time zone | no | `now()` |  |  |
 
-- Check: `CHECK (((response = 'ACCEPTED'::text) OR (refusal_rule_id IS NOT NULL)))`
-- Check: `CHECK ((response = ANY (ARRAY['ACCEPTED'::text, 'REFUSED'::text])))`
+- Unique: `UNIQUE (replacement_id)`
+- Check: `CHECK (((response = 'OTHER_TRIP'::text) = (replacement_id IS NOT NULL)))`
+- Check: `CHECK (((response = 'REFUSED'::text) = (refund_amount IS NOT NULL)))`
+- Check: `CHECK ((refund_amount >= (0)::numeric))`
+- Check: `CHECK ((response = ANY (ARRAY['ACCEPTED'::text, 'OTHER_TRIP'::text, 'REFUSED'::text])))`
 
 ## privatehire
 
@@ -1322,7 +1371,7 @@ Message texts. A test fails when a customer-facing code lacks one of the three l
 
 ### roles
 
-PASSENGER, OWNER, SUPPORT, FINANCE, ADMIN. The registered owner is also the driver, so there is no driver role.
+PASSENGER, OWNER, DRIVER, SUPPORT, FINANCE, ADMIN. One user can be both owner and driver.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|

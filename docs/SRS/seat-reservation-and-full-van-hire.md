@@ -1,6 +1,6 @@
 # Seat reservation, full van hire and business rules
 
-Requirements from the project owner, 30 December 2026. They add to the master brief and win where the two differ. The second message of the same day is included: no minimum number of seats, and one account for owner and driver. Payments and payouts have [their own document](../payments/payments-and-payouts.md). The database part is designed and tested; the application code follows in the phases named below.
+Requirements from the project owner, 30 December 2026. They add to the master brief and win where the two differ. The later messages of the same day are included: no minimum number of seats, company accounts with several vans, and the right to refuse a move. Payments and payouts have [their own document](../payments/payments-and-payouts.md). The database part is designed and tested; the application code follows in the phases named below.
 
 ## 1. Two booking sections, one availability
 
@@ -44,6 +44,25 @@ For example, Nila Travels has 2 of 11 seats booked and Jana Travels has 9 of 11 
 | T7 | A transfer is possible until 3 hours before departure, counted from the earlier of the two trips |
 | T8 | Transfers and new bookings at the same moment can never overbook a van |
 
+### When the customer does not agree
+
+The move takes effect at once, so the customer has a sure seat. The message offers three answers:
+
+| Answer | What happens |
+|---|---|
+| Accept | Nothing more to do |
+| Choose another trip | Any trip on the same route and day with enough free seats, at the price already paid |
+| Refuse | The booking is cancelled and the money is paid back |
+
+| No. | Rule |
+|---|---|
+| F1 | Only the customer can answer, once for each move |
+| F2 | A refusal pays back the percentage in the policy. No company and no commission keeps any of the refunded part |
+| F3 | On another trip the customer still pays the original price. The money is divided again as in T1 and T4 |
+| F4 | The answer is possible until the set number of hours before departure |
+| F5 | The policy that was in force at the move applies, even if an admin changes it later |
+| F6 | The policy says what silence means: travelling on the new trip, or a refund |
+
 ### The money
 
 | | Nila to Jana, Jana is cheaper | Nila to Jana, Jana is dearer |
@@ -66,7 +85,7 @@ If the customer pays cash, Jana's driver collects LKR 4,800 and Jana owes the pl
 | Transfer deadline | 3 hours before departure | `TRANSFER_DEADLINE` |
 | Dividing the price difference | All of it to the platform | `TRANSFER_SPLIT` |
 | Cash payment | Off | `CASH_PAYMENT` |
-| Refusing a transfer | **Not decided** | `TRANSFER_REFUSAL` |
+| Refusing a transfer | Allowed. *Suggested:* 100% back, another trip is offered, answer until 1 hour before departure, silence means travelling | `TRANSFER_REFUSAL` |
 
 A rule can apply to everyone, to one company or to one product. The most specific one wins.
 
@@ -85,7 +104,7 @@ The transfer deadline and the division of the difference are the rules in force 
 | Business rules, with admin screen | 3, right after login and roles |
 | Seat Reservation section, shared calendar | 8 and 9 |
 | Full Van Hire section, pausing and withdrawing seat trips | 10 |
-| Trips with few bookings, transfers | 11 |
+| Trips with few bookings, transfers, refusing a transfer | 11 |
 | Dividing the money, payouts | 12 |
 | Messages to moved customers. **Transfers are switched on only then** | 14 |
 
@@ -94,7 +113,7 @@ The transfer deadline and the division of the difference are the rules in force 
 | Question | Until answered |
 |---|---|
 | Does the 10% commission also apply to a transferred seat? | No, because the examples give Jana the full LKR 4,400. With commission, Jana would get LKR 3,960 and the platform LKR 840 |
-| May a customer refuse the transfer and get a full refund? | The answer is stored, but nothing can be refused before the rule is set |
+| Are the suggested values for refusing a transfer right? | The suggested values apply. An admin can change them at any time |
 
 ## 6. Assumptions
 

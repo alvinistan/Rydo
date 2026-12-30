@@ -19,7 +19,8 @@ First areas: Jaffna, Colombo and Bandaranaike International Airport.
 | User | App | Does |
 |---|---|---|
 | Passenger | Android, web | Searches, books, pays, travels, reviews |
-| Owner, who is also the driver | Android, web | One account: registers vans and a bank account, sells trips, drives, checks tickets, shares location during trips, receives payouts |
+| Owner | Web, Android | Runs the company account: registers vans, drivers and a bank account, sells trips, receives payouts. May also drive with the same login |
+| Driver | Android | Own login: drives assigned trips, checks tickets, collects cash where allowed, shares location during trips |
 | Support, finance, admin | Web | Verifies, resolves, refunds, settles, configures |
 
 ## Rules that must always hold
@@ -37,14 +38,14 @@ First areas: Jaffna, Colombo and Bandaranaike International Airport.
 | R9 | An expired booking never takes a seat silently | 11 |
 | R10 | Cash due is not shown as cash collected | 12 |
 | R11 | An owner never sees or changes another owner's data | 3 onwards |
-| R12 | The driver is the registered owner. Moving customers to another van is recorded, and they are told | 6, 11, 14 |
+| R12 | Every driver change is audited, and affected people are told | 6, 14 |
 | R13 | An extra charge is payable only after the passenger approves it | 10 |
 | R14 | A ticket boards once | 11 |
 | R15 | Location is shared only during an active trip | 14 |
 | R16 | An unverified vehicle cannot be sold | 5, 8 |
 | R17 | A backup can be restored | 16 |
 
-R1 to R17 match the 17 mandatory scenarios of the brief. The rules for the two booking sections (H1 to H4), transfers (T1 to T8) and business rules (B1 to B3) are in [Seat reservation, full van hire and business rules](seat-reservation-and-full-van-hire.md). The rules for money (P1 to P15) are in [Payments and payouts](../payments/payments-and-payouts.md).
+R1 to R17 match the 17 mandatory scenarios of the brief. The rules for the two booking sections (H1 to H4), transfers (T1 to T8), refusing a transfer (F1 to F6) and business rules (B1 to B3) are in [Seat reservation, full van hire and business rules](seat-reservation-and-full-van-hire.md). The rules for vans and drivers (V1 to V3) and money (P1 to P15) are in [Payments and payouts](../payments/payments-and-payouts.md).
 
 ## Quality
 

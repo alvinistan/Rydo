@@ -1,4 +1,4 @@
-/** Trips, booking mode, the owner's timetable, search, start and completion. */
+/** Trips, booking mode, trip drivers, the timetable of each van, search, start and completion. */
 @ApplicationModule(allowedDependencies = {
     "common",
     "owners",

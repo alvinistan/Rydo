@@ -16,6 +16,6 @@ First version, Phase 1.
 ## Rules
 
 - The database is never replaced by an in-memory one, because the protection of seats and assignments lives in PostgreSQL.
-- Rules R1 to R17, H1 to H4, T1 to T8, B1 to B3 and P1 to P15 of the [requirements](../SRS/SRS.md) are tested through the API in the phase that builds them. Those about simultaneous actions are tested with simultaneous requests.
+- Rules R1 to R17, H1 to H4, T1 to T8, F1 to F6, B1 to B3, V1 to V3 and P1 to P15 of the [requirements](../SRS/SRS.md) are tested through the API in the phase that builds them. Those about simultaneous actions are tested with simultaneous requests.
 - A phase ends only when all tests pass in CI.
 - Load, security and restore tests follow in Phase 16.

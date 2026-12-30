@@ -112,16 +112,17 @@ def confirm(c, trip, user, h):
     return b
 
 
-def transfer(c, bookings, source, target, requested_as="ADMIN"):
+def transfer(c, bookings, source, target, requested_as="ADMIN", by=None):
     """Moves seat bookings to another trip. The price, payment and reference of each booking stay the same."""
     c.execute("SELECT 1 FROM trips WHERE id IN (%s,%s) ORDER BY id FOR UPDATE", (source, target))
     declared, locked = c.execute("SELECT declared_mode, locked_mode FROM trips WHERE id=%s", (target,)).fetchone()
     if "PRIVATE_ONLY" in (declared, locked):
         return "MODE_CLOSED"
-    t = one(c, """INSERT INTO trip_transfers(from_trip_id,to_trip_id,requested_by,requested_as,reason,deadline_rule_id,split_rule_id)
+    t = one(c, """INSERT INTO trip_transfers(from_trip_id,to_trip_id,requested_by,requested_as,reason,deadline_rule_id,split_rule_id,refusal_rule_id)
                   SELECT a.id,%s,%s,%s,'Few bookings',(business_rule('TRANSFER_DEADLINE',a.owner_id,a.product_type,now())).id,
-                    (business_rule('TRANSFER_SPLIT',a.owner_id,a.product_type,now())).id FROM trips a WHERE a.id=%s RETURNING id""",
-            target, user, requested_as, source)
+                    (business_rule('TRANSFER_SPLIT',a.owner_id,a.product_type,now())).id,
+                    (business_rule('TRANSFER_REFUSAL',a.owner_id,a.product_type,now())).id FROM trips a WHERE a.id=%s RETURNING id""",
+            target, by or user, requested_as, source)
     for b in bookings:
         seats = one(c, "SELECT count(*) FROM booking_seats WHERE booking_id=%s AND trip_id=%s AND released_at IS NULL", b, source)
         c.execute("""INSERT INTO booking_transfers(transfer_id,booking_id,from_trip_id,to_trip_id,seat_count,customer_amount,receiver_list_amount,
@@ -231,14 +232,23 @@ admin = one(root, "INSERT INTO users(phone) VALUES ('+94770000099') RETURNING id
 own, driver_of = {}, {}  # vehicle or trip -> owner, owner -> driver
 
 
-def account(status="VERIFIED", state="ACTIVE", licence="2035-01-01"):
-    """A registered owner, who is also the driver."""
+def driver(o, u=None, status="VERIFIED", state="ACTIVE", licence="2035-01-01", login=True):
+    """A driver of a company, with an own login unless u is the login of the owner."""
+    n = next(ids)
+    if login and not u:
+        u = one(root, "INSERT INTO users(phone) VALUES (%s) RETURNING id", f"+9477{n:07}")
+    d = one(root, """INSERT INTO drivers(owner_id,user_id,full_name,phone,licence_number,licence_class,licence_expires_on,verification_status,account_status)
+                     VALUES (%s,%s,'D','x',%s,'B',%s,%s,%s) RETURNING id""", o, u, f"L{n}", licence, status, state)
+    root.commit()
+    return d
+
+
+def account(**kw):
+    """A company account whose owner is also its first driver."""
     n = next(ids)
     u = one(root, "INSERT INTO users(phone) VALUES (%s) RETURNING id", f"+9476{n:07}")
     o = one(root, "INSERT INTO owners(user_id,owner_type,display_name,legal_name,contact_phone) VALUES (%s,'INDIVIDUAL','A','A','x') RETURNING id", u)
-    driver_of[o] = one(root, """INSERT INTO drivers(owner_id,full_name,phone,licence_number,licence_class,licence_expires_on,verification_status,account_status)
-                                VALUES (%s,'D','x',%s,'B',%s,%s,%s) RETURNING id""", o, f"L{n}", licence, status, state)
-    root.commit()
+    driver_of[o] = driver(o, u, **kw)
     return o
 
 
@@ -300,7 +310,7 @@ refused("16 an unverified vehicle cannot be published", errors.CheckViolation, (
 refused("16 VERIFIED needs a verified capacity", errors.CheckViolation, ("UPDATE vehicles SET verification_status='VERIFIED' WHERE id=%s", vu))
 refused("   a trip without a driver cannot be published", errors.CheckViolation, ("UPDATE trips SET status='PUBLISHED' WHERE id=%s", draft(vehicle())))
 
-print("Owner as driver")
+print("Vans, drivers and trips")
 
 
 def second_trip(hour=2, **kw):
@@ -308,19 +318,30 @@ def second_trip(hour=2, **kw):
     return (ASSIGN, driver_of[o], user, draft(vehicle(o), hour))
 
 
-refused("2  an owner with two vans cannot drive both at once", errors.ExclusionViolation, (ASSIGN, d, user, draft(vehicle(own[v]), 2)))
-refused("3  one van cannot be on overlapping trips", errors.ExclusionViolation, (ASSIGN, d, user, draft(v, 4)))
+company = own[v]; v2, d2 = vehicle(company), driver(company)
+refused("2  one driver cannot drive two vans at once", errors.ExclusionViolation, (ASSIGN, d, user, draft(v2, 2)))
+t2 = draft(v2, 2); root.execute(ASSIGN, (d2, user, t2))
+check("V1 a second van with its own driver runs at the same time", root.execute("UPDATE trips SET status='PUBLISHED' WHERE id=%s", (t2,)).rowcount == 1); root.commit()
+same = draft(v, 4); root.execute(ASSIGN, (driver(company), user, same)); root.commit()
+refused("3  one van cannot be on overlapping trips", errors.ExclusionViolation, ("UPDATE trips SET status='PUBLISHED' WHERE id=%s", same))
 refused("4  an unverified driver is refused", errors.CheckViolation, second_trip(status="PENDING"))
 refused("5  a suspended driver is refused", errors.CheckViolation, second_trip(state="SUSPENDED"))
 refused("   a licence that expires before the trip is refused", errors.CheckViolation, second_trip(licence=BASE - datetime.timedelta(days=20)))
-refused("11 another owner cannot be the driver", errors.ForeignKeyViolation, (ASSIGN, d, user, draft(vehicle(), 60)))
-refused("   an owner account has one driver only", errors.UniqueViolation,
-        ("INSERT INTO drivers(owner_id,full_name,phone,licence_number,licence_class,licence_expires_on) VALUES (%s,'E','x','E','B','2035-01-01')", own[v]))
-refused("   a person has one owner account only", errors.UniqueViolation,
-        ("INSERT INTO owners(user_id,owner_type,display_name,legal_name,contact_phone) SELECT user_id,'INDIVIDUAL','E','E','x' FROM owners WHERE id=%s", own[v]))
+refused("V2 a driver without a login is refused", errors.CheckViolation, (ASSIGN, driver(company, login=False), user, draft(vehicle(company), 60)))
+refused("11 a driver of another company is refused", errors.ForeignKeyViolation, (ASSIGN, d, user, draft(vehicle(), 60)))
+refused("   a person has one company account only", errors.UniqueViolation,
+        ("INSERT INTO owners(user_id,owner_type,display_name,legal_name,contact_phone) SELECT user_id,'INDIVIDUAL','E','E','x' FROM owners WHERE id=%s", company))
+MAIN = "INSERT INTO vehicle_driver_assignments(owner_id,vehicle_id,driver_id,assignment_role,effective,assigned_by) VALUES (%s,%s,%s,%s,tstzrange(now(),NULL),%s)"
+root.execute(MAIN, (company, v, d, "PRIMARY", user)); root.commit()
+refused("V3 a van has one main driver", errors.ExclusionViolation, (MAIN, company, v, d2, "PRIMARY", user))
+refused("V3 a driver is the main driver of one van", errors.ExclusionViolation, (MAIN, company, v2, d, "PRIMARY", user))
+with connect() as c: check("V3 the same driver can be the backup of another van", c.execute(MAIN, (company, v2, d, "BACKUP", user)).rowcount == 1)
+refused("12 assignment history cannot be edited", errors.RestrictViolation,
+        ("INSERT INTO driver_assignment_history(trip_id,action,new_driver_id,performed_by) VALUES (%s,'ASSIGN',%s,%s)", t, d, user),
+        ("DELETE FROM driver_assignment_history",))
 later, lv, ld = published(48)
 early = draft(vehicle(own[lv]), 0); root.execute(ASSIGN, (ld, user, early)); root.commit()
-refused("2  rescheduling into the owner's other trip is refused", errors.ExclusionViolation,
+refused("2  rescheduling into the driver's other trip is refused", errors.ExclusionViolation,
         ("""UPDATE trips SET departs_at=departs_at+interval '44 hours', arrives_at=arrives_at+interval '44 hours',
             occupied=tstzrange(lower(occupied)+interval '44 hours', upper(occupied)+interval '44 hours') WHERE id=%s""", early))
 o = account(); vans = [vehicle(o), vehicle(o)]; drafts = [draft(vans[i % 2], 1) for i in range(20)]
@@ -328,7 +349,7 @@ def offer(c, i):
     c.execute(ASSIGN, (driver_of[o], user, drafts[i]))
     return c.execute("UPDATE trips SET status='PUBLISHED' WHERE id=%s", (drafts[i],)).rowcount
 r = race(20, offer)
-check("3  20 simultaneous overlapping trips on two vans of one owner: one wins", r.count(1) == 1, f"{r.count(1)} won")
+check("3  20 simultaneous overlapping trips of one driver on two vans: one wins", r.count(1) == 1, f"{r.count(1)} won")
 both = 0
 for _ in range(10):
     o = account(); at = draft(vehicle(o), 1)
@@ -500,8 +521,67 @@ with connect() as c: c.execute("INSERT INTO business_rules(rule_key,owner_id,val
 RATE = "SELECT ((business_rule('COMMISSION',%s,'SCHEDULED',now()+make_interval(days=>%s))).value->>'percent')::numeric"
 with connect() as c: check("B3 a planned rule for one company starts on its date and for that company only",
                            [one(c, RATE, *x) for x in ((owner, 0), (owner, 8), (owner2, 8))] == [12, 8, 12])
-refused("   a refusal needs a rule that says what is refunded", errors.CheckViolation,
-        ("INSERT INTO transfer_responses(booking_transfer_id,response) SELECT id,'REFUSED' FROM booking_transfers LIMIT 1",))
+
+print("Refusing a transfer")
+ANSWER = "INSERT INTO transfer_responses(booking_transfer_id,response,refund_amount,replacement_id,responded_by) VALUES (%s,%s,%s,%s,%s)"
+LAST = "SELECT id FROM booking_transfers WHERE booking_id=%s ORDER BY created_at DESC LIMIT 1"
+
+
+def moved(hour=100):
+    """A customer who paid 4,800 and was moved to a 4,400 trip."""
+    a, _, _ = published(hour, "SEAT_ONLY", 11, 4800); z, _, _ = published(hour + 1, "SEAT_ONLY", 11, 4400)
+    with connect() as c: k = confirm(c, a, user, hold(c, a, user, [1])); split(c, k)
+    with connect() as c: transfer(c, [k], a, z); split(c, k); return k, z, one(c, LAST, k)
+
+
+k, z, m = moved()
+refused("F1 only the customer can answer", errors.CheckViolation, (ANSWER, m, "REFUSED", 4800, None, admin))
+refused("F2 a wrong refund is refused", errors.CheckViolation, (ANSWER, m, "REFUSED", 2400, None, user))
+def refuse(c, i):
+    c.execute(ANSWER, (m, "REFUSED", 4800, None, user))
+    c.execute("UPDATE trip_seats SET state='AVAILABLE',booking_id=NULL WHERE booking_id=%s", (k,))
+    c.execute("UPDATE booking_seats SET released_at=now() WHERE booking_id=%s AND released_at IS NULL", (k,))
+    c.execute("UPDATE bookings SET status='CANCELLED' WHERE id=%s", (k,)); split(c, k, 0)
+    return "REFUNDED"
+r = race(10, refuse)
+check("F2 a refusal pays back the full 4,800 once, also when sent 10 times", r.count("REFUNDED") == 1)
+with connect() as c: check("F2 then no company and no commission keeps any of it",
+                           c.execute("SELECT sum(customer_amount),sum(provider_net),sum(commission_amount),sum(platform_difference) FROM commissions WHERE booking_id=%s", (k,)).fetchone() == (0, 0, 0, 0))
+k, z, m = moved(); other, _, _ = published(102, "SEAT_ONLY", 11, 5200)
+stranger_id = one(root, "SELECT user_id FROM owners WHERE id=%s", owner); root.commit()
+try:
+    with connect() as c: transfer(c, [k], z, other, "CUSTOMER", stranger_id)
+except errors.CheckViolation: check("F3 nobody else can choose another trip for the customer", True)
+else: check("F3 nobody else can choose another trip for the customer", False)
+with connect() as c:
+    transfer(c, [k], z, other, "CUSTOMER"); got = split(c, k)
+    c.execute(ANSWER, (m, "OTHER_TRIP", None, one(c, LAST, k), user))
+check("F3 the customer picks another trip at 5,200 and still pays 4,800", got == (own[other], 4800, 4800, 0, 0))
+try:
+    with connect() as c: transfer(c, [k], other, z, "CUSTOMER")
+except errors.CheckViolation: check("F3 the choice is offered once per move", True)
+else: check("F3 the choice is offered once per move", False)
+k, z, m = moved(); depart_in(61, z)
+with connect() as c: check("F4 a refusal 1 hour and 1 minute before departure works", c.execute(ANSWER, (m, "REFUSED", 4800, None, user)).rowcount == 1)
+k, z, m = moved(); depart_in(59, z)
+refused("F4 a refusal 59 minutes before departure is too late", errors.CheckViolation, (ANSWER, m, "REFUSED", 4800, None, user))
+refused("F6 silence means travelling on the new trip", errors.CheckViolation, (ANSWER, m, "REFUSED", 4800, None, None))
+k, z, m = moved()
+with connect() as c:
+    c.execute("UPDATE business_rules SET effective=tstzrange(lower(effective),now()) WHERE rule_key='TRANSFER_REFUSAL'")
+    c.execute("INSERT INTO business_rules(rule_key,value,effective) VALUES ('TRANSFER_REFUSAL',%s,tstzrange(now(),NULL))", (Json({"allowed": True, "refundPercent": 80, "offerOtherTrip": False, "answerUntilHours": 1, "withoutAnswer": "REFUND"}),))
+with connect() as c: check("F5 after the admin changes the policy, customers moved earlier keep their 100%", c.execute(ANSWER, (m, "REFUSED", 4800, None, user)).rowcount == 1)
+k, z, m = moved()
+with connect() as c: check("F5 customers moved later get the new 80%", c.execute(ANSWER, (m, "REFUSED", 3840, None, user)).rowcount == 1)
+k, z, m = moved()
+refused("F6 no automatic refund while the customer can still answer", errors.CheckViolation, (ANSWER, m, "REFUSED", 3840, None, None))
+depart_in(59, z)
+with connect() as c: check("F6 an admin can make silence mean a refund", c.execute(ANSWER, (m, "REFUSED", 3840, None, None)).rowcount == 1)
+k, z, m = moved(); other, _, _ = published(102, "SEAT_ONLY", 11, 4400)
+try:
+    with connect() as c: transfer(c, [k], z, other, "CUSTOMER")
+except errors.CheckViolation: check("F5 the admin can switch off the choice of another trip", True)
+else: check("F5 the admin can switch off the choice of another trip", False)
 
 print("Money")
 t = engine_trip
