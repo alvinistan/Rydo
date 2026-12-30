@@ -17,19 +17,25 @@ owner = {t: m for m, d in modules.items() for t in d["tables"]}
 c = psycopg.connect(sys.argv[1])
 
 tables = c.execute("""SELECT relname, obj_description(oid) FROM pg_class
-  WHERE relnamespace='public'::regnamespace AND relkind IN ('r','p') AND relname<>'spatial_ref_sys' ORDER BY 1""").fetchall()
+  WHERE relnamespace='public'::regnamespace AND relkind IN ('r','p') AND relname<>'spatial_ref_sys'""").fetchall()
 columns = c.execute("""SELECT c.relname, a.attname, format_type(a.atttypid,a.atttypmod), a.attnotnull,
     pg_get_expr(d.adbin,d.adrelid), col_description(c.oid,a.attnum),
     EXISTS (SELECT 1 FROM pg_constraint k WHERE k.conrelid=c.oid AND k.contype='p' AND a.attnum=ANY(k.conkey)),
     EXISTS (SELECT 1 FROM pg_constraint k WHERE k.conrelid=c.oid AND k.contype='f' AND a.attnum=ANY(k.conkey))
   FROM pg_class c JOIN pg_attribute a ON a.attrelid=c.oid LEFT JOIN pg_attrdef d ON d.adrelid=c.oid AND d.adnum=a.attnum
-  WHERE c.relnamespace='public'::regnamespace AND c.relkind IN ('r','p') AND a.attnum>0 ORDER BY 1, a.attnum""").fetchall()
+  WHERE c.relnamespace='public'::regnamespace AND c.relkind IN ('r','p') AND a.attnum>0 ORDER BY a.attnum""").fetchall()
 fks = c.execute("""SELECT DISTINCT conrelid::regclass::text, confrelid::regclass::text,
     (SELECT string_agg(attname, ', ' ORDER BY ord) FROM unnest(conkey) WITH ORDINALITY k(n,ord) JOIN pg_attribute ON attrelid=conrelid AND attnum=n),
     (SELECT bool_and(attnotnull) FROM pg_attribute WHERE attrelid=conrelid AND attnum=ANY(conkey))
-  FROM pg_constraint WHERE contype='f' AND conparentid=0 AND connamespace='public'::regnamespace ORDER BY 1,2,3""").fetchall()
+  FROM pg_constraint WHERE contype='f' AND conparentid=0 AND connamespace='public'::regnamespace""").fetchall()
 rules = c.execute("""SELECT conrelid::regclass::text, contype, pg_get_constraintdef(oid) FROM pg_constraint
-  WHERE connamespace='public'::regnamespace AND contype IN ('u','c','x') AND conrelid<>0 AND conparentid=0 ORDER BY 1, contype DESC, conname""").fetchall()
+  WHERE connamespace='public'::regnamespace AND contype IN ('u','c','x') AND conrelid<>0 AND conparentid=0""").fetchall()
+
+# Sorted here and not in SQL, because PostgreSQL sorts text differently on servers with different languages.
+tables.sort()
+columns.sort(key=lambda row: row[0])  # keeps the column order inside each table
+fks.sort()
+rules.sort(key=lambda row: (row[0], -ord(row[1]), row[2]))
 
 problems = [f"{t}: no module" for t, _ in tables if t not in owner] + [f"{t}: no comment" for t, d in tables if not d]
 problems += [f"{t}: in modules.json but not in the schema" for t in owner if t not in dict(tables)]

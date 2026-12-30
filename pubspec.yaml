@@ -1,0 +1,9 @@
+# Dart workspace: one dependency lock for the mobile apps and their shared package.
+name: marketplace_workspace
+publish_to: none
+environment:
+  sdk: ^3.14.4
+workspace:
+  - apps/driver-mobile
+  - apps/passenger-mobile
+  - packages/mobile-core

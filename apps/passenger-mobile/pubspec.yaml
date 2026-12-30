@@ -1,0 +1,21 @@
+name: passenger_mobile
+description: Passenger app of the marketplace.
+version: 0.1.0+1
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  mobile_core:
+    path: ../../packages/mobile-core
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

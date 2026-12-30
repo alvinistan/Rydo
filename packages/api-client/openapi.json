@@ -1,0 +1,65 @@
+{
+  "components" : {
+    "schemas" : {
+      "PublicConfig" : {
+        "properties" : {
+          "brandName" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "example" : "LKR",
+            "type" : "string"
+          },
+          "languages" : {
+            "example" : [ "en", "ta", "si" ],
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "logoUrl" : {
+            "type" : "string"
+          },
+          "supportEmail" : {
+            "type" : "string"
+          },
+          "timeZone" : {
+            "example" : "Asia/Colombo",
+            "type" : "string"
+          }
+        },
+        "required" : [ "brandName", "currency", "languages", "timeZone" ],
+        "type" : "object"
+      }
+    }
+  },
+  "info" : {
+    "title" : "Vehicle marketplace API",
+    "version" : "v1"
+  },
+  "openapi" : "3.1.0",
+  "paths" : {
+    "/api/v1/config" : {
+      "get" : {
+        "operationId" : "getConfig",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublicConfig"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Public settings that every app loads at start",
+        "tags" : [ "Configuration" ]
+      }
+    }
+  },
+  "servers" : [ {
+    "url" : "/"
+  } ]
+}

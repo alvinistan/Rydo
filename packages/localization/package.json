@@ -1,0 +1,17 @@
+{
+  "name": "@marketplace/localization",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "generate": "node scripts/generate-arb.mjs",
+    "test": "node --test scripts/*.test.mjs"
+  },
+  "dependencies": {
+    "@marketplace/shared-types": "workspace:*"
+  }
+}

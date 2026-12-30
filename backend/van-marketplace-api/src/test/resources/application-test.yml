@@ -1,0 +1,6 @@
+spring:
+  datasource:
+    url: ${TEST_DATABASE_URL:jdbc:postgresql://localhost:5432/marketplace_test}
+marketplace:
+  brand:
+    name: Test Brand

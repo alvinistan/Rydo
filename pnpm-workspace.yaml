@@ -1,0 +1,7 @@
+packages:
+  - apps/*-web
+  - packages/api-client
+  - packages/design-system
+  - packages/localization
+  - packages/shared-types
+  - packages/web-core

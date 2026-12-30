@@ -1,0 +1,39 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/noto-sans-tamil";
+@import "@fontsource-variable/noto-sans-sinhala";
+
+@source "../../**/src/**/*.tsx";
+
+@theme {
+  --font-sans: "Inter Variable", "Noto Sans Tamil Variable", "Noto Sans Sinhala Variable", system-ui, sans-serif;
+
+  --color-navy: #12233f;
+  --color-blue: #2563eb;
+  --color-blue-dark: #1d4ed8;
+  --color-green: #16a36a;
+  --color-orange: #f59e0b;
+  /* Green and orange are too light for text on white, so text uses these darker shades. */
+  --color-green-text: #0b6b45;
+  --color-orange-text: #92500a;
+  --color-danger: #b42318;
+
+  --color-surface: #ffffff;
+  --color-canvas: #f5f7fb;
+  --color-line: #d8dfea;
+  --color-muted: #51607a;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-navy font-sans antialiased;
+  }
+  /* Tamil and Sinhala letters are taller than Latin ones. */
+  :lang(ta),
+  :lang(si) {
+    line-height: 1.7;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-blue;
+  }
+}

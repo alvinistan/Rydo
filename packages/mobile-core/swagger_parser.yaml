@@ -1,0 +1,7 @@
+swagger_parser:
+  schema_path: ../api-client/openapi.json
+  output_directory: lib/src/api
+  generation:
+    root_api_class_name: MarketplaceApi
+    http_client: dio
+    serializer: plain

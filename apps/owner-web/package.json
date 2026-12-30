@@ -1,0 +1,16 @@
+{
+  "name": "@marketplace/owner-web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc -p .",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@marketplace/design-system": "workspace:*",
+    "@marketplace/web-core": "workspace:*"
+  }
+}
