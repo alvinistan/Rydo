@@ -40,6 +40,7 @@ class CarTripSearch {
     private final JdbcClient jdbc;
     private final CarTripRepository trips;
     private final Approvals approvals;
+    private final CarOfferTerms terms;
     private final Places places;
     private final Owners owners;
     private final Drivers drivers;
@@ -47,11 +48,12 @@ class CarTripSearch {
     private final ZoneId zone;
 
     CarTripSearch(
-            JdbcClient jdbc, CarTripRepository trips, Approvals approvals, Places places, Owners owners, Drivers drivers, TripVehicles vehicles,
-            MarketplaceProperties properties) {
+            JdbcClient jdbc, CarTripRepository trips, Approvals approvals, CarOfferTerms terms, Places places, Owners owners, Drivers drivers,
+            TripVehicles vehicles, MarketplaceProperties properties) {
         this.jdbc = jdbc;
         this.trips = trips;
         this.approvals = approvals;
+        this.terms = terms;
         this.places = places;
         this.owners = owners;
         this.drivers = drivers;
@@ -92,7 +94,7 @@ class CarTripSearch {
         return new OfferDetail(
                 offer, stops, trips.seats(id).stream().map(seat -> new SeatView(seat.seatNo(), seat.label(), seat.free(), !seat.blocked())).toList(),
                 vehicles.featureValues(trip.vehicleId()).entrySet().stream().map(value -> new FeatureView(value.getKey(), value.getValue())).toList(),
-                LocalDate.ofInstant(since, zone));
+                LocalDate.ofInstant(since, zone), terms.of(trip.ownerId()).on(trip).lowestOffer());
     }
 
     private List<Offer> offers(List<Match> matches) {
@@ -109,6 +111,7 @@ class CarTripSearch {
         var names = places.byId(found.values().stream().flatMap(t -> Stream.of(t.originId(), t.destinationId())).collect(Collectors.toSet()));
         var profiles = CheckRecords.owners(jdbc);
         var approvedCars = CheckRecords.cars(jdbc);
+        var settings = found.values().stream().map(Trip::ownerId).distinct().collect(Collectors.toMap(id -> id, terms::of));
         return matches.stream().filter(match -> {
             var trip = found.get(match.tripId());
             // The owner or the car may have been suspended after the trip went on sale.
@@ -120,7 +123,8 @@ class CarTripSearch {
             return new Offer(
                     t.id(), shortName(people.get(t.driverId()).fullName()), car.title(), car.year(), car.airConditioned(), car.transmission(), car.luggagePieces(),
                     names.get(t.originId()).name(), names.get(t.destinationId()).name(), stop(stops.get(t.id()), match.pickupId()),
-                    stop(stops.get(t.id()), match.dropoffId()), t.openSeats(), t.freeSeats(), t.seatPrice(), t.negotiable(), t.bags(), t.bagKg(), t.wishes());
+                    stop(stops.get(t.id()), match.dropoffId()), t.openSeats(), t.freeSeats(), t.seatPrice(),
+                    settings.get(t.ownerId()).on(t).lowestOffer() != null, t.bags(), t.bagKg(), t.wishes());
         }).toList();
     }
 

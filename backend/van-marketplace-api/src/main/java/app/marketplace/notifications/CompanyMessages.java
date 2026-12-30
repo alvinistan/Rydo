@@ -4,6 +4,7 @@ import app.marketplace.bookings.BookingCancelled;
 import app.marketplace.bookings.BookingConfirmed;
 import app.marketplace.bookings.BookingMoved;
 import app.marketplace.carsharing.CarBookingConfirmed;
+import app.marketplace.carsharing.CarOfferMoved;
 import app.marketplace.common.config.MarketplaceProperties;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.drivers.DriverInvited;
@@ -86,6 +87,28 @@ class CompanyMessages {
             "ta", "உங்கள் காரில் இருக்கைகள் முன்பதிவாகி பணம் செலுத்தப்பட்டது: %s, ஏறும் நேரம் %s, இருக்கைகள் %s. முன்பதிவு %s.",
             "si", "ඔබේ කාරයේ ආසන වෙන් කර ගෙවා ඇත: %s, නැගීමේ වේලාව %s, ආසන %s. වෙන්කිරීම %s.");
 
+    /** Route, day and time, seats, price for a seat, until when. */
+    private static final Map<String, String> OFFER_NEW = Map.of(
+            "en", "New price offer for %s, %s: %s seat(s) at LKR %s each. Answer by %s in the app.",
+            "ta", "%s, %s பயணத்திற்குப் புதிய விலை முன்மொழிவு: %s இருக்கை(கள்), ஒன்றுக்கு LKR %s. %s க்குள் செயலியில் பதிலளிக்கவும்.",
+            "si", "%s, %s ගමනට නව මිල යෝජනාවක්: ආසන %s, එකකට LKR %s. %s ට පෙර යෙදුමෙන් පිළිතුරු දෙන්න.");
+    private static final Map<String, String> OFFER_COUNTERED = Map.of(
+            "en", "You got another price for %s, %s: %s seat(s) at LKR %s each. Answer by %s in the app.",
+            "ta", "%s, %s பயணத்திற்கு வேறொரு விலை வந்துள்ளது: %s இருக்கை(கள்), ஒன்றுக்கு LKR %s. %s க்குள் செயலியில் பதிலளிக்கவும்.",
+            "si", "%s, %s ගමනට වෙනත් මිලක් ලැබුණා: ආසන %s, එකකට LKR %s. %s ට පෙර යෙදුමෙන් පිළිතුරු දෙන්න.");
+    private static final Map<String, String> OFFER_ACCEPTED = Map.of(
+            "en", "The owner accepts your price for %s, %s: %s seat(s) at LKR %s each. Book and pay by %s. Until then the seats stay open to others.",
+            "ta", "%s, %s பயணத்திற்கான உங்கள் விலையை உரிமையாளர் ஏற்றார்: %s இருக்கை(கள்), ஒன்றுக்கு LKR %s. %s க்குள் பணம் செலுத்தவும். அதுவரை இருக்கைகள் மற்றவர்களுக்கும் திறந்திருக்கும்.",
+            "si", "%s, %s ගමන සඳහා ඔබේ මිල හිමිකරු පිළිගත්තා: ආසන %s, එකකට LKR %s. %s ට පෙර ගෙවන්න. එතෙක් ආසන අන් අයටද විවෘතයි.");
+    private static final Map<String, String> OFFER_ACCEPTED_BY_PASSENGER = Map.of(
+            "en", "The passenger accepts your price for %s, %s: %s seat(s) at LKR %s each. You get a message when they have paid.",
+            "ta", "%s, %s பயணத்திற்கான உங்கள் விலையைப் பயணி ஏற்றார்: %s இருக்கை(கள்), ஒன்றுக்கு LKR %s. பணம் செலுத்தியதும் செய்தி வரும்.",
+            "si", "%s, %s ගමන සඳහා ඔබේ මිල මගියා පිළිගත්තා: ආසන %s, එකකට LKR %s. ගෙවූ පසු පණිවිඩයක් ලැබේ.");
+    private static final Map<String, String> OFFER_REFUSED = Map.of(
+            "en", "Your price for %s, %s was refused: %s seat(s) at LKR %s each.",
+            "ta", "%s, %s பயணத்திற்கான உங்கள் விலை மறுக்கப்பட்டது: %s இருக்கை(கள்), ஒன்றுக்கு LKR %s.",
+            "si", "%s, %s ගමන සඳහා ඔබේ මිල ප්‍රතික්ෂේප විය: ආසන %s, එකකට LKR %s.");
+
     private static final Map<String, String> TRIP_CANCELLED = Map.of(
             "en", "%s cancelled your trip %s, %s. Booking %s: you get LKR %s back, the whole price.",
             "ta", "%s உங்கள் பயணத்தை ரத்து செய்துள்ளது: %s, %s. முன்பதிவு %s: முழுத் தொகையான LKR %s உங்களுக்குத் திரும்பக் கிடைக்கும்.",
@@ -161,6 +184,19 @@ class CompanyMessages {
                 event.reference(), event.route(user.locale()), pickup, event.registrationNumber(), event.seats())));
         accounts.find(event.ownerUserId()).ifPresent(user -> send(user.phone(), SEATS_SOLD.get(user.locale()).formatted(
                 event.route(user.locale()), pickup, event.seats(), event.reference())));
+    }
+
+    @TransactionalEventListener
+    void on(CarOfferMoved event) {
+        var texts = switch (event.move()) {
+            case OFFER -> OFFER_NEW;
+            case COUNTER -> OFFER_COUNTERED;
+            case ACCEPT -> event.toOwner() ? OFFER_ACCEPTED_BY_PASSENGER : OFFER_ACCEPTED;
+            case REFUSE -> OFFER_REFUSED;
+        };
+        accounts.find(event.receiverUserId()).ifPresent(user -> send(user.phone(), texts.get(user.locale()).formatted(
+                event.route(user.locale()), DAY_AND_TIME.format(event.departsAt().atZone(zone)), event.seats(), money(event.seatPrice()),
+                DAY_AND_TIME.format(event.until().atZone(zone)))));
     }
 
     @TransactionalEventListener

@@ -32,6 +32,9 @@ String rideErrorText(Texts texts, Object error) {
     'OWN_TRIP' => texts.errorRideOwn,
     'PRICE_CHANGED' => texts.errorRidePrice,
     'WOMEN_ONLY' => texts.rideAllWomenNeeded,
+    'OFFER_NOT_AGREED' || 'OFFER_NOT_FOUND' => texts.errorOfferOver,
+    'OFFER_BOOKED' => texts.errorOfferBooked,
+    'OFFER_SEATS_WRONG' => texts.errorOfferCount,
     'TRIP_HAS_BOOKINGS' => texts.errorRideKept,
     'REFUNDS_NOT_READY' => texts.errorRidePaid,
     'SAME_PLACE' => texts.errorTripSamePlace,
@@ -44,6 +47,22 @@ String rideErrorText(Texts texts, Object error) {
     _ => errorText(texts, error),
   };
 }
+
+/// The same codes as in apps/passenger-web/src/rides/offers.ts.
+String offerErrorText(Texts texts, Object error) => switch (errorCode(error)) {
+  'OFFER_OUT_OF_RANGE' => texts.errorOfferRange,
+  'OFFER_EXISTS' => texts.errorOfferExists,
+  'TOO_MANY_OFFERS' => texts.errorOfferMany,
+  'NOT_ENOUGH_SEATS' => texts.errorOfferSeats,
+  'NOT_YOUR_TURN' => texts.errorOfferTurn,
+  'NO_MORE_COUNTER_OFFERS' => texts.offerLastWord,
+  'OFFER_EXPIRED' || 'OFFER_CLOSED' => texts.errorOfferOver,
+  'OFFER_NOT_FOUND' => texts.notFoundTitle,
+  'NEGOTIATION_CLOSED' => texts.errorOfferFixed,
+  'PRICE_CHANGED' => texts.errorOfferChanged,
+  'OWN_TRIP' => texts.errorOfferOwn,
+  _ => rideErrorText(texts, error),
+};
 
 const wishList = CarJourneyWishesItem.values;
 

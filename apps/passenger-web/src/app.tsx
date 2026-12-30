@@ -20,6 +20,9 @@ import { CarCheckoutPage } from "./rides/car-checkout-page";
 import { CarPayPage } from "./rides/car-pay-page";
 import { CarRidesPage } from "./rides/car-rides-page";
 import { CarOfferPage } from "./rides/car-offer-page";
+import { MakeOfferPage } from "./rides/make-offer-page";
+import { PriceOfferPage } from "./rides/price-offer-page";
+import { PriceOffersPage } from "./rides/price-offers-page";
 import { CarsPage } from "./rides/cars-page";
 import { MyRidesPage } from "./rides/my-rides-page";
 import { NewRidePage } from "./rides/ride-form";
@@ -65,6 +68,11 @@ export const passengerApp: WebApp = {
     { path: "/cars", element: <CarsPage /> },
     { path: "/cars/:id", element: <CarOfferPage /> },
     { path: "/cars/:id/book", element: own(<CarCheckoutPage />) },
+    { path: "/cars/:id/offer", element: own(<MakeOfferPage />) },
+    { path: "/car-offers", element: own(<PriceOffersPage side="passenger" />) },
+    { path: "/car-offers/:id", element: own(<PriceOfferPage key="passenger" side="passenger" />) },
+    { path: "/share-your-car/offers", element: own(<PriceOffersPage side="owner" />) },
+    { path: "/share-your-car/offers/:id", element: own(<PriceOfferPage key="owner" side="owner" />) },
     { path: "/car-bookings/:id/pay", element: own(<CarPayPage />) },
     { path: "/car-bookings/:id", element: own(<CarBookingPage />) },
     { path: "/my-car-rides", element: own(<CarRidesPage />) },

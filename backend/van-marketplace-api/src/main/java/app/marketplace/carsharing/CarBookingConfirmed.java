@@ -9,6 +9,10 @@ public record CarBookingConfirmed(
         String reference, UUID passengerUserId, UUID ownerUserId, Places.Name from, Places.Name to, Instant pickupAt, String registrationNumber, String seats) {
 
     public String route(String language) {
+        return route(from, to, language);
+    }
+
+    static String route(Places.Name from, Places.Name to, String language) {
         return name(from, language) + " - " + name(to, language);
     }
 

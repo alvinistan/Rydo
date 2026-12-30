@@ -125,6 +125,11 @@ abstract class CompanySteps {
         return jdbc.sql("SELECT id::text FROM owners WHERE user_id = ?").param(person.id).query(String.class).single();
     }
 
+    /** Another number for every company, as in real life. An admin sees when two companies use the same account. */
+    static String accountNumber() {
+        return java.util.concurrent.ThreadLocalRandom.current().nextInt(200_000, 1_000_000) + "7890";
+    }
+
     ResultActions bank(Person person, String number) throws Exception {
         return as(person, post("/api/v1/owner/bank-accounts").content("""
                 {"bankCode": "7010", "branchCode": "012", "branchName": "Jaffna", "accountNumber": "%s", "holderName": "Sivan Kumar"}""".formatted(number)));
@@ -236,7 +241,7 @@ abstract class CompanySteps {
             upload(person, "/api/v1/owner/documents?type=" + type, PNG).andExpect(status().isCreated());
         }
         as(person, post("/api/v1/owner/submit")).andExpect(status().isOk());
-        bank(person, "1234567890").andExpect(status().isCreated());
+        bank(person, accountNumber()).andExpect(status().isCreated());
         var driver = invite(person, person);
         join(person);
         driverPapers(person);

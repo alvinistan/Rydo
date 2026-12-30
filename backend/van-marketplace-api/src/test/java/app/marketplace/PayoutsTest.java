@@ -138,7 +138,7 @@ class PayoutsTest extends TravelSteps {
         finished(owner, 4800);
         daily(owner, 0, true);
         upload(owner, "/api/v1/owner/documents?type=BANK_PROOF", PNG);
-        bank(owner, "1234567890").andExpect(status().isCreated());
+        bank(owner, accountNumber()).andExpect(status().isCreated());
         var company = company(owner);
         run();
         var payout = payout(owner);
@@ -259,7 +259,7 @@ class PayoutsTest extends TravelSteps {
     /** This company has an approved account and is paid every day. */
     private void rule(Person company, int minimum, boolean automatic) throws Exception {
         upload(company, "/api/v1/owner/documents?type=BANK_PROOF", PNG);
-        bank(company, "1234567890").andExpect(status().isCreated());
+        bank(company, accountNumber()).andExpect(status().isCreated());
         var account = jdbc.sql("SELECT id::text FROM owner_bank_accounts WHERE owner_id = ?").param(company(company)).query(String.class).single();
         decide("bank-accounts", account, "{\"approved\": true}").andExpect(status().isOk());
         daily(company, minimum, automatic);

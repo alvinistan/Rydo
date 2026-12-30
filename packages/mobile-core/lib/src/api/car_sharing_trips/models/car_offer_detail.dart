@@ -8,6 +8,9 @@ import 'car_trip_stop.dart';
 class CarOfferDetail {
   const CarOfferDetail({
     required this.features,
+
+    /// The lowest price that a passenger may offer for a seat. Missing when the price is fixed
+    this.lowestOffer,
     required this.offer,
     required this.ownerSince,
     required this.seats,
@@ -19,6 +22,9 @@ class CarOfferDetail {
     features: (json["features"] as List<Object?>)
         .map((item) => CarFeature.fromJson(item as Map<String, Object?>))
         .toList(),
+    lowestOffer: json.containsKey("lowestOffer")
+        ? json["lowestOffer"] as num
+        : null,
     offer: CarOffer.fromJson(json["offer"] as Map<String, Object?>),
     ownerSince: json["ownerSince"] as String,
     seats: (json["seats"] as List<Object?>)
@@ -35,6 +41,9 @@ class CarOfferDetail {
 
   final List<CarFeature> features;
 
+  /// The lowest price that a passenger may offer for a seat. Missing when the price is fixed
+  final num? lowestOffer;
+
   final CarOffer offer;
 
   final String ownerSince;
@@ -45,6 +54,7 @@ class CarOfferDetail {
 
   static const _knownKeys = <String>{
     "features",
+    "lowestOffer",
     "offer",
     "ownerSince",
     "seats",
@@ -57,6 +67,7 @@ class CarOfferDetail {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "features": this.features.map((item) => item.toJson()).toList(),
+    if (this.lowestOffer != null) "lowestOffer": this.lowestOffer,
     "offer": this.offer.toJson(),
     "ownerSince": this.ownerSince,
     "seats": this.seats.map((item) => item.toJson()).toList(),
