@@ -14,9 +14,19 @@ export function Private({ children }: { children: ReactElement }) {
   return session === "in" ? children : <Navigate to="/login" replace />;
 }
 
-/** In place of a page while its data is loading or could not be loaded. */
-export function Waiting({ error, retry, own }: { error?: unknown; retry: () => unknown; own?: Record<string, MessageKey> }) {
+type WaitingProps = { error?: unknown; retry: () => unknown; own?: Record<string, MessageKey>; part?: boolean };
+
+/** In place of a page while its data is loading or could not be loaded. With `part`, in place of one part of a page that has its own heading. */
+export function Waiting({ error, retry, own, part }: WaitingProps) {
   const { t } = useTranslation();
+  if (part) {
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <p className="text-muted">{t(error ? errorText(error, own) : "loading")}</p>
+        {Boolean(error) && <Button onClick={() => void retry()}>{t("tryAgain")}</Button>}
+      </div>
+    );
+  }
   if (!error) return <MessagePage title={t("loading")} />;
   return (
     <MessagePage title={t("errorTitle")}>
