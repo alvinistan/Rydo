@@ -6,6 +6,8 @@ import 'exports.dart'
     as clients
     show
         BusinessRulesAdminClient,
+        CarSharingClient,
+        CarSharingAdminClient,
         ConfigurationClient,
         LoginClient,
         MyAccountClient,
@@ -29,6 +31,11 @@ final class MarketplaceApi {
 
   late final clients.BusinessRulesAdminClient businessRulesAdmin =
       clients.BusinessRulesAdminClient(_client);
+  late final clients.CarSharingClient carSharing = clients.CarSharingClient(
+    _client,
+  );
+  late final clients.CarSharingAdminClient carSharingAdmin =
+      clients.CarSharingAdminClient(_client);
   late final clients.ConfigurationClient configuration =
       clients.ConfigurationClient(_client);
   late final clients.LoginClient login = clients.LoginClient(_client);

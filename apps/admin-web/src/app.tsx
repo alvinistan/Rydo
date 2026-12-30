@@ -1,4 +1,5 @@
 import type { WebApp } from "@marketplace/web-core";
+import { ApprovalsPage } from "./car-sharing/approvals-page";
 import { CataloguePage } from "./catalogue/catalogue-page";
 import { RulesHistoryPage } from "./rules/history-page";
 import { RulesPage } from "./rules/rules-page";
@@ -13,10 +14,12 @@ export const adminApp: WebApp = {
   navigation: [
     { to: "/vehicle-catalogue", label: "adminCatalogue" },
     { to: "/business-rules", label: "rules" },
+    { to: "/car-sharing/approvals", label: "adminCarSharingApprovals" },
   ],
   routes: [
     { path: "/vehicle-catalogue", element: <CataloguePage /> },
     { path: "/business-rules", element: <RulesPage /> },
     { path: "/business-rules/history", element: <RulesHistoryPage /> },
+    { path: "/car-sharing/approvals", element: <ApprovalsPage /> },
   ],
 };

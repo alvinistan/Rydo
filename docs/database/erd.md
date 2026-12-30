@@ -206,6 +206,13 @@ erDiagram
   owners ||--o{ vehicles : "owner_id"
   vehicle_categories ||--o{ vehicles : "category_id"
   vehicle_variants ||--o{ vehicles : "variant_id"
+  occupancies {
+    text resource_type PK
+    uuid resource_id
+    text service
+    uuid trip_id PK
+    tstzrange period
+  }
   vehicle_brands {
     uuid id PK
     text name
@@ -678,6 +685,281 @@ erDiagram
   }
 ```
 
+## Car Sharing
+
+```mermaid
+erDiagram
+  users ||--o{ cs_blocks : "blocked_id"
+  cs_bookings ||--o{ cs_booking_passengers : "booking_id"
+  business_rules ||--o{ cs_bookings : "cancellation_rule_id"
+  cs_offers |o--o{ cs_bookings : "offer_id, trip_id, passenger_id, seat_count"
+  cs_trip_stops |o--o{ cs_bookings : "dropoff_stop_id, trip_id"
+  cs_trips ||--o{ cs_bookings : "trip_id"
+  users ||--o{ cs_bookings : "passenger_id"
+  users ||--o{ cs_emergency_contacts : "user_id"
+  cs_trips ||--o{ cs_locations : "trip_id"
+  cs_bookings ||--o{ cs_money_lines : "booking_id"
+  owners ||--o{ cs_money_lines : "owner_id"
+  refunds |o--o{ cs_money_lines : "refund_id"
+  cs_offers ||--o{ cs_offer_steps : "offer_id"
+  cs_trips ||--o{ cs_offers : "trip_id"
+  users ||--o{ cs_offers : "passenger_id"
+  owners ||--o{ cs_owner_profiles : "owner_id"
+  cs_trips |o--o{ cs_reports : "trip_id"
+  users ||--o{ cs_reports : "reported_user_id"
+  cs_bookings ||--o{ cs_reviews : "booking_id"
+  cs_bookings ||--o{ cs_share_links : "booking_id"
+  cs_trips ||--o{ cs_sos_alerts : "trip_id"
+  cs_booking_passengers ||--o{ cs_tickets : "booking_id, seat_no"
+  drivers ||--o{ cs_trip_plans : "driver_id, owner_id"
+  locations ||--o{ cs_trip_plans : "destination_id"
+  vehicles ||--o{ cs_trip_plans : "vehicle_id, owner_id"
+  cs_bookings |o--o{ cs_trip_seats : "booking_id, trip_id"
+  cs_trips ||--o{ cs_trip_seats : "trip_id, shared_seats"
+  cs_trips ||--o{ cs_trip_stops : "trip_id"
+  locations |o--o{ cs_trip_stops : "location_id"
+  cs_trip_plans |o--o{ cs_trips : "plan_id"
+  cs_trips |o--o{ cs_trips : "return_of_id"
+  drivers ||--o{ cs_trips : "driver_id, owner_id"
+  locations ||--o{ cs_trips : "destination_id"
+  vehicles ||--o{ cs_trips : "vehicle_id, owner_id"
+  vehicles ||--o{ cs_vehicle_approvals : "vehicle_id, owner_id"
+  cs_approvals {
+    uuid id PK
+    text kind
+    text approved_by
+    text document
+    date valid_from
+    date valid_until
+    uuid recorded_by FK
+    timestamptz created_at
+    timestamptz ended_at
+    uuid ended_by FK
+    text end_reason
+  }
+  cs_blocks {
+    uuid blocker_id PK,FK
+    uuid blocked_id PK,FK
+    timestamptz created_at
+  }
+  cs_booking_passengers {
+    uuid booking_id PK,FK
+    smallint seat_no PK
+    text full_name
+    text phone
+  }
+  cs_bookings {
+    uuid id PK
+    text reference
+    uuid trip_id FK
+    uuid passenger_id FK
+    uuid offer_id FK
+    smallint seat_count FK
+    numeric seat_price
+    numeric fare_amount
+    numeric passenger_fee
+    uuid pickup_stop_id FK
+    uuid dropoff_stop_id FK
+    uuid commission_rule_id FK
+    uuid cancellation_rule_id FK
+    text status
+    timestamptz hold_expires_at
+    timestamptz confirmed_at
+    timestamptz cancelled_at
+    timestamptz created_at
+  }
+  cs_emergency_contacts {
+    uuid user_id PK,FK
+    text full_name
+    text phone
+    timestamptz updated_at
+  }
+  cs_locations {
+    uuid trip_id PK,FK
+    timestamptz recorded_at PK
+    geography_Point geo
+    real accuracy_m
+    real speed_mps
+    real heading_deg
+  }
+  cs_money_lines {
+    uuid id PK
+    uuid booking_id FK
+    uuid owner_id FK
+    text entry
+    uuid refund_id FK
+    numeric customer_amount
+    numeric fee_amount
+    numeric commission_amount
+    numeric owner_amount
+    timestamptz created_at
+  }
+  cs_offer_steps {
+    uuid offer_id PK,FK
+    smallint step_no PK
+    text action
+    uuid actor_id FK
+    numeric seat_price
+    text message
+    timestamptz created_at
+  }
+  cs_offers {
+    uuid id PK
+    uuid trip_id FK
+    uuid passenger_id FK
+    smallint seat_count
+    text status
+    numeric seat_price
+    smallint counter_offers
+    timestamptz valid_until
+    timestamptz created_at
+  }
+  cs_openings {
+    bigint id PK
+    boolean open
+    uuid changed_by FK
+    timestamptz changed_at
+  }
+  cs_owner_profiles {
+    uuid owner_id PK,FK
+    text photo_key
+    text about
+    text status
+    text reason
+    uuid decided_by FK
+    timestamptz decided_at
+    timestamptz created_at
+  }
+  cs_reports {
+    uuid id PK
+    uuid trip_id FK
+    uuid reported_by FK
+    uuid reported_user_id FK
+    text category
+    text description
+    text status
+    text outcome
+    uuid handled_by FK
+    timestamptz created_at
+  }
+  cs_reviews {
+    uuid booking_id PK,FK
+    text about PK
+    uuid author_id FK
+    smallint rating
+    text comment
+    text status
+    timestamptz created_at
+  }
+  cs_share_links {
+    uuid id PK
+    uuid booking_id FK
+    text token_hash
+    timestamptz revoked_at
+    timestamptz created_at
+  }
+  cs_sos_alerts {
+    uuid id PK
+    uuid trip_id FK
+    uuid raised_by FK
+    geography_Point geo
+    text status
+    uuid handled_by FK
+    text handled_note
+    timestamptz created_at
+  }
+  cs_status_history {
+    bigint id PK
+    text entity_type
+    uuid entity_id
+    text from_status
+    text to_status
+    uuid actor_id FK
+    text reason
+    timestamptz created_at
+  }
+  cs_tickets {
+    uuid id PK
+    uuid booking_id FK
+    smallint seat_no FK
+    text token_hash
+    text status
+    timestamptz boarded_at
+  }
+  cs_trip_plans {
+    uuid id PK
+    uuid owner_id FK
+    uuid vehicle_id FK
+    uuid driver_id FK
+    uuid origin_id FK
+    uuid destination_id FK
+    smallint_array weekdays
+    time departure_local_time
+    interval duration
+    date starts_on
+    date ends_on
+    jsonb template
+    text status
+    timestamptz created_at
+  }
+  cs_trip_seats {
+    uuid trip_id PK,FK
+    smallint seat_no PK
+    smallint shared_seats FK
+    text label
+    boolean blocked
+    uuid booking_id FK
+  }
+  cs_trip_stops {
+    uuid id PK
+    uuid trip_id FK
+    smallint stop_no
+    text label
+    uuid location_id FK
+    geography_Point geo
+    boolean allows_pickup
+    boolean allows_dropoff
+    timestamptz planned_at
+    timestamptz arrived_at
+  }
+  cs_trips {
+    uuid id PK
+    text reference
+    uuid owner_id FK
+    uuid vehicle_id FK
+    uuid driver_id FK
+    uuid origin_id FK
+    uuid destination_id FK
+    uuid plan_id FK
+    date service_date
+    uuid return_of_id FK
+    timestamptz departs_at
+    timestamptz arrives_at
+    integer distance_m
+    geography_LineString path
+    smallint shared_seats
+    numeric seat_price
+    boolean negotiable
+    numeric max_detour_km
+    smallint luggage_per_passenger
+    jsonb preferences
+    text status
+    timestamptz started_at
+    timestamptz completed_at
+    timestamptz created_at
+  }
+  cs_vehicle_approvals {
+    uuid vehicle_id PK,FK
+    uuid owner_id FK
+    text status
+    smallint max_shared_seats
+    text reason
+    uuid decided_by FK
+    timestamptz decided_at
+    timestamptz created_at
+  }
+```
+
 ## Money
 
 ```mermaid
@@ -691,10 +973,12 @@ erDiagram
   refunds |o--o{ commissions : "refund_id"
   settlements |o--o{ commissions : "settlement_id"
   bookings |o--o{ ledger_entries : "booking_id"
+  cs_bookings |o--o{ ledger_entries : "cs_booking_id"
   owners |o--o{ ledger_entries : "owner_id"
   payments |o--o{ payment_events : "payment_id"
   additional_charges |o--o{ payments : "additional_charge_id"
-  bookings ||--o{ payments : "booking_id"
+  bookings |o--o{ payments : "booking_id"
+  cs_bookings |o--o{ payments : "cs_booking_id"
   gateway_deposits |o--o{ payments : "gateway_deposit_id"
   owner_bank_accounts ||--o{ payouts : "bank_account_id, owner_id"
   settlements ||--o{ payouts : "settlement_id, owner_id"
@@ -755,6 +1039,7 @@ erDiagram
     numeric amount
     text description
     timestamptz created_at
+    uuid cs_booking_id FK
   }
   payment_events {
     uuid id PK
@@ -778,6 +1063,7 @@ erDiagram
     numeric gateway_fee
     timestamptz created_at
     timestamptz updated_at
+    uuid cs_booking_id FK
   }
   payouts {
     uuid id PK

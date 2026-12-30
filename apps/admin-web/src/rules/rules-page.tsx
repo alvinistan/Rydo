@@ -3,7 +3,7 @@ import type { MessageKey } from "@marketplace/localization";
 import { errorText, Field, useConfig } from "@marketplace/web-core";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { useChangeRules, useRules } from "./api";
 import {
   allowed, changedRules, currentValues, describe, frequencies, invalidFields, type Rule, type RuleForm, ruleNames, type Scope, scopes, toForm,
@@ -33,7 +33,9 @@ const dateIn = (timeZone: string, moment: number) => new Intl.DateTimeFormat("sv
 
 function RulesForm({ rules, timeZone }: { rules: Rule[]; timeZone: string }) {
   const { t, i18n } = useTranslation();
-  const [scope, setScope] = useState<Scope>("EVERYONE");
+  const [address, setAddress] = useSearchParams();
+  const asked = address.get("for") ?? "";
+  const scope: Scope = asked in scopes ? (asked as Scope) : "EVERYONE";
   const before = toForm(currentValues(rules, scope));
   const [edits, setEdits] = useState<Partial<RuleForm>>({});
   const [startsOn, setStartsOn] = useState(() => dateIn(timeZone, Date.now() + 86_400_000));
@@ -42,7 +44,7 @@ function RulesForm({ rules, timeZone }: { rules: Rule[]; timeZone: string }) {
 
   const form = { ...before, ...edits };
   const changes = changedRules(before, form, scope);
-  const invalid = invalidFields(form);
+  const invalid = invalidFields(form, scope);
   const set = (part: Partial<RuleForm>) => {
     save.reset();
     setEdits({ ...edits, ...part });
@@ -117,7 +119,7 @@ function RulesForm({ rules, timeZone }: { rules: Rule[]; timeZone: string }) {
             {number("lateRefundPercent", "ruleLateRefund")}
           </Part>
           {allowed("PAYOUT", scope) && (
-            <Part title="rulePayout">
+            <Part title={scope === "CAR_SHARING" ? "ruleOwnerPayout" : "rulePayout"}>
               {choice("frequency", "ruleFrequency", Object.entries(frequencies).map(([value, label]) => [value, t(label)]))}
               {(form.frequency === "WEEKLY" || form.frequency === "FORTNIGHTLY") &&
                 choice("weekday", "ruleWeekday", [1, 2, 3, 4, 5, 6, 7].map((day) => [String(day), weekdayName(day, i18n.language)]))}
@@ -127,10 +129,30 @@ function RulesForm({ rules, timeZone }: { rules: Rule[]; timeZone: string }) {
               {choice("automatic", "ruleWhoStarts", [["true", t("ruleAutomatic")], ["false", t("ruleApproved")]])}
             </Part>
           )}
-          <Part title="ruleCash">
-            {tick("cash", "ruleCashField")}
-            <p className="text-sm text-muted">{t("ruleCashNote")}</p>
-          </Part>
+          {allowed("CASH_PAYMENT", scope) && (
+            <Part title="ruleCash">
+              {tick("cash", "ruleCashField")}
+              <p className="text-sm text-muted">{t("ruleCashNote")}</p>
+            </Part>
+          )}
+          {scope === "CAR_SHARING" && (
+            <>
+              <Part title="ruleSeatPrice">
+                <p className="text-sm text-muted">{t("ruleSeatPriceNote")}</p>
+                {number("lowestPrice", "ruleLowestPrice")}
+                {number("highestPrice", "ruleHighestPrice")}
+              </Part>
+              <Part title="ruleFee">{number("passengerFee", "ruleFeeField")}</Part>
+              <Part title="ruleOffers">
+                {tick("offers", "ruleOffersField")}
+                {number("lowestOffer", "ruleLowestOffer")}
+                {number("counterOffers", "ruleCounterOffers")}
+                {number("offerHours", "ruleOfferHours")}
+              </Part>
+              <Part title="ruleHold">{number("holdMinutes", "ruleHoldField")}</Part>
+              <Part title="ruleDetour">{number("detour", "ruleDetourField")}</Part>
+            </>
+          )}
           {allowed("TRANSFER_DEADLINE", scope) && (
             <>
               <Part title="ruleDeadline">{number("transferHours", "ruleDeadlineField")}</Part>
@@ -168,7 +190,7 @@ function RulesForm({ rules, timeZone }: { rules: Rule[]; timeZone: string }) {
                 onChange={(e) => {
                   save.reset();
                   setEdits({});
-                  setScope(e.target.value as Scope);
+                  setAddress(e.target.value === "EVERYONE" ? {} : { for: e.target.value });
                 }}
               >
                 {Object.entries(scopes).map(([value, label]) => (

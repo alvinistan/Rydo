@@ -58,7 +58,11 @@ jobs:
           pip install --quiet 'psycopg[binary]==3.3.11'
           createdb -T template0 design_check
           python3 docs/database/design/verify_rules.py "dbname=design_check"
-          python3 docs/database/design/generate_docs.py "dbname=design_check"
+          createdb -T template0 design_check_all
+          python3 docs/database/design/verify_rules.py "dbname=design_check_all" car-sharing.sql
+          createdb -T template0 car_sharing_check
+          python3 docs/database/design/verify_car_sharing.py "dbname=car_sharing_check"
+          python3 docs/database/design/generate_docs.py "dbname=car_sharing_check"
           git diff --exit-code docs
 
   web:

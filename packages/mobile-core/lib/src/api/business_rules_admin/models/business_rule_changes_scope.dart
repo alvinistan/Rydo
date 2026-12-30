@@ -3,7 +3,8 @@
 enum BusinessRuleChangesScope {
   everyone("EVERYONE"),
   seatReservation("SEAT_RESERVATION"),
-  fullVanHire("FULL_VAN_HIRE");
+  fullVanHire("FULL_VAN_HIRE"),
+  carSharing("CAR_SHARING");
 
   const BusinessRuleChangesScope(this.value);
 

@@ -18,6 +18,13 @@ const rules: Rule[] = [
   current("TRANSFER_DEADLINE", { hoursBeforeDeparture: 3 }),
   current("TRANSFER_DIFFERENCE", { method: "SHARE", platformPercent: 100, firstCompanyPercent: 0 }),
   current("TRANSFER_REFUSAL", { allowed: true, refundPercent: 100, offerOtherTrip: true, answerUntilHours: 1, withoutAnswer: "ACCEPT" }),
+  ...Object.entries({
+    CS_SEAT_PRICE: {},
+    CS_PASSENGER_FEE: { amount: 0 },
+    CS_NEGOTIATION: { enabled: true, lowestOfferPercent: 70, maxCounterOffers: 3, answerHours: 12 },
+    CS_SEAT_HOLD: { minutes: 8 },
+    CS_DETOUR: { maxKm: 20 },
+  }).map(([key, value]): Rule => ({ ...current(key, value), productType: "CAR_SHARING" })),
   { ...current("COMMISSION", { percent: 12 }), id: "plan", productType: "PRIVATE_HIRE", status: "PLANNED", startsAt: "2027-01-10T18:30:00Z", changedBy: "Admin One" },
 ];
 
@@ -103,11 +110,37 @@ describe("business rules", () => {
     expect(screen.queryByLabelText("Who gets it?")).toBeNull();
   });
 
+  it("lets owners decide the seat price until an admin sets a limit", async () => {
+    const user = await open("/business-rules?for=CAR_SHARING");
+    const highest = await screen.findByLabelText<HTMLInputElement>("Highest price for a seat, LKR");
+    expect(highest.value).toBe("");
+    expect(screen.queryByLabelText("Passengers can pay cash to the driver")).toBeNull();
+    expect(screen.queryByLabelText("Who gets it?")).toBeNull();
+    const save = screen.getByRole<HTMLButtonElement>("button", { name: "Save changes" });
+
+    await user.type(screen.getByLabelText("Lowest price for a seat, LKR"), "900");
+    await user.type(highest, "800");
+    expect(save.disabled).toBe(true);
+    await user.clear(highest);
+    expect(within(screen.getByTestId("changes")).getByText("From LKR 900")).toBeTruthy();
+    await user.click(screen.getByLabelText("Passengers can offer a lower price"));
+    await user.click(save);
+    await screen.findByText("Saved");
+    expect(sent[0]?.body).toMatchObject({
+      scope: "CAR_SHARING",
+      changes: [
+        { key: "CS_SEAT_PRICE", value: { minimum: 900 } },
+        { key: "CS_NEGOTIATION", value: { enabled: false, lowestOfferPercent: 70, maxCounterOffers: 3, answerHours: 12 } },
+      ],
+    });
+  });
+
   it("shows the history and cancels a plan", async () => {
     const user = await open("/business-rules/history");
     const plan = await screen.findByRole("row", { name: /Admin One/ });
     expect(plan.textContent).toContain("Jan 11, 2027");
     expect(screen.getByText("Every week, Friday, Automatic")).toBeTruthy();
+    expect(screen.getByText("No limits, owners decide")).toBeTruthy();
     expect(screen.getAllByRole("button", { name: /Cancel plan|End now/ })).toHaveLength(1);
     await user.click(within(plan).getByRole("button"));
     expect(sent).toEqual([{ method: "DELETE", path: "/admin/business-rules/plan" }]);

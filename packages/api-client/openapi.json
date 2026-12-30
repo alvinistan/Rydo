@@ -69,7 +69,7 @@
             "type" : "string"
           },
           "scope" : {
-            "enum" : [ "EVERYONE", "SEAT_RESERVATION", "FULL_VAN_HIRE" ],
+            "enum" : [ "EVERYONE", "SEAT_RESERVATION", "FULL_VAN_HIRE", "CAR_SHARING" ],
             "type" : "string"
           },
           "startsOn" : {
@@ -79,6 +79,135 @@
           }
         },
         "required" : [ "changes", "scope", "startsOn" ],
+        "type" : "object"
+      },
+      "CarSharingApproval" : {
+        "properties" : {
+          "approvedBy" : {
+            "type" : "string"
+          },
+          "document" : {
+            "type" : "string"
+          },
+          "endReason" : {
+            "type" : "string"
+          },
+          "endedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/CarSharingApprovalKind"
+          },
+          "recordedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "state" : {
+            "$ref" : "#/components/schemas/CarSharingApprovalState"
+          },
+          "validFrom" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "validUntil" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "approvedBy", "document", "id", "kind", "recordedAt", "state", "validFrom", "validUntil" ],
+        "type" : "object"
+      },
+      "CarSharingApprovalEnd" : {
+        "properties" : {
+          "reason" : {
+            "maxLength" : 500,
+            "minLength" : 3,
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ],
+        "type" : "object"
+      },
+      "CarSharingApprovalInput" : {
+        "properties" : {
+          "approvedBy" : {
+            "description" : "The lawyer, authority or insurance company.",
+            "maxLength" : 200,
+            "minLength" : 3,
+            "type" : "string"
+          },
+          "document" : {
+            "description" : "Which signed document says so and where it is kept.",
+            "maxLength" : 500,
+            "minLength" : 10,
+            "type" : "string"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/CarSharingApprovalKind"
+          },
+          "validFrom" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "validUntil" : {
+            "description" : "The last day it counts.",
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "approvedBy", "document", "kind", "validFrom", "validUntil" ],
+        "type" : "object"
+      },
+      "CarSharingApprovalKind" : {
+        "enum" : [ "LEGAL", "INSURANCE" ],
+        "type" : "string"
+      },
+      "CarSharingApprovalState" : {
+        "enum" : [ "PLANNED", "VALID", "EXPIRED", "ENDED" ],
+        "type" : "string"
+      },
+      "CarSharingOpening" : {
+        "properties" : {
+          "approvals" : {
+            "description" : "Newest first, with the ended ones.",
+            "items" : {
+              "$ref" : "#/components/schemas/CarSharingApproval"
+            },
+            "type" : "array"
+          },
+          "approved" : {
+            "description" : "Both approvals are valid today, so an admin can open Car Sharing.",
+            "type" : "boolean"
+          },
+          "open" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "approvals", "approved", "open" ],
+        "type" : "object"
+      },
+      "CarSharingOpeningInput" : {
+        "properties" : {
+          "open" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "open" ],
+        "type" : "object"
+      },
+      "CarSharingStatus" : {
+        "properties" : {
+          "open" : {
+            "description" : "While false, nobody can search, publish or book. Car owners can already register.",
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "open" ],
         "type" : "object"
       },
       "LoginCodeCheck" : {
@@ -727,6 +856,119 @@
         "tags" : [ "Business rules, admin" ]
       }
     },
+    "/api/v1/admin/car-sharing/approvals" : {
+      "post" : {
+        "operationId" : "recordCarSharingApproval",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CarSharingApprovalInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarSharingApproval"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Record a legal or an insurance approval",
+        "tags" : [ "Car Sharing, admin" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/approvals/{id}/end" : {
+      "post" : {
+        "operationId" : "endCarSharingApproval",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CarSharingApprovalEnd"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarSharingApproval"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "End an approval now. It stays in the history",
+        "tags" : [ "Car Sharing, admin" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/opening" : {
+      "get" : {
+        "operationId" : "getCarSharingOpening",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarSharingOpening"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Whether Car Sharing is open, with its approvals, also the ended ones",
+        "tags" : [ "Car Sharing, admin" ]
+      },
+      "put" : {
+        "operationId" : "setCarSharingOpening",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CarSharingOpeningInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarSharingOpening"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Open or close Car Sharing. Opening needs both approvals",
+        "tags" : [ "Car Sharing, admin" ]
+      }
+    },
     "/api/v1/admin/vehicle-catalogue" : {
       "get" : {
         "operationId" : "getVehicleCatalogue",
@@ -1252,6 +1494,25 @@
         },
         "summary" : "Get a new access token. The refresh token is replaced each time",
         "tags" : [ "Login" ]
+      }
+    },
+    "/api/v1/car-sharing/status" : {
+      "get" : {
+        "operationId" : "getCarSharingStatus",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarSharingStatus"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Whether Car Sharing is open",
+        "tags" : [ "Car Sharing" ]
       }
     },
     "/api/v1/config" : {
