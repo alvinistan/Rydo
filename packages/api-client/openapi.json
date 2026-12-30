@@ -725,6 +725,192 @@
         "required" : [ "changes", "scope", "startsOn" ],
         "type" : "object"
       },
+      "CarBooking" : {
+        "properties" : {
+          "arrivesAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "car" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "dropoff" : {
+            "$ref" : "#/components/schemas/CarBookingStop"
+          },
+          "fare" : {
+            "type" : "number"
+          },
+          "fee" : {
+            "description" : "Service fee of the platform",
+            "type" : "number"
+          },
+          "freeCancellationHours" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "heldUntil" : {
+            "description" : "Until when the seats are kept for the payment",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lateRefundPercent" : {
+            "type" : "number"
+          },
+          "owner" : {
+            "type" : "string"
+          },
+          "ownerPhone" : {
+            "description" : "Only for a paid booking, until the trip is over",
+            "type" : "string"
+          },
+          "passengers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CarBookingPassenger"
+            },
+            "type" : "array"
+          },
+          "pickup" : {
+            "$ref" : "#/components/schemas/CarBookingStop"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "registrationNumber" : {
+            "description" : "Only for a paid booking",
+            "type" : "string"
+          },
+          "seatPrice" : {
+            "type" : "number"
+          },
+          "status" : {
+            "enum" : [ "PENDING_PAYMENT", "CONFIRMED", "COMPLETED", "CANCELLED", "EXPIRED", "NO_SHOW" ],
+            "type" : "string"
+          },
+          "ticket" : {
+            "$ref" : "#/components/schemas/CarTicket",
+            "description" : "Only for a paid booking"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "tripId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "arrivesAt", "car", "createdAt", "departsAt", "dropoff", "fare", "fee", "freeCancellationHours", "from", "id", "lateRefundPercent", "owner", "passengers", "pickup", "reference", "seatPrice", "status", "to", "total", "tripId" ],
+        "type" : "object"
+      },
+      "CarBookingInput" : {
+        "properties" : {
+          "allWomen" : {
+            "description" : "Needed only when the owner takes women only",
+            "type" : "boolean"
+          },
+          "dropoffStopId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "passengers" : {
+            "description" : "One for each seat",
+            "items" : {
+              "$ref" : "#/components/schemas/CarBookingPassengerInput"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "pickupStopId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "seatPrice" : {
+            "description" : "The price for a seat that the passenger saw. Refused when the owner has changed it",
+            "type" : "number"
+          },
+          "tripId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "allWomen", "dropoffStopId", "passengers", "pickupStopId", "seatPrice", "tripId" ],
+        "type" : "object"
+      },
+      "CarBookingPassenger" : {
+        "properties" : {
+          "fullName" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "seat" : {
+            "type" : "string"
+          },
+          "seatNo" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "fullName", "seat", "seatNo" ],
+        "type" : "object"
+      },
+      "CarBookingPassengerInput" : {
+        "properties" : {
+          "fullName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "phone" : {
+            "description" : "With the country, such as +94775550142",
+            "pattern" : "\\+[1-9]\\d{7,14}",
+            "type" : "string"
+          },
+          "seatNo" : {
+            "format" : "int32",
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "fullName", "phone", "seatNo" ],
+        "type" : "object"
+      },
+      "CarBookingStop" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "place" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          }
+        },
+        "required" : [ "at", "id", "place" ],
+        "type" : "object"
+      },
       "CarFeature" : {
         "properties" : {
           "id" : {
@@ -1045,12 +1231,16 @@
           "label" : {
             "type" : "string"
           },
+          "offered" : {
+            "description" : "False when the owner keeps this seat",
+            "type" : "boolean"
+          },
           "seatNo" : {
             "format" : "int32",
             "type" : "integer"
           }
         },
-        "required" : [ "free", "label", "seatNo" ],
+        "required" : [ "free", "label", "offered", "seatNo" ],
         "type" : "object"
       },
       "CarSeatPriceInput" : {
@@ -1232,6 +1422,21 @@
         "required" : [ "dropoff", "minutes", "pickup", "placeId" ],
         "type" : "object"
       },
+      "CarTicket" : {
+        "description" : "One for all seats of the booking",
+        "properties" : {
+          "qr" : {
+            "description" : "The text of the QR code",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "ISSUED", "BOARDED", "CANCELLED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "qr", "status" ],
+        "type" : "object"
+      },
       "CarTrip" : {
         "properties" : {
           "arrivesAt" : {
@@ -1243,6 +1448,11 @@
             "type" : "integer"
           },
           "bags" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "bookedSeats" : {
+            "description" : "Paid for",
             "format" : "int32",
             "type" : "integer"
           },
@@ -1259,6 +1469,11 @@
           },
           "from" : {
             "$ref" : "#/components/schemas/PlaceName"
+          },
+          "heldSeats" : {
+            "description" : "Somebody is paying for them at this moment",
+            "format" : "int32",
+            "type" : "integer"
           },
           "id" : {
             "format" : "uuid",
@@ -1330,7 +1545,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "arrivesAt", "commissionPercent", "departsAt", "detourKm", "from", "id", "mostSeats", "negotiable", "reference", "registrationNumber", "seatPrice", "seats", "status", "stops", "to", "vehicle", "vehicleId", "wishes" ],
+        "required" : [ "arrivesAt", "bookedSeats", "commissionPercent", "departsAt", "detourKm", "from", "heldSeats", "id", "mostSeats", "negotiable", "reference", "registrationNumber", "seatPrice", "seats", "status", "stops", "to", "vehicle", "vehicleId", "wishes" ],
         "type" : "object"
       },
       "CarTripChoices" : {
@@ -1371,6 +1586,34 @@
           }
         },
         "required" : [ "departsAt", "journey" ],
+        "type" : "object"
+      },
+      "CarTripPassenger" : {
+        "properties" : {
+          "booking" : {
+            "type" : "string"
+          },
+          "dropoff" : {
+            "$ref" : "#/components/schemas/CarBookingStop"
+          },
+          "fullName" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "description" : "Until the trip is over",
+            "type" : "string"
+          },
+          "pickup" : {
+            "$ref" : "#/components/schemas/CarBookingStop"
+          },
+          "seat" : {
+            "type" : "string"
+          },
+          "seatPrice" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "booking", "dropoff", "fullName", "pickup", "seat", "seatPrice" ],
         "type" : "object"
       },
       "CarTripPlan" : {
@@ -1426,6 +1669,10 @@
       },
       "CarTripPlanDay" : {
         "properties" : {
+          "bookedSeats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "date" : {
             "format" : "date",
             "type" : "string"
@@ -3161,6 +3408,11 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "service" : {
+            "description" : "VAN: Seat Reservation and Full Van Hire",
+            "enum" : [ "VAN", "CAR_SHARING" ],
+            "type" : "string"
+          },
           "status" : {
             "enum" : [ "INITIATED", "PENDING", "SUCCESS", "FAILED", "EXPIRED", "REFUND_PENDING", "PARTIALLY_REFUNDED", "REFUNDED" ],
             "type" : "string"
@@ -3170,7 +3422,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "amount", "bookingId", "id", "status", "test" ],
+        "required" : [ "amount", "bookingId", "id", "service", "status", "test" ],
         "type" : "object"
       },
       "PaymentInput" : {
@@ -3182,6 +3434,11 @@
           "chargeId" : {
             "description" : "Set to pay an approved extra charge of the booking and not its fare",
             "format" : "uuid",
+            "type" : "string"
+          },
+          "service" : {
+            "description" : "Which service the booking belongs to. VAN when it is left out",
+            "enum" : [ "VAN", "CAR_SHARING" ],
             "type" : "string"
           },
           "transferNotice" : {
@@ -7778,6 +8035,121 @@
         "tags" : [ "Tickets" ]
       }
     },
+    "/api/v1/car-sharing/bookings" : {
+      "get" : {
+        "operationId" : "listCarBookings",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CarBooking"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Own bookings of shared cars, the newest first",
+        "tags" : [ "Car Sharing, bookings" ]
+      },
+      "post" : {
+        "operationId" : "bookCarSeats",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "maxLength" : 100,
+            "minLength" : 8,
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CarBookingInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarBooking"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Hold seats in a shared car while the passenger pays. The same key gives the same booking",
+        "tags" : [ "Car Sharing, bookings" ]
+      }
+    },
+    "/api/v1/car-sharing/bookings/{id}" : {
+      "get" : {
+        "operationId" : "getCarBooking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarBooking"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One own booking of a shared car, with its ticket",
+        "tags" : [ "Car Sharing, bookings" ]
+      }
+    },
+    "/api/v1/car-sharing/bookings/{id}/cancel" : {
+      "post" : {
+        "operationId" : "cancelCarBooking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarBooking"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Give up seats that are not paid yet",
+        "tags" : [ "Car Sharing, bookings" ]
+      }
+    },
     "/api/v1/car-sharing/cars/{vehicleId}/submit" : {
       "post" : {
         "operationId" : "submitSharedCar",
@@ -8237,6 +8609,37 @@
         },
         "summary" : "Cancel a trip, or skip a day of a weekly trip",
         "tags" : [ "Car Sharing, trips" ]
+      }
+    },
+    "/api/v1/car-sharing/owner/trips/{id}/passengers" : {
+      "get" : {
+        "operationId" : "listCarTripPassengers",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CarTripPassenger"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Who has paid for a seat on my trip",
+        "tags" : [ "Car Sharing, bookings" ]
       }
     },
     "/api/v1/car-sharing/owner/trips/{id}/price" : {

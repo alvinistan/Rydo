@@ -90,7 +90,7 @@ class CarTripSearch {
         var since = jdbc.sql("SELECT created_at FROM cs_check_history WHERE owner_id = ? AND vehicle_id IS NULL AND to_status = 'VERIFIED' ORDER BY id LIMIT 1")
                 .param(trip.ownerId()).query(Instant.class).optional().orElseGet(Instant::now);
         return new OfferDetail(
-                offer, stops, trips.seats(id).stream().map(seat -> new SeatView(seat.seatNo(), seat.label(), seat.free())).toList(),
+                offer, stops, trips.seats(id).stream().map(seat -> new SeatView(seat.seatNo(), seat.label(), seat.free(), !seat.blocked())).toList(),
                 vehicles.featureValues(trip.vehicleId()).entrySet().stream().map(value -> new FeatureView(value.getKey(), value.getValue())).toList(),
                 LocalDate.ofInstant(since, zone));
     }
@@ -120,7 +120,7 @@ class CarTripSearch {
             return new Offer(
                     t.id(), shortName(people.get(t.driverId()).fullName()), car.title(), car.year(), car.airConditioned(), car.transmission(), car.luggagePieces(),
                     names.get(t.originId()).name(), names.get(t.destinationId()).name(), stop(stops.get(t.id()), match.pickupId()),
-                    stop(stops.get(t.id()), match.dropoffId()), t.openSeats(), t.openSeats(), t.seatPrice(), t.negotiable(), t.bags(), t.bagKg(), t.wishes());
+                    stop(stops.get(t.id()), match.dropoffId()), t.openSeats(), t.freeSeats(), t.seatPrice(), t.negotiable(), t.bags(), t.bagKg(), t.wishes());
         }).toList();
     }
 

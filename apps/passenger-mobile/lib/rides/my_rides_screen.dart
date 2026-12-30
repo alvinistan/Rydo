@@ -94,7 +94,7 @@ class _RideCard extends StatelessWidget {
       pill: RidePill(ride.status.value, weekly: ride.planId != null, finished: finished),
       route: journeyText(context, ride.from, ride.to),
       children: [
-        Note('${ride.vehicle}, ${texts.tripSeatCount('${ride.seats}')}'),
+        Note('${ride.vehicle}, ${texts.rideSold('${ride.bookedSeats}', '${ride.seats}')}'),
         if (ride.problem case final problem?) Warning(problemText(texts, problem.value)),
       ],
     );

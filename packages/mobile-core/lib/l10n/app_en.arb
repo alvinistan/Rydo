@@ -1811,6 +1811,75 @@
       }
     }
   },
-  "rideBookingLater": "Booking a car is not ready yet.",
-  "rideGone": "This trip cannot be booked any more. Look for another car."
+  "rideGone": "This trip cannot be booked any more. Look for another car.",
+  "rideKept": "Not offered",
+  "rideBook": "Book these seats",
+  "rideHoldNote": "Your seats are held for a few minutes while you pay.",
+  "rideAllWomen": "All passengers are women",
+  "rideAllWomenNeeded": "This owner takes women only. Tick the box, or look for another car.",
+  "rideNames": "Only the owner of this car sees names and numbers, and only after you have paid.",
+  "rideFee": "Service fee",
+  "ridePriceFixed": "After you pay, the price is fixed.",
+  "rideCancelTerms": "Full refund until {hours} hours before departure. After that, {percent}% of the fare.",
+  "@rideCancelTerms": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "rideBookedCar": "Car {plate}, owner {owner}",
+  "@rideBookedCar": {
+    "placeholders": {
+      "plate": {
+        "type": "String"
+      },
+      "owner": {
+        "type": "String"
+      }
+    }
+  },
+  "rideCallOwner": "Call the owner: {phone}",
+  "@rideCallOwner": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "rideTicket": "Your ticket",
+  "rideTicketShow": "Show my ticket",
+  "rideTicketHelp": "Show this to the owner. It works once. Check the number plate before you get in.",
+  "rideBooked": "My car rides",
+  "rideBookedNone": "You have not booked a car yet.",
+  "rideVanTrips": "Van bookings are in My trips",
+  "rideSold": "{booked} of {count} seats booked",
+  "@rideSold": {
+    "placeholders": {
+      "booked": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ridePeople": "Passengers",
+  "ridePeopleNone": "Nobody has paid for a seat yet.",
+  "ridePaying": "Seats that somebody is paying for now: {count}",
+  "@ridePaying": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "errorRideOwn": "You cannot book a seat in your own car.",
+  "errorRidePrice": "The owner has changed the price. Look at the trip again.",
+  "errorRideSold": "Passengers have already booked more seats than this.",
+  "errorRideKept": "Passengers have asked for this trip, so it stays as it is.",
+  "errorRidePaid": "Passengers have paid for this trip. Please contact support to cancel it."
 }

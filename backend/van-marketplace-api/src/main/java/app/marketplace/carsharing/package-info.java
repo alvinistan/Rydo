@@ -13,6 +13,7 @@
     "locations",
     "routes",
     "payments",
+    "pricing",
     "refunds"
 })
 package app.marketplace.carsharing;

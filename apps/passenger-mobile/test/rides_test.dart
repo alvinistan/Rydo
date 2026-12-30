@@ -25,6 +25,11 @@ class FakeBackend implements HttpClientAdapter {
   bool open = true;
   final rides = <String, Json>{};
   final plans = <String, Json>{};
+  Json? booking;
+  List<int> taken = [];
+
+  /// How the server refuses the next booking.
+  String? refusal;
 
   static DateTime _moment(Object? text) => DateTime.parse(text! as String);
 
@@ -35,7 +40,7 @@ class FakeBackend implements HttpClientAdapter {
     return rides[id] = {
       ...journey, 'id': id, 'reference': 'CT-$id', 'status': status, 'from': places[journey['fromId']], 'to': places[journey['toId']],
       'departsAt': departs.toUtc().toIso8601String(), 'arrivesAt': departs.add(Duration(minutes: journey['minutes']! as int)).toUtc().toIso8601String(),
-      'vehicle': 'Toyota Prius', 'registrationNumber': 'CAB-1234', 'mostSeats': 3, 'commissionPercent': 10, 'planId': ?planId,
+      'vehicle': 'Toyota Prius', 'registrationNumber': 'CAB-1234', 'mostSeats': 3, 'bookedSeats': 0, 'heldSeats': 0, 'commissionPercent': 10, 'planId': ?planId,
       'stops': [
         stop('a', journey['fromId'], 0, dropoff: false),
         for (final (index, other as Json) in (journey['stops']! as List).indexed) stop('$index', other['placeId'], other['minutes']! as int),
@@ -46,8 +51,12 @@ class FakeBackend implements HttpClientAdapter {
 
   Json _offer(Json ride) => {
     for (final key in ['id', 'from', 'to', 'seats', 'seatPrice', 'negotiable', 'bags', 'bagKg', 'wishes']) key: ride[key],
-    'owner': 'R. Nathan', 'car': 'Toyota Prius', 'year': 2016, 'airConditioned': true, 'transmission': 'AUTOMATIC', 'largeBags': 2, 'freeSeats': ride['seats'],
+    'owner': 'R. Nathan', 'car': 'Toyota Prius', 'year': 2016, 'airConditioned': true, 'transmission': 'AUTOMATIC', 'largeBags': 2, 'freeSeats': (ride['seats']! as int) - taken.length,
     'pickup': (ride['stops']! as List).first, 'dropoff': (ride['stops']! as List).last,
+  };
+
+  Json _payment(String status) => {
+    'id': 'pay1', 'bookingId': 'b1', 'service': 'CAR_SHARING', 'status': status, 'amount': booking!['total'], 'test': true, 'createdAt': '2026-12-30T10:00:00Z',
   };
 
   @override
@@ -119,7 +128,55 @@ class FakeBackend implements HttpClientAdapter {
         return (200, [for (final ride in rides.values) if (ride['status'] == 'PUBLISHED') _offer(ride)]);
       case ('GET', '/car-sharing/trips/r1'):
         if (!open) return (409, {'code': 'CAR_SHARING_CLOSED'});
-        return (200, {'offer': _offer(rides['r1']!), 'stops': rides['r1']!['stops'], 'features': <Object?>[], 'seats': <Object?>[], 'ownerSince': '2026-12-30'});
+        return (200, {'offer': _offer(rides['r1']!), 'stops': rides['r1']!['stops'], 'features': <Object?>[], 'ownerSince': '2026-12-30', 'seats': [
+          for (final no in [1, 2, 3, 4]) {'seatNo': no, 'label': '$no', 'offered': no < 4, 'free': no < 4 && !taken.contains(no)},
+        ]});
+      case (_, '/me'):
+        return (200, {'id': 'u1', 'fullName': 'Priya Kumar', 'phone': '+94771234567', 'locale': 'en', 'roles': ['PASSENGER']});
+      case ('GET', '/bookings' || '/full-van/requests'):
+        return (200, <Object?>[]);
+      case ('GET', '/car-sharing/bookings'):
+        return (200, [?booking]);
+      case ('POST', '/car-sharing/bookings'):
+        if (refusal case final code?) {
+          refusal = null;
+          return (409, {'code': code});
+        }
+        final ride = rides['r1']!;
+        final people = (input['passengers']! as List).cast<Json>();
+        final fare = (ride['seatPrice']! as int) * people.length;
+        final stops = (ride['stops']! as List).cast<Json>();
+        Json stop(String key) => stops.firstWhere((stop) => stop['id'] == input[key]);
+        taken = [for (final person in people) person['seatNo']! as int];
+        booking = {
+          'id': 'b1', 'reference': 'CS-TEST123', 'status': 'PENDING_PAYMENT', 'tripId': 'r1', 'car': 'Toyota Prius', 'owner': 'R. Nathan',
+          'from': colombo, 'to': jaffna, 'departsAt': ride['departsAt'], 'arrivesAt': ride['arrivesAt'], 'pickup': stop('pickupStopId'), 'dropoff': stop('dropoffStopId'),
+          'passengers': [for (final person in people) {...person, 'seat': '${person['seatNo']}'}],
+          'seatPrice': ride['seatPrice'], 'fare': fare, 'fee': 50, 'total': fare + 50, 'freeCancellationHours': 24, 'lateRefundPercent': 50,
+          'heldUntil': DateTime.now().add(const Duration(minutes: 8)).toUtc().toIso8601String(), 'createdAt': '2026-12-30T10:00:00Z',
+        };
+        return (201, booking);
+      case ('GET', '/car-sharing/bookings/b1'):
+        return (200, booking);
+      case ('POST', '/car-sharing/bookings/b1/cancel'):
+        taken = [];
+        return (200, booking!..['status'] = 'CANCELLED');
+      case ('POST', '/payments/initialize'):
+        expect(input, {'bookingId': 'b1', 'service': 'CAR_SHARING'});
+        return (200, _payment('INITIATED'));
+      case ('POST', '/payments/pay1/test-result'):
+        if (input['paid'] != true) return (200, _payment('FAILED'));
+        booking!.addAll({
+          'status': 'CONFIRMED', 'registrationNumber': 'CAB-1234', 'ownerPhone': '+94770000001', 'ticket': {'qr': 'qr-text', 'status': 'ISSUED'},
+        });
+        rides['r1']!['bookedSeats'] = taken.length;
+        return (200, _payment('SUCCESS'));
+      case ('GET', '/car-sharing/owner/trips/r1/passengers'):
+        return (200, [
+          if (booking case {'status': 'CONFIRMED', 'passengers': final List<Object?> people})
+            for (final person in people.cast<Json>())
+              {...person, 'booking': 'CS-TEST123', 'pickup': booking!['pickup'], 'dropoff': booking!['dropoff'], 'seatPrice': 4500},
+        ]);
     }
     if (path.startsWith('/car-sharing/owner/trips/')) {
       final ride = rides[parts[4]]!;
@@ -359,7 +416,7 @@ void main() {
     expect(find.text('Cars with room for 2: 1'), findsOneWidget);
     await tap(tester, find.widgetWithText(FilterChip, 'No smoking'));
     await tap(tester, find.text('Toyota Prius, 2016'));
-    for (final text in ['LKR 4,500', 'R. Nathan', 'Automatic', '3 of 3 seats left', 'Booking a car is not ready yet.']) {
+    for (final text in ['LKR 4,500', 'R. Nathan', 'Automatic', '3 of 3 seats left', 'Not offered']) {
       expect(find.text(text), findsOneWidget);
     }
     expect(find.textContaining('CAB-1234'), findsNothing);
@@ -375,6 +432,91 @@ void main() {
     expect(find.text('Car Sharing opens soon'), findsOneWidget);
   });
 
+  testWidgets('a passenger books two seats, pays and gets one ticket, and the owner sees who comes', (tester) async {
+    onSale();
+    backend.rides['r1']!['wishes'] = ['WOMEN_ONLY'];
+    await open(tester, '/cars/r1');
+    Finder seat(int no) => find.bySemanticsLabel('Seat $no, Free');
+    await tap(tester, seat(1));
+    await tap(tester, seat(2));
+    expect(find.text('Seats 1, 2'), findsOneWidget);
+    expect(find.text('LKR 9,000'), findsOneWidget);
+
+    // Somebody else takes seat 1 while the screen is open.
+    backend.taken = [1];
+    await tester.pump(const Duration(seconds: 16));
+    await tester.pumpAndSettle();
+    expect(find.text('LKR 4,500'), findsNWidgets(2));
+    await tap(tester, seat(3));
+    await tap(tester, find.text('Book these seats'));
+
+    // Everything is needed: both names, a number each, and women only.
+    await tap(tester, find.text('Vavuniya').first);
+    await tap(tester, find.text('Continue to payment'));
+    expect(find.text('Enter the full name.'), findsOneWidget);
+    expect(find.textContaining('This owner takes women only.'), findsOneWidget);
+    expect(backend.booking, isNull);
+    await tester.enterText(find.widgetWithText(TextField, 'Full name').last, 'Meena Raj');
+    await tester.enterText(find.widgetWithText(TextField, 'Mobile number').last, '0777654321');
+    await tap(tester, find.text('All passengers are women'));
+
+    // The owner changes the price at the last moment.
+    backend.refusal = 'PRICE_CHANGED';
+    await tap(tester, find.text('Continue to payment'));
+    expect(find.text('The owner has changed the price. Look at the trip again.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Continue to payment'));
+
+    expect(backend.booking!['pickup'], containsPair('id', 'r1-0'));
+    expect(find.textContaining('Your seats are held'), findsOneWidget);
+    expect(find.text('LKR 50'), findsOneWidget);
+    await tap(tester, find.text('Pay LKR 9,050'));
+    await tap(tester, find.text('Payment fails'));
+    expect(backend.booking!['status'], 'PENDING_PAYMENT');
+    await tap(tester, find.text('Pay LKR 9,050'));
+    await tap(tester, find.text('Payment works'));
+    expect(find.text('Your ticket'), findsOneWidget);
+    expect(find.text('Car CAB-1234, owner R. Nathan'), findsOneWidget);
+    expect(find.textContaining('+94770000001'), findsOneWidget);
+    await tap(tester, find.text('My car rides'));
+    expect(find.text('Confirmed'), findsOneWidget);
+    await tap(tester, find.text('Show my ticket'));
+    expect(find.text('CS-TEST123'), findsOneWidget);
+
+    await open(tester, '/share/trips');
+    expect(find.text('Toyota Prius, 2 of 3 seats booked'), findsOneWidget);
+    await tap(tester, find.text('Colombo to Jaffna'));
+    expect(find.text('Meena Raj'), findsOneWidget);
+    expect(find.text('+94777654321'), findsOneWidget);
+    await type(tester, 'Up to 3', '1');
+    expect(find.text('Enter a number from 2 to 3.'), findsOneWidget);
+  });
+
+  testWidgets('seats can be given up, and time runs out', (tester) async {
+    onSale();
+    Future<void> book() async {
+      await open(tester, '/cars/r1/book?seats=1');
+      await tap(tester, find.text('Continue to payment'));
+    }
+
+    await book();
+    await tap(tester, find.text('Give up these seats'));
+    expect(find.text('Cancelled'), findsOneWidget);
+    await tap(tester, find.text('Van bookings are in My trips'));
+    await tap(tester, find.text('My car rides'));
+    expect(find.text('CS-TEST123'), findsOneWidget);
+
+    await book();
+    backend.booking!
+      ..['status'] = 'EXPIRED'
+      ..remove('heldUntil');
+    await open(tester, '/car-bookings/b1/pay');
+    expect(find.text('Your time is over'), findsOneWidget);
+    await tap(tester, find.text('Choose seats again'));
+    expect(find.text('Toyota Prius, 2016'), findsOneWidget);
+  });
+
   testWidgets('every screen fits a small phone in every language', (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
@@ -386,9 +528,22 @@ void main() {
       method: 'POST', path: '/api/v1/car-sharing/owner/plans',
       data: jsonEncode({'journey': journey, 'weekdays': [1, 2, 3, 4, 5, 6, 7], 'leaves': '07:00', 'startsOn': '2027-01-05'}),
     ));
+    backend._answer(RequestOptions(
+      method: 'POST', path: '/api/v1/car-sharing/bookings',
+      data: jsonEncode({
+        'pickupStopId': 'r1-a', 'dropoffStopId': 'r1-z',
+        'passengers': [for (final no in [1, 2]) {'seatNo': no, 'fullName': 'Priya Kumar', 'phone': '+94771234567'}],
+      }),
+    ));
+    backend.booking!.addAll({'registrationNumber': 'CAB-1234', 'ownerPhone': '+94770000001', 'ticket': {'qr': 'qr-text', 'status': 'ISSUED'}});
     for (final language in ['en', 'ta', 'si']) {
       final texts = lookupTexts(Locale(language));
-      for (final path in ['/share/trips', '/share/trips/new', '/share/trips/r1', '/share/weekly/w1', '/cars?from=p1&to=p2', '/cars/r1']) {
+      for (final path in ['/share/trips', '/share/trips/new', '/share/trips/r1', '/share/weekly/w1', '/cars?from=p1&to=p2', '/cars/r1', '/cars/r1/book?seats=1,2']) {
+        await open(tester, path, language: language);
+        expect(tester.takeException(), isNull, reason: '$language $path');
+      }
+      for (final (status, path) in [('PENDING_PAYMENT', '/car-bookings/b1/pay'), ('CONFIRMED', '/car-bookings/b1'), ('CONFIRMED', '/my-car-rides')]) {
+        backend.booking!['status'] = status;
         await open(tester, path, language: language);
         expect(tester.takeException(), isNull, reason: '$language $path');
       }

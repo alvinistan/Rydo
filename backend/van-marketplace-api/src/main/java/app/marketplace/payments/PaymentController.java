@@ -31,7 +31,7 @@ class PaymentController {
     @PostMapping("/initialize")
     @Operation(operationId = "startPayment", summary = "Start the online payment of an own booking or of an extra charge that was approved")
     View initialize(@Valid @RequestBody Input input) {
-        return payments.initialize(input.bookingId(), input.chargeId(), input.transferNotice());
+        return payments.initialize(input);
     }
 
     @GetMapping("/{id}")

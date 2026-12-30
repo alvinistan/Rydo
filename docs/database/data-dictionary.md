@@ -1638,18 +1638,17 @@ Who travels on which seat. Kept after a cancellation. The owner sees phone numbe
 
 ### cs_tickets
 
-QR ticket of each passenger. Only the hash of the random token is stored.
+One QR ticket for all seats of a booking. The QR carries a token without personal details, which only the server can make; only its hash is stored.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
-| booking_id | uuid | no |  | FK cs_booking_passengers |  |
-| seat_no | smallint | no |  | FK cs_booking_passengers |  |
+| booking_id | uuid | no |  | FK cs_bookings |  |
 | token_hash | text | no |  |  |  |
 | status | text | no | `'ISSUED'::text` |  |  |
 | boarded_at | timestamp with time zone | yes |  |  |  |
 
-- Unique: `UNIQUE (booking_id, seat_no)`
+- Unique: `UNIQUE (booking_id)`
 - Unique: `UNIQUE (token_hash)`
 - Check: `CHECK (((status = 'BOARDED'::text) = (boarded_at IS NOT NULL)))`
 - Check: `CHECK ((status = ANY (ARRAY['ISSUED'::text, 'BOARDED'::text, 'CANCELLED'::text])))`

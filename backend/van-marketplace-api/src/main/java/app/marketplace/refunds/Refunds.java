@@ -40,20 +40,23 @@ class Refunds {
 
     private static final Logger log = LoggerFactory.getLogger(Refunds.class);
 
-    private record Row(UUID id, UUID paymentId, UUID bookingId, BigDecimal amount, Status status) {}
+    private record Row(UUID id, UUID paymentId, BigDecimal amount, Status status) {}
 
     private record Full(
             UUID id, String booking, String passenger, BigDecimal amount, BigDecimal paid, Reason reason, Status status, boolean extraCharge, Instant createdAt,
             Instant sentAt, Instant finishedAt, String providerReference, boolean test) {}
 
     private static final String ROW = """
-            SELECT r.id, r.payment_id, p.booking_id, r.amount, r.status FROM refunds r JOIN payments p ON p.id = r.payment_id\s""";
+            SELECT r.id, r.payment_id, r.amount, r.status FROM refunds r\s""";
 
     private static final String FULL = """
-            SELECT r.id, b.reference AS booking, coalesce((SELECT x.full_name FROM booking_passengers x WHERE x.booking_id = b.id ORDER BY x.id LIMIT 1), '') AS passenger,
+            SELECT r.id, coalesce(b.reference, c.reference) AS booking,
+                   coalesce((SELECT x.full_name FROM booking_passengers x WHERE x.booking_id = b.id ORDER BY x.id LIMIT 1),
+                            (SELECT x.full_name FROM cs_booking_passengers x WHERE x.booking_id = c.id ORDER BY x.seat_no LIMIT 1), '') AS passenger,
                    r.amount, p.amount AS paid, r.reason, r.status, p.additional_charge_id IS NOT NULL AS extra_charge, r.created_at, r.sent_at, r.finished_at,
                    r.provider_reference, p.provider = 'sandbox' AS test
-            FROM refunds r JOIN payments p ON p.id = r.payment_id JOIN bookings b ON b.id = p.booking_id\s""";
+            FROM refunds r JOIN payments p ON p.id = r.payment_id
+              LEFT JOIN bookings b ON b.id = p.booking_id LEFT JOIN cs_bookings c ON c.id = p.cs_booking_id\s""";
 
     private final JdbcClient jdbc;
     private final Bookings bookings;
@@ -84,7 +87,7 @@ class Refunds {
             var amount = paid.chargeId() == null ? event.refund() : paid.amount();
             if (amount.signum() > 0) {
                 payments.willGoBack(paid.id(), event.reason().name());
-                create(paid.id(), event.bookingId(), amount, Reason.valueOf(event.reason().name()), Status.APPROVED);
+                create(paid.id(), amount, Reason.valueOf(event.reason().name()), Status.APPROVED);
             }
         }
     }
@@ -92,15 +95,15 @@ class Refunds {
     /** A wrong amount needs a person to look at it. */
     @EventListener
     void on(MoneyToReturn event) {
-        create(event.paymentId(), event.bookingId(), event.amount(), Reason.valueOf(event.reason().name()),
+        create(event.paymentId(), event.amount(), Reason.valueOf(event.reason().name()),
                 event.reason() == MoneyToReturn.Reason.WRONG_AMOUNT ? Status.REQUESTED : Status.APPROVED);
     }
 
-    private void create(UUID payment, UUID booking, BigDecimal amount, Reason reason, Status status) {
+    private void create(UUID payment, BigDecimal amount, Reason reason, Status status) {
         var id = jdbc.sql("INSERT INTO refunds (payment_id, amount, reason, status) VALUES (?, ?, ?, ?) RETURNING id")
                 .params(payment, amount, reason.name(), status.name()).query(UUID.class).single();
         history.record(StatusHistory.Kind.REFUND, id, null, status.name(), null, reason.name());
-        ledger.post(booking, "Refund " + reason, List.of(
+        ledger.postPayment(payment, "Refund " + reason, List.of(
                 new Ledger.Entry(Ledger.Account.CUSTOMER_PREPAYMENT, null, amount), new Ledger.Entry(Ledger.Account.PASSENGER_REFUNDS, null, amount.negate())));
     }
 
@@ -143,7 +146,7 @@ class Refunds {
         set(row, Status.SUCCEEDED, actor, null);
         payments.isBack(row.paymentId(), jdbc.sql("SELECT sum(amount) FROM refunds WHERE payment_id = ? AND status = 'SUCCEEDED'").param(row.paymentId())
                 .query(BigDecimal.class).single());
-        ledger.post(row.bookingId(), "Refund has arrived", List.of(
+        ledger.postPayment(row.paymentId(), "Refund has arrived", List.of(
                 new Ledger.Entry(Ledger.Account.PASSENGER_REFUNDS, null, row.amount()), new Ledger.Entry(Ledger.Account.PROVIDER_CLEARING, null, row.amount().negate())));
     }
 

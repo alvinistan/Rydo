@@ -1,0 +1,422 @@
+package app.marketplace.carsharing;
+
+import static app.marketplace.carsharing.CarTripRepository.time;
+
+import app.marketplace.businessrules.BusinessRules;
+import app.marketplace.carsharing.CarBookingDto.Input;
+import app.marketplace.carsharing.CarBookingDto.PassengerInput;
+import app.marketplace.carsharing.CarBookingDto.PassengerView;
+import app.marketplace.carsharing.CarBookingDto.Status;
+import app.marketplace.carsharing.CarBookingDto.StopView;
+import app.marketplace.carsharing.CarBookingDto.TicketStatus;
+import app.marketplace.carsharing.CarBookingDto.TicketView;
+import app.marketplace.carsharing.CarBookingDto.TripPassenger;
+import app.marketplace.carsharing.CarBookingDto.View;
+import app.marketplace.carsharing.CarTripDto.Wish;
+import app.marketplace.carsharing.CarTripRepository.Trip;
+import app.marketplace.common.audit.StatusHistory;
+import app.marketplace.common.error.ApiException;
+import app.marketplace.common.idempotency.Idempotency;
+import app.marketplace.common.security.CurrentUser;
+import app.marketplace.common.security.SecretBox;
+import app.marketplace.drivers.Drivers;
+import app.marketplace.locations.Places;
+import app.marketplace.owners.Owners;
+import app.marketplace.payments.CarBookingPayments;
+import app.marketplace.pricing.Pricing;
+import app.marketplace.vehicles.TripVehicles;
+import java.math.BigDecimal;
+import java.security.SecureRandom;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/**
+ * Seats in shared cars. A booking first only holds its seats, and a payment confirms it. Everything that changes a booking
+ * locks the trip first, so two people never get the same seat.
+ */
+@Service
+@Transactional
+class CarBookings implements CarBookingPayments {
+
+    private static final String PRODUCT = CarTripWriter.PRODUCT;
+    private static final int MOST_UNPAID = 3;
+    private static final String LETTERS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+    /** Cars are late sometimes. Phone numbers stay visible for this long after the planned arrival. */
+    private static final Duration AFTER_ARRIVAL = Duration.ofHours(6);
+
+    private record Row(
+            UUID id, String reference, UUID tripId, UUID passengerId, BigDecimal seatPrice, BigDecimal fareAmount, BigDecimal passengerFee, UUID pickupStopId,
+            UUID dropoffStopId, UUID cancellationRuleId, Status status, Instant holdExpiresAt, Instant createdAt) {
+
+        boolean paid() {
+            return status == Status.CONFIRMED || status == Status.COMPLETED || status == Status.NO_SHOW;
+        }
+
+        boolean held() {
+            return status == Status.PENDING_PAYMENT && holdExpiresAt.isAfter(Instant.now());
+        }
+
+        BigDecimal total() {
+            return fareAmount.add(passengerFee);
+        }
+    }
+
+    private record Person(UUID bookingId, int seatNo, String label, String fullName, String phone) {}
+
+    private record Ticket(UUID id, UUID bookingId, TicketStatus status) {}
+
+    private static final String SELECT = """
+            SELECT b.id, b.reference, b.trip_id, b.passenger_id, b.seat_price, b.fare_amount, b.passenger_fee, b.pickup_stop_id, b.dropoff_stop_id,
+                   b.cancellation_rule_id, b.status, b.hold_expires_at, b.created_at
+            FROM cs_bookings b\s""";
+
+    private final JdbcClient jdbc;
+    private final CarTripRepository trips;
+    private final CarTripSearch search;
+    private final Pricing pricing;
+    private final BusinessRules rules;
+    private final Owners owners;
+    private final Drivers drivers;
+    private final TripVehicles vehicles;
+    private final Places places;
+    private final Idempotency idempotency;
+    private final StatusHistory history;
+    private final SecretBox secrets;
+    private final ApplicationEventPublisher events;
+    private final TransactionTemplate transaction;
+    private final SecureRandom random = new SecureRandom();
+
+    CarBookings(
+            JdbcClient jdbc, CarTripRepository trips, CarTripSearch search, Pricing pricing, BusinessRules rules, Owners owners, Drivers drivers,
+            TripVehicles vehicles, Places places, Idempotency idempotency, StatusHistory history, SecretBox secrets, ApplicationEventPublisher events,
+            PlatformTransactionManager transactions) {
+        this.jdbc = jdbc;
+        this.trips = trips;
+        this.search = search;
+        this.pricing = pricing;
+        this.rules = rules;
+        this.owners = owners;
+        this.drivers = drivers;
+        this.vehicles = vehicles;
+        this.places = places;
+        this.idempotency = idempotency;
+        this.history = history;
+        this.secrets = secrets;
+        this.events = events;
+        this.transaction = new TransactionTemplate(transactions);
+    }
+
+    /** @param key chosen by the app, so that a request that is sent twice makes one booking */
+    View book(Input in, String key) {
+        var user = CurrentUser.id();
+        var earlier = idempotency.earlier(user, "BOOK_CAR_SEATS", key, in);
+        if (earlier.isPresent()) {
+            return get(earlier.get());
+        }
+        mayHoldMore(user);
+        trips.lock(in.tripId()).orElseThrow(CarBookings::notOnSale);
+        // The same checks as on the page of the trip: still on sale, and the owner and the car still approved.
+        var seats = search.detail(in.tripId()).seats().stream().collect(Collectors.toMap(CarTripDto.SeatView::seatNo, seat -> seat));
+        var trip = trips.find(in.tripId()).orElseThrow();
+        if (Stream.of(owners.find(trip.ownerId()).orElseThrow().userId(), drivers.find(trip.driverId()).orElseThrow().userId()).anyMatch(user::equals)) {
+            throw new ApiException(HttpStatus.CONFLICT, "OWN_TRIP", "You cannot book a seat in your own car.");
+        }
+        if (in.seatPrice().compareTo(trip.seatPrice()) != 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "PRICE_CHANGED", "The owner has changed the price. Load the trip again.");
+        }
+        if (trip.wishes().contains(Wish.WOMEN_ONLY) && !in.allWomen()) {
+            throw invalid("WOMEN_ONLY", "This trip is for women only.");
+        }
+        checkStops(trips.stops(List.of(trip.id())).get(trip.id()), in.pickupStopId(), in.dropoffStopId());
+        var seatNos = in.passengers().stream().map(PassengerInput::seatNo).collect(Collectors.toSet());
+        if (seatNos.size() != in.passengers().size() || !seats.keySet().containsAll(seatNos)) {
+            throw invalid("SEATS_WRONG", "Each passenger needs a different seat of this car.");
+        }
+        var id = insert(trip, in, user);
+        for (var passenger : in.passengers()) {
+            jdbc.sql("INSERT INTO cs_booking_passengers (booking_id, seat_no, full_name, phone) VALUES (?, ?, ?, ?)")
+                    .params(id, passenger.seatNo(), passenger.fullName().strip(), passenger.phone()).update();
+        }
+        if (!take(id, trip.id())) {
+            throw new ApiException(HttpStatus.CONFLICT, "SEAT_TAKEN", "One of these seats is not free any more. Choose another one.");
+        }
+        idempotency.remember(user, "BOOK_CAR_SEATS", key, id);
+        return get(id);
+    }
+
+    private UUID insert(Trip trip, Input in, UUID user) {
+        var until = Instant.now().plusSeconds(number("CS_SEAT_HOLD", trip.ownerId(), "minutes").multiply(BigDecimal.valueOf(60)).longValue());
+        var id = jdbc.sql("""
+                INSERT INTO cs_bookings (reference, trip_id, passenger_id, seat_count, seat_price, fare_amount, passenger_fee, pickup_stop_id, dropoff_stop_id,
+                  commission_rule_id, cancellation_rule_id, hold_expires_at)
+                VALUES (:reference, :trip, :user, :seats, :price, :fare, :fee, :pickup, :dropoff, :commission, :cancellation,
+                  LEAST(:until::timestamptz, now() + make_interval(mins => :minutes))) RETURNING id
+                """).param("reference", reference()).param("trip", trip.id()).param("user", user).param("seats", in.passengers().size())
+                .param("price", trip.seatPrice()).param("fare", trip.seatPrice().multiply(BigDecimal.valueOf(in.passengers().size())))
+                .param("fee", number("CS_PASSENGER_FEE", trip.ownerId(), "amount")).param("pickup", in.pickupStopId()).param("dropoff", in.dropoffStopId())
+                .param("commission", pricing.commission(trip.ownerId(), PRODUCT).ruleId())
+                .param("cancellation", pricing.cancellation(trip.ownerId(), PRODUCT).ruleId())
+                .param("until", time(until.isBefore(trip.departsAt()) ? until : trip.departsAt()))
+                .param("minutes", number("CS_SEAT_HOLD", trip.ownerId(), "minutes").intValue()).query(UUID.class).single();
+        history.record(StatusHistory.Kind.CAR_BOOKING, id, null, Status.PENDING_PAYMENT.name(), user, null);
+        return id;
+    }
+
+    /** Gives the booking all seats of its passengers, or says that one of them belongs to somebody else. */
+    private boolean take(UUID bookingId, UUID tripId) {
+        var taken = jdbc.sql("""
+                UPDATE cs_trip_seats s SET booking_id = :booking
+                WHERE s.trip_id = :trip AND NOT s.blocked AND s.seat_no IN (SELECT seat_no FROM cs_booking_passengers WHERE booking_id = :booking)
+                  AND (s.booking_id IS NULL OR s.booking_id = :booking OR NOT EXISTS (SELECT 1 FROM cs_bookings b WHERE b.id = s.booking_id AND cs_keeps_seats(b)))
+                """).param("booking", bookingId).param("trip", tripId).update();
+        return taken == jdbc.sql("SELECT seat_count::int FROM cs_bookings WHERE id = ?").param(bookingId).query(Integer.class).single();
+    }
+
+    /** One user after the other, so that the limit holds for requests at the same moment. */
+    private void mayHoldMore(UUID user) {
+        jdbc.sql("SELECT 1 FROM users WHERE id = ? FOR UPDATE").param(user).query(Integer.class).single();
+        var unpaid = jdbc.sql("SELECT count(*) FROM cs_bookings WHERE passenger_id = ? AND status = 'PENDING_PAYMENT' AND hold_expires_at > now()").param(user)
+                .query(Integer.class).single();
+        if (unpaid >= MOST_UNPAID) {
+            throw new ApiException(HttpStatus.CONFLICT, "TOO_MANY_UNPAID", "Pay or cancel your other bookings first.");
+        }
+    }
+
+    @Transactional(readOnly = true)
+    List<View> list() {
+        return views(jdbc.sql(SELECT + "WHERE b.passenger_id = ? ORDER BY b.created_at DESC LIMIT 200").param(CurrentUser.id()).query(Row.class).list());
+    }
+
+    @Transactional(readOnly = true)
+    View get(UUID id) {
+        return views(List.of(own(id))).getFirst();
+    }
+
+    /** Gives up seats that are not paid yet. Paid bookings need a refund, which comes with the finance phase. */
+    View cancel(UUID id) {
+        var row = lockWithTrip(own(id));
+        if (row.status() == Status.CONFIRMED) {
+            throw new ApiException(HttpStatus.CONFLICT, "REFUNDS_NOT_READY", "Paid bookings cannot be cancelled here yet. Please contact support.");
+        }
+        if (row.status() != Status.PENDING_PAYMENT) {
+            throw new ApiException(HttpStatus.CONFLICT, "BOOKING_STATUS_WRONG", "This booking has already ended.");
+        }
+        end(row, Status.CANCELLED, CurrentUser.id(), null);
+        return get(id);
+    }
+
+    /** The owner takes the trip away. The caller has locked the trip. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    void endUnpaid(UUID tripId) {
+        jdbc.sql(SELECT + "WHERE b.trip_id = ? AND b.status = 'PENDING_PAYMENT' FOR UPDATE OF b").param(tripId).query(Row.class).list()
+                .forEach(row -> end(row, Status.CANCELLED, CurrentUser.id(), "The owner cancelled the trip"));
+    }
+
+    /** Who has paid for a seat on a trip of the owner who is logged in. */
+    @Transactional(readOnly = true)
+    List<TripPassenger> passengers(UUID tripId) {
+        var owner = owners.current();
+        var trip = trips.find(tripId).filter(found -> found.ownerId().equals(owner.id()))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "TRIP_NOT_FOUND", "There is no such trip."));
+        var rows = jdbc.sql(SELECT + "WHERE b.trip_id = ? AND b.status IN ('CONFIRMED','COMPLETED','NO_SHOW')").param(tripId).query(Row.class).list().stream()
+                .collect(Collectors.toMap(Row::id, row -> row));
+        var stops = trips.stops(List.of(tripId)).get(tripId);
+        return people(rows.keySet()).values().stream().flatMap(List::stream).sorted(java.util.Comparator.comparingInt(Person::seatNo)).map(person -> {
+            var row = rows.get(person.bookingId());
+            return new TripPassenger(
+                    row.reference(), person.label(), person.fullName(), underWay(trip) ? person.phone() : null, stop(stops, row.pickupStopId()),
+                    stop(stops, row.dropoffStopId()), row.seatPrice());
+        }).toList();
+    }
+
+    // ---- for payments
+
+    @Override
+    public BigDecimal due(UUID bookingId) {
+        var row = lock(own(bookingId).id());
+        if (!row.held()) {
+            throw new ApiException(HttpStatus.CONFLICT, "BOOKING_NOT_PAYABLE", "The seats are no longer held for this booking.");
+        }
+        return row.total();
+    }
+
+    /** Also when the money comes after the hold has run out, as long as the seats are free. */
+    @Override
+    public Confirmation confirm(UUID bookingId) {
+        var row = lockWithTrip(find(bookingId, "").orElseThrow());
+        var trip = trips.find(row.tripId()).orElseThrow();
+        if (row.paid()) {
+            return Confirmation.ALREADY_CONFIRMED;
+        }
+        if (row.status() == Status.CANCELLED || trip.status() != CarTripDto.Status.PUBLISHED || !trip.departsAt().isAfter(Instant.now())
+                || !allFree(bookingId, trip.id())) {
+            return Confirmation.NOT_POSSIBLE;
+        }
+        take(bookingId, trip.id());
+        jdbc.sql("UPDATE cs_bookings SET status = 'CONFIRMED', confirmed_at = now() WHERE id = ?").param(bookingId).update();
+        history.record(StatusHistory.Kind.CAR_BOOKING, bookingId, row.status().name(), Status.CONFIRMED.name(), null, "Paid");
+        var ticket = UUID.randomUUID();
+        jdbc.sql("INSERT INTO cs_tickets (id, booking_id, token_hash) VALUES (?, ?, ?)").params(ticket, bookingId, secrets.fingerprint(token(ticket))).update();
+        var names = places.byId(List.of(trip.originId(), trip.destinationId()));
+        events.publishEvent(new CarBookingConfirmed(
+                row.reference(), row.passengerId(), owners.find(trip.ownerId()).orElseThrow().userId(), names.get(trip.originId()).name(),
+                names.get(trip.destinationId()).name(), stop(trips.stops(List.of(trip.id())).get(trip.id()), row.pickupStopId()).at(),
+                vehicles.byId(List.of(trip.vehicleId())).get(trip.vehicleId()).registrationNumber(),
+                people(List.of(bookingId)).get(bookingId).stream().map(Person::label).collect(Collectors.joining(", "))));
+        return Confirmation.CONFIRMED;
+    }
+
+    private boolean allFree(UUID bookingId, UUID tripId) {
+        return jdbc.sql("""
+                SELECT NOT EXISTS (
+                  SELECT 1 FROM cs_booking_passengers p LEFT JOIN cs_trip_seats s ON s.trip_id = :trip AND s.seat_no = p.seat_no
+                  LEFT JOIN cs_bookings b ON b.id = s.booking_id AND b.id <> :booking
+                  WHERE p.booking_id = :booking AND (s.seat_no IS NULL OR s.blocked OR coalesce(cs_keeps_seats(b), false)))
+                """).param("trip", tripId).param("booking", bookingId).query(Boolean.class).single();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean isOwn(UUID bookingId) {
+        return find(bookingId, "").filter(row -> row.passengerId().equals(CurrentUser.id())).isPresent();
+    }
+
+    /** Ends bookings that nobody paid in time. The seats were free from that moment already. */
+    @Scheduled(fixedDelay = 60_000, initialDelay = 75_000)
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public void expire() {
+        for (var id : jdbc.sql("SELECT id FROM cs_bookings WHERE status = 'PENDING_PAYMENT' AND hold_expires_at <= now() LIMIT 500").query(UUID.class).list()) {
+            transaction.executeWithoutResult(state -> {
+                var row = lockWithTrip(find(id, "").orElseThrow());
+                if (row.status() == Status.PENDING_PAYMENT) {
+                    end(row, Status.EXPIRED, null, "Not paid in time");
+                }
+            });
+        }
+    }
+
+    private void end(Row row, Status to, UUID actor, String reason) {
+        jdbc.sql("UPDATE cs_bookings SET status = :to, cancelled_at = CASE WHEN :to = 'CANCELLED' THEN now() END WHERE id = :id").param("to", to.name())
+                .param("id", row.id()).update();
+        jdbc.sql("UPDATE cs_trip_seats SET booking_id = NULL WHERE booking_id = ?").param(row.id()).update();
+        history.record(StatusHistory.Kind.CAR_BOOKING, row.id(), row.status().name(), to.name(), actor, reason);
+    }
+
+    // ---- reading
+
+    private Optional<Row> find(UUID id, String lock) {
+        return jdbc.sql(SELECT + "WHERE b.id = ?" + lock).param(id).query(Row.class).optional();
+    }
+
+    private Row lock(UUID id) {
+        return find(id, " FOR UPDATE OF b").orElseThrow(CarBookings::notFound);
+    }
+
+    private Row lockWithTrip(Row row) {
+        trips.lock(row.tripId());
+        return lock(row.id());
+    }
+
+    private Row own(UUID id) {
+        return find(id, "").filter(row -> row.passengerId().equals(CurrentUser.id())).orElseThrow(CarBookings::notFound);
+    }
+
+    private Map<UUID, List<Person>> people(Collection<UUID> bookings) {
+        return bookings.isEmpty() ? Map.of() : jdbc.sql("""
+                SELECT p.booking_id, p.seat_no, s.label, p.full_name, p.phone FROM cs_booking_passengers p JOIN cs_bookings b ON b.id = p.booking_id
+                JOIN cs_trip_seats s ON s.trip_id = b.trip_id AND s.seat_no = p.seat_no WHERE p.booking_id IN (:ids) ORDER BY p.seat_no
+                """).param("ids", bookings).query(Person.class).list().stream().collect(Collectors.groupingBy(Person::bookingId));
+    }
+
+    private List<View> views(List<Row> rows) {
+        if (rows.isEmpty()) {
+            return List.of();
+        }
+        var ids = rows.stream().map(Row::id).toList();
+        var people = people(ids);
+        var tickets = jdbc.sql("SELECT id, booking_id, status FROM cs_tickets WHERE booking_id IN (:ids)").param("ids", ids).query(Ticket.class).list().stream()
+                .collect(Collectors.toMap(Ticket::bookingId, ticket -> new TicketView(token(ticket.id()), ticket.status())));
+        var tripIds = rows.stream().map(Row::tripId).collect(Collectors.toSet());
+        var found = trips.byId(tripIds);
+        var stops = trips.stops(tripIds);
+        var cars = vehicles.byId(found.values().stream().map(Trip::vehicleId).collect(Collectors.toSet()));
+        var hosts = drivers.byId(found.values().stream().map(Trip::driverId).collect(Collectors.toSet()));
+        var names = places.byId(found.values().stream().flatMap(t -> Stream.of(t.originId(), t.destinationId())).collect(Collectors.toSet()));
+        return rows.stream().map(row -> {
+            var trip = found.get(row.tripId());
+            var car = cars.get(trip.vehicleId());
+            var host = hosts.get(trip.driverId());
+            var terms = pricing.cancellation(row.cancellationRuleId());
+            return new View(
+                    row.id(), row.reference(), row.status(), trip.id(), car.title(), row.paid() ? car.registrationNumber() : null,
+                    CarTripSearch.shortName(host.fullName()), row.paid() && underWay(trip) ? host.phone() : null, names.get(trip.originId()).name(),
+                    names.get(trip.destinationId()).name(), trip.departsAt(), trip.arrivesAt(), stop(stops.get(trip.id()), row.pickupStopId()),
+                    stop(stops.get(trip.id()), row.dropoffStopId()),
+                    people.get(row.id()).stream().map(p -> new PassengerView(p.seatNo(), p.label(), p.fullName(), p.phone())).toList(), row.seatPrice(),
+                    row.fareAmount(), row.passengerFee(), row.total(), row.status() == Status.PENDING_PAYMENT ? row.holdExpiresAt() : null,
+                    terms.freeUntilHours(), terms.lateRefundPercent(), tickets.get(row.id()), row.createdAt());
+        }).toList();
+    }
+
+    /** Before and during the trip. After it, nobody sees the phone number of the other any more. */
+    private static boolean underWay(Trip trip) {
+        return (trip.status() == CarTripDto.Status.PUBLISHED || trip.status() == CarTripDto.Status.IN_PROGRESS)
+                && trip.arrivesAt().plus(AFTER_ARRIVAL).isAfter(Instant.now());
+    }
+
+    private static StopView stop(List<CarTripDto.StopView> stops, UUID id) {
+        return stops.stream().filter(stop -> stop.id().equals(id)).findFirst().map(stop -> new StopView(stop.id(), stop.place(), stop.at())).orElseThrow();
+    }
+
+    /** What the QR code says. It can be made again only with the key of the server, so it need not be stored. */
+    private String token(UUID ticketId) {
+        return "C1." + secrets.fingerprint("car-ticket:" + ticketId);
+    }
+
+    // ---- checks
+
+    private static void checkStops(List<CarTripDto.StopView> stops, UUID pickup, UUID dropoff) {
+        var ids = stops.stream().map(CarTripDto.StopView::id).toList();
+        var on = ids.indexOf(pickup);
+        var off = ids.indexOf(dropoff);
+        if (on < 0 || off <= on || !stops.get(on).pickup() || !stops.get(off).dropoff()) {
+            throw invalid("STOPS_WRONG", "Choose a pickup and a later drop-off of this trip.");
+        }
+    }
+
+    private BigDecimal number(String rule, UUID ownerId, String field) {
+        return new BigDecimal(String.valueOf(rules.current(rule, ownerId, PRODUCT).value().get(field)));
+    }
+
+    private String reference() {
+        return "CS-" + random.ints(7, 0, LETTERS.length()).mapToObj(i -> String.valueOf(LETTERS.charAt(i))).collect(Collectors.joining());
+    }
+
+    private static ApiException notFound() {
+        return new ApiException(HttpStatus.NOT_FOUND, "BOOKING_NOT_FOUND", "There is no such booking.");
+    }
+
+    private static ApiException notOnSale() {
+        return new ApiException(HttpStatus.NOT_FOUND, "TRIP_NOT_ON_SALE", "This trip cannot be booked any more.");
+    }
+
+    private static ApiException invalid(String code, String message) {
+        return new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, code, message);
+    }
+}

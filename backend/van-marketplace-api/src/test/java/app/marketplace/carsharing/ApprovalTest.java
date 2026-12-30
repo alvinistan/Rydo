@@ -94,10 +94,12 @@ class ApprovalTest {
 
     @Test
     void endingAnApprovalClosesItAndKeepsTheHistory() throws Exception {
+        // Other tests may have left ended approvals behind. They are kept forever.
+        var before = jdbc.sql("SELECT count(*) FROM cs_approvals").query(Integer.class).single();
         add("LEGAL", today, today.plusDays(9));
         add("INSURANCE", today, today.plusDays(9));
         setOpen(true).andExpect(status().isOk());
-        var id = jdbc.sql("SELECT id FROM cs_approvals WHERE kind = 'INSURANCE'").query(UUID.class).single();
+        var id = jdbc.sql("SELECT id FROM cs_approvals WHERE kind = 'INSURANCE' AND recorded_by = ?").param(admin).query(UUID.class).single();
 
         request(post(APPROVALS + "/" + id + "/end"), "{\"reason\": \" \"}").andExpect(status().isBadRequest());
         request(post(APPROVALS + "/" + id + "/end"), END).andExpect(status().isOk()).andExpect(jsonPath("$.state").value("ENDED"));
@@ -110,7 +112,7 @@ class ApprovalTest {
         expectOpen(false);
         setOpen(true).andExpect(status().isOk());
         expectOpen(true);
-        request(get(OPENING), null).andExpect(jsonPath("$.approvals.length()").value(3));
+        request(get(OPENING), null).andExpect(jsonPath("$.approvals.length()").value(before + 3));
         assertThat(log("CS_APPROVAL")).containsExactly("CREATE", "CREATE", "END", "CREATE");
         assertThat(log("CAR_SHARING")).containsExactly("OPEN", "CLOSE", "OPEN");
     }

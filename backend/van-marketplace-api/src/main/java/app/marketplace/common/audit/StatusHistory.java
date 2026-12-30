@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class StatusHistory {
 
-    public enum Kind { TRIP, BOOKING, PAYMENT, REFUND, SETTLEMENT, PRIVATE_HIRE, CHARGE }
+    public enum Kind { TRIP, BOOKING, PAYMENT, REFUND, SETTLEMENT, PRIVATE_HIRE, CHARGE, CAR_BOOKING }
 
     private final JdbcClient jdbc;
 

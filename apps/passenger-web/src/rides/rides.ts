@@ -11,6 +11,7 @@ export type PlanInput = Schemas["CarTripPlanInput"];
 export type Choices = Schemas["CarTripChoices"];
 export type Offer = Schemas["CarOffer"];
 export type OfferDetail = Schemas["CarOfferDetail"];
+export type CarBooking = Schemas["CarBooking"];
 export type Wish = Offer["wishes"][number];
 type Problem = NonNullable<Ride["problem"]>;
 
@@ -49,7 +50,26 @@ export const rideErrors: Record<string, MessageKey> = {
   REGISTRATION_INCOMPLETE: "errorRideUnregistered",
   NO_COMPANY: "errorRideUnregistered",
   COMPANY_SUSPENDED: "errorSuspended",
+  CAR_TRIP_SEATS_BOOKED: "errorRideSold",
+  TRIP_HAS_BOOKINGS: "errorRideKept",
+  REFUNDS_NOT_READY: "errorRidePaid",
 };
+
+export const carBookingErrors = {
+  SEAT_TAKEN: "errorSeatTaken",
+  TRIP_NOT_ON_SALE: "rideGone",
+  CAR_SHARING_CLOSED: "rideClosedTitle",
+  OWN_TRIP: "errorRideOwn",
+  PRICE_CHANGED: "errorRidePrice",
+  WOMEN_ONLY: "rideAllWomenNeeded",
+  TOO_MANY_UNPAID: "errorManyUnpaid",
+  PAYMENTS_NOT_AVAILABLE: "payNotYet",
+  BOOKING_NOT_PAYABLE: "payOver",
+} as const satisfies Record<string, MessageKey>;
+
+/** Where this passenger can get on and off. */
+export const pickups = ({ stops }: OfferDetail) => stops.filter((stop) => stop.pickup);
+export const dropoffs = ({ stops }: OfferDetail) => stops.filter((stop) => stop.dropoff);
 
 /** Days of a weekly trip are on the page of that trip. Only when they are over do they stand on their own. */
 export function groupRides(rides: Ride[], now: Date) {

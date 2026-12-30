@@ -18,7 +18,7 @@ export function PayPage() {
   return <Navigate to={data.status === "CANCELLED" ? "/my-trips" : `/bookings/${id}`} replace />;
 }
 
-function useSecondsLeft(until: string) {
+export function useSecondsLeft(until: string) {
   const left = () => Math.max(0, Math.ceil((new Date(until).getTime() - Date.now()) / 1000));
   const [seconds, setSeconds] = useState(left);
   useEffect(() => {

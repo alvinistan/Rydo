@@ -202,7 +202,8 @@ class CarTripPlans {
             return;
         }
         var open = trip.status() == Status.DRAFT || trip.status() == Status.PUBLISHED && trip.departsAt().isAfter(Instant.now());
-        if (!open || !change) {
+        // A day that somebody has booked stays as it was promised.
+        if (!open || !change || trips.hasBookings(trip.id())) {
             return;
         }
         if (trip.status() == Status.PUBLISHED) {
@@ -248,8 +249,8 @@ class CarTripPlans {
                 .filter(date -> written.containsKey(date) || date.atTime(row.leaves()).atZone(zone).toInstant().isAfter(Instant.now()))
                 .map(date -> {
                     var trip = written.get(date);
-                    return trip == null ? new DayView(date, null, null, null, null)
-                            : new DayView(date, trip.id(), trip.status(), trip.openSeats(), trip.status() == Status.DRAFT ? writer.problem(trip) : null);
+                    return trip == null ? new DayView(date, null, null, null, null, null)
+                            : new DayView(date, trip.id(), trip.status(), trip.openSeats(), trip.bookedSeats(), trip.status() == Status.DRAFT ? writer.problem(trip) : null);
                 }).toList();
         var names = places.byId(Stream.concat(Stream.of(journey.fromId(), journey.toId()), journey.stops().stream().map(StopInput::placeId)).toList());
         var car = vehicles.byId(List.of(journey.vehicleId())).get(journey.vehicleId());

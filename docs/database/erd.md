@@ -740,7 +740,7 @@ erDiagram
   cs_bookings ||--o{ cs_reviews : "booking_id"
   cs_bookings ||--o{ cs_share_links : "booking_id"
   cs_trips ||--o{ cs_sos_alerts : "trip_id"
-  cs_booking_passengers ||--o{ cs_tickets : "booking_id, seat_no"
+  cs_bookings ||--o{ cs_tickets : "booking_id"
   drivers ||--o{ cs_trip_plans : "driver_id, owner_id"
   locations ||--o{ cs_trip_plans : "destination_id"
   vehicles ||--o{ cs_trip_plans : "vehicle_id, owner_id"
@@ -928,7 +928,6 @@ erDiagram
   cs_tickets {
     uuid id PK
     uuid booking_id FK
-    smallint seat_no FK
     text token_hash
     text status
     timestamptz boarded_at

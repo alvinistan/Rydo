@@ -5,6 +5,7 @@ import 'car_trip_plan_day_status.dart';
 
 class CarTripPlanDay {
   const CarTripPlanDay({
+    this.bookedSeats,
     required this.date,
 
     /// Why it is not on sale
@@ -18,6 +19,9 @@ class CarTripPlanDay {
   });
 
   factory CarTripPlanDay.fromJson(Map<String, Object?> json) => CarTripPlanDay(
+    bookedSeats: json.containsKey("bookedSeats")
+        ? json["bookedSeats"] as int
+        : null,
     date: json["date"] as String,
     problem: json.containsKey("problem")
         ? CarTripPlanDayProblem.fromJson(json["problem"])
@@ -33,6 +37,8 @@ class CarTripPlanDay {
     },
   );
 
+  final int? bookedSeats;
+
   final String date;
 
   /// Why it is not on sale
@@ -46,6 +52,7 @@ class CarTripPlanDay {
   final String? tripId;
 
   static const _knownKeys = <String>{
+    "bookedSeats",
     "date",
     "problem",
     "seats",
@@ -58,6 +65,7 @@ class CarTripPlanDay {
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
+    if (this.bookedSeats != null) "bookedSeats": this.bookedSeats,
     "date": this.date,
     if (this.problem != null) "problem": this.problem?.toJson(),
     if (this.seats != null) "seats": this.seats,
