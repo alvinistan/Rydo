@@ -352,6 +352,10 @@
           "lateRefundPercent" : {
             "type" : "number"
           },
+          "move" : {
+            "$ref" : "#/components/schemas/BookingMove",
+            "description" : "Only when the company or an admin moved this booking to another trip"
+          },
           "passengerCount" : {
             "format" : "int32",
             "type" : "integer"
@@ -399,6 +403,53 @@
           }
         },
         "required" : [ "arrivesAt", "company", "createdAt", "departsAt", "dropoff", "fare", "freeCancellationHours", "from", "id", "lateRefundPercent", "passengerCount", "passengers", "pickup", "product", "reference", "status", "to", "tripId", "type", "vehicle" ],
+        "type" : "object"
+      },
+      "BookingMove" : {
+        "properties" : {
+          "answer" : {
+            "description" : "NONE: the time to answer is over and nothing was said",
+            "enum" : [ "WAITING", "ACCEPTED", "OTHER_TRIP", "REFUSED", "NONE" ],
+            "type" : "string"
+          },
+          "answerBy" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "fromCompany" : {
+            "type" : "string"
+          },
+          "fromDepartsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "fromSeats" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "mayChooseOther" : {
+            "type" : "boolean"
+          },
+          "mayRefuse" : {
+            "type" : "boolean"
+          },
+          "movedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "refund" : {
+            "description" : "What a refusal pays back",
+            "type" : "number"
+          },
+          "withoutAnswer" : {
+            "description" : "What happens without an answer",
+            "enum" : [ "ACCEPT", "REFUND" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "answer", "answerBy", "fromCompany", "fromDepartsAt", "fromSeats", "mayChooseOther", "mayRefuse", "movedAt", "refund", "withoutAnswer" ],
         "type" : "object"
       },
       "BookingPassenger" : {
@@ -457,6 +508,25 @@
           }
         },
         "required" : [ "at", "place" ],
+        "type" : "object"
+      },
+      "BookingToMove" : {
+        "properties" : {
+          "passenger" : {
+            "type" : "string"
+          },
+          "people" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "seats" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "passenger", "people", "reference", "seats" ],
         "type" : "object"
       },
       "BusinessRule" : {
@@ -2496,6 +2566,229 @@
         "required" : [ "model" ],
         "type" : "object"
       },
+      "MoveInput" : {
+        "properties" : {
+          "toTripId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "toTripId" ],
+        "type" : "object"
+      },
+      "MoveMoney" : {
+        "description" : "Who gets what for the moved seats. Only admins see it",
+        "properties" : {
+          "commission" : {
+            "type" : "number"
+          },
+          "customersPaid" : {
+            "type" : "number"
+          },
+          "difference" : {
+            "type" : "number"
+          },
+          "differenceToPlatform" : {
+            "description" : "Part of the difference for the platform. Empty while an admin has to decide",
+            "type" : "number"
+          },
+          "receives" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "commission", "customersPaid", "difference", "receives" ],
+        "type" : "object"
+      },
+      "MovePlan" : {
+        "properties" : {
+          "bookings" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BookingToMove"
+            },
+            "type" : "array"
+          },
+          "company" : {
+            "type" : "string"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "earnsIfRuns" : {
+            "description" : "What the company gets when the trip runs",
+            "type" : "number"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "moved" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MovedBooking"
+            },
+            "type" : "array"
+          },
+          "passengers" : {
+            "description" : "Seats sold",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "problem" : {
+            "description" : "Why passengers cannot be moved now",
+            "enum" : [ "OFF", "NOT_ON_SALE", "NO_PASSENGERS", "TOO_LATE", "NO_TRIP" ],
+            "type" : "string"
+          },
+          "seats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "targets" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MoveTarget"
+            },
+            "type" : "array"
+          },
+          "terms" : {
+            "$ref" : "#/components/schemas/MoveTerms"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "tripId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "until" : {
+            "description" : "The last moment for a move, counted from the earliest trip",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "vehicle" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "bookings", "company", "departsAt", "earnsIfRuns", "from", "moved", "passengers", "seats", "targets", "terms", "to", "tripId", "until", "vehicle" ],
+        "type" : "object"
+      },
+      "MoveTarget" : {
+        "properties" : {
+          "arrivesAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "company" : {
+            "type" : "string"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "firstCompanyGets" : {
+            "description" : "What the first company keeps after the move",
+            "type" : "number"
+          },
+          "freeSeats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "money" : {
+            "$ref" : "#/components/schemas/MoveMoney"
+          },
+          "newSeats" : {
+            "description" : "The seats that each booking of the plan would get, in the same order",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "possible" : {
+            "description" : "False when the free seats do not suffice",
+            "type" : "boolean"
+          },
+          "seats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tripId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "vehicle" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "arrivesAt", "company", "departsAt", "firstCompanyGets", "freeSeats", "newSeats", "possible", "seats", "tripId", "vehicle" ],
+        "type" : "object"
+      },
+      "MoveTerms" : {
+        "properties" : {
+          "answerUntilHours" : {
+            "type" : "number"
+          },
+          "mayChooseOther" : {
+            "type" : "boolean"
+          },
+          "mayRefuse" : {
+            "type" : "boolean"
+          },
+          "refundPercent" : {
+            "type" : "number"
+          },
+          "withoutAnswer" : {
+            "description" : "What happens without an answer",
+            "enum" : [ "ACCEPT", "REFUND" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "answerUntilHours", "mayChooseOther", "mayRefuse", "refundPercent", "withoutAnswer" ],
+        "type" : "object"
+      },
+      "MovedBooking" : {
+        "properties" : {
+          "answer" : {
+            "description" : "NONE: the time to answer is over and nothing was said",
+            "enum" : [ "WAITING", "ACCEPTED", "OTHER_TRIP", "REFUSED", "NONE" ],
+            "type" : "string"
+          },
+          "answerBy" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "company" : {
+            "description" : "Where the booking is now, also after the passenger chose another trip",
+            "type" : "string"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "fromSeats" : {
+            "type" : "string"
+          },
+          "money" : {
+            "$ref" : "#/components/schemas/MoveMoney"
+          },
+          "movedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "passenger" : {
+            "type" : "string"
+          },
+          "people" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "seats" : {
+            "description" : "Empty after a refusal",
+            "type" : "string"
+          }
+        },
+        "required" : [ "answer", "answerBy", "company", "departsAt", "fromSeats", "movedAt", "passenger", "people", "reference", "seats" ],
+        "type" : "object"
+      },
       "NewCarTrip" : {
         "properties" : {
           "departsAt" : {
@@ -2539,6 +2832,44 @@
           }
         },
         "required" : [ "status" ],
+        "type" : "object"
+      },
+      "OtherTrip" : {
+        "properties" : {
+          "arrivesAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "company" : {
+            "type" : "string"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "freeSeats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tripId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "vehicle" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "arrivesAt", "company", "departsAt", "freeSeats", "tripId", "vehicle" ],
+        "type" : "object"
+      },
+      "OtherTripInput" : {
+        "properties" : {
+          "tripId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "tripId" ],
         "type" : "object"
       },
       "Payment" : {
@@ -3620,16 +3951,31 @@
       },
       "TripPassenger" : {
         "properties" : {
+          "answerBy" : {
+            "description" : "Until when a moved passenger can still refuse",
+            "format" : "date-time",
+            "type" : "string"
+          },
           "booking" : {
             "type" : "string"
+          },
+          "companyGets" : {
+            "description" : "What the company gets, after the commission",
+            "type" : "number"
           },
           "dropoff" : {
             "$ref" : "#/components/schemas/BookingStop"
           },
           "fare" : {
+            "description" : "What was paid for this seat or van. Empty for a passenger who was moved here from another trip",
             "type" : "number"
           },
           "fullName" : {
+            "type" : "string"
+          },
+          "moved" : {
+            "description" : "The answer of a passenger who was moved here",
+            "enum" : [ "WAITING", "ACCEPTED", "OTHER_TRIP", "REFUSED", "NONE" ],
             "type" : "string"
           },
           "people" : {
@@ -3647,7 +3993,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "booking", "dropoff", "fare", "fullName", "people", "pickup" ],
+        "required" : [ "booking", "companyGets", "dropoff", "fullName", "people", "pickup" ],
         "type" : "object"
       },
       "TripSeat" : {
@@ -5686,6 +6032,92 @@
         "tags" : [ "Routes" ]
       }
     },
+    "/api/v1/admin/transfers" : {
+      "get" : {
+        "operationId" : "listMoveSuggestions",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/MovePlan"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Trips with few passengers who could travel on another trip",
+        "tags" : [ "Moving passengers" ]
+      }
+    },
+    "/api/v1/admin/trips/{id}/transfers" : {
+      "get" : {
+        "operationId" : "getMovePlanForAdmin",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MovePlan"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The same as for the company, with the money",
+        "tags" : [ "Moving passengers" ]
+      },
+      "post" : {
+        "operationId" : "movePassengersForAdmin",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MoveInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MovePlan"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Move all passengers of a trip to another trip",
+        "tags" : [ "Moving passengers" ]
+      }
+    },
     "/api/v1/admin/vehicle-catalogue" : {
       "get" : {
         "operationId" : "getVehicleCatalogue",
@@ -6558,6 +6990,131 @@
         },
         "summary" : "Give up seats that are not paid yet",
         "tags" : [ "Bookings" ]
+      }
+    },
+    "/api/v1/bookings/{id}/move/accept" : {
+      "post" : {
+        "operationId" : "acceptMove",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Booking"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Travel on the new trip",
+        "tags" : [ "Moving passengers" ]
+      }
+    },
+    "/api/v1/bookings/{id}/move/other-trip" : {
+      "post" : {
+        "operationId" : "takeOtherTrip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OtherTripInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Booking"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Travel on another trip instead",
+        "tags" : [ "Moving passengers" ]
+      }
+    },
+    "/api/v1/bookings/{id}/move/refuse" : {
+      "post" : {
+        "operationId" : "refuseMove",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Booking"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Do not travel, and get the money back",
+        "tags" : [ "Moving passengers" ]
+      }
+    },
+    "/api/v1/bookings/{id}/move/trips" : {
+      "get" : {
+        "operationId" : "listOtherTrips",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/OtherTrip"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Trips that a moved passenger can take instead, at the price already paid",
+        "tags" : [ "Moving passengers" ]
       }
     },
     "/api/v1/bookings/{id}/tickets" : {
@@ -9135,6 +9692,70 @@
         },
         "summary" : "Put a draft on sale with this driver. Reserves the van and the driver",
         "tags" : [ "Trips" ]
+      }
+    },
+    "/api/v1/trips/{id}/transfers" : {
+      "get" : {
+        "operationId" : "getMovePlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MovePlan"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Where the passengers of an own trip could travel instead, and who was moved",
+        "tags" : [ "Moving passengers" ]
+      },
+      "post" : {
+        "operationId" : "movePassengers",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MoveInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MovePlan"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Move all passengers of an own trip to another trip",
+        "tags" : [ "Moving passengers" ]
       }
     },
     "/api/v1/trips/{id}/unpublish" : {

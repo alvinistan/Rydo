@@ -93,6 +93,10 @@ marketplace:
   bookings:
     # How long the seats are kept while a passenger pays.
     hold-minutes: ${SEAT_HOLD_MINUTES:8}
+  transfers:
+    # Moving passengers to another trip. Off until text messages and refunds really work, because a moved passenger
+    # must be told in time and must be able to refuse and get the money back.
+    enabled: ${TRANSFERS_ENABLED:false}
   hire:
     # How long companies can send a price, and how long the passenger can decide after that.
     answer-hours: ${HIRE_ANSWER_HOURS:24}

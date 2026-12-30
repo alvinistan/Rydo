@@ -1,5 +1,6 @@
 package app.marketplace.payments;
 
+import app.marketplace.bookings.BookingRefused;
 import app.marketplace.bookings.Bookings;
 import app.marketplace.common.audit.StatusHistory;
 import app.marketplace.common.error.ApiException;
@@ -14,6 +15,7 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -126,6 +128,16 @@ class Payments {
             case ALREADY_CONFIRMED -> set(row, Status.REFUND_PENDING, "This was already paid");
             case NOT_POSSIBLE -> set(row, Status.REFUND_PENDING, "The money came too late");
         }
+    }
+
+    /** The finance phase sends the money back. Until then the payment waits with this mark. */
+    @EventListener
+    void on(BookingRefused event) {
+        if (event.refund().signum() == 0) {
+            return;
+        }
+        jdbc.sql(SELECT + "WHERE booking_id = ? AND additional_charge_id IS NULL AND status = 'SUCCESS' FOR UPDATE").param(event.bookingId()).query(Row.class).list()
+                .forEach(row -> set(row, Status.REFUND_PENDING, "The passenger did not want the other trip. Back: LKR " + event.refund()));
     }
 
     /** Payments that were left open. If the money comes after all, it is still handled. */

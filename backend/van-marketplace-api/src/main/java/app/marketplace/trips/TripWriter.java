@@ -205,6 +205,19 @@ class TripWriter {
      */
     Optional<UUID> takeOff(Trip trip, Status to, String action, String driverReason, String reason, Actor actor) {
         seats.remove(trip.id());
+        return end(trip, to, action, driverReason, reason, actor);
+    }
+
+    /** The same for a trip whose passengers were all moved. Their old seats stay in the records. */
+    Optional<UUID> closeEmpty(Trip trip, String reason, Actor actor) {
+        if (!seats.counts(List.of(trip.id())).get(trip.id()).untouched()) {
+            throw new IllegalStateException("The trip still has passengers");
+        }
+        seats.clear(trip.id());
+        return end(trip, Status.CANCELLED, "CANCEL", reason, reason, actor);
+    }
+
+    private Optional<UUID> end(Trip trip, Status to, String action, String driverReason, String reason, Actor actor) {
         var assignment = Optional.ofNullable(trips.assignments(List.of(trip.id())).get(trip.id()));
         assignment.ifPresent(before -> {
             jdbc.sql("UPDATE trip_assignments SET status = 'RELEASED', ended_at = now() WHERE id = ?").param(before.id()).update();

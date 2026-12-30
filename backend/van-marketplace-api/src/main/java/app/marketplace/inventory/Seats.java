@@ -134,6 +134,12 @@ public class Seats {
         jdbc.sql("UPDATE seat_holds SET status = ? WHERE booking_id = ? AND status = 'ACTIVE'").params(expired ? "EXPIRED" : "RELEASED", bookingId).update();
     }
 
+    /** The seats that one booking has, freed because it moves to another trip or its passenger refused that. */
+    public void giveBack(UUID tripId, UUID bookingId) {
+        jdbc.sql("UPDATE trip_seats SET state = 'AVAILABLE', booking_id = NULL, updated_at = now() WHERE trip_id = ? AND booking_id = ? AND state = 'BOOKED'")
+                .params(tripId, bookingId).update();
+    }
+
     private boolean lockFree(UUID tripId, UUID bookingId, Set<Integer> seatNos) {
         // Always in the same order, so that two bookings of the same seats cannot block each other.
         var locked = jdbc.sql("""
