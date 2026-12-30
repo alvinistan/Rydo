@@ -222,18 +222,20 @@ COMMENT ON TABLE driver_unavailability IS 'Leave and other periods when a driver
 -- ===================================================================== vehicle catalogue
 CREATE TABLE vehicle_brands (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  name text NOT NULL UNIQUE,
+  name text NOT NULL,
   active boolean NOT NULL DEFAULT true
 );
+CREATE UNIQUE INDEX vehicle_brands_name_key ON vehicle_brands (lower(name));
 COMMENT ON TABLE vehicle_brands IS 'Manufacturers, for example Toyota.';
 
 CREATE TABLE vehicle_categories (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   code text NOT NULL UNIQUE,
-  name text NOT NULL,
+  name text NOT NULL, name_ta text, name_si text,
   min_passenger_seats smallint NOT NULL,
   max_passenger_seats smallint NOT NULL,
   sort_order smallint NOT NULL DEFAULT 0,
+  active boolean NOT NULL DEFAULT true,
   CHECK (min_passenger_seats > 0 AND max_passenger_seats >= min_passenger_seats)
 );
 COMMENT ON TABLE vehicle_categories IS 'Marketplace search classes, not manufacturer specifications. Ranges overlap on purpose, so a category is chosen and never derived from the seat count.';
@@ -243,16 +245,16 @@ CREATE TABLE vehicle_models (
   brand_id uuid NOT NULL REFERENCES vehicle_brands,
   name text NOT NULL,
   local_aliases text[] NOT NULL DEFAULT '{}',
-  active boolean NOT NULL DEFAULT true,
-  UNIQUE (brand_id, name)
+  active boolean NOT NULL DEFAULT true
 );
+CREATE UNIQUE INDEX vehicle_models_name_key ON vehicle_models (brand_id, lower(name));
 COMMENT ON TABLE vehicle_models IS 'Models under a brand.';
 COMMENT ON COLUMN vehicle_models.local_aliases IS 'Names people search for in Sri Lanka, such as "Dolphin" or "KDH".';
 
 CREATE TABLE vehicle_variants (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   model_id uuid NOT NULL REFERENCES vehicle_models,
-  model_code text,
+  model_code text CHECK (model_code = upper(model_code)),
   name text NOT NULL,
   body_type text,
   roof_type text,
@@ -262,16 +264,19 @@ CREATE TABLE vehicle_variants (
   code_verified boolean NOT NULL DEFAULT false,
   source_note text,
   active boolean NOT NULL DEFAULT true,
-  UNIQUE NULLS NOT DISTINCT (model_id, model_code, name),
-  CHECK ((capacity_status = 'REFERENCE_ONLY') = (reference_passenger_seats IS NOT NULL))
+  CHECK ((capacity_status = 'REFERENCE_ONLY') = (reference_passenger_seats IS NOT NULL)),
+  CHECK (reference_passenger_seats IS NULL OR source_note IS NOT NULL),
+  CHECK (NOT code_verified OR (model_code IS NOT NULL AND source_note IS NOT NULL))
 );
+CREATE UNIQUE INDEX vehicle_variants_key ON vehicle_variants (model_id, model_code, lower(name)) NULLS NOT DISTINCT;
 COMMENT ON TABLE vehicle_variants IS 'Model codes and variants. A capacity here is a hint only and is never copied to a vehicle.';
+COMMENT ON COLUMN vehicle_variants.source_note IS 'Where the seat number or the confirmed code comes from. Required for both.';
 
 CREATE TABLE vehicle_features (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   code text NOT NULL UNIQUE,
   feature_group text NOT NULL CHECK (feature_group IN ('CLIMATE','COMFORT','SAFETY','DRIVING','CONNECTIVITY','PASSENGER')),
-  name text NOT NULL,
+  name text NOT NULL, name_ta text, name_si text,
   value_type text NOT NULL DEFAULT 'BOOLEAN' CHECK (value_type IN ('BOOLEAN','NUMBER','TEXT')),
   active boolean NOT NULL DEFAULT true
 );

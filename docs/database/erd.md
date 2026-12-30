@@ -201,9 +201,12 @@ erDiagram
     uuid id PK
     text code
     text name
+    text name_ta
+    text name_si
     smallint min_passenger_seats
     smallint max_passenger_seats
     smallint sort_order
+    boolean active
   }
   vehicle_documents {
     uuid id PK
@@ -236,6 +239,8 @@ erDiagram
     text code
     text feature_group
     text name
+    text name_ta
+    text name_si
     text value_type
     boolean active
   }

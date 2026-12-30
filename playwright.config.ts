@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { TOKEN_SECRET } from "./e2e/admin";
 
 /** Runs the built web apps against the real backend, database included. Build both first. */
 export default defineConfig({
@@ -17,7 +18,7 @@ export default defineConfig({
     {
       command: "java -jar backend/van-marketplace-api/target/van-marketplace-api-0.1.0-SNAPSHOT.jar",
       url: "http://localhost:8080/actuator/health/readiness",
-      env: { LANG: "C.UTF-8", BRAND_NAME: "வேன் Test Brand" },
+      env: { LANG: "C.UTF-8", BRAND_NAME: "வேன் Test Brand", TOKEN_SECRET },
       timeout: 90_000,
     },
     ...["passenger", "owner", "admin"].map((app, i) => ({

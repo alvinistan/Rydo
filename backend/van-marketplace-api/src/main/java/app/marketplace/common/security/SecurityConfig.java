@@ -12,8 +12,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
@@ -23,7 +21,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Closed by default: a new endpoint answers nobody until it is opened here. Login arrives in Phase 3.
+ * Closed by default: a new endpoint answers nobody until it is opened here. Callers prove who they are with a
+ * signed token. Login, which hands out the tokens, arrives in Phase 3.
  */
 @Configuration
 class SecurityConfig {
@@ -32,6 +31,7 @@ class SecurityConfig {
         "/api/v1/config",
         "/api/v1/openapi.json",
         "/api/v1/docs/**",
+        "/api/v1/vehicle-catalogue/**",
         "/actuator/health",
         "/actuator/health/liveness",
         "/actuator/health/readiness",
@@ -41,8 +41,13 @@ class SecurityConfig {
     SecurityFilterChain api(HttpSecurity http, JsonMapper json) throws Exception {
         return http.authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.GET, PUBLIC_GET).permitAll()
+                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .anyRequest().denyAll())
-                // No cookies are accepted yet, so there is nothing for CSRF to abuse.
+                .oauth2ResourceServer(tokens -> tokens
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(AccessTokens.roles()))
+                        .authenticationEntryPoint((request, response, e) -> write(
+                                json, response, HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", "Please log in.")))
+                // Tokens travel in a header and no cookies are accepted, so there is nothing for CSRF to abuse.
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> {})
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -55,14 +60,6 @@ class SecurityConfig {
                         .accessDeniedHandler((request, response, e) -> write(
                                 json, response, HttpStatus.FORBIDDEN, "FORBIDDEN", "You do not have access to this.")))
                 .build();
-    }
-
-    /** Declared so that Spring Boot does not create a default user with a generated password. */
-    @Bean
-    AuthenticationManager authenticationManager() {
-        return authentication -> {
-            throw new AuthenticationServiceException("Login is not available yet");
-        };
     }
 
     @Bean

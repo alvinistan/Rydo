@@ -25,12 +25,12 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 
 ## Phase 2: Vehicle catalogue
 
-- [ ] Brands, models, variants, categories, features
-- [ ] Seed data from the brief, uncertain capacity marked unknown
-- [ ] Custom Z model code checked, or left unverified
-- [ ] Catalogue APIs
-- [ ] Admin catalogue screens
-- [ ] Tests that no capacity is invented or copied to a vehicle
+- [x] Brands, models, variants, categories, features
+- [x] Seed data from the brief, uncertain capacity marked unknown
+- [x] Custom Z model code checked: left unverified
+- [x] Catalogue APIs
+- [x] Admin catalogue screens
+- [x] Tests that no capacity is invented or copied to a vehicle
 
 ## Phase 3: Authentication
 

@@ -4,6 +4,193 @@
  */
 
 export interface paths {
+    "/api/v1/admin/vehicle-catalogue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The whole catalogue, also what is switched off */
+        get: operations["getVehicleCatalogue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vehicle-catalogue/brands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a brand */
+        post: operations["createVehicleBrand"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vehicle-catalogue/brands/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a brand or switch it off */
+        put: operations["updateVehicleBrand"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vehicle-catalogue/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a category */
+        post: operations["createVehicleCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vehicle-catalogue/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a category or switch it off */
+        put: operations["updateVehicleCategory"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vehicle-catalogue/features": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a feature */
+        post: operations["createVehicleFeature"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vehicle-catalogue/features/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a feature or switch it off */
+        put: operations["updateVehicleFeature"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vehicle-catalogue/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a model */
+        post: operations["createVehicleModel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vehicle-catalogue/models/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a model or switch it off */
+        put: operations["updateVehicleModel"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vehicle-catalogue/variants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a variant */
+        post: operations["createVehicleVariant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vehicle-catalogue/variants/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a variant or switch it off */
+        put: operations["updateVehicleVariant"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/config": {
         parameters: {
             query?: never;
@@ -13,6 +200,91 @@ export interface paths {
         };
         /** Public settings that every app loads at start */
         get: operations["getConfig"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vehicle-catalogue/brands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Brands, by name */
+        get: operations["listVehicleBrands"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vehicle-catalogue/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search categories, smallest first */
+        get: operations["listVehicleCategories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vehicle-catalogue/features": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Features that a vehicle can have */
+        get: operations["listVehicleFeatures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vehicle-catalogue/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Models, of one brand or of all */
+        get: operations["listVehicleModels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vehicle-catalogue/variants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Model codes and variants, by model or by search words */
+        get: operations["listVehicleVariants"];
         put?: never;
         post?: never;
         delete?: never;
@@ -42,6 +314,134 @@ export interface components {
             /** @example Asia/Colombo */
             timeZone: string;
         };
+        VehicleBrand: {
+            active: boolean;
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        VehicleBrandInput: {
+            active: boolean;
+            name: string;
+        };
+        /** @description Everything, also what is switched off */
+        VehicleCatalogue: {
+            brands: components["schemas"]["VehicleBrand"][];
+            categories: components["schemas"]["VehicleCategory"][];
+            features: components["schemas"]["VehicleFeature"][];
+            models: components["schemas"]["VehicleModel"][];
+            variants: components["schemas"]["VehicleVariant"][];
+        };
+        VehicleCategory: {
+            active: boolean;
+            code: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            maxPassengerSeats: number;
+            /** Format: int32 */
+            minPassengerSeats: number;
+            name: string;
+            nameSi?: string;
+            nameTa?: string;
+            /** Format: int32 */
+            sortOrder: number;
+        };
+        VehicleCategoryInput: {
+            active: boolean;
+            code: string;
+            /** Format: int32 */
+            maxPassengerSeats: number;
+            /** Format: int32 */
+            minPassengerSeats: number;
+            name: string;
+            nameSi?: string;
+            nameTa?: string;
+            /** Format: int32 */
+            sortOrder: number;
+        };
+        VehicleFeature: {
+            active: boolean;
+            code: string;
+            /** @enum {string} */
+            group: "CLIMATE" | "COMFORT" | "SAFETY" | "DRIVING" | "CONNECTIVITY" | "PASSENGER";
+            /** Format: uuid */
+            id: string;
+            name: string;
+            nameSi?: string;
+            nameTa?: string;
+            /** @enum {string} */
+            valueType: "BOOLEAN" | "NUMBER" | "TEXT";
+        };
+        VehicleFeatureInput: {
+            active: boolean;
+            code: string;
+            /** @enum {string} */
+            group: "CLIMATE" | "COMFORT" | "SAFETY" | "DRIVING" | "CONNECTIVITY" | "PASSENGER";
+            name: string;
+            nameSi?: string;
+            nameTa?: string;
+            /** @enum {string} */
+            valueType: "BOOLEAN" | "NUMBER" | "TEXT";
+        };
+        VehicleModel: {
+            active: boolean;
+            aliases: string[];
+            /** Format: uuid */
+            brandId: string;
+            brandName: string;
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        VehicleModelInput: {
+            active: boolean;
+            aliases: string[];
+            /** Format: uuid */
+            brandId: string;
+            name: string;
+        };
+        VehicleVariant: {
+            active: boolean;
+            bodyType?: string;
+            brandName: string;
+            /** @enum {string} */
+            capacityStatus: "UNKNOWN" | "REQUIRES_VERIFICATION" | "REFERENCE_ONLY";
+            codeVerified: boolean;
+            /** Format: uuid */
+            id: string;
+            modelCode?: string;
+            /** Format: uuid */
+            modelId: string;
+            modelName: string;
+            name: string;
+            /**
+             * Format: int32
+             * @description A hint only, without the driver. Never the capacity of a real vehicle.
+             */
+            referencePassengerSeats?: number;
+            roofType?: string;
+            sourceNote?: string;
+            /** Format: uuid */
+            suggestedCategoryId?: string;
+        };
+        VehicleVariantInput: {
+            active: boolean;
+            bodyType?: string;
+            /** @enum {string} */
+            capacityStatus: "UNKNOWN" | "REQUIRES_VERIFICATION" | "REFERENCE_ONLY";
+            codeVerified: boolean;
+            modelCode?: string;
+            /** Format: uuid */
+            modelId: string;
+            name: string;
+            /** Format: int32 */
+            referencePassengerSeats?: number;
+            roofType?: string;
+            sourceNote?: string;
+            /** Format: uuid */
+            suggestedCategoryId?: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -51,6 +451,276 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getVehicleCatalogue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleCatalogue"];
+                };
+            };
+        };
+    };
+    createVehicleBrand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VehicleBrandInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleBrand"];
+                };
+            };
+        };
+    };
+    updateVehicleBrand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VehicleBrandInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleBrand"];
+                };
+            };
+        };
+    };
+    createVehicleCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VehicleCategoryInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleCategory"];
+                };
+            };
+        };
+    };
+    updateVehicleCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VehicleCategoryInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleCategory"];
+                };
+            };
+        };
+    };
+    createVehicleFeature: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VehicleFeatureInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleFeature"];
+                };
+            };
+        };
+    };
+    updateVehicleFeature: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VehicleFeatureInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleFeature"];
+                };
+            };
+        };
+    };
+    createVehicleModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VehicleModelInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleModel"];
+                };
+            };
+        };
+    };
+    updateVehicleModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VehicleModelInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleModel"];
+                };
+            };
+        };
+    };
+    createVehicleVariant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VehicleVariantInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleVariant"];
+                };
+            };
+        };
+    };
+    updateVehicleVariant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VehicleVariantInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleVariant"];
+                };
+            };
+        };
+    };
     getConfig: {
         parameters: {
             query?: never;
@@ -67,6 +737,111 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicConfig"];
+                };
+            };
+        };
+    };
+    listVehicleBrands: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleBrand"][];
+                };
+            };
+        };
+    };
+    listVehicleCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleCategory"][];
+                };
+            };
+        };
+    };
+    listVehicleFeatures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleFeature"][];
+                };
+            };
+        };
+    };
+    listVehicleModels: {
+        parameters: {
+            query?: {
+                brandId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleModel"][];
+                };
+            };
+        };
+    };
+    listVehicleVariants: {
+        parameters: {
+            query?: {
+                modelId?: string;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleVariant"][];
                 };
             };
         };

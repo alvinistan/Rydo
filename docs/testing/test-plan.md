@@ -8,7 +8,7 @@ First version, Phase 1.
 | Module boundaries | Spring Modulith | `ModularityTest` | Compiled code |
 | API and database | Spring Boot Test | `@IntegrationTest` classes | Real PostgreSQL and Redis |
 | Database design | Python | `docs/database/design/verify_rules.py` | Real PostgreSQL, with simultaneous sessions |
-| Web components | Vitest, Testing Library | `packages/web-core/test` | Simulated API |
+| Web components | Vitest, Testing Library | `packages/web-core/test`, `apps/admin-web/test` | Simulated API |
 | Texts | Node test runner | `packages/localization/scripts` | Message files |
 | Mobile | Flutter test | `packages/mobile-core/test`, `apps/*-mobile/test` | Simulated API |
 | Whole system | Playwright | `e2e` | Built web apps, real backend and database |

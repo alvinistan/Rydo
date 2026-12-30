@@ -24,4 +24,5 @@ Inter for Latin, Noto Sans Tamil and Noto Sans Sinhala for the other scripts. Th
 - Every screen that loads data has loading, empty and error states. Errors say what to do next.
 - State is always written in words. Colour only repeats it.
 - A menu entry appears together with its page, never before.
+- The company and admin websites have their menu at the side, and at the top on small screens.
 - The language menu names each language in its own script. The choice is remembered.

@@ -3,7 +3,7 @@
 @import "@fontsource-variable/noto-sans-tamil";
 @import "@fontsource-variable/noto-sans-sinhala";
 
-@source "../../**/src/**/*.tsx";
+@source "../../**/src/**/*.{ts,tsx}";
 
 @theme {
   --font-sans: "Inter Variable", "Noto Sans Tamil Variable", "Noto Sans Sinhala Variable", system-ui, sans-serif;

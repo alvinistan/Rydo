@@ -247,8 +247,6 @@ Manufacturers, for example Toyota.
 | name | text | no |  |  |  |
 | active | boolean | no | `true` |  |  |
 
-- Unique: `UNIQUE (name)`
-
 ### vehicle_categories
 
 Marketplace search classes, not manufacturer specifications. Ranges overlap on purpose, so a category is chosen and never derived from the seat count.
@@ -258,9 +256,12 @@ Marketplace search classes, not manufacturer specifications. Ranges overlap on p
 | id | uuid | no | `gen_random_uuid()` | PK |  |
 | code | text | no |  |  |  |
 | name | text | no |  |  |  |
+| name_ta | text | yes |  |  |  |
+| name_si | text | yes |  |  |  |
 | min_passenger_seats | smallint | no |  |  |  |
 | max_passenger_seats | smallint | no |  |  |  |
 | sort_order | smallint | no | `0` |  |  |
+| active | boolean | no | `true` |  |  |
 
 - Unique: `UNIQUE (code)`
 - Check: `CHECK (((min_passenger_seats > 0) AND (max_passenger_seats >= min_passenger_seats)))`
@@ -276,8 +277,6 @@ Models under a brand.
 | name | text | no |  |  |  |
 | local_aliases | text[] | no | `'{}'::text[]` |  | Names people search for in Sri Lanka, such as "Dolphin" or "KDH". |
 | active | boolean | no | `true` |  |  |
-
-- Unique: `UNIQUE (brand_id, name)`
 
 ### vehicle_variants
 
@@ -295,12 +294,14 @@ Model codes and variants. A capacity here is a hint only and is never copied to 
 | reference_passenger_seats | smallint | yes |  |  |  |
 | capacity_status | text | no | `'UNKNOWN'::text` |  |  |
 | code_verified | boolean | no | `false` |  |  |
-| source_note | text | yes |  |  |  |
+| source_note | text | yes |  |  | Where the seat number or the confirmed code comes from. Required for both. |
 | active | boolean | no | `true` |  |  |
 
-- Unique: `UNIQUE NULLS NOT DISTINCT (model_id, model_code, name)`
+- Check: `CHECK (((NOT code_verified) OR ((model_code IS NOT NULL) AND (source_note IS NOT NULL))))`
 - Check: `CHECK (((capacity_status = 'REFERENCE_ONLY'::text) = (reference_passenger_seats IS NOT NULL)))`
+- Check: `CHECK (((reference_passenger_seats IS NULL) OR (source_note IS NOT NULL)))`
 - Check: `CHECK ((capacity_status = ANY (ARRAY['UNKNOWN'::text, 'REQUIRES_VERIFICATION'::text, 'REFERENCE_ONLY'::text])))`
+- Check: `CHECK ((model_code = upper(model_code)))`
 - Check: `CHECK ((reference_passenger_seats > 0))`
 
 ### vehicle_features
@@ -313,6 +314,8 @@ Configurable features. Values are recorded per vehicle, never per model code.
 | code | text | no |  |  |  |
 | feature_group | text | no |  |  |  |
 | name | text | no |  |  |  |
+| name_ta | text | yes |  |  |  |
+| name_si | text | yes |  |  |  |
 | value_type | text | no | `'BOOLEAN'::text` |  |  |
 | active | boolean | no | `true` |  |  |
 

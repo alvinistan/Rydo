@@ -30,6 +30,391 @@
         },
         "required" : [ "brandName", "currency", "languages", "timeZone" ],
         "type" : "object"
+      },
+      "VehicleBrand" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "id", "name" ],
+        "type" : "object"
+      },
+      "VehicleBrandInput" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "name" ],
+        "type" : "object"
+      },
+      "VehicleCatalogue" : {
+        "description" : "Everything, also what is switched off",
+        "properties" : {
+          "brands" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VehicleBrand"
+            },
+            "type" : "array"
+          },
+          "categories" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VehicleCategory"
+            },
+            "type" : "array"
+          },
+          "features" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VehicleFeature"
+            },
+            "type" : "array"
+          },
+          "models" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VehicleModel"
+            },
+            "type" : "array"
+          },
+          "variants" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VehicleVariant"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "brands", "categories", "features", "models", "variants" ],
+        "type" : "object"
+      },
+      "VehicleCategory" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "maxPassengerSeats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "minPassengerSeats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "nameSi" : {
+            "type" : "string"
+          },
+          "nameTa" : {
+            "type" : "string"
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "active", "code", "id", "maxPassengerSeats", "minPassengerSeats", "name", "sortOrder" ],
+        "type" : "object"
+      },
+      "VehicleCategoryInput" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "pattern" : "[A-Z][A-Z0-9_]{1,39}",
+            "type" : "string"
+          },
+          "maxPassengerSeats" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "minPassengerSeats" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "name" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nameSi" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nameTa" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "maximum" : 1000,
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "active", "code", "maxPassengerSeats", "minPassengerSeats", "name", "sortOrder" ],
+        "type" : "object"
+      },
+      "VehicleFeature" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "group" : {
+            "enum" : [ "CLIMATE", "COMFORT", "SAFETY", "DRIVING", "CONNECTIVITY", "PASSENGER" ],
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "nameSi" : {
+            "type" : "string"
+          },
+          "nameTa" : {
+            "type" : "string"
+          },
+          "valueType" : {
+            "enum" : [ "BOOLEAN", "NUMBER", "TEXT" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "code", "group", "id", "name", "valueType" ],
+        "type" : "object"
+      },
+      "VehicleFeatureInput" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "pattern" : "[A-Z][A-Z0-9_]{1,39}",
+            "type" : "string"
+          },
+          "group" : {
+            "enum" : [ "CLIMATE", "COMFORT", "SAFETY", "DRIVING", "CONNECTIVITY", "PASSENGER" ],
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nameSi" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nameTa" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "valueType" : {
+            "enum" : [ "BOOLEAN", "NUMBER", "TEXT" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "code", "group", "name", "valueType" ],
+        "type" : "object"
+      },
+      "VehicleModel" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "aliases" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "brandId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "brandName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "aliases", "brandId", "brandName", "id", "name" ],
+        "type" : "object"
+      },
+      "VehicleModelInput" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "aliases" : {
+            "items" : {
+              "maxLength" : 60,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "brandId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "aliases", "brandId", "name" ],
+        "type" : "object"
+      },
+      "VehicleVariant" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "bodyType" : {
+            "type" : "string"
+          },
+          "brandName" : {
+            "type" : "string"
+          },
+          "capacityStatus" : {
+            "enum" : [ "UNKNOWN", "REQUIRES_VERIFICATION", "REFERENCE_ONLY" ],
+            "type" : "string"
+          },
+          "codeVerified" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "modelCode" : {
+            "type" : "string"
+          },
+          "modelId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "modelName" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "referencePassengerSeats" : {
+            "description" : "A hint only, without the driver. Never the capacity of a real vehicle.",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "roofType" : {
+            "type" : "string"
+          },
+          "sourceNote" : {
+            "type" : "string"
+          },
+          "suggestedCategoryId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "brandName", "capacityStatus", "codeVerified", "id", "modelId", "modelName", "name" ],
+        "type" : "object"
+      },
+      "VehicleVariantInput" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "bodyType" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "capacityStatus" : {
+            "enum" : [ "UNKNOWN", "REQUIRES_VERIFICATION", "REFERENCE_ONLY" ],
+            "type" : "string"
+          },
+          "codeVerified" : {
+            "type" : "boolean"
+          },
+          "modelCode" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "modelId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "referencePassengerSeats" : {
+            "format" : "int32",
+            "maximum" : 60,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "roofType" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "sourceNote" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "suggestedCategoryId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "capacityStatus", "codeVerified", "modelId", "name" ],
+        "type" : "object"
       }
     }
   },
@@ -39,6 +424,360 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/v1/admin/vehicle-catalogue" : {
+      "get" : {
+        "operationId" : "getVehicleCatalogue",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleCatalogue"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The whole catalogue, also what is switched off",
+        "tags" : [ "Vehicle catalogue, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicle-catalogue/brands" : {
+      "post" : {
+        "operationId" : "createVehicleBrand",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleBrandInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleBrand"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a brand",
+        "tags" : [ "Vehicle catalogue, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicle-catalogue/brands/{id}" : {
+      "put" : {
+        "operationId" : "updateVehicleBrand",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleBrandInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleBrand"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a brand or switch it off",
+        "tags" : [ "Vehicle catalogue, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicle-catalogue/categories" : {
+      "post" : {
+        "operationId" : "createVehicleCategory",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleCategoryInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleCategory"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a category",
+        "tags" : [ "Vehicle catalogue, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicle-catalogue/categories/{id}" : {
+      "put" : {
+        "operationId" : "updateVehicleCategory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleCategoryInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleCategory"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a category or switch it off",
+        "tags" : [ "Vehicle catalogue, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicle-catalogue/features" : {
+      "post" : {
+        "operationId" : "createVehicleFeature",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleFeatureInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleFeature"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a feature",
+        "tags" : [ "Vehicle catalogue, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicle-catalogue/features/{id}" : {
+      "put" : {
+        "operationId" : "updateVehicleFeature",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleFeatureInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleFeature"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a feature or switch it off",
+        "tags" : [ "Vehicle catalogue, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicle-catalogue/models" : {
+      "post" : {
+        "operationId" : "createVehicleModel",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleModelInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleModel"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a model",
+        "tags" : [ "Vehicle catalogue, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicle-catalogue/models/{id}" : {
+      "put" : {
+        "operationId" : "updateVehicleModel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleModelInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleModel"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a model or switch it off",
+        "tags" : [ "Vehicle catalogue, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicle-catalogue/variants" : {
+      "post" : {
+        "operationId" : "createVehicleVariant",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleVariantInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleVariant"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a variant",
+        "tags" : [ "Vehicle catalogue, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicle-catalogue/variants/{id}" : {
+      "put" : {
+        "operationId" : "updateVehicleVariant",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleVariantInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleVariant"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a variant or switch it off",
+        "tags" : [ "Vehicle catalogue, admin" ]
+      }
+    },
     "/api/v1/config" : {
       "get" : {
         "operationId" : "getConfig",
@@ -56,6 +795,141 @@
         },
         "summary" : "Public settings that every app loads at start",
         "tags" : [ "Configuration" ]
+      }
+    },
+    "/api/v1/vehicle-catalogue/brands" : {
+      "get" : {
+        "operationId" : "listVehicleBrands",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/VehicleBrand"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Brands, by name",
+        "tags" : [ "Vehicle catalogue" ]
+      }
+    },
+    "/api/v1/vehicle-catalogue/categories" : {
+      "get" : {
+        "operationId" : "listVehicleCategories",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/VehicleCategory"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Search categories, smallest first",
+        "tags" : [ "Vehicle catalogue" ]
+      }
+    },
+    "/api/v1/vehicle-catalogue/features" : {
+      "get" : {
+        "operationId" : "listVehicleFeatures",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/VehicleFeature"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Features that a vehicle can have",
+        "tags" : [ "Vehicle catalogue" ]
+      }
+    },
+    "/api/v1/vehicle-catalogue/models" : {
+      "get" : {
+        "operationId" : "listVehicleModels",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "brandId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/VehicleModel"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Models, of one brand or of all",
+        "tags" : [ "Vehicle catalogue" ]
+      }
+    },
+    "/api/v1/vehicle-catalogue/variants" : {
+      "get" : {
+        "operationId" : "listVehicleVariants",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "modelId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/VehicleVariant"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Model codes and variants, by model or by search words",
+        "tags" : [ "Vehicle catalogue" ]
       }
     }
   },

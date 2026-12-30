@@ -2,3 +2,22 @@
 
 export 'configuration/configuration_client.dart';
 export 'configuration/models/public_config.dart';
+export 'vehicle_catalogue/vehicle_catalogue_client.dart';
+export 'vehicle_catalogue_admin/models/vehicle_brand.dart';
+export 'vehicle_catalogue_admin/models/vehicle_brand_input.dart';
+export 'vehicle_catalogue_admin/models/vehicle_catalogue.dart';
+export 'vehicle_catalogue_admin/models/vehicle_category.dart';
+export 'vehicle_catalogue_admin/models/vehicle_category_input.dart';
+export 'vehicle_catalogue_admin/models/vehicle_feature.dart';
+export 'vehicle_catalogue_admin/models/vehicle_feature_group.dart';
+export 'vehicle_catalogue_admin/models/vehicle_feature_input.dart';
+export 'vehicle_catalogue_admin/models/vehicle_feature_input_group.dart';
+export 'vehicle_catalogue_admin/models/vehicle_feature_input_value_type.dart';
+export 'vehicle_catalogue_admin/models/vehicle_feature_value_type.dart';
+export 'vehicle_catalogue_admin/models/vehicle_model.dart';
+export 'vehicle_catalogue_admin/models/vehicle_model_input.dart';
+export 'vehicle_catalogue_admin/models/vehicle_variant.dart';
+export 'vehicle_catalogue_admin/models/vehicle_variant_capacity_status.dart';
+export 'vehicle_catalogue_admin/models/vehicle_variant_input.dart';
+export 'vehicle_catalogue_admin/models/vehicle_variant_input_capacity_status.dart';
+export 'vehicle_catalogue_admin/vehicle_catalogue_admin_client.dart';

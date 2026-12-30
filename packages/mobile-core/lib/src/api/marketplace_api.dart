@@ -2,7 +2,12 @@
 
 import 'package:dio/dio.dart' as transport;
 
-import 'exports.dart' as clients show ConfigurationClient;
+import 'exports.dart'
+    as clients
+    show
+        ConfigurationClient,
+        VehicleCatalogueClient,
+        VehicleCatalogueAdminClient;
 
 export 'exports.dart';
 
@@ -21,4 +26,8 @@ final class MarketplaceApi {
 
   late final clients.ConfigurationClient configuration =
       clients.ConfigurationClient(_client);
+  late final clients.VehicleCatalogueClient vehicleCatalogue =
+      clients.VehicleCatalogueClient(_client);
+  late final clients.VehicleCatalogueAdminClient vehicleCatalogueAdmin =
+      clients.VehicleCatalogueAdminClient(_client);
 }

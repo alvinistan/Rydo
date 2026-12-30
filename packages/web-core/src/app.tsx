@@ -13,13 +13,15 @@ export interface WebApp {
   name: MessageKey;
   welcome: MessageKey;
   navigation: NavigationItem[];
+  /** The company and admin websites have their menu at the side. */
+  layout?: "top" | "side";
   routes: RouteObject[];
 }
 
-export function appRoutes({ name, welcome, navigation, routes }: WebApp): RouteObject[] {
+export function appRoutes({ name, welcome, navigation, layout = "top", routes }: WebApp): RouteObject[] {
   return [
     {
-      element: <Shell appName={name} navigation={[{ to: "/", label: "home" }, ...navigation]} />,
+      element: <Shell appName={name} layout={layout} navigation={[{ to: "/", label: "home" }, ...navigation]} />,
       errorElement: <ErrorPage />,
       children: [
         {

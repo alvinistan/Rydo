@@ -64,6 +64,9 @@ logging:
       customizer: app.marketplace.common.logging.MaskingLogCustomizer
 
 marketplace:
+  security:
+    # Signs access tokens, at least 32 characters. Without it a random one is made at each start.
+    token-secret: ${TOKEN_SECRET:}
   brand:
     name: ${BRAND_NAME:Marketplace}
     logo-url: ${BRAND_LOGO_URL:}

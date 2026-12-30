@@ -7,10 +7,27 @@
     "dev": "vite",
     "typecheck": "tsc -p .",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.1.0",
+    "@marketplace/api-client": "workspace:*",
     "@marketplace/design-system": "workspace:*",
-    "@marketplace/web-core": "workspace:*"
+    "@marketplace/localization": "workspace:*",
+    "@marketplace/web-core": "workspace:*",
+    "@tanstack/react-query": "^5.109.0",
+    "react": "^19.3.1",
+    "react-hook-form": "^7.94.0",
+    "react-i18next": "^18.0.5",
+    "react-router": "^8.5.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/react": "^19.3.4",
+    "jsdom": "^31.3.0",
+    "vitest": "^5.1.2"
   }
 }
