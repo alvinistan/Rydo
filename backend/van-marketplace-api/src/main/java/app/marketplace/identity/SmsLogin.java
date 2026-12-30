@@ -21,10 +21,11 @@ class SmsLogin {
     static final Duration VALID_FOR = Duration.ofMinutes(5);
     private static final int MAX_ATTEMPTS = 5;
 
+    /** Tamil and Sinhala messages cost double above 70 characters. */
     private static final Map<String, String> TEXTS = Map.of(
             "en", "%s is your login code. It works for 5 minutes. Never share it with anyone.",
-            "ta", "உங்கள் உள்நுழைவுக் குறியீடு %s. இது 5 நிமிடங்களுக்குச் செல்லும். இதை யாரிடமும் பகிர வேண்டாம்.",
-            "si", "ඔබේ පිවිසුම් කේතය %s. එය මිනිත්තු 5ක් වලංගුයි. මෙය කිසිවෙකු සමඟ බෙදා නොගන්න.");
+            "ta", "%s உங்கள் உள்நுழைவுக் குறியீடு. யாரிடமும் பகிர வேண்டாம்.",
+            "si", "%s ඔබේ පිවිසුම් කේතයයි. කිසිවෙකුට නොදෙන්න.");
 
     private final JdbcClient jdbc;
     private final SmsSender sms;
