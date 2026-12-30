@@ -90,6 +90,13 @@ marketplace:
     # file and not sent.
     provider: ${SMS_PROVIDER:none}
     file: ${SMS_FILE:/tmp/marketplace-sms.log}
+  bookings:
+    # How long the seats are kept while a passenger pays.
+    hold-minutes: ${SEAT_HOLD_MINUTES:8}
+  payments:
+    # PENDING: no payment gateway is connected. none, or sandbox for tests: nothing is charged, and the passenger
+    # decides on a test page whether the payment works. Production refuses to start with it.
+    provider: ${PAYMENT_PROVIDER:none}
   scheduled-services:
     # How many days ahead the trips of daily services go on sale.
     days-ahead: ${SERVICE_DAYS_AHEAD:30}

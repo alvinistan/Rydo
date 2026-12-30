@@ -17,7 +17,7 @@ public record TripDriverChanged(UUID driverUserId, boolean assigned, int trips, 
         return name(from, language) + " - " + name(to, language);
     }
 
-    private static String name(Places.Name place, String language) {
+    static String name(Places.Name place, String language) {
         var local = switch (language) {
             case "ta" -> place.nameTa();
             case "si" -> place.nameSi();

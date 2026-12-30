@@ -1,5 +1,6 @@
 package app.marketplace.notifications;
 
+import app.marketplace.bookings.BookingConfirmed;
 import app.marketplace.common.config.MarketplaceProperties;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.drivers.DriverInvited;
@@ -9,13 +10,14 @@ import app.marketplace.users.Accounts;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
- * Text messages about companies and drivers. They go out after the change is saved. A message that cannot be sent never
+ * Text messages about companies, drivers and bookings. They go out after the change is saved. A message that cannot be sent never
  * undoes the change: the invitation also waits in the driver app for that number.
  */
 @Component
@@ -51,6 +53,11 @@ class CompanyMessages {
             "ta", "இந்தப் பயணங்கள் இனி உங்களுடையவை அல்ல: %s, %4$d பயணங்கள், முதலாவது %2$s, வேன் %3$s.",
             "si", "මෙම ගමන් තවදුරටත් ඔබට අයත් නැත: %s, ගමන් %4$d, පළමුවැන්න %2$s, වෑන් %3$s.");
 
+    private static final Map<String, String> BOOKED = Map.of(
+            "en", "Booking %s is confirmed: %s, pickup %s, van %s, seats %s. Your tickets are in the app.",
+            "ta", "முன்பதிவு %s உறுதியானது: %s, ஏறும் நேரம் %s, வேன் %s, இருக்கைகள் %s. உங்கள் டிக்கெட்டுகள் செயலியில் உள்ளன.",
+            "si", "වෙන්කිරීම %s තහවුරුයි: %s, නැගීමේ වේලාව %s, වෑන් %s, ආසන %s. ඔබේ ටිකට් යෙදුමේ ඇත.");
+
     private final SmsSender sms;
     private final Accounts accounts;
     private final ZoneId zone;
@@ -77,6 +84,14 @@ class CompanyMessages {
         var text = event.trips() == 1 ? (event.assigned() ? TRIP_GIVEN : TRIP_TAKEN) : (event.assigned() ? TRIPS_GIVEN : TRIPS_TAKEN);
         accounts.find(event.driverUserId()).ifPresent(driver -> send(driver.phone(), text.get(driver.locale()).formatted(
                 event.route(driver.locale()), DAY_AND_TIME.format(event.departsAt().atZone(zone)), event.vehicle(), event.trips())));
+    }
+
+    @TransactionalEventListener
+    void on(BookingConfirmed event) {
+        var seats = event.travellers().stream().map(BookingConfirmed.Traveller::seat).collect(Collectors.joining(", "));
+        accounts.find(event.passengerUserId()).ifPresent(user -> send(user.phone(), BOOKED.get(user.locale()).formatted(
+                event.reference(), event.trip().route(user.locale()), DAY_AND_TIME.format(event.pickupAt().atZone(zone)),
+                event.trip().registrationNumber(), seats)));
     }
 
     private void send(String phone, String text) {

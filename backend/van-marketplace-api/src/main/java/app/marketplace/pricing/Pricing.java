@@ -29,6 +29,12 @@ public class Pricing {
         return new Cancellation(rule.id(), number(rule, "freeUntilHours").intValue(), number(rule, "lateRefundPercent"));
     }
 
+    /** The terms that were in force when a booking was made. */
+    public Cancellation cancellation(UUID ruleId) {
+        var rule = rules.byId(ruleId);
+        return new Cancellation(rule.id(), number(rule, "freeUntilHours").intValue(), number(rule, "lateRefundPercent"));
+    }
+
     private static BigDecimal number(BusinessRules.Rule rule, String field) {
         return new BigDecimal(String.valueOf(rule.value().get(field)));
     }

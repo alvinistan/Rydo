@@ -369,9 +369,8 @@ BEGIN
       OLD.commission_rule_id, OLD.cancellation_rule_id, OLD.transfer_notice_version) THEN
     RAISE EXCEPTION 'the price and origin of a booking cannot change' USING ERRCODE = 'restrict_violation';
   END IF;
-  IF NEW.trip_id <> OLD.trip_id AND NOT EXISTS (
-    SELECT 1 FROM booking_transfers t WHERE t.booking_id = OLD.id AND t.from_trip_id = OLD.trip_id
-      AND t.to_trip_id = NEW.trip_id AND t.transaction_id = pg_current_xact_id()) THEN
+  -- Moving customers comes with its own table later. That migration replaces this check.
+  IF NEW.trip_id <> OLD.trip_id THEN
     RAISE EXCEPTION 'a booking moves only through a recorded transfer' USING ERRCODE = 'restrict_violation';
   END IF;
   RETURN NEW;

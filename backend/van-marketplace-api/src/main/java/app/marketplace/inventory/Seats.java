@@ -1,9 +1,13 @@
 package app.marketplace.inventory;
 
 import app.marketplace.common.error.ApiException;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -59,6 +63,61 @@ public class Seats {
         } catch (DataIntegrityViolationException e) {
             throw sold();
         }
+    }
+
+    /**
+     * Holds these seats for a booking. A seat whose earlier hold has run out counts as free.
+     *
+     * @throws ApiException SEAT_TAKEN when one of them is not free
+     */
+    public void hold(UUID tripId, UUID userId, UUID bookingId, Set<Integer> seatNos, Instant until) {
+        if (!lockFree(tripId, bookingId, seatNos)) {
+            throw new ApiException(HttpStatus.CONFLICT, "SEAT_TAKEN", "One of these seats is not free any more. Choose another seat.");
+        }
+        var hold = jdbc.sql("""
+                INSERT INTO seat_holds (trip_id, user_id, booking_id, hold_type, expires_at) VALUES (?, ?, ?, 'SEAT', ?) RETURNING id
+                """).params(tripId, userId, bookingId, OffsetDateTime.ofInstant(until, ZoneOffset.UTC)).query(UUID.class).single();
+        jdbc.sql("UPDATE trip_seats SET state = 'HELD', hold_id = :hold, updated_at = now() WHERE trip_id = :trip AND seat_no IN (:seats)")
+                .param("hold", hold).param("trip", tripId).param("seats", seatNos).update();
+    }
+
+    /**
+     * Sells the seats of a booking that has been paid. Also after its hold has run out, as long as nobody else took one.
+     *
+     * @return false when somebody did, and then nothing is sold
+     */
+    public boolean sell(UUID tripId, UUID bookingId, Set<Integer> seatNos) {
+        if (!lockFree(tripId, bookingId, seatNos)) {
+            return false;
+        }
+        jdbc.sql("""
+                UPDATE trip_seats SET state = 'BOOKED', hold_id = NULL, booking_id = :booking, updated_at = now()
+                WHERE trip_id = :trip AND seat_no IN (:seats)
+                """).param("booking", bookingId).param("trip", tripId).param("seats", seatNos).update();
+        jdbc.sql("UPDATE seat_holds SET status = 'CONVERTED' WHERE booking_id = ?").param(bookingId).update();
+        return true;
+    }
+
+    /** Frees the seats that a booking holds but has not paid. */
+    public void letGo(UUID bookingId, boolean expired) {
+        jdbc.sql("""
+                UPDATE trip_seats SET state = 'AVAILABLE', hold_id = NULL, updated_at = now()
+                WHERE state = 'HELD' AND hold_id IN (SELECT id FROM seat_holds WHERE booking_id = ?)
+                """).param(bookingId).update();
+        jdbc.sql("UPDATE seat_holds SET status = ? WHERE booking_id = ? AND status = 'ACTIVE'").params(expired ? "EXPIRED" : "RELEASED", bookingId).update();
+    }
+
+    private boolean lockFree(UUID tripId, UUID bookingId, Set<Integer> seatNos) {
+        // Always in the same order, so that two bookings of the same seats cannot block each other.
+        var locked = jdbc.sql("""
+                SELECT s.seat_no FROM trip_seats s WHERE s.trip_id = :trip AND s.seat_no IN (:seats) ORDER BY s.seat_no FOR UPDATE
+                """).param("trip", tripId).param("seats", seatNos).query(Integer.class).list();
+        // Read again after waiting for the lock: the holds may have changed meanwhile.
+        var ready = jdbc.sql("SELECT count(*)" + FROM + """
+                WHERE s.trip_id = :trip AND s.seat_no IN (:seats)
+                  AND (s.state = 'AVAILABLE' OR s.state = 'HELD' AND (h.booking_id = :booking OR h.status <> 'ACTIVE' OR h.expires_at <= now()))
+                """).param("trip", tripId).param("seats", seatNos).param("booking", bookingId).query(Integer.class).single();
+        return locked.size() == seatNos.size() && ready == seatNos.size();
     }
 
     @Transactional(readOnly = true)
