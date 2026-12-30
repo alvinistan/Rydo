@@ -2,6 +2,7 @@ package app.marketplace.pricing;
 
 import app.marketplace.businessrules.BusinessRules;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
@@ -33,6 +34,16 @@ public class Pricing {
     public Cancellation cancellation(UUID ruleId) {
         var rule = rules.byId(ruleId);
         return new Cancellation(rule.id(), number(rule, "freeUntilHours").intValue(), number(rule, "lateRefundPercent"));
+    }
+
+    /** The commission of the rule that a booking was made under. */
+    public Commission commission(UUID ruleId) {
+        return new Commission(ruleId, number(rules.byId(ruleId), "percent"));
+    }
+
+    /** The commission on this amount, under the rule that a booking was made under. */
+    public BigDecimal share(BigDecimal amount, UUID commissionRuleId) {
+        return amount.multiply(commission(commissionRuleId).percent()).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
     }
 
     private static BigDecimal number(BusinessRules.Rule rule, String field) {

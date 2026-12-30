@@ -1,6 +1,8 @@
 package app.marketplace.tickets;
 
 import app.marketplace.bookings.BookingConfirmed;
+import app.marketplace.bookings.BookingMoved;
+import app.marketplace.bookings.BookingRefused;
 import app.marketplace.bookings.Bookings;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.common.security.SecretBox;
@@ -36,10 +38,30 @@ class Tickets {
 
     @EventListener
     void on(BookingConfirmed event) {
-        for (var traveller : event.travellers()) {
+        issue(event.bookingId(), event.travellers());
+    }
+
+    /** The old tickets stop working at the moment the new ones exist. */
+    @EventListener
+    void on(BookingMoved event) {
+        cancel(event.bookingId());
+        issue(event.bookingId(), event.travellers());
+    }
+
+    @EventListener
+    void on(BookingRefused event) {
+        cancel(event.bookingId());
+    }
+
+    private void cancel(UUID bookingId) {
+        jdbc.sql("UPDATE tickets SET status = 'CANCELLED' WHERE booking_id = ? AND status = 'ISSUED'").param(bookingId).update();
+    }
+
+    private void issue(UUID bookingId, List<BookingConfirmed.Traveller> travellers) {
+        for (var traveller : travellers) {
             var id = UUID.randomUUID();
             jdbc.sql("INSERT INTO tickets (id, reference, booking_id, passenger_id, seat_no, token_hash) VALUES (?, ?, ?, ?, ?, ?)")
-                    .params(id, reference(), event.bookingId(), traveller.id(), traveller.seatNo(), secrets.fingerprint(token(id))).update();
+                    .params(id, reference(), bookingId, traveller.id(), traveller.seatNo(), secrets.fingerprint(token(id))).update();
         }
     }
 
@@ -48,7 +70,7 @@ class Tickets {
         if (!bookings.isOwn(bookingId)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "BOOKING_NOT_FOUND", "There is no such booking.");
         }
-        return jdbc.sql("SELECT id, reference, seat_no::int AS seat_no, status FROM tickets WHERE booking_id = ? ORDER BY seat_no").param(bookingId)
+        return jdbc.sql("SELECT id, reference, seat_no::int AS seat_no, status FROM tickets WHERE booking_id = ? AND status <> 'CANCELLED' ORDER BY seat_no").param(bookingId)
                 .query(Row.class).list().stream().map(row -> new TicketDto.View(row.reference(), row.seatNo(), token(row.id()), row.status())).toList();
     }
 

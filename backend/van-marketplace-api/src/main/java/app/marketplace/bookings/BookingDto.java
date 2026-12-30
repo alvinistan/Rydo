@@ -57,11 +57,15 @@ final class BookingDto {
             @NotNull List<PassengerView> passengers, @NotNull Integer passengerCount,
             @Schema(description = "Empty for a whole van") BigDecimal seatPrice, @NotNull BigDecimal fare,
             @Schema(description = "Until when the seats are kept for the payment") Instant heldUntil, @NotNull Integer freeCancellationHours,
-            @NotNull BigDecimal lateRefundPercent, @NotNull Instant createdAt) {}
+            @NotNull BigDecimal lateRefundPercent, @NotNull Instant createdAt,
+            @Schema(description = "Only when the company or an admin moved this booking to another trip") TransferDto.Move move) {}
 
     @Schema(name = "TripPassenger")
     record TripPassenger(
             @NotNull String booking, @Schema(description = "Empty for the contact person of a whole van") String seat, @NotNull Integer people,
             @NotNull String fullName, String phone, @NotNull StopView pickup, @NotNull StopView dropoff,
-            @NotNull BigDecimal fare) {}
+            @Schema(description = "What was paid for this seat or van. Empty for a passenger who was moved here from another trip") BigDecimal fare,
+            @Schema(description = "What the company gets, after the commission") @NotNull BigDecimal companyGets,
+            @Schema(description = "The answer of a passenger who was moved here") TransferDto.Answer moved,
+            @Schema(description = "Until when a moved passenger can still refuse") Instant answerBy) {}
 }

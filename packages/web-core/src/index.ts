@@ -35,6 +35,7 @@ export {
 export { BankAccounts, BankForm } from "./company/bank-form";
 export { LicenceForm } from "./company/licence-form";
 export { Message } from "./company/message";
+export { AnswerPill, type MoveAnswer, moveErrors, type MovePlan, MoveTable, type MoveTarget, MoveView } from "./company/move";
 export { photoViews, VehiclePhotos } from "./company/vehicle-photos";
 export { useConfig } from "./backend";
 export { type Charge, chargeKinds } from "./charges";

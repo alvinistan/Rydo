@@ -1015,6 +1015,131 @@ class TextsEn extends Texts {
   String get extraTakenBack => 'Taken back';
 
   @override
+  String get movedTitle => 'Your van has changed';
+
+  @override
+  String movedTo(String company) {
+    return 'You have been moved to $company';
+  }
+
+  @override
+  String movedWhy(String company) {
+    return 'Few people booked the $company van. You now have a seat in another van on the same route and date.';
+  }
+
+  @override
+  String get movedCanSay => 'You can say no.';
+
+  @override
+  String get movedChanges => 'What changes';
+
+  @override
+  String get movedCompany => 'Company';
+
+  @override
+  String get movedLeaves => 'Leaves';
+
+  @override
+  String get movedSeats => 'Seats';
+
+  @override
+  String get movedPaid => 'You paid';
+
+  @override
+  String get movedMore => 'More to pay';
+
+  @override
+  String movedProtected(String company) {
+    return 'Your confirmed price is protected, whatever $company charges.';
+  }
+
+  @override
+  String movedAnswerBy(String time) {
+    return 'Please answer by $time.';
+  }
+
+  @override
+  String movedSilent(String company) {
+    return 'If you do not answer, you travel with $company.';
+  }
+
+  @override
+  String get movedSilentRefund =>
+      'If you do not answer, you get your money back.';
+
+  @override
+  String get movedOk => 'OK, show my new ticket';
+
+  @override
+  String get movedOther => 'Choose another trip';
+
+  @override
+  String get movedNo => 'No, refund me';
+
+  @override
+  String get movedOtherHelp =>
+      'These vans run on the same route and date. You pay nothing more, whatever the seat price is.';
+
+  @override
+  String get movedNone => 'No other van has enough free seats for you.';
+
+  @override
+  String get movedTake => 'Take this trip';
+
+  @override
+  String get movedNoTrip => 'No trip suits me, refund me';
+
+  @override
+  String movedFree(String count) {
+    return 'Free seats: $count';
+  }
+
+  @override
+  String get movedSure => 'Cancel this trip and get your money back?';
+
+  @override
+  String get movedFee => 'Cancellation fee';
+
+  @override
+  String get movedBack => 'You get back';
+
+  @override
+  String get movedNoFee =>
+      'There is no fee, because the change did not come from you.';
+
+  @override
+  String get movedSeatGone => 'Your seat is given to someone else.';
+
+  @override
+  String movedRefund(String amount) {
+    return 'Refund $amount';
+  }
+
+  @override
+  String get movedGoBack => 'Go back';
+
+  @override
+  String get movedRefused => 'You refused the move';
+
+  @override
+  String get movedRefusedHelp =>
+      'The trip is cancelled. We tell you when your money is sent.';
+
+  @override
+  String get movedLook => 'See the change and answer';
+
+  @override
+  String get movedNewTrip => 'Your new trip is booked';
+
+  @override
+  String get errorMoveGone =>
+      'This trip can no longer be chosen. Choose again.';
+
+  @override
+  String get errorMoveAnswered =>
+      'The time to answer is over, or you have already answered.';
+
+  @override
   String get fileOpen => 'Open full size';
 
   @override
@@ -2207,6 +2332,205 @@ class TextsEn extends Texts {
   @override
   String get errorExtraMany =>
       'Wait until the passenger has answered the other charges.';
+
+  @override
+  String get moveTitle => 'Move passengers to another van';
+
+  @override
+  String moveFrom(String company) {
+    return 'Move passengers from $company';
+  }
+
+  @override
+  String get moveWhich => 'Which van do they move to?';
+
+  @override
+  String moveTarget(String time, String sold, String seats, String free) {
+    return 'Leaves $time. Sold: $sold of $seats. Free: $free.';
+  }
+
+  @override
+  String moveNotPossible(String company, String free, String count) {
+    return '$company cannot be chosen. Its free seats ($free) do not fit your passengers ($count).';
+  }
+
+  @override
+  String get moveWho => 'Passengers who move';
+
+  @override
+  String get moveBooking => 'Booking';
+
+  @override
+  String get moveSeatNow => 'Seat now';
+
+  @override
+  String get moveSeatNew => 'New seat';
+
+  @override
+  String get moveFew => 'Few seats sold';
+
+  @override
+  String get moveMinimum => 'Smallest number to run';
+
+  @override
+  String get moveUntil => 'You can move them until';
+
+  @override
+  String moveUntilHelp(String hours) {
+    return 'That is $hours hours before this trip leaves.';
+  }
+
+  @override
+  String get moveHappens => 'What happens';
+
+  @override
+  String get moveWith => 'They travel with';
+
+  @override
+  String get moveExtra => 'Customers pay extra';
+
+  @override
+  String get moveGetMoved => 'You get if you move them';
+
+  @override
+  String get moveGetRuns => 'You get if the trip runs';
+
+  @override
+  String get moveTell =>
+      'They get the new seats at once, with a message and a new ticket. They pay nothing more.';
+
+  @override
+  String moveTellBoth(String time) {
+    return 'Until $time each passenger can choose another trip, or refuse and get a refund.';
+  }
+
+  @override
+  String moveTellRefuse(String time) {
+    return 'Until $time each passenger can refuse and get a refund.';
+  }
+
+  @override
+  String moveTellOther(String time) {
+    return 'Until $time each passenger can choose another trip.';
+  }
+
+  @override
+  String get moveSilentTravel => 'No answer means they travel.';
+
+  @override
+  String get moveSilentRefund => 'No answer means they get a refund.';
+
+  @override
+  String moveButton(String count) {
+    return 'Move passengers: $count';
+  }
+
+  @override
+  String get moveRun => 'Run the trip as planned';
+
+  @override
+  String get moveLeave => 'Leave the trip as it is';
+
+  @override
+  String get moveDone =>
+      'The passengers have seats in the other van and new tickets.';
+
+  @override
+  String moveOpen(String count) {
+    return 'Not answered yet: $count';
+  }
+
+  @override
+  String get moveAnswers => 'Answers';
+
+  @override
+  String get moveBefore => 'Before';
+
+  @override
+  String get moveNow => 'Now';
+
+  @override
+  String get moveAnswer => 'Answer';
+
+  @override
+  String moveCompanySeat(String company, String seat) {
+    return '$company, seat $seat';
+  }
+
+  @override
+  String get moveAccepted => 'Accepted';
+
+  @override
+  String moveCanRefuse(String time) {
+    return 'Can answer until $time';
+  }
+
+  @override
+  String get moveChoseOther => 'Chose another trip';
+
+  @override
+  String get moveRefused => 'Refused, gets a refund';
+
+  @override
+  String get moveNoAnswer => 'No answer';
+
+  @override
+  String get moveRules => 'What each answer does';
+
+  @override
+  String get moveYes => 'Yes';
+
+  @override
+  String get moveTravels => 'Travels in the new van';
+
+  @override
+  String get moveOther => 'Another trip';
+
+  @override
+  String get moveOtherMeans => 'Same route and date, no extra cost';
+
+  @override
+  String get moveRefund => 'Refund';
+
+  @override
+  String moveRefundMeans(String percent) {
+    return '$percent% back';
+  }
+
+  @override
+  String get moveClosed =>
+      'This trip is closed. Its van and driver are free again.';
+
+  @override
+  String get moveOff => 'Moving passengers is not switched on yet.';
+
+  @override
+  String get moveNotOnSale =>
+      'This trip is not on sale, so nobody can be moved.';
+
+  @override
+  String get moveNobody => 'Nobody has booked a seat on this trip.';
+
+  @override
+  String get moveTooLate =>
+      'It is too late to move the passengers of this trip.';
+
+  @override
+  String get moveNoTrip =>
+      'No other van on this route and day has enough free seats.';
+
+  @override
+  String get moveGetsOn => 'Gets on';
+
+  @override
+  String get moveYouReceive => 'You receive';
+
+  @override
+  String get moveMovedHere => 'Moved here';
+
+  @override
+  String get moveReceiveHelp =>
+      'For a moved passenger you get your own seat price, or what is left after the first commission if that is less. We never take commission twice.';
 
   @override
   String get shareCar => 'Share your car';

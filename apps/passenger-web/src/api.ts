@@ -8,6 +8,7 @@ export type Offer = Schemas["TripOffer"];
 export type Seat = Schemas["TripSeat"];
 export type Detail = Schemas["TripOfferDetail"];
 export type Booking = Schemas["Booking"];
+export type BookingMove = Schemas["BookingMove"];
 export type HireRequest = Schemas["HireRequest"];
 export type Quote = Schemas["HireQuote"];
 

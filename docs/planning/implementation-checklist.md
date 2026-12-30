@@ -119,7 +119,7 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [ ] Expiry, late payment, cancellation
 - [ ] QR tickets and check-in API
 - [ ] State histories
-- [ ] Trips with few bookings, transfers to another trip (T1 to T8), and refusing them (F1 to F6)
+- [x] Trips with few bookings, transfers to another trip (T1 to T8), and refusing them (F1 to F6)
 - [x] 50 simultaneous attempts through the API
 - [ ] Scenarios 6, 7, 9 and 14
 

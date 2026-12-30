@@ -54,6 +54,22 @@ class FakeBackend implements HttpClientAdapter {
     };
   }
 
+  /// A paid booking of two seats that was moved from Nila Travels.
+  void moved({int refund = 9600}) => booking = {
+    ..._wholeVan(2, 9600), 'reference': 'BK-TEST', 'product': 'RETURN_TRIP', 'type': 'SEAT', 'status': 'CONFIRMED', 'company': 'Jana Travels',
+    'registrationNumber': 'JT-0001', 'driver': 'V. Suresh', 'seatPrice': 4800,
+    'passengers': [
+      for (final seat in [3, 4]) {'seatNo': seat, 'seat': '$seat', 'fullName': 'Priya Test', 'phone': '+94771234567'},
+    ],
+    'move': {
+      'fromCompany': 'Nila Travels', 'fromDepartsAt': leaves.subtract(const Duration(minutes: 30)).toIso8601String(), 'fromSeats': ['1', '2'],
+      'movedAt': DateTime.now().toUtc().toIso8601String(), 'answer': 'WAITING', 'answerBy': leaves.subtract(const Duration(hours: 1)).toIso8601String(),
+      'mayRefuse': true, 'mayChooseOther': true, 'refund': refund, 'withoutAnswer': 'ACCEPT',
+    },
+  };
+
+  Json _answered(String answer) => booking!..['move'] = {...booking!['move']! as Json, 'answer': answer};
+
   Json _wholeVan(int people, int fare) => {
     'id': 'b1', 'reference': 'BK-VAN', 'tripId': 't1', 'product': 'PRIVATE_HIRE', 'type': 'WHOLE_VEHICLE', 'passengerCount': people,
     'status': 'PENDING_PAYMENT', 'company': 'Nila Travels', 'vehicle': 'Toyota Hiace', 'from': colombo, 'to': jaffna, 'pickup': _on, 'dropoff': _off,
@@ -161,6 +177,22 @@ class FakeBackend implements HttpClientAdapter {
         return (200, booking);
       case ('POST', '/bookings/b1/cancel'):
         return (200, booking!..['status'] = 'CANCELLED');
+      case ('GET', '/bookings/b1/move/trips'):
+        return (200, [
+          for (final (id, company) in [('t8', 'Sitha Cabs'), ('t9', 'Valvai Tours')])
+            {'tripId': id, 'company': company, 'vehicle': 'Toyota Hiace', 'departsAt': _on['at'], 'arrivesAt': _off['at'], 'freeSeats': 7},
+        ]);
+      case ('POST', '/bookings/b1/move/accept'):
+        return (200, _answered('ACCEPTED'));
+      case ('POST', '/bookings/b1/move/other-trip'):
+        if (refuseOnce) {
+          refuseOnce = false;
+          return (409, {'code': 'TRIP_NOT_POSSIBLE'});
+        }
+        accepted = input;
+        return (200, _answered('OTHER_TRIP')..['company'] = 'Valvai Tours');
+      case ('POST', '/bookings/b1/move/refuse'):
+        return (200, _answered('REFUSED')..['status'] = 'CANCELLED');
       case ('GET', '/bookings/b1/additional-charges'):
         return (200, [?charge]);
       case ('POST', '/additional-charges/c1/approve'):
@@ -435,6 +467,40 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('a moved passenger accepts, takes another trip, or refuses', (tester) async {
+    backend.moved();
+    await open(tester, location: '/my-trips');
+    await tap(tester, button('See the change and answer'));
+    expect(find.text('You have been moved to Jana Travels'), findsWidgets);
+    expect(find.text('1, 2 → 3, 4'), findsOneWidget);
+    expect(find.text('LKR 0'), findsOneWidget);
+    await tap(tester, button('OK, show my new ticket'));
+    expect(find.text('TK-3'), findsOneWidget);
+    await open(tester, location: '/bookings/b1/move');
+    expect(find.textContaining('you have already answered'), findsOneWidget);
+
+    backend.moved();
+    backend.refuseOnce = true;
+    await open(tester, location: '/bookings/b1/move');
+    await tap(tester, find.text('Choose another trip'));
+    await tap(tester, find.textContaining('Valvai Tours'));
+    await tap(tester, button('Take this trip'));
+    expect(find.text('This trip can no longer be chosen. Choose again.'), findsOneWidget);
+    await tap(tester, button('Take this trip'));
+    expect(backend.accepted, {'tripId': 't9'});
+    expect(find.text('Your new trip is booked'), findsOneWidget);
+
+    backend.moved(refund: 9000);
+    await open(tester, location: '/bookings/b1/move');
+    await tap(tester, find.text('No, refund me'));
+    expect(find.text('LKR 600'), findsOneWidget);
+    expect(find.textContaining('There is no fee'), findsNothing);
+    await tap(tester, button('Refund LKR 9,000'));
+    expect(find.text('You refused the move'), findsOneWidget);
+    expect(find.text('LKR 9,000'), findsOneWidget);
+    await close(tester);
+  });
+
   testWidgets('a van that was hired cannot be booked by the seat', (tester) async {
     backend.seatsSold = false;
     await open(tester, location: '/trips/t1');
@@ -480,6 +546,14 @@ void main() {
         await open(tester, language: language, location: path);
         expect(tester.takeException(), isNull, reason: '$language $path');
       }
+      backend.moved();
+      for (final path in ['/my-trips', '/bookings/b1/move', '/bookings/b1/move/other', '/bookings/b1/move/refuse']) {
+        await open(tester, language: language, location: path);
+        expect(tester.takeException(), isNull, reason: '$language $path');
+      }
+      backend._answered('REFUSED')['status'] = 'CANCELLED';
+      await open(tester, language: language, location: '/bookings/b1');
+      expect(tester.takeException(), isNull, reason: '$language refused');
       await open(tester, language: language, location: '/trips?$query');
       await tap(tester, find.text(texts.findFilters));
       expect(find.text(texts.findShow('2')), findsOneWidget);

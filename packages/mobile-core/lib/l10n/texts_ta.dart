@@ -1025,6 +1025,133 @@ class TextsTa extends Texts {
   String get extraTakenBack => 'திரும்பப் பெறப்பட்டது';
 
   @override
+  String get movedTitle => 'உங்கள் வேன் மாறியுள்ளது';
+
+  @override
+  String movedTo(String company) {
+    return 'நீங்கள் $company வேனுக்கு மாற்றப்பட்டுள்ளீர்கள்';
+  }
+
+  @override
+  String movedWhy(String company) {
+    return '$company வேனில் சிலரே பதிவு செய்தனர். அதே வழியில், அதே நாளில் வேறு வேனில் இப்போது உங்களுக்கு இருக்கை உள்ளது.';
+  }
+
+  @override
+  String get movedCanSay => 'நீங்கள் மறுக்கலாம்.';
+
+  @override
+  String get movedChanges => 'என்ன மாறுகிறது';
+
+  @override
+  String get movedCompany => 'நிறுவனம்';
+
+  @override
+  String get movedLeaves => 'புறப்படும் நேரம்';
+
+  @override
+  String get movedSeats => 'இருக்கைகள்';
+
+  @override
+  String get movedPaid => 'நீங்கள் செலுத்தியது';
+
+  @override
+  String get movedMore => 'கூடுதலாகச் செலுத்த வேண்டியது';
+
+  @override
+  String movedProtected(String company) {
+    return '$company எவ்வளவு கேட்டாலும், உங்கள் உறுதி செய்யப்பட்ட விலை மாறாது.';
+  }
+
+  @override
+  String movedAnswerBy(String time) {
+    return '$time க்குள் பதிலளிக்கவும்.';
+  }
+
+  @override
+  String movedSilent(String company) {
+    return 'நீங்கள் பதிலளிக்காவிட்டால், $company வேனில் பயணிப்பீர்கள்.';
+  }
+
+  @override
+  String get movedSilentRefund =>
+      'நீங்கள் பதிலளிக்காவிட்டால், உங்கள் பணம் திருப்பித் தரப்படும்.';
+
+  @override
+  String get movedOk => 'சரி, புதிய டிக்கெட்டைக் காட்டு';
+
+  @override
+  String get movedOther => 'வேறு பயணத்தைத் தேர்ந்தெடுக்கவும்';
+
+  @override
+  String get movedNo => 'வேண்டாம், பணத்தைத் திருப்பித் தரவும்';
+
+  @override
+  String get movedOtherHelp =>
+      'இந்த வேன்கள் அதே வழியில், அதே நாளில் செல்கின்றன. இருக்கை விலை எதுவாக இருந்தாலும் நீங்கள் கூடுதலாக எதுவும் செலுத்த வேண்டாம்.';
+
+  @override
+  String get movedNone =>
+      'வேறு எந்த வேனிலும் உங்களுக்குப் போதுமான காலி இருக்கைகள் இல்லை.';
+
+  @override
+  String get movedTake => 'இந்தப் பயணத்தை எடுக்கிறேன்';
+
+  @override
+  String get movedNoTrip =>
+      'எந்தப் பயணமும் பொருந்தவில்லை, பணத்தைத் திருப்பித் தரவும்';
+
+  @override
+  String movedFree(String count) {
+    return 'காலி இருக்கைகள்: $count';
+  }
+
+  @override
+  String get movedSure =>
+      'இந்தப் பயணத்தை ரத்து செய்து பணத்தைத் திரும்பப் பெறவா?';
+
+  @override
+  String get movedFee => 'ரத்துக் கட்டணம்';
+
+  @override
+  String get movedBack => 'உங்களுக்குத் திரும்பக் கிடைப்பது';
+
+  @override
+  String get movedNoFee => 'மாற்றம் உங்களால் ஏற்படாததால் கட்டணம் இல்லை.';
+
+  @override
+  String get movedSeatGone => 'உங்கள் இருக்கை வேறு ஒருவருக்கு வழங்கப்படும்.';
+
+  @override
+  String movedRefund(String amount) {
+    return '$amount திருப்பித் தரவும்';
+  }
+
+  @override
+  String get movedGoBack => 'பின்செல்';
+
+  @override
+  String get movedRefused => 'நீங்கள் மாற்றத்தை மறுத்தீர்கள்';
+
+  @override
+  String get movedRefusedHelp =>
+      'பயணம் ரத்து செய்யப்பட்டது. உங்கள் பணம் அனுப்பப்பட்டதும் தெரிவிப்போம்.';
+
+  @override
+  String get movedLook => 'மாற்றத்தைப் பார்த்து பதிலளிக்கவும்';
+
+  @override
+  String get movedNewTrip => 'உங்கள் புதிய பயணம் பதிவு செய்யப்பட்டது';
+
+  @override
+  String get errorMoveGone =>
+      'இந்தப் பயணத்தை இனி தேர்ந்தெடுக்க முடியாது. மீண்டும் தேர்ந்தெடுக்கவும்.';
+
+  @override
+  String get errorMoveAnswered =>
+      'பதிலளிக்கும் நேரம் முடிந்துவிட்டது, அல்லது நீங்கள் ஏற்கனவே பதிலளித்துவிட்டீர்கள்.';
+
+  @override
   String get fileOpen => 'முழு அளவில் திற';
 
   @override
@@ -2231,6 +2358,206 @@ class TextsTa extends Texts {
   @override
   String get errorExtraMany =>
       'மற்ற கட்டணங்களுக்குப் பயணி பதிலளிக்கும் வரை காத்திருக்கவும்.';
+
+  @override
+  String get moveTitle => 'பயணிகளை வேறு வேனுக்கு மாற்றவும்';
+
+  @override
+  String moveFrom(String company) {
+    return '$company பயணிகளை மாற்றவும்';
+  }
+
+  @override
+  String get moveWhich => 'அவர்கள் எந்த வேனுக்கு மாறுகிறார்கள்?';
+
+  @override
+  String moveTarget(String time, String sold, String seats, String free) {
+    return 'புறப்படுவது $time. விற்றது: $seats இல் $sold. காலி: $free.';
+  }
+
+  @override
+  String moveNotPossible(String company, String free, String count) {
+    return '$company தேர்ந்தெடுக்க முடியாது. அதன் காலி இருக்கைகள் ($free) உங்கள் பயணிகளுக்கு ($count) பொருந்தவில்லை.';
+  }
+
+  @override
+  String get moveWho => 'மாறும் பயணிகள்';
+
+  @override
+  String get moveBooking => 'பதிவு';
+
+  @override
+  String get moveSeatNow => 'தற்போதைய இருக்கை';
+
+  @override
+  String get moveSeatNew => 'புதிய இருக்கை';
+
+  @override
+  String get moveFew => 'சில இருக்கைகளே விற்றன';
+
+  @override
+  String get moveMinimum => 'இயங்கக் குறைந்தபட்ச எண்ணிக்கை';
+
+  @override
+  String get moveUntil => 'மாற்றக்கூடிய கடைசி நேரம்';
+
+  @override
+  String moveUntilHelp(String hours) {
+    return 'இது இந்தப் பயணம் புறப்படுவதற்கு $hours மணி நேரம் முன்பு.';
+  }
+
+  @override
+  String get moveHappens => 'என்ன நடக்கும்';
+
+  @override
+  String get moveWith => 'அவர்கள் பயணிப்பது';
+
+  @override
+  String get moveExtra => 'வாடிக்கையாளர் கூடுதலாகச் செலுத்துவது';
+
+  @override
+  String get moveGetMoved => 'மாற்றினால் உங்களுக்குக் கிடைப்பது';
+
+  @override
+  String get moveGetRuns => 'பயணம் நடந்தால் உங்களுக்குக் கிடைப்பது';
+
+  @override
+  String get moveTell =>
+      'அவர்களுக்கு உடனே புதிய இருக்கைகள், ஒரு செய்தி, புதிய டிக்கெட் கிடைக்கும். கூடுதலாக எதுவும் செலுத்த வேண்டாம்.';
+
+  @override
+  String moveTellBoth(String time) {
+    return '$time வரை ஒவ்வொரு பயணியும் வேறு பயணத்தைத் தேர்ந்தெடுக்கலாம், அல்லது மறுத்துப் பணத்தைத் திரும்பப் பெறலாம்.';
+  }
+
+  @override
+  String moveTellRefuse(String time) {
+    return '$time வரை ஒவ்வொரு பயணியும் மறுத்துப் பணத்தைத் திரும்பப் பெறலாம்.';
+  }
+
+  @override
+  String moveTellOther(String time) {
+    return '$time வரை ஒவ்வொரு பயணியும் வேறு பயணத்தைத் தேர்ந்தெடுக்கலாம்.';
+  }
+
+  @override
+  String get moveSilentTravel => 'பதில் இல்லை என்றால் அவர்கள் பயணிப்பார்கள்.';
+
+  @override
+  String get moveSilentRefund =>
+      'பதில் இல்லை என்றால் பணம் திருப்பித் தரப்படும்.';
+
+  @override
+  String moveButton(String count) {
+    return 'பயணிகளை மாற்று: $count';
+  }
+
+  @override
+  String get moveRun => 'திட்டமிட்டபடி பயணத்தை நடத்து';
+
+  @override
+  String get moveLeave => 'பயணத்தை அப்படியே விடு';
+
+  @override
+  String get moveDone =>
+      'பயணிகளுக்கு மற்ற வேனில் இருக்கைகளும் புதிய டிக்கெட்டுகளும் உள்ளன.';
+
+  @override
+  String moveOpen(String count) {
+    return 'இன்னும் பதிலளிக்காதவர்கள்: $count';
+  }
+
+  @override
+  String get moveAnswers => 'பதில்கள்';
+
+  @override
+  String get moveBefore => 'முன்பு';
+
+  @override
+  String get moveNow => 'இப்போது';
+
+  @override
+  String get moveAnswer => 'பதில்';
+
+  @override
+  String moveCompanySeat(String company, String seat) {
+    return '$company, இருக்கை $seat';
+  }
+
+  @override
+  String get moveAccepted => 'ஏற்றார்';
+
+  @override
+  String moveCanRefuse(String time) {
+    return '$time வரை பதிலளிக்கலாம்';
+  }
+
+  @override
+  String get moveChoseOther => 'வேறு பயணத்தைத் தேர்ந்தெடுத்தார்';
+
+  @override
+  String get moveRefused => 'மறுத்தார், பணம் திரும்பப் பெறுவார்';
+
+  @override
+  String get moveNoAnswer => 'பதில் இல்லை';
+
+  @override
+  String get moveRules => 'ஒவ்வொரு பதிலும் என்ன செய்யும்';
+
+  @override
+  String get moveYes => 'ஆம்';
+
+  @override
+  String get moveTravels => 'புதிய வேனில் பயணிப்பார்';
+
+  @override
+  String get moveOther => 'வேறு பயணம்';
+
+  @override
+  String get moveOtherMeans => 'அதே வழி, அதே நாள், கூடுதல் செலவில்லை';
+
+  @override
+  String get moveRefund => 'பணம் திருப்புதல்';
+
+  @override
+  String moveRefundMeans(String percent) {
+    return '$percent% திரும்பக் கிடைக்கும்';
+  }
+
+  @override
+  String get moveClosed =>
+      'இந்தப் பயணம் மூடப்பட்டது. அதன் வேனும் ஓட்டுநரும் மீண்டும் காலியாக உள்ளனர்.';
+
+  @override
+  String get moveOff => 'பயணிகளை மாற்றும் வசதி இன்னும் இயக்கப்படவில்லை.';
+
+  @override
+  String get moveNotOnSale =>
+      'இந்தப் பயணம் விற்பனையில் இல்லை, எனவே யாரையும் மாற்ற முடியாது.';
+
+  @override
+  String get moveNobody => 'இந்தப் பயணத்தில் யாரும் இருக்கை பதிவு செய்யவில்லை.';
+
+  @override
+  String get moveTooLate =>
+      'இந்தப் பயணத்தின் பயணிகளை மாற்ற நேரம் கடந்துவிட்டது.';
+
+  @override
+  String get moveNoTrip =>
+      'இந்த வழியில், இந்த நாளில் வேறு எந்த வேனிலும் போதுமான காலி இருக்கைகள் இல்லை.';
+
+  @override
+  String get moveGetsOn => 'ஏறும் இடம்';
+
+  @override
+  String get moveYouReceive => 'உங்களுக்குக் கிடைப்பது';
+
+  @override
+  String get moveMovedHere => 'இங்கு மாற்றப்பட்டவர்';
+
+  @override
+  String get moveReceiveHelp =>
+      'மாற்றப்பட்ட பயணிக்கு உங்கள் இருக்கை விலை கிடைக்கும், அல்லது முதல் தரகுக்குப் பின் மீதமுள்ளது குறைவாக இருந்தால் அது கிடைக்கும். நாங்கள் ஒருபோதும் இருமுறை தரகு எடுப்பதில்லை.';
 
   @override
   String get shareCar => 'உங்கள் காரைப் பகிருங்கள்';

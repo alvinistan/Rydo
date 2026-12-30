@@ -1014,6 +1014,129 @@ class TextsSi extends Texts {
   String get extraTakenBack => 'ආපසු ගත්තා';
 
   @override
+  String get movedTitle => 'ඔබේ වෑන් රථය වෙනස් වී ඇත';
+
+  @override
+  String movedTo(String company) {
+    return 'ඔබව $company වෙත මාරු කර ඇත';
+  }
+
+  @override
+  String movedWhy(String company) {
+    return '$company වෑන් රථය වෙන් කළේ ස්වල්ප දෙනෙකි. එම මාර්ගයේම, එම දිනයේම වෙනත් වෑන් රථයක ඔබට දැන් ආසනයක් ඇත.';
+  }
+
+  @override
+  String get movedCanSay => 'ඔබට එපා යැයි කිව හැකිය.';
+
+  @override
+  String get movedChanges => 'වෙනස් වන දේ';
+
+  @override
+  String get movedCompany => 'සමාගම';
+
+  @override
+  String get movedLeaves => 'පිටත් වන වේලාව';
+
+  @override
+  String get movedSeats => 'ආසන';
+
+  @override
+  String get movedPaid => 'ඔබ ගෙවූ මුදල';
+
+  @override
+  String get movedMore => 'තව ගෙවිය යුතු මුදල';
+
+  @override
+  String movedProtected(String company) {
+    return '$company අය කරන මුදල කුමක් වුවත්, ඔබේ තහවුරු කළ මිල වෙනස් නොවේ.';
+  }
+
+  @override
+  String movedAnswerBy(String time) {
+    return '$time ට පෙර පිළිතුරු දෙන්න.';
+  }
+
+  @override
+  String movedSilent(String company) {
+    return 'ඔබ පිළිතුරු නොදුන්නොත්, ඔබ $company සමඟ ගමන් කරයි.';
+  }
+
+  @override
+  String get movedSilentRefund =>
+      'ඔබ පිළිතුරු නොදුන්නොත්, ඔබේ මුදල් ආපසු ලැබේ.';
+
+  @override
+  String get movedOk => 'හරි, මගේ නව ටිකට්පත පෙන්වන්න';
+
+  @override
+  String get movedOther => 'වෙනත් ගමනක් තෝරන්න';
+
+  @override
+  String get movedNo => 'එපා, මගේ මුදල් ආපසු දෙන්න';
+
+  @override
+  String get movedOtherHelp =>
+      'මෙම වෑන් රථ එම මාර්ගයේම, එම දිනයේම ධාවනය වේ. ආසන මිල කුමක් වුවත් ඔබ තව කිසිවක් ගෙවන්නේ නැත.';
+
+  @override
+  String get movedNone => 'වෙනත් කිසිදු වෑන් රථයක ඔබට ප්‍රමාණවත් හිස් ආසන නැත.';
+
+  @override
+  String get movedTake => 'මෙම ගමන ගන්න';
+
+  @override
+  String get movedNoTrip => 'කිසිදු ගමනක් මට නොගැළපේ, මුදල් ආපසු දෙන්න';
+
+  @override
+  String movedFree(String count) {
+    return 'හිස් ආසන: $count';
+  }
+
+  @override
+  String get movedSure => 'මෙම ගමන අවලංගු කර ඔබේ මුදල් ආපසු ගන්නද?';
+
+  @override
+  String get movedFee => 'අවලංගු කිරීමේ ගාස්තුව';
+
+  @override
+  String get movedBack => 'ඔබට ආපසු ලැබෙන මුදල';
+
+  @override
+  String get movedNoFee => 'වෙනස ඔබ නිසා සිදු නොවූ බැවින් ගාස්තුවක් නැත.';
+
+  @override
+  String get movedSeatGone => 'ඔබේ ආසනය වෙනත් අයෙකුට ලබා දේ.';
+
+  @override
+  String movedRefund(String amount) {
+    return '$amount ආපසු දෙන්න';
+  }
+
+  @override
+  String get movedGoBack => 'ආපසු යන්න';
+
+  @override
+  String get movedRefused => 'ඔබ මාරුව ප්‍රතික්ෂේප කළා';
+
+  @override
+  String get movedRefusedHelp =>
+      'ගමන අවලංගුයි. ඔබේ මුදල් යැවූ විට අපි ඔබට දන්වමු.';
+
+  @override
+  String get movedLook => 'වෙනස බලා පිළිතුරු දෙන්න';
+
+  @override
+  String get movedNewTrip => 'ඔබේ නව ගමන වෙන් කර ඇත';
+
+  @override
+  String get errorMoveGone => 'මෙම ගමන තවදුරටත් තෝරාගත නොහැක. නැවත තෝරන්න.';
+
+  @override
+  String get errorMoveAnswered =>
+      'පිළිතුරු දීමේ කාලය අවසන්, නැතහොත් ඔබ දැනටමත් පිළිතුරු දී ඇත.';
+
+  @override
   String get fileOpen => 'සම්පූර්ණ ප්‍රමාණයෙන් විවෘත කරන්න';
 
   @override
@@ -2189,6 +2312,203 @@ class TextsSi extends Texts {
   @override
   String get errorExtraMany =>
       'අනෙක් ගාස්තුවලට මගියා පිළිතුරු දෙන තෙක් රැඳී සිටින්න.';
+
+  @override
+  String get moveTitle => 'මගීන් වෙනත් වෑන් රථයකට මාරු කරන්න';
+
+  @override
+  String moveFrom(String company) {
+    return '$company මගීන් මාරු කරන්න';
+  }
+
+  @override
+  String get moveWhich => 'ඔවුන් මාරු වන්නේ කුමන වෑන් රථයටද?';
+
+  @override
+  String moveTarget(String time, String sold, String seats, String free) {
+    return 'පිටත් වන්නේ $time. විකුණා ඇත: $seats න් $sold. හිස්: $free.';
+  }
+
+  @override
+  String moveNotPossible(String company, String free, String count) {
+    return '$company තෝරාගත නොහැක. එහි හිස් ආසන ($free) ඔබේ මගීන්ට ($count) නොගැළපේ.';
+  }
+
+  @override
+  String get moveWho => 'මාරු වන මගීන්';
+
+  @override
+  String get moveBooking => 'වෙන් කිරීම';
+
+  @override
+  String get moveSeatNow => 'දැන් ආසනය';
+
+  @override
+  String get moveSeatNew => 'නව ආසනය';
+
+  @override
+  String get moveFew => 'ආසන ස්වල්පයක් විකුණා ඇත';
+
+  @override
+  String get moveMinimum => 'ධාවනයට අවම ගණන';
+
+  @override
+  String get moveUntil => 'මාරු කළ හැකි අවසන් වේලාව';
+
+  @override
+  String moveUntilHelp(String hours) {
+    return 'එය මෙම ගමන පිටත් වීමට පැය $hours කට පෙරය.';
+  }
+
+  @override
+  String get moveHappens => 'සිදුවන දේ';
+
+  @override
+  String get moveWith => 'ඔවුන් ගමන් කරන්නේ';
+
+  @override
+  String get moveExtra => 'පාරිභෝගිකයින් අමතරව ගෙවන මුදල';
+
+  @override
+  String get moveGetMoved => 'මාරු කළහොත් ඔබට ලැබෙන මුදල';
+
+  @override
+  String get moveGetRuns => 'ගමන ධාවනය වුවහොත් ඔබට ලැබෙන මුදල';
+
+  @override
+  String get moveTell =>
+      'ඔවුන්ට වහාම නව ආසන, පණිවිඩයක් සහ නව ටිකට්පතක් ලැබේ. ඔවුන් තව කිසිවක් ගෙවන්නේ නැත.';
+
+  @override
+  String moveTellBoth(String time) {
+    return '$time දක්වා සෑම මගියෙකුටම වෙනත් ගමනක් තෝරාගැනීමට, හෝ ප්‍රතික්ෂේප කර මුදල් ආපසු ගැනීමට හැකිය.';
+  }
+
+  @override
+  String moveTellRefuse(String time) {
+    return '$time දක්වා සෑම මගියෙකුටම ප්‍රතික්ෂේප කර මුදල් ආපසු ගත හැකිය.';
+  }
+
+  @override
+  String moveTellOther(String time) {
+    return '$time දක්වා සෑම මගියෙකුටම වෙනත් ගමනක් තෝරාගත හැකිය.';
+  }
+
+  @override
+  String get moveSilentTravel => 'පිළිතුරක් නැත්නම් ඔවුන් ගමන් කරයි.';
+
+  @override
+  String get moveSilentRefund => 'පිළිතුරක් නැත්නම් ඔවුන්ට මුදල් ආපසු ලැබේ.';
+
+  @override
+  String moveButton(String count) {
+    return 'මගීන් මාරු කරන්න: $count';
+  }
+
+  @override
+  String get moveRun => 'සැලසුම් කළ පරිදි ගමන ධාවනය කරන්න';
+
+  @override
+  String get moveLeave => 'ගමන එලෙසම තබන්න';
+
+  @override
+  String get moveDone => 'මගීන්ට අනෙක් වෑන් රථයේ ආසන සහ නව ටිකට්පත් ඇත.';
+
+  @override
+  String moveOpen(String count) {
+    return 'තවම පිළිතුරු නොදුන්: $count';
+  }
+
+  @override
+  String get moveAnswers => 'පිළිතුරු';
+
+  @override
+  String get moveBefore => 'පෙර';
+
+  @override
+  String get moveNow => 'දැන්';
+
+  @override
+  String get moveAnswer => 'පිළිතුර';
+
+  @override
+  String moveCompanySeat(String company, String seat) {
+    return '$company, ආසනය $seat';
+  }
+
+  @override
+  String get moveAccepted => 'පිළිගත්තා';
+
+  @override
+  String moveCanRefuse(String time) {
+    return '$time දක්වා පිළිතුරු දිය හැකිය';
+  }
+
+  @override
+  String get moveChoseOther => 'වෙනත් ගමනක් තෝරාගත්තා';
+
+  @override
+  String get moveRefused => 'ප්‍රතික්ෂේප කළා, මුදල් ආපසු ලැබේ';
+
+  @override
+  String get moveNoAnswer => 'පිළිතුරක් නැත';
+
+  @override
+  String get moveRules => 'එක් එක් පිළිතුරෙන් සිදුවන දේ';
+
+  @override
+  String get moveYes => 'ඔව්';
+
+  @override
+  String get moveTravels => 'නව වෑන් රථයේ ගමන් කරයි';
+
+  @override
+  String get moveOther => 'වෙනත් ගමනක්';
+
+  @override
+  String get moveOtherMeans => 'එම මාර්ගය සහ දිනය, අමතර වියදමක් නැත';
+
+  @override
+  String get moveRefund => 'මුදල් ආපසු';
+
+  @override
+  String moveRefundMeans(String percent) {
+    return '$percent% ආපසු';
+  }
+
+  @override
+  String get moveClosed =>
+      'මෙම ගමන වසා ඇත. එහි වෑන් රථය සහ රියදුරු නැවත නිදහස්.';
+
+  @override
+  String get moveOff => 'මගීන් මාරු කිරීම තවම සක්‍රිය කර නැත.';
+
+  @override
+  String get moveNotOnSale =>
+      'මෙම ගමන විකිණීමට නැත, එබැවින් කිසිවෙකු මාරු කළ නොහැක.';
+
+  @override
+  String get moveNobody => 'මෙම ගමනේ කිසිවෙකු ආසනයක් වෙන් කර නැත.';
+
+  @override
+  String get moveTooLate => 'මෙම ගමනේ මගීන් මාරු කිරීමට ප්‍රමාද වැඩියි.';
+
+  @override
+  String get moveNoTrip =>
+      'මෙම මාර්ගයේ, මෙම දිනයේ වෙනත් කිසිදු වෑන් රථයක ප්‍රමාණවත් හිස් ආසන නැත.';
+
+  @override
+  String get moveGetsOn => 'නගින ස්ථානය';
+
+  @override
+  String get moveYouReceive => 'ඔබට ලැබෙන මුදල';
+
+  @override
+  String get moveMovedHere => 'මෙහි මාරු කළ';
+
+  @override
+  String get moveReceiveHelp =>
+      'මාරු කළ මගියෙකු සඳහා ඔබේම ආසන මිල, හෝ පළමු කොමිස් මුදලින් පසු ඉතිරිය අඩු නම් එය ඔබට ලැබේ. අපි කිසි විටෙකත් දෙවරක් කොමිස් නොගනිමු.';
 
   @override
   String get shareCar => 'ඔබේ කාරය බෙදාගන්න';

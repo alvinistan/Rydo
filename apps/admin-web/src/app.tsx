@@ -9,6 +9,7 @@ import { DriverPage } from "./checks/driver-page";
 import { ListPage } from "./checks/list-page";
 import { SharedCarPage } from "./checks/shared-car-page";
 import { VehiclePage } from "./checks/vehicle-page";
+import { MovePage, MovesPage } from "./moves-page";
 import { PlacesPage } from "./places/places-page";
 import { RulesHistoryPage } from "./rules/history-page";
 import { RulesPage } from "./rules/rules-page";
@@ -26,6 +27,7 @@ export const adminApp: WebApp = {
     { to: "/drivers", label: "adminDrivers" },
     { to: "/vehicles", label: "adminVehicles" },
     { to: "/bank-accounts", label: "adminBankAccounts" },
+    { to: "/transfers", label: "adminMoves" },
     { to: "/vehicle-catalogue", label: "adminCatalogue" },
     { to: "/places", label: "adminPlaces" },
     { to: "/business-rules", label: "rules" },
@@ -46,6 +48,8 @@ export const adminApp: WebApp = {
     { path: "/car-owners/:id", element: <CarOwnerPage /> },
     { path: "/shared-cars", element: <ListPage kind="shared-cars" /> },
     { path: "/shared-cars/:id", element: <SharedCarPage /> },
+    { path: "/transfers", element: <MovesPage /> },
+    { path: "/transfers/:id", element: <MovePage /> },
     { path: "/vehicle-catalogue", element: <CataloguePage /> },
     { path: "/places", element: <PlacesPage /> },
     { path: "/business-rules", element: <RulesPage /> },

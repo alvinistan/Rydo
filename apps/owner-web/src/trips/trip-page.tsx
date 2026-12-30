@@ -2,9 +2,10 @@ import { Button, Facts, Panel } from "@marketplace/design-system";
 import { api, Failure, Field, type Trip, useChange, useDates, useMoney, usePlaceName, useTrip, useVansForTrip, Waiting } from "@marketplace/web-core";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { TripExtras } from "./trip-extras";
 import { TripEditor } from "./trip-form";
+import { TripPassengers } from "./trip-passengers";
 import { TripPill, useRouteName } from "./trip-table";
 import { driverProblems, isHired, tripErrors } from "./trips";
 
@@ -66,12 +67,18 @@ function Details({ trip }: { trip: Trip }) {
         </Panel>
       </div>
       {!draft && trip.driver && <Driver trip={trip} />}
+      {trip.seatsBooked > 0 && <TripPassengers trip={trip.id} />}
       {isHired(trip) && <TripExtras trip={trip.id} />}
       {(draft || trip.status === "PUBLISHED") && (
         <Panel title={t("tripChange")}>
           {!untouched && <p className="text-muted">{t("errorTripPassengers")}</p>}
           <Failure error={unpublish.error ?? cancel.error} own={tripErrors} />
           <div className="flex flex-wrap items-start gap-3">
+            {trip.seatsBooked > 0 && !isHired(trip) && (
+              <Button asChild>
+                <Link to={`/trips/${trip.id}/move`}>{t("moveTitle")}</Link>
+              </Button>
+            )}
             {draft ? (
               <Button onClick={() => setEditing(true)}>{t("tripContinue")}</Button>
             ) : (

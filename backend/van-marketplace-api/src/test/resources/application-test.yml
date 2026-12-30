@@ -11,6 +11,8 @@ marketplace:
   security:
     token-secret: test-only-secret-with-32-characters
     data-key: test-only-data-key-with-32-characters
+  transfers:
+    enabled: true
   payments:
     provider: sandbox
   brand:

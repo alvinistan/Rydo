@@ -1,6 +1,7 @@
 package app.marketplace.notifications;
 
 import app.marketplace.bookings.BookingConfirmed;
+import app.marketplace.bookings.BookingMoved;
 import app.marketplace.common.config.MarketplaceProperties;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.drivers.DriverInvited;
@@ -67,6 +68,11 @@ class CompanyMessages {
             "ta", "முன்பதிவு %s உறுதியானது: %s, ஏறும் நேரம் %s, வேன் %s, இருக்கைகள் %s. உங்கள் டிக்கெட்டுகள் செயலியில் உள்ளன.",
             "si", "වෙන්කිරීම %s තහවුරුයි: %s, නැගීමේ වේලාව %s, වෑන් %s, ආසන %s. ඔබේ ටිකට් යෙදුමේ ඇත.");
 
+    private static final Map<String, String> MOVED = Map.of(
+            "en", "Your van has changed. Booking %s: %s with %s, van %s, pickup %s, seats %s. You pay nothing extra. Say no in the app before %s.",
+            "ta", "உங்கள் வேன் மாறியுள்ளது. முன்பதிவு %s: %s, %s, வேன் %s, ஏறும் நேரம் %s, இருக்கைகள் %s. கூடுதல் கட்டணம் இல்லை. வேண்டாமெனில் %s க்கு முன் செயலியில் தெரிவிக்கவும்.",
+            "si", "ඔබේ වෑන් රථය වෙනස් වී ඇත. වෙන්කිරීම %s: %s, %s, වෑන් %s, නැගීමේ වේලාව %s, ආසන %s. අමතර ගෙවීමක් නැත. එපා නම් %s ට පෙර යෙදුමෙන් දන්වන්න.");
+
     private static final Map<String, String> CHARGE_ASKED = Map.of(
             "en", "%s asks for LKR %s extra for booking %s. You pay it only if you approve it under My trips.",
             "ta", "முன்பதிவு %3$s க்கு %1$s கூடுதலாக LKR %2$s கேட்கிறது. எனது பயணங்களில் நீங்கள் ஏற்றால் மட்டுமே செலுத்துவீர்கள்.",
@@ -106,6 +112,18 @@ class CompanyMessages {
         accounts.find(event.passengerUserId()).ifPresent(user -> send(user.phone(), (seats.isEmpty() ? VAN_BOOKED : BOOKED).get(user.locale()).formatted(
                 event.reference(), event.trip().route(user.locale()), DAY_AND_TIME.format(event.pickupAt().atZone(zone)),
                 event.trip().registrationNumber(), seats)));
+    }
+
+    /** Somebody who chose the other trip sees it in the app at once and gets the usual confirmation. */
+    @TransactionalEventListener
+    void on(BookingMoved event) {
+        var seats = event.travellers().stream().map(BookingConfirmed.Traveller::seat).collect(Collectors.joining(", "));
+        var pickup = DAY_AND_TIME.format(event.pickupAt().atZone(zone));
+        accounts.find(event.passengerUserId()).ifPresent(user -> send(user.phone(), event.answerBy() == null
+                ? BOOKED.get(user.locale()).formatted(event.reference(), event.trip().route(user.locale()), pickup, event.trip().registrationNumber(), seats)
+                : MOVED.get(user.locale()).formatted(
+                        event.reference(), event.trip().route(user.locale()), event.trip().company(), event.trip().registrationNumber(), pickup, seats,
+                        DAY_AND_TIME.format(event.answerBy().atZone(zone)))));
     }
 
     @TransactionalEventListener

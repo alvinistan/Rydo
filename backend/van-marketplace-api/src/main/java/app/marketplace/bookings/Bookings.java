@@ -16,6 +16,7 @@ import app.marketplace.owners.Owners;
 import app.marketplace.pricing.Pricing;
 import app.marketplace.trips.TripSales;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -62,12 +63,12 @@ public class Bookings {
 
     private record Row(
             UUID id, String reference, UUID tripId, UUID passengerId, UUID pickupStopId, UUID dropoffStopId, BigDecimal fareAmount,
-            UUID cancellationRuleId, BookingDto.Type type, Integer passengerCount, Status status, Instant createdAt, Instant heldUntil) {}
+            UUID commissionRuleId, UUID cancellationRuleId, BookingDto.Type type, Integer passengerCount, Status status, Instant createdAt, Instant heldUntil) {}
 
     private record Person(UUID bookingId, UUID id, String fullName, String phone, Integer seatNo, String label, BigDecimal seatFare) {}
 
     private static final String SELECT = """
-            SELECT b.id, b.reference, b.trip_id, b.passenger_id, b.pickup_stop_id, b.dropoff_stop_id, b.fare_amount, b.cancellation_rule_id, b.booking_type AS type,
+            SELECT b.id, b.reference, b.trip_id, b.passenger_id, b.pickup_stop_id, b.dropoff_stop_id, b.fare_amount, b.commission_rule_id, b.cancellation_rule_id, b.booking_type AS type,
                    b.passenger_count::int AS passenger_count, b.status,
                    b.created_at, (SELECT max(h.expires_at) FROM seat_holds h WHERE h.booking_id = b.id AND h.status = 'ACTIVE') AS held_until
             FROM bookings b\s""";
@@ -75,6 +76,7 @@ public class Bookings {
     private final JdbcClient jdbc;
     private final TripSales trips;
     private final Seats seats;
+    private final Moves moves;
     private final Pricing pricing;
     private final Owners owners;
     private final StatusHistory history;
@@ -84,11 +86,12 @@ public class Bookings {
     private final SecureRandom random = new SecureRandom();
 
     Bookings(
-            JdbcClient jdbc, TripSales trips, Seats seats, Pricing pricing, Owners owners, StatusHistory history, ApplicationEventPublisher events,
-            PlatformTransactionManager transactions, @Value("${marketplace.bookings.hold-minutes}") int holdMinutes) {
+            JdbcClient jdbc, TripSales trips, Seats seats, Moves moves, Pricing pricing, Owners owners, StatusHistory history,
+            ApplicationEventPublisher events, PlatformTransactionManager transactions, @Value("${marketplace.bookings.hold-minutes}") int holdMinutes) {
         this.jdbc = jdbc;
         this.trips = trips;
         this.seats = seats;
+        this.moves = moves;
         this.pricing = pricing;
         this.owners = owners;
         this.history = history;
@@ -239,10 +242,21 @@ public class Bookings {
             throw new ApiException(HttpStatus.NOT_FOUND, "TRIP_NOT_FOUND", "There is no such trip.");
         }
         var rows = jdbc.sql(SELECT + "WHERE b.trip_id = ? AND b.status IN ('CONFIRMED','COMPLETED','NO_SHOW')").param(tripId).query(Row.class).list();
-        var people = people(rows.stream().map(Row::id).toList());
-        return rows.stream().flatMap(row -> people.get(row.id()).stream().map(person -> Map.entry(person.seatNo() == null ? 0 : person.seatNo(), new TripPassenger(
-                        row.reference(), person.label(), row.passengerCount() == null ? 1 : row.passengerCount(), person.fullName(), person.phone(), stop(trip, row.pickupStopId()), stop(trip, row.dropoffStopId()),
-                        person.seatNo() == null ? row.fareAmount() : person.seatFare()))))
+        var ids = rows.stream().map(Row::id).toList();
+        var people = people(ids);
+        var arrivals = moves.arrivals(ids, tripId);
+        var views = moves.views(arrivals.keySet());
+        return rows.stream().flatMap(row -> people.get(row.id()).stream().map(person -> {
+                    var arrival = arrivals.get(row.id());
+                    var move = arrival == null ? null : views.get(row.id());
+                    var seatCount = BigDecimal.valueOf(person.seatNo() == null ? 1 : people.get(row.id()).size());
+                    var paid = person.seatNo() == null ? row.fareAmount() : person.seatFare();
+                    var gets = arrival == null ? paid.subtract(pricing.share(paid, row.commissionRuleId())) : arrival.divide(seatCount, 2, RoundingMode.HALF_UP);
+                    return Map.entry(person.seatNo() == null ? 0 : person.seatNo(), new TripPassenger(
+                            row.reference(), person.label(), row.passengerCount() == null ? 1 : row.passengerCount(), person.fullName(), person.phone(),
+                            stop(trip, row.pickupStopId()), stop(trip, row.dropoffStopId()), arrival == null ? paid : null, gets,
+                            move == null ? null : move.answer(), move == null ? null : move.answerBy()));
+                }))
                 .sorted(Map.Entry.comparingByKey()).map(Map.Entry::getValue).toList();
     }
 
@@ -334,6 +348,12 @@ public class Bookings {
         return Confirmation.CONFIRMED;
     }
 
+    /** The passenger did not want to travel on the trip that the booking was moved to. Its seats are free already. */
+    void refused(UUID bookingId, UUID actor) {
+        jdbc.sql("UPDATE bookings SET status = 'CANCELLED', cancelled_at = now(), updated_at = now() WHERE id = ?").param(bookingId).update();
+        history.record(StatusHistory.Kind.BOOKING, bookingId, Status.CONFIRMED.name(), Status.CANCELLED.name(), actor, "Did not want the other trip");
+    }
+
     /** Ends bookings that nobody paid in time. The seats were free from that moment already. */
     @Scheduled(fixedDelay = 60_000, initialDelay = 60_000)
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -392,6 +412,7 @@ public class Bookings {
     private List<View> views(List<Row> rows) {
         var people = people(rows.stream().map(Row::id).toList());
         var found = trips.summaries(rows.stream().map(Row::tripId).collect(Collectors.toSet()));
+        var moved = moves.views(rows.stream().map(Row::id).toList());
         return rows.stream().map(row -> {
             var trip = found.get(row.tripId());
             var travellers = people.getOrDefault(row.id(), List.of());
@@ -402,9 +423,14 @@ public class Bookings {
                     sold ? trip.registrationNumber() : null, sold ? trip.driver() : null, trip.from(), trip.to(), trip.departsAt(), trip.arrivesAt(),
                     stop(trip, row.pickupStopId()), stop(trip, row.dropoffStopId()),
                     travellers.stream().map(p -> new PassengerView(p.seatNo(), p.label(), p.fullName(), p.phone())).toList(),
-                    row.passengerCount() == null ? travellers.size() : row.passengerCount(), travellers.getFirst().seatFare(), row.fareAmount(), row.status() == Status.PENDING_PAYMENT ? row.heldUntil() : null,
-                    terms.freeUntilHours(), terms.lateRefundPercent(), row.createdAt());
+                    row.passengerCount() == null ? travellers.size() : row.passengerCount(), seatPrice(row, travellers), row.fareAmount(), row.status() == Status.PENDING_PAYMENT ? row.heldUntil() : null,
+                    terms.freeUntilHours(), terms.lateRefundPercent(), row.createdAt(), moved.get(row.id()));
         }).toList();
+    }
+
+    /** Every seat of a booking has the same price. A refused booking has no seats any more. */
+    private static BigDecimal seatPrice(Row row, List<Person> travellers) {
+        return row.type() == BookingDto.Type.WHOLE_VEHICLE ? null : row.fareAmount().divide(BigDecimal.valueOf(travellers.size()), 2, RoundingMode.HALF_UP);
     }
 
     private static StopView stop(TripSales.Summary trip, UUID id) {

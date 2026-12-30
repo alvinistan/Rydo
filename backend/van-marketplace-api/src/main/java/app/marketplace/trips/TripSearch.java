@@ -142,6 +142,13 @@ class TripSearch {
         }).toList();
     }
 
+    /** Those of these trips that can be booked now, from the first stop to the last. */
+    Map<UUID, Offer> onSale(List<UUID> ids) {
+        var stops = trips.stops(ids);
+        return offers(ids.stream().map(id -> new Match(id, stops.get(id).getFirst().id(), stops.get(id).getLast().id())).toList()).stream()
+                .collect(Collectors.toMap(Offer::id, offer -> offer));
+    }
+
     private static StopView stop(List<StopView> stops, UUID id) {
         return stops.stream().filter(stop -> stop.id().equals(id)).findFirst().orElseThrow();
     }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
 import 'booked_screens.dart';
+import 'move_screens.dart';
 import 'parts.dart';
 import 'pay_screen.dart';
 import 'people_screen.dart';
@@ -40,6 +41,9 @@ final seatRoutes = [
     ),
   ),
   _booking('', BookedScreen.new),
+  _booking('/move', MovedScreen.new),
+  _booking('/move/other', OtherTripScreen.new),
+  _booking('/move/refuse', RefuseScreen.new),
   _booking('/pay', PayScreen.new),
   _booking('/tickets', TicketsScreen.new),
   GoRoute(
