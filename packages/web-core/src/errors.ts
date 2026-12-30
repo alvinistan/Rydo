@@ -6,6 +6,13 @@ const texts: Record<string, MessageKey> = {
   TOO_MANY_ATTEMPTS: "errorTooMany",
   SMS_NOT_AVAILABLE: "errorSms",
   ACCOUNT_SUSPENDED: "errorSuspended",
+  FILE_TYPE_REFUSED: "errorFileType",
+  CONTENT_TOO_LARGE: "errorFileLarge",
+  PAYLOAD_TOO_LARGE: "errorFileLarge",
+  DOCUMENT_EXPIRED: "errorEndDate",
+  EXPIRY_NEEDED: "errorEndDate",
+  DOCUMENTS_MISSING: "errorPapersMissing",
+  COMPANY_SUSPENDED: "errorCompanySuspended",
 };
 
 /** The text for a failed request. `own` adds or replaces texts for one page. */

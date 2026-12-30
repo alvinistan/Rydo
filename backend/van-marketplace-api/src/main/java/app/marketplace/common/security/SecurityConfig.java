@@ -38,6 +38,15 @@ class SecurityConfig {
         "/actuator/health/readiness",
     };
 
+    /** Each of these finds the caller's own company or driver account in the database, and nothing else. */
+    private static final String[] LOGGED_IN = {
+        "/api/v1/me",
+        "/api/v1/owner/**",
+        "/api/v1/drivers/**",
+        "/api/v1/driver/**",
+        "/api/v1/vehicles/**",
+    };
+
     private static final String[] PUBLIC_POST = {
         "/api/v1/auth/otp/request",
         "/api/v1/auth/otp/verify",
@@ -51,7 +60,7 @@ class SecurityConfig {
         return http.authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.GET, PUBLIC_GET).permitAll()
                         .requestMatchers(HttpMethod.POST, PUBLIC_POST).permitAll()
-                        .requestMatchers("/api/v1/me").authenticated()
+                        .requestMatchers(LOGGED_IN).authenticated()
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(tokens -> tokens

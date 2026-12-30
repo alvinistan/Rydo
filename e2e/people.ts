@@ -17,6 +17,7 @@ export const backendSettings = {
   FIRST_ADMIN_PASSWORD: ADMIN.password,
   SMS_PROVIDER: "file",
   SMS_FILE,
+  FILES_DIRECTORY: join(tmpdir(), "marketplace-e2e-files"),
 };
 
 export function query(sql: string) {

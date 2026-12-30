@@ -43,34 +43,34 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 
 ## Phase 4: Owners and drivers
 
-- [ ] Company account: registration and verification
-- [ ] Driver accounts with own login, documents, licence expiry
-- [ ] Bank account check (P4, P5)
-- [ ] Leave and availability
-- [ ] Private uploads with type checks
-- [ ] Admin review, suspension, history
-- [ ] Scenarios 4 and 5
-- [ ] Scenario 11: one owner cannot reach another's data (moved from Phase 3, because companies start here)
-- [ ] Business rules for one company, and the database reference from rules to companies
-- [ ] Admin page to add more staff
+- [x] Company account: registration and verification
+- [x] Driver accounts with own login, documents, licence expiry
+- [x] Bank account check (P4, P5)
+- [x] Leave and availability
+- [x] Private uploads with type checks
+- [x] Admin review, suspension, history
+- [x] Scenarios 4 and 5
+- [x] Scenario 11: one owner cannot reach another's data (moved from Phase 3, because companies start here)
+- [ ] Business rules for one company, and the database reference from rules to companies (not yet)
+- [ ] Admin page to add more staff (not yet)
 
 ## Phase 5: Vehicles
 
-- [ ] Registration from the catalogue
-- [ ] Declared, document and verified capacity
-- [ ] Versioned seat layout editor
-- [ ] Features, photos, documents
-- [ ] Verification workflow
-- [ ] Scenarios 1 and 16
+- [x] Registration from the catalogue
+- [x] Declared, document and verified capacity
+- [x] Versioned seat layout editor
+- [x] Features, photos, documents
+- [x] Verification workflow
+- [x] Scenarios 1 and 16
 
 ## Phase 6: Vehicle-driver assignment
 
-- [ ] Main and backup drivers with dates (V3)
-- [ ] Assignment history
-- [ ] Eligible driver list
-- [ ] A timetable for each van, overlap rules (V1)
-- [ ] Owner and admin screens
-- [ ] Scenarios 2, 3 and 12 at vehicle and service level
+- [x] Main and backup drivers with dates (V3)
+- [x] Assignment history
+- [ ] Eligible driver list (comes with trips, which need the times)
+- [ ] A timetable for each van, overlap rules (V1) (comes with trips)
+- [x] Owner and admin screens
+- [ ] Scenarios 2, 3 and 12 at vehicle and service level (12 is tested; 2 and 3 are tested for the main driver of a van, for trips they follow with trips)
 
 ## Phase 7: Locations and routes
 

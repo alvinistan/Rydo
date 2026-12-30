@@ -6,7 +6,10 @@ import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Arrays;
+import java.util.Base64;
+import java.util.HexFormat;
 import javax.crypto.Cipher;
+import javax.crypto.Mac;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
@@ -40,14 +43,38 @@ public class SecretBox {
         return result;
     }
 
+    public String sealText(String secret) {
+        return Base64.getEncoder().encodeToString(seal(secret.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    public String openText(String sealed) {
+        return new String(open(Base64.getDecoder().decode(sealed)), StandardCharsets.UTF_8);
+    }
+
+    /** The same text always gives the same result, so that repeats are found without storing the text. */
+    public String fingerprint(String text) {
+        requireKey();
+        try {
+            var mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(key.getEncoded(), "HmacSHA256"));
+            return HexFormat.of().formatHex(mac.doFinal(("fingerprint:" + text).getBytes(StandardCharsets.UTF_8)));
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     public byte[] open(byte[] sealed) {
         return run(Cipher.DECRYPT_MODE, Arrays.copyOf(sealed, NONCE), Arrays.copyOfRange(sealed, NONCE, sealed.length));
     }
 
-    private byte[] run(int mode, byte[] nonce, byte[] input) {
+    private void requireKey() {
         if (key == null) {
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "NOT_CONFIGURED", "DATA_KEY is not set on the server.");
         }
+    }
+
+    private byte[] run(int mode, byte[] nonce, byte[] input) {
+        requireKey();
         try {
             var cipher = Cipher.getInstance("AES/GCM/NoPadding");
             cipher.init(mode, key, new GCMParameterSpec(128, nonce));

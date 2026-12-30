@@ -6,7 +6,7 @@ import { read, target, toArb } from "./generate-arb.mjs";
 const scripts = { ta: /\p{Script=Tamil}/u, si: /\p{Script=Sinhala}/u };
 const placeholders = (text) => (text.match(/\{\w+\}/g) ?? []).sort();
 
-for (const [language, script] of Object.entries(scripts)) for (const file of ["", "admin."]) {
+for (const [language, script] of Object.entries(scripts)) for (const file of ["", "owner.", "admin."]) {
   test(`${file}${language} has every text, in its own script, with the same placeholders`, () => {
     const en = read(`${file}en`);
     const other = read(`${file}${language}`);
@@ -18,9 +18,9 @@ for (const [language, script] of Object.entries(scripts)) for (const file of [""
   });
 }
 
-test("admin texts do not replace shared ones", () => {
-  const shared = read("en");
-  assert.deepEqual(Object.keys(read("admin.en")).filter((key) => key in shared), []);
+test("no text is in two files", () => {
+  const keys = ["en", "owner.en", "admin.en"].flatMap((file) => Object.keys(read(file)));
+  assert.deepEqual(keys.filter((key, i) => keys.indexOf(key) !== i), []);
 });
 
 test("the generated mobile files are up to date (run pnpm generate:l10n)", () => {

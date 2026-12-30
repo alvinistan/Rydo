@@ -112,10 +112,13 @@ CREATE TABLE owners (
   display_name text NOT NULL,
   legal_name text NOT NULL,
   business_registration_no text,
+  identity_number_encrypted text,
   contact_phone text NOT NULL,
   address text,
-  verification_status text NOT NULL DEFAULT 'PENDING'
-    CHECK (verification_status IN ('PENDING','MORE_INFO','VERIFIED','REJECTED','SUSPENDED')),
+  town text,
+  verification_status text NOT NULL DEFAULT 'DRAFT'
+    CHECK (verification_status IN ('DRAFT','PENDING','MORE_INFO','VERIFIED','REJECTED','SUSPENDED')),
+  submitted_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
@@ -126,9 +129,11 @@ COMMENT ON COLUMN owners.display_name IS 'The name customers see, for example Ni
 CREATE TABLE owner_documents (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   owner_id uuid NOT NULL REFERENCES owners,
-  document_type text NOT NULL,
+  document_type text NOT NULL
+    CHECK (document_type IN ('IDENTITY_FRONT','IDENTITY_BACK','BUSINESS_REGISTRATION','ADDRESS_PROOF','BANK_PROOF','OTHER')),
   storage_key text NOT NULL UNIQUE,
   content_type text NOT NULL,
+  expires_on date,
   status text NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING','ACCEPTED','REJECTED','EXPIRED')),
   uploaded_by uuid NOT NULL REFERENCES users,
   created_at timestamptz NOT NULL DEFAULT now()
@@ -149,10 +154,11 @@ COMMENT ON TABLE owner_verification_history IS 'Append-only owner verification d
 CREATE TABLE owner_bank_accounts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   owner_id uuid NOT NULL REFERENCES owners,
-  bank_code text NOT NULL, branch_code text NOT NULL,
+  bank_code text NOT NULL, branch_code text NOT NULL, branch_name text NOT NULL,
   holder_name text NOT NULL,
   account_number_encrypted text NOT NULL,
   account_last4 char(4) NOT NULL,
+  account_fingerprint text NOT NULL,
   proof_storage_key text NOT NULL,
   status text NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING','VERIFIED','REJECTED','REPLACED')),
   verification_method text CHECK (verification_method IN ('DOCUMENT','TEST_TRANSFER','BANK_API')),
@@ -165,6 +171,8 @@ CREATE TABLE owner_bank_accounts (
 );
 CREATE UNIQUE INDEX one_verified_bank_account ON owner_bank_accounts (owner_id) WHERE status = 'VERIFIED';
 CREATE UNIQUE INDEX one_pending_bank_account ON owner_bank_accounts (owner_id) WHERE status = 'PENDING';
+CREATE INDEX owner_bank_accounts_fingerprint_idx ON owner_bank_accounts (account_fingerprint);
+COMMENT ON COLUMN owner_bank_accounts.account_fingerprint IS 'A keyed hash. It shows when another company uses the same account, without revealing the number.';
 COMMENT ON TABLE owner_bank_accounts IS 'Where earnings are paid. New details are a new row that must be verified again; the earlier account stays in use until then.';
 COMMENT ON COLUMN owner_bank_accounts.account_number_encrypted IS 'Encrypted by the application before storage. Screens show only the last four digits.';
 COMMENT ON COLUMN owner_bank_accounts.proof_storage_key IS 'Private S3 object key of the bank book page or statement.';
@@ -173,26 +181,33 @@ COMMENT ON COLUMN owner_bank_accounts.proof_storage_key IS 'Private S3 object ke
 CREATE TABLE drivers (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   owner_id uuid NOT NULL REFERENCES owners,
-  user_id uuid UNIQUE REFERENCES users,
+  user_id uuid REFERENCES users,
   full_name text NOT NULL,
   phone text NOT NULL,
   email text,
   address text,
   identity_document_ref text,
-  licence_number text NOT NULL UNIQUE,
-  licence_class text NOT NULL,
-  licence_expires_on date NOT NULL,
-  profile_photo_key text,
-  verification_status text NOT NULL DEFAULT 'PENDING'
-    CHECK (verification_status IN ('PENDING','MORE_INFO','VERIFIED','REJECTED')),
+  licence_number text,
+  licence_class text,
+  licence_expires_on date,
+  verification_status text NOT NULL DEFAULT 'DRAFT'
+    CHECK (verification_status IN ('DRAFT','PENDING','MORE_INFO','VERIFIED','REJECTED')),
+  submitted_at timestamptz,
   account_status text NOT NULL DEFAULT 'ACTIVE' CHECK (account_status IN ('ACTIVE','SUSPENDED','INACTIVE')),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (id, owner_id)
+  UNIQUE (id, owner_id),
+  CHECK (verification_status IN ('DRAFT','REJECTED')
+    OR (user_id IS NOT NULL AND licence_number IS NOT NULL AND licence_expires_on IS NOT NULL)),
+  CHECK (verification_status <> 'VERIFIED' OR licence_class IS NOT NULL)
 );
 CREATE INDEX drivers_owner_idx ON drivers (owner_id);
+CREATE UNIQUE INDEX one_company_per_driver ON drivers (user_id) WHERE account_status <> 'INACTIVE';
+CREATE UNIQUE INDEX one_invitation_per_phone ON drivers (phone) WHERE account_status <> 'INACTIVE';
+CREATE UNIQUE INDEX one_driver_per_licence ON drivers (licence_number) WHERE account_status <> 'INACTIVE';
 COMMENT ON COLUMN drivers.user_id IS 'The own login of the driver. The same user as the owner when the owner drives. Empty until the driver has signed in for the first time.';
 COMMENT ON TABLE drivers IS 'A driver of one company. Drivers have no bank account or earnings here; the company receives the money. Suspension is separate from verification so that lifting it restores the earlier decision.';
+COMMENT ON COLUMN drivers.licence_class IS 'What the admin read on the licence when it was approved.';
 COMMENT ON COLUMN drivers.identity_document_ref IS 'Encrypted by the application before storage. Never returned by public APIs.';
 
 CREATE TABLE driver_documents (
@@ -307,7 +322,7 @@ CREATE TABLE vehicles (
   owner_id uuid NOT NULL REFERENCES owners,
   variant_id uuid NOT NULL REFERENCES vehicle_variants,
   category_id uuid NOT NULL REFERENCES vehicle_categories,
-  registration_number text NOT NULL UNIQUE,
+  registration_number text NOT NULL,
   body_type text, roof_type text,
   manufacture_year smallint CHECK (manufacture_year BETWEEN 1950 AND 2100),
   fuel_type text, transmission text, colour text,
@@ -320,6 +335,8 @@ CREATE TABLE vehicles (
   document_count_includes_driver boolean,
   verification_status text NOT NULL DEFAULT 'DRAFT'
     CHECK (verification_status IN ('DRAFT','PENDING','MORE_INFO','VERIFIED','REJECTED')),
+  check_message text,
+  submitted_at timestamptz,
   operating_status text NOT NULL DEFAULT 'ACTIVE' CHECK (operating_status IN ('ACTIVE','UNAVAILABLE','SUSPENDED','RETIRED')),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
@@ -328,7 +345,9 @@ CREATE TABLE vehicles (
   CHECK (verified_passenger_seats <= document_passenger_seats)
 );
 CREATE INDEX vehicles_owner_idx ON vehicles (owner_id);
+CREATE UNIQUE INDEX one_vehicle_per_registration ON vehicles (registration_number) WHERE operating_status <> 'RETIRED';
 CREATE INDEX vehicles_search_idx ON vehicles (category_id, variant_id) WHERE verification_status = 'VERIFIED' AND operating_status = 'ACTIVE';
+COMMENT ON COLUMN vehicles.check_message IS 'What the last check asked for, shown to the company.';
 COMMENT ON TABLE vehicles IS 'Individual registered vehicles. All seat counts exclude the driver.';
 COMMENT ON COLUMN vehicles.declared_passenger_seats IS 'What the owner says, excluding the driver.';
 COMMENT ON COLUMN vehicles.document_passenger_seats IS 'What the registration document supports, converted to exclude the driver.';
@@ -364,20 +383,22 @@ CREATE TABLE vehicle_seats (
   label text NOT NULL,
   row_no smallint NOT NULL, column_no smallint NOT NULL,
   ladies_designated boolean NOT NULL DEFAULT false,
+  closed boolean NOT NULL DEFAULT false,
   UNIQUE (layout_id, label),
   UNIQUE (layout_id, row_no, column_no)
 );
+COMMENT ON COLUMN vehicle_seats.closed IS 'The owner does not sell this seat.';
 COMMENT ON TABLE vehicle_seats IS 'Passenger seats only. The driver seat is drawn by the UI and has no row here.';
 
 CREATE TABLE vehicle_images (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   vehicle_id uuid NOT NULL REFERENCES vehicles,
   storage_key text NOT NULL UNIQUE,
-  view_type text NOT NULL,
+  view_type text NOT NULL CHECK (view_type IN ('FRONT','BACK','LEFT','RIGHT','INSIDE_FRONT','INSIDE_SEATS')),
   sort_order smallint NOT NULL DEFAULT 0,
   created_at timestamptz NOT NULL DEFAULT now()
 );
-CREATE INDEX vehicle_images_vehicle_idx ON vehicle_images (vehicle_id);
+CREATE UNIQUE INDEX one_image_per_view ON vehicle_images (vehicle_id, view_type);
 COMMENT ON TABLE vehicle_images IS 'Marketplace photos.';
 
 CREATE TABLE vehicle_documents (

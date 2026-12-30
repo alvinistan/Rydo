@@ -75,8 +75,8 @@ erDiagram
     text licence_number
     text licence_class
     date licence_expires_on
-    text profile_photo_key
     text verification_status
+    timestamptz submitted_at
     text account_status
     timestamptz created_at
     timestamptz updated_at
@@ -96,9 +96,11 @@ erDiagram
     uuid owner_id FK
     text bank_code
     text branch_code
+    text branch_name
     text holder_name
     text account_number_encrypted
     character account_last4
+    text account_fingerprint
     text proof_storage_key
     text status
     text verification_method
@@ -113,6 +115,7 @@ erDiagram
     text document_type
     text storage_key
     text content_type
+    date expires_on
     text status
     uuid uploaded_by FK
     timestamptz created_at
@@ -133,9 +136,12 @@ erDiagram
     text display_name
     text legal_name
     text business_registration_no
+    text identity_number_encrypted
     text contact_phone
     text address
+    text town
     text verification_status
+    timestamptz submitted_at
     timestamptz created_at
     timestamptz updated_at
   }
@@ -297,6 +303,7 @@ erDiagram
     smallint row_no
     smallint column_no
     boolean ladies_designated
+    boolean closed
   }
   vehicle_variants {
     uuid id PK
@@ -345,6 +352,8 @@ erDiagram
     smallint verified_passenger_seats
     boolean document_count_includes_driver
     text verification_status
+    text check_message
+    timestamptz submitted_at
     text operating_status
     timestamptz created_at
     timestamptz updated_at

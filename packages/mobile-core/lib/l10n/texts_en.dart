@@ -171,4 +171,145 @@ class TextsEn extends Texts {
 
   @override
   String get errorName => 'Enter your name.';
+
+  @override
+  String get checkDraft => 'Not sent yet';
+
+  @override
+  String get checkPending => 'Being checked';
+
+  @override
+  String get checkMoreInfo => 'Please correct';
+
+  @override
+  String get checkVerified => 'Verified';
+
+  @override
+  String get checkRejected => 'Not accepted';
+
+  @override
+  String get checkSuspended => 'Suspended';
+
+  @override
+  String get paperNeeded => 'Needed';
+
+  @override
+  String get paperReceived => 'Received';
+
+  @override
+  String get paperAccepted => 'Approved';
+
+  @override
+  String get paperRejected => 'Send again';
+
+  @override
+  String get paperExpired => 'Ended';
+
+  @override
+  String get paperUpload => 'Upload';
+
+  @override
+  String get paperReplace => 'Send a new one';
+
+  @override
+  String paperEnds(String date) {
+    return 'Ends $date';
+  }
+
+  @override
+  String get paperEndDate => 'Date on which it ends';
+
+  @override
+  String get docLicenceFront => 'Driving licence, front';
+
+  @override
+  String get docLicenceBack => 'Driving licence, back';
+
+  @override
+  String get docPhoto => 'Your photo';
+
+  @override
+  String get docOther => 'Other paper';
+
+  @override
+  String get sendForCheck => 'Send for checking';
+
+  @override
+  String get fullName => 'Full name';
+
+  @override
+  String get licenceNumber => 'Driving licence number';
+
+  @override
+  String driverAdded(String company) {
+    return '$company added you';
+  }
+
+  @override
+  String get driverNoCompany => 'No company has added this number yet';
+
+  @override
+  String get driverNoCompanyHelp =>
+      'Ask your company to add your mobile number. Then come back here.';
+
+  @override
+  String get driverJoinNote =>
+      'This is your own login. Fares are paid to the company, so you do not need a bank account here.';
+
+  @override
+  String get driverPapers => 'Your papers';
+
+  @override
+  String get driverJoin => 'Join';
+
+  @override
+  String get takePhoto => 'Take a photo';
+
+  @override
+  String get choosePhoto => 'Choose a photo';
+
+  @override
+  String get driverChecking =>
+      'We are checking your papers. You can drive when they are approved.';
+
+  @override
+  String get driverReady => 'Your papers are approved.';
+
+  @override
+  String get daysOff => 'Days off';
+
+  @override
+  String get daysOffNone => 'None planned';
+
+  @override
+  String get errorFullName => 'Enter the full name.';
+
+  @override
+  String get errorLicence => 'Enter the number as printed on the licence.';
+
+  @override
+  String get errorLicenceUsed =>
+      'Another driver uses this licence number. Please check it.';
+
+  @override
+  String get errorEndDate => 'Enter a date that is still to come.';
+
+  @override
+  String get errorFileType => 'Send a JPEG or PNG picture, or a PDF.';
+
+  @override
+  String get errorFileLarge => 'The file is too large. 10 MB is the limit.';
+
+  @override
+  String get errorPapersMissing => 'Some papers are still missing.';
+
+  @override
+  String get errorLocked =>
+      'These details are being checked or approved. Contact support to change them.';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get no => 'No';
 }

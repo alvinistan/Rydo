@@ -8,10 +8,10 @@ const apps = [
 ];
 
 const languages = [
-  { code: "en", connected: "Connected", font: "Inter Variable" },
-  { code: "ta", connected: "இணைக்கப்பட்டுள்ளது", font: "Noto Sans Tamil Variable" },
-  { code: "si", connected: "සම්බන්ධයි", font: "Noto Sans Sinhala Variable" },
-];
+  { code: "en", connected: "Connected", dashboard: "Dashboard", font: "Inter Variable" },
+  { code: "ta", connected: "இணைக்கப்பட்டுள்ளது", dashboard: "முகப்பு", font: "Noto Sans Tamil Variable" },
+  { code: "si", connected: "සම්බන්ධයි", dashboard: "පුවරුව", font: "Noto Sans Sinhala Variable" },
+] as const;
 
 /** The admin website shows its home page only to staff. */
 async function open(page: Page, app: (typeof apps)[number]) {
@@ -19,10 +19,16 @@ async function open(page: Page, app: (typeof apps)[number]) {
   else await page.goto(app.url);
 }
 
+/** Words that the page shows only after an answer of the backend. */
+const answered = (page: Page, app: (typeof apps)[number], words: (typeof languages)[number]) =>
+  app.name === "Admin"
+    ? expect(page.getByRole("heading", { level: 1 })).toHaveText(words.dashboard)
+    : expect(page.getByRole("status")).toHaveText(words.connected);
+
 for (const app of apps) {
   test(`${app.name}: reaches the backend and shows the configured brand`, async ({ page }) => {
     await open(page, app);
-    await expect(page.getByRole("status")).toHaveText("Connected");
+    await answered(page, app, languages[0]);
     await expect(page.getByTestId("brand")).toHaveText("வேன் Test Brand");
     await expect(page).toHaveTitle(`வேன் Test Brand · ${app.name}`);
   });
@@ -30,9 +36,10 @@ for (const app of apps) {
   test(`${app.name}: all languages use their own font and fit a phone`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await open(page, app);
-    for (const { code, connected, font } of languages) {
+    for (const words of languages) {
+      const { code, font } = words;
       await page.locator("select").selectOption(code);
-      await expect(page.getByRole("status")).toHaveText(connected);
+      await answered(page, app, words);
       await expect(page.locator("html")).toHaveAttribute("lang", code);
       const loaded = await page.evaluate(async () => {
         await document.fonts.ready;

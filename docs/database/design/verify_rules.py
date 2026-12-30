@@ -291,10 +291,11 @@ own, driver_of = {}, {}  # vehicle or trip -> owner, owner -> driver
 def driver(o, u=None, status="VERIFIED", state="ACTIVE", licence="2035-01-01", login=True):
     """A driver of a company, with an own login unless u is the login of the owner."""
     n = next(ids)
+    status = status if login else "DRAFT"  # a driver who never signed in cannot be checked
     if login and not u:
         u = one(root, "INSERT INTO users(phone) VALUES (%s) RETURNING id", f"+9477{n:07}")
     d = one(root, """INSERT INTO drivers(owner_id,user_id,full_name,phone,licence_number,licence_class,licence_expires_on,verification_status,account_status)
-                     VALUES (%s,%s,'D','x',%s,'B',%s,%s,%s) RETURNING id""", o, u, f"L{n}", licence, status, state)
+                     VALUES (%s,%s,'D',%s,%s,'B',%s,%s,%s) RETURNING id""", o, u, f"+9478{n:07}", f"L{n}", licence, status, state)
     root.commit()
     return d
 
@@ -676,8 +677,8 @@ print("Payouts")
 
 
 def bank(o, verify=True):
-    a = one(root, """INSERT INTO owner_bank_accounts(owner_id,bank_code,branch_code,holder_name,account_number_encrypted,account_last4,proof_storage_key)
-                     VALUES (%s,'7010','001','A','secret','1234','k') RETURNING id""", o)
+    a = one(root, """INSERT INTO owner_bank_accounts(owner_id,bank_code,branch_code,holder_name,account_number_encrypted,account_last4,branch_name,account_fingerprint,proof_storage_key)
+                     VALUES (%s,'7010','001','A','secret','1234','Jaffna','f','k') RETURNING id""", o)
     if verify:
         root.execute("UPDATE owner_bank_accounts SET status='REPLACED' WHERE owner_id=%s AND status='VERIFIED'", (o,))
         root.execute("UPDATE owner_bank_accounts SET status='VERIFIED',verification_method='DOCUMENT',verified_by=%s,decided_at=now() WHERE id=%s", (admin, a))

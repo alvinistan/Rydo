@@ -13,11 +13,14 @@ import 'theme.dart';
 
 /// What differs between the passenger and the driver app.
 class MobileApp {
-  const MobileApp({required this.name, required this.welcome, this.routes = const []});
+  const MobileApp({required this.name, required this.welcome, this.routes = const [], this.member});
 
   final String Function(Texts) name;
   final String Function(Texts) welcome;
   final List<RouteBase> routes;
+
+  /// Shown on the home page to someone who is logged in.
+  final Widget? member;
 }
 
 Future<void> startMobileApp(MobileApp app) async {

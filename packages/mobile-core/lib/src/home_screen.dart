@@ -38,6 +38,7 @@ class HomeScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             Text(texts.comingSoon, style: theme.bodyLarge?.copyWith(color: AppColors.muted)),
             const SizedBox(height: 24),
+            if (app.member case final member? when ref.watch(sessionProvider).value == true) ...[member, const SizedBox(height: 24)],
             const _ServiceStatus(),
             const SizedBox(height: 24),
             const _AccountButton(),

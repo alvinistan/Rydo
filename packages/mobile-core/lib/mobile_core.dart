@@ -1,4 +1,10 @@
 export 'l10n/texts.dart';
-export 'src/app.dart' show MobileApp, startMobileApp;
+export 'src/api/marketplace_api.dart';
+export 'src/app.dart' show MobileApp, MobileAppRoot, startMobileApp;
 export 'src/backend.dart' show apiProvider, configProvider;
-export 'src/session.dart' show sessionProvider;
+export 'src/dio.dart' show dioProvider;
+export 'src/errors.dart';
+export 'src/language.dart' show preferencesProvider;
+export 'src/session.dart' show sessionProvider, sessionStoreProvider;
+export 'src/session_store.dart';
+export 'src/theme.dart' show AppColors;

@@ -8,11 +8,17 @@ import 'exports.dart'
         BusinessRulesAdminClient,
         CarSharingClient,
         CarSharingAdminClient,
+        CompaniesAdminClient,
         ConfigurationClient,
+        DashboardAdminClient,
+        DriversClient,
         LoginClient,
         MyAccountClient,
+        MyCompanyClient,
         VehicleCatalogueClient,
-        VehicleCatalogueAdminClient;
+        VehicleCatalogueAdminClient,
+        VehicleChecksAdminClient,
+        VehiclesClient;
 
 export 'exports.dart';
 
@@ -36,14 +42,25 @@ final class MarketplaceApi {
   );
   late final clients.CarSharingAdminClient carSharingAdmin =
       clients.CarSharingAdminClient(_client);
+  late final clients.CompaniesAdminClient companiesAdmin =
+      clients.CompaniesAdminClient(_client);
   late final clients.ConfigurationClient configuration =
       clients.ConfigurationClient(_client);
+  late final clients.DashboardAdminClient dashboardAdmin =
+      clients.DashboardAdminClient(_client);
+  late final clients.DriversClient drivers = clients.DriversClient(_client);
   late final clients.LoginClient login = clients.LoginClient(_client);
   late final clients.MyAccountClient myAccount = clients.MyAccountClient(
+    _client,
+  );
+  late final clients.MyCompanyClient myCompany = clients.MyCompanyClient(
     _client,
   );
   late final clients.VehicleCatalogueClient vehicleCatalogue =
       clients.VehicleCatalogueClient(_client);
   late final clients.VehicleCatalogueAdminClient vehicleCatalogueAdmin =
       clients.VehicleCatalogueAdminClient(_client);
+  late final clients.VehicleChecksAdminClient vehicleChecksAdmin =
+      clients.VehicleChecksAdminClient(_client);
+  late final clients.VehiclesClient vehicles = clients.VehiclesClient(_client);
 }

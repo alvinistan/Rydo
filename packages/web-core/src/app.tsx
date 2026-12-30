@@ -20,11 +20,13 @@ export interface WebApp {
   /** The company and admin websites have their menu at the side. */
   layout?: "top" | "side";
   routes: RouteObject[];
+  /** In place of the welcome page. */
+  home?: ReactElement;
   /** Shown in place of every page until someone logs in. Without it the website is open and has a login page. */
   gate?: ReactElement;
 }
 
-export function appRoutes({ name, welcome, navigation, layout = "top", routes, gate }: WebApp): RouteObject[] {
+export function appRoutes({ name, welcome, navigation, layout = "top", routes, gate, home }: WebApp): RouteObject[] {
   return [
     {
       element: <Shell appName={name} layout={layout} gate={gate} navigation={[{ to: "/", label: "home" }, ...navigation]} />,
@@ -33,7 +35,7 @@ export function appRoutes({ name, welcome, navigation, layout = "top", routes, g
         {
           errorElement: <ErrorPage />,
           children: [
-            { index: true, element: <HomePage welcome={welcome} /> },
+            { index: true, element: home ?? <HomePage welcome={welcome} /> },
             { path: "/account", element: <AccountPage /> },
             ...(gate ? [] : [{ path: "/login", element: <LoginPage /> }]),
             ...routes,

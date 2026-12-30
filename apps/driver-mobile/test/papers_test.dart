@@ -1,0 +1,185 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:driver_mobile/main.dart';
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
+import 'package:material_ui/material_ui.dart' show TextField;
+import 'package:mobile_core/mobile_core.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+/// Keeps one driver, like the real backend does.
+class FakeBackend implements HttpClientAdapter {
+  bool invited = true;
+  bool tokenEnds = false;
+  int uploads = 0;
+  final Map<String, Object?> driver = {
+    'id': 'd1', 'company': 'Test Travels', 'joined': false, 'fullName': 'R. Nathan', 'phone': '+94771234567',
+    'verificationStatus': 'DRAFT', 'state': 'AVAILABLE', 'leave': <Object?>[], 'documents': <Object?>[],
+    'missing': ['LICENCE_FRONT', 'LICENCE_BACK', 'PHOTO'],
+  };
+
+  @override
+  Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? body, Future<void>? cancel) async {
+    final sent = await body?.expand((part) => part).toList();
+    final (status, answer) = _answer(options, sent ?? const []);
+    return ResponseBody.fromString(jsonEncode(answer), status, headers: {
+      Headers.contentTypeHeader: [Headers.jsonContentType],
+    });
+  }
+
+  (int, Object?) _answer(RequestOptions options, List<int> sent) {
+    switch ((options.method, options.path)) {
+      case (_, '/api/v1/auth/refresh'):
+        return (200, {'next': 'DONE', 'accessToken': 'access', 'refreshToken': 'refresh'});
+      case ('GET', '/api/v1/driver/profile'):
+        return invited ? (200, driver) : (404, {'code': 'NOT_A_DRIVER'});
+      case ('PUT', '/api/v1/driver/profile'):
+        driver.addAll({...jsonDecode(options.data as String) as Map<String, Object?>, 'joined': true});
+        return (200, driver);
+      case ('POST', '/api/v1/driver/documents'):
+        if (tokenEnds) {
+          tokenEnds = false;
+          return (401, {'code': 'UNAUTHENTICATED'});
+        }
+        expect(options.headers[Headers.contentTypeHeader], startsWith('multipart/form-data; boundary='));
+        expect(latin1.decode(sent), allOf(contains('name="file"'), contains('picture-bytes')));
+        final document = {
+          'id': 'p${++uploads}', 'type': options.queryParameters['type'], 'status': 'PENDING', 'contentType': 'image/jpeg',
+          'sentAt': '2026-12-30T10:00:00Z', 'expiresOn': ?options.queryParameters['expiresOn'],
+        };
+        (driver['documents']! as List).add(document);
+        driver['missing'] = [...driver['missing']! as List]..remove(document['type']);
+        return (201, document);
+      case ('POST', '/api/v1/driver/submit'):
+        driver['verificationStatus'] = 'PENDING';
+        return (200, driver);
+      case (_, '/api/v1/config'):
+        return (200, {'brandName': 'Test Brand', 'languages': ['en', 'ta', 'si'], 'currency': 'LKR', 'timeZone': 'Asia/Colombo'});
+    }
+    return (200, {'status': 'UP'});
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+class LoggedIn implements SessionStore {
+  @override
+  Future<String?> read() async => 'refresh';
+
+  @override
+  Future<void> save(String refreshToken) async {}
+
+  @override
+  Future<void> clear() async {}
+}
+
+class FakeCamera extends ImagePickerPlatform {
+  ImageSource? used;
+
+  @override
+  Future<XFile?> getImageFromSource({required ImageSource source, ImagePickerOptions options = const ImagePickerOptions()}) async {
+    used = source;
+    return XFile.fromData(utf8.encode('picture-bytes'));
+  }
+}
+
+void main() {
+  late FakeBackend backend;
+  late FakeCamera camera;
+
+  Future<void> open(WidgetTester tester, {String? location, String language = 'en'}) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.withData({'language': language});
+    final preferences = await SharedPreferencesWithCache.create(cacheOptions: const SharedPreferencesWithCacheOptions());
+    await tester.pumpWidget(
+      ProviderScope(
+        key: UniqueKey(),
+        overrides: [
+          preferencesProvider.overrideWithValue(preferences),
+          sessionStoreProvider.overrideWithValue(LoggedIn()),
+          dioProvider.overrideWithValue(Dio(BaseOptions(baseUrl: 'http://test'))..httpClientAdapter = backend),
+        ],
+        child: MobileAppRoot(app, initialLocation: location),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  setUp(() {
+    backend = FakeBackend();
+    ImagePickerPlatform.instance = camera = FakeCamera();
+  });
+
+  Future<void> tap(WidgetTester tester, Finder what) async {
+    // A list builds only what is near the screen.
+    if (what.evaluate().isEmpty) await tester.scrollUntilVisible(what, 200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(what);
+    await tester.pumpAndSettle();
+    await tester.tap(what);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('tells a driver without a company what to do', (tester) async {
+    backend.invited = false;
+    await open(tester);
+    expect(find.text('No company has added this number yet'), findsOneWidget);
+  });
+
+  testWidgets('joins the company, sends the papers and asks for the check', (tester) async {
+    await open(tester);
+    expect(find.text('Test Travels added you'), findsOneWidget);
+    await tap(tester, find.text('Join'));
+
+    await tap(tester, find.text('Join'));
+    expect(find.text('Enter the number as printed on the licence.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'b 0000-000');
+    await tap(tester, find.text('Join'));
+    expect(backend.driver['licenceNumber'], 'B0000000');
+    expect(find.text('Needed'), findsNWidgets(3));
+
+    // The access token runs out during the first upload. The photo is sent once more by itself.
+    backend.tokenEnds = true;
+    await tap(tester, find.bySemanticsLabel('Upload: Driving licence, front'));
+    await tap(tester, find.text('${DateTime.now().day}'));
+    await tap(tester, find.text('OK'));
+    await tap(tester, find.text('Take a photo'));
+    expect(camera.used, ImageSource.camera);
+    final today = DateTime.now().toIso8601String().substring(0, 10);
+    expect((backend.driver['documents']! as List).single, containsPair('expiresOn', today));
+
+    for (final paper in ['Driving licence, back', 'Your photo']) {
+      await tap(tester, find.bySemanticsLabel('Upload: $paper'));
+      await tap(tester, find.text('Choose a photo'));
+    }
+    expect(find.text('Received'), findsNWidgets(3));
+    await tap(tester, find.text('Send for checking'));
+    expect(backend.driver['verificationStatus'], 'PENDING');
+    expect(find.textContaining('You can drive when they are approved'), findsOneWidget);
+    expect(find.text('Send a new one'), findsNothing);
+    await tester.scrollUntilVisible(find.text('Being checked'), -200, scrollable: find.byType(Scrollable).first);
+  });
+
+  testWidgets('shows what must be corrected, in every language on a small phone', (tester) async {
+    backend.driver.addAll({
+      'joined': true, 'licenceNumber': 'B0000000', 'verificationStatus': 'MORE_INFO', 'message': 'The photo is dark.',
+      'leave': [{'id': 'l1', 'from': '2027-01-04', 'to': '2027-01-06'}],
+      'documents': [{'id': 'p1', 'type': 'PHOTO', 'status': 'REJECTED', 'contentType': 'image/jpeg', 'sentAt': '2026-12-30T10:00:00Z'}],
+    });
+    for (final locale in Texts.supportedLocales) {
+      await open(tester, location: '/papers', language: locale.languageCode);
+      expect(find.text('The photo is dark.'), findsOneWidget);
+      final texts = lookupTexts(locale);
+      await tester.scrollUntilVisible(find.text(texts.paperRejected), 200, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text(texts.driverJoinNote), 200, scrollable: find.byType(Scrollable).first);
+    }
+  });
+}
