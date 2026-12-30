@@ -4,74 +4,6 @@
  */
 
 export interface paths {
-    "/api/v1/admin/bank-accounts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Bank accounts, those that wait for a check first */
-        get: operations["listBankAccounts"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/bank-accounts/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** A bank account with its full number. Each look is recorded */
-        get: operations["getBankAccountCheck"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/bank-accounts/{id}/decision": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Approve or refuse a bank account */
-        post: operations["decideBankAccount"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/bank-accounts/{id}/proof": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The photo of the bank book */
-        get: operations["openBankProof"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/admin/business-rules": {
         parameters: {
             query?: never;
@@ -107,58 +39,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/dashboard": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** How many checks wait, and since when */
-        get: operations["getAdminDashboard"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/drivers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Drivers of all companies, those that wait for a check first */
-        get: operations["listDriverChecks"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/drivers/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** All details of a driver. Each look is recorded */
-        get: operations["getDriverCheck"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/drivers/{id}/decision": {
+    "/api/v1/admin/car-sharing/approvals": {
         parameters: {
             query?: never;
             header?: never;
@@ -167,66 +48,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Approve, ask for more, reject, suspend or restore */
-        post: operations["decideDriver"];
+        /** Record a legal or an insurance approval */
+        post: operations["recordCarSharingApproval"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/drivers/{id}/documents/{documentId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** A paper of a driver */
-        get: operations["openCheckedDriverDocument"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/owners": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Companies, those that wait for a check first */
-        get: operations["listCompanies"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/owners/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** All details of a company. Each look is recorded */
-        get: operations["getCompanyCheck"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/owners/{id}/decision": {
+    "/api/v1/admin/car-sharing/approvals/{id}/end": {
         parameters: {
             query?: never;
             header?: never;
@@ -235,24 +65,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Approve, ask for more, reject, suspend or restore */
-        post: operations["decideCompany"];
+        /** End an approval now. It stays in the history */
+        post: operations["endCarSharingApproval"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/owners/{id}/documents/{documentId}": {
+    "/api/v1/admin/car-sharing/opening": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** A paper of a company */
-        get: operations["openCheckedCompanyDocument"];
-        put?: never;
+        /** Whether Car Sharing is open, with its approvals, also the ended ones */
+        get: operations["getCarSharingOpening"];
+        /** Open or close Car Sharing. Opening needs both approvals */
+        put: operations["setCarSharingOpening"];
         post?: never;
         delete?: never;
         options?: never;
@@ -447,91 +278,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/vehicles": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Vehicles of all companies, those that wait for a check first */
-        get: operations["listVehicleChecks"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/vehicles/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** All details of a vehicle. Each look is recorded */
-        get: operations["getVehicleCheck"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/vehicles/{id}/decision": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Approve with the confirmed seats, ask for more, reject, suspend or restore */
-        post: operations["decideVehicle"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/vehicles/{id}/documents/{documentId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** A paper of a vehicle */
-        get: operations["openCheckedVehicleDocument"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/vehicles/{id}/images/{view}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** A photo of a vehicle */
-        get: operations["openCheckedVehiclePhoto"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -620,6 +366,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/car-sharing/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether Car Sharing is open */
+        get: operations["getCarSharingStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/config": {
         parameters: {
             query?: never;
@@ -637,145 +400,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/driver/documents": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Send a paper: JPEG, PNG or PDF, up to 10 MB. LICENCE_FRONT needs its end date */
-        post: operations["addDriverDocument"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/driver/documents/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One of my own papers */
-        get: operations["openDriverDocument"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/driver/profile": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Me as a driver, or the invitation to my number. 404 NOT_A_DRIVER without one */
-        get: operations["getDriverProfile"];
-        /** Join the company, or change my details before they are checked */
-        put: operations["saveDriverProfile"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/driver/submit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Send my papers for checking */
-        post: operations["submitDriver"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/drivers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The drivers of my company */
-        get: operations["listDrivers"];
-        put?: never;
-        /** Add a driver by mobile number. The owner may add their own number */
-        post: operations["inviteDriver"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/drivers/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One driver of my company */
-        get: operations["getDriver"];
-        put?: never;
-        post?: never;
-        /** The driver no longer works for my company */
-        delete: operations["removeDriver"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/drivers/{id}/availability": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Days on which the driver is away */
-        post: operations["addDriverLeave"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/drivers/{id}/availability/{leaveId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** The driver is there on these days after all */
-        delete: operations["removeDriverLeave"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -788,110 +412,6 @@ export interface paths {
         /** Change the own name and language */
         put: operations["updateMe"];
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/owner": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** My company, its papers and bank accounts. 404 NO_COMPANY before registration */
-        get: operations["getCompany"];
-        /** Change the details before they are checked */
-        put: operations["updateCompany"];
-        /** Register a company, or yourself with a van */
-        post: operations["registerCompany"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/owner/bank-accounts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Send a bank account for checking. Send a BANK_PROOF paper first */
-        post: operations["addBankAccount"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/owner/banks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Banks that payouts can go to */
-        get: operations["listBanks"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/owner/documents": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Send a paper: JPEG, PNG or PDF, up to 10 MB */
-        post: operations["addCompanyDocument"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/owner/documents/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One of my own papers */
-        get: operations["openCompanyDocument"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/owner/submit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Send the company for checking */
-        post: operations["submitCompany"];
         delete?: never;
         options?: never;
         head?: never;
@@ -983,269 +503,10 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/vehicles": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The vehicles of my company */
-        get: operations["listVehicles"];
-        put?: never;
-        /** Register a vehicle. It starts with a usual seat layout */
-        post: operations["addVehicle"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vehicles/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One vehicle of my company */
-        get: operations["getVehicle"];
-        /** Change the details. After approval, model, number, year and seats are fixed */
-        put: operations["updateVehicle"];
-        post?: never;
-        /** The vehicle was sold or is no longer used */
-        delete: operations["retireVehicle"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vehicles/{id}/documents": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Send a paper: JPEG, PNG or PDF, up to 10 MB. Insurance and licences need their end date */
-        post: operations["addVehicleDocument"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vehicles/{id}/documents/{documentId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** A paper of my vehicle */
-        get: operations["openVehicleDocument"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vehicles/{id}/driver-assignments/backup": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Who can step in */
-        post: operations["assignBackupDriver"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vehicles/{id}/driver-assignments/primary": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Who drives this vehicle. Replaces the main driver from that day */
-        post: operations["assignMainDriver"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vehicles/{id}/driver-assignments/{assignmentId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** End it now. Earlier drivers stay in the history */
-        delete: operations["endDriverAssignment"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vehicles/{id}/images/{view}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** A photo of my vehicle */
-        get: operations["openVehiclePhoto"];
-        /** A photo from one side, as JPEG. It replaces the one before */
-        put: operations["saveVehiclePhoto"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vehicles/{id}/seat-layout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Where the seats are, which are for ladies and which are not sold */
-        put: operations["saveSeatLayout"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vehicles/{id}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** In use, or not available, for example during a repair */
-        put: operations["changeVehicleStatus"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vehicles/{id}/submit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Send the vehicle for checking. It needs its papers and six photos */
-        post: operations["submitVehicle"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** @description What waits for an admin */
-        AdminDashboard: {
-            bankAccounts: components["schemas"]["WaitingChecks"];
-            companies: components["schemas"]["WaitingChecks"];
-            drivers: components["schemas"]["WaitingChecks"];
-            vehicles: components["schemas"]["WaitingChecks"];
-        };
-        Bank: {
-            code: string;
-            name: string;
-        };
-        BankAccount: {
-            bankCode: string;
-            bankName: string;
-            branchCode: string;
-            branchName: string;
-            holderName: string;
-            /** Format: uuid */
-            id: string;
-            lastDigits: string;
-            reason?: string;
-            /** Format: date-time */
-            sentAt: string;
-            /** @enum {string} */
-            status: "PENDING" | "VERIFIED" | "REJECTED" | "REPLACED";
-        };
-        BankAccountCheck: {
-            accountNumber: string;
-            /** @description Other companies with the same account */
-            alsoUsedBy: string[];
-            bankName: string;
-            branchCode: string;
-            branchName: string;
-            company: string;
-            /** Format: uuid */
-            companyId: string;
-            fullName: string;
-            holderName: string;
-            /** Format: uuid */
-            id: string;
-            reason?: string;
-            /** Format: date-time */
-            sentAt: string;
-            status: string;
-        };
-        BankAccountDecisionInput: {
-            approved: boolean;
-            /** @description Needed when it is not approved */
-            message?: string;
-        };
-        BankAccountInput: {
-            accountNumber: string;
-            bankCode: string;
-            /** @description Three digits, printed in the bank book */
-            branchCode: string;
-            branchName: string;
-            holderName: string;
-        };
-        BankAccountSummary: {
-            bankName: string;
-            company: string;
-            /** Format: uuid */
-            id: string;
-            lastDigits: string;
-            /** Format: date-time */
-            sentAt: string;
-            status: string;
-        };
         BusinessRule: {
             /** @description Empty for the starting rules */
             changedBy?: string;
@@ -1274,224 +535,64 @@ export interface components {
             changes: components["schemas"]["BusinessRuleChange"][];
             reason?: string;
             /** @enum {string} */
-            scope: "EVERYONE" | "SEAT_RESERVATION" | "FULL_VAN_HIRE";
+            scope: "EVERYONE" | "SEAT_RESERVATION" | "FULL_VAN_HIRE" | "CAR_SHARING";
             /**
              * Format: date
              * @description In Sri Lanka time. Today means from now on
              */
             startsOn: string;
         };
-        CheckHistoryEntry: {
+        CarSharingApproval: {
+            approvedBy: string;
+            document: string;
+            endReason?: string;
             /** Format: date-time */
-            at: string;
-            decidedBy?: string;
-            fromStatus?: string;
-            reason?: string;
-            toStatus: string;
-        };
-        Company: {
-            address?: string;
-            /** @description The newest first, without old ones */
-            bankAccounts: components["schemas"]["BankAccount"][];
-            businessName?: string;
-            businessRegistrationNumber?: string;
-            displayName: string;
-            documents: components["schemas"]["Document"][];
-            fullName: string;
+            endedAt?: string;
             /** Format: uuid */
             id: string;
-            /** @description What the last check said */
-            message?: string;
-            /** @description Papers that are still needed */
-            missing: string[];
-            phone: string;
-            /** @enum {string} */
-            status: "DRAFT" | "PENDING" | "MORE_INFO" | "VERIFIED" | "REJECTED" | "SUSPENDED";
-            town?: string;
-            /** @enum {string} */
-            type: "INDIVIDUAL" | "BUSINESS";
-        };
-        CompanyCheck: {
-            address: string;
-            bankAccounts: components["schemas"]["BankAccount"][];
-            businessRegistrationNumber?: string;
-            displayName: string;
-            documents: components["schemas"]["Document"][];
-            fullName: string;
-            history: components["schemas"]["CheckHistoryEntry"][];
-            /** Format: uuid */
-            id: string;
-            identityNumber: string;
-            phone: string;
-            status: string;
+            kind: components["schemas"]["CarSharingApprovalKind"];
             /** Format: date-time */
-            submittedAt?: string;
-            town: string;
-            type: string;
-        };
-        CompanyDecisionInput: {
-            /** @enum {string} */
-            decision: "APPROVE" | "MORE_INFO" | "REJECT" | "SUSPEND" | "RESTORE";
-            /** @description Sent to the company. Needed for all but APPROVE and RESTORE */
-            message?: string;
-            /** @description Papers that must be sent again */
-            refusedDocuments?: string[];
-        };
-        CompanyInput: {
-            address: string;
-            /** @description Shown to passengers. Without it, the full name is shown */
-            businessName?: string;
-            businessRegistrationNumber?: string;
-            /** @description As on the identity card */
-            fullName: string;
-            /** @example 199012345678 */
-            identityNumber: string;
-            town: string;
-            /** @enum {string} */
-            type: "INDIVIDUAL" | "BUSINESS";
-        };
-        CompanySummary: {
-            displayName: string;
-            /** Format: uuid */
-            id: string;
-            phone: string;
-            status: string;
-            /** Format: date-time */
-            submittedAt?: string;
-            town: string;
-            type: string;
-        };
-        Document: {
-            contentType: string;
+            recordedAt: string;
+            state: components["schemas"]["CarSharingApprovalState"];
             /** Format: date */
-            expiresOn?: string;
-            /** Format: uuid */
-            id: string;
-            /** Format: date-time */
-            sentAt: string;
-            /** @enum {string} */
-            status: "PENDING" | "ACCEPTED" | "REJECTED" | "EXPIRED";
-            type: string;
-        };
-        Driver: {
-            /** @description May be put on a trip that is sold today */
-            canDrive: boolean;
-            fullName: string;
-            /** Format: uuid */
-            id: string;
-            /** @description The person has signed in with this number */
-            joined: boolean;
-            leave: components["schemas"]["DriverLeave"][];
+            validFrom: string;
             /** Format: date */
-            licenceExpiresOn?: string;
-            phone: string;
-            /** @description The owner drives */
-            self: boolean;
-            /** @enum {string} */
-            state: "AVAILABLE" | "UNAVAILABLE" | "SUSPENDED" | "INACTIVE";
-            verificationStatus: string;
+            validUntil: string;
         };
-        DriverCheck: {
-            company: string;
-            /** Format: uuid */
-            companyId: string;
-            documents: components["schemas"]["Document"][];
-            fullName: string;
-            history: components["schemas"]["CheckHistoryEntry"][];
-            /** Format: uuid */
-            id: string;
-            licenceClass?: string;
+        CarSharingApprovalEnd: {
+            reason: string;
+        };
+        CarSharingApprovalInput: {
+            /** @description The lawyer, authority or insurance company. */
+            approvedBy: string;
+            /** @description Which signed document says so and where it is kept. */
+            document: string;
+            kind: components["schemas"]["CarSharingApprovalKind"];
             /** Format: date */
-            licenceExpiresOn?: string;
-            licenceNumber?: string;
-            phone: string;
-            renewal: boolean;
-            /** @enum {string} */
-            state: "AVAILABLE" | "UNAVAILABLE" | "SUSPENDED" | "INACTIVE";
-            /** Format: date-time */
-            submittedAt?: string;
-            verificationStatus: string;
-        };
-        DriverDecisionInput: {
-            /** @description Papers that the admin has looked at and accepts */
-            acceptedDocuments?: string[];
-            /** @enum {string} */
-            decision: "APPROVE" | "MORE_INFO" | "REJECT" | "SUSPEND" | "RESTORE";
-            /** @description For APPROVE: the classes printed on the licence */
-            licenceClass?: string;
+            validFrom: string;
             /**
              * Format: date
-             * @description For APPROVE: the date printed on the licence
+             * @description The last day it counts.
              */
-            licenceExpiresOn?: string;
-            /** @description Sent to the driver. Needed for all but APPROVE and RESTORE */
-            message?: string;
-            /** @description Papers that must be sent again */
-            refusedDocuments?: string[];
+            validUntil: string;
         };
-        DriverInvitation: {
-            fullName: string;
-            /** @example +94771234567 */
-            phone: string;
+        /** @enum {string} */
+        CarSharingApprovalKind: "LEGAL" | "INSURANCE";
+        /** @enum {string} */
+        CarSharingApprovalState: "PLANNED" | "VALID" | "EXPIRED" | "ENDED";
+        CarSharingOpening: {
+            /** @description Newest first, with the ended ones. */
+            approvals: components["schemas"]["CarSharingApproval"][];
+            /** @description Both approvals are valid today, so an admin can open Car Sharing. */
+            approved: boolean;
+            open: boolean;
         };
-        DriverLeave: {
-            /** Format: date */
-            from: string;
-            /** Format: uuid */
-            id: string;
-            reason?: string;
-            /** Format: date */
-            to: string;
+        CarSharingOpeningInput: {
+            open: boolean;
         };
-        /** @description Both days are included */
-        DriverLeaveInput: {
-            /** Format: date */
-            from: string;
-            reason?: string;
-            /** Format: date */
-            to: string;
-        };
-        DriverProfile: {
-            company: string;
-            documents: components["schemas"]["Document"][];
-            fullName: string;
-            /** Format: uuid */
-            id: string;
-            /** @description False until the driver has sent their details once */
-            joined: boolean;
-            leave: components["schemas"]["DriverLeave"][];
-            licenceClass?: string;
-            /** Format: date */
-            licenceExpiresOn?: string;
-            licenceNumber?: string;
-            /** @description What the last check said */
-            message?: string;
-            /** @description Papers that are still needed */
-            missing: string[];
-            phone: string;
-            /** @enum {string} */
-            state: "AVAILABLE" | "UNAVAILABLE" | "SUSPENDED" | "INACTIVE";
-            verificationStatus: string;
-        };
-        DriverProfileInput: {
-            fullName: string;
-            /** @example B1234567 */
-            licenceNumber: string;
-        };
-        DriverSummary: {
-            company: string;
-            fullName: string;
-            /** Format: uuid */
-            id: string;
-            /** Format: date */
-            licenceExpiresOn?: string;
-            /** @description New papers of an approved driver */
-            renewal: boolean;
-            /** @enum {string} */
-            state: "AVAILABLE" | "UNAVAILABLE" | "SUSPENDED" | "INACTIVE";
-            /** Format: date-time */
-            submittedAt?: string;
-            verificationStatus: string;
+        CarSharingStatus: {
+            /** @description While false, nobody can search, publish or book. Car owners can already register. */
+            open: boolean;
         };
         LoginCodeCheck: {
             code: string;
@@ -1534,10 +635,6 @@ export interface components {
             fullName: string;
             locale: string;
         };
-        OperatingStatusInput: {
-            /** @enum {string} */
-            status: "ACTIVE" | "UNAVAILABLE";
-        };
         PublicConfig: {
             brandName: string;
             /** @example LKR */
@@ -1559,74 +656,11 @@ export interface components {
         RefreshRequest: {
             refreshToken?: string;
         };
-        /** @description The driver sits in row 1, column 4 */
-        SeatLayoutInput: {
-            seats: components["schemas"]["VehicleSeatInput"][];
-        };
         StaffLoginRequest: {
             code?: string;
             /** Format: email */
             email: string;
             password: string;
-        };
-        Vehicle: {
-            airConditioned: boolean;
-            bodyType?: string;
-            /** @description Approved, in use and with valid insurance and revenue licence today */
-            canTravel: boolean;
-            /** Format: uuid */
-            categoryId: string;
-            colour?: string;
-            /** Format: uuid */
-            companyId: string;
-            /** Format: int32 */
-            declaredSeats: number;
-            /**
-             * Format: int32
-             * @description What the registration shows, without the driver
-             */
-            documentSeats?: number;
-            documents: components["schemas"]["Document"][];
-            /** @description Main and backup drivers, also earlier ones */
-            drivers: components["schemas"]["VehicleDriver"][];
-            features: {
-                [key: string]: string;
-            };
-            fuelType?: string;
-            /** Format: uuid */
-            id: string;
-            luggageNote?: string;
-            /** Format: int32 */
-            luggagePieces?: number;
-            /** Format: int32 */
-            manufactureYear: number;
-            /** @description What the last check said */
-            message?: string;
-            /** @description Papers that are still needed */
-            missingDocuments: string[];
-            modelCode?: string;
-            /** @enum {string} */
-            operatingStatus: "ACTIVE" | "UNAVAILABLE" | "SUSPENDED" | "RETIRED";
-            photos: ("FRONT" | "BACK" | "LEFT" | "RIGHT" | "INSIDE_FRONT" | "INSIDE_SEATS")[];
-            registrationNumber: string;
-            /** @description New papers of an approved vehicle wait for a check */
-            renewal: boolean;
-            roofType?: string;
-            seats: components["schemas"]["VehicleSeat"][];
-            /** Format: date-time */
-            submittedAt?: string;
-            title: string;
-            transmission?: string;
-            variant: string;
-            /** Format: uuid */
-            variantId: string;
-            /** @enum {string} */
-            verificationStatus: "DRAFT" | "PENDING" | "MORE_INFO" | "VERIFIED" | "REJECTED";
-            /**
-             * Format: int32
-             * @description Confirmed by an admin. Never more are sold
-             */
-            verifiedSeats?: number;
         };
         VehicleBrand: {
             active: boolean;
@@ -1674,62 +708,6 @@ export interface components {
             /** Format: int32 */
             sortOrder: number;
         };
-        VehicleCheck: {
-            company: string;
-            history: components["schemas"]["CheckHistoryEntry"][];
-            vehicle: components["schemas"]["Vehicle"];
-        };
-        VehicleDecisionInput: {
-            /** @description Papers that the admin has looked at and accepts */
-            acceptedDocuments?: string[];
-            /** @enum {string} */
-            decision: "APPROVE" | "MORE_INFO" | "REJECT" | "SUSPEND" | "RESTORE";
-            /** @description Sent to the company. Needed for all but APPROVE and RESTORE */
-            message?: string;
-            /** @description Whether the printed number counts the driver */
-            printedNumberCountsDriver?: boolean;
-            /**
-             * Format: int32
-             * @description For the first approval: the number printed on the registration
-             */
-            printedSeats?: number;
-            /** @description Papers that must be sent again */
-            refusedDocuments?: string[];
-            /**
-             * Format: int32
-             * @description For the first approval: passenger seats that may be sold, without the driver
-             */
-            verifiedSeats?: number;
-        };
-        VehicleDriver: {
-            canDrive: boolean;
-            /** @description Between the two dates now */
-            current: boolean;
-            /** Format: uuid */
-            driverId: string;
-            /** Format: date-time */
-            from: string;
-            /** Format: uuid */
-            id: string;
-            name: string;
-            role: string;
-            /** Format: date-time */
-            until?: string;
-        };
-        VehicleDriverInput: {
-            /** Format: uuid */
-            driverId: string;
-            /**
-             * Format: date
-             * @description The first day. Without it, from now
-             */
-            from?: string;
-            /**
-             * Format: date
-             * @description The last day, for a backup driver
-             */
-            until?: string;
-        };
         VehicleFeature: {
             active: boolean;
             code: string;
@@ -1754,29 +732,6 @@ export interface components {
             /** @enum {string} */
             valueType: "BOOLEAN" | "NUMBER" | "TEXT";
         };
-        VehicleInput: {
-            airConditioned: boolean;
-            colour?: string;
-            /** @description Feature id and value. The value is true for features without a number or text */
-            features: {
-                [key: string]: string;
-            };
-            fuelType?: string;
-            luggageNote?: string;
-            /** Format: int32 */
-            luggagePieces?: number;
-            /** Format: int32 */
-            manufactureYear: number;
-            /**
-             * Format: int32
-             * @description From the registration, without the driver
-             */
-            passengerSeats: number;
-            registrationNumber: string;
-            transmission?: string;
-            /** Format: uuid */
-            variantId: string;
-        };
         VehicleModel: {
             active: boolean;
             aliases: string[];
@@ -1793,39 +748,6 @@ export interface components {
             /** Format: uuid */
             brandId: string;
             name: string;
-        };
-        VehicleSeat: {
-            /** Format: int32 */
-            column: number;
-            kind: string;
-            label: string;
-            /** Format: int32 */
-            row: number;
-        };
-        VehicleSeatInput: {
-            /** Format: int32 */
-            column: number;
-            /** @enum {string} */
-            kind: "NORMAL" | "LADIES" | "CLOSED";
-            /** Format: int32 */
-            row: number;
-        };
-        VehicleSummary: {
-            company: string;
-            /** Format: int32 */
-            declaredSeats: number;
-            /** Format: uuid */
-            id: string;
-            operatingStatus: string;
-            registrationNumber: string;
-            /** @description New papers of an approved vehicle */
-            renewal: boolean;
-            /** Format: date-time */
-            submittedAt?: string;
-            title: string;
-            verificationStatus: string;
-            /** Format: int32 */
-            verifiedSeats?: number;
         };
         VehicleVariant: {
             active: boolean;
@@ -1868,12 +790,6 @@ export interface components {
             /** Format: uuid */
             suggestedCategoryId?: string;
         };
-        WaitingChecks: {
-            /** Format: int32 */
-            count: number;
-            /** Format: date-time */
-            oldest?: string;
-        };
     };
     responses: never;
     parameters: never;
@@ -1883,96 +799,6 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    listBankAccounts: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BankAccountSummary"][];
-                };
-            };
-        };
-    };
-    getBankAccountCheck: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BankAccountCheck"];
-                };
-            };
-        };
-    };
-    decideBankAccount: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BankAccountDecisionInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BankAccountCheck"];
-                };
-            };
-        };
-    };
-    openBankProof: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": string;
-                };
-            };
-        };
-    };
     listBusinessRules: {
         parameters: {
             query?: never;
@@ -2037,69 +863,31 @@ export interface operations {
             };
         };
     };
-    getAdminDashboard: {
+    recordCarSharingApproval: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarSharingApprovalInput"];
+            };
+        };
         responses: {
-            /** @description OK */
-            200: {
+            /** @description Created */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AdminDashboard"];
+                    "application/json": components["schemas"]["CarSharingApproval"];
                 };
             };
         };
     };
-    listDriverChecks: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DriverSummary"][];
-                };
-            };
-        };
-    };
-    getDriverCheck: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DriverCheck"];
-                };
-            };
-        };
-    };
-    decideDriver: {
+    endCarSharingApproval: {
         parameters: {
             query?: never;
             header?: never;
@@ -2110,7 +898,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DriverDecisionInput"];
+                "application/json": components["schemas"]["CarSharingApprovalEnd"];
             };
         };
         responses: {
@@ -2120,39 +908,14 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DriverCheck"];
+                    "application/json": components["schemas"]["CarSharingApproval"];
                 };
             };
         };
     };
-    openCheckedDriverDocument: {
+    getCarSharingOpening: {
         parameters: {
             query?: never;
-            header?: never;
-            path: {
-                id: string;
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": string;
-                };
-            };
-        };
-    };
-    listCompanies: {
-        parameters: {
-            query?: {
-                status?: string;
-            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -2165,45 +928,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CompanySummary"][];
+                    "application/json": components["schemas"]["CarSharingOpening"];
                 };
             };
         };
     };
-    getCompanyCheck: {
+    setCarSharingOpening: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CompanyCheck"];
-                };
-            };
-        };
-    };
-    decideCompany: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CompanyDecisionInput"];
+                "application/json": components["schemas"]["CarSharingOpeningInput"];
             };
         };
         responses: {
@@ -2213,30 +952,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CompanyCheck"];
-                };
-            };
-        };
-    };
-    openCheckedCompanyDocument: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": string;
+                    "application/json": components["schemas"]["CarSharingOpening"];
                 };
             };
         };
@@ -2511,120 +1227,6 @@ export interface operations {
             };
         };
     };
-    listVehicleChecks: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VehicleSummary"][];
-                };
-            };
-        };
-    };
-    getVehicleCheck: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VehicleCheck"];
-                };
-            };
-        };
-    };
-    decideVehicle: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VehicleDecisionInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VehicleCheck"];
-                };
-            };
-        };
-    };
-    openCheckedVehicleDocument: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": string;
-                };
-            };
-        };
-    };
-    openCheckedVehiclePhoto: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                view: "FRONT" | "BACK" | "LEFT" | "RIGHT" | "INSIDE_FRONT" | "INSIDE_SEATS";
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": string;
-                };
-            };
-        };
-    };
     loginStaff: {
         parameters: {
             query?: never;
@@ -2751,6 +1353,26 @@ export interface operations {
             };
         };
     };
+    getCarSharingStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarSharingStatus"];
+                };
+            };
+        };
+    };
     getConfig: {
         parameters: {
             query?: never;
@@ -2767,257 +1389,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicConfig"];
-                };
-            };
-        };
-    };
-    addDriverDocument: {
-        parameters: {
-            query: {
-                type: "LICENCE_FRONT" | "LICENCE_BACK" | "PHOTO" | "OTHER";
-                expiresOn?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file: string;
-                };
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Document"];
-                };
-            };
-        };
-    };
-    openDriverDocument: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": string;
-                };
-            };
-        };
-    };
-    getDriverProfile: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DriverProfile"];
-                };
-            };
-        };
-    };
-    saveDriverProfile: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DriverProfileInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DriverProfile"];
-                };
-            };
-        };
-    };
-    submitDriver: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DriverProfile"];
-                };
-            };
-        };
-    };
-    listDrivers: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Driver"][];
-                };
-            };
-        };
-    };
-    inviteDriver: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DriverInvitation"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Driver"];
-                };
-            };
-        };
-    };
-    getDriver: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Driver"];
-                };
-            };
-        };
-    };
-    removeDriver: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    addDriverLeave: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DriverLeaveInput"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Driver"];
-                };
-            };
-        };
-    };
-    removeDriverLeave: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                leaveId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Driver"];
                 };
             };
         };
@@ -3062,189 +1433,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Me"];
-                };
-            };
-        };
-    };
-    getCompany: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Company"];
-                };
-            };
-        };
-    };
-    updateCompany: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CompanyInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Company"];
-                };
-            };
-        };
-    };
-    registerCompany: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CompanyInput"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Company"];
-                };
-            };
-        };
-    };
-    addBankAccount: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BankAccountInput"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Company"];
-                };
-            };
-        };
-    };
-    listBanks: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Bank"][];
-                };
-            };
-        };
-    };
-    addCompanyDocument: {
-        parameters: {
-            query: {
-                type: "IDENTITY_FRONT" | "IDENTITY_BACK" | "BUSINESS_REGISTRATION" | "ADDRESS_PROOF" | "BANK_PROOF" | "OTHER";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file: string;
-                };
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Document"];
-                };
-            };
-        };
-    };
-    openCompanyDocument: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": string;
-                };
-            };
-        };
-    };
-    submitCompany: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Company"];
                 };
             };
         };
@@ -3350,375 +1538,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VehicleVariant"][];
-                };
-            };
-        };
-    };
-    listVehicles: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Vehicle"][];
-                };
-            };
-        };
-    };
-    addVehicle: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VehicleInput"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Vehicle"];
-                };
-            };
-        };
-    };
-    getVehicle: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Vehicle"];
-                };
-            };
-        };
-    };
-    updateVehicle: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VehicleInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Vehicle"];
-                };
-            };
-        };
-    };
-    retireVehicle: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    addVehicleDocument: {
-        parameters: {
-            query: {
-                type: "REGISTRATION" | "INSURANCE" | "REVENUE_LICENCE" | "FITNESS" | "PASSENGER_PERMIT" | "OTHER";
-                expiresOn?: string;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file: string;
-                };
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Document"];
-                };
-            };
-        };
-    };
-    openVehicleDocument: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": string;
-                };
-            };
-        };
-    };
-    assignBackupDriver: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VehicleDriverInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Vehicle"];
-                };
-            };
-        };
-    };
-    assignMainDriver: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VehicleDriverInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Vehicle"];
-                };
-            };
-        };
-    };
-    endDriverAssignment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                assignmentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Vehicle"];
-                };
-            };
-        };
-    };
-    openVehiclePhoto: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                view: "FRONT" | "BACK" | "LEFT" | "RIGHT" | "INSIDE_FRONT" | "INSIDE_SEATS";
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": string;
-                };
-            };
-        };
-    };
-    saveVehiclePhoto: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                view: "FRONT" | "BACK" | "LEFT" | "RIGHT" | "INSIDE_FRONT" | "INSIDE_SEATS";
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Vehicle"];
-                };
-            };
-        };
-    };
-    saveSeatLayout: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SeatLayoutInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Vehicle"];
-                };
-            };
-        };
-    };
-    changeVehicleStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OperatingStatusInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Vehicle"];
-                };
-            };
-        };
-    };
-    submitVehicle: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Vehicle"];
                 };
             };
         };

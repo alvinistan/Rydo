@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-74 tables, grouped by owning module. Only the owning module writes to a table.
+97 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -477,6 +477,23 @@ The main driver of each vehicle, and optional backup drivers. It does not reserv
 - Check: `CHECK ((NOT isempty(effective)))`
 - Check: `CHECK ((assignment_role = ANY (ARRAY['PRIMARY'::text, 'BACKUP'::text])))`
 
+### occupancies
+
+When each vehicle and driver is busy, across van trips and shared car trips. Triggers on the trip tables keep it up to date; no service writes to it.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| resource_type | text | no |  | PK |  |
+| resource_id | uuid | no |  |  |  |
+| service | text | no |  |  |  |
+| trip_id | uuid | no |  | PK | A row of trips or of cs_trips, depending on service. |
+| period | tstzrange | no |  |  |  |
+
+- Overlap rule: `EXCLUDE USING gist (resource_type WITH =, resource_id WITH =, period WITH &&)`
+- Check: `CHECK ((NOT isempty(period)))`
+- Check: `CHECK ((resource_type = ANY (ARRAY['VEHICLE'::text, 'DRIVER'::text])))`
+- Check: `CHECK ((service = ANY (ARRAY['VAN'::text, 'CAR_SHARING'::text])))`
+
 ## vehicleverification
 
 ### vehicle_verification_history
@@ -527,6 +544,11 @@ CASE rule_key
     WHEN 'TRANSFER_DEADLINE'::text THEN (((value ->> 'hoursBeforeDeparture'::text))::numeric >= (0)::numeric)
     WHEN 'TRANSFER_DIFFERENCE'::text THEN (((value ->> 'method'::text) = 'EACH_TIME'::text) OR (((value ->> 'method'::text) = 'SHARE'::text) AND (((value ->> 'platformPercent'::text))::numeric >= (0)::numeric) AND (((value ->> 'firstCompanyPercent'::text))::numeric >= (0)::numeric) AND ((((value ->> 'platformPercent'::text))::numeric + ((value ->> 'firstCompanyPercent'::text))::numeric) = (100)::numeric)))
     WHEN 'TRANSFER_REFUSAL'::text THEN ((jsonb_typeof((value -> 'allowed'::text)) = 'boolean'::text) AND (jsonb_typeof((value -> 'offerOtherTrip'::text)) = 'boolean'::text) AND ((((value ->> 'refundPercent'::text))::numeric >= (0)::numeric) AND (((value ->> 'refundPercent'::text))::numeric <= (100)::numeric)) AND (((value ->> 'answerUntilHours'::text))::numeric >= (0)::numeric) AND ((value ->> 'withoutAnswer'::text) = ANY (ARRAY['ACCEPT'::text, 'REFUND'::text])))
+    WHEN 'CS_SEAT_PRICE'::text THEN ((COALESCE(((value ->> 'minimum'::text))::numeric, (1)::numeric) > (0)::numeric) AND (COALESCE(((value ->> 'maximum'::text))::numeric, 'Infinity'::numeric) >= COALESCE(((value ->> 'minimum'::text))::numeric, (1)::numeric)))
+    WHEN 'CS_PASSENGER_FEE'::text THEN (((value ->> 'amount'::text))::numeric >= (0)::numeric)
+    WHEN 'CS_NEGOTIATION'::text THEN ((jsonb_typeof((value -> 'enabled'::text)) = 'boolean'::text) AND ((((value ->> 'lowestOfferPercent'::text))::numeric >= (0)::numeric) AND (((value ->> 'lowestOfferPercent'::text))::numeric <= (100)::numeric)) AND (((value ->> 'maxCounterOffers'::text))::integer >= 0) AND (((value ->> 'answerHours'::text))::numeric > (0)::numeric))
+    WHEN 'CS_SEAT_HOLD'::text THEN ((((value ->> 'minutes'::text))::numeric >= (1)::numeric) AND (((value ->> 'minutes'::text))::numeric <= (60)::numeric))
+    WHEN 'CS_DETOUR'::text THEN (((value ->> 'maxKm'::text))::numeric >= (0)::numeric)
     ELSE NULL::boolean
 END, false))`
 
@@ -1049,7 +1071,7 @@ Online payment attempts. Status changes only from a validated provider message o
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
-| booking_id | uuid | no |  | FK bookings |  |
+| booking_id | uuid | yes |  | FK bookings |  |
 | additional_charge_id | uuid | yes |  | FK additional_charges |  |
 | provider | text | no |  |  |  |
 | provider_reference | text | yes |  |  |  |
@@ -1060,11 +1082,14 @@ Online payment attempts. Status changes only from a validated provider message o
 | gateway_fee | numeric(12,2) | yes |  |  | Paid by the platform out of its commission. It never reduces what the owner earns. |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 | updated_at | timestamp with time zone | no | `now()` |  |  |
+| cs_booking_id | uuid | yes |  | FK cs_bookings | Set instead of booking_id when the payment is for Car Sharing. |
 
 - Unique: `UNIQUE (provider, provider_reference)`
+- Check: `CHECK (((additional_charge_id IS NULL) OR (booking_id IS NOT NULL)))`
 - Check: `CHECK ((amount > (0)::numeric))`
 - Check: `CHECK ((currency = 'LKR'::bpchar))`
 - Check: `CHECK ((gateway_fee >= (0)::numeric))`
+- Check: `CHECK ((num_nonnulls(booking_id, cs_booking_id) = 1))`
 - Check: `CHECK ((status = ANY (ARRAY['INITIATED'::text, 'PENDING'::text, 'SUCCESS'::text, 'FAILED'::text, 'EXPIRED'::text, 'REFUND_PENDING'::text, 'PARTIALLY_REFUNDED'::text, 'REFUNDED'::text])))`
 
 ### payment_events
@@ -1126,9 +1151,11 @@ Append-only double-entry ledger. Debits are positive, credits negative, and ever
 | amount | numeric(12,2) | no |  |  |  |
 | description | text | no |  |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
+| cs_booking_id | uuid | yes |  | FK cs_bookings | Set instead of booking_id for Car Sharing, so that both services can be reported apart. |
 
 - Check: `CHECK ((account = ANY (ARRAY['PROVIDER_CLEARING'::text, 'CUSTOMER_PREPAYMENT'::text, 'OWNER_PAYABLE'::text, 'PLATFORM_COMMISSION'::text, 'PLATFORM_DIFFERENCE'::text, 'DIFFERENCE_HELD'::text, 'GATEWAY_FEES'::text, 'PASSENGER_REFUNDS'::text, 'CASH_WITH_OWNER'::text, 'OWNER_RECEIVABLE'::text, 'BANK'::text])))`
 - Check: `CHECK ((amount <> (0)::numeric))`
+- Check: `CHECK ((num_nonnulls(booking_id, cs_booking_id) <= 1))`
 
 ## refunds
 
@@ -1250,6 +1277,453 @@ Bank transfers to owners. A transfer that the bank returns stays on record, and 
 - Check: `CHECK (((status <> 'RETURNED'::text) OR (failure_reason IS NOT NULL)))`
 - Check: `CHECK ((amount > (0)::numeric))`
 - Check: `CHECK ((status = ANY (ARRAY['CREATED'::text, 'SENT'::text, 'PAID'::text, 'RETURNED'::text])))`
+
+## carsharing
+
+### cs_approvals
+
+Written confirmation that private car owners may take money from passengers: one from a lawyer or authority and one from an insurer. Without both, Car Sharing cannot open. Empty at the start.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| kind | text | no |  |  |  |
+| approved_by | text | no |  |  | The lawyer, authority or insurance company that confirmed it. |
+| document | text | no |  |  | Which signed document says so and where it is kept, for example the number and date of a letter. |
+| valid_from | date | no |  |  |  |
+| valid_until | date | no |  |  | The last day it counts, Asia/Colombo. |
+| recorded_by | uuid | no |  | FK users |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+| ended_at | timestamp with time zone | yes |  |  | Withdrawn early by an admin. The row stays as history. |
+| ended_by | uuid | yes |  | FK users |  |
+| end_reason | text | yes |  |  |  |
+
+- Overlap rule: `EXCLUDE USING gist (kind WITH =, daterange(valid_from, valid_until, '[]'::text) WITH &&) WHERE ((ended_at IS NULL))`
+- Check: `CHECK ((kind = ANY (ARRAY['LEGAL'::text, 'INSURANCE'::text])))`
+- Check: `CHECK ((length(TRIM(BOTH FROM approved_by)) >= 3))`
+- Check: `CHECK ((length(TRIM(BOTH FROM document)) >= 10))`
+- Check: `CHECK ((length(TRIM(BOTH FROM end_reason)) >= 3))`
+- Check: `CHECK ((num_nonnulls(ended_at, ended_by, end_reason) = ANY (ARRAY[0, 3])))`
+- Check: `CHECK ((valid_until >= valid_from))`
+
+### cs_openings
+
+Each time an admin opened or closed Car Sharing. The newest row counts, and without a row it is closed. Append-only.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | bigint | no |  | PK |  |
+| open | boolean | no |  |  |  |
+| changed_by | uuid | no |  | FK users |  |
+| changed_at | timestamp with time zone | no | `now()` |  |  |
+
+### cs_owner_profiles
+
+Permission of one owner to offer shared cars. Identity, licence and bank account are checked once, in owners, drivers and owner_bank_accounts.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| owner_id | uuid | no |  | PK; FK owners |  |
+| photo_key | text | no |  |  |  |
+| about | text | yes |  |  |  |
+| status | text | no | `'PENDING'::text` |  |  |
+| reason | text | yes |  |  |  |
+| decided_by | uuid | yes |  | FK users |  |
+| decided_at | timestamp with time zone | yes |  |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK (((status = 'PENDING'::text) OR ((decided_by IS NOT NULL) AND (decided_at IS NOT NULL))))`
+- Check: `CHECK (((status = ANY (ARRAY['PENDING'::text, 'VERIFIED'::text])) OR (reason IS NOT NULL)))`
+- Check: `CHECK ((length(about) <= 500))`
+- Check: `CHECK ((status = ANY (ARRAY['PENDING'::text, 'MORE_INFO'::text, 'VERIFIED'::text, 'REJECTED'::text, 'SUSPENDED'::text])))`
+
+### cs_vehicle_approvals
+
+Permission of one car for Car Sharing, on top of the normal vehicle check. The normal vehicle insurance is enough; no extra passenger cover is asked for.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| vehicle_id | uuid | no |  | PK; FK vehicles |  |
+| owner_id | uuid | no |  | FK vehicles |  |
+| status | text | no | `'PENDING'::text` |  |  |
+| max_shared_seats | smallint | yes |  |  |  |
+| reason | text | yes |  |  |  |
+| decided_by | uuid | yes |  | FK users |  |
+| decided_at | timestamp with time zone | yes |  |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK (((status <> 'VERIFIED'::text) OR (max_shared_seats IS NOT NULL)))`
+- Check: `CHECK (((status = 'PENDING'::text) OR ((decided_by IS NOT NULL) AND (decided_at IS NOT NULL))))`
+- Check: `CHECK (((status = ANY (ARRAY['PENDING'::text, 'VERIFIED'::text])) OR (reason IS NOT NULL)))`
+- Check: `CHECK ((max_shared_seats > 0))`
+- Check: `CHECK ((status = ANY (ARRAY['PENDING'::text, 'MORE_INFO'::text, 'VERIFIED'::text, 'REJECTED'::text, 'SUSPENDED'::text])))`
+
+### cs_trip_plans
+
+A journey that repeats every week. It holds no seats; each date becomes its own trip.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| owner_id | uuid | no |  | FK drivers; FK vehicles |  |
+| vehicle_id | uuid | no |  | FK vehicles |  |
+| driver_id | uuid | no |  | FK drivers |  |
+| origin_id | uuid | no |  | FK locations |  |
+| destination_id | uuid | no |  | FK locations |  |
+| weekdays | smallint[] | no |  |  | ISO weekdays, 1 = Monday. |
+| departure_local_time | time without time zone | no |  |  | Asia/Colombo wall-clock time. |
+| duration | interval | no |  |  |  |
+| starts_on | date | no |  |  |  |
+| ends_on | date | yes |  |  |  |
+| template | jsonb | no |  |  | Seats, price, stops and preferences copied to each new trip. The trip is checked like any other when it is published. |
+| status | text | no | `'ACTIVE'::text` |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK (((ends_on IS NULL) OR (ends_on >= starts_on)))`
+- Check: `CHECK (((weekdays <@ ARRAY[(1)::smallint, (2)::smallint, (3)::smallint, (4)::smallint, (5)::smallint, (6)::smallint, (7)::smallint]) AND (cardinality(weekdays) > 0)))`
+- Check: `CHECK ((duration > '00:00:00'::interval))`
+- Check: `CHECK ((origin_id <> destination_id))`
+- Check: `CHECK ((status = ANY (ARRAY['ACTIVE'::text, 'PAUSED'::text, 'ENDED'::text])))`
+
+### cs_trips
+
+One dated journey of one private car. Locking this row serializes bookings of the trip.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| reference | text | no |  |  |  |
+| owner_id | uuid | no |  | FK drivers; FK vehicles |  |
+| vehicle_id | uuid | no |  | FK vehicles |  |
+| driver_id | uuid | no |  | FK drivers |  |
+| origin_id | uuid | no |  | FK locations |  |
+| destination_id | uuid | no |  | FK locations |  |
+| plan_id | uuid | yes |  | FK cs_trip_plans |  |
+| service_date | date | yes |  |  |  |
+| return_of_id | uuid | yes |  | FK cs_trips | The outward trip, when this is the way back. |
+| departs_at | timestamp with time zone | no |  |  |  |
+| arrives_at | timestamp with time zone | no |  |  |  |
+| distance_m | integer | yes |  |  |  |
+| path | geography(LineString,4326) | yes |  |  |  |
+| shared_seats | smallint | no |  |  | Seats on offer, without the driver. |
+| seat_price | numeric(12,2) | no |  |  | What the owner asks for each seat. The owner decides it. |
+| negotiable | boolean | no | `true` |  |  |
+| max_detour_km | numeric(5,1) | no | `0` |  |  |
+| luggage_per_passenger | smallint | yes |  |  |  |
+| preferences | jsonb | no | `'{}'::jsonb` |  |  |
+| status | text | no | `'DRAFT'::text` |  |  |
+| started_at | timestamp with time zone | yes |  |  |  |
+| completed_at | timestamp with time zone | yes |  |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Unique: `UNIQUE (id, shared_seats)`
+- Unique: `UNIQUE (plan_id, service_date)`
+- Unique: `UNIQUE (reference)`
+- Unique: `UNIQUE (return_of_id)`
+- Check: `CHECK (((origin_id <> destination_id) AND (arrives_at > departs_at)))`
+- Check: `CHECK (((plan_id IS NULL) = (service_date IS NULL)))`
+- Check: `CHECK ((distance_m > 0))`
+- Check: `CHECK ((luggage_per_passenger >= 0))`
+- Check: `CHECK ((max_detour_km >= (0)::numeric))`
+- Check: `CHECK ((seat_price > (0)::numeric))`
+- Check: `CHECK ((shared_seats > 0))`
+- Check: `CHECK ((status = ANY (ARRAY['DRAFT'::text, 'PUBLISHED'::text, 'IN_PROGRESS'::text, 'COMPLETED'::text, 'CANCELLED'::text])))`
+
+### cs_trip_stops
+
+Pickup, drop-off and passing points in driving order. A point that allows neither is only on the way.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| trip_id | uuid | no |  | FK cs_trips |  |
+| stop_no | smallint | no |  |  |  |
+| label | text | no |  |  |  |
+| location_id | uuid | yes |  | FK locations |  |
+| geo | geography(Point,4326) | no |  |  |  |
+| allows_pickup | boolean | no |  |  |  |
+| allows_dropoff | boolean | no |  |  |  |
+| planned_at | timestamp with time zone | yes |  |  |  |
+| arrived_at | timestamp with time zone | yes |  |  |  |
+
+- Unique: `UNIQUE (id, trip_id)`
+- Unique: `UNIQUE (trip_id, stop_no)`
+
+### cs_offers
+
+One negotiation between a passenger and an owner. It holds no seats. Only cs_offer_steps changes it.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| trip_id | uuid | no |  | FK cs_trips |  |
+| passenger_id | uuid | no |  | FK users |  |
+| seat_count | smallint | no |  |  |  |
+| status | text | no | `'NEW'::text` |  | SENT: the owner has to answer. COUNTERED: the passenger has to answer. ACCEPTED: can be booked at seat_price until valid_until. |
+| seat_price | numeric(12,2) | yes |  |  |  |
+| counter_offers | smallint | no | `0` |  |  |
+| valid_until | timestamp with time zone | yes |  |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Unique: `UNIQUE (id, trip_id, passenger_id, seat_count)`
+- Check: `CHECK (((status = 'NEW'::text) OR ((seat_price IS NOT NULL) AND (valid_until IS NOT NULL))))`
+- Check: `CHECK ((seat_count > 0))`
+- Check: `CHECK ((seat_price > (0)::numeric))`
+- Check: `CHECK ((status = ANY (ARRAY['NEW'::text, 'SENT'::text, 'COUNTERED'::text, 'ACCEPTED'::text, 'REFUSED'::text, 'WITHDRAWN'::text, 'EXPIRED'::text])))`
+
+### cs_offer_steps
+
+Every move of a negotiation, in order. Append-only.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| offer_id | uuid | no |  | PK; FK cs_offers |  |
+| step_no | smallint | no |  | PK |  |
+| action | text | no |  |  |  |
+| actor_id | uuid | yes |  | FK users |  |
+| seat_price | numeric(12,2) | yes |  |  |  |
+| message | text | yes |  |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK (((action = 'EXPIRE'::text) = (actor_id IS NULL)))`
+- Check: `CHECK (((action = ANY (ARRAY['OFFER'::text, 'COUNTER'::text])) = (seat_price IS NOT NULL)))`
+- Check: `CHECK ((action = ANY (ARRAY['OFFER'::text, 'COUNTER'::text, 'ACCEPT'::text, 'REFUSE'::text, 'WITHDRAW'::text, 'EXPIRE'::text])))`
+- Check: `CHECK ((length(message) <= 300))`
+- Check: `CHECK ((seat_price > (0)::numeric))`
+
+### cs_bookings
+
+Seats of one passenger account on one shared trip. While PENDING_PAYMENT it holds its seats until hold_expires_at.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| reference | text | no |  |  |  |
+| trip_id | uuid | no |  | FK cs_offers; FK cs_trip_stops; FK cs_trips |  |
+| passenger_id | uuid | no |  | FK cs_offers; FK users |  |
+| offer_id | uuid | yes |  | FK cs_offers |  |
+| seat_count | smallint | no |  | FK cs_offers |  |
+| seat_price | numeric(12,2) | no |  |  |  |
+| fare_amount | numeric(12,2) | no |  |  |  |
+| passenger_fee | numeric(12,2) | no | `0` |  | Service fee of the platform for this booking, on top of the fare. The owner and the commission are not affected. |
+| pickup_stop_id | uuid | yes |  | FK cs_trip_stops |  |
+| dropoff_stop_id | uuid | yes |  | FK cs_trip_stops |  |
+| commission_rule_id | uuid | no |  | FK business_rules |  |
+| cancellation_rule_id | uuid | no |  | FK business_rules |  |
+| status | text | no | `'PENDING_PAYMENT'::text` |  |  |
+| hold_expires_at | timestamp with time zone | no |  |  |  |
+| confirmed_at | timestamp with time zone | yes |  |  |  |
+| cancelled_at | timestamp with time zone | yes |  |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Unique: `UNIQUE (id, trip_id)`
+- Unique: `UNIQUE (reference)`
+- Check: `CHECK ((fare_amount = (seat_price * (seat_count)::numeric)))`
+- Check: `CHECK ((passenger_fee >= (0)::numeric))`
+- Check: `CHECK ((seat_count > 0))`
+- Check: `CHECK ((seat_price > (0)::numeric))`
+- Check: `CHECK ((status = ANY (ARRAY['PENDING_PAYMENT'::text, 'CONFIRMED'::text, 'COMPLETED'::text, 'CANCELLED'::text, 'EXPIRED'::text, 'NO_SHOW'::text])))`
+
+### cs_trip_seats
+
+One row per seat with room for one booking, so a seat cannot be sold twice. A seat whose booking has run out of time counts as free at once.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| trip_id | uuid | no |  | PK; FK cs_bookings; FK cs_trips |  |
+| seat_no | smallint | no |  | PK |  |
+| shared_seats | smallint | no |  | FK cs_trips |  |
+| label | text | no |  |  |  |
+| blocked | boolean | no | `false` |  |  |
+| booking_id | uuid | yes |  | FK cs_bookings |  |
+
+- Unique: `UNIQUE (trip_id, label)`
+- Check: `CHECK (((seat_no >= 1) AND (seat_no <= shared_seats)))`
+- Check: `CHECK ((NOT (blocked AND (booking_id IS NOT NULL))))`
+
+### cs_booking_passengers
+
+Who travels on which seat. Kept after a cancellation. The owner sees phone numbers only from confirmation until the trip is finished.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| booking_id | uuid | no |  | PK; FK cs_bookings |  |
+| seat_no | smallint | no |  | PK |  |
+| full_name | text | no |  |  |  |
+| phone | text | yes |  |  |  |
+
+### cs_tickets
+
+QR ticket of each passenger. Only the hash of the random token is stored.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| booking_id | uuid | no |  | FK cs_booking_passengers |  |
+| seat_no | smallint | no |  | FK cs_booking_passengers |  |
+| token_hash | text | no |  |  |  |
+| status | text | no | `'ISSUED'::text` |  |  |
+| boarded_at | timestamp with time zone | yes |  |  |  |
+
+- Unique: `UNIQUE (booking_id, seat_no)`
+- Unique: `UNIQUE (token_hash)`
+- Check: `CHECK (((status = 'BOARDED'::text) = (boarded_at IS NOT NULL)))`
+- Check: `CHECK ((status = ANY (ARRAY['ISSUED'::text, 'BOARDED'::text, 'CANCELLED'::text])))`
+
+### cs_money_lines
+
+What each booking brings to the owner and the platform. Kept apart from the commissions of the van services. Append-only.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| booking_id | uuid | no |  | FK cs_bookings |  |
+| owner_id | uuid | no |  | FK owners |  |
+| entry | text | no |  |  |  |
+| refund_id | uuid | yes |  | FK refunds |  |
+| customer_amount | numeric(12,2) | no |  |  |  |
+| fee_amount | numeric(12,2) | no | `0` |  | The part of customer_amount that is the service fee. It belongs to the platform. |
+| commission_amount | numeric(12,2) | no |  |  |  |
+| owner_amount | numeric(12,2) | yes | `((customer_amount - fee_amount) - commission_amount)` |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Unique: `UNIQUE (refund_id)`
+- Check: `CHECK (
+CASE entry
+    WHEN 'BOOKING'::text THEN ((customer_amount > (0)::numeric) AND (commission_amount >= (0)::numeric) AND (fee_amount >= (0)::numeric) AND (refund_id IS NULL))
+    ELSE ((customer_amount < (0)::numeric) AND (commission_amount <= (0)::numeric) AND (fee_amount <= (0)::numeric) AND (refund_id IS NOT NULL))
+END)`
+- Check: `CHECK ((entry = ANY (ARRAY['BOOKING'::text, 'REFUND'::text])))`
+
+### cs_locations
+
+GPS points of shared trips in progress only. Deleted after the configured retention period.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| trip_id | uuid | no |  | PK; FK cs_trips |  |
+| recorded_at | timestamp with time zone | no |  | PK |  |
+| geo | geography(Point,4326) | no |  |  |  |
+| accuracy_m | real | yes |  |  |  |
+| speed_mps | real | yes |  |  |  |
+| heading_deg | real | yes |  |  |  |
+
+- Check: `CHECK ((accuracy_m >= (0)::double precision))`
+
+### cs_share_links
+
+Links with which family and friends follow a trip. Only the hash of the token is stored.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| booking_id | uuid | no |  | FK cs_bookings |  |
+| token_hash | text | no |  |  |  |
+| revoked_at | timestamp with time zone | yes |  |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Unique: `UNIQUE (token_hash)`
+
+### cs_emergency_contacts
+
+Whom to inform in an emergency. Never shown to other travellers.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| user_id | uuid | no |  | PK; FK users |  |
+| full_name | text | no |  |  |  |
+| phone | text | no |  |  |  |
+| updated_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK ((phone ~ '^\+[1-9][0-9]{7,14}$'::text))`
+
+### cs_sos_alerts
+
+Emergency button. An alert works without a position, because a phone may not have one.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| trip_id | uuid | no |  | FK cs_trips |  |
+| raised_by | uuid | no |  | FK users |  |
+| geo | geography(Point,4326) | yes |  |  |  |
+| status | text | no | `'OPEN'::text` |  |  |
+| handled_by | uuid | yes |  | FK users |  |
+| handled_note | text | yes |  |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK (((status = 'HANDLED'::text) = ((handled_by IS NOT NULL) AND (handled_note IS NOT NULL))))`
+- Check: `CHECK ((status = ANY (ARRAY['OPEN'::text, 'HANDLED'::text])))`
+
+### cs_reports
+
+Complaints about a person, for the safety team.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| trip_id | uuid | yes |  | FK cs_trips |  |
+| reported_by | uuid | no |  | FK users |  |
+| reported_user_id | uuid | no |  | FK users |  |
+| category | text | no |  |  |  |
+| description | text | no |  |  |  |
+| status | text | no | `'OPEN'::text` |  |  |
+| outcome | text | yes |  |  |  |
+| handled_by | uuid | yes |  | FK users |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK (((status <> 'CLOSED'::text) OR ((outcome IS NOT NULL) AND (handled_by IS NOT NULL))))`
+- Check: `CHECK ((category = ANY (ARRAY['SAFETY'::text, 'HARASSMENT'::text, 'DRIVING'::text, 'VEHICLE'::text, 'MONEY'::text, 'NO_SHOW'::text, 'OTHER'::text])))`
+- Check: `CHECK ((reported_by <> reported_user_id))`
+- Check: `CHECK ((status = ANY (ARRAY['OPEN'::text, 'IN_REVIEW'::text, 'CLOSED'::text])))`
+
+### cs_blocks
+
+People who do not want to travel together. It works in both directions, and the other person is not told.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| blocker_id | uuid | no |  | PK; FK users |  |
+| blocked_id | uuid | no |  | PK; FK users |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK ((blocker_id <> blocked_id))`
+
+### cs_reviews
+
+After a finished trip the passenger rates the owner and the owner rates the passenger, once each.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| booking_id | uuid | no |  | PK; FK cs_bookings |  |
+| about | text | no |  | PK |  |
+| author_id | uuid | no |  | FK users |  |
+| rating | smallint | no |  |  |  |
+| comment | text | yes |  |  |  |
+| status | text | no | `'PUBLISHED'::text` |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK (((rating >= 1) AND (rating <= 5)))`
+- Check: `CHECK ((about = ANY (ARRAY['OWNER'::text, 'PASSENGER'::text])))`
+- Check: `CHECK ((length(comment) <= 1000))`
+- Check: `CHECK ((status = ANY (ARRAY['PUBLISHED'::text, 'HIDDEN'::text])))`
+
+### cs_status_history
+
+Append-only state changes of Car Sharing records, with who and why.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | bigint | no |  | PK |  |
+| entity_type | text | no |  |  |  |
+| entity_id | uuid | no |  |  |  |
+| from_status | text | yes |  |  |  |
+| to_status | text | no |  |  |  |
+| actor_id | uuid | yes |  | FK users |  |
+| reason | text | yes |  |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK ((entity_type = ANY (ARRAY['OWNER'::text, 'VEHICLE'::text, 'TRIP'::text, 'BOOKING'::text, 'REPORT'::text, 'SOS'::text])))`
 
 ## tickets
 

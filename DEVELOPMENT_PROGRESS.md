@@ -13,13 +13,22 @@ Updated after each finished phase. A feature counts as completed only when its s
 | 5 Full Van Hire (10) | Not started | | Everything |
 | 6 Companies, owners and drivers (4, 5, 6) | In progress | | Registration, documents, bank account, vans, drivers, assignment |
 | 7 Car Sharing registration | Not started | | Needs phase 6 |
-| 8 Car Sharing trips and prices | Partly, on its own branch | Approvals, opening, price rules | Trips, seats, offers, bookings |
+| 8 Car Sharing trips and prices | Partly | Approvals, opening, price rules | Trips, seats, offers, bookings |
 | 9 Payments and finance (12) | Partly | Settings for commission, refunds, cash and payouts | All calculations and records, **a payment gateway** |
 | 10 Admin panel | Partly | Vehicle catalogue, business rules | A page comes with each feature |
 | 11 Maps, tracking, safety (7, 13, 14) | Not started | | Everything, **a map provider** |
 | 12 Screens and languages (15) | Partly | Login, account and admin pages in three languages, the logo | Most of the 190 approved screens, a language check by native speakers |
 | 13 Testing (16) | Partly | Tests for everything built | Load, security and restore tests, real phones |
 | 14 Production deployment (17, 18) | Checks only | Automatic checks on GitHub | AWS, domain, monitoring, backups |
+
+## Car Sharing
+
+The Car Sharing work keeps this section up to date.
+
+| Part | State |
+|---|---|
+| Approvals, opening and settings | Done, [PR 9](https://github.com/alvinistan/rydo/pull/9) |
+| Everything else: registration, cars, trips, offers, bookings, payment | Not started |
 
 ## Pending: needs a provider
 
@@ -35,4 +44,5 @@ Updated after each finished phase. A feature counts as completed only when its s
 |---|---|---|---|---|
 | 28 Dec 2026 | Foundation | [PR 1](https://github.com/alvinistan/rydo/pull/1), merged as 69d5e2c | V1: 4 | Checks on GitHub passed |
 | 30 Dec 2026 | Booking design, vehicle catalogue, login, business rules | [PR 2](https://github.com/alvinistan/rydo/pull/2), up to 8aa2bac | V2 to V4: 12 | Backend 88, web 33, browser 15, Android code 14 |
-| 30 Dec 2026 | Security fixes from the report, logo and app icon | See the pull request that adds this file | None | Backend 93, web 33, browser 15, Android code 14 |
+| 30 Dec 2026 | Car Sharing approvals, opening and settings | [PR 9](https://github.com/alvinistan/rydo/pull/9), merged as 7af4606 | V5 and V6 | Checks on GitHub passed |
+| 30 Dec 2026 | Security fixes from the report, logo and app icon | [PR 8](https://github.com/alvinistan/rydo/pull/8) | None | Backend 93, web 33, browser 15, Android code 14 |

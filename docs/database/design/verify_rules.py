@@ -5,7 +5,9 @@ Usage: pip install 'psycopg[binary]'
        createdb rydo_design_check
        python3 verify_rules.py "dbname=rydo_design_check user=postgres"
 
-The database must be empty; the script loads schema.sql into it. The hold and
+The database must be empty; the script loads schema.sql into it, then any files
+named after it, for example car-sharing.sql. The van rules must hold with and
+without Car Sharing. The hold and
 confirm transactions below are the ones the bookings service will run.
 """
 import datetime, itertools, pathlib, sys, threading, uuid
@@ -279,7 +281,8 @@ def pay_out(c, s):
 
 # --- fixtures -----------------------------------------------------------------
 root = connect()
-root.execute(pathlib.Path(__file__).with_name("schema.sql").read_text())
+for file in ["schema.sql", *sys.argv[2:]]:
+    root.execute(pathlib.Path(__file__).with_name(file).read_text())
 user = one(root, "INSERT INTO users(phone) VALUES ('+94770000000') RETURNING id")
 admin = one(root, "INSERT INTO users(phone) VALUES ('+94770000099') RETURNING id")
 own, driver_of = {}, {}  # vehicle or trip -> owner, owner -> driver

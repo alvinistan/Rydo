@@ -6,7 +6,8 @@
     "payments",
     "refunds",
     "commissions",
-    "businessrules"
+    "businessrules",
+    "carsharing"
 })
 package app.marketplace.settlements;
 
