@@ -1,6 +1,86 @@
 {
   "components" : {
     "schemas" : {
+      "BusinessRule" : {
+        "properties" : {
+          "changedBy" : {
+            "description" : "Empty for the starting rules",
+            "type" : "string"
+          },
+          "endsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "productType" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "CURRENT", "PLANNED", "ENDED" ],
+            "type" : "string"
+          },
+          "value" : {
+            "additionalProperties" : { },
+            "type" : "object"
+          }
+        },
+        "required" : [ "id", "key", "startsAt", "status", "value" ],
+        "type" : "object"
+      },
+      "BusinessRuleChange" : {
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "value" : {
+            "additionalProperties" : { },
+            "type" : "object"
+          }
+        },
+        "required" : [ "key", "value" ],
+        "type" : "object"
+      },
+      "BusinessRuleChanges" : {
+        "properties" : {
+          "changes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BusinessRuleChange"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "reason" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "scope" : {
+            "enum" : [ "EVERYONE", "SEAT_RESERVATION", "FULL_VAN_HIRE" ],
+            "type" : "string"
+          },
+          "startsOn" : {
+            "description" : "In Sri Lanka time. Today means from now on",
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "changes", "scope", "startsOn" ],
+        "type" : "object"
+      },
       "CarSharingPricingMethod" : {
         "enum" : [ "COST_SHARING", "FIXED_PRICE" ],
         "type" : "string"
@@ -19,6 +99,124 @@
           }
         },
         "required" : [ "open", "pricingMethods" ],
+        "type" : "object"
+      },
+      "LoginCodeCheck" : {
+        "properties" : {
+          "code" : {
+            "pattern" : "[0-9]{6}",
+            "type" : "string"
+          },
+          "locale" : {
+            "description" : "Language of a new account",
+            "pattern" : "en|ta|si",
+            "type" : "string"
+          },
+          "phone" : {
+            "pattern" : "\\+947[0-9]{8}",
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "locale", "phone" ],
+        "type" : "object"
+      },
+      "LoginCodeRequest" : {
+        "properties" : {
+          "locale" : {
+            "pattern" : "en|ta|si",
+            "type" : "string"
+          },
+          "phone" : {
+            "example" : "+94771234567",
+            "pattern" : "\\+947[0-9]{8}",
+            "type" : "string"
+          }
+        },
+        "required" : [ "locale", "phone" ],
+        "type" : "object"
+      },
+      "LoginCodeSent" : {
+        "properties" : {
+          "resendAfterSeconds" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "validForSeconds" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "resendAfterSeconds", "validForSeconds" ],
+        "type" : "object"
+      },
+      "LoginResult" : {
+        "properties" : {
+          "accessToken" : {
+            "type" : "string"
+          },
+          "expiresInSeconds" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "next" : {
+            "enum" : [ "DONE", "ENTER_CODE", "SET_UP_AUTHENTICATOR" ],
+            "type" : "string"
+          },
+          "refreshToken" : {
+            "description" : "Only for mobile apps",
+            "type" : "string"
+          },
+          "setupSecret" : {
+            "type" : "string"
+          },
+          "setupUri" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "next" ],
+        "type" : "object"
+      },
+      "Me" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "fullName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "locale" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "roles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "id", "locale", "roles" ],
+        "type" : "object"
+      },
+      "MeInput" : {
+        "properties" : {
+          "fullName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "locale" : {
+            "pattern" : "en|ta|si",
+            "type" : "string"
+          }
+        },
+        "required" : [ "fullName", "locale" ],
         "type" : "object"
       },
       "PricingApproval" : {
@@ -165,6 +363,38 @@
           }
         },
         "required" : [ "brandName", "currency", "languages", "timeZone" ],
+        "type" : "object"
+      },
+      "RefreshRequest" : {
+        "description" : "Only mobile apps send it",
+        "properties" : {
+          "refreshToken" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "StaffLoginRequest" : {
+        "properties" : {
+          "code" : {
+            "pattern" : "[0-9]{6}",
+            "type" : "string"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "password" : {
+            "maxLength" : 72,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "password" ],
         "type" : "object"
       },
       "VehicleBrand" : {
@@ -560,6 +790,79 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/v1/admin/business-rules" : {
+      "get" : {
+        "operationId" : "listBusinessRules",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/BusinessRule"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "All rules: running, planned and ended",
+        "tags" : [ "Business rules, admin" ]
+      },
+      "post" : {
+        "operationId" : "changeBusinessRules",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BusinessRuleChanges"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/BusinessRule"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change rules from a day on. Either all changes are saved or none",
+        "tags" : [ "Business rules, admin" ]
+      }
+    },
+    "/api/v1/admin/business-rules/{id}" : {
+      "delete" : {
+        "operationId" : "removeBusinessRule",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Cancel a planned rule, or end a running rule for one service",
+        "tags" : [ "Business rules, admin" ]
+      }
+    },
     "/api/v1/admin/car-sharing/approvals" : {
       "get" : {
         "operationId" : "listPricingApprovals",
@@ -998,6 +1301,179 @@
         "tags" : [ "Vehicle catalogue, admin" ]
       }
     },
+    "/api/v1/auth/login" : {
+      "post" : {
+        "description" : "Send email and password first. The answer asks for a code, or gives the secret to set up an authenticator app. Then send all three.",
+        "operationId" : "loginStaff",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-App",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "PASSENGER_WEB", "OWNER_WEB", "ADMIN_WEB", "MOBILE" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StaffLoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LoginResult"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Log in as staff",
+        "tags" : [ "Login" ]
+      }
+    },
+    "/api/v1/auth/logout" : {
+      "post" : {
+        "operationId" : "logout",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-App",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "PASSENGER_WEB", "OWNER_WEB", "ADMIN_WEB", "MOBILE" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefreshRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Logged out"
+          }
+        },
+        "summary" : "End this session on the server",
+        "tags" : [ "Login" ]
+      }
+    },
+    "/api/v1/auth/otp/request" : {
+      "post" : {
+        "operationId" : "requestLoginCode",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginCodeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LoginCodeSent"
+                }
+              }
+            },
+            "description" : "Accepted"
+          }
+        },
+        "summary" : "Send a 6-digit code by SMS",
+        "tags" : [ "Login" ]
+      }
+    },
+    "/api/v1/auth/otp/verify" : {
+      "post" : {
+        "operationId" : "verifyLoginCode",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-App",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "PASSENGER_WEB", "OWNER_WEB", "ADMIN_WEB", "MOBILE" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginCodeCheck"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LoginResult"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Log in with the SMS code. A new number gets an account",
+        "tags" : [ "Login" ]
+      }
+    },
+    "/api/v1/auth/refresh" : {
+      "post" : {
+        "operationId" : "refreshSession",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-App",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "PASSENGER_WEB", "OWNER_WEB", "ADMIN_WEB", "MOBILE" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefreshRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LoginResult"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get a new access token. The refresh token is replaced each time",
+        "tags" : [ "Login" ]
+      }
+    },
     "/api/v1/car-sharing/status" : {
       "get" : {
         "operationId" : "getCarSharingStatus",
@@ -1034,6 +1510,52 @@
         },
         "summary" : "Public settings that every app loads at start",
         "tags" : [ "Configuration" ]
+      }
+    },
+    "/api/v1/me" : {
+      "get" : {
+        "operationId" : "getMe",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Me"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The account that is logged in",
+        "tags" : [ "My account" ]
+      },
+      "put" : {
+        "operationId" : "updateMe",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MeInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Me"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change the own name and language",
+        "tags" : [ "My account" ]
       }
     },
     "/api/v1/vehicle-catalogue/brands" : {

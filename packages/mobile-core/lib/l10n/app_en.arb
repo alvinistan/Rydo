@@ -23,5 +23,45 @@
   "errorBody": "Please try again. If it keeps happening, contact support.",
   "notFoundTitle": "Page not found",
   "notFoundBody": "The page may have moved or the link may be wrong.",
-  "goHome": "Go to the home page"
+  "goHome": "Go to the home page",
+  "signIn": "Sign in",
+  "signInOrRegister": "Sign in or register",
+  "signOut": "Sign out",
+  "phoneTitle": "What is your mobile number?",
+  "phoneHelp": "We will send a 6-digit code by SMS. New numbers get an account automatically.",
+  "phoneNumber": "Mobile number",
+  "sendCode": "Send code",
+  "codeTitle": "Enter the code",
+  "codeSentTo": "Sent to {phone}",
+  "@codeSentTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "changeNumber": "Change number",
+  "codeLabel": "6-digit code",
+  "codeWait": "You can ask for a new code in {seconds} seconds.",
+  "@codeWait": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "codeAgain": "Send a new code",
+  "confirm": "Confirm",
+  "errorPhone": "Enter a Sri Lankan mobile number, for example 077 123 4567.",
+  "errorCode": "The code is wrong or too old.",
+  "errorTooMany": "Too many attempts. Please wait and try again.",
+  "errorSms": "SMS messages cannot be sent now. Please try again later.",
+  "errorSuspended": "This account is suspended. Please contact support.",
+  "errorConnection": "Cannot reach the service. Please try again.",
+  "account": "My account",
+  "accountName": "Your name",
+  "accountLanguage": "Language for messages",
+  "save": "Save",
+  "saved": "Saved",
+  "errorName": "Enter your name."
 }

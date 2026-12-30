@@ -5,9 +5,12 @@ import 'package:dio/dio.dart' as transport;
 import 'exports.dart'
     as clients
     show
+        BusinessRulesAdminClient,
         CarSharingClient,
         CarSharingAdminClient,
         ConfigurationClient,
+        LoginClient,
+        MyAccountClient,
         VehicleCatalogueClient,
         VehicleCatalogueAdminClient;
 
@@ -26,6 +29,8 @@ final class MarketplaceApi {
   MarketplaceApi(this._client);
   final transport.Dio _client;
 
+  late final clients.BusinessRulesAdminClient businessRulesAdmin =
+      clients.BusinessRulesAdminClient(_client);
   late final clients.CarSharingClient carSharing = clients.CarSharingClient(
     _client,
   );
@@ -33,6 +38,10 @@ final class MarketplaceApi {
       clients.CarSharingAdminClient(_client);
   late final clients.ConfigurationClient configuration =
       clients.ConfigurationClient(_client);
+  late final clients.LoginClient login = clients.LoginClient(_client);
+  late final clients.MyAccountClient myAccount = clients.MyAccountClient(
+    _client,
+  );
   late final clients.VehicleCatalogueClient vehicleCatalogue =
       clients.VehicleCatalogueClient(_client);
   late final clients.VehicleCatalogueAdminClient vehicleCatalogueAdmin =

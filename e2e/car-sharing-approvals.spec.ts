@@ -1,15 +1,15 @@
 import { expect, test } from "@playwright/test";
-import { adminHeaders } from "./admin";
+import { loginAsAdmin } from "./people";
 
 const address = "http://localhost:5175/car-sharing/approvals";
 
 test("a visitor cannot see the approvals", async ({ page }) => {
   await page.goto(address);
-  await expect(page.getByRole("heading", { name: "Only for admins" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign in for staff" })).toBeVisible();
 });
 
 test.describe("as an admin", () => {
-  test.beforeEach(async ({ context }) => context.setExtraHTTPHeaders(adminHeaders()));
+  test.beforeEach(({ page }) => loginAsAdmin(page));
 
   test("a price opens only with both approvals, and closes when one ends", async ({ page, request }) => {
     const status = async () => (await request.get("http://localhost:8080/api/v1/car-sharing/status")).json();

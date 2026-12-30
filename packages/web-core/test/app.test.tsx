@@ -1,3 +1,4 @@
+import { parseMobileNumber } from "@marketplace/shared-types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -6,9 +7,11 @@ import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { appRoutes, type WebApp } from "../src/app";
+import { startSession } from "../src/session";
 import { changeLanguage, i18n, initialLanguage, startI18n } from "../src/i18n";
 
 const app: WebApp = {
+  id: "PASSENGER_WEB",
   name: "appPassenger",
   welcome: "passengerWelcome",
   navigation: [],
@@ -24,6 +27,7 @@ const app: WebApp = {
 };
 
 let backendUp: boolean;
+let answer: (path: string, request: Request) => Response | undefined | Promise<Response | undefined>;
 
 function open(path = "/") {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -38,11 +42,16 @@ function open(path = "/") {
 
 beforeEach(async () => {
   backendUp = true;
+  answer = () => undefined;
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: Request | string) => {
       if (!backendUp) throw new TypeError("Failed to fetch");
       const url = typeof input === "string" ? input : input.url;
+      if (typeof input !== "string") {
+        const own = await answer(new URL(url).pathname.replace("/api/v1", ""), input);
+        if (own) return own;
+      }
       return Response.json(
         url.includes("/config")
           ? { brandName: "Test Brand", languages: ["en", "ta", "si"], currency: "LKR", timeZone: "Asia/Colombo" }
@@ -88,6 +97,95 @@ describe("web app", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     open("/crash");
     expect(await screen.findByRole("heading", { name: "Something went wrong" })).toBeTruthy();
+  });
+});
+
+describe("login", () => {
+  const problem = (status: number, code: string) => Response.json({ code }, { status });
+  let sent: { path: string; body: unknown; app: string | null }[];
+  let valid: string;
+
+  beforeEach(async () => {
+    sent = [];
+    valid = "token-1";
+    let refreshes = 0;
+    answer = async (path, request) => {
+      if (path === "/auth/refresh") {
+        refreshes += 1;
+        return refreshes === 1 ? problem(401, "SESSION_ENDED") : Response.json({ next: "DONE", accessToken: valid });
+      }
+      if (path.startsWith("/auth/")) {
+        const text = await request.clone().text();
+        const body = text ? JSON.parse(text) : undefined;
+        sent.push({ path, body, app: request.headers.get("X-App") });
+        if (path === "/auth/otp/request") return Response.json({ resendAfterSeconds: 60, validForSeconds: 300 }, { status: 202 });
+        if (path === "/auth/otp/verify") {
+          return body.code === "123456" ? Response.json({ next: "DONE", accessToken: valid }) : problem(401, "CODE_WRONG");
+        }
+        return new Response(null, { status: 204 });
+      }
+      if (path === "/me") {
+        if (request.headers.get("Authorization") !== `Bearer ${valid}`) return problem(401, "UNAUTHENTICATED");
+        return Response.json({ id: "u1", phone: "+94771234567", fullName: "Kavitha", locale: "ta", roles: ["PASSENGER"] });
+      }
+      return undefined;
+    };
+    await startSession("PASSENGER_WEB");
+  });
+
+  async function logIn(code = "123456") {
+    await userEvent.click(await screen.findByRole("link", { name: "Sign in or register" }));
+    await userEvent.type(screen.getByLabelText("Mobile number"), "077 123-4567");
+    await userEvent.click(screen.getByRole("button", { name: "Send code" }));
+    await userEvent.type(await screen.findByLabelText("6-digit code"), code);
+    await userEvent.click(screen.getByRole("button", { name: "Confirm" }));
+  }
+
+  it("logs in with a code and signs out again", async () => {
+    open();
+    await logIn();
+    await userEvent.click(await screen.findByRole("link", { name: "My account" }));
+    expect((await screen.findByLabelText<HTMLInputElement>("Your name")).value).toBe("Kavitha");
+    await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    expect(await screen.findByRole("link", { name: "Sign in or register" })).toBeTruthy();
+    expect(sent).toEqual([
+      { path: "/auth/otp/request", body: { phone: "+94771234567", locale: "en" }, app: null },
+      { path: "/auth/otp/verify", body: { phone: "+94771234567", code: "123456", locale: "en" }, app: "PASSENGER_WEB" },
+      { path: "/auth/logout", body: undefined, app: "PASSENGER_WEB" },
+    ]);
+  });
+
+  it("gets a new token when the old one has run out", async () => {
+    open();
+    await logIn();
+    await screen.findByRole("link", { name: "My account" });
+    valid = "token-2";
+    await userEvent.click(screen.getByRole("link", { name: "My account" }));
+    expect(await screen.findByText("+94771234567")).toBeTruthy();
+  });
+
+  it("explains a wrong number and a wrong code", async () => {
+    open("/login");
+    await userEvent.type(screen.getByLabelText("Mobile number"), "0112345678");
+    await userEvent.click(screen.getByRole("button", { name: "Send code" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("077 123 4567");
+    expect(sent).toEqual([]);
+    await userEvent.clear(screen.getByLabelText("Mobile number"));
+    await logIn("999999");
+    expect((await screen.findByRole("alert")).textContent).toBe("The code is wrong or too old.");
+  });
+});
+
+describe("parseMobileNumber", () => {
+  it.each([
+    ["077 123 4567", "+94771234567"],
+    ["771234567", "+94771234567"],
+    ["+94 (77) 123-4567", "+94771234567"],
+    ["0094771234567", "+94771234567"],
+    ["0112345678", undefined],
+    ["07712345", undefined],
+  ])("%s gives %s", (text, expected) => {
+    expect(parseMobileNumber(text)).toBe(expected);
   });
 });
 

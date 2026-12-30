@@ -1,6 +1,6 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-/// Keeps the refresh token in storage encrypted by the Android Keystore. Login uses it from Phase 3.
+/// Keeps the refresh token in storage encrypted by the Android Keystore.
 class SessionStore {
   const SessionStore([this._storage = const FlutterSecureStorage()]);
 

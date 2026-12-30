@@ -67,6 +67,16 @@ marketplace:
   security:
     # Signs access tokens, at least 32 characters. Without it a random one is made at each start.
     token-secret: ${TOKEN_SECRET:}
+    # Encrypts the authenticator secrets of staff, at least 32 characters. Staff cannot log in without it.
+    data-key: ${DATA_KEY:}
+  # Creates the first admin at start, if there is none yet. Remove both after the first login.
+  first-admin:
+    email: ${FIRST_ADMIN_EMAIL:}
+    password: ${FIRST_ADMIN_PASSWORD:}
+  sms:
+    # none, or file for development and tests: messages are then written to a file and not sent.
+    provider: ${SMS_PROVIDER:none}
+    file: ${SMS_FILE:/tmp/marketplace-sms.log}
   brand:
     name: ${BRAND_NAME:Marketplace}
     logo-url: ${BRAND_LOGO_URL:}

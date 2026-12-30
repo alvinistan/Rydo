@@ -6,7 +6,7 @@
   "vehiclecatalog": {"layer": "Vehicles", "tables": ["vehicle_brands", "vehicle_categories", "vehicle_models", "vehicle_variants", "vehicle_features"], "uses": [], "owns": "Reference data on brands, models, variants, features"},
   "vehicles": {"layer": "Vehicles", "tables": ["vehicles", "vehicle_feature_values", "vehicle_seat_layouts", "vehicle_seats", "vehicle_images", "vehicle_documents", "vehicle_driver_assignments", "occupancies"], "uses": ["owners", "drivers", "vehiclecatalog"], "owns": "Individual vehicles, layouts, documents, main and backup drivers, and the one calendar of vans, cars and drivers"},
   "vehicleverification": {"layer": "Vehicles", "tables": ["vehicle_verification_history"], "uses": ["vehicles"], "owns": "The review workflow and the verified capacity decision"},
-  "businessrules": {"layer": "Shared", "tables": ["business_rules"], "uses": ["owners"], "owns": "Commission, cancellation, payout, cash and transfer rules with their dates"},
+  "businessrules": {"layer": "Shared", "tables": ["business_rules"], "uses": ["owners", "users"], "owns": "Commission, cancellation, payout, cash and transfer rules with their dates"},
   "locations": {"layer": "Places", "tables": ["locations"], "uses": ["owners"], "owns": "Provinces to stops, autocomplete, spatial search"},
   "routes": {"layer": "Places", "tables": ["routes", "route_stops"], "uses": ["locations"], "owns": "Routes, distance, travel time, map provider adapter"},
   "pricing": {"layer": "Selling", "tables": [], "uses": ["routes", "businessrules"], "owns": "Fare calculation and refund amounts"},
@@ -25,7 +25,7 @@
   "reviews": {"layer": "Travel", "tables": ["reviews"], "uses": ["users", "owners", "bookings"], "owns": "Ratings and moderation"},
   "support": {"layer": "Travel", "tables": ["support_tickets", "support_messages"], "uses": ["users", "trips", "bookings"], "owns": "Tickets, disputes, emergencies"},
   "notifications": {"layer": "Platform", "tables": ["notifications", "notification_templates"], "uses": ["users", "owners", "drivers", "vehicleverification", "trips", "bookings", "privatehire", "payments", "refunds", "settlements", "carsharing"], "owns": "Templates, delivery, in-app inbox. Uses other modules only for their event types"},
-  "identity": {"layer": "Platform", "tables": ["roles", "user_roles", "otp_challenges", "refresh_tokens"], "uses": ["users", "notifications"], "owns": "OTP, login, tokens, roles. No other module calls it"},
+  "identity": {"layer": "Platform", "tables": ["roles", "user_roles", "otp_challenges", "refresh_tokens", "second_factors", "rate_limits"], "uses": ["users", "notifications"], "owns": "SMS codes, login, second factor of staff, sessions, roles. No other module calls it"},
   "audit": {"layer": "Platform", "tables": ["audit_logs", "status_history"], "uses": [], "owns": "Implements the audit interface from common"},
   "admin": {"layer": "Platform", "tables": ["system_settings"], "uses": ["users", "owners", "drivers", "vehicles", "trips", "bookings", "payments", "refunds", "settlements", "support", "audit", "businessrules", "carsharing"], "owns": "Dashboard figures, reports, settings. Writes always go through the owning module"}
 }

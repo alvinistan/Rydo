@@ -1,6 +1,6 @@
 # Test plan
 
-First version, Phase 1.
+Updated in Phase 3.
 
 | Level | Tool | Where | Runs against |
 |---|---|---|---|

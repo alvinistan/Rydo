@@ -4,6 +4,41 @@
  */
 
 export interface paths {
+    "/api/v1/admin/business-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All rules: running, planned and ended */
+        get: operations["listBusinessRules"];
+        put?: never;
+        /** Change rules from a day on. Either all changes are saved or none */
+        post: operations["changeBusinessRules"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/business-rules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancel a planned rule, or end a running rule for one service */
+        delete: operations["removeBusinessRule"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/car-sharing/approvals": {
         parameters: {
             query?: never;
@@ -226,6 +261,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Log in as staff
+         * @description Send email and password first. The answer asks for a code, or gives the secret to set up an authenticator app. Then send all three.
+         */
+        post: operations["loginStaff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End this session on the server */
+        post: operations["logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/otp/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a 6-digit code by SMS */
+        post: operations["requestLoginCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/otp/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Log in with the SMS code. A new number gets an account */
+        post: operations["verifyLoginCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Get a new access token. The refresh token is replaced each time */
+        post: operations["refreshSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/car-sharing/status": {
         parameters: {
             query?: never;
@@ -253,6 +376,24 @@ export interface paths {
         /** Public settings that every app loads at start */
         get: operations["getConfig"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The account that is logged in */
+        get: operations["getMe"];
+        /** Change the own name and language */
+        put: operations["updateMe"];
         post?: never;
         delete?: never;
         options?: never;
@@ -349,12 +490,88 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        BusinessRule: {
+            /** @description Empty for the starting rules */
+            changedBy?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: uuid */
+            id: string;
+            key: string;
+            productType?: string;
+            reason?: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** @enum {string} */
+            status: "CURRENT" | "PLANNED" | "ENDED";
+            value: {
+                [key: string]: unknown;
+            };
+        };
+        BusinessRuleChange: {
+            key: string;
+            value: {
+                [key: string]: unknown;
+            };
+        };
+        BusinessRuleChanges: {
+            changes: components["schemas"]["BusinessRuleChange"][];
+            reason?: string;
+            /** @enum {string} */
+            scope: "EVERYONE" | "SEAT_RESERVATION" | "FULL_VAN_HIRE";
+            /**
+             * Format: date
+             * @description In Sri Lanka time. Today means from now on
+             */
+            startsOn: string;
+        };
         /** @enum {string} */
         CarSharingPricingMethod: "COST_SHARING" | "FIXED_PRICE";
         CarSharingStatus: {
             /** @description False while no way of charging is approved. Then nobody can search, publish or book. */
             open: boolean;
             pricingMethods: components["schemas"]["CarSharingPricingMethod"][];
+        };
+        LoginCodeCheck: {
+            code: string;
+            /** @description Language of a new account */
+            locale: string;
+            phone: string;
+        };
+        LoginCodeRequest: {
+            locale: string;
+            /** @example +94771234567 */
+            phone: string;
+        };
+        LoginCodeSent: {
+            /** Format: int64 */
+            resendAfterSeconds: number;
+            /** Format: int64 */
+            validForSeconds: number;
+        };
+        LoginResult: {
+            accessToken?: string;
+            /** Format: int64 */
+            expiresInSeconds?: number;
+            /** @enum {string} */
+            next: "DONE" | "ENTER_CODE" | "SET_UP_AUTHENTICATOR";
+            /** @description Only for mobile apps */
+            refreshToken?: string;
+            setupSecret?: string;
+            setupUri?: string;
+        };
+        Me: {
+            email?: string;
+            fullName?: string;
+            /** Format: uuid */
+            id: string;
+            locale: string;
+            phone?: string;
+            roles: string[];
+        };
+        MeInput: {
+            fullName: string;
+            locale: string;
         };
         PricingApproval: {
             approvedBy: string;
@@ -418,6 +635,16 @@ export interface components {
             supportEmail?: string;
             /** @example Asia/Colombo */
             timeZone: string;
+        };
+        /** @description Only mobile apps send it */
+        RefreshRequest: {
+            refreshToken?: string;
+        };
+        StaffLoginRequest: {
+            code?: string;
+            /** Format: email */
+            email: string;
+            password: string;
         };
         VehicleBrand: {
             active: boolean;
@@ -556,6 +783,70 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listBusinessRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessRule"][];
+                };
+            };
+        };
+    };
+    changeBusinessRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BusinessRuleChanges"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessRule"][];
+                };
+            };
+        };
+    };
+    removeBusinessRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listPricingApprovals: {
         parameters: {
             query?: never;
@@ -896,6 +1187,132 @@ export interface operations {
             };
         };
     };
+    loginStaff: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-App": "PASSENGER_WEB" | "OWNER_WEB" | "ADMIN_WEB" | "MOBILE";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffLoginRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResult"];
+                };
+            };
+        };
+    };
+    logout: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-App": "PASSENGER_WEB" | "OWNER_WEB" | "ADMIN_WEB" | "MOBILE";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RefreshRequest"];
+            };
+        };
+        responses: {
+            /** @description Logged out */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    requestLoginCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginCodeSent"];
+                };
+            };
+        };
+    };
+    verifyLoginCode: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-App": "PASSENGER_WEB" | "OWNER_WEB" | "ADMIN_WEB" | "MOBILE";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginCodeCheck"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResult"];
+                };
+            };
+        };
+    };
+    refreshSession: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-App": "PASSENGER_WEB" | "OWNER_WEB" | "ADMIN_WEB" | "MOBILE";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RefreshRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResult"];
+                };
+            };
+        };
+    };
     getCarSharingStatus: {
         parameters: {
             query?: never;
@@ -932,6 +1349,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicConfig"];
+                };
+            };
+        };
+    };
+    getMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+        };
+    };
+    updateMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
                 };
             };
         };

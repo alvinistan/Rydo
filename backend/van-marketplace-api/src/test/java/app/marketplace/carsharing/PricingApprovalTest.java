@@ -53,7 +53,7 @@ class PricingApprovalTest {
 
     @BeforeEach
     void createAdmin() {
-        admin = jdbc.sql("INSERT INTO users (phone) VALUES ('+94770000002') RETURNING id").query(UUID.class).single();
+        admin = jdbc.sql("INSERT INTO users (phone) VALUES ('+94770000003') RETURNING id").query(UUID.class).single();
     }
 
     @Test

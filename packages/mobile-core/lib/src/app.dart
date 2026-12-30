@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/texts.dart';
+import 'account_screen.dart';
 import 'backend.dart';
 import 'home_screen.dart';
 import 'language.dart';
+import 'login_screen.dart';
 import 'theme.dart';
 
 /// What differs between the passenger and the driver app.
@@ -46,6 +48,8 @@ class _MobileAppRootState extends ConsumerState<MobileAppRoot> {
     initialLocation: widget.initialLocation,
     routes: [
       GoRoute(path: '/', builder: (_, _) => HomeScreen(widget.app)),
+      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(path: '/account', builder: (_, _) => const AccountScreen()),
       ...widget.app.routes,
     ],
     errorBuilder: (_, _) => const NotFoundScreen(),

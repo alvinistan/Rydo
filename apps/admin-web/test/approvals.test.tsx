@@ -1,4 +1,4 @@
-import { appRoutes, changeLanguage, i18n, startI18n } from "@marketplace/web-core";
+import { appRoutes, changeLanguage, i18n, startI18n, startSession } from "@marketplace/web-core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -56,6 +56,7 @@ beforeEach(async () => {
     "fetch",
     vi.fn(async (request: Request) => {
       const path = new URL(request.url).pathname;
+      if (path.endsWith("/auth/refresh")) return Response.json({ next: "DONE", accessToken: "admin-token" });
       if (path.endsWith("/config")) return Response.json({ brandName: "Test Brand" });
       if (request.method === "GET") return Response.json(data);
       sent.push({ path, body: await request.clone().json() });
@@ -64,6 +65,7 @@ beforeEach(async () => {
   );
   await startI18n();
   await changeLanguage("en");
+  await startSession("ADMIN_WEB");
 });
 
 it("starts with both ways to set a price switched off", async () => {
