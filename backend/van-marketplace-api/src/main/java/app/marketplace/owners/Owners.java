@@ -17,15 +17,19 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class Owners {
 
-    /** A company. Its data belongs to the account {@code userId} alone. */
-    public record Owner(UUID id, UUID userId, String displayName, String status) {
+    /**
+     * A company. Its data belongs to the account {@code userId} alone.
+     *
+     * @param carSharingOnly registered without an address, to share a private car. Such an owner cannot offer van trips.
+     */
+    public record Owner(UUID id, UUID userId, String displayName, String status, boolean carSharingOnly) {
 
         public boolean isVerified() {
             return status.equals("VERIFIED");
         }
     }
 
-    private static final String SELECT = "SELECT id, user_id, display_name, verification_status AS status FROM owners WHERE ";
+    private static final String SELECT = "SELECT id, user_id, display_name, verification_status AS status, car_sharing_only FROM owners WHERE ";
 
     private final JdbcClient jdbc;
 
@@ -54,6 +58,16 @@ public class Owners {
             throw new ApiException(HttpStatus.FORBIDDEN, "COMPANY_SUSPENDED", "This company is suspended. Please contact support.");
         }
         return owner;
+    }
+
+    /** @param status PENDING, VERIFIED or REJECTED */
+    public record BankAccount(UUID id, String status) {}
+
+    /** The newest bank account. An approved one counts before a newer one. */
+    public Optional<BankAccount> bankAccount(UUID ownerId) {
+        return jdbc.sql("""
+                SELECT id, status FROM owner_bank_accounts WHERE owner_id = ? AND status <> 'REPLACED' ORDER BY status <> 'VERIFIED', created_at DESC LIMIT 1
+                """).param(ownerId).query(BankAccount.class).optional();
     }
 
     public Map<UUID, String> names(Collection<UUID> ids) {

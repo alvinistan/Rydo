@@ -13,6 +13,7 @@ class Company {
     required this.bankAccounts,
     this.businessName,
     this.businessRegistrationNumber,
+    required this.carSharingOnly,
     required this.displayName,
     required this.documents,
     required this.fullName,
@@ -41,6 +42,7 @@ class Company {
     businessRegistrationNumber: json.containsKey("businessRegistrationNumber")
         ? json["businessRegistrationNumber"] as String
         : null,
+    carSharingOnly: json["carSharingOnly"] as bool,
     displayName: json["displayName"] as String,
     documents: (json["documents"] as List<Object?>)
         .map((item) => Document.fromJson(item as Map<String, Object?>))
@@ -70,6 +72,8 @@ class Company {
 
   final String? businessRegistrationNumber;
 
+  final bool carSharingOnly;
+
   final String displayName;
 
   final List<Document> documents;
@@ -97,6 +101,7 @@ class Company {
     "bankAccounts",
     "businessName",
     "businessRegistrationNumber",
+    "carSharingOnly",
     "displayName",
     "documents",
     "fullName",
@@ -119,6 +124,7 @@ class Company {
     if (this.businessName != null) "businessName": this.businessName,
     if (this.businessRegistrationNumber != null)
       "businessRegistrationNumber": this.businessRegistrationNumber,
+    "carSharingOnly": this.carSharingOnly,
     "displayName": this.displayName,
     "documents": this.documents.map((item) => item.toJson()).toList(),
     "fullName": this.fullName,

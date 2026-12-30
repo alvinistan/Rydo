@@ -1,8 +1,7 @@
 import { Button } from "@marketplace/design-system";
-import { api, Failure, Field, Waiting } from "@marketplace/web-core";
+import { api, Failure, Field, useCatalogue, useChange, type Vehicle, type VehicleInput, Waiting } from "@marketplace/web-core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useCatalogue, useChange, type Vehicle, type VehicleInput } from "./api";
 
 const errors = {
   REGISTRATION_IN_USE: "errorPlateUsed",

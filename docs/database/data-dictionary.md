@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-97 tables, grouped by owning module. Only the owning module writes to a table.
+98 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -77,6 +77,7 @@ The company account of a van owner, also for a person with one van. It holds any
 | contact_phone | text | no |  |  |  |
 | address | text | yes |  |  |  |
 | town | text | yes |  |  |  |
+| car_sharing_only | boolean | no | `false` |  | Registered only to share a private car, so the address and its proof were not asked for. Such an owner cannot offer van trips. |
 | verification_status | text | no | `'DRAFT'::text` |  |  |
 | submitted_at | timestamp with time zone | yes |  |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
@@ -1319,22 +1320,19 @@ Each time an admin opened or closed Car Sharing. The newest row counts, and with
 
 ### cs_owner_profiles
 
-Permission of one owner to offer shared cars. Identity, licence and bank account are checked once, in owners, drivers and owner_bank_accounts.
+Permission of one owner to offer shared cars. Identity, licence, photo and bank account are checked once, in owners, drivers and owner_bank_accounts.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | owner_id | uuid | no |  | PK; FK owners |  |
-| photo_key | text | no |  |  |  |
-| about | text | yes |  |  |  |
 | status | text | no | `'PENDING'::text` |  |  |
 | reason | text | yes |  |  |  |
 | decided_by | uuid | yes |  | FK users |  |
 | decided_at | timestamp with time zone | yes |  |  |  |
-| created_at | timestamp with time zone | no | `now()` |  |  |
+| submitted_at | timestamp with time zone | no | `now()` |  |  |
 
 - Check: `CHECK (((status = 'PENDING'::text) OR ((decided_by IS NOT NULL) AND (decided_at IS NOT NULL))))`
 - Check: `CHECK (((status = ANY (ARRAY['PENDING'::text, 'VERIFIED'::text])) OR (reason IS NOT NULL)))`
-- Check: `CHECK ((length(about) <= 500))`
 - Check: `CHECK ((status = ANY (ARRAY['PENDING'::text, 'MORE_INFO'::text, 'VERIFIED'::text, 'REJECTED'::text, 'SUSPENDED'::text])))`
 
 ### cs_vehicle_approvals
@@ -1350,13 +1348,28 @@ Permission of one car for Car Sharing, on top of the normal vehicle check. The n
 | reason | text | yes |  |  |  |
 | decided_by | uuid | yes |  | FK users |  |
 | decided_at | timestamp with time zone | yes |  |  |  |
-| created_at | timestamp with time zone | no | `now()` |  |  |
+| submitted_at | timestamp with time zone | no | `now()` |  |  |
 
 - Check: `CHECK (((status <> 'VERIFIED'::text) OR (max_shared_seats IS NOT NULL)))`
 - Check: `CHECK (((status = 'PENDING'::text) OR ((decided_by IS NOT NULL) AND (decided_at IS NOT NULL))))`
 - Check: `CHECK (((status = ANY (ARRAY['PENDING'::text, 'VERIFIED'::text])) OR (reason IS NOT NULL)))`
 - Check: `CHECK ((max_shared_seats > 0))`
 - Check: `CHECK ((status = ANY (ARRAY['PENDING'::text, 'MORE_INFO'::text, 'VERIFIED'::text, 'REJECTED'::text, 'SUSPENDED'::text])))`
+
+### cs_check_history
+
+Every step of the checks for Car Sharing. Without a vehicle, the row is about the owner. Append-only.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | bigint | no |  | PK |  |
+| owner_id | uuid | no |  | FK owners; FK vehicles |  |
+| vehicle_id | uuid | yes |  | FK vehicles |  |
+| from_status | text | yes |  |  |  |
+| to_status | text | no |  |  |  |
+| reason | text | yes |  |  |  |
+| decided_by | uuid | yes |  | FK users |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
 
 ### cs_trip_plans
 
@@ -1631,7 +1644,7 @@ Whom to inform in an emergency. Never shown to other travellers.
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | user_id | uuid | no |  | PK; FK users |  |
-| full_name | text | no |  |  |  |
+| full_name | text | yes |  |  |  |
 | phone | text | no |  |  |  |
 | updated_at | timestamp with time zone | no | `now()` |  |  |
 

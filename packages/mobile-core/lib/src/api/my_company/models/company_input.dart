@@ -4,31 +4,40 @@ import 'company_input_type.dart';
 
 class CompanyInput {
   const CompanyInput({
-    required this.address,
+    /// Needed unless carSharingOnly
+    this.address,
 
     /// Shown to passengers. Without it, the full name is shown
     this.businessName,
     this.businessRegistrationNumber,
 
+    /// A private person who only shares a car. No address and no proof of it are needed, and no van trips are possible
+    this.carSharingOnly,
+
     /// As on the identity card
     required this.fullName,
     required this.identityNumber,
-    required this.town,
+
+    /// Needed unless carSharingOnly
+    this.town,
     required this.type,
     this.additionalProperties = const {},
   });
 
   factory CompanyInput.fromJson(Map<String, Object?> json) => CompanyInput(
-    address: json["address"] as String,
+    address: json.containsKey("address") ? json["address"] as String : null,
     businessName: json.containsKey("businessName")
         ? json["businessName"] as String
         : null,
     businessRegistrationNumber: json.containsKey("businessRegistrationNumber")
         ? json["businessRegistrationNumber"] as String
         : null,
+    carSharingOnly: json.containsKey("carSharingOnly")
+        ? json["carSharingOnly"] as bool
+        : null,
     fullName: json["fullName"] as String,
     identityNumber: json["identityNumber"] as String,
-    town: json["town"] as String,
+    town: json.containsKey("town") ? json["town"] as String : null,
     type: CompanyInputType.fromJson(json["type"]),
     additionalProperties: {
       for (final entry in json.entries)
@@ -36,19 +45,24 @@ class CompanyInput {
     },
   );
 
-  final String address;
+  /// Needed unless carSharingOnly
+  final String? address;
 
   /// Shown to passengers. Without it, the full name is shown
   final String? businessName;
 
   final String? businessRegistrationNumber;
 
+  /// A private person who only shares a car. No address and no proof of it are needed, and no van trips are possible
+  final bool? carSharingOnly;
+
   /// As on the identity card
   final String fullName;
 
   final String identityNumber;
 
-  final String town;
+  /// Needed unless carSharingOnly
+  final String? town;
 
   final CompanyInputType type;
 
@@ -56,6 +70,7 @@ class CompanyInput {
     "address",
     "businessName",
     "businessRegistrationNumber",
+    "carSharingOnly",
     "fullName",
     "identityNumber",
     "town",
@@ -67,13 +82,14 @@ class CompanyInput {
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
-    "address": this.address,
+    if (this.address != null) "address": this.address,
     if (this.businessName != null) "businessName": this.businessName,
     if (this.businessRegistrationNumber != null)
       "businessRegistrationNumber": this.businessRegistrationNumber,
+    if (this.carSharingOnly != null) "carSharingOnly": this.carSharingOnly,
     "fullName": this.fullName,
     "identityNumber": this.identityNumber,
-    "town": this.town,
+    if (this.town != null) "town": this.town,
     "type": this.type.toJson(),
   };
 }

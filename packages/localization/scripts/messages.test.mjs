@@ -6,7 +6,7 @@ import { read, target, toArb } from "./generate-arb.mjs";
 const scripts = { ta: /\p{Script=Tamil}/u, si: /\p{Script=Sinhala}/u };
 const placeholders = (text) => (text.match(/\{\w+\}/g) ?? []).sort();
 
-for (const [language, script] of Object.entries(scripts)) for (const file of ["", "owner.", "admin."]) {
+for (const [language, script] of Object.entries(scripts)) for (const file of ["", "owner.", "admin.", "car-sharing."]) {
   test(`${file}${language} has every text, in its own script, with the same placeholders`, () => {
     const en = read(`${file}en`);
     const other = read(`${file}${language}`);
@@ -19,7 +19,7 @@ for (const [language, script] of Object.entries(scripts)) for (const file of [""
 }
 
 test("no text is in two files", () => {
-  const keys = ["en", "owner.en", "admin.en"].flatMap((file) => Object.keys(read(file)));
+  const keys = ["en", "owner.en", "admin.en", "car-sharing.en"].flatMap((file) => Object.keys(read(file)));
   assert.deepEqual(keys.filter((key, i) => keys.indexOf(key) !== i), []);
 });
 

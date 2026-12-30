@@ -166,5 +166,6 @@
   "errorPicture": "This picture cannot be read. Try another one.",
   "errorBankWaiting": "We are still checking your last bank account.",
   "errorCompanySuspended": "This company is suspended. Please contact support.",
-  "errorManySeats": "There are more seats than this vehicle may have."
+  "errorManySeats": "There are more seats than this vehicle may have.",
+  "ownAddVans": "You are registered to share a car. To offer vans too, edit your details, add your address and send its proof. We then check your registration again."
 }

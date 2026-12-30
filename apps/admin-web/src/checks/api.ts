@@ -6,10 +6,12 @@ type Schemas = components["schemas"];
 export type CompanyCheck = Schemas["CompanyCheck"];
 export type VehicleCheck = Schemas["VehicleCheck"];
 export type DriverCheck = Schemas["DriverCheck"];
+export type CarOwnerCheck = Schemas["CarOwnerCheck"];
+export type SharedCarCheck = Schemas["SharedCarCheck"];
 export type BankAccountCheck = Schemas["BankAccountCheck"];
 export type Paper = Schemas["Document"];
 export type HistoryEntry = Schemas["CheckHistoryEntry"];
-export type CheckKind = "companies" | "vehicles" | "drivers" | "bank-accounts";
+export type CheckKind = "companies" | "vehicles" | "drivers" | "bank-accounts" | "car-owners" | "shared-cars";
 
 /** One line in a list, the same for everything that is checked. */
 export interface Item {
@@ -27,7 +29,7 @@ const lists: Record<CheckKind, (signal: AbortSignal) => Promise<Item[]>> = {
     ((await api.GET("/api/v1/admin/owners", { signal })).data ?? []).map((c) => ({
       id: c.id,
       title: c.displayName,
-      detail: `${c.town}, ${c.phone}`,
+      detail: [c.town, c.phone].filter(Boolean).join(", "),
       status: c.status,
       renewal: false,
       sentAt: c.submittedAt,
@@ -58,6 +60,24 @@ const lists: Record<CheckKind, (signal: AbortSignal) => Promise<Item[]>> = {
       status: b.status,
       renewal: false,
       sentAt: b.sentAt,
+    })),
+  "car-owners": async (signal) =>
+    ((await api.GET("/api/v1/admin/car-sharing/owners", { signal })).data ?? []).map((o) => ({
+      id: o.id,
+      title: o.name,
+      detail: "",
+      status: o.status,
+      renewal: false,
+      sentAt: o.submittedAt,
+    })),
+  "shared-cars": async (signal) =>
+    ((await api.GET("/api/v1/admin/car-sharing/cars", { signal })).data ?? []).map((c) => ({
+      id: c.id,
+      title: `${c.title}, ${c.registrationNumber}`,
+      detail: c.owner,
+      status: c.status,
+      renewal: false,
+      sentAt: c.submittedAt,
     })),
 };
 

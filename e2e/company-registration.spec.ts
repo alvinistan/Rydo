@@ -1,32 +1,8 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { loginAsAdmin, loginWithSms, query } from "./people";
+import { ADMIN, decide, expectToFitAPhone, menu, NEXT_YEAR, upload, uploadPhotos } from "./registration";
 
 const OWNER = "http://localhost:5174";
-const ADMIN = "http://localhost:5175";
-const NEXT_YEAR = `${new Date().getFullYear() + 1}-12-30`;
-
-/** A real picture, because the server looks inside every file. */
-async function picture(page: Page) {
-  return { name: "photo.jpg", mimeType: "image/jpeg", buffer: await page.screenshot({ type: "jpeg", quality: 40 }) };
-}
-
-async function upload(page: Page, type: string, ends?: string) {
-  const paper = page.getByTestId(`paper-${type}`);
-  if (ends) await paper.getByLabel(/^Date on which it ends/).fill(ends);
-  await paper.locator("input[type=file]").setInputFiles(await picture(page));
-  await expect(paper.getByText("Received")).toBeVisible();
-}
-
-const menu = (page: Page, name: string) => page.getByRole("navigation").getByRole("link", { name, exact: true }).click();
-
-async function decide(admin: Page, list: string, name: string, choice: string, enter?: () => Promise<unknown>) {
-  await admin.goto(`${ADMIN}/${list}`);
-  await admin.getByRole("link", { name }).click();
-  await admin.getByRole("radio", { name: choice }).check();
-  await enter?.();
-  await admin.getByRole("button", { name: "Save decision" }).click();
-  await expect(admin.getByText("Saved", { exact: true })).toBeVisible();
-}
 
 test("a company registers with its bank account, van and driver, and an admin checks everything", async ({ page, browser }) => {
   test.setTimeout(120_000);
@@ -81,12 +57,7 @@ test("a company registers with its bank account, van and driver, and an admin ch
   await upload(page, "REGISTRATION");
   await upload(page, "INSURANCE", NEXT_YEAR);
   await upload(page, "REVENUE_LICENCE", NEXT_YEAR);
-  const photo = await picture(page);
-  for (const view of ["Front", "Back", "Left side", "Right side", "Inside, front", "Inside, seats"]) {
-    const input = page.getByRole("button", { name: `Upload: ${view}`, exact: true }).locator("xpath=preceding-sibling::input[1]");
-    await input.setInputFiles(photo);
-    await expect(page.getByRole("button", { name: `Send a new one: ${view}`, exact: true })).toBeVisible();
-  }
+  await uploadPhotos(page);
   await page.getByRole("button", { name: /^Seat 1,/ }).click();
   await page.getByRole("button", { name: "Save layout" }).click();
   await expect(page.getByRole("button", { name: /^Seat 1, .*[Ll]adies/ })).toBeVisible();
@@ -159,15 +130,6 @@ test("a company registers with its bank account, van and driver, and an admin ch
 
   // Every page fits a phone in every language
   await card.click();
-  await page.setViewportSize({ width: 360, height: 740 });
   const paths = [new URL(page.url()).pathname, "/", "/registration", "/bank-account", "/vehicles", "/drivers"];
-  for (const path of paths) {
-    await page.goto(`${OWNER}${path}`);
-    await expect(page.locator("main h1")).toBeVisible();
-    for (const language of ["ta", "si", "en"]) {
-      await page.locator("header select").selectOption(language);
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      expect(overflow, `${path} ${language}`).toBe(0);
-    }
-  }
+  await expectToFitAPhone(page, OWNER, paths);
 });

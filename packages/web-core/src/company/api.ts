@@ -1,6 +1,7 @@
 import type { components, paths } from "@marketplace/api-client";
-import { api, fileBody } from "@marketplace/web-core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { fileBody } from "../files";
+import { api } from "../session";
 
 type Schemas = components["schemas"];
 export type Company = Schemas["Company"];
@@ -8,6 +9,7 @@ export type Vehicle = Schemas["Vehicle"];
 export type VehicleInput = Schemas["VehicleInput"];
 export type Driver = Schemas["Driver"];
 export type DriverProfile = Schemas["DriverProfile"];
+export type CarOwner = Schemas["CarOwner"];
 export type Paper = Schemas["Document"];
 export type SeatPlace = Schemas["VehicleSeatInput"];
 export type PhotoView = Vehicle["photos"][number];
@@ -16,6 +18,7 @@ const COMPANY = ["company"];
 const VEHICLES = ["vehicles"];
 const DRIVERS = ["drivers"];
 const ME_AS_DRIVER = ["driver-profile"];
+const CAR_SHARING = ["car-sharing-owner"];
 
 /** Null when the person has not registered a company yet. */
 export function useCompany() {
@@ -56,11 +59,26 @@ export const useDrivers = (enabled = true) =>
     enabled,
   });
 
-/** The owner as a driver of the own company. */
+/** The person as a driver, or null. */
 export const useDriverProfile = () =>
   useQuery<DriverProfile | null>({
     queryKey: ME_AS_DRIVER,
-    queryFn: async ({ signal }) => (await api.GET("/api/v1/driver/profile", { signal })).data ?? null,
+    queryFn: async ({ signal }) => {
+      try {
+        return (await api.GET("/api/v1/driver/profile", { signal })).data ?? null;
+      } catch (error) {
+        if (hasCode(error, "NOT_A_DRIVER")) return null;
+        throw error;
+      }
+    },
+    retry: false,
+  });
+
+/** The registration for Car Sharing. Its state is DRAFT for people who have not started. */
+export const useCarSharing = () =>
+  useQuery<CarOwner | null>({
+    queryKey: CAR_SHARING,
+    queryFn: async ({ signal }) => (await api.GET("/api/v1/car-sharing/owner", { signal })).data ?? null,
     retry: false,
   });
 
@@ -85,7 +103,8 @@ export function useChange<Input = void, Output = unknown>(change: (input: Input)
   const queries = useQueryClient();
   return useMutation({
     mutationFn: change,
-    onSuccess: () => Promise.all([COMPANY, VEHICLES, DRIVERS, ME_AS_DRIVER].map((queryKey) => queries.invalidateQueries({ queryKey }))),
+    // Also after an error, because a change can have several steps.
+    onSettled: () => Promise.all([COMPANY, VEHICLES, DRIVERS, ME_AS_DRIVER, CAR_SHARING].map((queryKey) => queries.invalidateQueries({ queryKey }))),
   });
 }
 

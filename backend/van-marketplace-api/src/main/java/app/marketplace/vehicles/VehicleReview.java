@@ -30,6 +30,12 @@ public class VehicleReview {
               AND EXISTS (SELECT 1 FROM vehicle_documents p WHERE p.vehicle_id = v.id AND p.status = 'PENDING')))
             """;
 
+    private static final String ITEMS = """
+            SELECT * FROM (SELECT v.id, v.variant_id, v.owner_id, v.registration_number, v.declared_passenger_seats::int AS declared_seats,
+                v.verified_passenger_seats::int AS verified_seats, v.verification_status, v.operating_status, %s AS waits, v.submitted_at,
+                '' AS title, '' AS company FROM vehicles v WHERE %%s) x
+            """.formatted(WAITS);
+
     private final JdbcClient jdbc;
     private final Vehicles vehicles;
     private final Owners owners;
@@ -64,12 +70,16 @@ public class VehicleReview {
     /** Those that wait come first. */
     @Transactional(readOnly = true)
     public List<Item> list() {
-        var items = jdbc.sql("""
-                SELECT * FROM (SELECT v.id, v.variant_id, v.owner_id, v.registration_number, v.declared_passenger_seats::int AS declared_seats,
-                    v.verified_passenger_seats::int AS verified_seats, v.verification_status, v.operating_status, %s AS waits, v.submitted_at,
-                    '' AS title, '' AS company FROM vehicles v WHERE v.verification_status <> 'DRAFT') x
-                ORDER BY NOT waits, submitted_at LIMIT 500
-                """.formatted(WAITS)).query(Item.class).list();
+        return items(jdbc.sql(ITEMS.formatted("v.verification_status <> 'DRAFT'") + "ORDER BY NOT waits, submitted_at LIMIT 500"));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Item> list(Collection<UUID> ids) {
+        return ids.isEmpty() ? List.of() : items(jdbc.sql(ITEMS.formatted("v.id IN (:ids)")).param("ids", ids));
+    }
+
+    private List<Item> items(JdbcClient.StatementSpec query) {
+        var items = query.query(Item.class).list();
         var models = catalogue.models(items.stream().map(Item::variantId).distinct().toList());
         var names = owners.names(items.stream().map(Item::ownerId).distinct().toList());
         return items.stream().map(item -> item.named(models.get(item.variantId).title(), names.get(item.ownerId))).toList();

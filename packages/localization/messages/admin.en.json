@@ -270,5 +270,16 @@
   "reviewErrorChanged": "Something changed in the meantime. Load the page again.",
   "reviewErrorOwn": "Another admin must check your own papers.",
   "reviewErrorSeats": "Enter the seats. They cannot be more than the registration shows without the driver.",
-  "reviewErrorLicence": "Enter the classes and an end date that is still to come."
+  "reviewErrorLicence": "Enter the classes and an end date that is still to come.",
+  "adminCarOwners": "Car owners",
+  "adminSharedCars": "Shared cars",
+  "reviewPerson": "Person and identity card",
+  "reviewLicence": "Driving licence",
+  "reviewVehicle": "Papers and photos of the car",
+  "reviewNotSent": "Not sent",
+  "reviewPapersFirst": "Approve the papers on their own pages first. Then decide here.",
+  "reviewSharedSeats": "Passenger seats that may be shared",
+  "reviewErrorPapers": "A paper of this registration is not approved yet.",
+  "reviewErrorShared": "Enter 1 or more seats, but not more than were confirmed.",
+  "reviewOnlyCars": "Registered only for Car Sharing, so no address was asked for."
 }

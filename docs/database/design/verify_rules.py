@@ -365,6 +365,9 @@ refused("1  a trip above verified capacity cannot be published", errors.CheckVio
 vu = vehicle(verified=False); tu = draft(vu); root.execute(ASSIGN, (driver_of[own[vu]], user, tu)); root.commit()
 refused("16 an unverified vehicle cannot be published", errors.CheckViolation, ("UPDATE trips SET status='PUBLISHED' WHERE id=%s", tu))
 refused("16 VERIFIED needs a verified capacity", errors.CheckViolation, ("UPDATE vehicles SET verification_status='VERIFIED' WHERE id=%s", vu))
+vc = vehicle(); tc = draft(vc); root.execute(ASSIGN, (driver_of[own[vc]], user, tc))
+root.execute("UPDATE owners SET car_sharing_only=true WHERE id=%s", (own[vc],)); root.commit()
+refused("   an owner registered only for car sharing cannot offer van trips", errors.CheckViolation, ("UPDATE trips SET status='PUBLISHED' WHERE id=%s", tc))
 refused("   a trip without a driver cannot be published", errors.CheckViolation, ("UPDATE trips SET status='PUBLISHED' WHERE id=%s", draft(vehicle())))
 
 print("Vans, drivers and trips")

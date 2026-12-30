@@ -39,8 +39,7 @@ function Items({ kind, items }: { kind: CheckKind; items: Item[] }) {
               {item.title}
             </Link>
             <span className="text-sm text-muted">
-              {item.detail}
-              {item.sentAt && ` · ${t("reviewSent", { date: dayOf(item.sentAt) })}`}
+              {[item.detail, item.sentAt && t("reviewSent", { date: dayOf(item.sentAt) })].filter(Boolean).join(" · ")}
             </span>
           </div>
           {item.renewal ? <Pill tone="wait">{t("reviewNewPapers")}</Pill> : <CheckPill status={item.status} />}
