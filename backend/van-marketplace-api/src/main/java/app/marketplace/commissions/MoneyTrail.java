@@ -3,6 +3,8 @@ package app.marketplace.commissions;
 import app.marketplace.bookings.BookingCancelled;
 import app.marketplace.bookings.BookingConfirmed;
 import app.marketplace.bookings.BookingMoved;
+import app.marketplace.bookings.BookingsFinished;
+import app.marketplace.bookings.LastMoves;
 import app.marketplace.businessrules.BusinessRules;
 import app.marketplace.commissions.MoneyDto.Entry;
 import app.marketplace.commissions.MoneyDto.Line;
@@ -16,8 +18,10 @@ import java.math.RoundingMode;
 import java.sql.Types;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
@@ -48,7 +52,7 @@ class MoneyTrail {
         }
     }
 
-    private record Sums(BigDecimal customer, BigDecimal commission, BigDecimal held) {}
+    record Sums(BigDecimal customer, BigDecimal commission, BigDecimal held, BigDecimal platform) {}
 
     private record Row(
             UUID id, Instant createdAt, Entry entry, UUID ownerId, BigDecimal customerAmount, BigDecimal commissionAmount, BigDecimal providerNet,
@@ -58,12 +62,14 @@ class MoneyTrail {
     private final BusinessRules rules;
     private final Owners owners;
     private final Ledger ledger;
+    private final LastMoves moves;
 
-    MoneyTrail(JdbcClient jdbc, BusinessRules rules, Owners owners, Ledger ledger) {
+    MoneyTrail(JdbcClient jdbc, BusinessRules rules, Owners owners, Ledger ledger, LastMoves moves) {
         this.jdbc = jdbc;
         this.rules = rules;
         this.owners = owners;
         this.ledger = ledger;
+        this.moves = moves;
     }
 
     @EventListener
@@ -106,6 +112,49 @@ class MoneyTrail {
                 event.ownerId(), Entry.REFUND, null, event.refund().negate(), commission.subtract(sums.commission()), lessHeld.negate(), lessHeld, NOTHING)));
     }
 
+    /** The trip is over, so what was held can go to whoever the policy names. */
+    @EventListener
+    void on(BookingsFinished event) {
+        event.bookingIds().forEach(id -> moves.forChange(id).ifPresent(this::giveOut));
+    }
+
+    /** Leaves the difference held while the trip is not over, or while an admin still has to decide. */
+    void giveOut(LastMoves.Move move) {
+        var held = sums(move.bookingId()).held();
+        if (held.signum() == 0 || !move.finished() || move.policyId() == null) {
+            return;
+        }
+        var policy = rules.byId(move.policyId()).value();
+        var percent = policy.get("method").equals("EACH_TIME")
+                ? jdbc.sql("SELECT 100 - platform_percent FROM difference_decisions WHERE booking_transfer_id = ?").param(move.id()).query(BigDecimal.class).optional()
+                        .orElse(null)
+                : new BigDecimal(policy.get("firstCompanyPercent").toString());
+        if (percent == null) {
+            return;
+        }
+        var toFirst = held.multiply(percent).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+        var lines = new ArrayList<>(List.of(new NewLine(null, Entry.DIFFERENCE, move.id(), NOTHING, NOTHING, NOTHING, held.negate(), NOTHING)));
+        if (held.compareTo(toFirst) != 0) {
+            lines.add(new NewLine(null, Entry.DIFFERENCE_SHARE, move.id(), NOTHING, NOTHING, NOTHING, NOTHING, held.subtract(toFirst)));
+        }
+        if (toFirst.signum() != 0) {
+            lines.add(new NewLine(move.firstOwnerId(), Entry.DIFFERENCE_SHARE, move.id(), NOTHING, NOTHING, toFirst, NOTHING, NOTHING));
+        }
+        write(move.bookingId(), jdbc.sql("SELECT rule_id FROM commissions WHERE booking_id = ? AND entry = 'BOOKING'").param(move.bookingId()).query(UUID.class).single(),
+                move.policyId(), "Price difference given out", lines);
+    }
+
+    /** What is still held of each of these bookings. */
+    @Transactional(readOnly = true)
+    Map<UUID, Sums> sums(Collection<UUID> bookings) {
+        record Of(UUID bookingId, BigDecimal customer, BigDecimal commission, BigDecimal held, BigDecimal platform) {}
+        return bookings.isEmpty() ? Map.of() : jdbc.sql("""
+                SELECT booking_id, sum(customer_amount) AS customer, sum(commission_amount) AS commission, sum(held_amount) AS held,
+                  sum(platform_amount) AS platform FROM commissions WHERE booking_id IN (:ids) GROUP BY 1
+                """).param("ids", bookings).query(Of.class).list().stream()
+                .collect(Collectors.toMap(Of::bookingId, of -> new Sums(of.customer(), of.commission(), of.held(), of.platform())));
+    }
+
     @Transactional(readOnly = true)
     Trail of(String reference) {
         var id = jdbc.sql("SELECT id FROM bookings WHERE reference = upper(?)").param(reference.strip()).query(UUID.class).optional()
@@ -126,6 +175,11 @@ class MoneyTrail {
     }
 
     private void write(UUID booking, UUID rule, String text, List<NewLine> lines) {
+        write(booking, rule, null, text, lines);
+    }
+
+    /** @param policy the rule that gives out a difference */
+    private void write(UUID booking, UUID rule, UUID policy, String text, List<NewLine> lines) {
         var entries = new ArrayList<Ledger.Entry>();
         for (var line : lines) {
             jdbc.sql("""
@@ -133,7 +187,7 @@ class MoneyTrail {
                       held_amount, platform_amount, provider_net)
                     VALUES (:booking, :owner, :entry, :move, :rule, :customer, :commission, :transferred, :held, :platform, :net)
                     """).param("booking", booking).param("owner", line.ownerId(), Types.OTHER).param("entry", line.entry().name())
-                    .param("move", line.moveId(), Types.OTHER).param("rule", rule).param("customer", line.customer()).param("commission", line.commission())
+                    .param("move", line.moveId(), Types.OTHER).param("rule", line.entry() == Entry.DIFFERENCE_SHARE ? policy : rule).param("customer", line.customer()).param("commission", line.commission())
                     .param("transferred", line.transferred()).param("held", line.held()).param("platform", line.platform()).param("net", line.net()).update();
             entries.add(new Ledger.Entry(Ledger.Account.CUSTOMER_PREPAYMENT, null, line.customer()));
             entries.add(new Ledger.Entry(Ledger.Account.PLATFORM_COMMISSION, null, line.commission().negate()));
@@ -146,7 +200,8 @@ class MoneyTrail {
 
     private Sums sums(UUID booking) {
         return jdbc.sql("""
-                SELECT coalesce(sum(customer_amount), 0) AS customer, coalesce(sum(commission_amount), 0) AS commission, coalesce(sum(held_amount), 0) AS held
+                SELECT coalesce(sum(customer_amount), 0) AS customer, coalesce(sum(commission_amount), 0) AS commission, coalesce(sum(held_amount), 0) AS held,
+                  coalesce(sum(platform_amount), 0) AS platform
                 FROM commissions WHERE booking_id = ?
                 """).param(booking).query(Sums.class).single();
     }

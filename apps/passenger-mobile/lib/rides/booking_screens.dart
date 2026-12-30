@@ -9,7 +9,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../seats/parts.dart';
 import '../seats/pay_screen.dart' show TestPayment;
 import '../seats/search.dart' show address;
-import '../share/parts.dart' show Entry, Loaded, Panel;
+import '../share/parts.dart' show Entry;
 import 'data.dart';
 import 'parts.dart';
 import 'words.dart';

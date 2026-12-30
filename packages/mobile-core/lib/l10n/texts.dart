@@ -2292,6 +2292,162 @@ abstract class Texts {
   /// **'This booking can no longer be cancelled.'**
   String get errorCancelLate;
 
+  /// No description provided for @goTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trips'**
+  String get goTrips;
+
+  /// No description provided for @goTripsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no trips now.'**
+  String get goTripsNone;
+
+  /// No description provided for @goTripsPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished trips'**
+  String get goTripsPast;
+
+  /// No description provided for @goSold.
+  ///
+  /// In en, this message translates to:
+  /// **'{sold} of {count} seats sold'**
+  String goSold(String sold, String count);
+
+  /// No description provided for @goNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New trip for you'**
+  String get goNew;
+
+  /// No description provided for @goAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get goAccept;
+
+  /// No description provided for @goAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get goAccepted;
+
+  /// No description provided for @goCannot.
+  ///
+  /// In en, this message translates to:
+  /// **'If you cannot drive this trip, call your company.'**
+  String get goCannot;
+
+  /// No description provided for @goStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start this trip'**
+  String get goStart;
+
+  /// No description provided for @goStartFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'You can start it from {time}.'**
+  String goStartFrom(String time);
+
+  /// No description provided for @goFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish this trip'**
+  String get goFinish;
+
+  /// No description provided for @goFinishSure.
+  ///
+  /// In en, this message translates to:
+  /// **'Have all passengers got off?'**
+  String get goFinishSure;
+
+  /// No description provided for @goFinishYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, finish the trip'**
+  String get goFinishYes;
+
+  /// No description provided for @goNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get goNotYet;
+
+  /// No description provided for @goOnRoad.
+  ///
+  /// In en, this message translates to:
+  /// **'On the road'**
+  String get goOnRoad;
+
+  /// No description provided for @goDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip complete'**
+  String get goDone;
+
+  /// No description provided for @goDoneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the van for bags before you leave.'**
+  String get goDoneHelp;
+
+  /// No description provided for @goPassengersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Passengers: {count}'**
+  String goPassengersCount(String count);
+
+  /// No description provided for @goGetOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} get on'**
+  String goGetOn(String count);
+
+  /// No description provided for @goGetOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} get off'**
+  String goGetOff(String count);
+
+  /// No description provided for @goNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has booked yet.'**
+  String get goNobody;
+
+  /// No description provided for @errorGoEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'A trip can be started from one hour before it leaves.'**
+  String get errorGoEarly;
+
+  /// No description provided for @errorGoFinishEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'A trip cannot be finished before the time it leaves.'**
+  String get errorGoFinishEarly;
+
+  /// No description provided for @errorGoNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has booked this trip, so it cannot be started.'**
+  String get errorGoNobody;
+
+  /// No description provided for @errorGoBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The van or the driver is still on another trip, or may not drive any more.'**
+  String get errorGoBlocked;
+
+  /// No description provided for @errorGoChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip has changed. Please look again.'**
+  String get errorGoChanged;
+
   /// No description provided for @fileOpen.
   ///
   /// In en, this message translates to:
@@ -4781,6 +4937,36 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Cancel this trip for good? Passengers: {count}. They all get the whole price back, and you earn nothing from this trip.'**
   String tripCancelRefund(String count);
+
+  /// No description provided for @tripRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Start and finish'**
+  String get tripRun;
+
+  /// No description provided for @tripRunHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The driver does this in the driver app. You can do it here if the driver cannot. You are paid only for finished trips.'**
+  String get tripRunHelp;
+
+  /// No description provided for @tripStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Started'**
+  String get tripStarted;
+
+  /// No description provided for @tripEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get tripEnded;
+
+  /// No description provided for @tripNotFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Not finished yet'**
+  String get tripNotFinished;
 
   /// No description provided for @shareCar.
   ///

@@ -3,36 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
-/// Shows the value once it is loaded. While it loads again, the old one stays, so that nothing typed is lost.
-class Loaded<T> extends StatelessWidget {
-  const Loaded(this.value, {super.key, required this.retry, required this.builder, this.explain = errorText});
-
-  final AsyncValue<T> value;
-  final VoidCallback retry;
-  final Widget Function(T value) builder;
-  final String Function(Texts texts, Object error) explain;
-
-  @override
-  Widget build(BuildContext context) {
-    final texts = Texts.of(context);
-    return switch (value) {
-      AsyncValue(:final value?) => builder(value),
-      AsyncError(:final error) => Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 16,
-          children: [
-            Text(explain(texts, error), textAlign: TextAlign.center),
-            OutlinedButton(onPressed: retry, child: Text(texts.tryAgain)),
-          ],
-        ),
-      ),
-      _ => Center(child: CircularProgressIndicator(semanticsLabel: texts.loading)),
-    };
-  }
-}
-
 /// A screen of the registration. With [step], one of its four steps.
 class ShareScaffold extends ConsumerWidget {
   const ShareScaffold({super.key, required this.title, this.step, required this.children});
@@ -70,33 +40,6 @@ class ShareScaffold extends ConsumerWidget {
               ...children,
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class Panel extends StatelessWidget {
-  const Panel({super.key, this.title, this.state, required this.children});
-
-  final String? title;
-  final StateLabel? state;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final titles = Theme.of(context).textTheme.titleMedium;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 16,
-          children: [
-            if (title case final title?)
-              if (state case final state?) StateRow(Text(title, style: titles), state) else Text(title, style: titles),
-            ...children,
-          ],
         ),
       ),
     );

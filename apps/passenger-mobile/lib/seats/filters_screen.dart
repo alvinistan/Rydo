@@ -3,9 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
-import '../share/parts.dart' show Loaded;
 import 'data.dart';
-import 'parts.dart';
 import 'search.dart';
 
 /// Offers only choices that make a difference between the vans that were found.

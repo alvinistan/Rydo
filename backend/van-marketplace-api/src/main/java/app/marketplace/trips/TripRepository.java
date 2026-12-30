@@ -27,14 +27,15 @@ class TripRepository {
     record Trip(
             UUID id, String reference, UUID ownerId, UUID vehicleId, UUID originId, UUID destinationId, Product product, Instant departsAt,
             Instant arrivesAt, Mode mode, Mode lockedMode, int passengerSeats, UUID layoutId, BigDecimal seatPrice, BigDecimal wholeVehiclePrice,
-            String description, Status status, boolean acceptsTransfers, LocalDate serviceDate) {}
+            String description, Status status, boolean acceptsTransfers, LocalDate serviceDate, Instant startedAt,
+            Instant completedAt) {}
 
     record Assignment(UUID id, UUID tripId, UUID driverId, String status) {}
 
     static final String SELECT = """
             SELECT t.id, t.reference, t.owner_id, t.vehicle_id, t.origin_id, t.destination_id, t.product_type AS product, t.departs_at, t.arrives_at,
                    t.declared_mode AS mode, t.locked_mode, t.passenger_seats, t.layout_id, t.seat_price, t.whole_vehicle_price, t.description,
-                   t.status, t.accepts_transfers, t.service_date
+                   t.status, t.accepts_transfers, t.service_date, t.actual_started_at AS started_at, t.actual_completed_at AS completed_at
             FROM trips t\s""";
 
     private final JdbcClient jdbc;

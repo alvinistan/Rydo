@@ -297,6 +297,35 @@ class TripsClient {
     return models.Trip.fromJson(response.data as Map<String, Object?>);
   }
 
+  /// Finish a trip instead of its driver. The company can then be paid for it
+  Future<models.Trip> completeTrip({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/trips/" + Uri.encodeComponent(id) + "/complete",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.Trip.fromJson(response.data as Map<String, Object?>);
+  }
+
   /// One trip for passengers, with its stops and seats
   Future<models.TripOfferDetail> getTripOffer({
     Map<String, Object?> extra = const {
@@ -360,6 +389,35 @@ class TripsClient {
       "/api/v1/trips/" + Uri.encodeComponent(id) + "/publish",
       options: _options,
       data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.Trip.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Start a trip instead of its driver, from one hour before departure
+  Future<models.Trip> startTrip({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/trips/" + Uri.encodeComponent(id) + "/start",
+      options: _options,
       cancelToken: cancelToken,
     );
     return models.Trip.fromJson(response.data as Map<String, Object?>);

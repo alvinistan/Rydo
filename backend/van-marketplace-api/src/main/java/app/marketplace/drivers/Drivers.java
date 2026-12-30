@@ -60,6 +60,11 @@ public class Drivers {
                 .query(Drivers::driver).list();
     }
 
+    /** The driver records of one login. */
+    public List<Driver> ofUser(UUID userId) {
+        return jdbc.sql(SELECT + "WHERE d.user_id = ?").param(userId).query(Drivers::driver).list();
+    }
+
     public Map<UUID, Driver> byId(Collection<UUID> ids) {
         return ids.isEmpty() ? Map.of() : jdbc.sql(SELECT + "WHERE d.id IN (:ids)").param("ids", ids).query(Drivers::driver).list().stream()
                 .collect(Collectors.toMap(Driver::id, driver -> driver));

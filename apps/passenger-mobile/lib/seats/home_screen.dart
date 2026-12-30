@@ -5,7 +5,6 @@ import 'package:mobile_core/mobile_core.dart';
 
 import '../rides/data.dart' show carSharingOpenProvider;
 import '../rides/offer_screens.dart' show CarSharingClosed;
-import '../share/parts.dart' show Loaded;
 import 'parts.dart';
 import 'place_screen.dart';
 import 'search.dart';

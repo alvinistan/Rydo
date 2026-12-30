@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:driver_mobile/main.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
-import 'package:material_ui/material_ui.dart' show TextField;
+import 'package:material_ui/material_ui.dart' show FilledButton, TextField;
 import 'package:mobile_core/mobile_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -17,6 +17,22 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 class FakeBackend implements HttpClientAdapter {
   bool invited = true;
   bool tokenEnds = false;
+  bool startRefused = false;
+  final List<Map<String, Object?>> trips = [];
+  static const colombo = {'id': 'c', 'nameEn': 'Colombo', 'nameTa': 'கொழும்பு', 'nameSi': 'කොළඹ'};
+  static const jaffna = {'id': 'j', 'nameEn': 'Jaffna', 'nameTa': 'யாழ்ப்பாணம்', 'nameSi': 'යාපනය'};
+  late final String departs = DateTime.now().toUtc().add(const Duration(minutes: 30)).toIso8601String();
+  late final String arrives = DateTime.now().toUtc().add(const Duration(hours: 8)).toIso8601String();
+
+  void addTrip({required Duration startsIn}) => trips.add({
+    'id': 't1', 'reference': 'TR-TEST1', 'status': 'PUBLISHED', 'company': 'Test Travels', 'seats': 11, 'bookedSeats': 2, 'acknowledged': false,
+    'vehicle': {'id': 'v1', 'registrationNumber': 'PE-0000', 'title': 'Toyota Hiace'}, 'from': colombo, 'to': jaffna, 'departsAt': departs,
+    'arrivesAt': arrives, 'startsFrom': DateTime.now().toUtc().add(startsIn).toIso8601String(),
+    'stops': [
+      {'id': 's1', 'place': colombo, 'kind': 'PICKUP', 'at': departs},
+      {'id': 's2', 'place': jaffna, 'kind': 'DROPOFF', 'at': arrives},
+    ],
+  });
   int uploads = 0;
   final Map<String, Object?> driver = {
     'id': 'd1', 'company': 'Test Travels', 'joined': false, 'fullName': 'R. Nathan', 'phone': '+94771234567',
@@ -59,6 +75,28 @@ class FakeBackend implements HttpClientAdapter {
       case ('POST', '/api/v1/driver/submit'):
         driver['verificationStatus'] = 'PENDING';
         return (200, driver);
+      case ('GET', '/api/v1/driver/trips'):
+        return (200, trips);
+      case ('GET', '/api/v1/driver/trips/t1/passengers'):
+        return (200, [
+          for (final (seat, name) in [('A1', 'Priya S.'), ('A2', 'Kamal P.')])
+            {
+              'booking': 'BK-TEST1', 'seat': seat, 'people': 1, 'fullName': name, 'phone': '+94775550142',
+              'pickup': {'place': colombo, 'at': departs}, 'dropoff': {'place': jaffna, 'at': arrives},
+            },
+        ]);
+      case ('GET', '/api/v1/driver/trips/t1'):
+        return (200, trips.single);
+      case ('POST', '/api/v1/driver/trips/t1/acknowledge'):
+        trips.single['acknowledged'] = true;
+        return (200, trips.single);
+      case ('POST', '/api/v1/driver/trips/t1/start'):
+        if (startRefused) return (409, {'code': 'TRIP_CANNOT_START'});
+        trips.single['status'] = 'IN_PROGRESS';
+        return (200, trips.single);
+      case ('POST', '/api/v1/driver/trips/t1/complete'):
+        trips.single['status'] = 'COMPLETED';
+        return (200, trips.single);
       case (_, '/api/v1/config'):
         return (200, {'brandName': 'Test Brand', 'languages': ['en', 'ta', 'si'], 'currency': 'LKR', 'timeZone': 'Asia/Colombo'});
     }
@@ -180,6 +218,58 @@ void main() {
       final texts = lookupTexts(locale);
       await tester.scrollUntilVisible(find.text(texts.paperRejected), 200, scrollable: find.byType(Scrollable).first);
       await tester.scrollUntilVisible(find.text(texts.driverJoinNote), 200, scrollable: find.byType(Scrollable).first);
+    }
+  });
+
+  testWidgets('accepts, starts and finishes a trip', (tester) async {
+    backend
+      ..driver.addAll({'joined': true, 'verificationStatus': 'VERIFIED'})
+      ..addTrip(startsIn: const Duration(minutes: -30));
+    await open(tester);
+    expect(find.text('New trip for you'), findsOneWidget);
+    await tap(tester, find.text('Colombo'));
+    expect(find.textContaining('LKR'), findsNothing);
+    expect(find.text('2 get on'), findsOneWidget);
+    expect(find.text('Start this trip'), findsNothing);
+    await tap(tester, find.text('Accept'));
+
+    await tap(tester, find.text('Passengers: 2'));
+    expect(find.text('Priya S.'), findsOneWidget);
+    expect(find.text('+94775550142'), findsNWidgets(2));
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    backend.startRefused = true;
+    await tap(tester, find.text('Start this trip'));
+    expect(find.textContaining('still on another trip'), findsOneWidget);
+    backend.startRefused = false;
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Start this trip'));
+    expect(find.text('On the road'), findsWidgets);
+
+    await tap(tester, find.text('Finish this trip'));
+    await tap(tester, find.text('Not yet'));
+    expect(backend.trips.single['status'], 'IN_PROGRESS');
+    await tap(tester, find.text('Finish this trip'));
+    await tap(tester, find.text('Yes, finish the trip'));
+    expect(find.text('Trip complete'), findsWidgets);
+    expect(find.text('Finish this trip'), findsNothing);
+  });
+
+  testWidgets('says from when a trip can start, in every language on a small phone', (tester) async {
+    backend
+      ..driver.addAll({'joined': true, 'verificationStatus': 'VERIFIED'})
+      ..addTrip(startsIn: const Duration(hours: 5));
+    backend.trips.single['acknowledged'] = true;
+    for (final locale in Texts.supportedLocales) {
+      final texts = lookupTexts(locale);
+      await open(tester, language: locale.languageCode);
+      expect(find.text(texts.goAccepted), findsOneWidget);
+      await open(tester, location: '/trips/t1', language: locale.languageCode);
+      expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, texts.goStart)).onPressed, isNull);
+      await open(tester, location: '/trips/t1/passengers', language: locale.languageCode);
+      expect(find.text('Priya S.'), findsOneWidget);
     }
   });
 }

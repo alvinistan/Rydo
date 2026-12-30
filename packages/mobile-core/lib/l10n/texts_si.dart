@@ -1239,6 +1239,95 @@ class TextsSi extends Texts {
   String get errorCancelLate => 'මෙම වෙන්කිරීම තවදුරටත් අවලංගු කළ නොහැක.';
 
   @override
+  String get goTrips => 'ඔබේ ගමන්';
+
+  @override
+  String get goTripsNone => 'දැනට ඔබට ගමන් නැත.';
+
+  @override
+  String get goTripsPast => 'අවසන් වූ ගමන්';
+
+  @override
+  String goSold(String sold, String count) {
+    return 'ආසන $countන් $soldක් විකුණා ඇත';
+  }
+
+  @override
+  String get goNew => 'ඔබට අලුත් ගමනක්';
+
+  @override
+  String get goAccept => 'භාරගන්න';
+
+  @override
+  String get goAccepted => 'භාරගත්තා';
+
+  @override
+  String get goCannot => 'මෙම ගමන පැදවිය නොහැකි නම් ඔබේ සමාගමට කතා කරන්න.';
+
+  @override
+  String get goStart => 'මෙම ගමන අරඹන්න';
+
+  @override
+  String goStartFrom(String time) {
+    return '$time සිට ඇරඹිය හැක.';
+  }
+
+  @override
+  String get goFinish => 'මෙම ගමන අවසන් කරන්න';
+
+  @override
+  String get goFinishSure => 'සියලු මගීන් බැස්සාද?';
+
+  @override
+  String get goFinishYes => 'ඔව්, ගමන අවසන් කරන්න';
+
+  @override
+  String get goNotYet => 'තවම නැත';
+
+  @override
+  String get goOnRoad => 'ගමනේ';
+
+  @override
+  String get goDone => 'ගමන සම්පූර්ණයි';
+
+  @override
+  String get goDoneHelp => 'පිටවීමට පෙර වෑන් රථයේ බෑග් තිබේදැයි බලන්න.';
+
+  @override
+  String goPassengersCount(String count) {
+    return 'මගීන්: $count';
+  }
+
+  @override
+  String goGetOn(String count) {
+    return '$count දෙනෙක් නගිති';
+  }
+
+  @override
+  String goGetOff(String count) {
+    return '$count දෙනෙක් බසිති';
+  }
+
+  @override
+  String get goNobody => 'තවම කිසිවෙක් වෙන්කර නැත.';
+
+  @override
+  String get errorGoEarly => 'පිටවීමට පැයකට පෙර සිට ගමන ඇරඹිය හැක.';
+
+  @override
+  String get errorGoFinishEarly => 'පිටවන වේලාවට පෙර ගමන අවසන් කළ නොහැක.';
+
+  @override
+  String get errorGoNobody => 'මෙම ගමන කිසිවෙක් වෙන්කර නැති නිසා ඇරඹිය නොහැක.';
+
+  @override
+  String get errorGoBlocked =>
+      'වෑන් රථය හෝ රියදුරු තවම වෙනත් ගමනක සිටී, නැතහොත් තවදුරටත් පැදවීමට අවසර නැත.';
+
+  @override
+  String get errorGoChanged => 'මෙම ගමන වෙනස් වී ඇත. නැවත බලන්න.';
+
+  @override
   String get fileOpen => 'සම්පූර්ණ ප්‍රමාණයෙන් විවෘත කරන්න';
 
   @override
@@ -2616,6 +2705,22 @@ class TextsSi extends Texts {
   String tripCancelRefund(String count) {
     return 'මෙම ගමන සදහටම අවලංගු කරන්නද? මගීන්: $count. සියලු දෙනාට සම්පූර්ණ මුදල ආපසු ලැබෙන අතර මෙම ගමනෙන් ඔබට ආදායමක් නැත.';
   }
+
+  @override
+  String get tripRun => 'ආරම්භය සහ අවසානය';
+
+  @override
+  String get tripRunHelp =>
+      'රියදුරු මෙය රියදුරු යෙදුමෙන් කරයි. රියදුරුට නොහැකි නම් ඔබට මෙහි කළ හැක. ඔබට මුදල් ලැබෙන්නේ අවසන් කළ ගමන් සඳහා පමණි.';
+
+  @override
+  String get tripStarted => 'ආරම්භ කළේ';
+
+  @override
+  String get tripEnded => 'අවසන් කළේ';
+
+  @override
+  String get tripNotFinished => 'තවම අවසන් කර නැත';
 
   @override
   String get shareCar => 'ඔබේ කාරය බෙදාගන්න';

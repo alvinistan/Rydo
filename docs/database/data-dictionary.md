@@ -710,6 +710,7 @@ One dated journey of one vehicle, for all three products. The row is also the lo
 - Unique: `UNIQUE (id, passenger_seats)`
 - Unique: `UNIQUE (reference)`
 - Unique: `UNIQUE (scheduled_service_id, service_date)`
+- Check: `CHECK ((((status <> ALL (ARRAY['IN_PROGRESS'::text, 'COMPLETED'::text])) OR (actual_started_at IS NOT NULL)) AND ((status = 'COMPLETED'::text) = (actual_completed_at IS NOT NULL))))`
 - Check: `CHECK (((declared_mode = 'FLEXIBLE'::text) OR (locked_mode IS NULL) OR (locked_mode = declared_mode)))`
 - Check: `CHECK (((declared_mode = 'PRIVATE_ONLY'::text) OR (seat_price IS NOT NULL)))`
 - Check: `CHECK (((declared_mode = 'SEAT_ONLY'::text) OR (whole_vehicle_price IS NOT NULL)))`
@@ -963,20 +964,6 @@ One moved booking. Its price and its commission stay the same; only the company 
 - Check: `CHECK ((provider_amount >= (0)::numeric))`
 - Check: `CHECK ((receiver_list_amount > (0)::numeric))`
 - Check: `CHECK ((seat_count > 0))`
-
-### difference_decisions
-
-What an admin decided about one difference when the policy is EACH_TIME. The first company gets the rest. Append-only.
-
-| Column | Type | Null | Default | Key | Notes |
-|---|---|---|---|---|---|
-| booking_transfer_id | uuid | no |  | PK; FK booking_transfers |  |
-| platform_percent | numeric(5,2) | no |  |  |  |
-| decided_by | uuid | no |  | FK users |  |
-| reason | text | no |  |  |  |
-| created_at | timestamp with time zone | no | `now()` |  |  |
-
-- Check: `CHECK (((platform_percent >= (0)::numeric) AND (platform_percent <= (100)::numeric)))`
 
 ### transfer_responses
 
@@ -1269,6 +1256,20 @@ END)`
 - Check: `CHECK (((entry = ANY (ARRAY['BOOKING'::text, 'REFUND'::text])) OR (booking_transfer_id IS NOT NULL)))`
 - Check: `CHECK ((entry = ANY (ARRAY['BOOKING'::text, 'TRANSFER_OUT'::text, 'TRANSFER_IN'::text, 'DIFFERENCE'::text, 'DIFFERENCE_SHARE'::text, 'REFUND'::text])))`
 - Check: `CHECK ((provider_net = ((customer_amount - commission_amount) + transferred_amount)))`
+
+### difference_decisions
+
+What an admin decided about one difference when the policy is EACH_TIME. The first company gets the rest. Append-only.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| booking_transfer_id | uuid | no |  | PK; FK booking_transfers |  |
+| platform_percent | numeric(5,2) | no |  |  |  |
+| decided_by | uuid | no |  | FK users |  |
+| reason | text | no |  |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK (((platform_percent >= (0)::numeric) AND (platform_percent <= (100)::numeric)))`
 
 ## settlements
 

@@ -539,7 +539,6 @@ erDiagram
   trips ||--o{ bookings : "original_trip_id"
   users ||--o{ bookings : "passenger_id"
   owners |o--o{ business_rules : "owner_id"
-  booking_transfers ||--o{ difference_decisions : "booking_transfer_id"
   drivers ||--o{ fare_quotes : "driver_id, owner_id"
   private_hire_requests ||--o{ fare_quotes : "request_id"
   trips |o--o{ fare_quotes : "trip_id"
@@ -630,13 +629,6 @@ erDiagram
     tstzrange effective
     text reason
     uuid created_by FK
-    timestamptz created_at
-  }
-  difference_decisions {
-    uuid booking_transfer_id PK,FK
-    numeric platform_percent
-    uuid decided_by FK
-    text reason
     timestamptz created_at
   }
   fare_quotes {
@@ -1026,6 +1018,7 @@ erDiagram
   business_rules ||--o{ commissions : "rule_id"
   owners |o--o{ commissions : "owner_id"
   settlements |o--o{ commissions : "settlement_id"
+  booking_transfers ||--o{ difference_decisions : "booking_transfer_id"
   bookings |o--o{ ledger_entries : "booking_id"
   cs_bookings |o--o{ ledger_entries : "cs_booking_id"
   owners |o--o{ ledger_entries : "owner_id"
@@ -1070,6 +1063,13 @@ erDiagram
     numeric cash_amount
     numeric provider_net
     uuid settlement_id FK
+    timestamptz created_at
+  }
+  difference_decisions {
+    uuid booking_transfer_id PK,FK
+    numeric platform_percent
+    uuid decided_by FK
+    text reason
     timestamptz created_at
   }
   gateway_deposits {
