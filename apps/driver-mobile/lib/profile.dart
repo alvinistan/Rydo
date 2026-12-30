@@ -10,3 +10,5 @@ final driverProfileProvider = FutureProvider.autoDispose<DriverProfile?>((ref) a
     rethrow;
   }
 }, retry: (_, _) => null);
+
+String stateOf(DriverProfile driver) => driver.state == DriverProfileState.suspended ? 'SUSPENDED' : driver.verificationStatus;

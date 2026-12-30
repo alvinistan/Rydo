@@ -134,7 +134,7 @@ Live positions reach passengers over the shared WebSocket.
 | Phase | Backend | Screens | Can start |
 |---|---|---|---|
 | 1 Database and architecture | Tested design, module, negotiation rules, admin settings | | **Done now.** Migrations follow with their base tables |
-| 2 Registration and checks | Approvals and opening, owner, cars, admin approval (**done** on the website, Android app later) | Owner and admin | After main phase 5 |
+| 2 Registration and checks | Approvals and opening, owner, cars, admin approval (**done**) | Owner and admin | After main phase 5 |
 | 3 Trips and search | Create, repeat, return trip, search by place and date | Owner and passenger | After main phase 7 |
 | 4 Seats and booking | Seat hold, booking, tickets, expiry | Passenger | After phase 3, with a test payment |
 | 5 Negotiation and prices | Offers, answers, history | Passenger and owner | After phase 4 |

@@ -12,7 +12,7 @@ Updated after each finished phase. A feature counts as completed only when its s
 | 4 Seat Reservation (7, 8, 9, 11) | Partly | Places of Sri Lanka with search in three languages, stops of a company (API only), distance and travel time | Trips, seats, bookings, tickets, moving passengers |
 | 5 Full Van Hire (10) | Not started | | Everything |
 | 6 Companies, owners and drivers (4, 5, 6) | Partly | Company registration, papers, bank account check, several vans with photos, papers and seats, main and backup drivers, days off, the checks by an admin | Schedules and overlap rules for trips, earnings and payouts, business rules for one company |
-| 7 Car Sharing registration | Partly | On the website: registration of the person, licence, bank account and several cars, the checks and approval by an admin | The same screens in the Android app |
+| 7 Car Sharing registration | Partly | On the website and in the Android app: registration of the person, licence, bank account and several cars. The checks and approval by an admin | A test on a real phone |
 | 8 Car Sharing trips and prices | Partly | Approvals, opening, price rules | Trips, seats, offers, bookings |
 | 9 Payments and finance (12) | Partly | Settings for commission, refunds, cash and payouts | All calculations and records, **a payment gateway** |
 | 10 Admin panel | Partly | Dashboard of waiting checks, companies, drivers, vans, bank accounts, vehicle catalogue, places and routes, business rules, Car Sharing approvals, car owners and registered cars | A page comes with each feature |
@@ -29,7 +29,7 @@ The Car Sharing work keeps this section up to date.
 |---|---|
 | Approvals, opening and settings | Done, [PR 9](https://github.com/alvinistan/rydo/pull/9) |
 | Car owner registration, cars and their approval | Done on the website. A car owner uses the same login, person, licence, bank account and vehicle records as the van services, and is asked for no address and no extra insurance. Such an owner cannot offer vans until an address is added and checked |
-| Registration in the Android app | Not started |
+| Registration in the Android app | Done. Tried against the real server, not yet on a real phone |
 | Trips, offers, bookings, payment, tracking | Not started |
 
 ## Pending: needs a provider
@@ -50,4 +50,5 @@ The Car Sharing work keeps this section up to date.
 | 30 Dec 2026 | Security fixes from the report, logo and app icon | [PR 8](https://github.com/alvinistan/rydo/pull/8), merged as 7fc1586 | None | Backend 93, web 33, browser 15, Android code 14 |
 | 30 Dec 2026 | Company, van and driver registration with the checks by an admin | [PR 10](https://github.com/alvinistan/rydo/pull/10), merged as 6c1891b | V7 to V9: 16 | Backend 143, web 47, browser 20, Android code 17. [Report](docs/planning/phase-4-6-report.md) |
 | 30 Dec 2026 | Places and routes | [PR 11](https://github.com/alvinistan/rydo/pull/11), merged as b2354fd | V10: 2 | Backend 158, web 54, browser 21 |
-| 30 Dec 2026 | Car owner registration with the checks by an admin | See the pull request that adds this line | V11: 5 new, 1 new column in `owners` | Backend 162, web 51, browser 22, Android code 17, database rules 97 for Car Sharing |
+| 30 Dec 2026 | Car owner registration with the checks by an admin | [PR 12](https://github.com/alvinistan/rydo/pull/12), merged as 37e57e1 | V11: 5 new, 1 new column in `owners` | Backend 162, web 51, browser 22, Android code 17, database rules 97 for Car Sharing |
+| 30 Dec 2026 | Car owner registration in the Android app | See the pull request that adds this line | None | Android code 19 |

@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
 import 'profile.dart';
-import 'state_label.dart';
 
 /// On the home page: which company the driver belongs to, and how far the check of the papers is.
 class PapersCard extends ConsumerWidget {
@@ -28,7 +27,7 @@ class PapersCard extends ConsumerWidget {
             ],
             AsyncData(value: final driver?) => [
               Text(driver.joined ? driver.company : texts.driverAdded(driver.company), style: titles),
-              if (driver.joined) Align(alignment: AlignmentDirectional.centerStart, child: StateLabel.driver(texts, driver)),
+              if (driver.joined) Align(alignment: AlignmentDirectional.centerStart, child: StateLabel.check(texts, stateOf(driver))),
               FilledButton(
                 onPressed: () => context.push('/papers'),
                 child: Text(driver.joined ? texts.driverPapers : texts.driverJoin),

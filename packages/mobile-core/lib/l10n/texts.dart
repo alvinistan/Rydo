@@ -659,6 +659,1308 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'No'**
   String get no;
+
+  /// No description provided for @fileOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open full size'**
+  String get fileOpen;
+
+  /// No description provided for @fileFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file cannot be shown.'**
+  String get fileFailed;
+
+  /// No description provided for @ownDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get ownDashboard;
+
+  /// No description provided for @ownRegistration.
+  ///
+  /// In en, this message translates to:
+  /// **'My registration'**
+  String get ownRegistration;
+
+  /// No description provided for @ownBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank account'**
+  String get ownBank;
+
+  /// No description provided for @ownVehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicles'**
+  String get ownVehicles;
+
+  /// No description provided for @ownDrivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Drivers'**
+  String get ownDrivers;
+
+  /// No description provided for @ownHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}'**
+  String ownHello(String name);
+
+  /// No description provided for @ownTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you today'**
+  String get ownTodo;
+
+  /// No description provided for @ownTodoNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is waiting for you.'**
+  String get ownTodoNone;
+
+  /// No description provided for @ownTodoStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Register your company or van'**
+  String get ownTodoStart;
+
+  /// No description provided for @ownTodoCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your registration'**
+  String get ownTodoCompany;
+
+  /// No description provided for @ownTodoBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a bank account for your earnings'**
+  String get ownTodoBank;
+
+  /// No description provided for @ownTodoFirstVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first vehicle'**
+  String get ownTodoFirstVehicle;
+
+  /// No description provided for @ownTodoVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'{vehicle}: complete it and send it for checking'**
+  String ownTodoVehicle(String vehicle);
+
+  /// No description provided for @ownTodoPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'{vehicle}: {paper} ends on {date}'**
+  String ownTodoPaper(String vehicle, String paper, String date);
+
+  /// No description provided for @ownTodoDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'{vehicle} has no driver'**
+  String ownTodoDriver(String vehicle);
+
+  /// No description provided for @ownOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get ownOpen;
+
+  /// No description provided for @ownTripsLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips and bookings appear here when they are ready.'**
+  String get ownTripsLater;
+
+  /// No description provided for @ownRegisterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Register your company or van'**
+  String get ownRegisterTitle;
+
+  /// No description provided for @ownDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details'**
+  String get ownDetails;
+
+  /// No description provided for @ownWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Who owns the vehicles?'**
+  String get ownWho;
+
+  /// No description provided for @ownPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'I do, as a person'**
+  String get ownPrivate;
+
+  /// No description provided for @ownBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'A registered business'**
+  String get ownBusiness;
+
+  /// No description provided for @ownNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name as on the identity card'**
+  String get ownNameHint;
+
+  /// No description provided for @ownBusinessName.
+  ///
+  /// In en, this message translates to:
+  /// **'Business name'**
+  String get ownBusinessName;
+
+  /// No description provided for @ownBusinessNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Business registration number'**
+  String get ownBusinessNumber;
+
+  /// No description provided for @ownIdentityNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity card number'**
+  String get ownIdentityNumber;
+
+  /// No description provided for @ownAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get ownAddress;
+
+  /// No description provided for @ownTown.
+  ///
+  /// In en, this message translates to:
+  /// **'Town'**
+  String get ownTown;
+
+  /// No description provided for @ownPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get ownPhone;
+
+  /// No description provided for @ownPapers.
+  ///
+  /// In en, this message translates to:
+  /// **'Papers we need'**
+  String get ownPapers;
+
+  /// No description provided for @docIdentityFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity card, front'**
+  String get docIdentityFront;
+
+  /// No description provided for @docIdentityBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity card, back'**
+  String get docIdentityBack;
+
+  /// No description provided for @docBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business registration'**
+  String get docBusiness;
+
+  /// No description provided for @docAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Proof of address, not older than 3 months'**
+  String get docAddress;
+
+  /// No description provided for @docBankProof.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank book or statement'**
+  String get docBankProof;
+
+  /// No description provided for @ownOneAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'One company account'**
+  String get ownOneAccount;
+
+  /// No description provided for @ownOneAccountHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add as many vans as you have. Each van gets its own driver, login and schedule. All earnings go to one company bank account.'**
+  String get ownOneAccountHelp;
+
+  /// No description provided for @ownChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'We are checking your registration. You can add vans and drivers meanwhile.'**
+  String get ownChecking;
+
+  /// No description provided for @ownFromUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Message from us'**
+  String get ownFromUs;
+
+  /// No description provided for @ownBankTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where we send your earnings'**
+  String get ownBankTitle;
+
+  /// No description provided for @ownBankName.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get ownBankName;
+
+  /// No description provided for @ownBankChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the bank'**
+  String get ownBankChoose;
+
+  /// No description provided for @ownBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch'**
+  String get ownBranch;
+
+  /// No description provided for @ownBranchCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch code, 3 digits'**
+  String get ownBranchCode;
+
+  /// No description provided for @ownAccountNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Account number'**
+  String get ownAccountNumber;
+
+  /// No description provided for @ownHolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Name on the account'**
+  String get ownHolder;
+
+  /// No description provided for @ownHolderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The account must be in your name or your company name.'**
+  String get ownHolderHint;
+
+  /// No description provided for @ownPayouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Payouts'**
+  String get ownPayouts;
+
+  /// No description provided for @ownPayoutsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'No money is sent to an account that is not approved. Payouts start together with trips.'**
+  String get ownPayoutsHelp;
+
+  /// No description provided for @ownBankChange.
+  ///
+  /// In en, this message translates to:
+  /// **'If you change it later'**
+  String get ownBankChange;
+
+  /// No description provided for @ownBankChangeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'We send you an SMS and check the new account first. Until then, payouts go to the old one.'**
+  String get ownBankChangeHelp;
+
+  /// No description provided for @ownBankEnding.
+  ///
+  /// In en, this message translates to:
+  /// **'{bank}, ending {digits}'**
+  String ownBankEnding(String bank, String digits);
+
+  /// No description provided for @ownVehicleAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a vehicle'**
+  String get ownVehicleAdd;
+
+  /// No description provided for @ownVehicleNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No vehicles yet.'**
+  String get ownVehicleNone;
+
+  /// No description provided for @ownSeatsVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} verified seats'**
+  String ownSeatsVerified(String count);
+
+  /// No description provided for @ownSeatsNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats not verified yet'**
+  String get ownSeatsNotVerified;
+
+  /// No description provided for @ownDriverIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver: {name}'**
+  String ownDriverIs(String name);
+
+  /// No description provided for @ownNoDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'No driver yet'**
+  String get ownNoDriver;
+
+  /// No description provided for @ownBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand'**
+  String get ownBrand;
+
+  /// No description provided for @ownModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get ownModel;
+
+  /// No description provided for @ownVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'Model code'**
+  String get ownVariant;
+
+  /// No description provided for @ownChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get ownChoose;
+
+  /// No description provided for @ownYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get ownYear;
+
+  /// No description provided for @ownPlate.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration number'**
+  String get ownPlate;
+
+  /// No description provided for @ownSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger seats on the registration'**
+  String get ownSeats;
+
+  /// No description provided for @ownSeatsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not count the driver. The model does not tell us the seats, so we read them from your registration.'**
+  String get ownSeatsHint;
+
+  /// No description provided for @ownAc.
+  ///
+  /// In en, this message translates to:
+  /// **'Air conditioned'**
+  String get ownAc;
+
+  /// No description provided for @ownLuggage.
+  ///
+  /// In en, this message translates to:
+  /// **'Large bags that fit'**
+  String get ownLuggage;
+
+  /// No description provided for @ownColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get ownColour;
+
+  /// No description provided for @ownFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Features'**
+  String get ownFeatures;
+
+  /// No description provided for @ownEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit details'**
+  String get ownEdit;
+
+  /// No description provided for @ownCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get ownCancel;
+
+  /// No description provided for @ownVehicleDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get ownVehicleDetails;
+
+  /// No description provided for @ownWhoDrives.
+  ///
+  /// In en, this message translates to:
+  /// **'Who drives this van?'**
+  String get ownWhoDrives;
+
+  /// No description provided for @ownMainDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Main driver since {date}'**
+  String ownMainDriver(String date);
+
+  /// No description provided for @ownBackupDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup driver since {date}'**
+  String ownBackupDriver(String date);
+
+  /// No description provided for @ownFromDate.
+  ///
+  /// In en, this message translates to:
+  /// **'From {date}'**
+  String ownFromDate(String date);
+
+  /// No description provided for @ownEarlierDrivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier drivers'**
+  String get ownEarlierDrivers;
+
+  /// No description provided for @ownDates.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {until}'**
+  String ownDates(String from, String until);
+
+  /// No description provided for @ownDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver'**
+  String get ownDriver;
+
+  /// No description provided for @ownFirstDay.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get ownFirstDay;
+
+  /// No description provided for @ownSetMain.
+  ///
+  /// In en, this message translates to:
+  /// **'Make main driver'**
+  String get ownSetMain;
+
+  /// No description provided for @ownSetBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Add as backup driver'**
+  String get ownSetBackup;
+
+  /// No description provided for @ownEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get ownEnd;
+
+  /// No description provided for @ownAddDriverFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a driver first.'**
+  String get ownAddDriverFirst;
+
+  /// No description provided for @ownVehiclePapers.
+  ///
+  /// In en, this message translates to:
+  /// **'Papers'**
+  String get ownVehiclePapers;
+
+  /// No description provided for @docRegistration.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration'**
+  String get docRegistration;
+
+  /// No description provided for @docInsurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance'**
+  String get docInsurance;
+
+  /// No description provided for @docRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue licence'**
+  String get docRevenue;
+
+  /// No description provided for @docFitness.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitness certificate'**
+  String get docFitness;
+
+  /// No description provided for @docPermit.
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger permit'**
+  String get docPermit;
+
+  /// No description provided for @ownPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get ownPhotos;
+
+  /// No description provided for @viewFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Front'**
+  String get viewFront;
+
+  /// No description provided for @viewBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get viewBack;
+
+  /// No description provided for @viewLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left side'**
+  String get viewLeft;
+
+  /// No description provided for @viewRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right side'**
+  String get viewRight;
+
+  /// No description provided for @viewInsideFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Inside, front'**
+  String get viewInsideFront;
+
+  /// No description provided for @viewInsideSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Inside, seats'**
+  String get viewInsideSeats;
+
+  /// No description provided for @ownPassengerSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger seats'**
+  String get ownPassengerSeats;
+
+  /// No description provided for @ownDeclared.
+  ///
+  /// In en, this message translates to:
+  /// **'You declared'**
+  String get ownDeclared;
+
+  /// No description provided for @ownOnRegistration.
+  ///
+  /// In en, this message translates to:
+  /// **'On the registration'**
+  String get ownOnRegistration;
+
+  /// No description provided for @ownConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed by us'**
+  String get ownConfirmed;
+
+  /// No description provided for @ownNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get ownNotYet;
+
+  /// No description provided for @ownSeatLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can never sell more than the confirmed number.'**
+  String get ownSeatLimit;
+
+  /// No description provided for @ownLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat layout'**
+  String get ownLayout;
+
+  /// No description provided for @ownLayoutHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a seat to change it'**
+  String get ownLayoutHelp;
+
+  /// No description provided for @ownLayoutMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move seats'**
+  String get ownLayoutMove;
+
+  /// No description provided for @ownLayoutMoveHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a seat to take it out, and an empty place to put one in.'**
+  String get ownLayoutMoveHelp;
+
+  /// No description provided for @ownLayoutDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish moving'**
+  String get ownLayoutDone;
+
+  /// No description provided for @seatNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get seatNormal;
+
+  /// No description provided for @seatLadies.
+  ///
+  /// In en, this message translates to:
+  /// **'Ladies'**
+  String get seatLadies;
+
+  /// No description provided for @seatClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get seatClosed;
+
+  /// No description provided for @seatDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver'**
+  String get seatDriver;
+
+  /// No description provided for @seatEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty place, row {row}, place {column}'**
+  String seatEmpty(String row, String column);
+
+  /// No description provided for @seatName.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat {label}, {kind}'**
+  String seatName(String label, String kind);
+
+  /// No description provided for @ownLayoutSum.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} seats on sale, {ladies} for ladies'**
+  String ownLayoutSum(String count, String ladies);
+
+  /// No description provided for @ownLayoutSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save layout'**
+  String get ownLayoutSave;
+
+  /// No description provided for @ownPhotosMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} photos are still missing.'**
+  String ownPhotosMissing(String count);
+
+  /// No description provided for @ownInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'In use'**
+  String get ownInUse;
+
+  /// No description provided for @ownNotInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available'**
+  String get ownNotInUse;
+
+  /// No description provided for @ownPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out of use for now'**
+  String get ownPause;
+
+  /// No description provided for @ownUseAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Use again'**
+  String get ownUseAgain;
+
+  /// No description provided for @ownRetire.
+  ///
+  /// In en, this message translates to:
+  /// **'I sold this vehicle'**
+  String get ownRetire;
+
+  /// No description provided for @ownRetireSure.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {vehicle} from your company? Its history is kept.'**
+  String ownRetireSure(String vehicle);
+
+  /// No description provided for @ownRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get ownRemove;
+
+  /// No description provided for @ownVehicleChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'We are checking this vehicle. You can publish trips after we confirm the seats.'**
+  String get ownVehicleChecking;
+
+  /// No description provided for @ownRenewal.
+  ///
+  /// In en, this message translates to:
+  /// **'New papers are being checked'**
+  String get ownRenewal;
+
+  /// No description provided for @ownDriverList.
+  ///
+  /// In en, this message translates to:
+  /// **'One driver account for each van'**
+  String get ownDriverList;
+
+  /// No description provided for @ownDriverNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No drivers yet.'**
+  String get ownDriverNone;
+
+  /// No description provided for @ownDriverYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (you)'**
+  String ownDriverYou(String name);
+
+  /// No description provided for @ownVan.
+  ///
+  /// In en, this message translates to:
+  /// **'Van'**
+  String get ownVan;
+
+  /// No description provided for @ownLicence.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence'**
+  String get ownLicence;
+
+  /// No description provided for @ownState.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get ownState;
+
+  /// No description provided for @ownNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get ownNone;
+
+  /// No description provided for @ownInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited'**
+  String get ownInvited;
+
+  /// No description provided for @ownCanDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Can drive'**
+  String get ownCanDrive;
+
+  /// No description provided for @ownCannotDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot drive yet'**
+  String get ownCannotDrive;
+
+  /// No description provided for @ownAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Away'**
+  String get ownAway;
+
+  /// No description provided for @ownLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left the company'**
+  String get ownLeft;
+
+  /// No description provided for @ownDriverAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a driver'**
+  String get ownDriverAdd;
+
+  /// No description provided for @ownInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Send an invitation by SMS'**
+  String get ownInvite;
+
+  /// No description provided for @ownInviteHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The driver signs in on their own phone and sends their licence. Drivers see trips and passengers, not the company’s money.'**
+  String get ownInviteHelp;
+
+  /// No description provided for @ownIDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'I drive myself'**
+  String get ownIDrive;
+
+  /// No description provided for @ownIDriveHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add yourself with your own number and send your licence here.'**
+  String get ownIDriveHelp;
+
+  /// No description provided for @ownLeaveAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add days off'**
+  String get ownLeaveAdd;
+
+  /// No description provided for @ownLeaveFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'First day'**
+  String get ownLeaveFrom;
+
+  /// No description provided for @ownLeaveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Last day'**
+  String get ownLeaveTo;
+
+  /// No description provided for @ownDriverRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove driver'**
+  String get ownDriverRemove;
+
+  /// No description provided for @ownDriverRemoveSure.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}? They can then work for another company.'**
+  String ownDriverRemoveSure(String name);
+
+  /// No description provided for @ownManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get ownManage;
+
+  /// No description provided for @errorNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill this in.'**
+  String get errorNeeded;
+
+  /// No description provided for @errorIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 12 digits, or 9 digits and V or X.'**
+  String get errorIdentity;
+
+  /// No description provided for @errorDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter only digits.'**
+  String get errorDigits;
+
+  /// No description provided for @errorPlate.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the number as on the plate, for example PA-1234.'**
+  String get errorPlate;
+
+  /// No description provided for @errorPlateUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This vehicle is registered already. If it is yours, contact support.'**
+  String get errorPlateUsed;
+
+  /// No description provided for @errorYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a year between 1950 and next year.'**
+  String get errorYear;
+
+  /// No description provided for @errorSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from 1 to 60.'**
+  String get errorSeats;
+
+  /// No description provided for @errorDriverTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This number is already a driver, here or at another company.'**
+  String get errorDriverTaken;
+
+  /// No description provided for @errorDriverBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'This driver is the main driver of another vehicle at that time.'**
+  String get errorDriverBusy;
+
+  /// No description provided for @errorDriverUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This driver is suspended or has left.'**
+  String get errorDriverUnavailable;
+
+  /// No description provided for @errorDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the two dates.'**
+  String get errorDates;
+
+  /// No description provided for @errorLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'The driver is away on some of these days already.'**
+  String get errorLeave;
+
+  /// No description provided for @errorPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture cannot be read. Try another one.'**
+  String get errorPicture;
+
+  /// No description provided for @errorBankWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'We are still checking your last bank account.'**
+  String get errorBankWaiting;
+
+  /// No description provided for @errorCompanySuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'This company is suspended. Please contact support.'**
+  String get errorCompanySuspended;
+
+  /// No description provided for @errorManySeats.
+  ///
+  /// In en, this message translates to:
+  /// **'There are more seats than this vehicle may have.'**
+  String get errorManySeats;
+
+  /// No description provided for @ownAddVans.
+  ///
+  /// In en, this message translates to:
+  /// **'You are registered to share a car. To offer vans too, edit your details, add your address and send its proof. We then check your registration again.'**
+  String get ownAddVans;
+
+  /// No description provided for @shareCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your car'**
+  String get shareCar;
+
+  /// No description provided for @shareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Going that way anyway? Share your car.'**
+  String get shareTitle;
+
+  /// No description provided for @shareNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'What you need'**
+  String get shareNeeds;
+
+  /// No description provided for @shareYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get shareYou;
+
+  /// No description provided for @shareNeedsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity card, licence'**
+  String get shareNeedsYou;
+
+  /// No description provided for @shareYourCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Your car'**
+  String get shareYourCar;
+
+  /// No description provided for @shareNeedsCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration, vehicle insurance, revenue licence'**
+  String get shareNeedsCar;
+
+  /// No description provided for @shareForPayouts.
+  ///
+  /// In en, this message translates to:
+  /// **'For payouts'**
+  String get shareForPayouts;
+
+  /// No description provided for @shareNeedsBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own bank account'**
+  String get shareNeedsBank;
+
+  /// No description provided for @shareWeCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'We check every person and car. You can publish trips after we approve both.'**
+  String get shareWeCheck;
+
+  /// No description provided for @shareSameLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the same login as for van bookings.'**
+  String get shareSameLogin;
+
+  /// No description provided for @shareRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Register as a car owner'**
+  String get shareRegister;
+
+  /// No description provided for @shareStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of 4'**
+  String shareStep(String step);
+
+  /// No description provided for @shareAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About you'**
+  String get shareAbout;
+
+  /// No description provided for @shareLicence.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence and bank'**
+  String get shareLicence;
+
+  /// No description provided for @shareFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Car features'**
+  String get shareFeatures;
+
+  /// No description provided for @shareEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency contact'**
+  String get shareEmergency;
+
+  /// No description provided for @shareEmergencyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We call this number only in an emergency. Passengers never see it.'**
+  String get shareEmergencyHint;
+
+  /// No description provided for @shareIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity card'**
+  String get shareIdentity;
+
+  /// No description provided for @shareNextLicence.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: licence and bank'**
+  String get shareNextLicence;
+
+  /// No description provided for @shareNextCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: your car'**
+  String get shareNextCar;
+
+  /// No description provided for @shareNextFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: features'**
+  String get shareNextFeatures;
+
+  /// No description provided for @shareDrivingLicence.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving licence and photo'**
+  String get shareDrivingLicence;
+
+  /// No description provided for @sharePhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Passengers see your photo.'**
+  String get sharePhotoHint;
+
+  /// No description provided for @shareSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats, with the driver'**
+  String get shareSeats;
+
+  /// No description provided for @shareSeatsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'As on the registration certificate.'**
+  String get shareSeatsHint;
+
+  /// No description provided for @shareMoreCars.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add more cars later. Each car is checked on its own.'**
+  String get shareMoreCars;
+
+  /// No description provided for @shareGears.
+  ///
+  /// In en, this message translates to:
+  /// **'Gears'**
+  String get shareGears;
+
+  /// No description provided for @shareAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get shareAutomatic;
+
+  /// No description provided for @shareManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get shareManual;
+
+  /// No description provided for @shareStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Your registration'**
+  String get shareStatus;
+
+  /// No description provided for @shareCarOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Car owner'**
+  String get shareCarOwner;
+
+  /// No description provided for @shareApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'You are approved as a car owner.'**
+  String get shareApproved;
+
+  /// No description provided for @shareChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'We are checking your registration. We show the result here.'**
+  String get shareChecking;
+
+  /// No description provided for @shareStillNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Still needed: {parts}'**
+  String shareStillNeeded(String parts);
+
+  /// No description provided for @shareMyCars.
+  ///
+  /// In en, this message translates to:
+  /// **'My cars'**
+  String get shareMyCars;
+
+  /// No description provided for @shareAddCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a car'**
+  String get shareAddCar;
+
+  /// No description provided for @shareCarPapers.
+  ///
+  /// In en, this message translates to:
+  /// **'Papers and photos of the car'**
+  String get shareCarPapers;
+
+  /// No description provided for @shareSeatsOffered.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} seats may be offered on a trip'**
+  String shareSeatsOffered(String count);
+
+  /// No description provided for @shareInsuranceEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance ends'**
+  String get shareInsuranceEnds;
+
+  /// No description provided for @shareRevenueEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue licence ends'**
+  String get shareRevenueEnds;
+
+  /// No description provided for @shareTripsLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishing trips is not ready yet.'**
+  String get shareTripsLater;
+
+  /// No description provided for @shareNoModel.
+  ///
+  /// In en, this message translates to:
+  /// **'My model is not here'**
+  String get shareNoModel;
+
+  /// No description provided for @shareModelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand, model and year'**
+  String get shareModelName;
+
+  /// No description provided for @shareModelAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask us to add it'**
+  String get shareModelAsk;
+
+  /// No description provided for @shareModelOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'We are checking this. The answer appears here.'**
+  String get shareModelOpen;
+
+  /// No description provided for @shareModelAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added. You can choose it in the list now.'**
+  String get shareModelAdded;
+
+  /// No description provided for @shareModelRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'We cannot accept this model.'**
+  String get shareModelRefused;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {
