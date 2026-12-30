@@ -2,6 +2,7 @@
 
 enum TripEarningState {
   tripNotFinished("TRIP_NOT_FINISHED"),
+  cashOpen("CASH_OPEN"),
   moneyOnTheWay("MONEY_ON_THE_WAY"),
   ready("READY");
 

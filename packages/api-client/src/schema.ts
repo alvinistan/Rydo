@@ -380,6 +380,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/cash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cash of finished trips that nobody has recorded */
+        get: operations["listMissingCash"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/dashboard": {
         parameters: {
             query?: never;
@@ -1323,6 +1340,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bookings/{id}/cash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What is due for an own booking in cash, and the receipts */
+        get: operations["getBookingCash"];
+        put?: never;
+        /** Confirm an own booking that is paid to the driver, where an admin allows it */
+        post: operations["payDriver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bookings/{id}/move/accept": {
         parameters: {
             query?: never;
@@ -1953,6 +1988,24 @@ export interface paths {
         put?: never;
         /** Tell the company that the driver has seen the trip */
         post: operations["acknowledgeDriverTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/driver/trips/{id}/cash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cash to collect on an own trip of the driver */
+        get: operations["getDriverTripCash"];
+        put?: never;
+        /** The driver took cash from a passenger */
+        post: operations["collectDriverCash"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2769,6 +2822,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trips/{id}/cash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cash of a trip of the own company, and who has it */
+        get: operations["getTripCash"];
+        put?: never;
+        /** The company records cash that its driver took */
+        post: operations["collectTripCash"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/trips/{id}/complete": {
         parameters: {
             query?: never;
@@ -3317,6 +3388,8 @@ export interface components {
             arrivesAt: string;
             /** @description Only while a paid booking can still be cancelled */
             cancellation?: components["schemas"]["BookingCancellation"];
+            /** @description Whether this booking can still be confirmed without paying online, because the passenger pays the driver */
+            cashPossible: boolean;
             company: string;
             /** Format: date-time */
             createdAt: string;
@@ -3342,6 +3415,11 @@ export interface components {
             /** Format: int32 */
             passengerCount: number;
             passengers: components["schemas"]["BookingPassenger"][];
+            /**
+             * @description CASH: the passenger pays the driver on the trip
+             * @enum {string}
+             */
+            paymentMethod: "ONLINE" | "CASH";
             pickup: components["schemas"]["BookingStop"];
             product: string;
             reference: string;
@@ -3358,7 +3436,7 @@ export interface components {
             type: "SEAT" | "WHOLE_VEHICLE";
             vehicle: string;
         };
-        /** @description What a passenger who cancels now gets back */
+        /** @description What a passenger who cancels now gets back. Nothing to pay and nothing back when the driver was to be paid */
         BookingCancellation: {
             fee: number;
             /** Format: date-time */
@@ -3368,6 +3446,13 @@ export interface components {
         BookingCancellationInput: {
             /** @description For a paid booking: the refund that the passenger was shown */
             refund?: number;
+        };
+        /** @description What the passenger pays the driver */
+        BookingCash: {
+            collected: number;
+            due: number;
+            outstanding: number;
+            receipts: components["schemas"]["CashReceipt"][];
         };
         /** @description Where the money of a booking went. The parts always add up to what the passenger paid */
         BookingMoney: {
@@ -3914,6 +3999,45 @@ export interface components {
             pickup: boolean;
             place: components["schemas"]["PlaceName"];
         };
+        CashAgreement: {
+            /** @description For seats: the version of the notice that the van may change, which the passenger accepted */
+            transferNotice?: string;
+        };
+        CashInput: {
+            amount: number;
+            /** @description The reference of the booking */
+            booking: string;
+            /**
+             * Format: uuid
+             * @description Chosen by the app, so that a request that is sent twice counts once
+             */
+            id: string;
+        };
+        CashPassenger: {
+            booking: string;
+            collected: number;
+            due: number;
+            fullName: string;
+            outstanding: number;
+            /** @description Empty for a whole van */
+            seats: string;
+            /** @description Who took the cash, one entry for each time */
+            taken: components["schemas"]["CashTaken"][];
+        };
+        CashReceipt: {
+            amount: number;
+            /** Format: date-time */
+            at: string;
+            reference: string;
+        };
+        CashTaken: {
+            amount: number;
+            /** Format: date-time */
+            at: string;
+            /** @description Empty when this person has given no name */
+            by?: string;
+            reference: string;
+        };
         Charge: {
             amount: number;
             /** Format: uuid */
@@ -4441,6 +4565,17 @@ export interface components {
             fullName: string;
             locale: string;
         };
+        /** @description Cash of a finished trip that nobody has recorded */
+        MissingCash: {
+            booking: string;
+            company: string;
+            /** Format: uuid */
+            companyId: string;
+            /** Format: date-time */
+            departsAt: string;
+            due: number;
+            outstanding: number;
+        };
         ModelRequest: {
             /** Format: uuid */
             id: string;
@@ -4663,6 +4798,8 @@ export interface components {
             bank?: string;
             /** @description From the statement before. Below zero when the company owed something */
             broughtForward: number;
+            /** @description Passengers paid this to the drivers, so the company has it already */
+            cash: number;
             commission: number;
             customers: number;
             /** Format: uuid */
@@ -5127,6 +5264,15 @@ export interface components {
             /** @description Must be true for a trip with passengers. They all get the whole price back */
             refundPassengers?: boolean;
         };
+        /** @description Cash of one trip */
+        TripCash: {
+            collected: number;
+            due: number;
+            /** @description False before the trip has started */
+            mayCollect: boolean;
+            outstanding: number;
+            passengers: components["schemas"]["CashPassenger"][];
+        };
         TripDriver: {
             acknowledged: boolean;
             fullName: string;
@@ -5157,6 +5303,8 @@ export interface components {
             arrivesAt: string;
             /** Format: int32 */
             bookings: number;
+            /** @description Passengers paid this to the driver, so the company has it already */
+            cash: number;
             commission: number;
             customers: number;
             /** Format: date-time */
@@ -5169,10 +5317,11 @@ export interface components {
              * @description Passengers who came from another company
              */
             movedHere: number;
+            /** @description What the platform pays. Below zero when the company owes something */
             net: number;
             registrationNumber: string;
             /** @enum {string} */
-            state: "TRIP_NOT_FINISHED" | "MONEY_ON_THE_WAY" | "READY";
+            state: "TRIP_NOT_FINISHED" | "CASH_OPEN" | "MONEY_ON_THE_WAY" | "READY";
             to: components["schemas"]["PlaceName"];
             /** Format: uuid */
             tripId: string;
@@ -5246,10 +5395,12 @@ export interface components {
              */
             answerBy?: string;
             booking: string;
+            /** @description The passenger pays the driver */
+            cash: boolean;
             /** @description What the company gets, after the commission */
             companyGets: number;
             dropoff: components["schemas"]["BookingStop"];
-            /** @description What was paid for this seat or van. Empty for a passenger who was moved here from another trip */
+            /** @description The price of this seat or van. Empty for a passenger who was moved here from another trip */
             fare?: number;
             fullName: string;
             /**
@@ -6192,6 +6343,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CarOwnerCheck"];
+                };
+            };
+        };
+    };
+    listMissingCash: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissingCash"][];
                 };
             };
         };
@@ -7598,6 +7769,54 @@ export interface operations {
             };
         };
     };
+    getBookingCash: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingCash"];
+                };
+            };
+        };
+    };
+    payDriver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashAgreement"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingCash"];
+                };
+            };
+        };
+    };
     acceptMove: {
         parameters: {
             query?: never;
@@ -8584,6 +8803,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DriverTrip"];
+                };
+            };
+        };
+    };
+    getDriverTripCash: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripCash"];
+                };
+            };
+        };
+    };
+    collectDriverCash: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripCash"];
                 };
             };
         };
@@ -9907,6 +10174,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Trip"];
+                };
+            };
+        };
+    };
+    getTripCash: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripCash"];
+                };
+            };
+        };
+    };
+    collectTripCash: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripCash"];
                 };
             };
         };

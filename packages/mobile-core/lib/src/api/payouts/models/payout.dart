@@ -12,6 +12,9 @@ class Payout {
 
     /// From the statement before. Below zero when the company owed something
     required this.broughtForward,
+
+    /// Passengers paid this to the drivers, so the company has it already
+    required this.cash,
     required this.commission,
     required this.customers,
     required this.id,
@@ -36,6 +39,7 @@ class Payout {
     amount: json["amount"] as num,
     bank: json.containsKey("bank") ? json["bank"] as String : null,
     broughtForward: json["broughtForward"] as num,
+    cash: json["cash"] as num,
     commission: json["commission"] as num,
     customers: json["customers"] as num,
     id: json["id"] as String,
@@ -64,6 +68,9 @@ class Payout {
   /// From the statement before. Below zero when the company owed something
   final num broughtForward;
 
+  /// Passengers paid this to the drivers, so the company has it already
+  final num cash;
+
   final num commission;
 
   final num customers;
@@ -88,6 +95,7 @@ class Payout {
     "amount",
     "bank",
     "broughtForward",
+    "cash",
     "commission",
     "customers",
     "id",
@@ -107,6 +115,7 @@ class Payout {
     "amount": this.amount,
     if (this.bank != null) "bank": this.bank,
     "broughtForward": this.broughtForward,
+    "cash": this.cash,
     "commission": this.commission,
     "customers": this.customers,
     "id": this.id,

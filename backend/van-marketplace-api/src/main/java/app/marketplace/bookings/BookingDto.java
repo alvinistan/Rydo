@@ -33,6 +33,9 @@ final class BookingDto {
             @NotNull UUID tripId, @NotNull UUID pickupStopId, @NotNull UUID dropoffStopId,
             @Schema(description = "One for each seat") @NotEmpty @Size(max = 20) List<@Valid @NotNull PassengerInput> passengers) {}
 
+    @Schema(name = "BookingPaymentMethod", description = "CASH: the passenger pays the driver on the trip")
+    enum PaymentMethod { ONLINE, CASH }
+
     @Schema(name = "BookingType")
     enum Type { SEAT, WHOLE_VEHICLE }
 
@@ -48,7 +51,7 @@ final class BookingDto {
     @Schema(name = "BookingPassenger")
     record PassengerView(Integer seatNo, @Schema(description = "Empty for the contact person of a whole van") String seat, @NotNull String fullName, String phone) {}
 
-    @Schema(name = "BookingCancellation", description = "What a passenger who cancels now gets back")
+    @Schema(name = "BookingCancellation", description = "What a passenger who cancels now gets back. Nothing to pay and nothing back when the driver was to be paid")
     record Cancellation(@NotNull BigDecimal refund, @NotNull BigDecimal fee, @NotNull Instant freeUntil) {}
 
     @Schema(name = "BookingCancellationInput")
@@ -61,7 +64,8 @@ final class BookingDto {
             @Schema(description = "Only for a confirmed booking") String driver, @NotNull Places.Name from, @NotNull Places.Name to,
             @NotNull Instant departsAt, @NotNull Instant arrivesAt, @NotNull StopView pickup, @NotNull StopView dropoff,
             @NotNull List<PassengerView> passengers, @NotNull Integer passengerCount,
-            @Schema(description = "Empty for a whole van") BigDecimal seatPrice, @NotNull BigDecimal fare,
+            @Schema(description = "Empty for a whole van") BigDecimal seatPrice, @NotNull BigDecimal fare, @NotNull PaymentMethod paymentMethod,
+            @Schema(description = "Whether this booking can still be confirmed without paying online, because the passenger pays the driver") @NotNull Boolean cashPossible,
             @Schema(description = "Until when the seats are kept for the payment") Instant heldUntil, @NotNull Integer freeCancellationHours,
             @NotNull BigDecimal lateRefundPercent,
             @Schema(description = "Only while a paid booking can still be cancelled") Cancellation cancellation, @NotNull Instant createdAt,
@@ -71,7 +75,8 @@ final class BookingDto {
     record TripPassenger(
             @NotNull String booking, @Schema(description = "Empty for the contact person of a whole van") String seat, @NotNull Integer people,
             @NotNull String fullName, String phone, @NotNull StopView pickup, @NotNull StopView dropoff,
-            @Schema(description = "What was paid for this seat or van. Empty for a passenger who was moved here from another trip") BigDecimal fare,
+            @Schema(description = "The price of this seat or van. Empty for a passenger who was moved here from another trip") BigDecimal fare,
+            @Schema(description = "The passenger pays the driver") @NotNull Boolean cash,
             @Schema(description = "What the company gets, after the commission") @NotNull BigDecimal companyGets,
             @Schema(description = "The answer of a passenger who was moved here") TransferDto.Answer moved,
             @Schema(description = "Until when a moved passenger can still refuse") Instant answerBy) {}

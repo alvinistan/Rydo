@@ -86,7 +86,7 @@ class BusinessRulesTest {
     void aChangeForTodayAppliesFromNow() throws Exception {
         change("EVERYONE", 0, "CASH_PAYMENT", "{\"enabled\": true}").andExpect(status().isOk());
         assertThat(rule("CASH_PAYMENT", null, TODAY.plusDays(1), "enabled")).isEqualTo("true");
-        assertThat(jdbc.sql("SELECT count(*) FROM business_rules WHERE rule_key = 'CASH_PAYMENT'").query(Integer.class).single()).isEqualTo(2);
+        assertThat(jdbc.sql("SELECT count(*) FROM business_rules WHERE rule_key = 'CASH_PAYMENT' AND owner_id IS NULL").query(Integer.class).single()).isEqualTo(2);
     }
 
     @Test

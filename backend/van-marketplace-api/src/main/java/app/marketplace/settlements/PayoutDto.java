@@ -22,6 +22,7 @@ final class PayoutDto {
     record View(
             @NotNull UUID id, @NotNull LocalDate payoutOn, @NotNull BigDecimal customers, @NotNull BigDecimal commission,
             @Schema(description = "Earned with passengers who came from another company, less what left with passengers who were moved away") @NotNull BigDecimal moved,
+            @Schema(description = "Passengers paid this to the drivers, so the company has it already") @NotNull BigDecimal cash,
             @Schema(description = "From the statement before. Below zero when the company owed something") @NotNull BigDecimal broughtForward,
             @NotNull BigDecimal amount, @NotNull State state, @Schema(description = "The number on the bank statement") String reference, String bank,
             @Schema(description = "Last four digits of the account") String accountEndsWith, Instant paidAt) {}

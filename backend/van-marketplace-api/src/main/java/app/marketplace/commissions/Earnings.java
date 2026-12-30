@@ -22,9 +22,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class Earnings {
 
     @Schema(name = "EarningState")
-    public enum State { TRIP_NOT_FINISHED, MONEY_ON_THE_WAY, READY }
+    public enum State { TRIP_NOT_FINISHED, CASH_OPEN, MONEY_ON_THE_WAY, READY }
 
-    public record Totals(BigDecimal customers, BigDecimal commission, BigDecimal transferred) {}
+    public record Totals(BigDecimal customers, BigDecimal commission, BigDecimal transferred, BigDecimal cash) {}
 
     @Schema(name = "TripEarning")
     public record OfTrip(
@@ -32,17 +32,18 @@ public class Earnings {
             @NotNull String registrationNumber, @NotNull Integer bookings, @Schema(description = "Passengers who came from another company") @NotNull Integer movedHere,
             @NotNull BigDecimal customers, @NotNull BigDecimal commission,
             @Schema(description = "Earned with passengers who came from another company, less what left with passengers who were moved away") @NotNull BigDecimal moved,
-            @NotNull BigDecimal net, @NotNull State state) {}
+            @Schema(description = "Passengers paid this to the driver, so the company has it already") @NotNull BigDecimal cash,
+            @Schema(description = "What the platform pays. Below zero when the company owes something") @NotNull BigDecimal net, @NotNull State state) {}
 
     private record Row(
             UUID tripId, Instant departsAt, Instant arrivesAt, UUID originId, UUID destinationId, String registrationNumber, int bookings, int movedHere,
-            BigDecimal customers, BigDecimal commission, BigDecimal moved, BigDecimal net, String state) {}
+            BigDecimal customers, BigDecimal commission, BigDecimal moved, BigDecimal cash, BigDecimal net, String state) {}
 
     /** A passenger may have been moved, so a line counts for the trip of the company that it belongs to. */
     private static final String BY_TRIP = """
             SELECT t.id AS trip_id, t.departs_at, t.arrives_at, t.origin_id, t.destination_id, v.registration_number, count(DISTINCT c.booking_id) AS bookings,
               count(DISTINCT c.booking_id) FILTER (WHERE c.entry = 'TRANSFER_IN') AS moved_here, sum(c.customer_amount) AS customers,
-              sum(c.commission_amount) AS commission, sum(c.transferred_amount) AS moved, sum(c.provider_net) AS net, %s AS state
+              sum(c.commission_amount) AS commission, sum(c.transferred_amount) AS moved, sum(c.cash_amount) AS cash, sum(c.provider_net - c.cash_amount) AS net, %s AS state
             FROM commissions c JOIN bookings b ON b.id = c.booking_id CROSS JOIN LATERAL (
                 SELECT x.* FROM trips x WHERE x.id IN (SELECT b.trip_id UNION SELECT b.original_trip_id UNION SELECT from_trip_id FROM booking_transfers WHERE booking_id = b.id)
                 ORDER BY x.owner_id = c.owner_id DESC, x.id = b.trip_id DESC, x.id = b.original_trip_id DESC LIMIT 1) t
@@ -78,7 +79,7 @@ public class Earnings {
                 .param("settlement", settlementId).param("owner", ownerId).param("hours", hoursAfterTrip).update();
         return jdbc.sql("""
                 SELECT coalesce(sum(customer_amount), 0) AS customers, coalesce(sum(commission_amount), 0) AS commission,
-                  coalesce(sum(transferred_amount), 0) AS transferred FROM commissions WHERE settlement_id = ?
+                  coalesce(sum(transferred_amount), 0) AS transferred, coalesce(sum(cash_amount), 0) AS cash FROM commissions WHERE settlement_id = ?
                 """).param(settlementId).query(Totals.class).single();
     }
 
@@ -97,6 +98,6 @@ public class Earnings {
         var names = places.byId(rows.stream().flatMap(row -> Stream.of(row.originId(), row.destinationId())).collect(Collectors.toSet()));
         return rows.stream().map(row -> new OfTrip(
                 row.tripId(), row.departsAt(), row.arrivesAt(), names.get(row.originId()).name(), names.get(row.destinationId()).name(), row.registrationNumber(),
-                row.bookings(), row.movedHere(), row.customers(), row.commission(), row.moved(), row.net(), State.valueOf(row.state()))).toList();
+                row.bookings(), row.movedHere(), row.customers(), row.commission(), row.moved(), row.cash(), row.net(), State.valueOf(row.state()))).toList();
     }
 }

@@ -392,6 +392,10 @@
             "$ref" : "#/components/schemas/BookingCancellation",
             "description" : "Only while a paid booking can still be cancelled"
           },
+          "cashPossible" : {
+            "description" : "Whether this booking can still be confirmed without paying online, because the passenger pays the driver",
+            "type" : "boolean"
+          },
           "company" : {
             "type" : "string"
           },
@@ -446,6 +450,11 @@
             },
             "type" : "array"
           },
+          "paymentMethod" : {
+            "description" : "CASH: the passenger pays the driver on the trip",
+            "enum" : [ "ONLINE", "CASH" ],
+            "type" : "string"
+          },
           "pickup" : {
             "$ref" : "#/components/schemas/BookingStop"
           },
@@ -482,11 +491,11 @@
             "type" : "string"
           }
         },
-        "required" : [ "arrivesAt", "company", "createdAt", "departsAt", "dropoff", "fare", "freeCancellationHours", "from", "id", "lateRefundPercent", "passengerCount", "passengers", "pickup", "product", "reference", "status", "to", "tripId", "type", "vehicle" ],
+        "required" : [ "arrivesAt", "cashPossible", "company", "createdAt", "departsAt", "dropoff", "fare", "freeCancellationHours", "from", "id", "lateRefundPercent", "passengerCount", "passengers", "paymentMethod", "pickup", "product", "reference", "status", "to", "tripId", "type", "vehicle" ],
         "type" : "object"
       },
       "BookingCancellation" : {
-        "description" : "What a passenger who cancels now gets back",
+        "description" : "What a passenger who cancels now gets back. Nothing to pay and nothing back when the driver was to be paid",
         "properties" : {
           "fee" : {
             "type" : "number"
@@ -509,6 +518,28 @@
             "type" : "number"
           }
         },
+        "type" : "object"
+      },
+      "BookingCash" : {
+        "description" : "What the passenger pays the driver",
+        "properties" : {
+          "collected" : {
+            "type" : "number"
+          },
+          "due" : {
+            "type" : "number"
+          },
+          "outstanding" : {
+            "type" : "number"
+          },
+          "receipts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CashReceipt"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "collected", "due", "outstanding", "receipts" ],
         "type" : "object"
       },
       "BookingMoney" : {
@@ -1782,6 +1813,103 @@
           }
         },
         "required" : [ "at", "dropoff", "id", "pickup", "place" ],
+        "type" : "object"
+      },
+      "CashAgreement" : {
+        "properties" : {
+          "transferNotice" : {
+            "description" : "For seats: the version of the notice that the van may change, which the passenger accepted",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CashInput" : {
+        "properties" : {
+          "amount" : {
+            "exclusiveMinimum" : 0,
+            "type" : "number"
+          },
+          "booking" : {
+            "description" : "The reference of the booking",
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "id" : {
+            "description" : "Chosen by the app, so that a request that is sent twice counts once",
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "booking", "id" ],
+        "type" : "object"
+      },
+      "CashPassenger" : {
+        "properties" : {
+          "booking" : {
+            "type" : "string"
+          },
+          "collected" : {
+            "type" : "number"
+          },
+          "due" : {
+            "type" : "number"
+          },
+          "fullName" : {
+            "type" : "string"
+          },
+          "outstanding" : {
+            "type" : "number"
+          },
+          "seats" : {
+            "description" : "Empty for a whole van",
+            "type" : "string"
+          },
+          "taken" : {
+            "description" : "Who took the cash, one entry for each time",
+            "items" : {
+              "$ref" : "#/components/schemas/CashTaken"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "booking", "collected", "due", "fullName", "outstanding", "seats", "taken" ],
+        "type" : "object"
+      },
+      "CashReceipt" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "reference" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "at", "reference" ],
+        "type" : "object"
+      },
+      "CashTaken" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "by" : {
+            "description" : "Empty when this person has given no name",
+            "type" : "string"
+          },
+          "reference" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "at", "reference" ],
         "type" : "object"
       },
       "Charge" : {
@@ -3150,6 +3278,33 @@
         "required" : [ "fullName", "locale" ],
         "type" : "object"
       },
+      "MissingCash" : {
+        "description" : "Cash of a finished trip that nobody has recorded",
+        "properties" : {
+          "booking" : {
+            "type" : "string"
+          },
+          "company" : {
+            "type" : "string"
+          },
+          "companyId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "due" : {
+            "type" : "number"
+          },
+          "outstanding" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "booking", "company", "companyId", "departsAt", "due", "outstanding" ],
+        "type" : "object"
+      },
       "ModelRequest" : {
         "properties" : {
           "id" : {
@@ -3623,6 +3778,10 @@
             "description" : "From the statement before. Below zero when the company owed something",
             "type" : "number"
           },
+          "cash" : {
+            "description" : "Passengers paid this to the drivers, so the company has it already",
+            "type" : "number"
+          },
           "commission" : {
             "type" : "number"
           },
@@ -3655,7 +3814,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "amount", "broughtForward", "commission", "customers", "id", "moved", "payoutOn", "state" ],
+        "required" : [ "amount", "broughtForward", "cash", "commission", "customers", "id", "moved", "payoutOn", "state" ],
         "type" : "object"
       },
       "PayoutBoard" : {
@@ -4702,6 +4861,32 @@
         "required" : [ "reason" ],
         "type" : "object"
       },
+      "TripCash" : {
+        "description" : "Cash of one trip",
+        "properties" : {
+          "collected" : {
+            "type" : "number"
+          },
+          "due" : {
+            "type" : "number"
+          },
+          "mayCollect" : {
+            "description" : "False before the trip has started",
+            "type" : "boolean"
+          },
+          "outstanding" : {
+            "type" : "number"
+          },
+          "passengers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CashPassenger"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "collected", "due", "mayCollect", "outstanding", "passengers" ],
+        "type" : "object"
+      },
       "TripDriver" : {
         "properties" : {
           "acknowledged" : {
@@ -4777,6 +4962,10 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "cash" : {
+            "description" : "Passengers paid this to the driver, so the company has it already",
+            "type" : "number"
+          },
           "commission" : {
             "type" : "number"
           },
@@ -4800,13 +4989,14 @@
             "type" : "integer"
           },
           "net" : {
+            "description" : "What the platform pays. Below zero when the company owes something",
             "type" : "number"
           },
           "registrationNumber" : {
             "type" : "string"
           },
           "state" : {
-            "enum" : [ "TRIP_NOT_FINISHED", "MONEY_ON_THE_WAY", "READY" ],
+            "enum" : [ "TRIP_NOT_FINISHED", "CASH_OPEN", "MONEY_ON_THE_WAY", "READY" ],
             "type" : "string"
           },
           "to" : {
@@ -4817,7 +5007,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "arrivesAt", "bookings", "commission", "customers", "departsAt", "from", "moved", "movedHere", "net", "registrationNumber", "state", "to", "tripId" ],
+        "required" : [ "arrivesAt", "bookings", "cash", "commission", "customers", "departsAt", "from", "moved", "movedHere", "net", "registrationNumber", "state", "to", "tripId" ],
         "type" : "object"
       },
       "TripInput" : {
@@ -4995,6 +5185,10 @@
           "booking" : {
             "type" : "string"
           },
+          "cash" : {
+            "description" : "The passenger pays the driver",
+            "type" : "boolean"
+          },
           "companyGets" : {
             "description" : "What the company gets, after the commission",
             "type" : "number"
@@ -5003,7 +5197,7 @@
             "$ref" : "#/components/schemas/BookingStop"
           },
           "fare" : {
-            "description" : "What was paid for this seat or van. Empty for a passenger who was moved here from another trip",
+            "description" : "The price of this seat or van. Empty for a passenger who was moved here from another trip",
             "type" : "number"
           },
           "fullName" : {
@@ -5029,7 +5223,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "booking", "companyGets", "dropoff", "fullName", "people", "pickup" ],
+        "required" : [ "booking", "cash", "companyGets", "dropoff", "fullName", "people", "pickup" ],
         "type" : "object"
       },
       "TripSeat" : {
@@ -6715,6 +6909,28 @@
         },
         "summary" : "Decide about a car owner. An approval needs approved papers",
         "tags" : [ "Car Sharing, admin" ]
+      }
+    },
+    "/api/v1/admin/cash" : {
+      "get" : {
+        "operationId" : "listMissingCash",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/MissingCash"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cash of finished trips that nobody has recorded",
+        "tags" : [ "Cash" ]
       }
     },
     "/api/v1/admin/dashboard" : {
@@ -8555,6 +8771,70 @@
         "tags" : [ "Bookings" ]
       }
     },
+    "/api/v1/bookings/{id}/cash" : {
+      "get" : {
+        "operationId" : "getBookingCash",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookingCash"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What is due for an own booking in cash, and the receipts",
+        "tags" : [ "Cash" ]
+      },
+      "post" : {
+        "operationId" : "payDriver",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CashAgreement"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookingCash"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Confirm an own booking that is paid to the driver, where an admin allows it",
+        "tags" : [ "Cash" ]
+      }
+    },
     "/api/v1/bookings/{id}/move/accept" : {
       "post" : {
         "operationId" : "acceptMove",
@@ -9827,6 +10107,70 @@
         },
         "summary" : "Tell the company that the driver has seen the trip",
         "tags" : [ "Trips of a driver" ]
+      }
+    },
+    "/api/v1/driver/trips/{id}/cash" : {
+      "get" : {
+        "operationId" : "getDriverTripCash",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TripCash"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cash to collect on an own trip of the driver",
+        "tags" : [ "Cash" ]
+      },
+      "post" : {
+        "operationId" : "collectDriverCash",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CashInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TripCash"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The driver took cash from a passenger",
+        "tags" : [ "Cash" ]
       }
     },
     "/api/v1/driver/trips/{id}/complete" : {
@@ -11547,6 +11891,70 @@
         },
         "summary" : "Cancel a trip. Passengers get the whole price back",
         "tags" : [ "Trips" ]
+      }
+    },
+    "/api/v1/trips/{id}/cash" : {
+      "get" : {
+        "operationId" : "getTripCash",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TripCash"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cash of a trip of the own company, and who has it",
+        "tags" : [ "Cash" ]
+      },
+      "post" : {
+        "operationId" : "collectTripCash",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CashInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TripCash"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The company records cash that its driver took",
+        "tags" : [ "Cash" ]
       }
     },
     "/api/v1/trips/{id}/complete" : {

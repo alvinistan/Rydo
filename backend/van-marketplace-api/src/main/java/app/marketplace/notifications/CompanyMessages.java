@@ -8,6 +8,7 @@ import app.marketplace.common.config.MarketplaceProperties;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.drivers.DriverInvited;
 import app.marketplace.owners.BankAccountSent;
+import app.marketplace.payments.CashCollected;
 import app.marketplace.privatehire.ChargeAsked;
 import app.marketplace.trips.TripDriverChanged;
 import app.marketplace.users.Accounts;
@@ -90,6 +91,16 @@ class CompanyMessages {
             "ta", "%s உங்கள் பயணத்தை ரத்து செய்துள்ளது: %s, %s. முன்பதிவு %s: முழுத் தொகையான LKR %s உங்களுக்குத் திரும்பக் கிடைக்கும்.",
             "si", "%s ඔබේ ගමන අවලංගු කළා: %s, %s. වෙන්කිරීම %s: සම්පූර්ණ මුදල වන LKR %s ඔබට ආපසු ලැබේ.");
 
+    private static final Map<String, String> CASH_TRIP_CANCELLED = Map.of(
+            "en", "%s cancelled your trip %s, %s. Booking %s has ended. You pay nothing.",
+            "ta", "%s உங்கள் பயணத்தை ரத்து செய்துள்ளது: %s, %s. முன்பதிவு %s முடிந்தது. நீங்கள் எதுவும் செலுத்த வேண்டாம்.",
+            "si", "%s ඔබේ ගමන අවලංගු කළා: %s, %s. වෙන්කිරීම %s අවසන්. ඔබ කිසිවක් ගෙවිය යුතු නැත.");
+
+    private static final Map<String, String> CASH_TAKEN = Map.of(
+            "en", "%s received LKR %s in cash for booking %s. Receipt %s. Still to pay: LKR %s.",
+            "ta", "%s முன்பதிவு %3$s-க்கு LKR %2$s பணமாகப் பெற்றது. ரசீது %4$s. இன்னும் செலுத்த வேண்டியது: LKR %5$s.",
+            "si", "%s වෙන්කිරීම %3$s සඳහා LKR %2$s මුදලින් ලැබුණා. රිසිට්පත %4$s. තව ගෙවිය යුතු: LKR %5$s.");
+
     private static final Map<String, String> CHARGE_ASKED = Map.of(
             "en", "%s asks for LKR %s extra for booking %s. You pay it only if you approve it under My trips.",
             "ta", "முன்பதிவு %3$s க்கு %1$s கூடுதலாக LKR %2$s கேட்கிறது. எனது பயணங்களில் நீங்கள் ஏற்றால் மட்டுமே செலுத்துவீர்கள்.",
@@ -162,10 +173,16 @@ class CompanyMessages {
     @TransactionalEventListener
     void on(BookingCancelled event) {
         if (event.reason() == BookingCancelled.Reason.TRIP_CANCELLED) {
-            accounts.find(event.passengerUserId()).ifPresent(user -> send(user.phone(), TRIP_CANCELLED.get(user.locale()).formatted(
+            accounts.find(event.passengerUserId()).ifPresent(user -> send(user.phone(), (event.cash() ? CASH_TRIP_CANCELLED : TRIP_CANCELLED).get(user.locale()).formatted(
                     event.trip().company(), event.trip().route(user.locale()), DAY_AND_TIME.format(event.trip().departsAt().atZone(zone)), event.reference(),
                     money(event.refund()))));
         }
+    }
+
+    @TransactionalEventListener
+    void on(CashCollected event) {
+        accounts.find(event.passengerUserId()).ifPresent(user -> send(user.phone(), CASH_TAKEN.get(user.locale()).formatted(
+                event.company(), money(event.amount()), event.bookingReference(), event.receipt(), money(event.outstanding()))));
     }
 
     private static String money(BigDecimal amount) {
