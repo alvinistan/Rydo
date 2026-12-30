@@ -247,7 +247,7 @@ function NextDays({ service }: { service: Service }) {
           <table className="w-full border-collapse">
             <thead className="bg-canvas text-sm text-muted">
               <tr>
-                {(["serviceDay", "tripSeatsSold", "serviceStatus"] as const).map((column) => (
+                {(["serviceDay", "tripSeatsSold", "serviceState"] as const).map((column) => (
                   <th key={column} scope="col" className={cn(cell, "font-semibold")}>
                     {t(column)}
                   </th>

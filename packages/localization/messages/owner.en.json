@@ -302,7 +302,7 @@
   "serviceNextDays": "Next days",
   "serviceNoDays": "No days on sale.",
   "serviceDay": "Day",
-  "serviceStatus": "Status",
+  "serviceState": "Status",
   "serviceOpen": "Open",
   "serviceAsBefore": "As before the change",
   "serviceVanBusy": "The van has another trip",

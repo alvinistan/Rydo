@@ -77,7 +77,9 @@ class PlacesAndRoutesTest {
     @Test
     void searchTreatsSignsAsLettersAndStartsWithTheMainPlaces() throws Exception {
         mvc.perform(get("/api/v1/places").param("q", "%")).andExpect(jsonPath("$", empty()));
-        mvc.perform(get("/api/v1/places")).andExpect(jsonPath("$", hasSize(3)));
+        var main = mvc.perform(get("/api/v1/places")).andExpect(jsonPath("$", hasSize(3))).andReturn().getResponse().getContentAsString();
+        mvc.perform(get("/api/v1/places/" + JsonPath.read(main, "$[0].id"))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.nameEn").value(JsonPath.<String>read(main, "$[0].nameEn")));
         mvc.perform(get("/api/v1/places").param("q", "x".repeat(61))).andExpect(status().isBadRequest());
         mvc.perform(get("/api/v1/places").param("q", "northern")).andExpect(jsonPath("$[*].type", not(hasItem("PROVINCE"))));
     }
@@ -102,6 +104,7 @@ class PlacesAndRoutesTest {
         as(other, get("/api/v1/owner/stops"), "").andExpect(jsonPath("$", empty()));
         as(other, put("/api/v1/owner/stops/" + id), stop("Mine", "")).andExpect(status().isNotFound());
         mvc.perform(get("/api/v1/places").param("q", "office")).andExpect(jsonPath("$", empty()));
+        mvc.perform(get("/api/v1/places/" + UUID.randomUUID())).andExpect(status().isUnprocessableContent());
         // Nor can a stranger use it for a route.
         mvc.perform(get("/api/v1/routes/travel").param("from", id).param("to", place("Colombo").toString()))
                 .andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.code").value("PLACE_UNKNOWN"));

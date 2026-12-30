@@ -1,0 +1,77 @@
+import { Button, Card, Facts, Pill } from "@marketplace/design-system";
+import { api, useMoney, Waiting } from "@marketplace/web-core";
+import { useQuery } from "@tanstack/react-query";
+import { QRCodeSVG } from "qrcode.react";
+import { useTranslation } from "react-i18next";
+import { Link, Navigate, useParams } from "react-router";
+import { useBooking } from "./api";
+import { RouteLine } from "./route-line";
+
+/** A paid booking with its tickets. */
+export function BookingPage() {
+  const { t } = useTranslation();
+  const money = useMoney();
+  const { id = "" } = useParams();
+  const { data: booking, error, isFetching, refetch } = useBooking(id);
+  if (!booking) return <Waiting error={isFetching ? undefined : error} retry={refetch} />;
+  if (booking.status === "PENDING_PAYMENT" || booking.status === "EXPIRED") return <Navigate to={`/bookings/${id}/pay`} replace />;
+  if (booking.status === "CANCELLED") return <Navigate to="/my-trips" replace />;
+  return (
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
+      <div className="rounded-2xl bg-green-text p-6 text-white">
+        <h1 className="text-3xl font-bold">{t("bookedTitle")}</h1>
+        <p>{t("bookedReference", { reference: booking.reference })}</p>
+      </div>
+      <Card className="flex flex-col gap-4">
+        <RouteLine on={booking.pickup} off={booking.dropoff} />
+        <p className="font-semibold">
+          {booking.vehicle}, {booking.company}
+        </p>
+        {booking.registrationNumber && booking.driver && <p>{t("bookedVan", { plate: booking.registrationNumber, driver: booking.driver })}</p>}
+        <Facts rows={[[t("payTotal"), money(booking.fare)]]} />
+        <p className="text-sm text-muted">{t("tripCancelTerms", { hours: booking.freeCancellationHours, percent: booking.lateRefundPercent })}</p>
+      </Card>
+      <Tickets id={id} names={new Map(booking.passengers.map((person) => [person.seatNo, person]))} />
+      <Button variant="outline" asChild>
+        <Link to="/my-trips">{t("mineTitle")}</Link>
+      </Button>
+    </div>
+  );
+}
+
+function Tickets({ id, names }: { id: string; names: Map<number, { fullName: string; seat: string }> }) {
+  const { t } = useTranslation();
+  const { data, error, isFetching, refetch } = useQuery({
+    queryKey: ["tickets", id],
+    queryFn: async ({ signal }) => (await api.GET("/api/v1/bookings/{id}/tickets", { params: { path: { id } }, signal })).data ?? [],
+  });
+  return (
+    <section className="flex flex-col gap-4">
+      <h2 className="text-2xl font-bold">{t("ticketYours")}</h2>
+      {data ? (
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {data.map((ticket) => (
+            <li key={ticket.reference}>
+              <Card className="flex flex-col items-center gap-3">
+                <QRCodeSVG value={ticket.qr} size={200} marginSize={2} title={ticket.reference} />
+                <span className="text-lg font-bold">{ticket.reference}</span>
+                <Pill tone={ticket.status === "ISSUED" ? "good" : "plain"}>{t(ticket.status === "ISSUED" ? "ticketReady" : ticket.status === "CANCELLED" ? "mineCancelled" : "ticketUsed")}</Pill>
+                <div className="w-full">
+                  <Facts
+                    rows={[
+                      [t("ticketPassenger"), names.get(ticket.seatNo)?.fullName],
+                      [t("ticketSeat"), names.get(ticket.seatNo)?.seat],
+                    ]}
+                  />
+                </div>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <Waiting part error={isFetching ? undefined : error} retry={refetch} />
+      )}
+      <p className="text-muted">{t("ticketHelp")}</p>
+    </section>
+  );
+}

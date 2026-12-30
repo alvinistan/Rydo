@@ -3,7 +3,7 @@ import { isLanguage, parseMobileNumber } from "@marketplace/shared-types";
 import { useMutation } from "@tanstack/react-query";
 import { type SyntheticEvent, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate } from "react-router";
+import { Navigate, useLocation } from "react-router";
 import { errorText } from "./errors";
 import { Field } from "./field";
 import { loginWithCode, requestCode, useSessionStatus } from "./session";
@@ -11,9 +11,11 @@ import { loginWithCode, requestCode, useSessionStatus } from "./session";
 /** Login with a mobile number and an SMS code, for passengers and companies. */
 export function LoginPage() {
   const session = useSessionStatus();
+  // The page that needed the login.
+  const next = (useLocation().state as { next?: string } | null)?.next ?? "/";
   const [phone, setPhone] = useState<string>();
   const [resendAfter, setResendAfter] = useState(60);
-  if (session === "in") return <Navigate to="/" replace />;
+  if (session === "in") return <Navigate to={next} replace />;
   return (
     <Card className="mx-auto w-full max-w-md">
       {phone ? (

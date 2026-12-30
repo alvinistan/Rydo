@@ -302,7 +302,7 @@
   "serviceNextDays": "ඉදිරි දින",
   "serviceNoDays": "විකිණීමට දින නැත.",
   "serviceDay": "දිනය",
-  "serviceStatus": "තත්ත්වය",
+  "serviceState": "තත්ත්වය",
   "serviceOpen": "විවෘතයි",
   "serviceAsBefore": "වෙනසට පෙර පරිදි",
   "serviceVanBusy": "වෑනයට වෙනත් ගමනක් ඇත",

@@ -5756,6 +5756,34 @@
         "tags" : [ "Places" ]
       }
     },
+    "/api/v1/places/{id}" : {
+      "get" : {
+        "operationId" : "getPlace",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlaceName"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The names of one place that anybody may use",
+        "tags" : [ "Places" ]
+      }
+    },
     "/api/v1/routes/travel" : {
       "get" : {
         "operationId" : "getRoadTravel",

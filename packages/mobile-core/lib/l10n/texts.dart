@@ -671,6 +671,750 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'No place found'**
   String get placeNoneFound;
+
+  /// No description provided for @goHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Where are you travelling?'**
+  String get goHeading;
+
+  /// No description provided for @goSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat Reservation'**
+  String get goSeats;
+
+  /// No description provided for @goVan.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Van Hire'**
+  String get goVan;
+
+  /// No description provided for @goCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Car Sharing'**
+  String get goCar;
+
+  /// No description provided for @goSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'{service} opens soon.'**
+  String goSoon(String service);
+
+  /// No description provided for @goSoonHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You can reserve seats now.'**
+  String get goSoonHelp;
+
+  /// No description provided for @goFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get goFrom;
+
+  /// No description provided for @goTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get goTo;
+
+  /// No description provided for @goDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get goDate;
+
+  /// No description provided for @goPassengers.
+  ///
+  /// In en, this message translates to:
+  /// **'Passengers'**
+  String get goPassengers;
+
+  /// No description provided for @goFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find seats'**
+  String get goFind;
+
+  /// No description provided for @goDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'See daily vans'**
+  String get goDaily;
+
+  /// No description provided for @goPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose two different places.'**
+  String get goPlaces;
+
+  /// No description provided for @goTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Going home? Share the van.'**
+  String get goTitle;
+
+  /// No description provided for @goIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Vans often drive back empty. Take a seat on one.'**
+  String get goIntro;
+
+  /// No description provided for @goChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked vans and drivers'**
+  String get goChecked;
+
+  /// No description provided for @goCheckedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'We check the papers and the seat number first.'**
+  String get goCheckedHelp;
+
+  /// No description provided for @goPriceStays.
+  ///
+  /// In en, this message translates to:
+  /// **'The price does not change'**
+  String get goPriceStays;
+
+  /// No description provided for @goPriceStaysHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay the price that you booked.'**
+  String get goPriceStaysHelp;
+
+  /// No description provided for @findCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Vans with room for {people}: {count}'**
+  String findCount(String people, String count);
+
+  /// No description provided for @findTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String findTitle(String from, String to);
+
+  /// No description provided for @findNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No vans with free seats on this day'**
+  String get findNone;
+
+  /// No description provided for @findNoneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Owners often publish the evening before. Try another day too.'**
+  String get findNoneHelp;
+
+  /// No description provided for @findNoneFiltered.
+  ///
+  /// In en, this message translates to:
+  /// **'No van fits these filters'**
+  String get findNoneFiltered;
+
+  /// No description provided for @findClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the filters'**
+  String get findClear;
+
+  /// No description provided for @findFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get findFilters;
+
+  /// No description provided for @findShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show vans: {count}'**
+  String findShow(String count);
+
+  /// No description provided for @findAir.
+  ///
+  /// In en, this message translates to:
+  /// **'Air conditioning'**
+  String get findAir;
+
+  /// No description provided for @findAc.
+  ///
+  /// In en, this message translates to:
+  /// **'AC'**
+  String get findAc;
+
+  /// No description provided for @findNoAc.
+  ///
+  /// In en, this message translates to:
+  /// **'Non-AC'**
+  String get findNoAc;
+
+  /// No description provided for @findSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle size (passenger seats)'**
+  String get findSize;
+
+  /// No description provided for @findBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand'**
+  String get findBrand;
+
+  /// No description provided for @findComfort.
+  ///
+  /// In en, this message translates to:
+  /// **'Comfort'**
+  String get findComfort;
+
+  /// No description provided for @findHighRoof.
+  ///
+  /// In en, this message translates to:
+  /// **'High roof'**
+  String get findHighRoof;
+
+  /// No description provided for @findKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind of trip'**
+  String get findKind;
+
+  /// No description provided for @findReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Return trip'**
+  String get findReturn;
+
+  /// No description provided for @findDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily van'**
+  String get findDaily;
+
+  /// No description provided for @findPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price for a seat'**
+  String get findPrice;
+
+  /// No description provided for @findPriceFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From, LKR'**
+  String get findPriceFrom;
+
+  /// No description provided for @findPriceTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To, LKR'**
+  String get findPriceTo;
+
+  /// No description provided for @findSeatsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats left: {count}'**
+  String findSeatsLeft(String count);
+
+  /// No description provided for @findPerSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'a seat'**
+  String get findPerSeat;
+
+  /// No description provided for @findVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get findVerified;
+
+  /// No description provided for @findBags.
+  ///
+  /// In en, this message translates to:
+  /// **'Large bags: {count}'**
+  String findBags(String count);
+
+  /// No description provided for @findBack.
+  ///
+  /// In en, this message translates to:
+  /// **'All vans on {day}'**
+  String findBack(String day);
+
+  /// No description provided for @seatChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose seats: {count}'**
+  String seatChoose(String count);
+
+  /// No description provided for @seatChooseButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose seats'**
+  String get seatChooseButton;
+
+  /// No description provided for @seatFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Front of the van'**
+  String get seatFront;
+
+  /// No description provided for @seatFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get seatFree;
+
+  /// No description provided for @seatYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Yours'**
+  String get seatYours;
+
+  /// No description provided for @seatBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked'**
+  String get seatBooked;
+
+  /// No description provided for @seatHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'On hold'**
+  String get seatHeld;
+
+  /// No description provided for @seatNotSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Not for sale'**
+  String get seatNotSold;
+
+  /// No description provided for @seatWomen.
+  ///
+  /// In en, this message translates to:
+  /// **'Ladies'**
+  String get seatWomen;
+
+  /// No description provided for @seatOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat {label}'**
+  String seatOne(String label);
+
+  /// No description provided for @seatMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats {labels}'**
+  String seatMany(String labels);
+
+  /// No description provided for @seatNoneChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'No seat chosen'**
+  String get seatNoneChosen;
+
+  /// No description provided for @seatHoldNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone is paying for a seat on hold. It may become free again.'**
+  String get seatHoldNote;
+
+  /// No description provided for @seatWomenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats marked Ladies can be booked for women only.'**
+  String get seatWomenNote;
+
+  /// No description provided for @seatFirstNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has booked yet. If someone hires the full van first, these seats are no longer for sale.'**
+  String get seatFirstNote;
+
+  /// No description provided for @tripDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip details'**
+  String get tripDetailsTitle;
+
+  /// No description provided for @tripInVan.
+  ///
+  /// In en, this message translates to:
+  /// **'In this van'**
+  String get tripInVan;
+
+  /// No description provided for @tripSeatCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger seats: {count}'**
+  String tripSeatCount(String count);
+
+  /// No description provided for @tripCancelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling'**
+  String get tripCancelling;
+
+  /// No description provided for @tripCancelTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Full refund until {hours} hours before departure. After that, {percent}% of the fare. No refund once the van leaves.'**
+  String tripCancelTerms(String hours, String percent);
+
+  /// No description provided for @payEachSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Each seat'**
+  String get payEachSeat;
+
+  /// No description provided for @payYourSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seats'**
+  String get payYourSeats;
+
+  /// No description provided for @payTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get payTotal;
+
+  /// No description provided for @goOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get goOn;
+
+  /// No description provided for @stopsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup and drop-off'**
+  String get stopsTitle;
+
+  /// No description provided for @stopsPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Where do we pick you up?'**
+  String get stopsPickup;
+
+  /// No description provided for @stopsDropoff.
+  ///
+  /// In en, this message translates to:
+  /// **'Where do you get off?'**
+  String get stopsDropoff;
+
+  /// No description provided for @whoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is travelling?'**
+  String get whoTitle;
+
+  /// No description provided for @whoYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get whoYou;
+
+  /// No description provided for @whoWoman.
+  ///
+  /// In en, this message translates to:
+  /// **'This seat is for a woman'**
+  String get whoWoman;
+
+  /// No description provided for @whoWomanNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'This seat can be booked for a woman only. Tick the box or choose another seat.'**
+  String get whoWomanNeeded;
+
+  /// No description provided for @whoPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the company and the driver of this trip see names and numbers.'**
+  String get whoPrivacy;
+
+  /// No description provided for @whoPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to payment'**
+  String get whoPay;
+
+  /// No description provided for @payTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review and pay'**
+  String get payTitle;
+
+  /// No description provided for @payHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seats are held for {time}'**
+  String payHeld(String time);
+
+  /// No description provided for @payLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats: {count} × {price}'**
+  String payLine(String count, String price);
+
+  /// No description provided for @payNoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'This price will not change. Any extra needs your approval first.'**
+  String get payNoChange;
+
+  /// No description provided for @noticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your van may change'**
+  String get noticeTitle;
+
+  /// No description provided for @noticeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your booking may be transferred to another suitable van operating on the same route and date if the original van does not receive sufficient bookings. You will be notified in advance and provided with updated vehicle and travel details.'**
+  String get noticeText;
+
+  /// No description provided for @noticeRight.
+  ///
+  /// In en, this message translates to:
+  /// **'If that happens, you can say no and choose a refund or another trip.'**
+  String get noticeRight;
+
+  /// No description provided for @noticeTick.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand that my van may change'**
+  String get noticeTick;
+
+  /// No description provided for @payButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}'**
+  String payButton(String amount);
+
+  /// No description provided for @payTick.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick the box above to pay'**
+  String get payTick;
+
+  /// No description provided for @payGiveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Give up these seats'**
+  String get payGiveUp;
+
+  /// No description provided for @payNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Online payment is not available yet. Your seats go back on sale when the time is over.'**
+  String get payNotYet;
+
+  /// No description provided for @payTestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Test payment'**
+  String get payTestTitle;
+
+  /// No description provided for @payTestHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'No payment company is connected yet. No money is taken. Choose how the test ends.'**
+  String get payTestHelp;
+
+  /// No description provided for @payTestGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment works'**
+  String get payTestGood;
+
+  /// No description provided for @payTestBad.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment fails'**
+  String get payTestBad;
+
+  /// No description provided for @payFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment did not work. Nothing was taken. You can try again.'**
+  String get payFailed;
+
+  /// No description provided for @payTooLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment came after the seats were gone. We will send the money back.'**
+  String get payTooLate;
+
+  /// No description provided for @payOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Your time is over'**
+  String get payOver;
+
+  /// No description provided for @payOverHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The seats went back on sale. Nothing was taken from you. Choose again to continue.'**
+  String get payOverHelp;
+
+  /// No description provided for @payChooseAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose seats again'**
+  String get payChooseAgain;
+
+  /// No description provided for @bookedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seats are booked'**
+  String get bookedTitle;
+
+  /// No description provided for @bookedReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking {reference}'**
+  String bookedReference(String reference);
+
+  /// No description provided for @bookedVan.
+  ///
+  /// In en, this message translates to:
+  /// **'Van {plate}, driver {driver}'**
+  String bookedVan(String plate, String driver);
+
+  /// No description provided for @ticketYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your tickets'**
+  String get ticketYours;
+
+  /// No description provided for @ticketShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show my tickets'**
+  String get ticketShow;
+
+  /// No description provided for @ticketReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to board'**
+  String get ticketReady;
+
+  /// No description provided for @ticketUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Used'**
+  String get ticketUsed;
+
+  /// No description provided for @ticketPassenger.
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger'**
+  String get ticketPassenger;
+
+  /// No description provided for @ticketSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat'**
+  String get ticketSeat;
+
+  /// No description provided for @ticketHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this to the driver. It works once.'**
+  String get ticketHelp;
+
+  /// No description provided for @mineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My trips'**
+  String get mineTitle;
+
+  /// No description provided for @mineComing.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get mineComing;
+
+  /// No description provided for @minePast.
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get minePast;
+
+  /// No description provided for @mineNone.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no trips yet.'**
+  String get mineNone;
+
+  /// No description provided for @minePay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay now'**
+  String get minePay;
+
+  /// No description provided for @mineUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid yet'**
+  String get mineUnpaid;
+
+  /// No description provided for @mineConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get mineConfirmed;
+
+  /// No description provided for @mineCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get mineCompleted;
+
+  /// No description provided for @mineCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get mineCancelled;
+
+  /// No description provided for @mineExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid in time'**
+  String get mineExpired;
+
+  /// No description provided for @mineMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not travel'**
+  String get mineMissed;
+
+  /// No description provided for @errorSeatTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'One of these seats is not free any more. Choose another seat.'**
+  String get errorSeatTaken;
+
+  /// No description provided for @errorTripGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip cannot be booked any more. Look for another van.'**
+  String get errorTripGone;
+
+  /// No description provided for @errorManyUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'You have other bookings that are not paid. Pay or give them up first.'**
+  String get errorManyUnpaid;
+
+  /// No description provided for @errorPassengers.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from 1 to 20.'**
+  String get errorPassengers;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

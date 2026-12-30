@@ -16,6 +16,7 @@ export const backendSettings = {
   FIRST_ADMIN_EMAIL: ADMIN.email,
   FIRST_ADMIN_PASSWORD: ADMIN.password,
   SMS_PROVIDER: "file",
+  PAYMENT_PROVIDER: "sandbox",
   SMS_FILE,
   FILES_DIRECTORY: join(tmpdir(), "marketplace-e2e-files"),
 };
@@ -40,13 +41,15 @@ export async function loginAsAdmin(page: Page) {
   await expect(page.getByRole("link", { name: "My account" })).toBeVisible();
 }
 
-/** Logs in with a new number each time and returns it. */
-export async function loginWithSms(page: Page, address: string) {
+/** Logs in with a new number each time and returns it. Without an address, on the login page that is open. */
+export async function loginWithSms(page: Page, address?: string) {
   query("DELETE FROM rate_limits");
   rmSync(SMS_FILE, { force: true });
   const digits = `7${String(Date.now()).slice(-8)}`;
-  await page.goto(address);
-  await page.getByRole("link", { name: "Sign in or register" }).click();
+  if (address) {
+    await page.goto(address);
+    await page.getByRole("link", { name: "Sign in or register" }).click();
+  }
   await page.getByLabel("Mobile number").fill(`0${digits}`);
   await page.getByRole("button", { name: "Send code" }).click();
   await expect(page.getByRole("heading", { name: "Enter the code" })).toBeVisible();
