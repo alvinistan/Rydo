@@ -7,6 +7,7 @@ import { DashboardPage } from "./checks/dashboard-page";
 import { DriverPage } from "./checks/driver-page";
 import { ListPage } from "./checks/list-page";
 import { VehiclePage } from "./checks/vehicle-page";
+import { PlacesPage } from "./places/places-page";
 import { RulesHistoryPage } from "./rules/history-page";
 import { RulesPage } from "./rules/rules-page";
 import { StaffLogin } from "./staff-login";
@@ -24,6 +25,7 @@ export const adminApp: WebApp = {
     { to: "/vehicles", label: "adminVehicles" },
     { to: "/bank-accounts", label: "adminBankAccounts" },
     { to: "/vehicle-catalogue", label: "adminCatalogue" },
+    { to: "/places", label: "adminPlaces" },
     { to: "/business-rules", label: "rules" },
     { to: "/car-sharing/approvals", label: "adminCarSharingApprovals" },
   ],
@@ -37,6 +39,7 @@ export const adminApp: WebApp = {
     { path: "/bank-accounts", element: <ListPage kind="bank-accounts" /> },
     { path: "/bank-accounts/:id", element: <BankAccountPage /> },
     { path: "/vehicle-catalogue", element: <CataloguePage /> },
+    { path: "/places", element: <PlacesPage /> },
     { path: "/business-rules", element: <RulesPage /> },
     { path: "/business-rules/history", element: <RulesHistoryPage /> },
     { path: "/car-sharing/approvals", element: <ApprovalsPage /> },

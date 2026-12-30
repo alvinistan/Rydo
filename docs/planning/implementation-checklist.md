@@ -74,10 +74,11 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 
 ## Phase 7: Locations and routes
 
-- [ ] Provinces, districts and the 18 seed places with checked coordinates
-- [ ] Autocomplete in three languages
-- [ ] Stops, pickup and drop-off points
-- [ ] Routes, distance, travel time
+- [x] Provinces, districts, 79 towns with the 18 seed places, airports and bus stands
+- [ ] 16 estimated positions checked on a map by an admin (marked "To check" in the admin website)
+- [x] Autocomplete in three languages
+- [x] Stops of a company: API. The page comes with trip creation
+- [x] Routes, distance, travel time. Estimated until an admin enters the real values
 - [ ] Map provider chosen on cost and licence
 
 ## Phase 8: Return trips

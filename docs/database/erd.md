@@ -406,8 +406,12 @@ erDiagram
     text name_en
     text name_ta
     text name_si
+    text aliases
     geography_Point geo
+    text geo_source
+    boolean featured
     boolean active
+    text search_text
     timestamptz created_at
   }
   route_stops {
@@ -426,6 +430,7 @@ erDiagram
     geography_LineString path
     text distance_source
     boolean active
+    timestamptz updated_at
   }
   scheduled_services {
     uuid id PK
