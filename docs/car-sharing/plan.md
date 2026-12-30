@@ -99,8 +99,8 @@ Written when their base tables exist. They take the next free number at the mome
 
 | Migration | Contents | Needs main phase |
 |---|---|---|
-| Shared additions | Product type and rule keys in `business_rules`. Built as `V101` | 3 |
-| Approvals and opening | Legal and insurance approval, record of opening and closing. Built as `V100` | 1 |
+| Shared additions | Product type and rule keys in `business_rules`. Built as `V6` | 3 |
+| Approvals and opening | Legal and insurance approval, record of opening and closing. Built as `V5` | 1 |
 | Registration | Owner profiles, car approvals | 5 |
 | Trips | Plans, trips, stops, seats, and the calendar `occupancies` | 7; the van side of the calendar with 8 |
 | Offers and bookings | Offers, steps, bookings, passengers, tickets, blocks | After trips |

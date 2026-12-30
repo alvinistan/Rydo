@@ -1,5 +1,5 @@
 -- Car Sharing, first tables: the approvals without which it cannot open, and the switch that opens it.
--- Follows docs/database/design/car-sharing.sql. Takes the next free number when it is merged.
+-- Follows docs/database/design/car-sharing.sql.
 
 CREATE TABLE cs_approvals (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

@@ -1,5 +1,5 @@
 -- The settings of Car Sharing. The van rules stay as they are.
--- Follows docs/database/design/car-sharing.sql. Takes the next free number when it is merged.
+-- Follows docs/database/design/car-sharing.sql.
 
 ALTER TABLE business_rules DROP CONSTRAINT rule_value_valid;
 ALTER TABLE business_rules ADD CONSTRAINT rule_value_valid CHECK (COALESCE(CASE rule_key
