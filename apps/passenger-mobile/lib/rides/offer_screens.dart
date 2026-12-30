@@ -8,6 +8,7 @@ import '../seats/parts.dart';
 import '../seats/results_screen.dart' show journeyName;
 import '../seats/search.dart';
 import '../share/parts.dart' show Fact, Loaded, Panel;
+import 'booking_screens.dart';
 import 'data.dart';
 import 'parts.dart';
 import 'words.dart';
@@ -250,9 +251,9 @@ class CarOfferScreen extends ConsumerWidget {
           children: [
             Text(format.money(offer.seatPrice), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),
             if (offer.negotiable) Align(alignment: AlignmentDirectional.centerStart, child: Pill(texts.rideOffers, AppColors.muted)),
-            Note(texts.rideBookingLater),
           ],
         ),
+        SeatPicker(detail, query),
         Panel(
           title: texts.rideInCar,
           children: [

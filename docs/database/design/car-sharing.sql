@@ -555,16 +555,13 @@ COMMENT ON TABLE cs_booking_passengers IS 'Who travels on which seat. Kept after
 
 CREATE TABLE cs_tickets (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  booking_id uuid NOT NULL,
-  seat_no smallint NOT NULL,
+  booking_id uuid NOT NULL UNIQUE REFERENCES cs_bookings,
   token_hash text NOT NULL UNIQUE,
   status text NOT NULL DEFAULT 'ISSUED' CHECK (status IN ('ISSUED','BOARDED','CANCELLED')),
   boarded_at timestamptz,
-  UNIQUE (booking_id, seat_no),
-  FOREIGN KEY (booking_id, seat_no) REFERENCES cs_booking_passengers,
   CHECK ((status = 'BOARDED') = (boarded_at IS NOT NULL))
 );
-COMMENT ON TABLE cs_tickets IS 'QR ticket of each passenger. Only the hash of the random token is stored.';
+COMMENT ON TABLE cs_tickets IS 'One QR ticket for all seats of a booking. The QR carries a token without personal details, which only the server can make; only its hash is stored.';
 
 -- Money of Car Sharing uses the shared payment tables, but always names its own booking.
 ALTER TABLE payments ALTER COLUMN booking_id DROP NOT NULL;

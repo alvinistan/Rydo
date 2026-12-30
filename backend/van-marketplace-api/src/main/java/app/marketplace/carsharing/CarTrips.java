@@ -34,6 +34,7 @@ class CarTrips {
     private final JdbcClient jdbc;
     private final CarTripRepository trips;
     private final CarTripWriter writer;
+    private final CarBookings bookings;
     private final Owners owners;
     private final Drivers drivers;
     private final TripVehicles vehicles;
@@ -41,11 +42,12 @@ class CarTrips {
     private final AuditRecorder audit;
 
     CarTrips(
-            JdbcClient jdbc, CarTripRepository trips, CarTripWriter writer, Owners owners, Drivers drivers, TripVehicles vehicles, Places places,
+            JdbcClient jdbc, CarTripRepository trips, CarTripWriter writer, CarBookings bookings, Owners owners, Drivers drivers, TripVehicles vehicles, Places places,
             AuditRecorder audit) {
         this.jdbc = jdbc;
         this.trips = trips;
         this.writer = writer;
+        this.bookings = bookings;
         this.owners = owners;
         this.drivers = drivers;
         this.vehicles = vehicles;
@@ -119,6 +121,9 @@ class CarTrips {
         var trip = lock(id);
         require(trip.status() == Status.PUBLISHED);
         notPlanned(trip);
+        if (trips.hasBookings(id)) {
+            throw new ApiException(HttpStatus.CONFLICT, "TRIP_HAS_BOOKINGS", "Passengers have already booked this trip.");
+        }
         writer.move(trip, Status.DRAFT);
         log(id, "UNPUBLISH");
         return get(id);
@@ -128,6 +133,11 @@ class CarTrips {
     View cancel(UUID id) {
         var trip = lock(id);
         require(trip.status() == Status.DRAFT || trip.status() == Status.PUBLISHED);
+        // The money has to go back first, which comes with the finance phase.
+        if (trip.bookedSeats() > 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "REFUNDS_NOT_READY", "Passengers have paid for this trip. Please contact support.");
+        }
+        bookings.endUnpaid(id);
         writer.move(trip, Status.CANCELLED);
         log(id, "CANCEL");
         return get(id);
@@ -194,7 +204,7 @@ class CarTrips {
             var car = cars.get(t.vehicleId());
             return new View(
                     t.id(), t.reference(), t.status(), names.get(t.originId()).name(), names.get(t.destinationId()).name(), t.departsAt(), t.arrivesAt(),
-                    stops.get(t.id()), car.id(), car.title(), car.registrationNumber(), t.openSeats(), t.sharedSeats(), t.seatPrice(), t.negotiable(),
+                    stops.get(t.id()), car.id(), car.title(), car.registrationNumber(), t.openSeats(), t.sharedSeats(), t.bookedSeats(), t.heldSeats(), t.seatPrice(), t.negotiable(),
                     t.detourKm(), t.bags(), t.bagKg(), t.wishes(), commission, t.planId(), t.returnOfId(),
                     t.status() == Status.DRAFT ? writer.problem(t) : null);
         }).toList();

@@ -8,7 +8,7 @@ import { RidePill } from "./my-rides-page";
 import { RideEditor, Tick } from "./ride-form";
 import { problems, type Ride, rideErrors, whole, wishes } from "./rides";
 import { Sure } from "./sure";
-import { useRide } from "./use-rides";
+import { useRide, useRidePeople } from "./use-rides";
 
 export function RidePage() {
   const { id = "" } = useParams();
@@ -84,6 +84,7 @@ function Details({ ride }: { ride: Ride }) {
           </Link>
         )}
       </Panel>
+      {!draft && ride.status !== "CANCELLED" && <People ride={ride} />}
       {(draft || onSale) && (
         <>
           <Seats ride={ride} />
@@ -110,10 +111,49 @@ function Details({ ride }: { ride: Ride }) {
   );
 }
 
+function People({ ride }: { ride: Ride }) {
+  const { t } = useTranslation();
+  const { time } = useDates();
+  const { name } = usePlaceName();
+  const { data, error, refetch } = useRidePeople(ride.id);
+  return (
+    <Panel title={t("ridePeople")}>
+      <p className="font-semibold">{t("rideSold", { booked: ride.bookedSeats, count: ride.seats })}</p>
+      {ride.heldSeats > 0 && <p className="text-muted">{t("ridePaying", { count: ride.heldSeats })}</p>}
+      {data ? (
+        <ul className="flex flex-col">
+          {data.map((person) => (
+            <li key={person.seat} className="flex flex-col border-b border-line py-2 last:border-0">
+              <span className="flex flex-wrap justify-between gap-x-4">
+                <span className="font-semibold">{person.fullName}</span>
+                {person.phone && (
+                  <a href={`tel:${person.phone}`} className="inline-flex min-h-11 items-center font-semibold text-blue-dark underline">
+                    {person.phone}
+                  </a>
+                )}
+              </span>
+              <span className="text-muted">
+                {t("seatOne", { label: person.seat })}, {person.booking}
+              </span>
+              <span className="text-muted">
+                {name(person.pickup.place)}, {time(person.pickup.at)} → {name(person.dropoff.place)}, {time(person.dropoff.at)}
+              </span>
+            </li>
+          ))}
+          {data.length === 0 && <li className="text-muted">{t("ridePeopleNone")}</li>}
+        </ul>
+      ) : (
+        <Waiting part error={error} retry={refetch} />
+      )}
+    </Panel>
+  );
+}
+
 function Seats({ ride }: { ride: Ride }) {
   const { t } = useTranslation();
   const [text, setText] = useState(String(ride.seats));
-  const seats = whole(text, 1, ride.mostSeats);
+  const least = Math.max(1, ride.bookedSeats + ride.heldSeats);
+  const seats = whole(text, least, ride.mostSeats);
   const save = useChange((count: number) => api.PUT("/api/v1/car-sharing/owner/trips/{id}/seats", { params: { path: { id: ride.id } }, body: { seats: count } }));
   return (
     <Panel title={t("rideSeats")}>
@@ -123,11 +163,11 @@ function Seats({ ride }: { ride: Ride }) {
             label={t("rideUpTo", { count: ride.mostSeats })}
             type="number"
             inputMode="numeric"
-            min={1}
+            min={least}
             max={ride.mostSeats}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            error={seats === undefined ? t("errorRideNumber", { from: 1, to: ride.mostSeats }) : undefined}
+            error={seats === undefined ? t("errorRideNumber", { from: least, to: ride.mostSeats }) : undefined}
           />
         </div>
         <Button variant="outline" disabled={!seats || seats === ride.seats || save.isPending} onClick={() => seats && save.mutate(seats)}>

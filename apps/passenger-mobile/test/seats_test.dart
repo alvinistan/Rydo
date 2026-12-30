@@ -218,12 +218,12 @@ class FakeBackend implements HttpClientAdapter {
         return (200, charge!..['status'] = 'REJECTED');
       case ('POST', '/payments/initialize'):
         accepted = input;
-        return (200, {'id': 'y1', 'bookingId': 'b1', 'amount': 9600, 'status': 'INITIATED', 'test': true});
+        return (200, {'id': 'y1', 'bookingId': 'b1', 'service': 'VAN', 'amount': 9600, 'status': 'INITIATED', 'test': true});
       case ('POST', '/payments/y1/test-result'):
         final paid = input['paid'] == true;
         if (paid && accepted?['chargeId'] != null) charge!['status'] = 'PAID';
         if (paid) booking!.addAll({'status': 'CONFIRMED', 'registrationNumber': 'PY-1234', 'driver': 'S. Kumar'});
-        return (200, {'id': 'y1', 'bookingId': 'b1', 'amount': 9600, 'status': paid ? 'SUCCESS' : 'FAILED', 'test': true});
+        return (200, {'id': 'y1', 'bookingId': 'b1', 'service': 'VAN', 'amount': 9600, 'status': paid ? 'SUCCESS' : 'FAILED', 'test': true});
       case ('GET', '/bookings/b1/tickets'):
         if (booking!['type'] == 'WHOLE_VEHICLE') return (200, [{'reference': 'TK-VAN', 'qr': 'secret', 'status': 'ISSUED'}]);
         return (200, [

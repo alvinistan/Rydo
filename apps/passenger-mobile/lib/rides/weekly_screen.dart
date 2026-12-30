@@ -87,6 +87,7 @@ class _WeeklyState extends ConsumerState<_Weekly> with Saving {
                           RidePill(day.status?.value, weekly: true),
                         ],
                       ),
+                      if (day.status == CarTripPlanDayStatus.published) Note(texts.rideSold('${day.bookedSeats ?? 0}', '${day.seats ?? 0}')),
                       if (day.problem case final problem?) Warning(problemText(texts, problem.value)),
                     ],
                   ),

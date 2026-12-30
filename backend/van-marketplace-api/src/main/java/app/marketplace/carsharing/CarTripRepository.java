@@ -26,24 +26,35 @@ class CarTripRepository {
     /**
      * @param sharedSeats all seats that the car may share
      * @param openSeats   those that the owner offers
+     * @param bookedSeats paid for
+     * @param heldSeats   kept for somebody who is paying at this moment
      */
     record Trip(
             UUID id, String reference, UUID ownerId, UUID vehicleId, UUID driverId, UUID originId, UUID destinationId, UUID planId, LocalDate serviceDate,
-            UUID returnOfId, Instant departsAt, Instant arrivesAt, int sharedSeats, int openSeats, BigDecimal seatPrice, boolean negotiable, int detourKm,
+            UUID returnOfId, Instant departsAt, Instant arrivesAt, int sharedSeats, int openSeats, int bookedSeats, int heldSeats, BigDecimal seatPrice, boolean negotiable, int detourKm,
             Integer bags, Integer bagKg, String wishList, Status status) {
+
+        int freeSeats() {
+            return openSeats - bookedSeats - heldSeats;
+        }
 
         List<Wish> wishes() {
             return wishList.isEmpty() ? List.of() : Arrays.stream(wishList.split(",")).map(Wish::valueOf).sorted().toList();
         }
     }
 
-    record Seat(int seatNo, String label, boolean free) {}
+    /** @param blocked kept back by the owner */
+    record Seat(int seatNo, String label, boolean free, boolean blocked) {}
 
     static final String SELECT = """
             SELECT t.id, t.reference, t.owner_id, t.vehicle_id, t.driver_id, t.origin_id, t.destination_id, t.plan_id, t.service_date, t.return_of_id,
                    t.departs_at, t.arrives_at, t.shared_seats, t.seat_price, t.negotiable, t.max_detour_km::int AS detour_km, t.status,
                    t.luggage_per_passenger::int AS bags, t.luggage_kg::int AS bag_kg,
                    (SELECT count(*) FROM cs_trip_seats s WHERE s.trip_id = t.id AND NOT s.blocked) AS open_seats,
+                   (SELECT count(*) FROM cs_trip_seats s JOIN cs_bookings b ON b.id = s.booking_id
+                     WHERE s.trip_id = t.id AND b.status <> 'PENDING_PAYMENT' AND cs_keeps_seats(b)) AS booked_seats,
+                   (SELECT count(*) FROM cs_trip_seats s JOIN cs_bookings b ON b.id = s.booking_id
+                     WHERE s.trip_id = t.id AND b.status = 'PENDING_PAYMENT' AND cs_keeps_seats(b)) AS held_seats,
                    coalesce((SELECT string_agg(wish, ',') FROM jsonb_object_keys(t.preferences) wish), '') AS wish_list
             FROM cs_trips t\s""";
 
@@ -61,6 +72,11 @@ class CarTripRepository {
 
     Optional<Trip> find(UUID id) {
         return jdbc.sql(SELECT + "WHERE t.id = ?").param(id).query(Trip.class).optional();
+    }
+
+    Map<UUID, Trip> byId(Collection<UUID> ids) {
+        return ids.isEmpty() ? Map.of() : jdbc.sql(SELECT + "WHERE t.id IN (:ids)").param("ids", ids).query(Trip.class).list().stream()
+                .collect(Collectors.toMap(Trip::id, trip -> trip));
     }
 
     /** Two people who change the same trip take turns. */
@@ -85,7 +101,15 @@ class CarTripRepository {
                 s -> new StopView(s.id, names.get(s.locationId).name(), s.allowsPickup, s.allowsDropoff, s.plannedAt), Collectors.toList())));
     }
 
+    /** Also bookings that ended without a payment, because they still name the stops of the trip. */
+    boolean hasBookings(UUID tripId) {
+        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM cs_bookings WHERE trip_id = ?)").param(tripId).query(Boolean.class).single();
+    }
+
     List<Seat> seats(UUID tripId) {
-        return jdbc.sql("SELECT seat_no, label, NOT blocked AS free FROM cs_trip_seats WHERE trip_id = ? ORDER BY seat_no").param(tripId).query(Seat.class).list();
+        return jdbc.sql("""
+                SELECT s.seat_no, s.label, NOT s.blocked AND NOT coalesce(cs_keeps_seats(b), false) AS free, s.blocked
+                FROM cs_trip_seats s LEFT JOIN cs_bookings b ON b.id = s.booking_id WHERE s.trip_id = ? ORDER BY s.seat_no
+                """).param(tripId).query(Seat.class).list();
     }
 }

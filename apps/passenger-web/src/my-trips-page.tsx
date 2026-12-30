@@ -8,7 +8,7 @@ import type { Booking } from "./api";
 import { HireRequests } from "./hire/hire-requests";
 import { RouteLine } from "./route-line";
 
-const states = {
+export const states = {
   PENDING_PAYMENT: ["mineUnpaid", "wait"],
   CONFIRMED: ["mineConfirmed", "good"],
   COMPLETED: ["mineCompleted", "plain"],
@@ -42,6 +42,9 @@ export function MyTripsPage() {
       <HireRequests />
       <List title={t("mineComing")} bookings={coming} />
       <List title={t("minePast")} bookings={past} />
+      <Link to="/my-car-rides" className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
+        {t("rideBooked")}
+      </Link>
     </div>
   );
 }

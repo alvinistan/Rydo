@@ -58,6 +58,7 @@ function Weekly({ plan }: { plan: Plan }) {
                 )}
                 {day.status ? <RidePill ride={{ status: day.status, planId: plan.id }} /> : <Pill tone="wait">{t("tripNotOnSale")}</Pill>}
               </span>
+              {day.status === "PUBLISHED" && <span className="text-sm text-muted">{t("rideSold", { booked: day.bookedSeats ?? 0, count: day.seats ?? 0 })}</span>}
               {day.problem && <span className="text-sm text-orange-text">{t(problems[day.problem])}</span>}
             </li>
           ))}

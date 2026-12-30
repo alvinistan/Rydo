@@ -71,7 +71,8 @@ final class CarTripDto {
             @NotNull UUID id, @NotNull String reference, @NotNull Status status, @NotNull Places.Name from, @NotNull Places.Name to, @NotNull Instant departsAt,
             @NotNull Instant arrivesAt, @Schema(description = "With the start and the end") @NotNull List<StopView> stops, @NotNull UUID vehicleId, @NotNull String vehicle,
             @NotNull String registrationNumber, @Schema(description = "Seats on offer") @NotNull Integer seats,
-            @Schema(description = "The most that this trip may offer") @NotNull Integer mostSeats, @NotNull BigDecimal seatPrice, @NotNull Boolean negotiable,
+            @Schema(description = "The most that this trip may offer") @NotNull Integer mostSeats, @Schema(description = "Paid for") @NotNull Integer bookedSeats,
+            @Schema(description = "Somebody is paying for them at this moment") @NotNull Integer heldSeats, @NotNull BigDecimal seatPrice, @NotNull Boolean negotiable,
             @NotNull Integer detourKm, Integer bags, Integer bagKg, @NotNull List<Wish> wishes, @NotNull BigDecimal commissionPercent,
             @Schema(description = "The weekly trip it belongs to") UUID planId, @Schema(description = "The outward trip, when this is the way back") UUID returnOfId,
             @Schema(description = "Only for drafts") Problem problem) {}
@@ -96,7 +97,7 @@ final class CarTripDto {
 
     @Schema(name = "CarTripPlanDay")
     record DayView(
-            @NotNull LocalDate date, @Schema(description = "Missing when the day has no trip yet") UUID tripId, Status status, Integer seats,
+            @NotNull LocalDate date, @Schema(description = "Missing when the day has no trip yet") UUID tripId, Status status, Integer seats, Integer bookedSeats,
             @Schema(description = "Why it is not on sale") Problem problem) {}
 
     @Schema(name = "CarTripPlan")
@@ -115,7 +116,9 @@ final class CarTripDto {
             Integer bags, Integer bagKg, @NotNull List<Wish> wishes) {}
 
     @Schema(name = "CarSeat")
-    record SeatView(@NotNull Integer seatNo, @NotNull String label, @NotNull Boolean free) {}
+    record SeatView(
+            @NotNull Integer seatNo, @NotNull String label, @NotNull Boolean free,
+            @Schema(description = "False when the owner keeps this seat") @NotNull Boolean offered) {}
 
     @Schema(name = "CarFeature")
     record FeatureView(@NotNull UUID id, @Schema(description = "true, a number or a text") @NotNull String value) {}

@@ -158,7 +158,16 @@ class CarTripWriter {
         if (seats > trip.sharedSeats()) {
             throw refused(Problem.TOO_MANY_SEATS);
         }
-        jdbc.sql("UPDATE cs_trip_seats SET blocked = seat_no > ? WHERE trip_id = ?").params(seats, trip.id()).update();
+        if (seats < trip.bookedSeats() + trip.heldSeats()) {
+            throw new ApiException(HttpStatus.CONFLICT, "CAR_TRIP_SEATS_BOOKED", "Passengers have already booked more seats than this.");
+        }
+        // Booked seats stay on offer, and then those with the lowest numbers.
+        jdbc.sql("""
+                UPDATE cs_trip_seats s SET blocked = o.place > :seats, booking_id = CASE WHEN o.place > :seats THEN NULL ELSE s.booking_id END
+                FROM (SELECT x.seat_no, row_number() OVER (ORDER BY coalesce(cs_keeps_seats(b), false) DESC, x.seat_no) AS place
+                      FROM cs_trip_seats x LEFT JOIN cs_bookings b ON b.id = x.booking_id WHERE x.trip_id = :trip) o
+                WHERE s.trip_id = :trip AND s.seat_no = o.seat_no
+                """).param("seats", seats).param("trip", trip.id()).update();
     }
 
     /** Only for a day of a weekly trip that nobody has asked for. */

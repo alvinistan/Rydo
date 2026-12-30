@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_core/mobile_core.dart';
 
@@ -55,7 +57,26 @@ final carOffersProvider = FutureProvider.autoDispose.family<List<CarOffer>, Sear
   retry: (_, _) => null,
 );
 
-final carOfferProvider = FutureProvider.autoDispose.family<CarOfferDetail, String>(
-  (ref, id) => ref.watch(apiProvider).carSharingTrips.getCarOffer(id: id),
-  retry: (_, _) => null,
-);
+final carOfferProvider = FutureProvider.autoDispose.family<CarOfferDetail, String>((ref, id) {
+  // Others book at the same time.
+  final timer = Timer(const Duration(seconds: 15), ref.invalidateSelf);
+  ref.onDispose(timer.cancel);
+  return ref.watch(apiProvider).carSharingTrips.getCarOffer(id: id);
+}, retry: (_, _) => null);
+
+/// Seats that this person has booked in shared cars.
+final carBookingsProvider = FutureProvider.autoDispose<List<CarBooking>>((ref) {
+  ref.watch(sessionProvider.select((session) => session.value));
+  return ref.watch(apiProvider).carSharingBookings.listCarBookings();
+}, retry: (_, _) => null);
+
+final carBookingProvider = FutureProvider.autoDispose.family<CarBooking, String>((ref, id) {
+  ref.watch(sessionProvider.select((session) => session.value));
+  return ref.watch(apiProvider).carSharingBookings.getCarBooking(id: id);
+}, retry: (_, _) => null);
+
+/// Who has paid for a seat on my trip.
+final ridePeopleProvider = FutureProvider.autoDispose.family<List<CarTripPassenger>, String>((ref, id) {
+  ref.watch(rideChanges);
+  return ref.watch(apiProvider).carSharingBookings.listCarTripPassengers(id: id);
+}, retry: (_, _) => null);
