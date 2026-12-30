@@ -17,6 +17,16 @@ interface PaymentProvider {
 
     Checkout start(UUID paymentId, BigDecimal amount);
 
+    /** DONE: the money is back. SENT: the provider has taken it on, and somebody has to check later that it arrived. */
+    enum Return { DONE, SENT }
+
+    /**
+     * Sends money back to the passenger. Asking again with the same refund must not pay twice.
+     *
+     * @throws RuntimeException if the provider did not accept it
+     */
+    Return giveBack(UUID refundId, String paymentReference, BigDecimal amount);
+
     /** @throws app.marketplace.common.error.ApiException if the message does not come from the provider */
     Event read(String body, String signature);
 }

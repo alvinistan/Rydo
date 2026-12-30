@@ -1,5 +1,6 @@
 package app.marketplace.notifications;
 
+import app.marketplace.bookings.BookingCancelled;
 import app.marketplace.bookings.BookingConfirmed;
 import app.marketplace.bookings.BookingMoved;
 import app.marketplace.carsharing.CarBookingConfirmed;
@@ -10,6 +11,7 @@ import app.marketplace.owners.BankAccountSent;
 import app.marketplace.privatehire.ChargeAsked;
 import app.marketplace.trips.TripDriverChanged;
 import app.marketplace.users.Accounts;
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.ZoneId;
@@ -83,6 +85,11 @@ class CompanyMessages {
             "ta", "உங்கள் காரில் இருக்கைகள் முன்பதிவாகி பணம் செலுத்தப்பட்டது: %s, ஏறும் நேரம் %s, இருக்கைகள் %s. முன்பதிவு %s.",
             "si", "ඔබේ කාරයේ ආසන වෙන් කර ගෙවා ඇත: %s, නැගීමේ වේලාව %s, ආසන %s. වෙන්කිරීම %s.");
 
+    private static final Map<String, String> TRIP_CANCELLED = Map.of(
+            "en", "%s cancelled your trip %s, %s. Booking %s: you get LKR %s back, the whole price.",
+            "ta", "%s உங்கள் பயணத்தை ரத்து செய்துள்ளது: %s, %s. முன்பதிவு %s: முழுத் தொகையான LKR %s உங்களுக்குத் திரும்பக் கிடைக்கும்.",
+            "si", "%s ඔබේ ගමන අවලංගු කළා: %s, %s. වෙන්කිරීම %s: සම්පූර්ණ මුදල වන LKR %s ඔබට ආපසු ලැබේ.");
+
     private static final Map<String, String> CHARGE_ASKED = Map.of(
             "en", "%s asks for LKR %s extra for booking %s. You pay it only if you approve it under My trips.",
             "ta", "முன்பதிவு %3$s க்கு %1$s கூடுதலாக LKR %2$s கேட்கிறது. எனது பயணங்களில் நீங்கள் ஏற்றால் மட்டுமே செலுத்துவீர்கள்.",
@@ -148,7 +155,21 @@ class CompanyMessages {
     @TransactionalEventListener
     void on(ChargeAsked event) {
         accounts.find(event.passengerUserId()).ifPresent(user -> send(user.phone(), CHARGE_ASKED.get(user.locale()).formatted(
-                event.company(), new DecimalFormat("#,##0.##", DecimalFormatSymbols.getInstance(Locale.ENGLISH)).format(event.amount()), event.bookingReference())));
+                event.company(), money(event.amount()), event.bookingReference())));
+    }
+
+    /** Passengers who cancel see the refund in the app. Here the company cancelled, so they do not know yet. */
+    @TransactionalEventListener
+    void on(BookingCancelled event) {
+        if (event.reason() == BookingCancelled.Reason.TRIP_CANCELLED) {
+            accounts.find(event.passengerUserId()).ifPresent(user -> send(user.phone(), TRIP_CANCELLED.get(user.locale()).formatted(
+                    event.trip().company(), event.trip().route(user.locale()), DAY_AND_TIME.format(event.trip().departsAt().atZone(zone)), event.reference(),
+                    money(event.refund()))));
+        }
+    }
+
+    private static String money(BigDecimal amount) {
+        return new DecimalFormat("#,##0.##", DecimalFormatSymbols.getInstance(Locale.ENGLISH)).format(amount);
     }
 
     private void send(String phone, String text) {

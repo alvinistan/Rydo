@@ -72,6 +72,10 @@ ALTER TABLE payments ADD CONSTRAINT payment_of_one_service CHECK (num_nonnulls(b
 ALTER TABLE payments ADD CONSTRAINT charge_belongs_to_van_booking CHECK (additional_charge_id IS NULL OR booking_id IS NOT NULL);
 CREATE INDEX payments_cs_booking_idx ON payments (cs_booking_id) WHERE cs_booking_id IS NOT NULL;
 COMMENT ON COLUMN payments.cs_booking_id IS 'Set instead of booking_id when the payment is for Car Sharing.';
+ALTER TABLE ledger_entries ADD COLUMN cs_booking_id uuid REFERENCES cs_bookings;
+ALTER TABLE ledger_entries ADD CONSTRAINT entry_of_one_service CHECK (num_nonnulls(booking_id, cs_booking_id) <= 1);
+CREATE INDEX ledger_entries_cs_booking_idx ON ledger_entries (cs_booking_id) WHERE cs_booking_id IS NOT NULL;
+COMMENT ON COLUMN ledger_entries.cs_booking_id IS 'Set instead of booking_id for Car Sharing, so that both services can be reported apart.';
 
 ALTER TABLE status_history DROP CONSTRAINT status_history_entity_type_check;
 ALTER TABLE status_history ADD CONSTRAINT status_history_entity_type_check

@@ -1025,7 +1025,6 @@ erDiagram
   bookings ||--o{ commissions : "booking_id"
   business_rules ||--o{ commissions : "rule_id"
   owners |o--o{ commissions : "owner_id"
-  refunds |o--o{ commissions : "refund_id"
   settlements |o--o{ commissions : "settlement_id"
   bookings |o--o{ ledger_entries : "booking_id"
   cs_bookings |o--o{ ledger_entries : "cs_booking_id"
@@ -1062,7 +1061,6 @@ erDiagram
     uuid owner_id FK
     text entry
     uuid booking_transfer_id FK
-    uuid refund_id FK
     uuid rule_id FK
     numeric customer_amount
     numeric commission_amount
@@ -1144,6 +1142,8 @@ erDiagram
     text provider_reference
     uuid requested_by FK
     uuid approved_by FK
+    timestamptz sent_at
+    timestamptz finished_at
     timestamptz created_at
     timestamptz updated_at
   }

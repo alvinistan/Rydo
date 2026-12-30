@@ -1152,6 +1152,110 @@ class TextsTa extends Texts {
       'பதிலளிக்கும் நேரம் முடிந்துவிட்டது, அல்லது நீங்கள் ஏற்கனவே பதிலளித்துவிட்டீர்கள்.';
 
   @override
+  String get cancelTitle => 'இந்த முன்பதிவை ரத்து செய்யவா?';
+
+  @override
+  String get cancelLink => 'இந்த முன்பதிவை ரத்து செய்';
+
+  @override
+  String cancelFree(String time) {
+    return '$time க்கு முன்பு என்பதால் கட்டணம் இல்லை.';
+  }
+
+  @override
+  String cancelLate(String time) {
+    return 'இலவசமாக ரத்து செய்யும் நேரம் $time அன்று முடிந்தது.';
+  }
+
+  @override
+  String get cancelBackTo => 'நீங்கள் செலுத்திய வழியிலேயே பணம் திரும்ப வரும்.';
+
+  @override
+  String get cancelGone =>
+      'உங்கள் டிக்கெட் இனி செல்லாது. உங்கள் இடத்தை மற்றவர்கள் முன்பதிவு செய்யலாம்.';
+
+  @override
+  String cancelDo(String amount) {
+    return 'ரத்து செய்து $amount திரும்பப் பெறு';
+  }
+
+  @override
+  String get cancelDoNone => 'பணம் திரும்பாமல் ரத்து செய்';
+
+  @override
+  String get cancelKeep => 'முன்பதிவை வைத்துக்கொள்';
+
+  @override
+  String get refundTitle => 'பணம் திரும்பப் பெறுதல்';
+
+  @override
+  String get refundOnWay => 'உங்களுக்கு வந்துகொண்டிருக்கிறது';
+
+  @override
+  String get refundBack => 'உங்களுக்குத் திருப்பிச் செலுத்தப்பட்டது';
+
+  @override
+  String get refundCheck => 'இந்தத் தொகையைச் சரிபார்க்கிறோம்';
+
+  @override
+  String get refundRefused => 'இந்தத் தொகை அங்கீகரிக்கப்படவில்லை';
+
+  @override
+  String get refundCancelled => 'நீங்கள் முன்பதிவை ரத்து செய்தீர்கள்';
+
+  @override
+  String get refundCompany => 'நிறுவனம் பயணத்தை ரத்து செய்தது';
+
+  @override
+  String get refundTwice => 'நீங்கள் இரண்டு முறை செலுத்தினீர்கள்';
+
+  @override
+  String get refundLate => 'உங்கள் கட்டணம் தாமதமாக வந்தது';
+
+  @override
+  String get refundAmount => 'தொகை சரியாக இல்லை';
+
+  @override
+  String get refundApproved => 'தொகை அங்கீகரிக்கப்பட்டது';
+
+  @override
+  String get refundSent => 'உங்கள் வங்கிக்கு அனுப்பப்பட்டது';
+
+  @override
+  String get refundReceived => 'பணம் கிடைத்தது';
+
+  @override
+  String get refundNotYet => 'இன்னும் இல்லை';
+
+  @override
+  String get refundDepends => 'உங்கள் வங்கியைப் பொறுத்தது';
+
+  @override
+  String get refundExtra => 'கூடுதல் கட்டணத்திற்கு';
+
+  @override
+  String get refundTest =>
+      'சோதனை மட்டும். கட்டண நிறுவனம் இன்னும் இணைக்கப்படாததால் உண்மையான பணம் நகராது.';
+
+  @override
+  String get refundNone =>
+      'இந்த முன்பதிவுக்குத் திரும்ப வர வேண்டிய பணம் இல்லை.';
+
+  @override
+  String get mineDetails => 'விவரங்கள்';
+
+  @override
+  String get errorCancelChanged =>
+      'திரும்பும் தொகை மாறிவிட்டது. புதிய தொகையைப் பாருங்கள்.';
+
+  @override
+  String get errorCancelMove =>
+      'உங்கள் வேன் மாறிவிட்டது. முதலில் அதற்குப் பதிலளிக்கவும்.';
+
+  @override
+  String get errorCancelLate => 'இந்த முன்பதிவை இனி ரத்து செய்ய முடியாது.';
+
+  @override
   String get fileOpen => 'முழு அளவில் திற';
 
   @override
@@ -2068,7 +2172,7 @@ class TextsTa extends Texts {
 
   @override
   String get errorTripPassengers =>
-      'பயணிகள் இந்தப் பயணத்தை முன்பதிவு செய்துள்ளனர். இப்போது இங்கே மாற்றவோ ரத்து செய்யவோ முடியாது.';
+      'பயணிகள் இந்தப் பயணத்தை முன்பதிவு செய்துள்ளதால் அதை மாற்ற முடியாது. ரத்து செய்யலாம், அவர்களுக்கு முழுத் தொகையும் திரும்பக் கிடைக்கும்.';
 
   @override
   String get errorTripSamePlace =>
@@ -2558,6 +2662,11 @@ class TextsTa extends Texts {
   @override
   String get moveReceiveHelp =>
       'மாற்றப்பட்ட பயணிக்கு உங்கள் இருக்கை விலை கிடைக்கும், அல்லது முதல் தரகுக்குப் பின் மீதமுள்ளது குறைவாக இருந்தால் அது கிடைக்கும். நாங்கள் ஒருபோதும் இருமுறை தரகு எடுப்பதில்லை.';
+
+  @override
+  String tripCancelRefund(String count) {
+    return 'இந்தப் பயணத்தை நிரந்தரமாக ரத்து செய்யவா? பயணிகள்: $count. அனைவருக்கும் முழுத் தொகையும் திரும்பக் கிடைக்கும், இந்தப் பயணத்தில் உங்களுக்கு வருமானம் இல்லை.';
+  }
 
   @override
   String get shareCar => 'உங்கள் காரைப் பகிருங்கள்';

@@ -2,7 +2,7 @@
 
 A marketplace for return-trip seats, daily van services and private van hire in Sri Lanka. "Rydo" is the repository's working name only. The public brand, logo and domain are configuration.
 
-**Status:** Phases 1 (foundation), 2 (vehicle catalogue) and 3 (login and business rules) are built. Vehicles and bookings do not exist yet. See the [Phase 3 report](docs/planning/phase-3-report.md).
+**Status:** Registration, Seat Reservation, Full Van Hire, moving passengers, cancelling and refunds work in test mode. Payouts, maps and Car Sharing bookings are not built yet, and no payment or SMS company is connected. [Development progress](DEVELOPMENT_PROGRESS.md) has the state of every part.
 
 | Read this | For |
 |---|---|

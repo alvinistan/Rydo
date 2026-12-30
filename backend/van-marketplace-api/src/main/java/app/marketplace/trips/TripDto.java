@@ -50,7 +50,9 @@ final class TripDto {
     record Replacement(@NotNull UUID driverId, @NotBlank @Size(max = 300) String reason) {}
 
     @Schema(name = "TripCancellation")
-    record CancelInput(@NotBlank @Size(max = 300) String reason) {}
+    record CancelInput(
+            @NotBlank @Size(max = 300) String reason,
+            @Schema(description = "Must be true for a trip with passengers. They all get the whole price back") Boolean refundPassengers) {}
 
     @Schema(name = "TripStop")
     record StopView(@NotNull UUID id, @NotNull Places.Name place, @NotNull StopKind kind, @NotNull Instant at) {}

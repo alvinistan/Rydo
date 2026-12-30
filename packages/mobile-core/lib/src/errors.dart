@@ -36,6 +36,9 @@ String errorText(Texts texts, Object error) {
     'PAYMENTS_NOT_AVAILABLE' => texts.payNotYet,
     'TRIP_NOT_POSSIBLE' || 'NOT_ENOUGH_SEATS' => texts.errorMoveGone,
     'ANSWER_NOT_POSSIBLE' => texts.errorMoveAnswered,
+    'REFUND_CHANGED' => texts.errorCancelChanged,
+    'ANSWER_MOVE_FIRST' => texts.errorCancelMove,
+    'TOO_LATE_TO_CANCEL' || 'BOOKING_STATUS_WRONG' => texts.errorCancelLate,
     'BOOKING_NOT_PAYABLE' => texts.payOver,
     _ => texts.errorBody,
   };

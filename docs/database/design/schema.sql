@@ -1038,15 +1038,19 @@ CREATE TABLE refunds (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   payment_id uuid NOT NULL REFERENCES payments,
   amount numeric(12,2) NOT NULL CHECK (amount > 0),
-  reason text NOT NULL,
+  reason text NOT NULL CHECK (reason IN ('PASSENGER_CANCELLED','MOVE_REFUSED','TRIP_CANCELLED','PAID_TWICE','PAID_TOO_LATE','WRONG_AMOUNT')),
   status text NOT NULL DEFAULT 'REQUESTED' CHECK (status IN ('REQUESTED','APPROVED','SENT','SUCCEEDED','FAILED','REJECTED')),
   provider_reference text,
   requested_by uuid REFERENCES users, approved_by uuid REFERENCES users,
+  sent_at timestamptz, finished_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CHECK ((status = 'SUCCEEDED') = (finished_at IS NOT NULL))
 );
 CREATE INDEX refunds_payment_idx ON refunds (payment_id);
+CREATE INDEX refunds_open_idx ON refunds (created_at) WHERE status NOT IN ('SUCCEEDED','REJECTED');
 COMMENT ON TABLE refunds IS 'Full or partial refunds. Together they cannot exceed the payment.';
+COMMENT ON COLUMN refunds.approved_by IS 'Null when the terms of the booking say what goes back. Then nobody has to approve it.';
 
 CREATE TABLE cash_dues (
   booking_id uuid PRIMARY KEY REFERENCES bookings,
@@ -1131,7 +1135,6 @@ CREATE TABLE commissions (
   owner_id uuid REFERENCES owners,
   entry text NOT NULL CHECK (entry IN ('BOOKING','TRANSFER_OUT','TRANSFER_IN','DIFFERENCE','DIFFERENCE_SHARE','REFUND')),
   booking_transfer_id uuid REFERENCES booking_transfers,
-  refund_id uuid REFERENCES refunds,
   rule_id uuid NOT NULL REFERENCES business_rules,
   customer_amount numeric(12,2) NOT NULL DEFAULT 0,
   commission_amount numeric(12,2) NOT NULL DEFAULT 0,
@@ -1446,6 +1449,23 @@ BEGIN
   RETURN NEW;
 END $$;
 CREATE TRIGGER refund_total BEFORE INSERT OR UPDATE ON refunds FOR EACH ROW EXECUTE FUNCTION check_refund_total();
+
+-- The amount never changes, and money that has arrived is never taken back.
+CREATE FUNCTION protect_refund() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'refunds are kept on record' USING ERRCODE = 'restrict_violation';
+  END IF;
+  IF (NEW.payment_id, NEW.amount, NEW.reason, NEW.requested_by, NEW.created_at) IS DISTINCT FROM (OLD.payment_id, OLD.amount, OLD.reason, OLD.requested_by, OLD.created_at) THEN
+    RAISE EXCEPTION 'a refund cannot be changed' USING ERRCODE = 'restrict_violation';
+  END IF;
+  IF NEW.status <> OLD.status AND (OLD.status, NEW.status) NOT IN (('REQUESTED','APPROVED'),('REQUESTED','REJECTED'),('APPROVED','SENT'),
+      ('SENT','SUCCEEDED'),('SENT','FAILED'),('FAILED','APPROVED')) THEN
+    RAISE EXCEPTION 'a refund cannot go from % to %', OLD.status, NEW.status USING ERRCODE = 'restrict_violation';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER refund_protected BEFORE UPDATE OR DELETE ON refunds FOR EACH ROW EXECUTE FUNCTION protect_refund();
 
 CREATE FUNCTION check_charge_approver() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN

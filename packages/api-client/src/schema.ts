@@ -140,6 +140,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/bookings/{reference}/money": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every step of the money of one booking, the oldest first */
+        get: operations["getBookingMoney"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/business-rules": {
         parameters: {
             query?: never;
@@ -545,6 +562,57 @@ export interface paths {
         /** Change a place, confirm its position or switch it off */
         put: operations["updatePlace"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Refunds, those that need an admin first */
+        get: operations["listRefunds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/refunds/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a refund that the terms do not decide, or send one again */
+        post: operations["approveRefund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/refunds/{id}/arrived": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The bank or the payment company confirmed that the money is back */
+        post: operations["confirmRefund"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1042,7 +1110,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Give up seats that are not paid yet */
+        /** Give up a booking. A paid one is refunded by its terms */
         post: operations["cancelBooking"];
         delete?: never;
         options?: never;
@@ -1110,6 +1178,23 @@ export interface paths {
         };
         /** Trips that a moved passenger can take instead, at the price already paid */
         get: operations["listOtherTrips"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Money that comes back from an own booking */
+        get: operations["listBookingRefunds"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2335,7 +2420,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Cancel a trip without passengers */
+        /** Cancel a trip. Passengers get the whole price back */
         post: operations["cancelTrip"];
         delete?: never;
         options?: never;
@@ -2744,6 +2829,26 @@ export interface components {
             areas: components["schemas"]["PlaceArea"][];
             places: components["schemas"]["AdminPlace"][];
         };
+        AdminRefund: {
+            amount: number;
+            bankReference?: string;
+            booking: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            finishedAt?: string;
+            /** Format: uuid */
+            id: string;
+            paid: number;
+            passenger: string;
+            /** @enum {string} */
+            reason: "PASSENGER_CANCELLED" | "MOVE_REFUSED" | "TRIP_CANCELLED" | "PAID_TWICE" | "PAID_TOO_LATE" | "WRONG_AMOUNT";
+            /** Format: date-time */
+            sentAt?: string;
+            /** @enum {string} */
+            status: "REQUESTED" | "APPROVED" | "SENT" | "SUCCEEDED" | "FAILED" | "REJECTED";
+            test: boolean;
+        };
         AdminRoute: {
             destination: string;
             /** Format: uuid */
@@ -2823,6 +2928,8 @@ export interface components {
         Booking: {
             /** Format: date-time */
             arrivesAt: string;
+            /** @description Only while a paid booking can still be cancelled */
+            cancellation?: components["schemas"]["BookingCancellation"];
             company: string;
             /** Format: date-time */
             createdAt: string;
@@ -2863,6 +2970,29 @@ export interface components {
             /** @enum {string} */
             type: "SEAT" | "WHOLE_VEHICLE";
             vehicle: string;
+        };
+        /** @description What a passenger who cancels now gets back */
+        BookingCancellation: {
+            fee: number;
+            /** Format: date-time */
+            freeUntil: string;
+            refund: number;
+        };
+        BookingCancellationInput: {
+            /** @description For a paid booking: the refund that the passenger was shown */
+            refund?: number;
+        };
+        /** @description Where the money of a booking went. The parts always add up to what the passenger paid */
+        BookingMoney: {
+            /** Format: uuid */
+            bookingId: string;
+            commission: number;
+            companies: components["schemas"]["CompanyShare"][];
+            customer: number;
+            held: number;
+            lines: components["schemas"]["MoneyLine"][];
+            platformDifference: number;
+            reference: string;
         };
         BookingMove: {
             /**
@@ -3497,6 +3627,10 @@ export interface components {
             /** @enum {string} */
             type: "INDIVIDUAL" | "BUSINESS";
         };
+        CompanyShare: {
+            company: string;
+            earns: number;
+        };
         CompanyStop: {
             active: boolean;
             /** Format: uuid */
@@ -3848,6 +3982,25 @@ export interface components {
             /** @example Toyota Aqua, 2015 */
             model: string;
         };
+        MoneyLine: {
+            /** Format: date-time */
+            at: string;
+            commission: number;
+            /** @description Empty for lines of the platform */
+            company?: string;
+            /** @description Change of what this company earns */
+            companyEarns: number;
+            /** @description Change of what the passenger pays */
+            customer: number;
+            /** @enum {string} */
+            entry: "BOOKING" | "TRANSFER_OUT" | "TRANSFER_IN" | "DIFFERENCE" | "DIFFERENCE_SHARE" | "REFUND";
+            /** @description Change of the price difference that belongs to nobody yet */
+            held: number;
+            /** Format: uuid */
+            id: string;
+            /** @description Part of the difference that the platform keeps */
+            platform: number;
+        };
         MoveInput: {
             /** Format: uuid */
             toTripId: string;
@@ -4092,6 +4245,30 @@ export interface components {
         /** @description Only mobile apps send it */
         RefreshRequest: {
             refreshToken?: string;
+        };
+        Refund: {
+            amount: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description True when an extra charge comes back and not the fare */
+            extraCharge: boolean;
+            /** Format: date-time */
+            finishedAt?: string;
+            /** Format: uuid */
+            id: string;
+            paid: number;
+            /** @enum {string} */
+            reason: "PASSENGER_CANCELLED" | "MOVE_REFUSED" | "TRIP_CANCELLED" | "PAID_TWICE" | "PAID_TOO_LATE" | "WRONG_AMOUNT";
+            /** Format: date-time */
+            sentAt?: string;
+            /** @enum {string} */
+            status: "REQUESTED" | "APPROVED" | "SENT" | "SUCCEEDED" | "FAILED" | "REJECTED";
+            /** @description True when no real provider is connected and no money moves */
+            test: boolean;
+        };
+        RefundArrival: {
+            /** @description The number of the bank or the payment company */
+            reference: string;
         };
         RoadTravel: {
             /** Format: int32 */
@@ -4372,6 +4549,8 @@ export interface components {
         };
         TripCancellation: {
             reason: string;
+            /** @description Must be true for a trip with passengers. They all get the whole price back */
+            refundPassengers?: boolean;
         };
         TripDriver: {
             acknowledged: boolean;
@@ -5041,6 +5220,28 @@ export interface operations {
             };
         };
     };
+    getBookingMoney: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingMoney"];
+                };
+            };
+        };
+    };
     listBusinessRules: {
         parameters: {
             query?: never;
@@ -5651,6 +5852,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminPlace"];
+                };
+            };
+        };
+    };
+    listRefunds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRefund"][];
+                };
+            };
+        };
+    };
+    approveRefund: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRefund"];
+                };
+            };
+        };
+    };
+    confirmRefund: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundArrival"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRefund"];
                 };
             };
         };
@@ -6402,7 +6671,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["BookingCancellationInput"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -6503,6 +6776,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OtherTrip"][];
+                };
+            };
+        };
+    };
+    listBookingRefunds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refund"][];
                 };
             };
         };

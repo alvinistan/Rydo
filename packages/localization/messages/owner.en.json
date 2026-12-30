@@ -273,7 +273,7 @@
   "errorTripTimes": "A trip starts in the future, at most 180 days ahead, and takes at most 36 hours.",
   "errorTripStops": "Check the stops. The first is a pickup, the last a drop-off, all times are within the trip, and each place comes once.",
   "errorTripChanged": "This trip has changed. Load the page again.",
-  "errorTripPassengers": "Passengers have booked this trip. It cannot be changed or cancelled here now.",
+  "errorTripPassengers": "Passengers have booked this trip, so it cannot be changed. You can cancel it, and they get the whole price back.",
   "errorTripSamePlace": "Choose two different places.",
   "errorTripPlace": "One of the places cannot be used any more.",
   "errorTripStopExists": "You have a stop with this name in this town already.",
@@ -412,5 +412,6 @@
   "moveGetsOn": "Gets on",
   "moveYouReceive": "You receive",
   "moveMovedHere": "Moved here",
-  "moveReceiveHelp": "For a moved passenger you get your own seat price, or what is left after the first commission if that is less. We never take commission twice."
+  "moveReceiveHelp": "For a moved passenger you get your own seat price, or what is left after the first commission if that is less. We never take commission twice.",
+  "tripCancelRefund": "Cancel this trip for good? Passengers: {count}. They all get the whole price back, and you earn nothing from this trip."
 }

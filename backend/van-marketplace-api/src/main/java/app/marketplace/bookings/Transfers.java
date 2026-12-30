@@ -255,7 +255,8 @@ class Transfers {
         var trip = trip(to.tripId());
         var pickupAt = trip.stops().stream().filter(stop -> stop.id().equals(stops.pickup())).findFirst().orElseThrow().at();
         var answerBy = by == By.CUSTOMER ? null : Moves.answerBy(Moves.terms(rules.current("TRANSFER_REFUSAL", from.ownerId(), from.product())), to.departsAt());
-        events.publishEvent(new BookingMoved(booking.id(), booking.reference(), booking.passengerId(), trip, pickupAt, travellers, answerBy));
+        events.publishEvent(new BookingMoved(booking.id(), booking.reference(), booking.passengerId(), trip, pickupAt, travellers, answerBy,
+                new BookingMoved.Money(id, from.ownerId(), money.receives(), money.difference(), booking.commissionRuleId())));
         return id;
     }
 
@@ -364,8 +365,7 @@ class Transfers {
         jdbc.sql("INSERT INTO transfer_responses (booking_transfer_id, response, refund_amount, responded_by) VALUES (:move, 'REFUSED', :refund, :by)")
                 .param("move", move.id()).param("refund", refund).param("by", actor, Types.OTHER).update();
         giveBack(booking.id(), move.toTripId());
-        bookings.refused(booking.id(), actor);
-        events.publishEvent(new BookingRefused(booking.id(), booking.reference(), booking.passengerId(), refund));
+        bookings.refused(booking.id(), refund, actor);
     }
 
     private record Open(Moves.Row move, TransferDto.Terms terms, Instant until, Seated booking) {}

@@ -9,8 +9,8 @@ import '../hire/extras.dart';
 import '../hire/hire_requests.dart';
 import 'data.dart';
 import 'home_screen.dart';
-import 'move_screens.dart';
 import 'parts.dart';
+import 'refund_screens.dart';
 
 class BookedScreen extends StatelessWidget {
   const BookedScreen(this.booking, {super.key});
@@ -20,7 +20,7 @@ class BookedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    if (booking.status == BookingStatus.cancelled) return RefusedScreen(booking);
+    if (booking.status == BookingStatus.cancelled) return CancelledScreen(booking);
     return StepScaffold(
       title: texts.bookedReference(booking.reference),
       footer: [
@@ -64,6 +64,13 @@ class BookedScreen extends StatelessWidget {
           ],
         ),
         if (booking.type == BookingType.wholeVehicle) Extras(booking.id),
+        Refunds(booking.id),
+        if (booking.cancellation != null)
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+            onPressed: () => context.push('/bookings/${booking.id}/cancel'),
+            child: Text(texts.cancelLink),
+          ),
       ],
     );
   }
@@ -208,11 +215,11 @@ class MyTripsScreen extends ConsumerWidget {
             Text(texts.movedTo(booking.company), style: const TextStyle(fontWeight: FontWeight.w600)),
             FilledButton(onPressed: () => context.push('/bookings/${booking.id}/move'), child: Text(texts.movedLook)),
           ],
-          if (booking.status == BookingStatus.cancelled && booking.move?.answer == BookingMoveAnswer.refused)
-            OutlinedButton(onPressed: () => context.push('/bookings/${booking.id}'), child: Text(texts.movedRefused)),
           if (payable) FilledButton(onPressed: () => context.push('/bookings/${booking.id}/pay'), child: Text(texts.minePay)),
           if (booking.status == BookingStatus.confirmed || booking.status == BookingStatus.completed)
             OutlinedButton(onPressed: () => context.push('/bookings/${booking.id}/tickets'), child: Text(texts.ticketShow)),
+          if (booking.status == BookingStatus.confirmed || booking.status == BookingStatus.cancelled)
+            TextButton(onPressed: () => context.push('/bookings/${booking.id}'), child: Text(texts.mineDetails)),
         ],
       ),
     );

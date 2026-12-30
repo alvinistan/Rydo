@@ -7,6 +7,7 @@ import 'move_screens.dart';
 import 'parts.dart';
 import 'pay_screen.dart';
 import 'people_screen.dart';
+import 'refund_screens.dart';
 import 'results_screen.dart';
 import 'search.dart';
 import 'trip_screens.dart';
@@ -41,6 +42,7 @@ final seatRoutes = [
     ),
   ),
   _booking('', BookedScreen.new),
+  _booking('/cancel', CancelScreen.new),
   _booking('/move', MovedScreen.new),
   _booking('/move/other', OtherTripScreen.new),
   _booking('/move/refuse', RefuseScreen.new),

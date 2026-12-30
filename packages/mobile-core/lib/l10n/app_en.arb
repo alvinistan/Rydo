@@ -626,6 +626,58 @@
   "movedNewTrip": "Your new trip is booked",
   "errorMoveGone": "This trip can no longer be chosen. Choose again.",
   "errorMoveAnswered": "The time to answer is over, or you have already answered.",
+  "cancelTitle": "Cancel this booking?",
+  "cancelLink": "Cancel this booking",
+  "cancelFree": "Free, because it is before {time}.",
+  "@cancelFree": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelLate": "Free cancelling ended on {time}.",
+  "@cancelLate": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelBackTo": "The money goes back the way you paid.",
+  "cancelGone": "Your ticket stops working and others can book your place.",
+  "cancelDo": "Cancel and refund {amount}",
+  "@cancelDo": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelDoNone": "Cancel without a refund",
+  "cancelKeep": "Keep my booking",
+  "refundTitle": "Refund",
+  "refundOnWay": "On its way to you",
+  "refundBack": "Paid back to you",
+  "refundCheck": "We are checking this refund",
+  "refundRefused": "This refund was not approved",
+  "refundCancelled": "You cancelled the booking",
+  "refundCompany": "The company cancelled the trip",
+  "refundTwice": "You paid twice",
+  "refundLate": "Your payment came too late",
+  "refundAmount": "The amount was not right",
+  "refundApproved": "Refund approved",
+  "refundSent": "Sent to your bank",
+  "refundReceived": "Money received",
+  "refundNotYet": "Not yet",
+  "refundDepends": "Depends on your bank",
+  "refundExtra": "For an extra charge",
+  "refundTest": "Test only. No real money moves, because no payment company is connected yet.",
+  "refundNone": "No refund is due for this booking.",
+  "mineDetails": "Details",
+  "errorCancelChanged": "The refund has changed. Check the new amount.",
+  "errorCancelMove": "Your van has changed. Answer that first.",
+  "errorCancelLate": "This booking can no longer be cancelled.",
   "fileOpen": "Open full size",
   "fileFailed": "The file cannot be shown.",
   "ownDashboard": "Dashboard",
@@ -1121,7 +1173,7 @@
   "errorTripTimes": "A trip starts in the future, at most 180 days ahead, and takes at most 36 hours.",
   "errorTripStops": "Check the stops. The first is a pickup, the last a drop-off, all times are within the trip, and each place comes once.",
   "errorTripChanged": "This trip has changed. Load the page again.",
-  "errorTripPassengers": "Passengers have booked this trip. It cannot be changed or cancelled here now.",
+  "errorTripPassengers": "Passengers have booked this trip, so it cannot be changed. You can cancel it, and they get the whole price back.",
   "errorTripSamePlace": "Choose two different places.",
   "errorTripPlace": "One of the places cannot be used any more.",
   "errorTripStopExists": "You have a stop with this name in this town already.",
@@ -1435,6 +1487,14 @@
   "moveYouReceive": "You receive",
   "moveMovedHere": "Moved here",
   "moveReceiveHelp": "For a moved passenger you get your own seat price, or what is left after the first commission if that is less. We never take commission twice.",
+  "tripCancelRefund": "Cancel this trip for good? Passengers: {count}. They all get the whole price back, and you earn nothing from this trip.",
+  "@tripCancelRefund": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "shareCar": "Share your car",
   "shareTitle": "Going that way anyway? Share your car.",
   "shareNeeds": "What you need",

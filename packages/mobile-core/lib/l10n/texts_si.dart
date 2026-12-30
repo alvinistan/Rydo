@@ -1137,6 +1137,108 @@ class TextsSi extends Texts {
       'පිළිතුරු දීමේ කාලය අවසන්, නැතහොත් ඔබ දැනටමත් පිළිතුරු දී ඇත.';
 
   @override
+  String get cancelTitle => 'මෙම වෙන්කිරීම අවලංගු කරන්නද?';
+
+  @override
+  String get cancelLink => 'මෙම වෙන්කිරීම අවලංගු කරන්න';
+
+  @override
+  String cancelFree(String time) {
+    return '$time ට පෙර බැවින් ගාස්තුවක් නැත.';
+  }
+
+  @override
+  String cancelLate(String time) {
+    return 'නොමිලේ අවලංගු කිරීමේ කාලය $time ට අවසන් විය.';
+  }
+
+  @override
+  String get cancelBackTo => 'ඔබ ගෙවූ ආකාරයටම මුදල් ආපසු ලැබේ.';
+
+  @override
+  String get cancelGone =>
+      'ඔබේ ටිකට්පත තවදුරටත් වලංගු නොවේ. ඔබේ ඉඩ අනෙක් අයට වෙන්කර ගත හැක.';
+
+  @override
+  String cancelDo(String amount) {
+    return 'අවලංගු කර $amount ආපසු ගන්න';
+  }
+
+  @override
+  String get cancelDoNone => 'මුදල් ආපසු නොගෙන අවලංගු කරන්න';
+
+  @override
+  String get cancelKeep => 'වෙන්කිරීම තබා ගන්න';
+
+  @override
+  String get refundTitle => 'මුදල් ආපසු ගෙවීම';
+
+  @override
+  String get refundOnWay => 'ඔබ වෙත එමින් පවතී';
+
+  @override
+  String get refundBack => 'ඔබට ආපසු ගෙවා ඇත';
+
+  @override
+  String get refundCheck => 'අපි මෙම ගෙවීම පරීක්ෂා කරමු';
+
+  @override
+  String get refundRefused => 'මෙම ආපසු ගෙවීම අනුමත කළේ නැත';
+
+  @override
+  String get refundCancelled => 'ඔබ වෙන්කිරීම අවලංගු කළා';
+
+  @override
+  String get refundCompany => 'සමාගම ගමන අවලංගු කළා';
+
+  @override
+  String get refundTwice => 'ඔබ දෙවරක් ගෙවා ඇත';
+
+  @override
+  String get refundLate => 'ඔබේ ගෙවීම ප්‍රමාද විය';
+
+  @override
+  String get refundAmount => 'මුදල නිවැරදි නොවීය';
+
+  @override
+  String get refundApproved => 'ආපසු ගෙවීම අනුමතයි';
+
+  @override
+  String get refundSent => 'ඔබේ බැංකුවට යැව්වා';
+
+  @override
+  String get refundReceived => 'මුදල් ලැබුණා';
+
+  @override
+  String get refundNotYet => 'තවම නැත';
+
+  @override
+  String get refundDepends => 'ඔබේ බැංකුව මත රඳා පවතී';
+
+  @override
+  String get refundExtra => 'අමතර ගාස්තුවක් සඳහා';
+
+  @override
+  String get refundTest =>
+      'පරීක්ෂණයක් පමණි. ගෙවීම් සමාගමක් තවම සම්බන්ධ කර නැති නිසා සැබෑ මුදල් නොයැවේ.';
+
+  @override
+  String get refundNone => 'මෙම වෙන්කිරීම සඳහා ආපසු ගෙවීමක් නැත.';
+
+  @override
+  String get mineDetails => 'විස්තර';
+
+  @override
+  String get errorCancelChanged => 'ආපසු ගෙවන මුදල වෙනස් වී ඇත. නව මුදල බලන්න.';
+
+  @override
+  String get errorCancelMove =>
+      'ඔබේ වෑන් රථය වෙනස් වී ඇත. පළමුව එයට පිළිතුරු දෙන්න.';
+
+  @override
+  String get errorCancelLate => 'මෙම වෙන්කිරීම තවදුරටත් අවලංගු කළ නොහැක.';
+
+  @override
   String get fileOpen => 'සම්පූර්ණ ප්‍රමාණයෙන් විවෘත කරන්න';
 
   @override
@@ -2032,7 +2134,7 @@ class TextsSi extends Texts {
 
   @override
   String get errorTripPassengers =>
-      'මගීන් මෙම ගමන වෙන්කර ඇත. දැන් මෙහි වෙනස් කිරීමට හෝ අවලංගු කිරීමට නොහැක.';
+      'මගීන් මෙම ගමන වෙන්කර ඇති නිසා එය වෙනස් කළ නොහැක. ඔබට එය අවලංගු කළ හැකි අතර ඔවුන්ට සම්පූර්ණ මුදල ආපසු ලැබේ.';
 
   @override
   String get errorTripSamePlace => 'වෙනස් ස්ථාන දෙකක් තෝරන්න.';
@@ -2509,6 +2611,11 @@ class TextsSi extends Texts {
   @override
   String get moveReceiveHelp =>
       'මාරු කළ මගියෙකු සඳහා ඔබේම ආසන මිල, හෝ පළමු කොමිස් මුදලින් පසු ඉතිරිය අඩු නම් එය ඔබට ලැබේ. අපි කිසි විටෙකත් දෙවරක් කොමිස් නොගනිමු.';
+
+  @override
+  String tripCancelRefund(String count) {
+    return 'මෙම ගමන සදහටම අවලංගු කරන්නද? මගීන්: $count. සියලු දෙනාට සම්පූර්ණ මුදල ආපසු ලැබෙන අතර මෙම ගමනෙන් ඔබට ආදායමක් නැත.';
+  }
 
   @override
   String get shareCar => 'ඔබේ කාරය බෙදාගන්න';

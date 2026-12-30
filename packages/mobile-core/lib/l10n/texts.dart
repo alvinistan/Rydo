@@ -2106,6 +2106,192 @@ abstract class Texts {
   /// **'The time to answer is over, or you have already answered.'**
   String get errorMoveAnswered;
 
+  /// No description provided for @cancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this booking?'**
+  String get cancelTitle;
+
+  /// No description provided for @cancelLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this booking'**
+  String get cancelLink;
+
+  /// No description provided for @cancelFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free, because it is before {time}.'**
+  String cancelFree(String time);
+
+  /// No description provided for @cancelLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Free cancelling ended on {time}.'**
+  String cancelLate(String time);
+
+  /// No description provided for @cancelBackTo.
+  ///
+  /// In en, this message translates to:
+  /// **'The money goes back the way you paid.'**
+  String get cancelBackTo;
+
+  /// No description provided for @cancelGone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your ticket stops working and others can book your place.'**
+  String get cancelGone;
+
+  /// No description provided for @cancelDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel and refund {amount}'**
+  String cancelDo(String amount);
+
+  /// No description provided for @cancelDoNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel without a refund'**
+  String get cancelDoNone;
+
+  /// No description provided for @cancelKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my booking'**
+  String get cancelKeep;
+
+  /// No description provided for @refundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund'**
+  String get refundTitle;
+
+  /// No description provided for @refundOnWay.
+  ///
+  /// In en, this message translates to:
+  /// **'On its way to you'**
+  String get refundOnWay;
+
+  /// No description provided for @refundBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid back to you'**
+  String get refundBack;
+
+  /// No description provided for @refundCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'We are checking this refund'**
+  String get refundCheck;
+
+  /// No description provided for @refundRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'This refund was not approved'**
+  String get refundRefused;
+
+  /// No description provided for @refundCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'You cancelled the booking'**
+  String get refundCancelled;
+
+  /// No description provided for @refundCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'The company cancelled the trip'**
+  String get refundCompany;
+
+  /// No description provided for @refundTwice.
+  ///
+  /// In en, this message translates to:
+  /// **'You paid twice'**
+  String get refundTwice;
+
+  /// No description provided for @refundLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment came too late'**
+  String get refundLate;
+
+  /// No description provided for @refundAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount was not right'**
+  String get refundAmount;
+
+  /// No description provided for @refundApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund approved'**
+  String get refundApproved;
+
+  /// No description provided for @refundSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to your bank'**
+  String get refundSent;
+
+  /// No description provided for @refundReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Money received'**
+  String get refundReceived;
+
+  /// No description provided for @refundNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get refundNotYet;
+
+  /// No description provided for @refundDepends.
+  ///
+  /// In en, this message translates to:
+  /// **'Depends on your bank'**
+  String get refundDepends;
+
+  /// No description provided for @refundExtra.
+  ///
+  /// In en, this message translates to:
+  /// **'For an extra charge'**
+  String get refundExtra;
+
+  /// No description provided for @refundTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test only. No real money moves, because no payment company is connected yet.'**
+  String get refundTest;
+
+  /// No description provided for @refundNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No refund is due for this booking.'**
+  String get refundNone;
+
+  /// No description provided for @mineDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get mineDetails;
+
+  /// No description provided for @errorCancelChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The refund has changed. Check the new amount.'**
+  String get errorCancelChanged;
+
+  /// No description provided for @errorCancelMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Your van has changed. Answer that first.'**
+  String get errorCancelMove;
+
+  /// No description provided for @errorCancelLate.
+  ///
+  /// In en, this message translates to:
+  /// **'This booking can no longer be cancelled.'**
+  String get errorCancelLate;
+
   /// No description provided for @fileOpen.
   ///
   /// In en, this message translates to:
@@ -3753,7 +3939,7 @@ abstract class Texts {
   /// No description provided for @errorTripPassengers.
   ///
   /// In en, this message translates to:
-  /// **'Passengers have booked this trip. It cannot be changed or cancelled here now.'**
+  /// **'Passengers have booked this trip, so it cannot be changed. You can cancel it, and they get the whole price back.'**
   String get errorTripPassengers;
 
   /// No description provided for @errorTripSamePlace.
@@ -4589,6 +4775,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'For a moved passenger you get your own seat price, or what is left after the first commission if that is less. We never take commission twice.'**
   String get moveReceiveHelp;
+
+  /// No description provided for @tripCancelRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this trip for good? Passengers: {count}. They all get the whole price back, and you earn nothing from this trip.'**
+  String tripCancelRefund(String count);
 
   /// No description provided for @shareCar.
   ///

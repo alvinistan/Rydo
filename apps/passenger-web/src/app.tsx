@@ -12,6 +12,7 @@ import { HomePage } from "./home-page";
 import { MovedPage, OtherTripPage, RefusePage } from "./move-pages";
 import { MyTripsPage } from "./my-trips-page";
 import { PayPage } from "./pay-page";
+import { CancelPage } from "./refunds";
 import { ResultsPage } from "./results-page";
 import { TripPage } from "./trip-page";
 import { CarBookingPage } from "./rides/car-booking-page";
@@ -58,6 +59,7 @@ export const passengerApp: WebApp = {
     { path: "/bookings/:id/move", element: own(<MovedPage />) },
     { path: "/bookings/:id/move/other", element: own(<OtherTripPage />) },
     { path: "/bookings/:id/move/refuse", element: own(<RefusePage />) },
+    { path: "/bookings/:id/cancel", element: own(<CancelPage />) },
     { path: "/bookings/:id", element: own(<BookingPage />) },
     { path: "/my-trips", element: own(<MyTripsPage />) },
     { path: "/cars", element: <CarsPage /> },

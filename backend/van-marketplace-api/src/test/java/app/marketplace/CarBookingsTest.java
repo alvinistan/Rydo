@@ -125,6 +125,14 @@ class CarBookingsTest extends CarTripSteps {
         held(other, 2);
         finish(passenger, tooLate, true).andExpect(jsonPath("$.status").value("REFUND_PENDING"));
         booking(passenger, second).andExpect(jsonPath("$.status").value("PENDING_PAYMENT")).andExpect(jsonPath("$.ticket").doesNotExist());
+
+        var reference = jdbc.sql("SELECT reference FROM cs_bookings WHERE id = ?::uuid").param(second).query(String.class).single();
+        // The money goes back, and the books name the shared car.
+        as(admin, get("/api/v1/admin/refunds")).andExpect(jsonPath("$[?(@.booking == '%s')].reason".formatted(reference)).value("PAID_TOO_LATE"));
+        ReflectionTestUtils.invokeMethod(context.getBean("refunds"), "send");
+        as(passenger, get("/api/v1/payments/" + tooLate)).andExpect(jsonPath("$.status").value("REFUNDED"));
+        assertThat(jdbc.sql("SELECT account || ' ' || sum(amount) FROM ledger_entries WHERE cs_booking_id = ?::uuid GROUP BY account ORDER BY account").param(second)
+                .query(String.class).list()).containsExactly("CUSTOMER_PREPAYMENT 0.00", "PASSENGER_REFUNDS 0.00", "PROVIDER_CLEARING 0.00");
     }
 
     @Test

@@ -86,6 +86,7 @@ A Thursday trip that was paid for on Wednesday can miss the Friday payout, becau
 | Record | States |
 |---|---|
 | Bank account | PENDING, VERIFIED, REJECTED, REPLACED |
+| Refund | REQUESTED (an admin decides, only for a wrong amount), APPROVED (at once when the terms decide), SENT, SUCCEEDED, FAILED (an admin sends it again), REJECTED |
 | Payout statement | DRAFT, APPROVED, PAID, CARRIED (moves to the next one), CANCELLED |
 | Bank transfer | CREATED, SENT, PAID, RETURNED |
 
