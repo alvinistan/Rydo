@@ -1,0 +1,196 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mobile_core/mobile_core.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+
+import '../share/parts.dart' show Loaded, Panel;
+import 'data.dart';
+import 'home_screen.dart';
+import 'parts.dart';
+
+class BookedScreen extends StatelessWidget {
+  const BookedScreen(this.booking, {super.key});
+
+  final Booking booking;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    return StepScaffold(
+      title: texts.bookedReference(booking.reference),
+      footer: [
+        FilledButton.icon(
+          onPressed: () => context.push('/bookings/${booking.id}/tickets'),
+          icon: const Icon(Icons.confirmation_number_outlined),
+          label: Text(texts.ticketShow),
+        ),
+        TextButton(onPressed: () => context.go('/'), child: Text(texts.goHome)),
+      ],
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(color: AppColors.greenText, borderRadius: BorderRadius.circular(16)),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 12,
+              children: [
+                const Icon(Icons.check_circle, size: 56, color: Colors.white),
+                Text(
+                  texts.bookedTitle,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Panel(
+          children: [
+            RouteLines.booking(booking),
+            Text('${booking.vehicle}, ${booking.company}', style: const TextStyle(fontWeight: FontWeight.w600)),
+            if ((booking.registrationNumber, booking.driver) case (final plate?, final driver?)) Text(texts.bookedVan(plate, driver)),
+            Line(texts.payTotal, Format.of(context).money(booking.fare), big: true),
+            CancelTerms(booking.freeCancellationHours, booking.lateRefundPercent),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class TicketsScreen extends ConsumerWidget {
+  const TicketsScreen(this.booking, {super.key});
+
+  final Booking booking;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Texts.of(context);
+    final provider = ticketsProvider(booking.id);
+    return StepScaffold(
+      title: texts.ticketYours,
+      background: AppColors.navy,
+      children: [
+        Loaded(
+          ref.watch(provider),
+          retry: () => ref.invalidate(provider),
+          builder: (tickets) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 16,
+            children: [for (final ticket in tickets) _ticket(texts, ticket)],
+          ),
+        ),
+        Text(texts.ticketHelp, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)),
+      ],
+    );
+  }
+
+  Widget _ticket(Texts texts, Ticket ticket) {
+    final person = booking.passengers.where((person) => person.seatNo == ticket.seatNo).firstOrNull;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          spacing: 12,
+          children: [
+            QrImageView(data: ticket.qr, size: 220, semanticsLabel: ticket.reference),
+            Text(ticket.reference, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+            switch (ticket.status) {
+              TicketStatus.issued => Pill(texts.ticketReady, AppColors.greenText),
+              TicketStatus.cancelled => Pill(texts.mineCancelled, AppColors.danger),
+              _ => Pill(texts.ticketUsed, AppColors.muted),
+            },
+            const Divider(),
+            RouteLines.booking(booking),
+            if (person != null) ...[
+              SizedBox(width: double.infinity, child: Line(texts.ticketPassenger, person.fullName)),
+              SizedBox(width: double.infinity, child: Line(texts.ticketSeat, person.seat, big: true)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class MyTripsScreen extends ConsumerWidget {
+  const MyTripsScreen({super.key});
+
+  static bool _payable(Booking booking) =>
+      booking.status == BookingStatus.pendingPayment && (booking.heldUntil?.isAfter(DateTime.now()) ?? false);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Texts.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(texts.mineTitle)),
+      bottomNavigationBar: const PassengerNavigation(1),
+      body: SafeArea(
+        child: Loaded(
+          ref.watch(bookingsProvider),
+          retry: () => ref.invalidate(bookingsProvider),
+          builder: (bookings) {
+            final coming = [
+              for (final booking in bookings)
+                if (_payable(booking) || booking.status == BookingStatus.confirmed && booking.arrivesAt.isAfter(DateTime.now())) booking,
+            ]..sort((a, b) => a.departsAt.compareTo(b.departsAt));
+            final past = bookings.where((booking) => !coming.contains(booking));
+            return RefreshIndicator(
+              onRefresh: () => ref.refresh(bookingsProvider.future),
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  if (bookings.isEmpty) ...[
+                    Text(texts.mineNone),
+                    const SizedBox(height: 16),
+                    FilledButton(onPressed: () => context.go('/'), child: Text(texts.goFind)),
+                  ],
+                  if (coming.isNotEmpty) Heading(texts.mineComing),
+                  for (final booking in coming) _card(context, texts, booking),
+                  if (past.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 24), child: Heading(texts.minePast)),
+                  for (final booking in past) _card(context, texts, booking),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _card(BuildContext context, Texts texts, Booking booking) {
+    final payable = _payable(booking);
+    final (state, colour) = switch (booking.status) {
+      BookingStatus.pendingPayment when payable => (texts.mineUnpaid, AppColors.orangeText),
+      BookingStatus.pendingPayment || BookingStatus.expired => (texts.mineExpired, AppColors.muted),
+      BookingStatus.confirmed => (texts.mineConfirmed, AppColors.greenText),
+      BookingStatus.completed => (texts.mineCompleted, AppColors.muted),
+      BookingStatus.cancelled => (texts.mineCancelled, AppColors.muted),
+      _ => (texts.mineMissed, AppColors.muted),
+    };
+    final labels = booking.passengers.map((person) => person.seat).join(', ');
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Panel(
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
+            children: [Text(booking.reference, style: const TextStyle(fontWeight: FontWeight.w600)), Pill(state, colour)],
+          ),
+          RouteLines.booking(booking),
+          Text(
+            '${booking.passengers.length == 1 ? texts.seatOne(labels) : texts.seatMany(labels)} · ${booking.company}',
+            style: const TextStyle(color: AppColors.muted),
+          ),
+          if (payable) FilledButton(onPressed: () => context.push('/bookings/${booking.id}/pay'), child: Text(texts.minePay)),
+          if (booking.status == BookingStatus.confirmed || booking.status == BookingStatus.completed)
+            OutlinedButton(onPressed: () => context.push('/bookings/${booking.id}/tickets'), child: Text(texts.ticketShow)),
+        ],
+      ),
+    );
+  }
+}

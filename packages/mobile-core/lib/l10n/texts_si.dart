@@ -741,6 +741,12 @@ class TextsSi extends Texts {
   String get errorPassengers => '1 සිට 20 දක්වා අංකයක් ඇතුළත් කරන්න.';
 
   @override
+  String get findAfternoon => 'දහවල්';
+
+  @override
+  String get findEvening => 'සවස';
+
+  @override
   String get fileOpen => 'සම්පූර්ණ ප්‍රමාණයෙන් විවෘත කරන්න';
 
   @override

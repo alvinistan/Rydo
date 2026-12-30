@@ -743,6 +743,12 @@ class TextsEn extends Texts {
   String get errorPassengers => 'Enter a number from 1 to 20.';
 
   @override
+  String get findAfternoon => 'Afternoon';
+
+  @override
+  String get findEvening => 'Evening';
+
+  @override
   String get fileOpen => 'Open full size';
 
   @override

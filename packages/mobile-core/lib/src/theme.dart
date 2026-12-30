@@ -16,6 +16,10 @@ abstract final class AppColors {
 
 ThemeData marketplaceTheme() {
   const fonts = ['packages/mobile_core/Noto Sans Tamil', 'packages/mobile_core/Noto Sans Sinhala'];
+  const button = ButtonStyle(
+    minimumSize: WidgetStatePropertyAll(Size(64, 52)),
+    shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12)))),
+  );
   return ThemeData(
     colorScheme: ColorScheme.fromSeed(seedColor: AppColors.blue).copyWith(
       primary: AppColors.blue,
@@ -26,8 +30,8 @@ ThemeData marketplaceTheme() {
     fontFamily: 'packages/mobile_core/Inter',
     fontFamilyFallback: fonts,
     appBarTheme: const AppBarTheme(backgroundColor: AppColors.navy, foregroundColor: Colors.white),
-    filledButtonTheme: const FilledButtonThemeData(style: ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(64, 52)))),
-    outlinedButtonTheme: const OutlinedButtonThemeData(style: ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(64, 52)))),
+    filledButtonTheme: const FilledButtonThemeData(style: button),
+    outlinedButtonTheme: const OutlinedButtonThemeData(style: button),
     inputDecorationTheme: const InputDecorationTheme(
       filled: true,
       fillColor: Colors.white,

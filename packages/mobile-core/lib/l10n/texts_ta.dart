@@ -751,6 +751,12 @@ class TextsTa extends Texts {
   String get errorPassengers => '1 முதல் 20 வரை ஒரு எண்ணை உள்ளிடவும்.';
 
   @override
+  String get findAfternoon => 'பிற்பகல்';
+
+  @override
+  String get findEvening => 'மாலை';
+
+  @override
   String get fileOpen => 'முழு அளவில் திற';
 
   @override
