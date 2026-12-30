@@ -25,6 +25,7 @@ import 'exports.dart'
         MyAccountClient,
         MyCompanyClient,
         PaymentsClient,
+        PayoutsClient,
         PlacesClient,
         PlacesAdminClient,
         RefundsClient,
@@ -93,6 +94,7 @@ final class MarketplaceApi {
     _client,
   );
   late final clients.PaymentsClient payments = clients.PaymentsClient(_client);
+  late final clients.PayoutsClient payouts = clients.PayoutsClient(_client);
   late final clients.PlacesClient places = clients.PlacesClient(_client);
   late final clients.PlacesAdminClient placesAdmin = clients.PlacesAdminClient(
     _client,

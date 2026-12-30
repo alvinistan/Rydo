@@ -1020,7 +1020,7 @@ CREATE INDEX payments_booking_idx ON payments (booking_id);
 CREATE INDEX payments_charge_idx ON payments (additional_charge_id) WHERE additional_charge_id IS NOT NULL;
 COMMENT ON COLUMN payments.additional_charge_id IS 'Set when this pays an extra charge of the booking and not the fare.';
 CREATE INDEX payments_deposit_idx ON payments (gateway_deposit_id);
-COMMENT ON COLUMN payments.gateway_fee IS 'Paid by the platform out of its commission. It never reduces what the owner earns.';
+COMMENT ON COLUMN payments.gateway_fee IS 'Its part of the fee of the deposit. The platform pays it out of its commission. It never reduces what the owner earns.';
 COMMENT ON TABLE payments IS 'Online payment attempts. Status changes only from a validated provider message or reconciliation.';
 
 CREATE TABLE payment_events (
@@ -1082,6 +1082,7 @@ CREATE VIEW cash_balances AS
 CREATE TABLE settlements (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   owner_id uuid NOT NULL REFERENCES owners,
+  service text NOT NULL DEFAULT 'VAN' CHECK (service IN ('VAN','CAR_SHARING')),
   period daterange NOT NULL CHECK (NOT isempty(period)),
   customer_amount numeric(12,2) NOT NULL DEFAULT 0,
   commission_amount numeric(12,2) NOT NULL DEFAULT 0,
@@ -1098,14 +1099,32 @@ CREATE TABLE settlements (
   CHECK ((carried_from_id IS NULL) = (carried_amount = 0)),
   CHECK (status NOT IN ('APPROVED','PAID') OR net_amount > 0),
   CHECK ((status = 'PAID') = (paid_at IS NOT NULL)),
-  EXCLUDE USING gist (owner_id WITH =, period WITH &&) WHERE (status <> 'CANCELLED')
+  EXCLUDE USING gist (owner_id WITH =, service WITH =, period WITH &&) WHERE (status <> 'CANCELLED')
 );
 COMMENT ON TABLE settlements IS 'The payout statement of one owner for one period. Its amounts are frozen once it leaves DRAFT.';
+COMMENT ON COLUMN settlements.service IS 'The two services have their own payout rules and their own statements.';
 COMMENT ON COLUMN settlements.transferred_amount IS 'Earnings that came with customers moved to this company, minus those that left with customers moved away.';
 COMMENT ON COLUMN settlements.cash_amount IS 'Price of cash bookings in this statement. The owner already has this money.';
 COMMENT ON COLUMN settlements.carried_amount IS 'Balance of the earlier CARRIED statement. Negative when the owner owes the platform.';
 COMMENT ON COLUMN settlements.status IS 'CARRIED: too small or negative, so it moves to the next statement.';
 COMMENT ON COLUMN settlements.approved_by IS 'Null when the payout rule approves automatically.';
+
+CREATE TABLE payout_files (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  transfer_count int NOT NULL CHECK (transfer_count > 0),
+  total_amount numeric(12,2) NOT NULL CHECK (total_amount > 0),
+  created_by uuid NOT NULL REFERENCES users,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+COMMENT ON TABLE payout_files IS 'Lists of bank transfers that an admin gives to the bank. Each transfer is in one file, so it cannot be sent twice.';
+
+CREATE TABLE payout_runs (
+  service text NOT NULL CHECK (service IN ('VAN','CAR_SHARING')),
+  run_on date NOT NULL,
+  finished_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (service, run_on)
+);
+COMMENT ON TABLE payout_runs IS 'Days for which the payout run is complete. A day that was missed is made up for.';
 
 CREATE TABLE payouts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -1119,6 +1138,7 @@ CREATE TABLE payouts (
   bank_reference text,
   failure_reason text,
   sent_at timestamptz, finished_at timestamptz,
+  file_id uuid REFERENCES payout_files,
   created_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (settlement_id, owner_id) REFERENCES settlements (id, owner_id),
   FOREIGN KEY (bank_account_id, owner_id) REFERENCES owner_bank_accounts (id, owner_id),
@@ -1747,8 +1767,23 @@ END $$;
 CREATE TRIGGER difference_decision_allowed BEFORE INSERT ON difference_decisions FOR EACH ROW EXECUTE FUNCTION check_difference_decision();
 
 -- A line never changes. It joins one statement, and only when the money is earned and has arrived.
+-- One answer for the statement, for the page of the company and for the check below.
+CREATE FUNCTION earning_state(of_booking uuid, hours_after_trip numeric, moment timestamptz) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT CASE
+    WHEN b.status NOT IN ('COMPLETED','NO_SHOW','CANCELLED') OR (b.status <> 'CANCELLED' AND (t.actual_completed_at IS NULL
+      OR t.actual_completed_at + make_interval(secs => hours_after_trip::float8 * 3600) > moment)) THEN 'TRIP_NOT_FINISHED'
+    WHEN EXISTS (SELECT 1 FROM payments p WHERE p.booking_id = b.id AND p.gateway_deposit_id IS NULL
+                 AND p.status IN ('SUCCESS','REFUND_PENDING','PARTIALLY_REFUNDED'))
+      OR (b.payment_method = 'ONLINE' AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.booking_id = b.id
+                 AND p.status IN ('SUCCESS','REFUND_PENDING','PARTIALLY_REFUNDED','REFUNDED')))
+      OR (b.payment_method = 'CASH' AND COALESCE((SELECT outstanding FROM cash_balances WHERE booking_id = b.id), 1) > 0) THEN 'MONEY_ON_THE_WAY'
+    ELSE 'READY' END
+  FROM bookings b JOIN trips t ON t.id = b.trip_id WHERE b.id = of_booking
+$$;
+COMMENT ON FUNCTION earning_state IS 'READY when the trip is over and the money of the customer is in the bank of the platform.';
+
 CREATE FUNCTION protect_commission() RETURNS trigger LANGUAGE plpgsql AS $$
-DECLARE p settlements; b bookings; t trips; hours numeric;
+DECLARE p settlements; hours numeric;
 BEGIN
   IF TG_OP = 'INSERT' THEN
     IF NEW.settlement_id IS NOT NULL THEN
@@ -1766,23 +1801,15 @@ BEGIN
     RETURN NEW;
   END IF;
   SELECT * INTO p FROM settlements WHERE id = NEW.settlement_id FOR UPDATE;
-  SELECT * INTO b FROM bookings WHERE id = NEW.booking_id;
-  SELECT * INTO t FROM trips WHERE id = b.trip_id;
   SELECT (value->>'hoursAfterTrip')::numeric INTO hours FROM business_rules WHERE id = p.payout_rule_id;
-  IF p.status <> 'DRAFT' OR p.owner_id IS DISTINCT FROM NEW.owner_id THEN
+  IF p.status <> 'DRAFT' OR p.owner_id IS DISTINCT FROM NEW.owner_id OR p.service <> 'VAN' THEN
     RAISE EXCEPTION 'only an open statement of the same owner can take this amount' USING ERRCODE = 'check_violation';
   END IF;
-  IF b.status NOT IN ('COMPLETED','NO_SHOW','CANCELLED') OR (b.status <> 'CANCELLED' AND
-     (t.actual_completed_at IS NULL OR t.actual_completed_at + make_interval(secs => hours::float8 * 3600) > now())) THEN
-    RAISE EXCEPTION 'the trip is not finished' USING ERRCODE = 'check_violation';
-  END IF;
-  IF EXISTS (SELECT 1 FROM payments WHERE booking_id = b.id AND gateway_deposit_id IS NULL
-             AND status IN ('SUCCESS','REFUND_PENDING','PARTIALLY_REFUNDED'))
-     OR (b.payment_method = 'ONLINE' AND NOT EXISTS (SELECT 1 FROM payments WHERE booking_id = b.id
-             AND status IN ('SUCCESS','REFUND_PENDING','PARTIALLY_REFUNDED','REFUNDED')))
-     OR (b.payment_method = 'CASH' AND COALESCE((SELECT outstanding FROM cash_balances WHERE booking_id = b.id), 1) > 0) THEN
-    RAISE EXCEPTION 'the money of the customer has not arrived' USING ERRCODE = 'check_violation';
-  END IF;
+  CASE earning_state(NEW.booking_id, hours, now())
+    WHEN 'TRIP_NOT_FINISHED' THEN RAISE EXCEPTION 'the trip is not finished' USING ERRCODE = 'check_violation';
+    WHEN 'MONEY_ON_THE_WAY' THEN RAISE EXCEPTION 'the money of the customer has not arrived' USING ERRCODE = 'check_violation';
+    ELSE NULL;
+  END CASE;
   RETURN NEW;
 END $$;
 CREATE TRIGGER commission_protected BEFORE INSERT OR UPDATE OR DELETE ON commissions
@@ -1821,11 +1848,11 @@ BEGIN
       RAISE EXCEPTION 'the totals differ from the lines' USING ERRCODE = 'check_violation';
     END IF;
     SELECT * INTO before FROM settlements WHERE id = NEW.carried_from_id;
-    IF NEW.carried_from_id IS NOT NULL AND (before.owner_id <> NEW.owner_id OR before.status <> 'CARRIED'
+    IF NEW.carried_from_id IS NOT NULL AND (before.owner_id <> NEW.owner_id OR before.service <> NEW.service OR before.status <> 'CARRIED'
        OR before.net_amount <> NEW.carried_amount) THEN
       RAISE EXCEPTION 'the amount brought forward is wrong' USING ERRCODE = 'check_violation';
     END IF;
-    IF EXISTS (SELECT 1 FROM settlements o WHERE o.owner_id = NEW.owner_id AND o.id <> NEW.id AND o.status = 'CARRIED' AND o.net_amount <> 0
+    IF EXISTS (SELECT 1 FROM settlements o WHERE o.owner_id = NEW.owner_id AND o.service = NEW.service AND o.id <> NEW.id AND o.status = 'CARRIED' AND o.net_amount <> 0
                AND o.id IS DISTINCT FROM NEW.carried_from_id AND NOT EXISTS (SELECT 1 FROM settlements n WHERE n.carried_from_id = o.id)) THEN
       RAISE EXCEPTION 'an earlier balance is missing' USING ERRCODE = 'check_violation';
     END IF;
@@ -1856,7 +1883,8 @@ BEGIN
     RETURN NEW;
   END IF;
   IF (NEW.settlement_id, NEW.owner_id, NEW.bank_account_id, NEW.amount, NEW.reference)
-     IS DISTINCT FROM (OLD.settlement_id, OLD.owner_id, OLD.bank_account_id, OLD.amount, OLD.reference) OR OLD.status = 'RETURNED' THEN
+     IS DISTINCT FROM (OLD.settlement_id, OLD.owner_id, OLD.bank_account_id, OLD.amount, OLD.reference) OR OLD.status = 'RETURNED'
+     OR (OLD.file_id IS NOT NULL AND NEW.file_id IS DISTINCT FROM OLD.file_id) THEN
     RAISE EXCEPTION 'a payout cannot be changed' USING ERRCODE = 'restrict_violation';
   END IF;
   IF NEW.status <> OLD.status AND (OLD.status, NEW.status) NOT IN (('CREATED','SENT'),('CREATED','RETURNED'),('SENT','PAID'),('SENT','RETURNED'),('PAID','RETURNED')) THEN
