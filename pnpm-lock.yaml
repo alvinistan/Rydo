@@ -81,12 +81,40 @@ importers:
 
   apps/owner-web:
     dependencies:
+      '@marketplace/api-client':
+        specifier: workspace:*
+        version: link:../../packages/api-client
       '@marketplace/design-system':
         specifier: workspace:*
         version: link:../../packages/design-system
+      '@marketplace/localization':
+        specifier: workspace:*
+        version: link:../../packages/localization
+      '@marketplace/shared-types':
+        specifier: workspace:*
+        version: link:../../packages/shared-types
       '@marketplace/web-core':
         specifier: workspace:*
         version: link:../../packages/web-core
+      '@tanstack/react-query':
+        specifier: ^5.109.0
+        version: 5.109.0(@types/react@19.3.4)(react@19.3.1)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-i18next:
+        specifier: ^18.0.5
+        version: 18.0.5(@types/react@19.3.4)(i18next@27.2.17(typescript@7.1.2))(react@19.3.1)(typescript@7.1.2)
+      react-router:
+        specifier: ^8.5.5
+        version: 8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: ^19.3.4
+        version: 19.3.4
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@22.20.8)(jsdom@31.3.0)(vite@8.4.6(@types/node@22.20.8)(jiti@2.7.0))
 
   apps/passenger-web:
     dependencies:

@@ -1,6 +1,12 @@
 import type { WebApp } from "@marketplace/web-core";
 import { ApprovalsPage } from "./car-sharing/approvals-page";
 import { CataloguePage } from "./catalogue/catalogue-page";
+import { BankAccountPage } from "./checks/bank-account-page";
+import { CompanyPage } from "./checks/company-page";
+import { DashboardPage } from "./checks/dashboard-page";
+import { DriverPage } from "./checks/driver-page";
+import { ListPage } from "./checks/list-page";
+import { VehiclePage } from "./checks/vehicle-page";
 import { RulesHistoryPage } from "./rules/history-page";
 import { RulesPage } from "./rules/rules-page";
 import { StaffLogin } from "./staff-login";
@@ -11,12 +17,25 @@ export const adminApp: WebApp = {
   welcome: "adminWelcome",
   layout: "side",
   gate: <StaffLogin />,
+  home: <DashboardPage />,
   navigation: [
+    { to: "/companies", label: "adminCompanies" },
+    { to: "/drivers", label: "adminDrivers" },
+    { to: "/vehicles", label: "adminVehicles" },
+    { to: "/bank-accounts", label: "adminBankAccounts" },
     { to: "/vehicle-catalogue", label: "adminCatalogue" },
     { to: "/business-rules", label: "rules" },
     { to: "/car-sharing/approvals", label: "adminCarSharingApprovals" },
   ],
   routes: [
+    { path: "/companies", element: <ListPage kind="companies" /> },
+    { path: "/companies/:id", element: <CompanyPage /> },
+    { path: "/drivers", element: <ListPage kind="drivers" /> },
+    { path: "/drivers/:id", element: <DriverPage /> },
+    { path: "/vehicles", element: <ListPage kind="vehicles" /> },
+    { path: "/vehicles/:id", element: <VehiclePage /> },
+    { path: "/bank-accounts", element: <ListPage kind="bank-accounts" /> },
+    { path: "/bank-accounts/:id", element: <BankAccountPage /> },
     { path: "/vehicle-catalogue", element: <CataloguePage /> },
     { path: "/business-rules", element: <RulesPage /> },
     { path: "/business-rules/history", element: <RulesHistoryPage /> },

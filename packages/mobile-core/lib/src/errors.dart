@@ -5,13 +5,24 @@ import '../l10n/texts.dart';
 /// What to tell the person about a failed request.
 String errorText(Texts texts, Object error) {
   if (error is! DioException) return texts.errorBody;
-  final body = error.response?.data;
   if (error.response == null) return texts.errorConnection;
-  return switch (body is Map ? body['code'] : null) {
+  return switch (errorCode(error)) {
     'CODE_WRONG' => texts.errorCode,
     'TOO_MANY_ATTEMPTS' => texts.errorTooMany,
     'SMS_NOT_AVAILABLE' => texts.errorSms,
     'ACCOUNT_SUSPENDED' => texts.errorSuspended,
+    'FILE_TYPE_REFUSED' || 'FILE_DAMAGED' => texts.errorFileType,
+    'CONTENT_TOO_LARGE' || 'PAYLOAD_TOO_LARGE' => texts.errorFileLarge,
+    'EXPIRY_NEEDED' || 'DOCUMENT_EXPIRED' => texts.errorEndDate,
+    'DOCUMENTS_MISSING' => texts.errorPapersMissing,
+    'LICENCE_IN_USE' => texts.errorLicenceUsed,
+    'DRIVER_LOCKED' => texts.errorLocked,
     _ => texts.errorBody,
   };
+}
+
+/// The code of a refused request, or null for other failures.
+String? errorCode(Object error) {
+  final body = error is DioException ? error.response?.data : null;
+  return body is Map ? body['code'] as String? : null;
 }

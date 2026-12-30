@@ -169,4 +169,145 @@ class TextsSi extends Texts {
 
   @override
   String get errorName => 'ඔබේ නම ඇතුළත් කරන්න.';
+
+  @override
+  String get checkDraft => 'තවම යවා නැත';
+
+  @override
+  String get checkPending => 'පරීක්ෂා කරමින්';
+
+  @override
+  String get checkMoreInfo => 'නිවැරදි කරන්න';
+
+  @override
+  String get checkVerified => 'තහවුරු කළා';
+
+  @override
+  String get checkRejected => 'පිළිගත්තේ නැත';
+
+  @override
+  String get checkSuspended => 'අත්හිටුවා ඇත';
+
+  @override
+  String get paperNeeded => 'අවශ්‍යයි';
+
+  @override
+  String get paperReceived => 'ලැබුණා';
+
+  @override
+  String get paperAccepted => 'අනුමතයි';
+
+  @override
+  String get paperRejected => 'නැවත යවන්න';
+
+  @override
+  String get paperExpired => 'කල් ඉකුත් වී ඇත';
+
+  @override
+  String get paperUpload => 'උඩුගත කරන්න';
+
+  @override
+  String get paperReplace => 'අලුත් එකක් යවන්න';
+
+  @override
+  String paperEnds(String date) {
+    return '$date දින අවසන් වේ';
+  }
+
+  @override
+  String get paperEndDate => 'අවසන් වන දිනය';
+
+  @override
+  String get docLicenceFront => 'රියදුරු බලපත්‍රය, ඉදිරිපස';
+
+  @override
+  String get docLicenceBack => 'රියදුරු බලපත්‍රය, පසුපස';
+
+  @override
+  String get docPhoto => 'ඔබේ ඡායාරූපය';
+
+  @override
+  String get docOther => 'වෙනත් ලේඛනයක්';
+
+  @override
+  String get sendForCheck => 'පරීක්ෂාවට යවන්න';
+
+  @override
+  String get fullName => 'සම්පූර්ණ නම';
+
+  @override
+  String get licenceNumber => 'රියදුරු බලපත්‍ර අංකය';
+
+  @override
+  String driverAdded(String company) {
+    return '$company ඔබව එක් කළා';
+  }
+
+  @override
+  String get driverNoCompany => 'තවම කිසිදු සමාගමක් මෙම අංකය එක් කර නැත';
+
+  @override
+  String get driverNoCompanyHelp =>
+      'ඔබේ ජංගම අංකය එක් කරන ලෙස සමාගමෙන් ඉල්ලන්න. ඉන්පසු මෙහි එන්න.';
+
+  @override
+  String get driverJoinNote =>
+      'මෙය ඔබේම පිවිසුමයි. ගාස්තු සමාගමට ගෙවන නිසා මෙහි බැංකු ගිණුමක් අවශ්‍ය නැත.';
+
+  @override
+  String get driverPapers => 'ඔබේ ලේඛන';
+
+  @override
+  String get driverJoin => 'එක්වන්න';
+
+  @override
+  String get takePhoto => 'ඡායාරූපයක් ගන්න';
+
+  @override
+  String get choosePhoto => 'ඡායාරූපයක් තෝරන්න';
+
+  @override
+  String get driverChecking =>
+      'අපි ඔබේ ලේඛන පරීක්ෂා කරනවා. අනුමත වූ පසු ඔබට රිය පැදවිය හැක.';
+
+  @override
+  String get driverReady => 'ඔබේ ලේඛන අනුමතයි.';
+
+  @override
+  String get daysOff => 'නිවාඩු දින';
+
+  @override
+  String get daysOffNone => 'සැලසුම් කර නැත';
+
+  @override
+  String get errorFullName => 'සම්පූර්ණ නම ඇතුළත් කරන්න.';
+
+  @override
+  String get errorLicence => 'බලපත්‍රයේ ඇති පරිදි අංකය ඇතුළත් කරන්න.';
+
+  @override
+  String get errorLicenceUsed =>
+      'වෙනත් රියදුරෙකු මෙම අංකය භාවිත කරයි. පරීක්ෂා කරන්න.';
+
+  @override
+  String get errorEndDate => 'ඉදිරි දිනයක් ඇතුළත් කරන්න.';
+
+  @override
+  String get errorFileType => 'JPEG හෝ PNG පින්තූරයක් හෝ PDF එකක් යවන්න.';
+
+  @override
+  String get errorFileLarge => 'ගොනුව විශාල වැඩියි. සීමාව 10 MB.';
+
+  @override
+  String get errorPapersMissing => 'සමහර ලේඛන තවම නැත.';
+
+  @override
+  String get errorLocked =>
+      'මේවා පරීක්ෂා කරමින් හෝ අනුමතයි. වෙනස් කිරීමට සහාය අමතන්න.';
+
+  @override
+  String get yes => 'ඔව්';
+
+  @override
+  String get no => 'නැත';
 }

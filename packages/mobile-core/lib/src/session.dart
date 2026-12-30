@@ -94,6 +94,8 @@ class SessionInterceptor extends Interceptor {
     final options = err.requestOptions;
     if (err.response?.statusCode != 401 || options.extra[_repeated] == true) return handler.next(err);
     if (!await _ref.read(sessionProvider.notifier).refresh()) return handler.next(err);
+    // A form can be read only once.
+    if (options.data case final FormData form) options.data = form.clone();
     try {
       handler.resolve(await _dio.fetch<Object?>(options..extra[_repeated] = true));
     } on DioException catch (e) {

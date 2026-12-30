@@ -395,6 +395,270 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Enter your name.'**
   String get errorName;
+
+  /// No description provided for @checkDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent yet'**
+  String get checkDraft;
+
+  /// No description provided for @checkPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Being checked'**
+  String get checkPending;
+
+  /// No description provided for @checkMoreInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Please correct'**
+  String get checkMoreInfo;
+
+  /// No description provided for @checkVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get checkVerified;
+
+  /// No description provided for @checkRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not accepted'**
+  String get checkRejected;
+
+  /// No description provided for @checkSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get checkSuspended;
+
+  /// No description provided for @paperNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed'**
+  String get paperNeeded;
+
+  /// No description provided for @paperReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get paperReceived;
+
+  /// No description provided for @paperAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get paperAccepted;
+
+  /// No description provided for @paperRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get paperRejected;
+
+  /// No description provided for @paperExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get paperExpired;
+
+  /// No description provided for @paperUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get paperUpload;
+
+  /// No description provided for @paperReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new one'**
+  String get paperReplace;
+
+  /// No description provided for @paperEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String paperEnds(String date);
+
+  /// No description provided for @paperEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date on which it ends'**
+  String get paperEndDate;
+
+  /// No description provided for @docLicenceFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving licence, front'**
+  String get docLicenceFront;
+
+  /// No description provided for @docLicenceBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving licence, back'**
+  String get docLicenceBack;
+
+  /// No description provided for @docPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photo'**
+  String get docPhoto;
+
+  /// No description provided for @docOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other paper'**
+  String get docOther;
+
+  /// No description provided for @sendForCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Send for checking'**
+  String get sendForCheck;
+
+  /// No description provided for @fullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get fullName;
+
+  /// No description provided for @licenceNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving licence number'**
+  String get licenceNumber;
+
+  /// No description provided for @driverAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{company} added you'**
+  String driverAdded(String company);
+
+  /// No description provided for @driverNoCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'No company has added this number yet'**
+  String get driverNoCompany;
+
+  /// No description provided for @driverNoCompanyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your company to add your mobile number. Then come back here.'**
+  String get driverNoCompanyHelp;
+
+  /// No description provided for @driverJoinNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your own login. Fares are paid to the company, so you do not need a bank account here.'**
+  String get driverJoinNote;
+
+  /// No description provided for @driverPapers.
+  ///
+  /// In en, this message translates to:
+  /// **'Your papers'**
+  String get driverPapers;
+
+  /// No description provided for @driverJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get driverJoin;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get takePhoto;
+
+  /// No description provided for @choosePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo'**
+  String get choosePhoto;
+
+  /// No description provided for @driverChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'We are checking your papers. You can drive when they are approved.'**
+  String get driverChecking;
+
+  /// No description provided for @driverReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Your papers are approved.'**
+  String get driverReady;
+
+  /// No description provided for @daysOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Days off'**
+  String get daysOff;
+
+  /// No description provided for @daysOffNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None planned'**
+  String get daysOffNone;
+
+  /// No description provided for @errorFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the full name.'**
+  String get errorFullName;
+
+  /// No description provided for @errorLicence.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the number as printed on the licence.'**
+  String get errorLicence;
+
+  /// No description provided for @errorLicenceUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Another driver uses this licence number. Please check it.'**
+  String get errorLicenceUsed;
+
+  /// No description provided for @errorEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a date that is still to come.'**
+  String get errorEndDate;
+
+  /// No description provided for @errorFileType.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a JPEG or PNG picture, or a PDF.'**
+  String get errorFileType;
+
+  /// No description provided for @errorFileLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is too large. 10 MB is the limit.'**
+  String get errorFileLarge;
+
+  /// No description provided for @errorPapersMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Some papers are still missing.'**
+  String get errorPapersMissing;
+
+  /// No description provided for @errorLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'These details are being checked or approved. Contact support to change them.'**
+  String get errorLocked;
+
+  /// No description provided for @yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
+
+  /// No description provided for @no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get no;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {
