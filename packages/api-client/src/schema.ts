@@ -1106,6 +1106,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/scheduled-services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daily services of the company with their next days */
+        get: operations["listServices"];
+        put?: never;
+        /** Start a daily service. Its next days go on sale at once */
+        post: operations["createService"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduled-services/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One daily service */
+        get: operations["getService"];
+        /** Change a daily service. Days with bookings stay as they are */
+        put: operations["updateService"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduled-services/{id}/generate-trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Try the missing days again now, instead of within the hour */
+        post: operations["generateServiceTrips"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduled-services/{id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take all days without bookings off sale */
+        post: operations["pauseService"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduled-services/{id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Put the days on sale again */
+        post: operations["resumeService"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/trips": {
         parameters: {
             query?: never;
@@ -2007,6 +2094,13 @@ export interface components {
             fullName: string;
             locale: string;
         };
+        NewService: {
+            /** Format: uuid */
+            fromId: string;
+            plan: components["schemas"]["ServicePlan"];
+            /** Format: uuid */
+            toId: string;
+        };
         OperatingStatusInput: {
             /** @enum {string} */
             status: "ACTIVE" | "UNAVAILABLE";
@@ -2098,6 +2192,96 @@ export interface components {
         /** @description The driver sits in row 1, column 4 */
         SeatLayoutInput: {
             seats: components["schemas"]["VehicleSeatInput"][];
+        };
+        Service: {
+            acceptsTransfers: boolean;
+            /** @description From today on, as far ahead as seats are sold */
+            days: components["schemas"]["ServiceDay"][];
+            /** Format: date */
+            endsOn?: string;
+            from: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            id: string;
+            leaves: string;
+            /** Format: int32 */
+            minutes: number;
+            seatPrice: number;
+            /** Format: date */
+            startsOn: string;
+            /** @enum {string} */
+            status: "DRAFT" | "ACTIVE" | "PAUSED" | "ENDED";
+            stops: components["schemas"]["ServiceStop"][];
+            to: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            vehicleId: string;
+            vehicleNumber: string;
+            weekdays: number[];
+        };
+        ServiceDay: {
+            /** @description False when the day still follows an earlier plan, because somebody has booked */
+            asPlanned: boolean;
+            /** Format: date */
+            date: string;
+            /**
+             * @description Why there is no trip on this day
+             * @enum {string}
+             */
+            problem?: "VAN_NOT_APPROVED" | "VAN_PAPERS_END" | "VAN_BUSY" | "NO_DRIVER";
+            /** Format: int32 */
+            seats: number;
+            /** Format: int32 */
+            seatsBooked: number;
+            /** @description Status of the trip */
+            status?: string;
+            /**
+             * Format: uuid
+             * @description Empty while there is no trip on this day
+             */
+            tripId?: string;
+        };
+        ServicePlan: {
+            /** @description Passengers of other companies may be moved to these trips */
+            acceptsTransfers: boolean;
+            /**
+             * Format: date
+             * @description Empty: until the service is ended
+             */
+            endsOn?: string;
+            /**
+             * @description Time of day in Sri Lanka
+             * @example 23:00
+             */
+            leaves: string;
+            /**
+             * Format: int32
+             * @description Until the arrival. Empty: the estimate for the road
+             */
+            minutes?: number;
+            seatPrice: number;
+            /** Format: date */
+            startsOn: string;
+            stops: components["schemas"]["ServiceStopInput"][];
+            /** Format: uuid */
+            vehicleId: string;
+            /** @description 1 is Monday, 7 is Sunday */
+            weekdays: number[];
+        };
+        ServiceStop: {
+            /** Format: int32 */
+            minutes: number;
+            pickup: boolean;
+            place: components["schemas"]["PlaceName"];
+        };
+        ServiceStopInput: {
+            /**
+             * Format: int32
+             * @description After the departure
+             */
+            minutes: number;
+            /** @description People get on here. Otherwise they get off */
+            pickup: boolean;
+            /** Format: uuid */
+            placeId: string;
         };
         StaffLoginRequest: {
             code?: string;
@@ -4333,6 +4517,164 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RoadTravel"];
+                };
+            };
+        };
+    };
+    listServices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Service"][];
+                };
+            };
+        };
+    };
+    createService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewService"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Service"];
+                };
+            };
+        };
+    };
+    getService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Service"];
+                };
+            };
+        };
+    };
+    updateService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServicePlan"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Service"];
+                };
+            };
+        };
+    };
+    generateServiceTrips: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Service"];
+                };
+            };
+        };
+    };
+    pauseService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Service"];
+                };
+            };
+        };
+    };
+    resumeService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Service"];
                 };
             };
         };

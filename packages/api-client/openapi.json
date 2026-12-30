@@ -1255,6 +1255,23 @@
         "required" : [ "fullName", "locale" ],
         "type" : "object"
       },
+      "NewService" : {
+        "properties" : {
+          "fromId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "plan" : {
+            "$ref" : "#/components/schemas/ServicePlan"
+          },
+          "toId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "fromId", "plan", "toId" ],
+        "type" : "object"
+      },
       "OperatingStatusInput" : {
         "properties" : {
           "status" : {
@@ -1492,6 +1509,208 @@
           }
         },
         "required" : [ "seats" ],
+        "type" : "object"
+      },
+      "Service" : {
+        "properties" : {
+          "acceptsTransfers" : {
+            "type" : "boolean"
+          },
+          "days" : {
+            "description" : "From today on, as far ahead as seats are sold",
+            "items" : {
+              "$ref" : "#/components/schemas/ServiceDay"
+            },
+            "type" : "array"
+          },
+          "endsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "leaves" : {
+            "type" : "string"
+          },
+          "minutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "seatPrice" : {
+            "type" : "number"
+          },
+          "startsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "ACTIVE", "PAUSED", "ENDED" ],
+            "type" : "string"
+          },
+          "stops" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ServiceStop"
+            },
+            "type" : "array"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "vehicleId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "vehicleNumber" : {
+            "type" : "string"
+          },
+          "weekdays" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "acceptsTransfers", "days", "from", "id", "leaves", "minutes", "seatPrice", "startsOn", "status", "stops", "to", "vehicleId", "vehicleNumber", "weekdays" ],
+        "type" : "object"
+      },
+      "ServiceDay" : {
+        "properties" : {
+          "asPlanned" : {
+            "description" : "False when the day still follows an earlier plan, because somebody has booked",
+            "type" : "boolean"
+          },
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "problem" : {
+            "description" : "Why there is no trip on this day",
+            "enum" : [ "VAN_NOT_APPROVED", "VAN_PAPERS_END", "VAN_BUSY", "NO_DRIVER" ],
+            "type" : "string"
+          },
+          "seats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "seatsBooked" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "description" : "Status of the trip",
+            "type" : "string"
+          },
+          "tripId" : {
+            "description" : "Empty while there is no trip on this day",
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "asPlanned", "date", "seats", "seatsBooked" ],
+        "type" : "object"
+      },
+      "ServicePlan" : {
+        "properties" : {
+          "acceptsTransfers" : {
+            "description" : "Passengers of other companies may be moved to these trips",
+            "type" : "boolean"
+          },
+          "endsOn" : {
+            "description" : "Empty: until the service is ended",
+            "format" : "date",
+            "type" : "string"
+          },
+          "leaves" : {
+            "description" : "Time of day in Sri Lanka",
+            "example" : "23:00",
+            "pattern" : "([01]\\d|2[0-3]):[0-5]\\d",
+            "type" : "string"
+          },
+          "minutes" : {
+            "description" : "Until the arrival. Empty: the estimate for the road",
+            "format" : "int32",
+            "maximum" : 2160,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "seatPrice" : {
+            "maximum" : 1000000,
+            "minimum" : 1,
+            "type" : "number"
+          },
+          "startsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "stops" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ServiceStopInput"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "vehicleId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "weekdays" : {
+            "description" : "1 is Monday, 7 is Sunday",
+            "items" : {
+              "format" : "int32",
+              "maximum" : 7,
+              "minimum" : 1,
+              "type" : "integer"
+            },
+            "maxItems" : 7,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "acceptsTransfers", "leaves", "seatPrice", "startsOn", "stops", "vehicleId", "weekdays" ],
+        "type" : "object"
+      },
+      "ServiceStop" : {
+        "properties" : {
+          "minutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pickup" : {
+            "type" : "boolean"
+          },
+          "place" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          }
+        },
+        "required" : [ "minutes", "pickup", "place" ],
+        "type" : "object"
+      },
+      "ServiceStopInput" : {
+        "properties" : {
+          "minutes" : {
+            "description" : "After the departure",
+            "format" : "int32",
+            "maximum" : 2160,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "pickup" : {
+            "description" : "People get on here. Otherwise they get off",
+            "type" : "boolean"
+          },
+          "placeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "minutes", "pickup", "placeId" ],
         "type" : "object"
       },
       "StaffLoginRequest" : {
@@ -5015,6 +5234,203 @@
         },
         "summary" : "Distance and travel time between two places",
         "tags" : [ "Routes" ]
+      }
+    },
+    "/api/v1/scheduled-services" : {
+      "get" : {
+        "operationId" : "listServices",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Service"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Daily services of the company with their next days",
+        "tags" : [ "Daily services" ]
+      },
+      "post" : {
+        "operationId" : "createService",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewService"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Service"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Start a daily service. Its next days go on sale at once",
+        "tags" : [ "Daily services" ]
+      }
+    },
+    "/api/v1/scheduled-services/{id}" : {
+      "get" : {
+        "operationId" : "getService",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Service"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One daily service",
+        "tags" : [ "Daily services" ]
+      },
+      "put" : {
+        "operationId" : "updateService",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ServicePlan"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Service"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a daily service. Days with bookings stay as they are",
+        "tags" : [ "Daily services" ]
+      }
+    },
+    "/api/v1/scheduled-services/{id}/generate-trips" : {
+      "post" : {
+        "operationId" : "generateServiceTrips",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Service"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Try the missing days again now, instead of within the hour",
+        "tags" : [ "Daily services" ]
+      }
+    },
+    "/api/v1/scheduled-services/{id}/pause" : {
+      "post" : {
+        "operationId" : "pauseService",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Service"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Take all days without bookings off sale",
+        "tags" : [ "Daily services" ]
+      }
+    },
+    "/api/v1/scheduled-services/{id}/resume" : {
+      "post" : {
+        "operationId" : "resumeService",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Service"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Put the days on sale again",
+        "tags" : [ "Daily services" ]
       }
     },
     "/api/v1/trips" : {

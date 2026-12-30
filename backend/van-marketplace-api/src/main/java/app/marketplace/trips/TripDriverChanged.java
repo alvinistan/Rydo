@@ -4,8 +4,13 @@ import app.marketplace.locations.Places;
 import java.time.Instant;
 import java.util.UUID;
 
-/** A driver got a trip, or it was taken away again. */
-public record TripDriverChanged(UUID driverUserId, boolean assigned, Places.Name from, Places.Name to, Instant departsAt, String vehicle) {
+/**
+ * A driver got trips, or they were taken away again.
+ *
+ * @param trips     more than one for a daily service
+ * @param departsAt the first of them
+ */
+public record TripDriverChanged(UUID driverUserId, boolean assigned, int trips, Places.Name from, Places.Name to, Instant departsAt, String vehicle) {
 
     /** For example "Colombo - Jaffna". Notifications may not use the module of places. */
     public String route(String language) {

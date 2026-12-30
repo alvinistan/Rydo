@@ -52,7 +52,7 @@ export function TripTable({ trips }: { trips: Trip[] }) {
   );
 }
 
-function SeatsSold({ trip }: { trip: Trip }) {
+export function SeatsSold({ trip }: { trip: Pick<Trip, "seats" | "seatsBooked"> }) {
   const { t } = useTranslation();
   return (
     <span className="flex max-w-28 flex-col gap-1">

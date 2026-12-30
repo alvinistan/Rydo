@@ -11,9 +11,12 @@ CREATE TABLE scheduled_services (
   departure_local_time time NOT NULL,
   weekdays smallint[] NOT NULL CHECK (weekdays <@ ARRAY[1,2,3,4,5,6,7]::smallint[] AND cardinality(weekdays) > 0),
   starts_on date NOT NULL, ends_on date,
+  duration_minutes int NOT NULL CHECK (duration_minutes BETWEEN 1 AND 2160),
   seat_price numeric(12,2) NOT NULL CHECK (seat_price > 0),
+  accepts_transfers boolean NOT NULL DEFAULT true,
   status text NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT','ACTIVE','PAUSED','ENDED')),
   created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (default_vehicle_id, owner_id) REFERENCES vehicles (id, owner_id),
   FOREIGN KEY (default_driver_id, owner_id) REFERENCES drivers (id, owner_id),
   CHECK (ends_on IS NULL OR ends_on >= starts_on)
@@ -22,6 +25,16 @@ CREATE INDEX scheduled_services_owner_idx ON scheduled_services (owner_id);
 COMMENT ON TABLE scheduled_services IS 'Recurring service definition. It holds no inventory; each generated trip has its own.';
 COMMENT ON COLUMN scheduled_services.departure_local_time IS 'Asia/Colombo wall-clock time.';
 COMMENT ON COLUMN scheduled_services.weekdays IS 'ISO weekdays, 1 = Monday. Daily is all seven.';
+CREATE TABLE scheduled_service_stops (
+  service_id uuid NOT NULL REFERENCES scheduled_services,
+  stop_no smallint NOT NULL,
+  location_id uuid NOT NULL REFERENCES locations,
+  allows_pickup boolean NOT NULL, allows_dropoff boolean NOT NULL,
+  after_minutes int NOT NULL CHECK (after_minutes >= 0),
+  PRIMARY KEY (service_id, stop_no),
+  CHECK (allows_pickup OR allows_dropoff)
+);
+COMMENT ON TABLE scheduled_service_stops IS 'Stops of a recurring service, in minutes after departure. Without rows people get on at the start and off at the end.';
 
 CREATE TABLE trips (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

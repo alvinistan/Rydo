@@ -8,6 +8,7 @@ import app.marketplace.trips.TripDto.StopKind;
 import app.marketplace.trips.TripDto.StopView;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Collection;
@@ -26,14 +27,14 @@ class TripRepository {
     record Trip(
             UUID id, String reference, UUID ownerId, UUID vehicleId, UUID originId, UUID destinationId, Product product, Instant departsAt,
             Instant arrivesAt, Mode mode, Mode lockedMode, int passengerSeats, UUID layoutId, BigDecimal seatPrice, BigDecimal wholeVehiclePrice,
-            String description, Status status, boolean acceptsTransfers) {}
+            String description, Status status, boolean acceptsTransfers, LocalDate serviceDate) {}
 
     record Assignment(UUID id, UUID tripId, UUID driverId, String status) {}
 
     static final String SELECT = """
             SELECT t.id, t.reference, t.owner_id, t.vehicle_id, t.origin_id, t.destination_id, t.product_type AS product, t.departs_at, t.arrives_at,
                    t.declared_mode AS mode, t.locked_mode, t.passenger_seats, t.layout_id, t.seat_price, t.whole_vehicle_price, t.description,
-                   t.status, t.accepts_transfers
+                   t.status, t.accepts_transfers, t.service_date
             FROM trips t\s""";
 
     private final JdbcClient jdbc;

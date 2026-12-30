@@ -21,6 +21,7 @@ export function groupOf(trip: Trip, now: Date): Group {
 export function kindOf(trip: Trip): { text: MessageKey; tone: PillTone } {
   if (trip.status === "DRAFT") return { text: "tripDraft", tone: "wait" };
   if (trip.status === "CANCELLED") return { text: "tripCancelled", tone: "bad" };
+  if (trip.status === "WITHDRAWN") return { text: "tripNotOnSale", tone: "plain" };
   if (trip.status === "PAUSED") return { text: "tripPaused", tone: "wait" };
   if (trip.seatsBooked === trip.seats) return { text: "tripSoldOut", tone: "good" };
   const mode = trip.lockedMode ?? trip.mode;
@@ -45,6 +46,7 @@ export const tripErrors = {
   STOPS_WRONG: "errorTripStops",
   TRIP_STATUS_WRONG: "errorTripChanged",
   TRIP_HAS_PASSENGERS: "errorTripPassengers",
+  SERVICE_DAY_FIXED: "errorServiceDayFixed",
   TRIP_NOT_FOUND: "notFoundTitle",
   SAME_PLACE: "errorTripSamePlace",
   PLACE_UNKNOWN: "errorTripPlace",

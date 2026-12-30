@@ -9,7 +9,7 @@ import { type StopRow, tripErrors, type TripForm } from "./trips";
 const nextKey = (rows: StopRow[]) => Math.max(0, ...rows.map((row) => row.key)) + 1;
 
 interface StopsProps {
-  form: TripForm;
+  form: Pick<TripForm, "from" | "to" | "leaves" | "stops">;
   arrives: Date | undefined;
   onChange: (stops: StopRow[]) => void;
   checked: boolean;

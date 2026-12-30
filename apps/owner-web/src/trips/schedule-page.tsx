@@ -37,7 +37,7 @@ export function SchedulePage() {
         {vehicles.data.length === 0 ? (
           <p className="p-5 text-muted">{t("ownVehicleNone")}</p>
         ) : (
-          <Week days={days} vehicles={vehicles.data} drivers={drivers.data} trips={trips.data.filter((trip) => trip.status !== "CANCELLED")} />
+          <Week days={days} vehicles={vehicles.data} drivers={drivers.data} trips={trips.data.filter((trip) => trip.status !== "CANCELLED" && trip.status !== "WITHDRAWN")} />
         )}
       </Panel>
       <Card className="flex flex-col gap-1.5 p-5">

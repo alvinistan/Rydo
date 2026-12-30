@@ -90,6 +90,9 @@ marketplace:
     # file and not sent.
     provider: ${SMS_PROVIDER:none}
     file: ${SMS_FILE:/tmp/marketplace-sms.log}
+  scheduled-services:
+    # How many days ahead the trips of daily services go on sale.
+    days-ahead: ${SERVICE_DAYS_AHEAD:30}
   brand:
     name: ${BRAND_NAME:Rydo}
     # Each website carries the logo from the folder brand.

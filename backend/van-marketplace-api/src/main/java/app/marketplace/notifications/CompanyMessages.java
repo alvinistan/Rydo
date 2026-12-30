@@ -42,6 +42,14 @@ class CompanyMessages {
             "en", "This trip is no longer yours: %s, %s, van %s.",
             "ta", "இந்தப் பயணம் இனி உங்களுடையது அல்ல: %s, %s, வேன் %s.",
             "si", "මෙම ගමන තවදුරටත් ඔබට අයත් නැත: %s, %s, වෑන් %s.");
+    private static final Map<String, String> TRIPS_GIVEN = Map.of(
+            "en", "New trips for you: %s, %4$d trips, the first %2$s, van %3$s.",
+            "ta", "உங்களுக்குப் புதிய பயணங்கள்: %s, %4$d பயணங்கள், முதலாவது %2$s, வேன் %3$s.",
+            "si", "ඔබට නව ගමන්: %s, ගමන් %4$d, පළමුවැන්න %2$s, වෑන් %3$s.");
+    private static final Map<String, String> TRIPS_TAKEN = Map.of(
+            "en", "These trips are no longer yours: %s, %4$d trips, the first %2$s, van %3$s.",
+            "ta", "இந்தப் பயணங்கள் இனி உங்களுடையவை அல்ல: %s, %4$d பயணங்கள், முதலாவது %2$s, வேன் %3$s.",
+            "si", "මෙම ගමන් තවදුරටත් ඔබට අයත් නැත: %s, ගමන් %4$d, පළමුවැන්න %2$s, වෑන් %3$s.");
 
     private final SmsSender sms;
     private final Accounts accounts;
@@ -66,8 +74,9 @@ class CompanyMessages {
 
     @TransactionalEventListener
     void on(TripDriverChanged event) {
-        accounts.find(event.driverUserId()).ifPresent(driver -> send(driver.phone(), (event.assigned() ? TRIP_GIVEN : TRIP_TAKEN).get(driver.locale())
-                .formatted(event.route(driver.locale()), DAY_AND_TIME.format(event.departsAt().atZone(zone)), event.vehicle())));
+        var text = event.trips() == 1 ? (event.assigned() ? TRIP_GIVEN : TRIP_TAKEN) : (event.assigned() ? TRIPS_GIVEN : TRIPS_TAKEN);
+        accounts.find(event.driverUserId()).ifPresent(driver -> send(driver.phone(), text.get(driver.locale()).formatted(
+                event.route(driver.locale()), DAY_AND_TIME.format(event.departsAt().atZone(zone)), event.vehicle(), event.trips())));
     }
 
     private void send(String phone, String text) {

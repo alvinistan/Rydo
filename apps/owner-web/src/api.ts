@@ -14,6 +14,8 @@ export type Trip = Schemas["Trip"];
 export type TripInput = Schemas["TripInput"];
 export type VanChoice = Schemas["TripVanChoice"];
 export type DriverChoice = Schemas["TripDriverChoice"];
+export type Service = Schemas["Service"];
+export type ServicePlan = Schemas["ServicePlan"];
 export type CompanyStop = Schemas["CompanyStop"];
 export type PhotoView = Vehicle["photos"][number];
 
@@ -22,6 +24,7 @@ const VEHICLES = ["vehicles"];
 const DRIVERS = ["drivers"];
 const TRIPS = ["trips"];
 const VANS_FOR_TRIP = ["vans-for-trip"];
+const SERVICES = ["services"];
 const STOPS = ["stops"];
 const ME_AS_DRIVER = ["driver-profile"];
 
@@ -80,6 +83,14 @@ export const useTrip = (id: string | undefined) =>
     enabled: Boolean(id),
   });
 
+export const useServices = (enabled = true) =>
+  useQuery<Service[]>({
+    queryKey: SERVICES,
+    queryFn: async ({ signal }) => (await api.GET("/api/v1/scheduled-services", { signal })).data ?? [],
+    retry: false,
+    enabled,
+  });
+
 /** Vans and drivers with what stops each of them at this time. */
 export const useVansForTrip = (times: { departsAt: string; arrivesAt: string } | undefined) =>
   useQuery<VanChoice[]>({
@@ -131,7 +142,7 @@ export function useChange<Input = void, Output = unknown>(change: (input: Input)
   const queries = useQueryClient();
   return useMutation({
     mutationFn: change,
-    onSuccess: () => Promise.all([COMPANY, VEHICLES, DRIVERS, TRIPS, VANS_FOR_TRIP, STOPS, ME_AS_DRIVER].map((queryKey) => queries.invalidateQueries({ queryKey }))),
+    onSuccess: () => Promise.all([COMPANY, VEHICLES, DRIVERS, TRIPS, SERVICES, VANS_FOR_TRIP, STOPS, ME_AS_DRIVER].map((queryKey) => queries.invalidateQueries({ queryKey }))),
   });
 }
 
