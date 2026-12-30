@@ -4,5 +4,6 @@ spring:
 marketplace:
   security:
     token-secret: test-only-secret-with-32-characters
+    data-key: test-only-data-key-with-32-characters
   brand:
     name: Test Brand

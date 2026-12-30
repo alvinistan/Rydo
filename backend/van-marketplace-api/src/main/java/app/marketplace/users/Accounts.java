@@ -1,0 +1,67 @@
+package app.marketplace.users;
+
+import java.util.Collection;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** What other modules may ask about and do with accounts. */
+@Service
+@Transactional
+public class Accounts {
+
+    private static final String COLUMNS = "id, phone, email, full_name, locale, status";
+
+    private final JdbcClient jdbc;
+
+    Accounts(JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    /** Two first logins of one number at the same moment still make one account. */
+    public Account findOrCreateByPhone(String phone, String locale) {
+        jdbc.sql("INSERT INTO users (phone, locale) VALUES (?, ?) ON CONFLICT (phone) DO NOTHING").params(phone, locale).update();
+        return jdbc.sql("SELECT " + COLUMNS + " FROM users WHERE phone = ?").param(phone).query(Account.class).single();
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Account> find(UUID id) {
+        return jdbc.sql("SELECT " + COLUMNS + " FROM users WHERE id = ?").param(id).query(Account.class).optional();
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Account> findByEmail(String email) {
+        return jdbc.sql("SELECT " + COLUMNS + " FROM users WHERE lower(email) = lower(?)").param(email).query(Account.class).optional();
+    }
+
+    /** Null when the person logs in with SMS codes only. */
+    @Transactional(readOnly = true)
+    public Optional<String> passwordHash(UUID id) {
+        return jdbc.sql("SELECT password_hash FROM users WHERE id = ? AND password_hash IS NOT NULL").param(id).query(String.class).optional();
+    }
+
+    public Account createWithPassword(String email, String passwordHash) {
+        return jdbc.sql("INSERT INTO users (email, password_hash) VALUES (?, ?) RETURNING " + COLUMNS)
+                .params(email, passwordHash).query(Account.class).single();
+    }
+
+    /** Names to show to staff. Accounts without a name appear with their email. */
+    @Transactional(readOnly = true)
+    public Map<UUID, String> names(Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        return jdbc.sql("SELECT id, coalesce(full_name, email, '') AS name FROM users WHERE id IN (:ids)").param("ids", ids)
+                .query((row, n) -> Map.entry(row.getObject("id", UUID.class), row.getString("name")))
+                .stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
+    Account update(UUID id, String fullName, String locale) {
+        return jdbc.sql("UPDATE users SET full_name = ?, locale = ?, updated_at = now() WHERE id = ? RETURNING " + COLUMNS)
+                .params(fullName, locale, id).query(Account.class).single();
+    }
+}
