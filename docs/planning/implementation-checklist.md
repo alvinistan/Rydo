@@ -129,12 +129,12 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [x] Signed, repeat-safe webhooks
 - [ ] Cash due and collected
 - [x] Refunds, commission, ledger
-- [ ] Gateway deposits matched with the bank account
-- [ ] Payout statements and bank transfers (P1 to P12)
-- [ ] Reconciliation
+- [x] Gateway deposits matched with the bank account
+- [x] Payout statements and bank transfers (P1 to P12)
+- [x] Reconciliation
 - [x] Division of transferred bookings, difference policy (M1 to M4, D1 to D9)
-- [ ] Payout schedule
-- [ ] Admin screens for commission, payments, refunds and payouts
+- [x] Payout schedule
+- [x] Admin screens for commission, payments, refunds and payouts
 - [ ] Scenarios 8 and 10
 
 ## Phase 13: Driver app

@@ -4,6 +4,7 @@
     "users",
     "owners",
     "bookings",
+    "locations",
     "payments",
     "businessrules"
 })

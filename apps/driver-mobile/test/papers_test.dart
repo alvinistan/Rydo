@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:driver_mobile/main.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
-import 'package:material_ui/material_ui.dart' show FilledButton, TextField;
+import 'package:material_ui/material_ui.dart' show FilledButton, OutlinedButton, TextField;
 import 'package:mobile_core/mobile_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -33,6 +33,19 @@ class FakeBackend implements HttpClientAdapter {
       {'id': 's2', 'place': jaffna, 'kind': 'DROPOFF', 'at': arrives},
     ],
   });
+  bool ownsCompany = false;
+  late final Map<String, Object?> earning = {
+    'tripId': 't1', 'from': colombo, 'to': jaffna, 'departsAt': departs, 'arrivesAt': arrives, 'registrationNumber': 'PE-0000', 'bookings': 9,
+    'movedHere': 2, 'customers': 36000, 'commission': 3600, 'moved': 8000, 'net': 40400, 'state': 'MONEY_ON_THE_WAY',
+  };
+  static const payout = {
+    'id': 'p1', 'payoutOn': '2027-01-08', 'customers': 36000, 'commission': 3600, 'moved': 8000, 'broughtForward': -400, 'amount': 40000,
+    'state': 'PAID', 'bank': 'Test Bank', 'accountEndsWith': '4821', 'reference': 'B-77',
+  };
+  late final Map<String, Object?> earnings = {
+    'nextPayoutOn': '2027-01-15', 'nextAmount': 4320, 'broughtForward': 0, 'smallestPayout': 0, 'bank': 'Test Bank', 'accountEndsWith': '4821',
+    'waiting': [{'trip': earning, 'expectedOn': '2027-01-15'}], 'payouts': [payout],
+  };
   int uploads = 0;
   final Map<String, Object?> driver = {
     'id': 'd1', 'company': 'Test Travels', 'joined': false, 'fullName': 'R. Nathan', 'phone': '+94771234567',
@@ -97,6 +110,10 @@ class FakeBackend implements HttpClientAdapter {
       case ('POST', '/api/v1/driver/trips/t1/complete'):
         trips.single['status'] = 'COMPLETED';
         return (200, trips.single);
+      case ('GET', '/api/v1/owner/earnings'):
+        return ownsCompany ? (200, earnings) : (404, {'code': 'NO_COMPANY'});
+      case ('GET', '/api/v1/owner/earnings/p1'):
+        return (200, {'payout': payout, 'trips': [earning]});
       case (_, '/api/v1/config'):
         return (200, {'brandName': 'Test Brand', 'languages': ['en', 'ta', 'si'], 'currency': 'LKR', 'timeZone': 'Asia/Colombo'});
     }
@@ -204,6 +221,29 @@ void main() {
     expect(find.textContaining('You can drive when they are approved'), findsOneWidget);
     expect(find.text('Send a new one'), findsNothing);
     await tester.scrollUntilVisible(find.text('Being checked'), -200, scrollable: find.byType(Scrollable).first);
+  });
+
+  testWidgets('shows money only to a driver who owns the company', (tester) async {
+    await open(tester);
+    expect(find.text('Earnings and payouts'), findsNothing);
+
+    backend.ownsCompany = true;
+    await open(tester);
+    await tap(tester, find.widgetWithText(OutlinedButton, 'Earnings and payouts'));
+    expect(find.text('LKR 4,320'), findsOneWidget);
+    expect(find.text('To Test Bank, ending 4821'), findsOneWidget);
+    expect(find.text('LKR 40,400'), findsOneWidget);
+    expect(find.textContaining('Card money on its way'), findsOneWidget);
+    await tap(tester, find.text('In your bank'));
+    expect(find.text('LKR 40,000'), findsOneWidget);
+    expect(find.text('B-77'), findsOneWidget);
+
+    for (final locale in Texts.supportedLocales) {
+      for (final path in ['/', '/earnings', '/earnings/p1']) {
+        await open(tester, location: path, language: locale.languageCode);
+        expect(tester.takeException(), isNull, reason: '$path ${locale.languageCode}');
+      }
+    }
   });
 
   testWidgets('shows what must be corrected, in every language on a small phone', (tester) async {

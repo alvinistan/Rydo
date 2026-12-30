@@ -4,7 +4,7 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
-import '../moving_passengers/models/place_name.dart' as models show PlaceName;
+import '../payouts/models/place_name.dart' as models show PlaceName;
 import 'models/company_stop.dart' as models show CompanyStop;
 import 'models/place.dart' as models show Place;
 import 'models/stop_input.dart' as models show StopInput;

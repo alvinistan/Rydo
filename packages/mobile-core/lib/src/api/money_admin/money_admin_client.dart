@@ -5,10 +5,13 @@ import 'dart:convert' as convert;
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
 import 'models/booking_money.dart' as models show BookingMoney;
+import 'models/deposit.dart' as models show Deposit;
+import 'models/deposit_input.dart' as models show DepositInput;
 import 'models/price_difference.dart' as models show PriceDifference;
 import 'models/price_difference_decision.dart'
     as models
     show PriceDifferenceDecision;
+import 'models/reconciliation.dart' as models show Reconciliation;
 
 class MoneyAdminClient {
   MoneyAdminClient(this._transport);
@@ -42,6 +45,66 @@ class MoneyAdminClient {
       cancelToken: cancelToken,
     );
     return models.BookingMoney.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Payments that have not reached the bank, and the deposits of the payment company
+  Future<models.Reconciliation> getReconciliation({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/deposits",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.Reconciliation.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Record a deposit of the payment company with its payments
+  Future<models.Deposit> recordDeposit({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.DepositInput body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 201),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/deposits",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.Deposit.fromJson(response.data as Map<String, Object?>);
   }
 
   /// What was left after passengers were moved: the last 200 moved bookings
