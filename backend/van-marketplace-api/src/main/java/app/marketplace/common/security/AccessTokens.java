@@ -28,6 +28,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
 /**
@@ -82,8 +83,12 @@ public class AccessTokens {
         return decoder;
     }
 
-    static Converter<Jwt, AbstractAuthenticationToken> roles() {
+    /** Asks for the account each time, so that a suspended person is out at once and not only when the token ends. */
+    static Converter<Jwt, AbstractAuthenticationToken> roles(AccountStatus accounts) {
         return jwt -> {
+            if (!accounts.isActive(UUID.fromString(jwt.getSubject()))) {
+                throw new InvalidBearerTokenException("The account is suspended or closed");
+            }
             var roles = jwt.getClaimAsStringList("roles");
             return new JwtAuthenticationToken(jwt, (roles == null ? List.<String>of() : roles).stream()
                     .map(role -> new SimpleGrantedAuthority("ROLE_" + role))

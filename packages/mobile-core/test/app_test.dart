@@ -114,7 +114,8 @@ void main() {
 
   testWidgets('takes the brand from the backend and shows that it is connected', (tester) async {
     await open(tester);
-    expect(find.text('Test Brand · Driver'), findsOneWidget);
+    expect(find.text('Driver'), findsOneWidget);
+    expect(find.bySemanticsLabel('Test Brand'), findsOneWidget);
     expect(find.text('Connected'), findsOneWidget);
   });
 
@@ -126,7 +127,7 @@ void main() {
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(find.text('Connected'), findsOneWidget);
-    expect(find.text('Test Brand · Driver'), findsOneWidget);
+    expect(find.text('Driver'), findsOneWidget);
   });
 
   testWidgets('changes and remembers the language', (tester) async {

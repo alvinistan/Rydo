@@ -1,5 +1,6 @@
 package app.marketplace.users;
 
+import app.marketplace.common.security.AccountStatus;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
@@ -12,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 /** What other modules may ask about and do with accounts. */
 @Service
 @Transactional
-public class Accounts {
+public class Accounts implements AccountStatus {
 
     private static final String COLUMNS = "id, phone, email, full_name, locale, status";
 
@@ -38,6 +39,12 @@ public class Accounts {
         return jdbc.sql("SELECT " + COLUMNS + " FROM users WHERE lower(email) = lower(?)").param(email).query(Account.class).optional();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public boolean isActive(UUID userId) {
+        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM users WHERE id = ? AND status = 'ACTIVE')").param(userId).query(Boolean.class).single();
+    }
+
     /** Null when the person logs in with SMS codes only. */
     @Transactional(readOnly = true)
     public Optional<String> passwordHash(UUID id) {
@@ -47,6 +54,10 @@ public class Accounts {
     public Account createWithPassword(String email, String passwordHash) {
         return jdbc.sql("INSERT INTO users (email, password_hash) VALUES (?, ?) RETURNING " + COLUMNS)
                 .params(email, passwordHash).query(Account.class).single();
+    }
+
+    public void changePassword(UUID id, String passwordHash) {
+        jdbc.sql("UPDATE users SET password_hash = ?, updated_at = now() WHERE id = ?").params(passwordHash, id).update();
     }
 
     /** Names to show to staff. Accounts without a name appear with their email. */

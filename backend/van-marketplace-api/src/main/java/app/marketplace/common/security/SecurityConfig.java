@@ -46,7 +46,7 @@ class SecurityConfig {
     };
 
     @Bean
-    SecurityFilterChain api(HttpSecurity http, JsonMapper json) throws Exception {
+    SecurityFilterChain api(HttpSecurity http, JsonMapper json, AccountStatus accounts) throws Exception {
         return http.authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.GET, PUBLIC_GET).permitAll()
                         .requestMatchers(HttpMethod.POST, PUBLIC_POST).permitAll()
@@ -54,7 +54,7 @@ class SecurityConfig {
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(tokens -> tokens
-                        .jwt(jwt -> jwt.jwtAuthenticationConverter(AccessTokens.roles()))
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(AccessTokens.roles(accounts)))
                         .authenticationEntryPoint((request, response, e) -> write(
                                 json, response, HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", "Please log in.")))
                 // Access tokens travel in a header. Only refresh and logout read a cookie; it is SameSite=Strict, and

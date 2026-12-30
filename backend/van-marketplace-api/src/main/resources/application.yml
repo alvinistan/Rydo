@@ -2,7 +2,7 @@ spring:
   application:
     name: marketplace-api
   datasource:
-    # Local development defaults. Every deployed environment sets these variables.
+    # Local development defaults. A server refuses to start with them, see StartupCheck.
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/marketplace}
     username: ${DATABASE_USER:marketplace}
     password: ${DATABASE_PASSWORD:marketplace}
@@ -50,10 +50,10 @@ management:
 springdoc:
   default-produces-media-type: application/json
   api-docs:
-    enabled: ${API_DOCS_ENABLED:true}
+    enabled: ${API_DOCS_ENABLED:false}
     path: /api/v1/openapi.json
   swagger-ui:
-    enabled: ${API_DOCS_ENABLED:true}
+    enabled: ${API_DOCS_ENABLED:false}
     path: /api/v1/docs/ui
 
 logging:
@@ -64,8 +64,10 @@ logging:
       customizer: app.marketplace.common.logging.MaskingLogCustomizer
 
 marketplace:
+  # development, test, staging or production. Only development and test may start with settings that are not safe.
+  environment: ${APP_ENV:production}
   security:
-    # Signs access tokens, at least 32 characters. Without it a random one is made at each start.
+    # Signs access tokens, at least 32 characters. In development a random one is made at each start.
     token-secret: ${TOKEN_SECRET:}
     # Encrypts the authenticator secrets of staff, at least 32 characters. Staff cannot log in without it.
     data-key: ${DATA_KEY:}
@@ -73,13 +75,18 @@ marketplace:
   first-admin:
     email: ${FIRST_ADMIN_EMAIL:}
     password: ${FIRST_ADMIN_PASSWORD:}
+    # For an admin who lost the password or the authenticator app, when no other admin can help. Start once with true:
+    # the admin with this email gets this password and sets up a new authenticator. Then remove all three.
+    recover: ${FIRST_ADMIN_RECOVER:false}
   sms:
-    # none, or file for development and tests: messages are then written to a file and not sent.
+    # PENDING: no SMS company is connected. none, or file for development and tests: messages are then written to a
+    # file and not sent.
     provider: ${SMS_PROVIDER:none}
     file: ${SMS_FILE:/tmp/marketplace-sms.log}
   brand:
-    name: ${BRAND_NAME:Marketplace}
-    logo-url: ${BRAND_LOGO_URL:}
+    name: ${BRAND_NAME:Rydo}
+    # Each website carries the logo from the folder brand.
+    logo-url: ${BRAND_LOGO_URL:/logo.png}
     support-email: ${BRAND_SUPPORT_EMAIL:}
   languages: [en, ta, si]
   currency: LKR

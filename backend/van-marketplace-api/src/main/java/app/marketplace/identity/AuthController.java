@@ -64,10 +64,15 @@ class AuthController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     @Operation(operationId = "requestLoginCode", summary = "Send a 6-digit code by SMS")
     CodeSent requestCode(@Valid @RequestBody CodeRequest input, HttpServletRequest request) {
-        limits.hit("sms-address", request.getRemoteAddr(), 20, Duration.ofHours(1));
-        limits.hit("sms-minute", input.phone(), 1, SmsLogin.RESEND_AFTER);
-        limits.hit("sms-hour", input.phone(), 5, Duration.ofHours(1));
-        limits.hit("sms-day", input.phone(), 10, Duration.ofDays(1));
+        var address = request.getRemoteAddr();
+        var here = input.phone() + " " + address;
+        // Thousands of mobile users can share one address, so its limit is high. A person is limited at their own
+        // address first. A stranger elsewhere then cannot use up all codes of that number.
+        limits.hit("sms-address", address, 200, Duration.ofHours(1));
+        limits.hit("sms-minute", here, 1, SmsLogin.RESEND_AFTER);
+        limits.hit("sms-hour", here, 5, Duration.ofHours(1));
+        limits.hit("sms-day", here, 10, Duration.ofDays(1));
+        limits.hit("sms-day-all", input.phone(), 30, Duration.ofDays(1));
         smsLogin.request(input.phone(), input.locale());
         return new CodeSent(SmsLogin.RESEND_AFTER.toSeconds(), SmsLogin.VALID_FOR.toSeconds());
     }
@@ -76,7 +81,7 @@ class AuthController {
     @Operation(operationId = "verifyLoginCode", summary = "Log in with the SMS code. A new number gets an account")
     ResponseEntity<LoginResult> verifyCode(
             @RequestHeader("X-App") App app, @Valid @RequestBody CodeCheck input, HttpServletRequest request) {
-        limits.hit("code-address", request.getRemoteAddr(), 60, Duration.ofHours(1));
+        limits.hit("code-address", request.getRemoteAddr(), 600, Duration.ofHours(1));
         return answer(app, smsLogin.verify(input.phone(), input.code(), input.locale()));
     }
 
