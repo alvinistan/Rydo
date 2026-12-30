@@ -137,8 +137,9 @@ class CarBookings implements CarBookingPayments {
         if (Stream.of(owners.find(trip.ownerId()).orElseThrow().userId(), drivers.find(trip.driverId()).orElseThrow().userId()).anyMatch(user::equals)) {
             throw new ApiException(HttpStatus.CONFLICT, "OWN_TRIP", "You cannot book a seat in your own car.");
         }
-        if (in.seatPrice().compareTo(trip.seatPrice()) != 0) {
-            throw new ApiException(HttpStatus.CONFLICT, "PRICE_CHANGED", "The owner has changed the price. Load the trip again.");
+        var price = in.offerId() == null ? trip.seatPrice() : agreedPrice(in, user);
+        if (in.seatPrice().compareTo(price) != 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "PRICE_CHANGED", "This is no longer the price. Load the trip again.");
         }
         if (trip.wishes().contains(Wish.WOMEN_ONLY) && !in.allWomen()) {
             throw invalid("WOMEN_ONLY", "This trip is for women only.");
@@ -148,7 +149,7 @@ class CarBookings implements CarBookingPayments {
         if (seatNos.size() != in.passengers().size() || !seats.keySet().containsAll(seatNos)) {
             throw invalid("SEATS_WRONG", "Each passenger needs a different seat of this car.");
         }
-        var id = insert(trip, in, user);
+        var id = insert(trip, in, price, user);
         for (var passenger : in.passengers()) {
             jdbc.sql("INSERT INTO cs_booking_passengers (booking_id, seat_no, full_name, phone) VALUES (?, ?, ?, ?)")
                     .params(id, passenger.seatNo(), passenger.fullName().strip(), passenger.phone()).update();
@@ -160,15 +161,38 @@ class CarBookings implements CarBookingPayments {
         return get(id);
     }
 
-    private UUID insert(Trip trip, Input in, UUID user) {
+    /** The price of an accepted offer. Seats that were not paid in time may be booked again at the same price. */
+    private BigDecimal agreedPrice(Input in, UUID user) {
+        record Offer(BigDecimal seatPrice, int seatCount, boolean agreed) {}
+        var offer = jdbc.sql("""
+                SELECT seat_price, seat_count, status = 'ACCEPTED' AND valid_until > now() AS agreed FROM cs_offers
+                WHERE id = ? AND trip_id = ? AND passenger_id = ? FOR UPDATE
+                """).params(in.offerId(), in.tripId(), user).query(Offer.class).optional()
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "OFFER_NOT_FOUND", "There is no such offer."));
+        if (!offer.agreed()) {
+            throw new ApiException(HttpStatus.CONFLICT, "OFFER_NOT_AGREED", "The price is not agreed, or the time to book it has passed.");
+        }
+        if (offer.seatCount() != in.passengers().size()) {
+            throw invalid("OFFER_SEATS_WRONG", "The price was agreed for another number of seats.");
+        }
+        var earlier = jdbc.sql(SELECT + "WHERE b.offer_id = ? AND b.status IN ('PENDING_PAYMENT','CONFIRMED','COMPLETED','NO_SHOW') FOR UPDATE OF b")
+                .param(in.offerId()).query(Row.class).optional();
+        if (earlier.filter(row -> row.paid() || row.held()).isPresent()) {
+            throw new ApiException(HttpStatus.CONFLICT, "OFFER_BOOKED", "You have already booked at this price.");
+        }
+        earlier.ifPresent(row -> end(row, Status.EXPIRED, null, "Not paid in time"));
+        return offer.seatPrice();
+    }
+
+    private UUID insert(Trip trip, Input in, BigDecimal price, UUID user) {
         var until = Instant.now().plusSeconds(number("CS_SEAT_HOLD", trip.ownerId(), "minutes").multiply(BigDecimal.valueOf(60)).longValue());
         var id = jdbc.sql("""
-                INSERT INTO cs_bookings (reference, trip_id, passenger_id, seat_count, seat_price, fare_amount, passenger_fee, pickup_stop_id, dropoff_stop_id,
+                INSERT INTO cs_bookings (reference, trip_id, passenger_id, offer_id, seat_count, seat_price, fare_amount, passenger_fee, pickup_stop_id, dropoff_stop_id,
                   commission_rule_id, cancellation_rule_id, hold_expires_at)
-                VALUES (:reference, :trip, :user, :seats, :price, :fare, :fee, :pickup, :dropoff, :commission, :cancellation,
+                VALUES (:reference, :trip, :user, :offer, :seats, :price, :fare, :fee, :pickup, :dropoff, :commission, :cancellation,
                   LEAST(:until::timestamptz, now() + make_interval(mins => :minutes))) RETURNING id
                 """).param("reference", reference()).param("trip", trip.id()).param("user", user).param("seats", in.passengers().size())
-                .param("price", trip.seatPrice()).param("fare", trip.seatPrice().multiply(BigDecimal.valueOf(in.passengers().size())))
+                .param("offer", in.offerId()).param("price", price).param("fare", price.multiply(BigDecimal.valueOf(in.passengers().size())))
                 .param("fee", number("CS_PASSENGER_FEE", trip.ownerId(), "amount")).param("pickup", in.pickupStopId()).param("dropoff", in.dropoffStopId())
                 .param("commission", pricing.commission(trip.ownerId(), PRODUCT).ruleId())
                 .param("cancellation", pricing.cancellation(trip.ownerId(), PRODUCT).ruleId())
@@ -265,7 +289,7 @@ class CarBookings implements CarBookingPayments {
             return Confirmation.ALREADY_CONFIRMED;
         }
         if (row.status() == Status.CANCELLED || trip.status() != CarTripDto.Status.PUBLISHED || !trip.departsAt().isAfter(Instant.now())
-                || !allFree(bookingId, trip.id())) {
+                || !allFree(bookingId, trip.id()) || offerIsUsed(bookingId)) {
             return Confirmation.NOT_POSSIBLE;
         }
         take(bookingId, trip.id());
@@ -280,6 +304,14 @@ class CarBookings implements CarBookingPayments {
                 vehicles.byId(List.of(trip.vehicleId())).get(trip.vehicleId()).registrationNumber(),
                 people(List.of(bookingId)).get(bookingId).stream().map(Person::label).collect(Collectors.joining(", "))));
         return Confirmation.CONFIRMED;
+    }
+
+    /** Money that comes late does not confirm a second booking at a price that was agreed once. */
+    private boolean offerIsUsed(UUID bookingId) {
+        return jdbc.sql("""
+                SELECT EXISTS (SELECT 1 FROM cs_bookings b JOIN cs_bookings other ON other.offer_id = b.offer_id AND other.id <> b.id
+                               WHERE b.id = ? AND other.status IN ('PENDING_PAYMENT','CONFIRMED','COMPLETED','NO_SHOW'))
+                """).param(bookingId).query(Boolean.class).single();
     }
 
     private boolean allFree(UUID bookingId, UUID tripId) {

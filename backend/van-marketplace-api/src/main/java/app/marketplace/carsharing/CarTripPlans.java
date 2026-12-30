@@ -203,7 +203,7 @@ class CarTripPlans {
         }
         var open = trip.status() == Status.DRAFT || trip.status() == Status.PUBLISHED && trip.departsAt().isAfter(Instant.now());
         // A day that somebody has booked stays as it was promised.
-        if (!open || !change || trips.hasBookings(trip.id())) {
+        if (!open || !change || trips.isAskedFor(trip.id())) {
             return;
         }
         if (trip.status() == Status.PUBLISHED) {

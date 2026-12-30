@@ -193,6 +193,8 @@ class CarOfferScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final detail = ref.watch(carOfferProvider(id));
+    final offer = query['offer'] == null ? null : ref.watch(priceOfferProvider((id: query['offer']!, owner: false))).value;
+    final agreed = offer != null && offer.tripId == id && isAgreed(offer) ? offer : null;
     return StepScaffold(
       title: Texts.of(context).tripDetailsTitle,
       children: [
@@ -203,13 +205,13 @@ class CarOfferScreen extends ConsumerWidget {
             detail,
             retry: () => ref.invalidate(carOfferProvider(id)),
             explain: rideErrorText,
-            builder: (detail) => _details(context, detail, ref.watch(catalogueProvider).value?.comforts ?? const []),
+            builder: (detail) => _details(context, detail, agreed, ref.watch(catalogueProvider).value?.comforts ?? const []),
           ),
       ],
     );
   }
 
-  Widget _details(BuildContext context, CarOfferDetail detail, List<VehicleFeature> catalogue) {
+  Widget _details(BuildContext context, CarOfferDetail detail, CarPriceOffer? agreed, List<VehicleFeature> catalogue) {
     final texts = Texts.of(context);
     final format = Format.of(context);
     final CarOfferDetail(:offer, :stops) = detail;
@@ -248,11 +250,14 @@ class CarOfferScreen extends ConsumerWidget {
         Panel(
           title: texts.findPrice,
           children: [
-            Text(format.money(offer.seatPrice), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),
-            if (offer.negotiable) Align(alignment: AlignmentDirectional.centerStart, child: Pill(texts.rideOffers, AppColors.muted)),
+            Text(format.money(agreed?.seatPrice ?? offer.seatPrice), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),
+            if (agreed != null)
+              Align(alignment: AlignmentDirectional.centerStart, child: Pill(texts.offerAgreed, AppColors.greenText))
+            else if (offer.negotiable)
+              Align(alignment: AlignmentDirectional.centerStart, child: Pill(texts.rideOffers, AppColors.muted)),
           ],
         ),
-        SeatPicker(detail, query),
+        SeatPicker(detail, query, agreed: agreed),
         Panel(
           title: texts.rideInCar,
           children: [
