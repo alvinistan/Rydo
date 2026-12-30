@@ -746,15 +746,6 @@ erDiagram
     text phone
     timestamptz updated_at
   }
-  cs_legal_clearances {
-    uuid id PK
-    text pricing_method
-    text reference
-    text document_key
-    tstzrange valid
-    uuid recorded_by FK
-    timestamptz created_at
-  }
   cs_locations {
     uuid trip_id PK,FK
     timestamptz recorded_at PK
@@ -803,6 +794,20 @@ erDiagram
     uuid decided_by FK
     timestamptz decided_at
     timestamptz created_at
+  }
+  cs_pricing_approvals {
+    uuid id PK
+    text pricing_method
+    text kind
+    text approved_by
+    text document
+    date valid_from
+    date valid_until
+    uuid recorded_by FK
+    timestamptz created_at
+    timestamptz ended_at
+    uuid ended_by FK
+    text end_reason
   }
   cs_reports {
     uuid id PK

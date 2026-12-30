@@ -192,23 +192,37 @@ def rule(key, value, product="CAR_SHARING"):
         c.execute("INSERT INTO business_rules(rule_key,product_type,value,effective) VALUES (%s,%s,%s,tstzrange(now(),NULL))", (key, product, Json(value)))
 
 
-def clear(method, days="90 days"):
-    root.execute("INSERT INTO cs_legal_clearances(pricing_method,reference,document_key,valid,recorded_by) VALUES (%s,'Test only, not a real opinion','k',tstzrange(now(),now()+%s::interval),%s)",
-                 (method, days, admin))
+def approve(method, kind, days=90):
+    root.execute("""INSERT INTO cs_pricing_approvals(pricing_method,kind,approved_by,document,valid_from,valid_until,recorded_by)
+        SELECT %s,%s,'Test only','Not a real document',d,d+%s,%s FROM (SELECT (now() AT TIME ZONE 'Asia/Colombo')::date) AS today(d)""",
+                 (method, kind, days, admin))
     root.commit()
 
 
 print("Permission to take money")
 o = Owner()
 t = draft(o, 0)
-refused("L1 nothing can be published before a legal check is recorded", "no legal clearance", lambda c: c.execute(PUBLISH, (t,)))
-clear("COST_SHARING")
-refused("L2 a check of cost sharing does not open fixed prices", "no legal clearance", lambda c: c.execute(PUBLISH, (t,)))
-clear("FIXED_PRICE")
+refused("L1 nothing can be published before an approval is recorded", "no legal and insurance approval", lambda c: c.execute(PUBLISH, (t,)))
+approve("COST_SHARING", "LEGAL")
+refused("L1a the legal approval alone is not enough", "no legal and insurance approval", lambda c: c.execute(PUBLISH, (t,)))
+approve("COST_SHARING", "INSURANCE")
+refused("L2 approvals of cost sharing do not open fixed prices", "no legal and insurance approval", lambda c: c.execute(PUBLISH, (t,)))
+approve("FIXED_PRICE", "INSURANCE")
+refused("L2a the insurance approval alone is not enough", "no legal and insurance approval", lambda c: c.execute(PUBLISH, (t,)))
+approve("FIXED_PRICE", "LEGAL")
 far = draft(o, 60)
-refused("L3 the check must still be valid on the day of travel", "no legal clearance", lambda c: c.execute(PUBLISH, (far,)))
+refused("L3 both approvals must still be valid on the day of travel", "no legal and insurance approval", lambda c: c.execute(PUBLISH, (far,)))
 publish(t)
-check("L4 with a valid check the trip goes on sale", one(root, "SELECT status FROM cs_trips WHERE id=%s", t) == "PUBLISHED")
+check("L4 with both approvals the trip goes on sale", one(root, "SELECT status FROM cs_trips WHERE id=%s", t) == "PUBLISHED")
+END_LEGAL = "UPDATE cs_pricing_approvals SET ended_at=now(),ended_by=%s,end_reason='Test' WHERE pricing_method='FIXED_PRICE' AND kind='LEGAL'"
+with connect() as c:
+    c.execute(END_LEGAL, (admin,))
+    check("L5 ending one approval closes the method at once", not one(c, "SELECT cs_pricing_open('FIXED_PRICE',now())"))
+    c.rollback()
+refused("L6 an approval cannot be extended or rewritten", "only be ended", lambda c: c.execute("UPDATE cs_pricing_approvals SET valid_until=valid_until+1"))
+refused("L7 an approval cannot be deleted", "only be ended", lambda c: c.execute("DELETE FROM cs_pricing_approvals"))
+refused("L8 no two running approvals of one kind", "one_approval_at_a_time", lambda c: c.execute("""INSERT INTO cs_pricing_approvals(pricing_method,kind,approved_by,document,valid_from,valid_until,recorded_by)
+    SELECT pricing_method,kind,approved_by,document,valid_until,valid_until+9,recorded_by FROM cs_pricing_approvals"""))
 
 print("Owners and cars")
 new = Owner(bank=False, approve=False, car=False)

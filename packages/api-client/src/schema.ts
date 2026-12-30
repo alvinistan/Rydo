@@ -4,6 +4,41 @@
  */
 
 export interface paths {
+    "/api/v1/admin/car-sharing/approvals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Legal and insurance approvals, also the ended ones */
+        get: operations["listPricingApprovals"];
+        put?: never;
+        /** Record a legal or an insurance approval */
+        post: operations["recordPricingApproval"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/approvals/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End an approval now. It stays in the history */
+        post: operations["endPricingApproval"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/vehicle-catalogue": {
         parameters: {
             query?: never;
@@ -191,6 +226,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/car-sharing/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether Car Sharing is open, and how owners may charge */
+        get: operations["getCarSharingStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/config": {
         parameters: {
             query?: never;
@@ -297,6 +349,59 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @enum {string} */
+        CarSharingPricingMethod: "COST_SHARING" | "FIXED_PRICE";
+        CarSharingStatus: {
+            /** @description False while no way of charging is approved. Then nobody can search, publish or book. */
+            open: boolean;
+            pricingMethods: components["schemas"]["CarSharingPricingMethod"][];
+        };
+        PricingApproval: {
+            approvedBy: string;
+            document: string;
+            endReason?: string;
+            /** Format: date-time */
+            endedAt?: string;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["PricingApprovalKind"];
+            pricingMethod: components["schemas"]["CarSharingPricingMethod"];
+            /** Format: date-time */
+            recordedAt: string;
+            state: components["schemas"]["PricingApprovalState"];
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validUntil: string;
+        };
+        PricingApprovalEnd: {
+            reason: string;
+        };
+        PricingApprovalInput: {
+            /** @description The lawyer, authority or insurance company. */
+            approvedBy: string;
+            /** @description Which signed document says so and where it is kept. */
+            document: string;
+            kind: components["schemas"]["PricingApprovalKind"];
+            pricingMethod: components["schemas"]["CarSharingPricingMethod"];
+            /** Format: date */
+            validFrom: string;
+            /**
+             * Format: date
+             * @description The last day it counts.
+             */
+            validUntil: string;
+        };
+        /** @enum {string} */
+        PricingApprovalKind: "LEGAL" | "INSURANCE";
+        /** @enum {string} */
+        PricingApprovalState: "PLANNED" | "VALID" | "EXPIRED" | "ENDED";
+        PricingApprovals: {
+            /** @description Newest first, with the ended ones. */
+            approvals: components["schemas"]["PricingApproval"][];
+            /** @description The ways of charging that have both approvals today. */
+            openMethods: components["schemas"]["CarSharingPricingMethod"][];
+        };
         PublicConfig: {
             brandName: string;
             /** @example LKR */
@@ -451,6 +556,76 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listPricingApprovals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PricingApprovals"];
+                };
+            };
+        };
+    };
+    recordPricingApproval: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PricingApprovalInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PricingApproval"];
+                };
+            };
+        };
+    };
+    endPricingApproval: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PricingApprovalEnd"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PricingApproval"];
+                };
+            };
+        };
+    };
     getVehicleCatalogue: {
         parameters: {
             query?: never;
@@ -717,6 +892,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VehicleVariant"];
+                };
+            };
+        };
+    };
+    getCarSharingStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarSharingStatus"];
                 };
             };
         };

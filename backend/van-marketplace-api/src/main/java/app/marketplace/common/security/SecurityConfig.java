@@ -32,6 +32,7 @@ class SecurityConfig {
         "/api/v1/openapi.json",
         "/api/v1/docs/**",
         "/api/v1/vehicle-catalogue/**",
+        "/api/v1/car-sharing/status",
         "/actuator/health",
         "/actuator/health/liveness",
         "/actuator/health/readiness",

@@ -1,6 +1,142 @@
 {
   "components" : {
     "schemas" : {
+      "CarSharingPricingMethod" : {
+        "enum" : [ "COST_SHARING", "FIXED_PRICE" ],
+        "type" : "string"
+      },
+      "CarSharingStatus" : {
+        "properties" : {
+          "open" : {
+            "description" : "False while no way of charging is approved. Then nobody can search, publish or book.",
+            "type" : "boolean"
+          },
+          "pricingMethods" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CarSharingPricingMethod"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "open", "pricingMethods" ],
+        "type" : "object"
+      },
+      "PricingApproval" : {
+        "properties" : {
+          "approvedBy" : {
+            "type" : "string"
+          },
+          "document" : {
+            "type" : "string"
+          },
+          "endReason" : {
+            "type" : "string"
+          },
+          "endedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/PricingApprovalKind"
+          },
+          "pricingMethod" : {
+            "$ref" : "#/components/schemas/CarSharingPricingMethod"
+          },
+          "recordedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "state" : {
+            "$ref" : "#/components/schemas/PricingApprovalState"
+          },
+          "validFrom" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "validUntil" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "approvedBy", "document", "id", "kind", "pricingMethod", "recordedAt", "state", "validFrom", "validUntil" ],
+        "type" : "object"
+      },
+      "PricingApprovalEnd" : {
+        "properties" : {
+          "reason" : {
+            "maxLength" : 500,
+            "minLength" : 3,
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ],
+        "type" : "object"
+      },
+      "PricingApprovalInput" : {
+        "properties" : {
+          "approvedBy" : {
+            "description" : "The lawyer, authority or insurance company.",
+            "maxLength" : 200,
+            "minLength" : 3,
+            "type" : "string"
+          },
+          "document" : {
+            "description" : "Which signed document says so and where it is kept.",
+            "maxLength" : 500,
+            "minLength" : 10,
+            "type" : "string"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/PricingApprovalKind"
+          },
+          "pricingMethod" : {
+            "$ref" : "#/components/schemas/CarSharingPricingMethod"
+          },
+          "validFrom" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "validUntil" : {
+            "description" : "The last day it counts.",
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "approvedBy", "document", "kind", "pricingMethod", "validFrom", "validUntil" ],
+        "type" : "object"
+      },
+      "PricingApprovalKind" : {
+        "enum" : [ "LEGAL", "INSURANCE" ],
+        "type" : "string"
+      },
+      "PricingApprovalState" : {
+        "enum" : [ "PLANNED", "VALID", "EXPIRED", "ENDED" ],
+        "type" : "string"
+      },
+      "PricingApprovals" : {
+        "properties" : {
+          "approvals" : {
+            "description" : "Newest first, with the ended ones.",
+            "items" : {
+              "$ref" : "#/components/schemas/PricingApproval"
+            },
+            "type" : "array"
+          },
+          "openMethods" : {
+            "description" : "The ways of charging that have both approvals today.",
+            "items" : {
+              "$ref" : "#/components/schemas/CarSharingPricingMethod"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "approvals", "openMethods" ],
+        "type" : "object"
+      },
       "PublicConfig" : {
         "properties" : {
           "brandName" : {
@@ -424,6 +560,90 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/v1/admin/car-sharing/approvals" : {
+      "get" : {
+        "operationId" : "listPricingApprovals",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PricingApprovals"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Legal and insurance approvals, also the ended ones",
+        "tags" : [ "Car Sharing, admin" ]
+      },
+      "post" : {
+        "operationId" : "recordPricingApproval",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PricingApprovalInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PricingApproval"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Record a legal or an insurance approval",
+        "tags" : [ "Car Sharing, admin" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/approvals/{id}/end" : {
+      "post" : {
+        "operationId" : "endPricingApproval",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PricingApprovalEnd"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PricingApproval"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "End an approval now. It stays in the history",
+        "tags" : [ "Car Sharing, admin" ]
+      }
+    },
     "/api/v1/admin/vehicle-catalogue" : {
       "get" : {
         "operationId" : "getVehicleCatalogue",
@@ -776,6 +996,25 @@
         },
         "summary" : "Change a variant or switch it off",
         "tags" : [ "Vehicle catalogue, admin" ]
+      }
+    },
+    "/api/v1/car-sharing/status" : {
+      "get" : {
+        "operationId" : "getCarSharingStatus",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarSharingStatus"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Whether Car Sharing is open, and how owners may charge",
+        "tags" : [ "Car Sharing" ]
       }
     },
     "/api/v1/config" : {

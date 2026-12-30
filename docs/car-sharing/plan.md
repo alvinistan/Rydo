@@ -2,7 +2,7 @@
 
 The third booking service, next to Seat Reservation and Full Van Hire. Private car owners offer the free seats of a journey they make anyway. Requirements: message of the project owner, 30 December 2026.
 
-**Status:** Phase 1 is done as far as it can go now. The database design is written and tested, and the first backend rules (prices and negotiation) work. No screen or API exists yet. Nothing can take money until a [legal check](legal-and-providers.md) is recorded.
+**Status:** Phase 1 is done as far as it can go now. The database design is written and tested, and the first backend rules (prices and negotiation) work. The first full feature works from database to screen: an admin records the legal and the insurance approval for each way of charging, and apps can ask whether Car Sharing is open. Nothing can take money until [both approvals](legal-and-providers.md) are recorded. Everything else has no screen or API yet.
 
 ## 1. What exists and what is reused
 
@@ -59,11 +59,11 @@ An accepted offer is not a booking. It holds no seat until the passenger starts 
 
 ## 3. Rules the database enforces
 
-Tested with `verify_car_sharing.py`: 84 checks, including 50 simultaneous attempts on one seat.
+Tested with `verify_car_sharing.py`: 90 checks, including 50 simultaneous attempts on one seat.
 
 | Group | Rule |
 |---|---|
-| Legal | No trip is published or booked without a recorded legal check for its pricing method, valid today and on the day of travel. Cost sharing and fixed prices are checked separately |
+| Legal | No trip is published or booked without a recorded legal approval and a recorded insurance approval for its pricing method, both valid today and on the day of travel. Cost sharing and fixed prices are checked separately |
 | Approval | An admin approves the owner and each car. The owner needs a verified identity, licence and bank account. The insurance must cover paying passengers. Papers must be valid until the trip ends |
 | Calendar | No overlapping trips for a car or driver across all three services, and none during leave |
 | Cost sharing | Passengers together pay at most the shared part of fuel and tolls. The driver carries a part too. Fuel cost has a limit per kilometre |
@@ -100,7 +100,8 @@ Written when their base tables exist, numbered at the moment of merging.
 | Migration | Contents | Needs main phase |
 |---|---|---|
 | Shared additions | Product type and rule keys in `business_rules` | 3 |
-| Approvals | Legal checks, owner profiles, car approvals | 5 |
+| Pricing approvals | Legal and insurance approvals. Built as `V100`, takes the next free number at merge | 1 |
+| Approvals | Owner profiles, car approvals | 5 |
 | Trips | Plans, trips, stops, seats, and the calendar `occupancies` | 7; the van side of the calendar with 8 |
 | Offers and bookings | Offers, steps, bookings, passengers, tickets, blocks | After trips |
 | Money | `cs_booking_id` in `payments` and `ledger_entries`, money lines | 12 |
@@ -112,18 +113,18 @@ Open for the payout design: a statement needs a `service` column, so that Car Sh
 
 ## 5. API
 
-All under `/api/v1/car-sharing`. Owners see only their own data, and passengers only their own bookings. Requests that create something take an idempotency key.
+All under `/api/v1/car-sharing`, for admins under `/api/v1/admin/car-sharing`. Owners see only their own data, and passengers only their own bookings. Requests that create something take an idempotency key.
 
 | Who | Endpoints |
 |---|---|
-| Everyone | `GET /trips` (search), `GET /trips/{id}`, `GET /owners/{id}`, `GET /follow/{token}` |
+| Everyone | `GET /status` (built: is Car Sharing open, and how may owners charge), `GET /trips` (search), `GET /trips/{id}`, `GET /owners/{id}`, `GET /follow/{token}` |
 | Passenger | `POST /trips/{id}/offers`, `GET /offers`, `POST /offers/{id}/counter`, `/accept`, `/refuse`, `/withdraw` |
 | Passenger | `POST /trips/{id}/bookings`, `GET /bookings`, `GET /bookings/{id}`, `POST /bookings/{id}/pay`, `/cancel`, `/share-links`, `/review` |
 | Passenger | `GET` and `PUT /emergency-contact`, `POST /trips/{id}/sos`, `POST /reports`, `PUT` and `DELETE /blocks/{userId}` |
 | Owner | `GET` and `PUT /owner/profile`, `GET` and `POST /owner/cars`, `PUT /owner/cars/{id}`, `POST /owner/cars/{id}/submit` |
 | Owner | `GET` and `POST /owner/trips`, `PUT /owner/trips/{id}`, `POST /owner/trips/{id}/publish`, `/start`, `/complete`, `/cancel`, `PUT /owner/trips/{id}/seats/{no}` |
 | Owner | `GET` and `POST /owner/plans`, `PUT /owner/plans/{id}`, `GET /owner/offers`, `GET /owner/trips/{id}/passengers`, `POST /owner/trips/{id}/positions`, `/scan`, `GET /owner/earnings`, `/payouts` |
-| Admin | `/admin/legal-checks`, `/admin/owners`, `/admin/cars`, `/admin/trips`, `/admin/bookings`, `/admin/offers`, `/admin/reports`, `/admin/sos` |
+| Admin | `/approvals` and `/approvals/{id}/end` (built), `/owners`, `/cars`, `/trips`, `/bookings`, `/offers`, `/reports`, `/sos` |
 | Admin | Prices, commission, refunds and payouts use the shared admin endpoints with the service as a filter |
 
 Live positions reach passengers over the shared WebSocket.
@@ -133,7 +134,7 @@ Live positions reach passengers over the shared WebSocket.
 | Phase | Backend | Screens | Can start |
 |---|---|---|---|
 | 1 Database and architecture | Tested design, module, price and negotiation rules | | **Done now.** Migrations follow with their base tables |
-| 2 Registration and checks | Owner profile, cars, admin approval, legal checks | Owner and admin | After main phase 5 |
+| 2 Registration and checks | Legal and insurance approvals (**done**), owner profile, cars, admin approval | Owner and admin | After main phase 5 |
 | 3 Trips and search | Create, repeat, return trip, search by place and date | Owner and passenger | After main phase 7 |
 | 4 Seats and booking | Seat hold, booking, tickets, expiry | Passenger | After phase 3, with a test payment |
 | 5 Negotiation and prices | Offers, answers, history | Passenger and owner | After phase 4 |

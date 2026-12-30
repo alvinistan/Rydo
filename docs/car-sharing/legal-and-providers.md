@@ -21,7 +21,7 @@ In France, sharing is [not a business](https://www.connexionfrance.com/practical
 
 ### What the system does
 
-- Both ways of charging are off. An admin turns one on by recording a legal check with its document and dates. The database refuses trips and bookings without it.
+- Both ways of charging are off. Each needs two records from an admin, a legal approval and an insurance approval, each with who gave it, the signed document and its dates. The database refuses trips and bookings without both. Uploading the document itself follows when file storage exists; until then the admin notes its number and where it is kept.
 - A car is approved only when an admin has seen that the insurance covers paying passengers.
 - Cost sharing cannot bring in more than the journey costs.
 

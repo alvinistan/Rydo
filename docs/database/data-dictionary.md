@@ -1270,24 +1270,33 @@ Bank transfers to owners. A transfer that the bank returns stays on record, and 
 
 ## carsharing
 
-### cs_legal_clearances
+### cs_pricing_approvals
 
-Written confirmation that private car owners may take money in this way. Without a valid row for its pricing method no trip can be published or booked. Empty at the start.
+Written confirmation that private car owners may take money in this way: one row from a lawyer or authority and one from an insurer. Without both, no trip with that pricing method can be published or booked. Empty at the start.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
 | pricing_method | text | no |  |  |  |
-| reference | text | no |  |  | Who confirmed what, for example the letter of a lawyer or of the Commission. |
-| document_key | text | no |  |  |  |
-| valid | tstzrange | no |  |  |  |
+| kind | text | no |  |  |  |
+| approved_by | text | no |  |  | The lawyer, authority or insurance company that confirmed it. |
+| document | text | no |  |  | Which signed document says so and where it is kept, for example the number and date of a letter. |
+| valid_from | date | no |  |  |  |
+| valid_until | date | no |  |  | The last day it counts, Asia/Colombo. |
 | recorded_by | uuid | no |  | FK users |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
+| ended_at | timestamp with time zone | yes |  |  | Withdrawn early by an admin. The row stays as history. |
+| ended_by | uuid | yes |  | FK users |  |
+| end_reason | text | yes |  |  |  |
 
-- Overlap rule: `EXCLUDE USING gist (pricing_method WITH =, valid WITH &&)`
-- Check: `CHECK (((NOT isempty(valid)) AND (lower(valid) IS NOT NULL)))`
-- Check: `CHECK ((length(TRIM(BOTH FROM reference)) >= 10))`
+- Overlap rule: `EXCLUDE USING gist (pricing_method WITH =, kind WITH =, daterange(valid_from, valid_until, '[]'::text) WITH &&) WHERE ((ended_at IS NULL))`
+- Check: `CHECK ((kind = ANY (ARRAY['LEGAL'::text, 'INSURANCE'::text])))`
+- Check: `CHECK ((length(TRIM(BOTH FROM approved_by)) >= 3))`
+- Check: `CHECK ((length(TRIM(BOTH FROM document)) >= 10))`
+- Check: `CHECK ((length(TRIM(BOTH FROM end_reason)) >= 3))`
+- Check: `CHECK ((num_nonnulls(ended_at, ended_by, end_reason) = ANY (ARRAY[0, 3])))`
 - Check: `CHECK ((pricing_method = ANY (ARRAY['COST_SHARING'::text, 'FIXED_PRICE'::text])))`
+- Check: `CHECK ((valid_until >= valid_from))`
 
 ### cs_owner_profiles
 
