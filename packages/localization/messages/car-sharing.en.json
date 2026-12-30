@@ -40,5 +40,11 @@
   "shareSeatsOffered": "{count} seats may be offered on a trip",
   "shareInsuranceEnds": "Insurance ends",
   "shareRevenueEnds": "Revenue licence ends",
-  "shareTripsLater": "Publishing trips is not ready yet."
+  "shareTripsLater": "Publishing trips is not ready yet.",
+  "shareNoModel": "My model is not here",
+  "shareModelName": "Brand, model and year",
+  "shareModelAsk": "Ask us to add it",
+  "shareModelOpen": "We are checking this. The answer appears here.",
+  "shareModelAdded": "Added. You can choose it in the list now.",
+  "shareModelRefused": "We cannot accept this model."
 }

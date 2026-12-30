@@ -48,6 +48,7 @@ class SecurityConfig {
         "/api/v1/car-sharing/owner/**",
         "/api/v1/car-sharing/cars/**",
         "/api/v1/car-sharing/emergency-contact",
+        "/api/v1/car-sharing/model-requests",
     };
 
     private static final String[] PUBLIC_POST = {

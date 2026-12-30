@@ -20,6 +20,8 @@ import 'models/car_sharing_opening.dart' as models show CarSharingOpening;
 import 'models/car_sharing_opening_input.dart'
     as models
     show CarSharingOpeningInput;
+import 'models/model_request.dart' as models show ModelRequest;
+import 'models/model_request_decision.dart' as models show ModelRequestDecision;
 import 'models/shared_car_check.dart' as models show SharedCarCheck;
 import 'models/shared_car_decision_input.dart'
     as models
@@ -203,6 +205,78 @@ class CarSharingAdminClient {
     return models.SharedCarCheck.fromJson(
       response.data as Map<String, Object?>,
     );
+  }
+
+  /// Car models that owners miss, the oldest first
+  Future<List<models.ModelRequest>> listModelRequests({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/car-sharing/model-requests",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map(
+          (item) => models.ModelRequest.fromJson(item as Map<String, Object?>),
+        )
+        .toList();
+  }
+
+  /// Say that a model was added to the catalogue, or refuse it
+  Future<List<models.ModelRequest>> decideModelRequest({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required models.ModelRequestDecision body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/car-sharing/model-requests/" +
+          Uri.encodeComponent(id) +
+          "/decision",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map(
+          (item) => models.ModelRequest.fromJson(item as Map<String, Object?>),
+        )
+        .toList();
   }
 
   /// Whether Car Sharing is open, with its approvals, also the ended ones

@@ -45,8 +45,12 @@ test("a person registers to share a car, and an admin checks and approves both",
 
   // Step 3: the car, with only its normal vehicle insurance
   await page.getByRole("link", { name: "Next: your car" }).click();
+  const model = `Test Model ${number}`;
+  await page.getByLabel("Brand, model and year").fill(model);
+  await page.getByRole("button", { name: "Ask us to add it" }).click();
+  await expect(page.getByText("We are checking this.", { exact: false })).toBeVisible();
   await page.getByLabel("Model", { exact: true }).selectOption("Toyota Prius");
-  await page.getByLabel("Year").fill("2016");
+  await page.getByLabel("Year", { exact: true }).fill("2016");
   await page.getByLabel("Registration number").fill(plate);
   await page.getByLabel("Seats, with the driver").fill("5");
   await page.getByRole("button", { name: "Save" }).click();
@@ -73,6 +77,9 @@ test("a person registers to share a car, and an admin checks and approves both",
   const admin = await (await browser.newContext()).newPage();
   await loginAsAdmin(admin);
   await expect(admin.getByRole("link", { name: "See the list: Car owners" })).toBeVisible();
+  await admin.goto(`${ADMIN}/shared-cars`);
+  await admin.getByRole("button", { name: `Refuse: ${model}` }).click();
+  await expect(admin.getByText(model)).toHaveCount(0);
   await admin.goto(`${ADMIN}/car-owners`);
   await admin.getByRole("link", { name: owner }).click();
   await admin.getByRole("radio", { name: "Approve" }).check();

@@ -192,6 +192,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/car-sharing/model-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Car models that owners miss, the oldest first */
+        get: operations["listModelRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/model-requests/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Say that a model was added to the catalogue, or refuse it */
+        post: operations["decideModelRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/car-sharing/opening": {
         parameters: {
             query?: never;
@@ -802,6 +836,24 @@ export interface paths {
         /** Whom to call in an emergency. Other travellers never see it */
         put: operations["saveMyEmergencyContact"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/model-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Car models that I asked for, the newest first */
+        get: operations["listMyModelRequests"];
+        put?: never;
+        /** Ask for a car model that is not in the list */
+        post: operations["requestCarModel"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1896,6 +1948,23 @@ export interface components {
             fullName: string;
             locale: string;
         };
+        ModelRequest: {
+            /** Format: uuid */
+            id: string;
+            model: string;
+            /** Format: date-time */
+            sentAt: string;
+            /** @enum {string} */
+            status: "OPEN" | "ADDED" | "REFUSED";
+        };
+        ModelRequestDecision: {
+            /** @description True when the model is in the list now */
+            added: boolean;
+        };
+        ModelRequestInput: {
+            /** @example Toyota Aqua, 2015 */
+            model: string;
+        };
         OperatingStatusInput: {
             /** @enum {string} */
             status: "ACTIVE" | "UNAVAILABLE";
@@ -2585,6 +2654,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SharedCarCheck"];
+                };
+            };
+        };
+    };
+    listModelRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelRequest"][];
+                };
+            };
+        };
+    };
+    decideModelRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModelRequestDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelRequest"][];
                 };
             };
         };
@@ -3457,6 +3572,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CarOwner"];
+                };
+            };
+        };
+    };
+    listMyModelRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelRequest"][];
+                };
+            };
+        };
+    };
+    requestCarModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModelRequestInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelRequest"][];
                 };
             };
         };

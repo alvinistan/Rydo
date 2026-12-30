@@ -498,6 +498,23 @@ class CompanyRegistrationTest {
     }
 
     @Test
+    void anOwnerAsksForAModelThatIsNotInTheList() throws Exception {
+        var url = "/api/v1/car-sharing/model-requests";
+        as(owner, post(url).content("{\"model\": \" \"}")).andExpect(status().isBadRequest());
+        for (int i = 0; i < 3; i++) {
+            as(owner, post(url).content("{\"model\": \"Toyota Aqua\"}")).andExpect(status().isCreated()).andExpect(jsonPath("$[0].status").value("OPEN"));
+        }
+        as(owner, post(url).content("{\"model\": \"Toyota Aqua\"}")).andExpect(status().isTooManyRequests());
+        as(person("PASSENGER"), get(url)).andExpect(jsonPath("$", empty()));
+        as(owner, get("/api/v1/admin/car-sharing/model-requests")).andExpect(status().isForbidden());
+        var id = JsonPath.<String>read(as(owner, get(url)).andReturn().getResponse().getContentAsString(), "$[0].id");
+        as(admin, get("/api/v1/admin/car-sharing/model-requests")).andExpect(jsonPath("$[*].id", hasItem(id)));
+        decide("car-sharing/model-requests", id, "{\"added\": true}").andExpect(jsonPath("$[*].id", not(hasItem(id))));
+        decide("car-sharing/model-requests", id, "{\"added\": false}").andExpect(status().isConflict());
+        as(owner, get(url)).andExpect(jsonPath("$[?(@.id == '" + id + "')].status").value("ADDED"));
+    }
+
+    @Test
     void anApprovedCarOwnerAddsAnAddressToOfferVans() throws Exception {
         as(owner, post("/api/v1/owner").content(CAR_OWNER_DETAILS)).andExpect(status().isCreated());
         upload(owner, "/api/v1/owner/documents?type=IDENTITY_FRONT", PNG);

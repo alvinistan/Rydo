@@ -281,5 +281,9 @@
   "reviewSharedSeats": "Passenger seats that may be shared",
   "reviewErrorPapers": "A paper of this registration is not approved yet.",
   "reviewErrorShared": "Enter 1 or more seats, but not more than were confirmed.",
-  "reviewOnlyCars": "Registered only for Car Sharing, so no address was asked for."
+  "reviewOnlyCars": "Registered only for Car Sharing, so no address was asked for.",
+  "reviewModels": "Models that owners miss",
+  "reviewModelsHelp": "Add the model to the vehicle catalogue first. Then mark it as added, so that the owner can go on.",
+  "reviewModelAdded": "Added",
+  "reviewModelRefuse": "Refuse"
 }

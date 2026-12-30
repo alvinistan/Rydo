@@ -4,10 +4,14 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
+import '../car_sharing_admin/models/model_request.dart'
+    as models
+    show ModelRequest;
 import 'models/car_owner.dart' as models show CarOwner;
 import 'models/emergency_contact_input.dart'
     as models
     show EmergencyContactInput;
+import 'models/model_request_input.dart' as models show ModelRequestInput;
 
 class CarSharingOwnerClient {
   CarSharingOwnerClient(this._transport);
@@ -74,6 +78,72 @@ class CarSharingOwnerClient {
       cancelToken: cancelToken,
     );
     return models.CarOwner.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Car models that I asked for, the newest first
+  Future<List<models.ModelRequest>> listMyModelRequests({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/car-sharing/model-requests",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map(
+          (item) => models.ModelRequest.fromJson(item as Map<String, Object?>),
+        )
+        .toList();
+  }
+
+  /// Ask for a car model that is not in the list
+  Future<List<models.ModelRequest>> requestCarModel({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.ModelRequestInput body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 201),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/car-sharing/model-requests",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map(
+          (item) => models.ModelRequest.fromJson(item as Map<String, Object?>),
+        )
+        .toList();
   }
 
   /// My registration for Car Sharing, also before I start

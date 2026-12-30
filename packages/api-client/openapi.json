@@ -1254,6 +1254,49 @@
         "required" : [ "fullName", "locale" ],
         "type" : "object"
       },
+      "ModelRequest" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "sentAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "OPEN", "ADDED", "REFUSED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "model", "sentAt", "status" ],
+        "type" : "object"
+      },
+      "ModelRequestDecision" : {
+        "properties" : {
+          "added" : {
+            "description" : "True when the model is in the list now",
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "added" ],
+        "type" : "object"
+      },
+      "ModelRequestInput" : {
+        "properties" : {
+          "model" : {
+            "example" : "Toyota Aqua, 2015",
+            "maxLength" : 100,
+            "minLength" : 2,
+            "type" : "string"
+          }
+        },
+        "required" : [ "model" ],
+        "type" : "object"
+      },
       "OperatingStatusInput" : {
         "properties" : {
           "status" : {
@@ -2636,6 +2679,69 @@
         "tags" : [ "Car Sharing, admin" ]
       }
     },
+    "/api/v1/admin/car-sharing/model-requests" : {
+      "get" : {
+        "operationId" : "listModelRequests",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ModelRequest"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Car models that owners miss, the oldest first",
+        "tags" : [ "Car Sharing, admin" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/model-requests/{id}/decision" : {
+      "post" : {
+        "operationId" : "decideModelRequest",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ModelRequestDecision"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ModelRequest"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Say that a model was added to the catalogue, or refuse it",
+        "tags" : [ "Car Sharing, admin" ]
+      }
+    },
     "/api/v1/admin/car-sharing/opening" : {
       "get" : {
         "operationId" : "getCarSharingOpening",
@@ -3790,6 +3896,58 @@
           }
         },
         "summary" : "Whom to call in an emergency. Other travellers never see it",
+        "tags" : [ "Car Sharing, owner" ]
+      }
+    },
+    "/api/v1/car-sharing/model-requests" : {
+      "get" : {
+        "operationId" : "listMyModelRequests",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ModelRequest"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Car models that I asked for, the newest first",
+        "tags" : [ "Car Sharing, owner" ]
+      },
+      "post" : {
+        "operationId" : "requestCarModel",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ModelRequestInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ModelRequest"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Ask for a car model that is not in the list",
         "tags" : [ "Car Sharing, owner" ]
       }
     },

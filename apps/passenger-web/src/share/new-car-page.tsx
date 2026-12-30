@@ -3,6 +3,7 @@ import { useCompany, Waiting } from "@marketplace/web-core";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate } from "react-router";
 import { CarForm } from "./car-form";
+import { MissingModel } from "./missing-model";
 import { StepPage } from "./steps";
 
 export function NewCarPage() {
@@ -16,6 +17,7 @@ export function NewCarPage() {
       <Panel title={t("ownVehicleDetails")}>
         <CarForm onDone={(id) => void navigate(`/share-your-car/cars/${id}`)} />
       </Panel>
+      <MissingModel />
       <p className="text-muted">{t("shareMoreCars")}</p>
     </StepPage>
   );

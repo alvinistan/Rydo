@@ -42,6 +42,18 @@ COMMENT ON TABLE cs_check_history IS 'Every step of the checks for Car Sharing. 
 CREATE TRIGGER append_only BEFORE UPDATE OR DELETE ON cs_check_history FOR EACH ROW EXECUTE FUNCTION forbid_change();
 CREATE TRIGGER append_only_truncate BEFORE TRUNCATE ON cs_check_history EXECUTE FUNCTION forbid_change();
 
+CREATE TABLE cs_model_requests (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES users,
+  model text NOT NULL CHECK (length(model) BETWEEN 2 AND 100),
+  status text NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN','ADDED','REFUSED')),
+  decided_by uuid REFERENCES users, decided_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK ((status = 'OPEN') = (decided_by IS NULL) AND (decided_by IS NULL) = (decided_at IS NULL))
+);
+CREATE INDEX cs_model_requests_user_idx ON cs_model_requests (user_id);
+COMMENT ON TABLE cs_model_requests IS 'Car models that an owner did not find in the list. An admin adds them to the vehicle catalogue, and then the owner can choose them.';
+
 CREATE FUNCTION cs_check_owner_approval() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE o owners;
 BEGIN

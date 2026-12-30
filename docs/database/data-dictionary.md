@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-98 tables, grouped by owning module. Only the owning module writes to a table.
+99 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -1370,6 +1370,24 @@ Every step of the checks for Car Sharing. Without a vehicle, the row is about th
 | reason | text | yes |  |  |  |
 | decided_by | uuid | yes |  | FK users |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
+
+### cs_model_requests
+
+Car models that an owner did not find in the list. An admin adds them to the vehicle catalogue, and then the owner can choose them.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| user_id | uuid | no |  | FK users |  |
+| model | text | no |  |  |  |
+| status | text | no | `'OPEN'::text` |  |  |
+| decided_by | uuid | yes |  | FK users |  |
+| decided_at | timestamp with time zone | yes |  |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK ((((status = 'OPEN'::text) = (decided_by IS NULL)) AND ((decided_by IS NULL) = (decided_at IS NULL))))`
+- Check: `CHECK (((length(model) >= 2) AND (length(model) <= 100)))`
+- Check: `CHECK ((status = ANY (ARRAY['OPEN'::text, 'ADDED'::text, 'REFUSED'::text])))`
 
 ### cs_trip_plans
 
