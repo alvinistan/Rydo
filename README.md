@@ -32,15 +32,15 @@ Backend, on http://localhost:8080:
 
 ```bash
 cd backend/van-marketplace-api
-BRAND_NAME="My Brand" mvn spring-boot:run
+APP_ENV=development API_DOCS_ENABLED=true mvn spring-boot:run
 ```
 
-The API documentation is at http://localhost:8080/api/v1/docs/ui. Access tokens need `TOKEN_SECRET`, at least 32 characters; without it they stop working at each restart. Settings and their defaults are in `src/main/resources/application.yml`.
+Without `APP_ENV` the server counts as production and refuses to start with development settings. The API documentation is at http://localhost:8080/api/v1/docs/ui. Access tokens need `TOKEN_SECRET`, at least 32 characters; without it they stop working at each restart. Settings and their defaults are in `src/main/resources/application.yml`.
 
 To log in on a development machine, start the backend like this. SMS messages are then written to `/tmp/marketplace-sms.log` and not sent. The admin website asks for the email and password below, and shows a code to set up an authenticator app.
 
 ```bash
-SMS_PROVIDER=file DATA_KEY=any-text-with-at-least-32-characters \
+APP_ENV=development SMS_PROVIDER=file DATA_KEY=any-text-with-at-least-32-characters \
 FIRST_ADMIN_EMAIL=you@example.com FIRST_ADMIN_PASSWORD=choose-at-least-12-characters \
 java -jar target/van-marketplace-api-0.1.0-SNAPSHOT.jar
 ```

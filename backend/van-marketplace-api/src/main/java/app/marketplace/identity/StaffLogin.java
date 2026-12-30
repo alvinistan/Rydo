@@ -108,12 +108,30 @@ class StaffLogin {
         return URLEncoder.encode(text, StandardCharsets.UTF_8).replace("+", "%20");
     }
 
-    /** Creates an admin, unless there is one already. */
-    @Transactional
-    boolean createFirstAdmin(String email, String password) {
+    private static void checkPassword(String password) {
         if (password.length() < 12 || password.getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new IllegalStateException("FIRST_ADMIN_PASSWORD must have 12 to 72 characters");
         }
+    }
+
+    /** Only for people who can change the settings of the server. */
+    @Transactional
+    void recoverAdmin(String email, String password) {
+        checkPassword(password);
+        var account = accounts.findByEmail(email.trim())
+                .filter(found -> jdbc.sql("SELECT EXISTS (SELECT 1 FROM user_roles WHERE user_id = ? AND role_code = 'ADMIN')")
+                        .param(found.id()).query(Boolean.class).single())
+                .orElseThrow(() -> new IllegalStateException("FIRST_ADMIN_RECOVER: there is no admin with this email"));
+        accounts.changePassword(account.id(), hasher.encode(password));
+        jdbc.sql("DELETE FROM second_factors WHERE user_id = ?").param(account.id()).update();
+        sessions.endAll(account.id());
+        audit.record(new AuditRecorder.Entry(null, "SYSTEM", "ADMIN_RECOVERED", "USER", account.id(), null, null));
+    }
+
+    /** Creates an admin, unless there is one already. */
+    @Transactional
+    boolean createFirstAdmin(String email, String password) {
+        checkPassword(password);
         // Only one server may do this at a time.
         jdbc.sql("SELECT 1 FROM roles WHERE code = 'ADMIN' FOR UPDATE").query(Integer.class).single();
         if (jdbc.sql("SELECT EXISTS (SELECT 1 FROM user_roles WHERE role_code = 'ADMIN')").query(Boolean.class).single()) {

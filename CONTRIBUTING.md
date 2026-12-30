@@ -12,5 +12,5 @@
 
 - Texts shown to people live in `packages/localization/messages`, in English, Tamil and Sinhala. After editing, run `pnpm generate:l10n`.
 - Percentages, fees, deadlines and schedules come from `business_rules`. Never write them in code.
-- The brand name comes from configuration. Never write it in code.
+- The brand name comes from configuration, the logo and icon from [brand](brand/README.md). Never write it in code.
 - No secrets, real personal data or invented passenger capacities, also not in tests.

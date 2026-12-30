@@ -126,12 +126,26 @@ class LoginTest {
     void messagesAreLimitedPerNumberAndPerAddress() throws Exception {
         requestCode().andExpect(status().isAccepted());
         requestCode().andExpect(status().isTooManyRequests()).andExpect(jsonPath("$.code").value("TOO_MANY_ATTEMPTS"));
-        for (int i = 0; i < 18; i++) {
+        for (int i = 0; i < 198; i++) {
             phone = "+947" + ThreadLocalRandom.current().nextInt(10_000_000, 99_999_999);
             requestCode().andExpect(status().isAccepted());
         }
         phone = "+94770000009";
         requestCode().andExpect(status().isTooManyRequests());
+    }
+
+    @Test
+    void aStrangerCannotUseUpTheCodesOfSomeoneElse() throws Exception {
+        var own = address;
+        address = "10.0.0.1";
+        for (int i = 0; i < 7; i++) {
+            requestCode();
+            allowNextSms();
+        }
+        requestCode().andExpect(status().isTooManyRequests());
+        address = own;
+        requestCode().andExpect(status().isAccepted());
+        verify(code()).andExpect(status().isOk());
     }
 
     @Test
@@ -168,6 +182,7 @@ class LoginTest {
         allowNextSms();
         var other = login();
         jdbc.sql("UPDATE users SET status = 'SUSPENDED' WHERE id = ?").param(userId()).update();
+        mvc.perform(get("/api/v1/me").header("Authorization", "Bearer " + other.access)).andExpect(status().isUnauthorized());
         refresh(other.refresh).andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("ACCOUNT_SUSPENDED"));
         allowNextSms();
         requestCode();

@@ -18,7 +18,7 @@ android {
         // Placeholder. It must be final before the first Play Store upload, because it can never change after that.
         applicationId = "com.example.marketplace.driver"
         // The name under the icon. The brand is not final, so it comes from the build environment.
-        manifestPlaceholders["appLabel"] = System.getenv("BRAND_NAME") ?: "Marketplace"
+        manifestPlaceholders["appLabel"] = System.getenv("BRAND_NAME") ?: "Rydo"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

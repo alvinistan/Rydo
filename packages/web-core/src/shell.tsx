@@ -56,8 +56,12 @@ export function Shell({ appName, layout, navigation, gate }: ShellProps) {
           )}
         >
           <Link to="/" className={cn("flex min-h-11 items-center gap-3 text-lg font-semibold", side && "lg:flex-wrap lg:gap-y-0")}>
-            {config?.logoUrl && <img src={config.logoUrl} alt="" className="h-8" />}
-            {brand && <span data-testid="brand">{brand}</span>}
+            {config?.logoUrl && <img src={config.logoUrl} alt="" className="h-10" />}
+            {brand && (
+              <span data-testid="brand" className={config.logoUrl ? "sr-only" : undefined}>
+                {brand}
+              </span>
+            )}
             <span className="font-normal text-white/80">{t(appName)}</span>
           </Link>
           <LanguageMenu className={side ? "ml-auto lg:ml-0" : "ml-auto"} />

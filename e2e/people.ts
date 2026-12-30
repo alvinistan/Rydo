@@ -10,6 +10,7 @@ const SMS_FILE = join(tmpdir(), "marketplace-e2e-sms.log");
 
 /** Only for tests. The backend starts with these. */
 export const backendSettings = {
+  APP_ENV: "test",
   TOKEN_SECRET: "end-to-end-test-secret-32-characters",
   DATA_KEY: "end-to-end-test-data-key-32-characters",
   FIRST_ADMIN_EMAIL: ADMIN.email,

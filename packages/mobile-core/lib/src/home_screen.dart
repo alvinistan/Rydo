@@ -21,7 +21,13 @@ class HomeScreen extends ConsumerWidget {
     final brand = ref.watch(configProvider).value?.brandName;
     return Scaffold(
       appBar: AppBar(
-        title: Text([?brand, app.name(texts)].join(' · ')),
+        title: Row(
+          spacing: 12,
+          children: [
+            Image.asset('assets/logo.png', package: 'mobile_core', height: 36, semanticLabel: brand, excludeFromSemantics: brand == null),
+            Flexible(child: Text(app.name(texts), overflow: TextOverflow.ellipsis)),
+          ],
+        ),
         actions: const [LanguageMenu()],
       ),
       body: SafeArea(

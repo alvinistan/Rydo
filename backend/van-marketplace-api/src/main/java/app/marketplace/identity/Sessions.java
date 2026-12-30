@@ -103,6 +103,11 @@ class Sessions {
                 .query(String.class).stream().filter(role -> secondFactor || !STAFF.contains(role)).toList();
     }
 
+    @Transactional
+    void endAll(UUID userId) {
+        jdbc.sql("UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = ? AND revoked_at IS NULL").param(userId).update();
+    }
+
     private void revoke(UUID family) {
         jdbc.sql("UPDATE refresh_tokens SET revoked_at = now() WHERE family_id = ? AND revoked_at IS NULL").param(family).update();
     }
