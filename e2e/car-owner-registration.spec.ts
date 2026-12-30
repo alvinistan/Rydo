@@ -15,7 +15,7 @@ test("a person registers to share a car, and an admin checks and approves both",
   const plate = `CZ-${number}`;
 
   // Step 1: the person. There is no question about an address.
-  await page.getByRole("link", { name: "Share your car" }).click();
+  await page.goto(`${PASSENGER}/share-your-car`);
   await page.getByRole("link", { name: "Register as a car owner" }).click();
   await page.getByLabel("Full name as on the identity card").fill(owner);
   await page.getByLabel("Identity card number").fill("200000000000");
