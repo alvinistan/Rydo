@@ -13,7 +13,7 @@ class PaymentsClient {
 
   final Dio _transport;
 
-  /// Start the online payment of an own booking
+  /// Start the online payment of an own booking or of an extra charge that was approved
   Future<models.Payment> startPayment({
     Map<String, Object?> extra = const {
       "openapi.servers": [

@@ -148,14 +148,7 @@ class _PayScreenState extends ConsumerState<PayScreen> with Saving {
       children: [
         ?news,
         if (_payment != null)
-          Panel(
-            title: texts.payTestTitle,
-            children: [
-              Text(texts.payTestHelp),
-              FilledButton(onPressed: busy ? null : () => _finish(paid: true), child: Text(texts.payTestGood)),
-              OutlinedButton(onPressed: busy ? null : () => _finish(paid: false), child: Text(texts.payTestBad)),
-            ],
-          ),
+          TestPayment(busy: busy, onEnd: (paid) => _finish(paid: paid)),
         Panel(children: [RouteLines.booking(_booking)]),
         Panel(
           children: [
@@ -217,4 +210,25 @@ class _PayScreenState extends ConsumerState<PayScreen> with Saving {
       news ?? Text(_van ? texts.hireOverHelp : texts.payOverHelp),
     ],
   );
+}
+
+/// While no payment company is connected, the passenger decides how the payment ends.
+class TestPayment extends StatelessWidget {
+  const TestPayment({super.key, required this.busy, required this.onEnd});
+
+  final bool busy;
+  final void Function(bool paid) onEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    return Panel(
+      title: texts.payTestTitle,
+      children: [
+        Text(texts.payTestHelp),
+        FilledButton(onPressed: busy ? null : () => onEnd(true), child: Text(texts.payTestGood)),
+        OutlinedButton(onPressed: busy ? null : () => onEnd(false), child: Text(texts.payTestBad)),
+      ],
+    );
+  }
 }

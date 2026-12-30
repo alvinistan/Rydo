@@ -1,10 +1,11 @@
-import { Button, Card, Facts, MessagePage, Panel } from "@marketplace/design-system";
+import { Button, Card, Facts, MessagePage } from "@marketplace/design-system";
 import { api, Failure, useMoney, Waiting } from "@marketplace/web-core";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
 import { type Booking, bookingErrors, TRANSFER_NOTICE, useBooking } from "./api";
+import { TestPayment, usePayment } from "./payment";
 import { RouteLine } from "./route-line";
 import { Notice } from "./trip-page";
 
@@ -37,20 +38,7 @@ function Pay({ booking, heldUntil }: { booking: Booking; heldUntil: string }) {
   // The notice is about being moved to another van, which happens only to single seats.
   const [accepted, setAccepted] = useState(van);
   const fresh = () => Promise.all([queries.invalidateQueries({ queryKey: ["booking", booking.id] }), queries.invalidateQueries({ queryKey: ["bookings"] }), queries.invalidateQueries({ queryKey: ["hire-requests"] })]);
-  const start = useMutation({
-    mutationFn: async () => (await api.POST("/api/v1/payments/initialize", { body: { bookingId: booking.id, ...(!van && { transferNotice: TRANSFER_NOTICE }) } })).data,
-    onSuccess: (payment) => {
-      if (payment?.checkoutUrl) window.location.assign(payment.checkoutUrl);
-    },
-  });
-  const finish = useMutation({
-    mutationFn: async ({ payment, paid }: { payment: string; paid: boolean }) =>
-      (await api.POST("/api/v1/payments/{id}/test-result", { params: { path: { id: payment } }, body: { paid } })).data,
-    onSuccess: async () => {
-      start.reset();
-      await fresh();
-    },
-  });
+  const { start, finish } = usePayment({ bookingId: booking.id, ...(!van && { transferNotice: TRANSFER_NOTICE }) }, fresh);
   const giveUp = useMutation({
     mutationFn: () => api.POST("/api/v1/bookings/{id}/cancel", { params: { path: { id: booking.id } } }),
     onSuccess: async () => {
@@ -84,17 +72,7 @@ function Pay({ booking, heldUntil }: { booking: Booking; heldUntil: string }) {
         <p className="text-sm text-muted">{t("tripCancelTerms", { hours: booking.freeCancellationHours, percent: booking.lateRefundPercent })}</p>
       </Card>
       {payment?.test ? (
-        <Panel title={t("payTestTitle")}>
-          <p>{t("payTestHelp")}</p>
-          <div className="flex flex-wrap gap-3">
-            <Button disabled={finish.isPending} onClick={() => finish.mutate({ payment: payment.id, paid: true })}>
-              {t("payTestGood")}
-            </Button>
-            <Button variant="outline" disabled={finish.isPending} onClick={() => finish.mutate({ payment: payment.id, paid: false })}>
-              {t("payTestBad")}
-            </Button>
-          </div>
-        </Panel>
+        <TestPayment id={payment.id} finish={finish} />
       ) : (
         <>
           {!van && (

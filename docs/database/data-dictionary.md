@@ -1083,6 +1083,7 @@ Extras, payable only after the passenger who made the booking approves them.
 | decided_at | timestamp with time zone | yes |  |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
+- Unique: `UNIQUE (id, booking_id)`
 - Check: `CHECK (((status <> ALL (ARRAY['APPROVED'::text, 'PAID'::text])) OR ((decided_by IS NOT NULL) AND (decided_at IS NOT NULL))))`
 - Check: `CHECK ((amount > (0)::numeric))`
 - Check: `CHECK ((charge_type = ANY (ARRAY['WAITING'::text, 'EXTRA_STOP'::text, 'ROUTE_CHANGE'::text, 'NIGHT'::text, 'TOLL'::text, 'PARKING'::text, 'OTHER'::text])))`
@@ -1118,8 +1119,8 @@ Online payment attempts. Status changes only from a validated provider message o
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
-| booking_id | uuid | yes |  | FK bookings |  |
-| additional_charge_id | uuid | yes |  | FK additional_charges |  |
+| booking_id | uuid | yes |  | FK additional_charges; FK bookings |  |
+| additional_charge_id | uuid | yes |  | FK additional_charges | Set when this pays an extra charge of the booking and not the fare. |
 | provider | text | no |  |  |  |
 | provider_reference | text | yes |  |  |  |
 | amount | numeric(12,2) | no |  |  |  |

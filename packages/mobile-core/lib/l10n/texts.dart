@@ -1740,6 +1740,162 @@ abstract class Texts {
   /// **'Enter a number from 0 to 100.'**
   String get errorBags;
 
+  /// No description provided for @extraTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra charge'**
+  String get extraTitle;
+
+  /// No description provided for @extraMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra charges'**
+  String get extraMany;
+
+  /// No description provided for @extraAsks.
+  ///
+  /// In en, this message translates to:
+  /// **'{company} asks for'**
+  String extraAsks(String company);
+
+  /// No description provided for @extraRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is added unless you approve. The trip goes ahead either way.'**
+  String get extraRule;
+
+  /// No description provided for @extraApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve {amount}'**
+  String extraApprove(String amount);
+
+  /// No description provided for @extraReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not approve'**
+  String get extraReject;
+
+  /// No description provided for @extraAgreed.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed price'**
+  String get extraAgreed;
+
+  /// No description provided for @extraThis.
+  ///
+  /// In en, this message translates to:
+  /// **'This extra'**
+  String get extraThis;
+
+  /// No description provided for @extraEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Extras approved before'**
+  String get extraEarlier;
+
+  /// No description provided for @extraTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'New total'**
+  String get extraTotal;
+
+  /// No description provided for @extraLook.
+  ///
+  /// In en, this message translates to:
+  /// **'See and answer'**
+  String get extraLook;
+
+  /// No description provided for @extraWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your answer'**
+  String get extraWaiting;
+
+  /// No description provided for @extraApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved, not paid yet'**
+  String get extraApproved;
+
+  /// No description provided for @extraRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not approved'**
+  String get extraRejected;
+
+  /// No description provided for @extraPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get extraPaid;
+
+  /// No description provided for @extraGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This charge was already answered, paid or taken back.'**
+  String get extraGone;
+
+  /// No description provided for @extraPayNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Online payment is not available yet. Your approval is saved.'**
+  String get extraPayNotYet;
+
+  /// No description provided for @extraRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'This charge was taken back while you paid. The money goes back to you.'**
+  String get extraRefund;
+
+  /// No description provided for @extraWaitTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting time'**
+  String get extraWaitTime;
+
+  /// No description provided for @extraStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra stop'**
+  String get extraStop;
+
+  /// No description provided for @extraRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Change of route'**
+  String get extraRoute;
+
+  /// No description provided for @extraNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night charge'**
+  String get extraNight;
+
+  /// No description provided for @extraToll.
+  ///
+  /// In en, this message translates to:
+  /// **'Toll'**
+  String get extraToll;
+
+  /// No description provided for @extraParking.
+  ///
+  /// In en, this message translates to:
+  /// **'Parking'**
+  String get extraParking;
+
+  /// No description provided for @extraOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get extraOther;
+
+  /// No description provided for @extraTakenBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken back'**
+  String get extraTakenBack;
+
   /// No description provided for @fileOpen.
   ///
   /// In en, this message translates to:
@@ -3827,6 +3983,66 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Enter a number from 0 to 12.'**
   String get errorLeadWaiting;
+
+  /// No description provided for @extraWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it for?'**
+  String get extraWhat;
+
+  /// No description provided for @extraAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount, LKR'**
+  String get extraAmount;
+
+  /// No description provided for @extraNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Short note for the passenger'**
+  String get extraNote;
+
+  /// No description provided for @extraMust.
+  ///
+  /// In en, this message translates to:
+  /// **'The passenger must approve it. They pay in the app.'**
+  String get extraMust;
+
+  /// No description provided for @extraSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to the passenger'**
+  String get extraSend;
+
+  /// No description provided for @extraBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Take back'**
+  String get extraBack;
+
+  /// No description provided for @extraAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the passenger'**
+  String get extraAsked;
+
+  /// No description provided for @errorExtraInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what it is for and enter an amount and a short note.'**
+  String get errorExtraInput;
+
+  /// No description provided for @errorExtraLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra charges can be sent until one day after the arrival.'**
+  String get errorExtraLate;
+
+  /// No description provided for @errorExtraMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait until the passenger has answered the other charges.'**
+  String get errorExtraMany;
 
   /// No description provided for @shareCar.
   ///

@@ -2,14 +2,23 @@ import 'package:go_router/go_router.dart';
 import 'package:mobile_core/mobile_core.dart';
 
 import '../seats/parts.dart';
+import '../seats/pay_screen.dart' show BookingLoader;
 import '../seats/search.dart';
 import '../seats/trip_screens.dart';
 import 'ask_screen.dart';
 import 'contact_screen.dart';
+import 'extras.dart';
 import 'quotes_screen.dart';
 import 'van_screens.dart';
 
 final hireRoutes = [
+  GoRoute(
+    path: '/bookings/:id/extras/:chargeId',
+    builder: (context, state) => MembersOnly(
+      title: Texts.of(context).extraTitle,
+      child: BookingLoader(state.pathParameters['id']!, (booking) => ExtraScreen(booking, state.pathParameters['chargeId']!)),
+    ),
+  ),
   GoRoute(path: '/full-van', builder: (_, state) => VanListScreen(Search.read(state.uri.queryParameters))),
   GoRoute(
     path: '/full-van/:id',

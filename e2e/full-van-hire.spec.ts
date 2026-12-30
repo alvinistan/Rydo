@@ -70,7 +70,7 @@ test("a passenger hires a full van at its fixed price", async ({ page }) => {
 });
 
 test("a passenger asks for a price, a company answers, and its unsold seat trip gives way", async ({ page, browser }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   // Requests of earlier runs would stand in the same list.
   query("UPDATE private_hire_requests SET status = 'CANCELLED' WHERE status = 'OPEN'");
   const company = await (await browser.newContext()).newPage();
@@ -144,4 +144,36 @@ test("a passenger asks for a price, a company answers, and its unsold seat trip 
   await shot(company, "hire-won");
   await company.goto(`${OWNER}/trips`);
   await expect(company.getByRole("row").filter({ hasText: "Colombo → Jaffna" })).toContainText("Full van");
+
+  // An extra charge: the company asks, and it is paid only after the passenger approves it
+  const booking = new URL(page.url()).pathname;
+  const hired = query(`SELECT trip_id FROM bookings WHERE id = '${booking.split("/").at(-1)}'`);
+  await company.goto(`${OWNER}/trips/${hired}`);
+  await company.getByRole("button", { name: "Extra charge" }).click();
+  await company.getByRole("button", { name: "Send to the passenger" }).click();
+  await expect(company.getByText("Choose what it is for", { exact: false })).toBeVisible();
+  await company.getByLabel("Extra stop").check();
+  await company.getByLabel("Amount, LKR").fill("1,500");
+  await company.getByLabel("Short note for the passenger").fill("One more stop, at Anuradhapura");
+  await shot(company, "extra-ask");
+  await company.getByRole("button", { name: "Send to the passenger" }).click();
+  await expect(company.getByText("Waiting for the passenger")).toBeVisible();
+  await fitsPhone(company, OWNER, [`/trips/${hired}`]);
+
+  await page.goto(`${PASSENGER}${booking}`);
+  await page.getByRole("link", { name: "See and answer" }).click();
+  await expect(page.getByText("LKR 53,500")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Pay/ })).toHaveCount(0);
+  await shot(page, "extra-approve");
+  const extra = new URL(page.url()).pathname;
+  await fitsPhone(page, PASSENGER, [booking, extra]);
+  await page.goto(`${PASSENGER}${extra}`);
+  await page.getByRole("button", { name: "Approve LKR 1,500" }).click();
+  await page.getByRole("button", { name: "Pay LKR 1,500" }).click();
+  await page.getByRole("button", { name: "Payment works" }).click();
+  await expect(page.getByRole("status").getByText("Paid", { exact: true })).toBeVisible();
+  await company.reload();
+  await expect(company.getByText("Paid", { exact: true })).toBeVisible();
+  await expect(company.getByRole("button", { name: "Take back" })).toHaveCount(0);
+  expect(query(`SELECT fare_amount FROM bookings WHERE trip_id = '${hired}'`)).toBe("52000.00");
 });

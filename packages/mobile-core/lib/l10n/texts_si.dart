@@ -928,6 +928,92 @@ class TextsSi extends Texts {
   String get errorBags => '0 සිට 100 දක්වා අංකයක් ඇතුළත් කරන්න.';
 
   @override
+  String get extraTitle => 'අමතර ගාස්තුව';
+
+  @override
+  String get extraMany => 'අමතර ගාස්තු';
+
+  @override
+  String extraAsks(String company) {
+    return '$company ඉල්ලන්නේ';
+  }
+
+  @override
+  String get extraRule =>
+      'ඔබ අනුමත නොකළහොත් කිසිවක් එකතු නොවේ. කෙසේ වුවත් ගමන සිදු වේ.';
+
+  @override
+  String extraApprove(String amount) {
+    return '$amount අනුමත කරන්න';
+  }
+
+  @override
+  String get extraReject => 'අනුමත නොකරන්න';
+
+  @override
+  String get extraAgreed => 'එකඟ වූ මිල';
+
+  @override
+  String get extraThis => 'මෙම අමතර මුදල';
+
+  @override
+  String get extraEarlier => 'කලින් අනුමත කළ අමතර මුදල්';
+
+  @override
+  String get extraTotal => 'නව එකතුව';
+
+  @override
+  String get extraLook => 'බලා පිළිතුරු දෙන්න';
+
+  @override
+  String get extraWaiting => 'ඔබේ පිළිතුර බලාපොරොත්තුවෙන්';
+
+  @override
+  String get extraApproved => 'අනුමතයි, තවම ගෙවා නැත';
+
+  @override
+  String get extraRejected => 'අනුමත කළේ නැත';
+
+  @override
+  String get extraPaid => 'ගෙවා ඇත';
+
+  @override
+  String get extraGone =>
+      'මෙම ගාස්තුවට දැනටමත් පිළිතුරු දී, ගෙවා හෝ ආපසු ගෙන ඇත.';
+
+  @override
+  String get extraPayNotYet =>
+      'මාර්ගගත ගෙවීම තවම නැත. ඔබේ අනුමැතිය සුරකින ලදී.';
+
+  @override
+  String get extraRefund =>
+      'ඔබ ගෙවන අතරතුර මෙම ගාස්තුව ආපසු ගන්නා ලදී. මුදල ඔබට ආපසු ලැබේ.';
+
+  @override
+  String get extraWaitTime => 'රැඳී සිටි කාලය';
+
+  @override
+  String get extraStop => 'අමතර නැවතුම';
+
+  @override
+  String get extraRoute => 'මාර්ගය වෙනස් කිරීම';
+
+  @override
+  String get extraNight => 'රාත්‍රී ගාස්තුව';
+
+  @override
+  String get extraToll => 'මාර්ග ගාස්තුව';
+
+  @override
+  String get extraParking => 'රථ ගාල් ගාස්තුව';
+
+  @override
+  String get extraOther => 'වෙනත් දෙයක්';
+
+  @override
+  String get extraTakenBack => 'ආපසු ගත්තා';
+
+  @override
   String get fileOpen => 'සම්පූර්ණ ප්‍රමාණයෙන් විවෘත කරන්න';
 
   @override
@@ -2070,6 +2156,39 @@ class TextsSi extends Texts {
 
   @override
   String get errorLeadWaiting => '0 සිට 12 දක්වා අංකයක් ඇතුළත් කරන්න.';
+
+  @override
+  String get extraWhat => 'මෙය කුමක් සඳහාද?';
+
+  @override
+  String get extraAmount => 'මුදල, LKR';
+
+  @override
+  String get extraNote => 'මගියාට කෙටි සටහනක්';
+
+  @override
+  String get extraMust => 'මගියා මෙය අනුමත කළ යුතුය. ඔවුන් යෙදුමෙන් ගෙවයි.';
+
+  @override
+  String get extraSend => 'මගියාට යවන්න';
+
+  @override
+  String get extraBack => 'ආපසු ගන්න';
+
+  @override
+  String get extraAsked => 'මගියා එනතෙක් බලා සිටී';
+
+  @override
+  String get errorExtraInput =>
+      'කුමක් සඳහාදැයි තෝරා, මුදල සහ කෙටි සටහනක් ඇතුළත් කරන්න.';
+
+  @override
+  String get errorExtraLate =>
+      'අමතර ගාස්තු යැවිය හැක්කේ පැමිණීමෙන් දිනක් යනතුරු පමණි.';
+
+  @override
+  String get errorExtraMany =>
+      'අනෙක් ගාස්තුවලට මගියා පිළිතුරු දෙන තෙක් රැඳී සිටින්න.';
 
   @override
   String get shareCar => 'ඔබේ කාරය බෙදාගන්න';

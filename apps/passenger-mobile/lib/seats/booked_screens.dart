@@ -5,6 +5,7 @@ import 'package:mobile_core/mobile_core.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../share/parts.dart' show Loaded, Panel;
+import '../hire/extras.dart';
 import '../hire/hire_requests.dart';
 import 'data.dart';
 import 'home_screen.dart';
@@ -56,6 +57,7 @@ class BookedScreen extends StatelessWidget {
             CancelTerms(booking.freeCancellationHours, booking.lateRefundPercent),
           ],
         ),
+        if (booking.type == BookingType.wholeVehicle) Extras(booking.id),
       ],
     );
   }
@@ -193,6 +195,7 @@ class MyTripsScreen extends ConsumerWidget {
             '${van ? texts.hireVan : booking.passengers.length == 1 ? texts.seatOne(labels) : texts.seatMany(labels)} · ${booking.company}',
             style: const TextStyle(color: AppColors.muted),
           ),
+          if (van && booking.status == BookingStatus.confirmed) Extras(booking.id, onlyOpen: true),
           if (payable) FilledButton(onPressed: () => context.push('/bookings/${booking.id}/pay'), child: Text(texts.minePay)),
           if (booking.status == BookingStatus.confirmed || booking.status == BookingStatus.completed)
             OutlinedButton(onPressed: () => context.push('/bookings/${booking.id}/tickets'), child: Text(texts.ticketShow)),

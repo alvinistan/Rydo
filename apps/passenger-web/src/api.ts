@@ -52,6 +52,18 @@ export function useHireRequest(id: string) {
   });
 }
 
+/** Extra charges of a hired van, the newest first. */
+export function useCharges(booking: string, enabled = true) {
+  return useQuery({
+    queryKey: ["charges", booking],
+    queryFn: async ({ signal }) => (await api.GET("/api/v1/bookings/{id}/additional-charges", { params: { path: { id: booking } }, signal })).data ?? [],
+    // The company may ask at any time during the trip.
+    refetchInterval: 30_000,
+    enabled,
+    retry: false,
+  });
+}
+
 /** The stops near the places that were searched for, or else the first and the last. */
 export function chosenStops({ offer, stops }: Detail, params: URLSearchParams) {
   const find = (kind: Detail["stops"][number]["kind"], id: string | null) => stops.find((stop) => stop.kind === kind && stop.id === id);

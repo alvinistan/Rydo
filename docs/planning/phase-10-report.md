@@ -12,6 +12,18 @@
 - On the passenger website, the company website and in the passenger Android app, in three languages
 - **Fixed on the way:** the seat page of a trip that was hired as a full van showed seats for LKR 0. It now says that the trip cannot be booked
 
+## Extra charges
+
+Built after the rest of this phase, in a pull request of its own.
+
+- On the page of a hired trip, the company chooses what the charge is for, an amount and a short note. The passenger gets a text message
+- The passenger sees the agreed price, this charge and the new total, and approves it or not. Only then can it be paid. The confirmed fare never changes, and the trip goes ahead either way
+- The company can take a charge back until it is paid. If the passenger paid at the same moment, that payment is marked to go back
+- A charge can be sent until one day after the arrival, and at most five wait for an answer at the same time. A charge that was sent cannot be changed
+- Neither the company nor the driver can approve. The server refuses it, and so does the database
+- V16: `additional_charges` and `additional_charge_id` in `payments`. Six operations under `/additional-charges`, `/trips/{id}/additional-charges` and `/bookings/{id}/additional-charges`
+- **Open:** whether the platform takes commission on extra charges. No commission is recorded yet; that comes with the finance phase
+
 ## Tables and API
 
 - V15: `private_hire_requests`, `fare_quotes`, `private_hire_dismissals`, and `passenger_count` in `bookings`. V14 is kept for Car Sharing
@@ -36,7 +48,7 @@ The Full Van Hire part of the Android app has not been tried against the real se
 
 ## Not done yet
 
-- Extra charges during the trip, with the approval of the passenger
+- The form for extra charges in the driver app: with its trip pages. Until then the company asks on its website
 - Cancelling a paid hire: with refunds
 - Messages to companies about new requests, and to passengers about new prices: with notifications. Until then both have to open the page
 - **A payment gateway** and **an SMS company** are still pending. Payment is only a marked test
@@ -44,4 +56,4 @@ The Full Van Hire part of the Android app has not been tried against the real se
 
 ## Next
 
-Extra charges with approval, then moving passengers to another van.
+Moving passengers to another van.

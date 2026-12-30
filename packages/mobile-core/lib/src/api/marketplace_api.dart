@@ -15,6 +15,7 @@ import 'exports.dart'
         DailyServicesClient,
         DashboardAdminClient,
         DriversClient,
+        ExtraChargesClient,
         FullVanHireClient,
         LoginClient,
         MyAccountClient,
@@ -64,6 +65,8 @@ final class MarketplaceApi {
   late final clients.DashboardAdminClient dashboardAdmin =
       clients.DashboardAdminClient(_client);
   late final clients.DriversClient drivers = clients.DriversClient(_client);
+  late final clients.ExtraChargesClient extraCharges =
+      clients.ExtraChargesClient(_client);
   late final clients.FullVanHireClient fullVanHire = clients.FullVanHireClient(
     _client,
   );

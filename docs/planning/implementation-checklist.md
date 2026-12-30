@@ -107,10 +107,10 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [x] Quotes and acceptance
 - [x] Fixed prices
 - [ ] Per-kilometre pricing and a minimum fare: in the first brief, but not in the approved screens
-- [ ] Extra charges with passenger approval
+- [x] Extra charges with passenger approval. The driver app gets its own form with its trip pages
 - [x] Full Van Hire section in the passenger apps
 - [x] Pausing and withdrawing unsold seat trips (H1 to H4)
-- [ ] Scenario 13
+- [x] Scenario 13
 
 ## Phase 11: Booking engine
 

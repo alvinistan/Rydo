@@ -786,6 +786,66 @@
         "required" : [ "open" ],
         "type" : "object"
       },
+      "Charge" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "bookingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "decidedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "PENDING_APPROVAL", "APPROVED", "REJECTED", "WITHDRAWN", "PAID" ],
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "WAITING", "EXTRA_STOP", "ROUTE_CHANGE", "NIGHT", "TOLL", "PARKING", "OTHER" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "bookingId", "createdAt", "id", "note", "status", "type" ],
+        "type" : "object"
+      },
+      "ChargeInput" : {
+        "properties" : {
+          "amount" : {
+            "minimum" : 1,
+            "type" : "number"
+          },
+          "note" : {
+            "description" : "What the passenger reads",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "tripId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "WAITING", "EXTRA_STOP", "ROUTE_CHANGE", "NIGHT", "TOLL", "PARKING", "OTHER" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "note", "tripId", "type" ],
+        "type" : "object"
+      },
       "CheckHistoryEntry" : {
         "properties" : {
           "at" : {
@@ -1935,6 +1995,11 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "chargeId" : {
+            "description" : "Set when this pays an extra charge",
+            "format" : "uuid",
+            "type" : "string"
+          },
           "checkoutUrl" : {
             "description" : "Where the passenger pays",
             "type" : "string"
@@ -1958,6 +2023,11 @@
       "PaymentInput" : {
         "properties" : {
           "bookingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "chargeId" : {
+            "description" : "Set to pay an approved extra charge of the booking and not its fare",
             "format" : "uuid",
             "type" : "string"
           },
@@ -3971,6 +4041,119 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/v1/additional-charges" : {
+      "post" : {
+        "operationId" : "askForCharge",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChargeInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Charge"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Ask the group that hired the van of an own trip to approve an extra charge",
+        "tags" : [ "Extra charges" ]
+      }
+    },
+    "/api/v1/additional-charges/{id}/approve" : {
+      "post" : {
+        "operationId" : "approveCharge",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Charge"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The passenger agrees to pay this",
+        "tags" : [ "Extra charges" ]
+      }
+    },
+    "/api/v1/additional-charges/{id}/reject" : {
+      "post" : {
+        "operationId" : "rejectCharge",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Charge"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The passenger does not agree. The trip goes ahead",
+        "tags" : [ "Extra charges" ]
+      }
+    },
+    "/api/v1/additional-charges/{id}/withdraw" : {
+      "post" : {
+        "operationId" : "withdrawCharge",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Charge"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The company takes back a charge that is not paid",
+        "tags" : [ "Extra charges" ]
+      }
+    },
     "/api/v1/admin/bank-accounts" : {
       "get" : {
         "operationId" : "listBankAccounts",
@@ -5738,6 +5921,37 @@
         "tags" : [ "Bookings" ]
       }
     },
+    "/api/v1/bookings/{id}/additional-charges" : {
+      "get" : {
+        "operationId" : "listBookingCharges",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Charge"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Extra charges of an own booking, the newest first",
+        "tags" : [ "Extra charges" ]
+      }
+    },
     "/api/v1/bookings/{id}/cancel" : {
       "post" : {
         "operationId" : "cancelBooking",
@@ -6672,7 +6886,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Start the online payment of an own booking",
+        "summary" : "Start the online payment of an own booking or of an extra charge that was approved",
         "tags" : [ "Payments" ]
       }
     },
@@ -7605,6 +7819,37 @@
         },
         "summary" : "Change a draft",
         "tags" : [ "Trips" ]
+      }
+    },
+    "/api/v1/trips/{id}/additional-charges" : {
+      "get" : {
+        "operationId" : "listTripCharges",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Charge"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Extra charges of an own trip whose van is hired",
+        "tags" : [ "Extra charges" ]
       }
     },
     "/api/v1/trips/{id}/assignments/replace-driver" : {

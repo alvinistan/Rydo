@@ -346,5 +346,15 @@
   "leadPillLost": "Not taken",
   "errorLeadAnswered": "You have already sent a price for this trip.",
   "errorLeadTaken": "The customer is paying this price, so it cannot be taken back.",
-  "errorLeadWaiting": "Enter a number from 0 to 12."
+  "errorLeadWaiting": "Enter a number from 0 to 12.",
+  "extraWhat": "What is it for?",
+  "extraAmount": "Amount, LKR",
+  "extraNote": "Short note for the passenger",
+  "extraMust": "The passenger must approve it. They pay in the app.",
+  "extraSend": "Send to the passenger",
+  "extraBack": "Take back",
+  "extraAsked": "Waiting for the passenger",
+  "errorExtraInput": "Choose what it is for and enter an amount and a short note.",
+  "errorExtraLate": "Extra charges can be sent until one day after the arrival.",
+  "errorExtraMany": "Wait until the passenger has answered the other charges."
 }

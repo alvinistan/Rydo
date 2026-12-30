@@ -27,6 +27,10 @@ export function kindOf(trip: Trip): { text: MessageKey; tone: PillTone } {
   return { text: mode === "SEAT_ONLY" ? "tripSeatsOnly" : mode === "PRIVATE_ONLY" ? "tripFullVan" : "tripBoth", tone: "plain" };
 }
 
+/** One group has booked the whole van. */
+export const isHired = (trip: Trip) =>
+  (trip.lockedMode ?? trip.mode) === "PRIVATE_ONLY" && trip.seatsBooked > 0 && (trip.status === "PUBLISHED" || trip.status === "IN_PROGRESS" || trip.status === "COMPLETED");
+
 export const vanProblems = { NOT_APPROVED: "tripVanNotApproved", PAPERS_END: "tripVanPapers", BUSY: "tripBusy" } as const satisfies Record<NonNullable<VanChoice["problem"]>, MessageKey>;
 export const driverProblems = {
   NOT_APPROVED: "tripDriverNotApproved",
@@ -51,6 +55,9 @@ export const tripErrors = {
   SAME_PLACE: "errorTripSamePlace",
   PLACE_UNKNOWN: "errorTripPlace",
   PLACE_EXISTS: "errorTripStopExists",
+  TOO_LATE_FOR_CHARGE: "errorExtraLate",
+  TOO_MANY_CHARGES_OPEN: "errorExtraMany",
+  CHARGE_DECIDED: "extraGone",
 } as const satisfies Record<string, MessageKey>;
 
 // ---- the form

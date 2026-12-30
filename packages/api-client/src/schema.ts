@@ -4,6 +4,74 @@
  */
 
 export interface paths {
+    "/api/v1/additional-charges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask the group that hired the van of an own trip to approve an extra charge */
+        post: operations["askForCharge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/additional-charges/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The passenger agrees to pay this */
+        post: operations["approveCharge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/additional-charges/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The passenger does not agree. The trip goes ahead */
+        post: operations["rejectCharge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/additional-charges/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The company takes back a charge that is not paid */
+        post: operations["withdrawCharge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/bank-accounts": {
         parameters: {
             query?: never;
@@ -913,6 +981,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bookings/{id}/additional-charges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Extra charges of an own booking, the newest first */
+        get: operations["listBookingCharges"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bookings/{id}/cancel": {
         parameters: {
             query?: never;
@@ -1372,7 +1457,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Start the online payment of an own booking */
+        /** Start the online payment of an own booking or of an extra charge that was approved */
         post: operations["startPayment"];
         delete?: never;
         options?: never;
@@ -1803,6 +1888,23 @@ export interface paths {
         get: operations["getTrip"];
         /** Change a draft */
         put: operations["updateTrip"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/{id}/additional-charges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Extra charges of an own trip whose van is hired */
+        get: operations["listTripCharges"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -2513,6 +2615,31 @@ export interface components {
             /** @description While false, nobody can search, publish or book. Car owners can already register. */
             open: boolean;
         };
+        Charge: {
+            amount: number;
+            /** Format: uuid */
+            bookingId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            decidedAt?: string;
+            /** Format: uuid */
+            id: string;
+            note: string;
+            /** @enum {string} */
+            status: "PENDING_APPROVAL" | "APPROVED" | "REJECTED" | "WITHDRAWN" | "PAID";
+            /** @enum {string} */
+            type: "WAITING" | "EXTRA_STOP" | "ROUTE_CHANGE" | "NIGHT" | "TOLL" | "PARKING" | "OTHER";
+        };
+        ChargeInput: {
+            amount: number;
+            /** @description What the passenger reads */
+            note: string;
+            /** Format: uuid */
+            tripId: string;
+            /** @enum {string} */
+            type: "WAITING" | "EXTRA_STOP" | "ROUTE_CHANGE" | "NIGHT" | "TOLL" | "PARKING" | "OTHER";
+        };
         CheckHistoryEntry: {
             /** Format: date-time */
             at: string;
@@ -2954,6 +3081,11 @@ export interface components {
             amount: number;
             /** Format: uuid */
             bookingId: string;
+            /**
+             * Format: uuid
+             * @description Set when this pays an extra charge
+             */
+            chargeId?: string;
             /** @description Where the passenger pays */
             checkoutUrl?: string;
             /** Format: uuid */
@@ -2966,6 +3098,11 @@ export interface components {
         PaymentInput: {
             /** Format: uuid */
             bookingId: string;
+            /**
+             * Format: uuid
+             * @description Set to pay an approved extra charge of the booking and not its fare
+             */
+            chargeId?: string;
             /** @description The version of the notice that the van may change, which the passenger accepted. Needed for seats, not for a whole van */
             transferNotice?: string;
         };
@@ -3778,6 +3915,96 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    askForCharge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChargeInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Charge"];
+                };
+            };
+        };
+    };
+    approveCharge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Charge"];
+                };
+            };
+        };
+    };
+    rejectCharge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Charge"];
+                };
+            };
+        };
+    };
+    withdrawCharge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Charge"];
+                };
+            };
+        };
+    };
     listBankAccounts: {
         parameters: {
             query?: never;
@@ -5126,6 +5353,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Booking"];
+                };
+            };
+        };
+    };
+    listBookingCharges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Charge"][];
                 };
             };
         };
@@ -6597,6 +6846,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Trip"];
+                };
+            };
+        };
+    };
+    listTripCharges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Charge"][];
                 };
             };
         };

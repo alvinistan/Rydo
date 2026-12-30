@@ -36,6 +36,7 @@ class FakeBackend implements HttpClientAdapter {
   bool seatsSold = true;
 
   Json? request;
+  Json? charge;
   String? acceptedBy;
 
   void answer() => request!['quotes'] = [
@@ -44,6 +45,14 @@ class FakeBackend implements HttpClientAdapter {
       'fuelIncluded': true, 'tollsIncluded': true, 'parkingIncluded': false, 'waitingHoursIncluded': 1, 'extraHourPrice': 1200,
     },
   ];
+
+  void hired() {
+    booking = _wholeVan(8, 52000)..addAll({'status': 'CONFIRMED', 'registrationNumber': 'PY-1234', 'driver': 'S. Kumar'});
+    charge = {
+      'id': 'c1', 'bookingId': 'b1', 'type': 'EXTRA_STOP', 'note': 'One more stop, at Anuradhapura', 'amount': 1500, 'status': 'PENDING_APPROVAL',
+      'createdAt': DateTime.now().toUtc().toIso8601String(),
+    };
+  }
 
   Json _wholeVan(int people, int fare) => {
     'id': 'b1', 'reference': 'BK-VAN', 'tripId': 't1', 'product': 'PRIVATE_HIRE', 'type': 'WHOLE_VEHICLE', 'passengerCount': people,
@@ -152,11 +161,18 @@ class FakeBackend implements HttpClientAdapter {
         return (200, booking);
       case ('POST', '/bookings/b1/cancel'):
         return (200, booking!..['status'] = 'CANCELLED');
+      case ('GET', '/bookings/b1/additional-charges'):
+        return (200, [?charge]);
+      case ('POST', '/additional-charges/c1/approve'):
+        return (200, charge!..['status'] = 'APPROVED');
+      case ('POST', '/additional-charges/c1/reject'):
+        return (200, charge!..['status'] = 'REJECTED');
       case ('POST', '/payments/initialize'):
         accepted = input;
         return (200, {'id': 'y1', 'bookingId': 'b1', 'amount': 9600, 'status': 'INITIATED', 'test': true});
       case ('POST', '/payments/y1/test-result'):
         final paid = input['paid'] == true;
+        if (paid && accepted?['chargeId'] != null) charge!['status'] = 'PAID';
         if (paid) booking!.addAll({'status': 'CONFIRMED', 'registrationNumber': 'PY-1234', 'driver': 'S. Kumar'});
         return (200, {'id': 'y1', 'bookingId': 'b1', 'amount': 9600, 'status': paid ? 'SUCCESS' : 'FAILED', 'test': true});
       case ('GET', '/bookings/b1/tickets'):
@@ -396,6 +412,29 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('an extra charge is paid only after the passenger approves it', (tester) async {
+    backend.hired();
+    await open(tester, location: '/my-trips');
+    await tap(tester, find.text('See and answer'));
+    expect(find.text('LKR 53,500'), findsOneWidget);
+    expect(find.textContaining('Pay LKR'), findsNothing);
+    await tap(tester, button('Approve LKR 1,500'));
+    await tap(tester, button('Pay LKR 1,500'));
+    expect(backend.accepted?['chargeId'], 'c1');
+    await tap(tester, button('Payment works'));
+    expect(find.text('Paid'), findsOneWidget);
+    expect(find.byType(FilledButton), findsNothing);
+
+    backend.hired();
+    await open(tester, location: '/bookings/b1/extras/c1');
+    await tap(tester, find.text('Do not approve'));
+    expect(find.text('Not approved'), findsOneWidget);
+    expect(find.byType(FilledButton), findsNothing);
+    await open(tester, location: '/my-trips');
+    expect(find.text('See and answer'), findsNothing);
+    await close(tester);
+  });
+
   testWidgets('a van that was hired cannot be booked by the seat', (tester) async {
     backend.seatsSold = false;
     await open(tester, location: '/trips/t1');
@@ -433,6 +472,11 @@ void main() {
       }));
       backend.answer();
       for (final path in ['/full-van?$query', '/full-van/t1?$query', '/full-van/t1/book?$query', '/hire?$query', '/hire/r1', '/hire/r1/accept/q1', '/my-trips', '/bookings/b1/pay', '/bookings/b1', '/bookings/b1/tickets']) {
+        await open(tester, language: language, location: path);
+        expect(tester.takeException(), isNull, reason: '$language $path');
+      }
+      backend.hired();
+      for (final path in ['/my-trips', '/bookings/b1', '/bookings/b1/extras/c1']) {
         await open(tester, language: language, location: path);
         expect(tester.takeException(), isNull, reason: '$language $path');
       }

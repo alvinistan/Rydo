@@ -5,6 +5,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useParams } from "react-router";
 import { type Booking, useBooking } from "./api";
+import { Extras } from "./hire/extras";
 import { RouteLine } from "./route-line";
 
 /** A paid booking with its tickets. */
@@ -36,6 +37,7 @@ export function BookingPage() {
         />
         <p className="text-sm text-muted">{t("tripCancelTerms", { hours: booking.freeCancellationHours, percent: booking.lateRefundPercent })}</p>
       </Card>
+      {booking.type === "WHOLE_VEHICLE" && <Extras booking={id} />}
       <Tickets id={id} names={new Map(booking.passengers.map((person) => [person.seatNo, person]))} />
       <Button variant="outline" asChild>
         <Link to="/my-trips">{t("mineTitle")}</Link>

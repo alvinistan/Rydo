@@ -929,6 +929,92 @@ class TextsEn extends Texts {
   String get errorBags => 'Enter a number from 0 to 100.';
 
   @override
+  String get extraTitle => 'Extra charge';
+
+  @override
+  String get extraMany => 'Extra charges';
+
+  @override
+  String extraAsks(String company) {
+    return '$company asks for';
+  }
+
+  @override
+  String get extraRule =>
+      'Nothing is added unless you approve. The trip goes ahead either way.';
+
+  @override
+  String extraApprove(String amount) {
+    return 'Approve $amount';
+  }
+
+  @override
+  String get extraReject => 'Do not approve';
+
+  @override
+  String get extraAgreed => 'Agreed price';
+
+  @override
+  String get extraThis => 'This extra';
+
+  @override
+  String get extraEarlier => 'Extras approved before';
+
+  @override
+  String get extraTotal => 'New total';
+
+  @override
+  String get extraLook => 'See and answer';
+
+  @override
+  String get extraWaiting => 'Waiting for your answer';
+
+  @override
+  String get extraApproved => 'Approved, not paid yet';
+
+  @override
+  String get extraRejected => 'Not approved';
+
+  @override
+  String get extraPaid => 'Paid';
+
+  @override
+  String get extraGone =>
+      'This charge was already answered, paid or taken back.';
+
+  @override
+  String get extraPayNotYet =>
+      'Online payment is not available yet. Your approval is saved.';
+
+  @override
+  String get extraRefund =>
+      'This charge was taken back while you paid. The money goes back to you.';
+
+  @override
+  String get extraWaitTime => 'Waiting time';
+
+  @override
+  String get extraStop => 'Extra stop';
+
+  @override
+  String get extraRoute => 'Change of route';
+
+  @override
+  String get extraNight => 'Night charge';
+
+  @override
+  String get extraToll => 'Toll';
+
+  @override
+  String get extraParking => 'Parking';
+
+  @override
+  String get extraOther => 'Something else';
+
+  @override
+  String get extraTakenBack => 'Taken back';
+
+  @override
   String get fileOpen => 'Open full size';
 
   @override
@@ -2088,6 +2174,39 @@ class TextsEn extends Texts {
 
   @override
   String get errorLeadWaiting => 'Enter a number from 0 to 12.';
+
+  @override
+  String get extraWhat => 'What is it for?';
+
+  @override
+  String get extraAmount => 'Amount, LKR';
+
+  @override
+  String get extraNote => 'Short note for the passenger';
+
+  @override
+  String get extraMust => 'The passenger must approve it. They pay in the app.';
+
+  @override
+  String get extraSend => 'Send to the passenger';
+
+  @override
+  String get extraBack => 'Take back';
+
+  @override
+  String get extraAsked => 'Waiting for the passenger';
+
+  @override
+  String get errorExtraInput =>
+      'Choose what it is for and enter an amount and a short note.';
+
+  @override
+  String get errorExtraLate =>
+      'Extra charges can be sent until one day after the arrival.';
+
+  @override
+  String get errorExtraMany =>
+      'Wait until the passenger has answered the other charges.';
 
   @override
   String get shareCar => 'Share your car';

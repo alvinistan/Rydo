@@ -230,7 +230,82 @@ class FullVanHireTest extends CompanySteps {
         as(owner, get("/api/v1/private-hires/leads")).andExpect(jsonPath("$[?(@.id == '%s')]".formatted(request), hasSize(0)));
     }
 
+    // ---- extra charges
+
+    @Test
+    void anExtraChargeIsPaidOnlyAfterTheApproval() throws Exception {
+        var trip = seatTrip("PRIVATE_ONLY");
+        extra(owner, trip, 1500).andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("NO_HIRE"));
+        var booking = read(bookVan(passenger, trip, 8), "$.id");
+        extra(owner, trip, 1500).andExpect(jsonPath("$.code").value("NO_HIRE"));
+        paid(passenger, booking);
+
+        var charge = read(extra(owner, trip, 1500).andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("PENDING_APPROVAL")), "$.id");
+        assertThat(SENT.get(passenger.phone())).contains("LKR 1,500 extra");
+        payExtra(passenger, booking, charge).andExpect(jsonPath("$.code").value("CHARGE_NOT_PAYABLE"));
+        // Only the passenger decides. The company and the driver cannot.
+        for (var other : List.of(owner, driverPerson, person("PASSENGER"))) {
+            as(other, post("/api/v1/additional-charges/" + charge + "/approve")).andExpect(status().isNotFound());
+            as(other, get("/api/v1/bookings/" + booking + "/additional-charges")).andExpect(status().isNotFound());
+        }
+        as(passenger, post("/api/v1/additional-charges/" + charge + "/approve")).andExpect(jsonPath("$.status").value("APPROVED"));
+        as(passenger, post("/api/v1/additional-charges/" + charge + "/reject")).andExpect(jsonPath("$.code").value("CHARGE_DECIDED"));
+        payExtra(person("PASSENGER"), booking, charge).andExpect(status().isNotFound());
+
+        var payment = read(payExtra(passenger, booking, charge).andExpect(status().isOk()).andExpect(jsonPath("$.amount").value(1500))
+                .andExpect(jsonPath("$.chargeId").value(charge)), "$.id");
+        assertThat(JsonPath.<String>read(payExtra(passenger, booking, charge).andReturn().getResponse().getContentAsString(), "$.id")).as("asking twice").isEqualTo(payment);
+        as(passenger, post("/api/v1/payments/" + payment + "/test-result").content("{\"paid\": true}")).andExpect(jsonPath("$.status").value("SUCCESS"));
+        as(passenger, get("/api/v1/bookings/" + booking + "/additional-charges")).andExpect(jsonPath("$[0].status").value("PAID"));
+        payExtra(passenger, booking, charge).andExpect(jsonPath("$.code").value("CHARGE_NOT_PAYABLE"));
+        as(owner, post("/api/v1/additional-charges/" + charge + "/withdraw")).andExpect(jsonPath("$.code").value("CHARGE_DECIDED"));
+        // The confirmed fare is as before.
+        as(passenger, get("/api/v1/bookings/" + booking)).andExpect(jsonPath("$.fare").value(65000)).andExpect(jsonPath("$.status").value("CONFIRMED"));
+    }
+
+    @Test
+    void anExtraChargeIsRefusedOrTakenBack() throws Exception {
+        var trip = seatTrip("PRIVATE_ONLY");
+        var booking = read(bookVan(passenger, trip, 8), "$.id");
+        paid(passenger, booking);
+        extra(owner, trip, 0).andExpect(status().isBadRequest());
+
+        var refused = read(extra(owner, trip, 900), "$.id");
+        as(passenger, post("/api/v1/additional-charges/" + refused + "/reject")).andExpect(jsonPath("$.status").value("REJECTED"));
+        payExtra(passenger, booking, refused).andExpect(jsonPath("$.code").value("CHARGE_NOT_PAYABLE"));
+
+        // The money for a charge that was taken back goes back too.
+        var charge = read(extra(owner, trip, 800), "$.id");
+        as(passenger, post("/api/v1/additional-charges/" + charge + "/approve"));
+        var payment = read(payExtra(passenger, booking, charge), "$.id");
+        assertThat(as(person("PASSENGER"), post("/api/v1/additional-charges/" + charge + "/withdraw")).andReturn().getResponse().getStatus()).isIn(403, 404);
+        as(owner, post("/api/v1/additional-charges/" + charge + "/withdraw")).andExpect(jsonPath("$.status").value("WITHDRAWN"));
+        as(passenger, post("/api/v1/payments/" + payment + "/test-result").content("{\"paid\": true}")).andExpect(jsonPath("$.status").value("REFUND_PENDING"));
+        as(passenger, get("/api/v1/bookings/" + booking + "/additional-charges")).andExpect(jsonPath("$", hasSize(2))).andExpect(jsonPath("$[0].status").value("WITHDRAWN"));
+        as(owner, get("/api/v1/trips/" + trip + "/additional-charges")).andExpect(jsonPath("$", hasSize(2)));
+
+        for (int i = 0; i < 5; i++) {
+            extra(owner, trip, 100).andExpect(status().isCreated());
+        }
+        extra(owner, trip, 100).andExpect(jsonPath("$.code").value("TOO_MANY_CHARGES_OPEN"));
+
+        // Another company sees nothing.
+        var stranger = person("PASSENGER");
+        approvedCompany(stranger);
+        as(stranger, get("/api/v1/trips/" + trip + "/additional-charges")).andExpect(jsonPath("$", hasSize(0)));
+        extra(stranger, trip, 100).andExpect(jsonPath("$.code").value("NO_HIRE"));
+    }
+
     // ---- steps
+
+    private ResultActions extra(Person person, String trip, int amount) throws Exception {
+        return as(person, post("/api/v1/additional-charges").content("""
+                {"tripId": "%s", "type": "EXTRA_STOP", "note": "One more stop, at Anuradhapura", "amount": %d}""".formatted(trip, amount)));
+    }
+
+    private ResultActions payExtra(Person person, String booking, String charge) throws Exception {
+        return as(person, post("/api/v1/payments/initialize").content("{\"bookingId\": \"%s\", \"chargeId\": \"%s\"}".formatted(booking, charge)));
+    }
 
     private String seatTrip(String mode) throws Exception {
         var body = """

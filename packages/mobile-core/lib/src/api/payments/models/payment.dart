@@ -7,6 +7,9 @@ class Payment {
     required this.amount,
     required this.bookingId,
 
+    /// Set when this pays an extra charge
+    this.chargeId,
+
     /// Where the passenger pays
     this.checkoutUrl,
     required this.id,
@@ -20,6 +23,7 @@ class Payment {
   factory Payment.fromJson(Map<String, Object?> json) => Payment(
     amount: json["amount"] as num,
     bookingId: json["bookingId"] as String,
+    chargeId: json.containsKey("chargeId") ? json["chargeId"] as String : null,
     checkoutUrl: json.containsKey("checkoutUrl")
         ? json["checkoutUrl"] as String
         : null,
@@ -36,6 +40,9 @@ class Payment {
 
   final String bookingId;
 
+  /// Set when this pays an extra charge
+  final String? chargeId;
+
   /// Where the passenger pays
   final String? checkoutUrl;
 
@@ -49,6 +56,7 @@ class Payment {
   static const _knownKeys = <String>{
     "amount",
     "bookingId",
+    "chargeId",
     "checkoutUrl",
     "id",
     "status",
@@ -62,6 +70,7 @@ class Payment {
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "amount": this.amount,
     "bookingId": this.bookingId,
+    if (this.chargeId != null) "chargeId": this.chargeId,
     if (this.checkoutUrl != null) "checkoutUrl": this.checkoutUrl,
     "id": this.id,
     "status": this.status.toJson(),

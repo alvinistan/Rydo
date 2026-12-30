@@ -939,6 +939,92 @@ class TextsTa extends Texts {
   String get errorBags => '0 முதல் 100 வரை ஓர் எண்ணை உள்ளிடவும்.';
 
   @override
+  String get extraTitle => 'கூடுதல் கட்டணம்';
+
+  @override
+  String get extraMany => 'கூடுதல் கட்டணங்கள்';
+
+  @override
+  String extraAsks(String company) {
+    return '$company கேட்பது';
+  }
+
+  @override
+  String get extraRule =>
+      'நீங்கள் ஏற்காவிட்டால் எதுவும் சேர்க்கப்படாது. எப்படியும் பயணம் நடக்கும்.';
+
+  @override
+  String extraApprove(String amount) {
+    return '$amount ஐ ஏற்கிறேன்';
+  }
+
+  @override
+  String get extraReject => 'ஏற்கவில்லை';
+
+  @override
+  String get extraAgreed => 'ஒப்புக்கொண்ட விலை';
+
+  @override
+  String get extraThis => 'இந்தக் கூடுதல் தொகை';
+
+  @override
+  String get extraEarlier => 'முன்பு ஏற்ற கூடுதல் தொகை';
+
+  @override
+  String get extraTotal => 'புதிய மொத்தம்';
+
+  @override
+  String get extraLook => 'பார்த்துப் பதிலளி';
+
+  @override
+  String get extraWaiting => 'உங்கள் பதிலுக்காகக் காத்திருக்கிறது';
+
+  @override
+  String get extraApproved => 'ஏற்கப்பட்டது, இன்னும் செலுத்தவில்லை';
+
+  @override
+  String get extraRejected => 'ஏற்கப்படவில்லை';
+
+  @override
+  String get extraPaid => 'செலுத்தப்பட்டது';
+
+  @override
+  String get extraGone =>
+      'இந்தக் கட்டணத்திற்கு ஏற்கனவே பதிலளிக்கப்பட்டது, செலுத்தப்பட்டது அல்லது திரும்பப் பெறப்பட்டது.';
+
+  @override
+  String get extraPayNotYet =>
+      'இணையக் கட்டணம் இன்னும் கிடைக்கவில்லை. உங்கள் ஒப்புதல் சேமிக்கப்பட்டது.';
+
+  @override
+  String get extraRefund =>
+      'நீங்கள் செலுத்தும்போது இந்தக் கட்டணம் திரும்பப் பெறப்பட்டது. பணம் உங்களுக்குத் திரும்ப வரும்.';
+
+  @override
+  String get extraWaitTime => 'காத்திருப்பு நேரம்';
+
+  @override
+  String get extraStop => 'கூடுதல் நிறுத்தம்';
+
+  @override
+  String get extraRoute => 'பாதை மாற்றம்';
+
+  @override
+  String get extraNight => 'இரவுக் கட்டணம்';
+
+  @override
+  String get extraToll => 'சுங்கக் கட்டணம்';
+
+  @override
+  String get extraParking => 'வாகன நிறுத்தக் கட்டணம்';
+
+  @override
+  String get extraOther => 'வேறு ஏதாவது';
+
+  @override
+  String get extraTakenBack => 'திரும்பப் பெறப்பட்டது';
+
+  @override
   String get fileOpen => 'முழு அளவில் திற';
 
   @override
@@ -2111,6 +2197,40 @@ class TextsTa extends Texts {
 
   @override
   String get errorLeadWaiting => '0 முதல் 12 வரை ஓர் எண்ணை உள்ளிடவும்.';
+
+  @override
+  String get extraWhat => 'இது எதற்காக?';
+
+  @override
+  String get extraAmount => 'தொகை, LKR';
+
+  @override
+  String get extraNote => 'பயணிக்குச் சிறு குறிப்பு';
+
+  @override
+  String get extraMust =>
+      'பயணி இதை ஏற்க வேண்டும். அவர் செயலியில் செலுத்துவார்.';
+
+  @override
+  String get extraSend => 'பயணிக்கு அனுப்பு';
+
+  @override
+  String get extraBack => 'திரும்பப் பெறு';
+
+  @override
+  String get extraAsked => 'பயணிக்காகக் காத்திருக்கிறது';
+
+  @override
+  String get errorExtraInput =>
+      'எதற்காக என்பதைத் தேர்ந்து, தொகையையும் சிறு குறிப்பையும் எழுதவும்.';
+
+  @override
+  String get errorExtraLate =>
+      'வந்து சேர்ந்த ஒரு நாள் வரை மட்டுமே கூடுதல் கட்டணங்களை அனுப்பலாம்.';
+
+  @override
+  String get errorExtraMany =>
+      'மற்ற கட்டணங்களுக்குப் பயணி பதிலளிக்கும் வரை காத்திருக்கவும்.';
 
   @override
   String get shareCar => 'உங்கள் காரைப் பகிருங்கள்';

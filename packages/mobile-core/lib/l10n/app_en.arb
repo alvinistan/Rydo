@@ -502,6 +502,46 @@
   "errorHireMany": "You have too many open requests. Stop one of them first.",
   "errorHireEnded": "This request has already ended.",
   "errorBags": "Enter a number from 0 to 100.",
+  "extraTitle": "Extra charge",
+  "extraMany": "Extra charges",
+  "extraAsks": "{company} asks for",
+  "@extraAsks": {
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "extraRule": "Nothing is added unless you approve. The trip goes ahead either way.",
+  "extraApprove": "Approve {amount}",
+  "@extraApprove": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "extraReject": "Do not approve",
+  "extraAgreed": "Agreed price",
+  "extraThis": "This extra",
+  "extraEarlier": "Extras approved before",
+  "extraTotal": "New total",
+  "extraLook": "See and answer",
+  "extraWaiting": "Waiting for your answer",
+  "extraApproved": "Approved, not paid yet",
+  "extraRejected": "Not approved",
+  "extraPaid": "Paid",
+  "extraGone": "This charge was already answered, paid or taken back.",
+  "extraPayNotYet": "Online payment is not available yet. Your approval is saved.",
+  "extraRefund": "This charge was taken back while you paid. The money goes back to you.",
+  "extraWaitTime": "Waiting time",
+  "extraStop": "Extra stop",
+  "extraRoute": "Change of route",
+  "extraNight": "Night charge",
+  "extraToll": "Toll",
+  "extraParking": "Parking",
+  "extraOther": "Something else",
+  "extraTakenBack": "Taken back",
   "fileOpen": "Open full size",
   "fileFailed": "The file cannot be shown.",
   "ownDashboard": "Dashboard",
@@ -1143,6 +1183,16 @@
   "errorLeadAnswered": "You have already sent a price for this trip.",
   "errorLeadTaken": "The customer is paying this price, so it cannot be taken back.",
   "errorLeadWaiting": "Enter a number from 0 to 12.",
+  "extraWhat": "What is it for?",
+  "extraAmount": "Amount, LKR",
+  "extraNote": "Short note for the passenger",
+  "extraMust": "The passenger must approve it. They pay in the app.",
+  "extraSend": "Send to the passenger",
+  "extraBack": "Take back",
+  "extraAsked": "Waiting for the passenger",
+  "errorExtraInput": "Choose what it is for and enter an amount and a short note.",
+  "errorExtraLate": "Extra charges can be sent until one day after the arrival.",
+  "errorExtraMany": "Wait until the passenger has answered the other charges.",
   "shareCar": "Share your car",
   "shareTitle": "Going that way anyway? Share your car.",
   "shareNeeds": "What you need",

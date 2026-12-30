@@ -1031,7 +1031,7 @@ erDiagram
   cs_bookings |o--o{ ledger_entries : "cs_booking_id"
   owners |o--o{ ledger_entries : "owner_id"
   payments |o--o{ payment_events : "payment_id"
-  additional_charges |o--o{ payments : "additional_charge_id"
+  additional_charges |o--o{ payments : "additional_charge_id, booking_id"
   bookings |o--o{ payments : "booking_id"
   cs_bookings |o--o{ payments : "cs_booking_id"
   gateway_deposits |o--o{ payments : "gateway_deposit_id"

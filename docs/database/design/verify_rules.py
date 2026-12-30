@@ -672,6 +672,9 @@ driver_user = one(root, "INSERT INTO users(phone) VALUES ('+94770000001') RETURN
 CHARGE = "INSERT INTO additional_charges(booking_id,charge_type,description,amount,requested_by,status,decided_by,decided_at) VALUES (%s,'WAITING','x',500,%s,'APPROVED',%s,now())"
 refused("13 the driver cannot approve an extra charge", errors.CheckViolation, (CHARGE, b, driver_user, driver_user))
 with connect() as c: check("13 the passenger can approve it", c.execute(CHARGE, (b, driver_user, user)).rowcount == 1)
+charge = one(root, "INSERT INTO additional_charges(booking_id,charge_type,description,amount,requested_by) VALUES (%s,'TOLL','x',300,%s) RETURNING id", b, driver_user); root.commit()
+refused("13 a charge cannot be paid before the approval", errors.CheckViolation, ("UPDATE additional_charges SET status='PAID',decided_by=%s,decided_at=now() WHERE id=%s", user, charge))
+refused("13 the amount of a charge cannot change", errors.CheckViolation, ("UPDATE additional_charges SET amount=400 WHERE id=%s", charge))
 LEDGER = "INSERT INTO ledger_entries(transaction_id,account,amount,description) VALUES (%s,%s,%s,'x')"
 x = uuid.uuid4()
 refused("   an unbalanced ledger transaction is refused", errors.CheckViolation, (LEDGER, x, "BANK", 100), (LEDGER, x, "OWNER_PAYABLE", -90))

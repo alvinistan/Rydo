@@ -32,6 +32,7 @@ String errorText(Texts texts, Object error) {
     'REQUEST_ENDED' => texts.errorHireEnded,
     'TOO_MANY_REQUESTS_OPEN' => texts.errorHireMany,
     'TIMES_WRONG' => texts.errorHireTime,
+    'CHARGE_DECIDED' || 'CHARGE_NOT_PAYABLE' || 'CHARGE_NOT_FOUND' => texts.extraGone,
     'PAYMENTS_NOT_AVAILABLE' => texts.payNotYet,
     'BOOKING_NOT_PAYABLE' => texts.payOver,
     _ => texts.errorBody,

@@ -278,6 +278,26 @@ public class Bookings {
                 """).params(tripId, CurrentUser.id()).query(UUID.class).optional();
     }
 
+    /** A whole van that somebody has paid for. */
+    public record HiredVan(UUID bookingId, String reference, UUID passengerUserId, BigDecimal fare, TripSales.Summary trip) {}
+
+    /** The group that hired the whole van of this trip. */
+    @Transactional(readOnly = true)
+    public Optional<HiredVan> hiredVan(UUID tripId) {
+        return jdbc.sql(SELECT + "WHERE b.trip_id = ? AND b.booking_type = 'WHOLE_VEHICLE' AND b.status IN ('CONFIRMED','COMPLETED')").param(tripId)
+                .query(Row.class).optional().map(this::hired);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<HiredVan> hiredVanOf(UUID bookingId) {
+        return find(bookingId, "").filter(row -> row.type() == BookingDto.Type.WHOLE_VEHICLE)
+                .filter(row -> row.status() == Status.CONFIRMED || row.status() == Status.COMPLETED).map(this::hired);
+    }
+
+    private HiredVan hired(Row row) {
+        return new HiredVan(row.id(), row.reference(), row.passengerId(), row.fareAmount(), trips.summaries(List.of(row.tripId())).get(row.tripId()));
+    }
+
     /** True if the booking belongs to the person who is logged in. */
     @Transactional(readOnly = true)
     public boolean isOwn(UUID bookingId) {

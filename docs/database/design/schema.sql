@@ -963,6 +963,7 @@ CREATE TABLE additional_charges (
   decided_by uuid REFERENCES users,
   decided_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (id, booking_id),
   CONSTRAINT charge_needs_approval CHECK (status NOT IN ('APPROVED','PAID') OR (decided_by IS NOT NULL AND decided_at IS NOT NULL))
 );
 CREATE INDEX additional_charges_booking_idx ON additional_charges (booking_id);
@@ -999,7 +1000,7 @@ COMMENT ON TABLE gateway_deposits IS 'Money the payment gateway sent to the bank
 CREATE TABLE payments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   booking_id uuid NOT NULL REFERENCES bookings,
-  additional_charge_id uuid REFERENCES additional_charges,
+  additional_charge_id uuid,
   provider text NOT NULL,
   provider_reference text,
   amount numeric(12,2) NOT NULL CHECK (amount > 0),
@@ -1010,9 +1011,12 @@ CREATE TABLE payments (
   gateway_fee numeric(12,2) CHECK (gateway_fee >= 0),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
+  FOREIGN KEY (additional_charge_id, booking_id) REFERENCES additional_charges (id, booking_id),
   UNIQUE (provider, provider_reference)
 );
 CREATE INDEX payments_booking_idx ON payments (booking_id);
+CREATE INDEX payments_charge_idx ON payments (additional_charge_id) WHERE additional_charge_id IS NOT NULL;
+COMMENT ON COLUMN payments.additional_charge_id IS 'Set when this pays an extra charge of the booking and not the fare.';
 CREATE INDEX payments_deposit_idx ON payments (gateway_deposit_id);
 COMMENT ON COLUMN payments.gateway_fee IS 'Paid by the platform out of its commission. It never reduces what the owner earns.';
 COMMENT ON TABLE payments IS 'Online payment attempts. Status changes only from a validated provider message or reconciliation.';
@@ -1448,8 +1452,14 @@ BEGIN
   IF NEW.status IN ('APPROVED','PAID') AND NEW.decided_by IS DISTINCT FROM (SELECT passenger_id FROM bookings WHERE id = NEW.booking_id) THEN
     RAISE EXCEPTION 'only the passenger can approve a charge' USING ERRCODE = 'check_violation';
   END IF;
-  IF TG_OP = 'UPDATE' AND NEW.amount <> OLD.amount THEN
-    RAISE EXCEPTION 'charge amount cannot change' USING ERRCODE = 'check_violation';
+  IF TG_OP = 'UPDATE' THEN
+    IF (to_jsonb(NEW) - 'status' - 'decided_by' - 'decided_at') IS DISTINCT FROM (to_jsonb(OLD) - 'status' - 'decided_by' - 'decided_at') THEN
+      RAISE EXCEPTION 'a charge that was sent cannot change' USING ERRCODE = 'check_violation';
+    END IF;
+    IF (OLD.status, NEW.status) NOT IN (('PENDING_APPROVAL','APPROVED'), ('PENDING_APPROVAL','REJECTED'), ('PENDING_APPROVAL','WITHDRAWN'),
+        ('APPROVED','WITHDRAWN'), ('APPROVED','PAID')) THEN
+      RAISE EXCEPTION 'a charge cannot go from % to %', OLD.status, NEW.status USING ERRCODE = 'check_violation';
+    END IF;
   END IF;
   RETURN NEW;
 END $$;
