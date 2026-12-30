@@ -2,7 +2,7 @@
 
 Updated after each finished phase. A feature counts as completed only when its screens, its API and its database tables work together and are tested. The 14 phases are those of the [development analysis report](https://claude.ai/artifact/DTcD1hBautMsQopTidvHBb), which the project owner approved on 30 December 2026. The numbers in brackets are the phases of the main plan.
 
-**Last update:** 31 December 2026, after cancelling and refunds.
+**Last update:** 31 December 2026, after starting and finishing trips.
 
 | Phase | Status | Works today | Still missing |
 |---|---|---|---|
@@ -14,10 +14,10 @@ Updated after each finished phase. A feature counts as completed only when its s
 | 6 Companies, owners and drivers (4, 5, 6) | Partly | Company registration, papers, bank account check, several vans with photos, papers and seats, main and backup drivers, days off, the checks by an admin, the schedule of each van and driver | Earnings and payouts, business rules for one company |
 | 7 Car Sharing registration | Partly | On the website and in the Android app: registration of the person, licence, bank account and several cars. The checks and approval by an admin | A test on a real phone |
 | 8 Car Sharing trips and prices | Partly | Approvals, opening, price rules. On the website and in the Android app: owners publish one-way, return and weekly trips with their own seat price, and visitors search and open them | Offers, bookings, a test on a real phone |
-| 9 Payments and finance (12) | Partly | Settings for commission, refunds, cash and payouts. A payment record for each booking and a test payment that is refused on a production server. Commission, company earnings and price differences are written down for every booking and always add up. Refunds with their steps for the passenger and the admin, in test mode | Finishing a trip, giving out the price difference, payouts, cash, **a payment gateway** |
+| 9 Payments and finance (12) | Partly | Settings for commission, refunds, cash and payouts. A payment record for each booking and a test payment that is refused on a production server. Commission, company earnings and price differences are written down for every booking and always add up. Refunds with their steps for the passenger and the admin, in test mode. A trip is started and finished by its driver or by the company, and then the price difference is given out under the policy or by an admin | Payouts, cash, **a payment gateway** |
 | 10 Admin panel | Partly | Dashboard of waiting checks, companies, drivers, vans, bank accounts, vehicle catalogue, places and routes, business rules, Car Sharing approvals, car owners and registered cars | A page comes with each feature |
 | 11 Maps, tracking, safety (7, 13, 14) | Not started | | Everything, **a map provider** |
-| 12 Screens and languages (15) | Partly | Login, account, company registration, vans, drivers, admin checks and the driver's papers in three languages, the logo | Most of the 190 approved screens, a language check by native speakers |
+| 12 Screens and languages (15) | Partly | Login, account, company registration, vans, drivers, admin checks the driver's papers, trips and passenger list in three languages, the logo | Most of the 190 approved screens, a language check by native speakers |
 | 13 Testing (16) | Partly | Tests for everything built | Load, security and restore tests, real phones |
 | 14 Production deployment (17, 18) | Checks only | Automatic checks on GitHub | AWS, domain, monitoring, backups |
 
@@ -59,4 +59,5 @@ The Car Sharing work keeps this section up to date.
 | 30 Dec 2026 | Full Van Hire with extra charges | [PR 16](https://github.com/alvinistan/rydo/pull/16), merged as 7114e51 | V15 and V16: 4 new, 1 new column each in `bookings` and `payments` | Backend 228, browser 28, Android code 30, database rules 135 for vans and 98 for Car Sharing. [Report](docs/planning/phase-10-report.md) |
 | 31 Dec 2026 | Car Sharing trips and search in the Android app | [PR 18](https://github.com/alvinistan/rydo/pull/18), merged as 6731cd8 | None | Android code 37, web 80 |
 | 31 Dec 2026 | Moving passengers to another van | [PR 19](https://github.com/alvinistan/rydo/pull/19), merged as 07f54e1 | V18: 3 new | Backend 244, web 80, browser 29, Android code 38, database rules 135 for vans and 98 for Car Sharing. [Report](docs/planning/phase-11-transfers-report.md) |
-| 31 Dec 2026 | Cancelling, refunds and money records | [PR 20](https://github.com/alvinistan/rydo/pull/20) | V20: 3 new | Backend 256, web 80, browser 30, Android code 39, database rules 137 for vans and 98 for Car Sharing |
+| 31 Dec 2026 | Cancelling, refunds and money records | [PR 20](https://github.com/alvinistan/rydo/pull/20), merged as 0540496 | V20: 3 new | Backend 256, web 80, browser 30, Android code 39, database rules 137 for vans and 98 for Car Sharing |
+| 31 Dec 2026 | Starting and finishing trips in the driver app and on the company website, price differences for the admin | PR_LINK | V22: 1 new | Backend 266, web 82, browser 30, Android code 41, database rules 137 for vans and 98 for Car Sharing |

@@ -568,6 +568,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/price-differences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What was left after passengers were moved: the last 200 moved bookings */
+        get: operations["listPriceDifferences"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/price-differences/{bookingId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Say who gets one difference, when the rules leave it to an admin */
+        post: operations["decidePriceDifference"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/refunds": {
         parameters: {
             query?: never;
@@ -1634,6 +1668,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/driver/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Own trips: the last 90 days and all that are planned */
+        get: operations["listDriverTrips"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/driver/trips/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One own trip */
+        get: operations["getDriverTrip"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/driver/trips/{id}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tell the company that the driver has seen the trip */
+        post: operations["acknowledgeDriverTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/driver/trips/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish the trip. The company can then be paid for it */
+        post: operations["completeDriverTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/driver/trips/{id}/passengers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Passengers on an own trip of the driver, without prices */
+        get: operations["listDriverPassengers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/driver/trips/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start the trip, from one hour before departure */
+        post: operations["startDriverTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/drivers": {
         parameters: {
             query?: never;
@@ -2359,6 +2495,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trips/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish a trip instead of its driver. The company can then be paid for it */
+        post: operations["completeTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/trips/{id}/offer": {
         parameters: {
             query?: never;
@@ -2404,6 +2557,23 @@ export interface paths {
         put?: never;
         /** Put a draft on sale with this driver. Reserves the van and the driver */
         post: operations["publishTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start a trip instead of its driver, from one hour before departure */
+        post: operations["startTrip"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3573,6 +3743,18 @@ export interface components {
             /** Format: date */
             to: string;
         };
+        DriverPassenger: {
+            booking: string;
+            dropoff: components["schemas"]["BookingStop"];
+            fullName: string;
+            /** Format: int32 */
+            people: number;
+            /** @description Empty when the trip is over */
+            phone?: string;
+            pickup: components["schemas"]["BookingStop"];
+            /** @description Empty for the contact person of a whole van */
+            seat?: string;
+        };
         DriverProfile: {
             company: string;
             documents: components["schemas"]["Document"][];
@@ -3614,6 +3796,36 @@ export interface components {
             /** Format: date-time */
             submittedAt?: string;
             verificationStatus: string;
+        };
+        DriverTrip: {
+            acknowledged: boolean;
+            /** Format: date-time */
+            arrivesAt: string;
+            /** Format: int32 */
+            bookedSeats: number;
+            company: string;
+            /** Format: date-time */
+            completedAt?: string;
+            /** Format: date-time */
+            departsAt: string;
+            from: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            id: string;
+            reference: string;
+            /** Format: int32 */
+            seats: number;
+            /** Format: date-time */
+            startedAt?: string;
+            /**
+             * Format: date-time
+             * @description From when the trip can be started
+             */
+            startsFrom: string;
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLISHED" | "PAUSED" | "WITHDRAWN" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+            stops: components["schemas"]["TripStop"][];
+            to: components["schemas"]["PlaceName"];
+            vehicle: components["schemas"]["TripVehicle"];
         };
         EmergencyContactInput: {
             /** @example +94771234567 */
@@ -4039,6 +4251,37 @@ export interface components {
             nameSi?: string;
             nameTa?: string;
         };
+        /** @description What is left of a moved booking after the new company got its own price */
+        PriceDifference: {
+            /** @description What the passenger pays, without the commission */
+            afterCommission: number;
+            /** Format: uuid */
+            bookingId: string;
+            /** @description An admin decides about each difference */
+            decidedEachTime: boolean;
+            difference: number;
+            firstCompany: string;
+            /** @description Empty while the difference is held */
+            firstCompanyGets?: number;
+            /** Format: date-time */
+            movedAt: string;
+            newCompany: string;
+            newCompanyGets: number;
+            /** @description What the new company charges for the same seats */
+            newCompanyPrice: number;
+            /** @description Empty while the difference is held */
+            platformGets?: number;
+            /** @description Commission and its part of the difference */
+            platformInTotal: number;
+            reference: string;
+            /** @enum {string} */
+            state: "NOTHING_LEFT" | "TRIP_NOT_FINISHED" | "DECISION_NEEDED" | "GIVEN_OUT";
+        };
+        PriceDifferenceDecision: {
+            /** @description The first company gets the rest */
+            platformPercent: number;
+            reason: string;
+        };
         PublicConfig: {
             brandName: string;
             /** @example LKR */
@@ -4327,6 +4570,8 @@ export interface components {
             arrivesAt: string;
             commissionPercent: number;
             /** Format: date-time */
+            completedAt?: string;
+            /** Format: date-time */
             departsAt: string;
             description?: string;
             /** @description Empty until the trip is on sale */
@@ -4354,6 +4599,13 @@ export interface components {
             seatsBooked: number;
             /** Format: int32 */
             seatsHeld: number;
+            /** Format: date-time */
+            startedAt?: string;
+            /**
+             * Format: date-time
+             * @description From when the trip can be started
+             */
+            startsFrom: string;
             /** @enum {string} */
             status: "DRAFT" | "PUBLISHED" | "PAUSED" | "WITHDRAWN" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
             stops: components["schemas"]["TripStop"][];
@@ -5666,6 +5918,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminPlace"];
+                };
+            };
+        };
+    };
+    listPriceDifferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceDifference"][];
+                };
+            };
+        };
+    };
+    decidePriceDifference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PriceDifferenceDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceDifference"];
                 };
             };
         };
@@ -7316,6 +7614,136 @@ export interface operations {
             };
         };
     };
+    listDriverTrips: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverTrip"][];
+                };
+            };
+        };
+    };
+    getDriverTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverTrip"];
+                };
+            };
+        };
+    };
+    acknowledgeDriverTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverTrip"];
+                };
+            };
+        };
+    };
+    completeDriverTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverTrip"];
+                };
+            };
+        };
+    };
+    listDriverPassengers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverPassenger"][];
+                };
+            };
+        };
+    };
+    startDriverTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverTrip"];
+                };
+            };
+        };
+    };
     listDrivers: {
         parameters: {
             query?: never;
@@ -8531,6 +8959,28 @@ export interface operations {
             };
         };
     };
+    completeTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Trip"];
+                };
+            };
+        };
+    };
     getTripOffer: {
         parameters: {
             query?: never;
@@ -8589,6 +9039,28 @@ export interface operations {
                 "application/json": components["schemas"]["TripDriverInput"];
             };
         };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Trip"];
+                };
+            };
+        };
+    };
+    startTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {

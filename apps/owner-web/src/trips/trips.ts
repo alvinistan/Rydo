@@ -12,7 +12,9 @@ export const groupNames = { coming: "tripComing", road: "tripOnRoad", finished: 
 export function groupOf(trip: Trip, now: Date): Group {
   if (trip.status === "CANCELLED" || trip.status === "WITHDRAWN") return "cancelled";
   if (trip.status === "IN_PROGRESS") return "road";
-  if (trip.status === "COMPLETED" || (trip.status !== "DRAFT" && new Date(trip.arrivesAt) < now)) return "finished";
+  if (trip.status === "COMPLETED") return "finished";
+  // A trip with passengers is over only when somebody has finished it. Until then the company is not paid.
+  if (trip.status !== "DRAFT" && new Date(trip.arrivesAt) < now) return trip.seatsBooked > 0 ? "road" : "finished";
   return "coming";
 }
 
@@ -22,6 +24,9 @@ export function kindOf(trip: Trip): { text: MessageKey; tone: PillTone } {
   if (trip.status === "CANCELLED") return { text: "tripCancelled", tone: "bad" };
   if (trip.status === "WITHDRAWN") return { text: "tripNotOnSale", tone: "plain" };
   if (trip.status === "PAUSED") return { text: "tripPaused", tone: "wait" };
+  if (trip.status === "IN_PROGRESS") return { text: "tripOnRoad", tone: "good" };
+  if (trip.status === "COMPLETED") return { text: "tripFinished", tone: "plain" };
+  if (trip.seatsBooked > 0 && new Date(trip.arrivesAt) < new Date()) return { text: "tripNotFinished", tone: "wait" };
   const mode = trip.lockedMode ?? trip.mode;
   if (trip.seatsBooked === trip.seats) return { text: mode === "PRIVATE_ONLY" ? "tripFullVan" : "tripSoldOut", tone: "good" };
   return { text: mode === "SEAT_ONLY" ? "tripSeatsOnly" : mode === "PRIVATE_ONLY" ? "tripFullVan" : "tripBoth", tone: "plain" };
@@ -49,6 +54,10 @@ export const tripErrors = {
   TIMES_WRONG: "errorTripTimes",
   STOPS_WRONG: "errorTripStops",
   TRIP_STATUS_WRONG: "errorTripChanged",
+  TOO_EARLY_TO_START: "errorGoEarly",
+  TOO_EARLY_TO_FINISH: "errorGoFinishEarly",
+  TRIP_HAS_NO_PASSENGERS: "errorGoNobody",
+  TRIP_CANNOT_START: "errorGoBlocked",
   TRIP_HAS_PASSENGERS: "errorTripPassengers",
   SERVICE_DAY_FIXED: "errorServiceDayFixed",
   TRIP_NOT_FOUND: "notFoundTitle",

@@ -1256,6 +1256,100 @@ class TextsTa extends Texts {
   String get errorCancelLate => 'இந்த முன்பதிவை இனி ரத்து செய்ய முடியாது.';
 
   @override
+  String get goTrips => 'உங்கள் பயணங்கள்';
+
+  @override
+  String get goTripsNone => 'இப்போது உங்களுக்குப் பயணங்கள் இல்லை.';
+
+  @override
+  String get goTripsPast => 'முடிந்த பயணங்கள்';
+
+  @override
+  String goSold(String sold, String count) {
+    return '$count இருக்கைகளில் $sold விற்பனையானது';
+  }
+
+  @override
+  String get goNew => 'உங்களுக்குப் புதிய பயணம்';
+
+  @override
+  String get goAccept => 'ஏற்கிறேன்';
+
+  @override
+  String get goAccepted => 'ஏற்கப்பட்டது';
+
+  @override
+  String get goCannot =>
+      'இந்தப் பயணத்தை ஓட்ட முடியாவிட்டால், உங்கள் நிறுவனத்தை அழைக்கவும்.';
+
+  @override
+  String get goStart => 'இந்தப் பயணத்தைத் தொடங்கு';
+
+  @override
+  String goStartFrom(String time) {
+    return '$time முதல் தொடங்கலாம்.';
+  }
+
+  @override
+  String get goFinish => 'இந்தப் பயணத்தை முடி';
+
+  @override
+  String get goFinishSure => 'எல்லாப் பயணிகளும் இறங்கிவிட்டார்களா?';
+
+  @override
+  String get goFinishYes => 'ஆம், பயணத்தை முடி';
+
+  @override
+  String get goNotYet => 'இன்னும் இல்லை';
+
+  @override
+  String get goOnRoad => 'பயணத்தில்';
+
+  @override
+  String get goDone => 'பயணம் முடிந்தது';
+
+  @override
+  String get goDoneHelp =>
+      'புறப்படும் முன் வேனில் பைகள் உள்ளனவா எனப் பாருங்கள்.';
+
+  @override
+  String goPassengersCount(String count) {
+    return 'பயணிகள்: $count';
+  }
+
+  @override
+  String goGetOn(String count) {
+    return '$count பேர் ஏறுகிறார்கள்';
+  }
+
+  @override
+  String goGetOff(String count) {
+    return '$count பேர் இறங்குகிறார்கள்';
+  }
+
+  @override
+  String get goNobody => 'இன்னும் யாரும் முன்பதிவு செய்யவில்லை.';
+
+  @override
+  String get errorGoEarly =>
+      'புறப்படுவதற்கு ஒரு மணி நேரத்திற்கு முன்பிருந்து பயணத்தைத் தொடங்கலாம்.';
+
+  @override
+  String get errorGoFinishEarly =>
+      'புறப்படும் நேரத்திற்கு முன் பயணத்தை முடிக்க முடியாது.';
+
+  @override
+  String get errorGoNobody =>
+      'இந்தப் பயணத்தை யாரும் முன்பதிவு செய்யவில்லை, எனவே தொடங்க முடியாது.';
+
+  @override
+  String get errorGoBlocked =>
+      'வேன் அல்லது ஓட்டுநர் இன்னும் வேறு பயணத்தில் உள்ளார், அல்லது இனி ஓட்ட அனுமதி இல்லை.';
+
+  @override
+  String get errorGoChanged => 'இந்தப் பயணம் மாறிவிட்டது. மீண்டும் பாருங்கள்.';
+
+  @override
   String get fileOpen => 'முழு அளவில் திற';
 
   @override
@@ -2667,6 +2761,22 @@ class TextsTa extends Texts {
   String tripCancelRefund(String count) {
     return 'இந்தப் பயணத்தை நிரந்தரமாக ரத்து செய்யவா? பயணிகள்: $count. அனைவருக்கும் முழுத் தொகையும் திரும்பக் கிடைக்கும், இந்தப் பயணத்தில் உங்களுக்கு வருமானம் இல்லை.';
   }
+
+  @override
+  String get tripRun => 'தொடக்கமும் முடிவும்';
+
+  @override
+  String get tripRunHelp =>
+      'ஓட்டுநர் இதை ஓட்டுநர் செயலியில் செய்வார். ஓட்டுநரால் முடியாவிட்டால் நீங்கள் இங்கே செய்யலாம். முடிந்த பயணங்களுக்கு மட்டுமே உங்களுக்குப் பணம் கிடைக்கும்.';
+
+  @override
+  String get tripStarted => 'தொடங்கியது';
+
+  @override
+  String get tripEnded => 'முடிந்தது';
+
+  @override
+  String get tripNotFinished => 'இன்னும் முடிக்கவில்லை';
 
   @override
   String get shareCar => 'உங்கள் காரைப் பகிருங்கள்';

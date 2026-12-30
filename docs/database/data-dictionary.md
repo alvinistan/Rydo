@@ -710,6 +710,7 @@ One dated journey of one vehicle, for all three products. The row is also the lo
 - Unique: `UNIQUE (id, passenger_seats)`
 - Unique: `UNIQUE (reference)`
 - Unique: `UNIQUE (scheduled_service_id, service_date)`
+- Check: `CHECK ((((status <> ALL (ARRAY['IN_PROGRESS'::text, 'COMPLETED'::text])) OR (actual_started_at IS NOT NULL)) AND ((status = 'COMPLETED'::text) = (actual_completed_at IS NOT NULL))))`
 - Check: `CHECK (((declared_mode = 'FLEXIBLE'::text) OR (locked_mode IS NULL) OR (locked_mode = declared_mode)))`
 - Check: `CHECK (((declared_mode = 'PRIVATE_ONLY'::text) OR (seat_price IS NOT NULL)))`
 - Check: `CHECK (((declared_mode = 'SEAT_ONLY'::text) OR (whole_vehicle_price IS NOT NULL)))`

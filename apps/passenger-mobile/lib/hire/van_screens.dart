@@ -8,7 +8,6 @@ import '../seats/parts.dart';
 import '../seats/results_screen.dart';
 import '../seats/search.dart';
 import '../seats/trip_screens.dart';
-import '../share/parts.dart' show Loaded, Panel;
 
 /// Whole vans with a fixed price. Whoever needs something else asks the owners.
 class VanListScreen extends ConsumerWidget {

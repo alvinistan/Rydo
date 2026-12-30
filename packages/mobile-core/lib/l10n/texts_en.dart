@@ -1242,6 +1242,98 @@ class TextsEn extends Texts {
   String get errorCancelLate => 'This booking can no longer be cancelled.';
 
   @override
+  String get goTrips => 'Your trips';
+
+  @override
+  String get goTripsNone => 'You have no trips now.';
+
+  @override
+  String get goTripsPast => 'Finished trips';
+
+  @override
+  String goSold(String sold, String count) {
+    return '$sold of $count seats sold';
+  }
+
+  @override
+  String get goNew => 'New trip for you';
+
+  @override
+  String get goAccept => 'Accept';
+
+  @override
+  String get goAccepted => 'Accepted';
+
+  @override
+  String get goCannot => 'If you cannot drive this trip, call your company.';
+
+  @override
+  String get goStart => 'Start this trip';
+
+  @override
+  String goStartFrom(String time) {
+    return 'You can start it from $time.';
+  }
+
+  @override
+  String get goFinish => 'Finish this trip';
+
+  @override
+  String get goFinishSure => 'Have all passengers got off?';
+
+  @override
+  String get goFinishYes => 'Yes, finish the trip';
+
+  @override
+  String get goNotYet => 'Not yet';
+
+  @override
+  String get goOnRoad => 'On the road';
+
+  @override
+  String get goDone => 'Trip complete';
+
+  @override
+  String get goDoneHelp => 'Check the van for bags before you leave.';
+
+  @override
+  String goPassengersCount(String count) {
+    return 'Passengers: $count';
+  }
+
+  @override
+  String goGetOn(String count) {
+    return '$count get on';
+  }
+
+  @override
+  String goGetOff(String count) {
+    return '$count get off';
+  }
+
+  @override
+  String get goNobody => 'Nobody has booked yet.';
+
+  @override
+  String get errorGoEarly =>
+      'A trip can be started from one hour before it leaves.';
+
+  @override
+  String get errorGoFinishEarly =>
+      'A trip cannot be finished before the time it leaves.';
+
+  @override
+  String get errorGoNobody =>
+      'Nobody has booked this trip, so it cannot be started.';
+
+  @override
+  String get errorGoBlocked =>
+      'The van or the driver is still on another trip, or may not drive any more.';
+
+  @override
+  String get errorGoChanged => 'This trip has changed. Please look again.';
+
+  @override
   String get fileOpen => 'Open full size';
 
   @override
@@ -2638,6 +2730,22 @@ class TextsEn extends Texts {
   String tripCancelRefund(String count) {
     return 'Cancel this trip for good? Passengers: $count. They all get the whole price back, and you earn nothing from this trip.';
   }
+
+  @override
+  String get tripRun => 'Start and finish';
+
+  @override
+  String get tripRunHelp =>
+      'The driver does this in the driver app. You can do it here if the driver cannot. You are paid only for finished trips.';
+
+  @override
+  String get tripStarted => 'Started';
+
+  @override
+  String get tripEnded => 'Finished';
+
+  @override
+  String get tripNotFinished => 'Not finished yet';
 
   @override
   String get shareCar => 'Share your car';

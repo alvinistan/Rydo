@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-import '../share/parts.dart' show Loaded, Panel;
 import '../hire/extras.dart';
 import '../hire/hire_requests.dart';
 import 'data.dart';

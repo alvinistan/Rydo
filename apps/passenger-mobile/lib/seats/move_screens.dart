@@ -3,9 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
-import '../share/parts.dart' show Loaded, Panel;
 import 'data.dart';
-import 'parts.dart';
 
 const _muted = TextStyle(color: AppColors.muted);
 

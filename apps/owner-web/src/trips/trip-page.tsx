@@ -50,6 +50,8 @@ function Details({ trip }: { trip: Trip }) {
               [t("tripReference"), trip.reference],
               [t("tripLeaves"), dayTime(trip.departsAt)],
               [t("tripArrives"), dayTime(trip.arrivesAt)],
+              [t("tripStarted"), trip.startedAt && dayTime(trip.startedAt)],
+              [t("tripEnded"), trip.completedAt && dayTime(trip.completedAt)],
               [t("ownVan"), `${trip.vehicle.registrationNumber}, ${trip.vehicle.title}`],
               [t("tripSeatsSold"), t("tripSold", { sold: trip.seatsBooked, count: trip.seats })],
               [t("tripSeat"), trip.seatPrice === undefined ? undefined : money(trip.seatPrice)],
@@ -67,6 +69,7 @@ function Details({ trip }: { trip: Trip }) {
         </Panel>
       </div>
       {!draft && trip.driver && <Driver trip={trip} />}
+      {(trip.status === "IN_PROGRESS" || (trip.status === "PUBLISHED" && trip.seatsBooked > 0)) && <Run trip={trip} />}
       {trip.seatsBooked > 0 && <TripPassengers trip={trip.id} />}
       {isHired(trip) && <TripExtras trip={trip.id} />}
       {(draft || trip.status === "PUBLISHED") && (
@@ -96,6 +99,29 @@ function Details({ trip }: { trip: Trip }) {
         </Panel>
       )}
     </div>
+  );
+}
+
+/** For a driver whose phone does not work, or a trip that the driver forgot to finish. */
+function Run({ trip }: { trip: Trip }) {
+  const { t } = useTranslation();
+  const { dayTime } = useDates();
+  const path = { params: { path: { id: trip.id } } };
+  const start = useChange(() => api.POST("/api/v1/trips/{id}/start", path));
+  const complete = useChange(() => api.POST("/api/v1/trips/{id}/complete", path));
+  const running = trip.status === "IN_PROGRESS";
+  const from = running ? trip.departsAt : trip.startsFrom;
+  const early = new Date(from) > new Date();
+  const step = running ? complete : start;
+  return (
+    <Panel title={t("tripRun")}>
+      <p className="text-muted">{t("tripRunHelp")}</p>
+      {early && !running && <p>{t("goStartFrom", { time: dayTime(from) })}</p>}
+      <Failure error={step.error} own={tripErrors} />
+      <Button className="self-start" disabled={early || step.isPending} onClick={() => step.mutate()}>
+        {t(running ? "goFinish" : "goStart")}
+      </Button>
+    </Panel>
   );
 }
 

@@ -26,7 +26,8 @@ test("passengers of a trip with few bookings move to another van and answer", as
   const date = day(90 + (Math.floor(Date.now() / 1000) % 60));
   const owner = await visitor(browser);
   const nila = tripOnSale(await loginWithSms(owner, OWNER), date);
-  const jana = tripOnSale(`+9472${now.slice(-7)}`, date);
+  const janaPhone = `+9472${now.slice(-7)}`;
+  const jana = tripOnSale(janaPhone, date);
   const sitha = tripOnSale(`+9474${String(Number(now) + 1).slice(-7)}`, date);
   query(`UPDATE trips SET seat_price = 4000 WHERE id = '${jana.id}'`);
 
@@ -106,4 +107,24 @@ test("passengers of a trip with few bookings move to another van and answer", as
   await shot(admin, "admin-moved");
   expect(query(`SELECT status FROM trips WHERE id = '${nila.id}'`)).toBe("CANCELLED");
   expect(query(`SELECT string_agg(state, ',' ORDER BY seat_no) FROM trip_seats WHERE trip_id = '${jana.id}' AND state <> 'AVAILABLE'`)).toBe("BOOKED");
+
+  // Jana's driver has no phone today, so the company starts and finishes the trip. Then the platform gets the difference
+  const janaOwner = await visitor(browser);
+  await loginWithSms(janaOwner, OWNER, janaPhone);
+  await janaOwner.goto(`${OWNER}/trips/${jana.id}`);
+  await expect(janaOwner.getByRole("button", { name: "Start this trip" })).toBeDisabled();
+  await admin.getByRole("link", { name: "Price differences" }).click();
+  const difference = admin.getByRole("row", { name: query(`SELECT reference FROM bookings WHERE trip_id = '${jana.id}' AND status = 'CONFIRMED'`) });
+  await expect(difference).toContainText("After the trip");
+  query(`UPDATE trips SET departs_at = now(), arrives_at = now() + interval '8 hours', occupied = tstzrange(now(), now() + interval '9 hours') WHERE id = '${jana.id}'`);
+  await janaOwner.reload();
+  await janaOwner.getByRole("button", { name: "Start this trip" }).click();
+  await janaOwner.getByRole("button", { name: "Finish this trip" }).click();
+  await expect(janaOwner.getByText("Finished", { exact: true }).first()).toBeVisible();
+  await shot(janaOwner, "owner-finished");
+  await admin.reload();
+  await expect(difference).toContainText("LKR 800");
+  await shot(admin, "admin-differences");
+  await first.goto(`${PASSENGER}/my-trips`);
+  await expect(first.getByText("Completed", { exact: true })).toBeVisible();
 });

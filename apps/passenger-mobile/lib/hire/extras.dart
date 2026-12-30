@@ -4,9 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
 import '../seats/data.dart';
-import '../seats/parts.dart';
 import '../seats/pay_screen.dart' show TestPayment;
-import '../share/parts.dart' show Loaded, Panel;
 
 String _kind(Texts texts, ChargeType type) => switch (type) {
   ChargeType.waiting => texts.extraWaitTime,

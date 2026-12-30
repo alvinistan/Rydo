@@ -43,10 +43,10 @@ export async function loginAsAdmin(page: Page) {
 }
 
 /** Logs in with a new number each time and returns it. Without an address, on the login page that is open. */
-export async function loginWithSms(page: Page, address?: string) {
+export async function loginWithSms(page: Page, address?: string, phone?: string) {
   query("DELETE FROM rate_limits");
   rmSync(SMS_FILE, { force: true });
-  const digits = `7${String(Date.now()).slice(-8)}`;
+  const digits = phone?.slice(3) ?? `7${String(Date.now()).slice(-8)}`;
   if (address) {
     await page.goto(address);
     await page.getByRole("link", { name: "Sign in or register" }).click();

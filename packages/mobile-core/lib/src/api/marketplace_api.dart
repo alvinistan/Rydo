@@ -30,6 +30,7 @@ import 'exports.dart'
         RoutesClient,
         TicketsClient,
         TripsClient,
+        TripsOfADriverClient,
         VehicleCatalogueClient,
         VehicleCatalogueAdminClient,
         VehicleChecksAdminClient,
@@ -97,6 +98,8 @@ final class MarketplaceApi {
   late final clients.RoutesClient routes = clients.RoutesClient(_client);
   late final clients.TicketsClient tickets = clients.TicketsClient(_client);
   late final clients.TripsClient trips = clients.TripsClient(_client);
+  late final clients.TripsOfADriverClient tripsOfADriver =
+      clients.TripsOfADriverClient(_client);
   late final clients.VehicleCatalogueClient vehicleCatalogue =
       clients.VehicleCatalogueClient(_client);
   late final clients.VehicleCatalogueAdminClient vehicleCatalogueAdmin =

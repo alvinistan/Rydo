@@ -4,8 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
 import '../seats/data.dart';
-import '../seats/parts.dart';
-import '../share/parts.dart' show Loaded, Panel;
 
 /// Shows one own request once it is loaded.
 class RequestLoader extends ConsumerWidget {

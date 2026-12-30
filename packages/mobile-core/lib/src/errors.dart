@@ -40,6 +40,11 @@ String errorText(Texts texts, Object error) {
     'ANSWER_MOVE_FIRST' => texts.errorCancelMove,
     'TOO_LATE_TO_CANCEL' || 'BOOKING_STATUS_WRONG' => texts.errorCancelLate,
     'BOOKING_NOT_PAYABLE' => texts.payOver,
+    'TOO_EARLY_TO_START' => texts.errorGoEarly,
+    'TOO_EARLY_TO_FINISH' => texts.errorGoFinishEarly,
+    'TRIP_HAS_NO_PASSENGERS' => texts.errorGoNobody,
+    'TRIP_CANNOT_START' => texts.errorGoBlocked,
+    'TRIP_STATUS_WRONG' || 'TRIP_NOT_FOUND' => texts.errorGoChanged,
     _ => texts.errorBody,
   };
 }
