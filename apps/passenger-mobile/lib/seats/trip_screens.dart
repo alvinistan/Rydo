@@ -12,15 +12,24 @@ import 'seat_map.dart';
 
 /// Shows a trip once it is loaded.
 class TripLoader extends ConsumerWidget {
-  const TripLoader(this.id, this.builder, {super.key});
+  const TripLoader(this.id, this.builder, {super.key, this.van = false});
 
   final String id;
   final Widget Function(TripOfferDetail trip) builder;
 
+  /// Whether a whole van is booked here and not single seats.
+  final bool van;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final trip = ref.watch(offerProvider(id));
-    if (trip.value case final trip?) return builder(trip);
+    if (trip.value case final trip?) {
+      if ((van ? trip.offer.wholeVehiclePrice : trip.offer.seatPrice) != null) return builder(trip);
+      return StepScaffold(
+        title: Texts.of(context).tripDetailsTitle,
+        children: [Text(van ? Texts.of(context).errorVanGone : Texts.of(context).errorTripGone)],
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: Text(Texts.of(context).tripDetailsTitle)),
       body: Center(child: Loaded(trip, retry: () => ref.invalidate(offerProvider(id)), builder: builder)),
@@ -33,6 +42,33 @@ TripStop chosenStop(TripOfferDetail trip, TripStopKind kind, String? id) =>
     trip.stops.where((stop) => stop.kind == kind && stop.id == id).firstOrNull ??
     (kind == TripStopKind.pickup ? trip.offer.pickup : trip.offer.dropoff);
 
+List<Widget> vanHeader(Texts texts, TripOffer offer) => [
+  const ExcludeSemantics(
+    child: DecoratedBox(
+      decoration: BoxDecoration(color: AppColors.navy, borderRadius: BorderRadius.all(Radius.circular(16))),
+      child: SizedBox(height: 120, child: Icon(Icons.airport_shuttle, size: 88, color: Colors.white)),
+    ),
+  ),
+  Wrap(
+    alignment: WrapAlignment.spaceBetween,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: 8,
+    children: [Heading(offer.vehicle), Pill(texts.findVerified, AppColors.greenText)],
+  ),
+  Text(offer.company, style: const TextStyle(color: AppColors.muted)),
+];
+
+List<Widget> vanFacts(Texts texts, TripOfferDetail trip) => [
+  Heading(texts.tripInVan),
+  for (final (icon, text) in [
+    (Icons.ac_unit, trip.offer.airConditioned ? texts.findAc : texts.findNoAc),
+    (Icons.airline_seat_recline_normal, texts.tripSeatCount('${trip.offer.seats}')),
+    if (trip.offer.luggagePieces case final bags?) (Icons.luggage_outlined, texts.findBags('$bags')),
+  ])
+    Row(spacing: 12, children: [Icon(icon, size: 20, color: AppColors.muted), Expanded(child: Text(text))]),
+  if (trip.description case final description?) Text(description),
+];
+
 class TripScreen extends StatelessWidget {
   const TripScreen(this.trip, this.query, {super.key});
 
@@ -44,11 +80,6 @@ class TripScreen extends StatelessWidget {
     final texts = Texts.of(context);
     final offer = trip.offer;
     final untouched = trip.seats.every((seat) => seat.state != TripSeatState.booked && seat.state != TripSeatState.held);
-    final facts = [
-      (Icons.ac_unit, offer.airConditioned ? texts.findAc : texts.findNoAc),
-      (Icons.airline_seat_recline_normal, texts.tripSeatCount('${offer.seats}')),
-      if (offer.luggagePieces case final bags?) (Icons.luggage_outlined, texts.findBags('$bags')),
-    ];
     return StepScaffold(
       title: texts.tripDetailsTitle,
       footer: [
@@ -59,19 +90,7 @@ class TripScreen extends StatelessWidget {
         ),
       ],
       children: [
-        const ExcludeSemantics(
-          child: DecoratedBox(
-            decoration: BoxDecoration(color: AppColors.navy, borderRadius: BorderRadius.all(Radius.circular(16))),
-            child: SizedBox(height: 120, child: Icon(Icons.airport_shuttle, size: 88, color: Colors.white)),
-          ),
-        ),
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 8,
-          children: [Heading(offer.vehicle), Pill(texts.findVerified, AppColors.greenText)],
-        ),
-        Text(offer.company, style: const TextStyle(color: AppColors.muted)),
+        ...vanHeader(texts, offer),
         Panel(
           children: [
             RouteLines.stops(chosenStop(trip, TripStopKind.pickup, query['on']), chosenStop(trip, TripStopKind.dropoff, query['off'])),
@@ -81,10 +100,7 @@ class TripScreen extends StatelessWidget {
           title: texts.findSeatsLeft('${offer.freeSeats}'),
           children: [if (untouched && offer.wholeVehiclePrice != null) Text(texts.seatFirstNote, style: const TextStyle(color: AppColors.muted))],
         ),
-        Heading(texts.tripInVan),
-        for (final (icon, text) in facts)
-          Row(spacing: 12, children: [Icon(icon, size: 20, color: AppColors.muted), Expanded(child: Text(text))]),
-        if (trip.description case final description?) Text(description),
+        ...vanFacts(texts, trip),
         Panel(title: texts.tripCancelling, children: [CancelTerms(offer.freeCancellationHours, offer.lateRefundPercent)]),
       ],
     );

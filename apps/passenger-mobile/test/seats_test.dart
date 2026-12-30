@@ -33,13 +33,32 @@ class FakeBackend implements HttpClientAdapter {
   Json? booking;
   Json? accepted;
   bool refuseOnce = false;
+  bool seatsSold = true;
+
+  Json? request;
+  String? acceptedBy;
+
+  void answer() => request!['quotes'] = [
+    {
+      'id': 'q1', 'status': 'OFFERED', 'company': 'Jana Travels', 'vehicle': 'Toyota Hiace', 'seats': 9, 'airConditioned': true, 'price': 52000,
+      'fuelIncluded': true, 'tollsIncluded': true, 'parkingIncluded': false, 'waitingHoursIncluded': 1, 'extraHourPrice': 1200,
+    },
+  ];
+
+  Json _wholeVan(int people, int fare) => {
+    'id': 'b1', 'reference': 'BK-VAN', 'tripId': 't1', 'product': 'PRIVATE_HIRE', 'type': 'WHOLE_VEHICLE', 'passengerCount': people,
+    'status': 'PENDING_PAYMENT', 'company': 'Nila Travels', 'vehicle': 'Toyota Hiace', 'from': colombo, 'to': jaffna, 'pickup': _on, 'dropoff': _off,
+    'departsAt': _on['at'], 'arrivesAt': _off['at'], 'createdAt': DateTime.now().toUtc().toIso8601String(),
+    'heldUntil': DateTime.now().add(const Duration(minutes: 8)).toUtc().toIso8601String(), 'fare': fare, 'freeCancellationHours': 24,
+    'lateRefundPercent': 50, 'passengers': [{'fullName': 'Priya Test', 'phone': '+94771234567'}],
+  };
 
   Json get _on => {'id': 's1', 'kind': 'PICKUP', 'at': leaves.toIso8601String(), 'place': colombo};
   Json get _off => {'id': 's2', 'kind': 'DROPOFF', 'at': leaves.add(const Duration(hours: 8)).toIso8601String(), 'place': jaffna};
 
   Json _offer(String id, {String product = 'RETURN_TRIP', bool ac = true, int price = 4800}) => {
     'id': id, 'product': product, 'vehicle': 'Toyota Hiace $id', 'brand': 'Toyota', 'categoryId': 'k1', 'company': 'Nila Travels',
-    'airConditioned': ac, 'features': <Object?>[], 'seats': 5, 'freeSeats': 3, 'luggagePieces': 4, 'seatPrice': price, 'wholeVehiclePrice': 65000,
+    'airConditioned': ac, 'features': <Object?>[], 'seats': 5, 'freeSeats': 3, 'luggagePieces': 4, if (seatsSold) 'seatPrice': price, 'wholeVehiclePrice': 65000,
     'from': colombo, 'to': jaffna, 'pickup': _on, 'dropoff': _off, 'freeCancellationHours': 24, 'lateRefundPercent': 50,
   };
 
@@ -53,7 +72,7 @@ class FakeBackend implements HttpClientAdapter {
   }
 
   (int, Object?) _answer(RequestOptions options) {
-    final input = options.data is String ? jsonDecode(options.data as String) as Json : const <String, Object?>{};
+    final input = options.data is String ? jsonDecode(options.data as String) as Json : options.data as Json? ?? const <String, Object?>{};
     switch ((options.method, options.path.replaceFirst('/api/v1', ''))) {
       case (_, '/auth/refresh' || '/auth/otp/verify'):
         return (200, {'next': 'DONE', 'accessToken': 'access', 'refreshToken': 'refresh'});
@@ -99,7 +118,7 @@ class FakeBackend implements HttpClientAdapter {
           'id': 'b1', 'reference': 'BK-TEST', 'tripId': input['tripId'], 'product': 'RETURN_TRIP', 'status': 'PENDING_PAYMENT',
           'company': 'Nila Travels', 'vehicle': 'Toyota Hiace', 'from': colombo, 'to': jaffna, 'pickup': _on, 'dropoff': _off,
           'departsAt': _on['at'], 'arrivesAt': _off['at'], 'createdAt': DateTime.now().toUtc().toIso8601String(),
-          'heldUntil': DateTime.now().add(const Duration(minutes: 8)).toUtc().toIso8601String(), 'seatPrice': 4800, 'fare': 9600,
+          'heldUntil': DateTime.now().add(const Duration(minutes: 8)).toUtc().toIso8601String(), 'seatPrice': 4800, 'type': 'SEAT', 'passengerCount': 2, 'fare': 9600,
           'freeCancellationHours': 24, 'lateRefundPercent': 50,
           'passengers': [
             for (final person in input['passengers']! as List)
@@ -107,6 +126,26 @@ class FakeBackend implements HttpClientAdapter {
           ],
         };
         return (201, booking);
+      case ('POST', '/bookings/full-van'):
+        keys.add(options.headers['Idempotency-Key'] as String);
+        return (201, booking = _wholeVan(input['passengers']! as int, 65000));
+      case ('GET', '/private-hires/requests'):
+        return (200, [?request]);
+      case ('POST', '/private-hires/requests'):
+        final on = DateTime.parse(input['departsAt']! as String);
+        return (201, request = {
+          ...input, 'id': 'r1', 'status': 'OPEN', 'from': colombo, 'to': jaffna, 'arrivesAt': on.add(const Duration(hours: 8)).toIso8601String(),
+          'distanceKm': 396, 'answersUntil': DateTime.now().add(const Duration(hours: 24)).toUtc().toIso8601String(),
+          'pricesUntil': DateTime.now().add(const Duration(hours: 36)).toUtc().toIso8601String(), 'quotes': <Object?>[],
+        });
+      case ('GET', '/private-hires/requests/r1'):
+        return (200, request);
+      case ('POST', '/private-hires/requests/r1/cancel'):
+        return (200, request!..['status'] = 'CANCELLED');
+      case ('POST', '/private-hires/quotes/q1/accept'):
+        acceptedBy = input['fullName'] as String;
+        booking = _wholeVan(8, 52000);
+        return (200, {'bookingId': 'b1'});
       case ('GET', '/bookings'):
         return (200, [?booking]);
       case ('GET', '/bookings/b1'):
@@ -121,6 +160,7 @@ class FakeBackend implements HttpClientAdapter {
         if (paid) booking!.addAll({'status': 'CONFIRMED', 'registrationNumber': 'PY-1234', 'driver': 'S. Kumar'});
         return (200, {'id': 'y1', 'bookingId': 'b1', 'amount': 9600, 'status': paid ? 'SUCCESS' : 'FAILED', 'test': true});
       case ('GET', '/bookings/b1/tickets'):
+        if (booking!['type'] == 'WHOLE_VEHICLE') return (200, [{'reference': 'TK-VAN', 'qr': 'secret', 'status': 'ISSUED'}]);
         return (200, [
           for (final seat in [3, 4]) {'reference': 'TK-$seat', 'qr': 'secret-$seat', 'seatNo': seat, 'status': 'ISSUED'},
         ]);
@@ -288,6 +328,81 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('a passenger hires a full van at its fixed price', (tester) async {
+    await open(tester);
+    await tap(tester, find.text('Full Van Hire'));
+    for (final (field, place) in [('From', 'Colombo'), ('To', 'Jaffna')]) {
+      await tap(tester, find.text(field));
+      await tap(tester, find.text(place).last);
+    }
+    await tap(tester, button('Find full vans'));
+    expect(find.text('Full vans at a fixed price: 2'), findsOneWidget);
+    await tap(tester, find.text('Toyota Hiace t1'));
+    expect(find.text('Only your group travels'), findsOneWidget);
+    await tap(tester, button('Hire the full van'));
+    await tester.enterText(find.byType(TextField).first, '6');
+    await tap(tester, button('Continue to payment'));
+    expect(find.text('This van does not have enough seats.'), findsOneWidget);
+    expect(backend.keys, isEmpty);
+    await tester.enterText(find.byType(TextField).first, '5');
+    await tap(tester, button('Continue to payment'));
+
+    expect(find.textContaining('This van is held for 7:'), findsOneWidget);
+    expect(find.byType(Checkbox), findsNothing);
+    await tap(tester, button('Pay LKR 65,000'));
+    expect(backend.accepted?['transferNotice'], isNull);
+    await tap(tester, button('Payment works'));
+    expect(find.text('Your van is booked'), findsOneWidget);
+    await tap(tester, button('Show my tickets'));
+    expect(find.byType(QrImageView), findsOneWidget);
+    expect(find.text('Full van'), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('a passenger asks owners for a price, accepts one and can stop asking', (tester) async {
+    await open(tester, location: '/hire?people=8');
+    await tap(tester, button('Send to owners'));
+    expect(find.text('Choose two different places.'), findsOneWidget);
+    expect(find.text('Choose a time at least 3 hours from now.'), findsOneWidget);
+    expect(backend.request, isNull);
+
+    final day = Format.isoDay(Format.today().add(const Duration(days: 2)));
+    await open(tester, location: '/hire?from=p1&to=p2&people=8&date=$day');
+    await tap(tester, find.text('Pickup time'));
+    await tap(tester, find.text('OK'));
+    await tap(tester, find.byTooltip('Large bags: 1'));
+    await tester.enterText(find.byType(TextField), 'A breakfast stop, please.');
+    await tap(tester, button('Send to owners'));
+    // Eight in the morning in Sri Lanka.
+    expect(backend.request!['departsAt'], '${day}T02:30:00.000Z');
+    expect(backend.request!['largeBags'], 1);
+    expect(find.textContaining('No price yet.'), findsOneWidget);
+
+    backend.answer();
+    await open(tester, location: '/my-trips');
+    expect(find.text('Prices for you: 1'), findsOneWidget);
+    await tap(tester, find.text('See the prices'));
+    expect(find.text('Included: Fuel, Tolls, Waiting, hours: 1'), findsOneWidget);
+    expect(find.text('You pay extra: Parking, LKR 1,200 for each extra waiting hour'), findsOneWidget);
+    await tap(tester, button('Accept'));
+    await tap(tester, button('Continue to payment'));
+    expect(backend.acceptedBy, 'Priya Test');
+    expect(button('Pay LKR 52,000'), findsOneWidget);
+
+    await open(tester, location: '/hire/r1');
+    await tap(tester, find.text('Stop asking'));
+    expect(backend.request!['status'], 'CANCELLED');
+    expect(find.text('See the prices'), findsNothing);
+    await close(tester);
+  });
+
+  testWidgets('a van that was hired cannot be booked by the seat', (tester) async {
+    backend.seatsSold = false;
+    await open(tester, location: '/trips/t1');
+    expect(find.textContaining('This trip cannot be booked any more.'), findsOneWidget);
+    await close(tester);
+  });
+
   testWidgets('own bookings are hidden without a login', (tester) async {
     await open(tester, location: '/my-trips', loggedIn: false);
     expect(find.byType(FilledButton), findsOneWidget);
@@ -309,6 +424,15 @@ void main() {
       await tap(tester, button(texts.whoPay));
       expect(find.text(texts.payTitle), findsOneWidget);
       for (final path in ['/', '/trips?$query', '/trips/t1?$query', '/trips/t1/seats?$query', '/trips/t1/stops?$query', '/my-trips', '/bookings/b1', '/bookings/b1/tickets']) {
+        await open(tester, language: language, location: path);
+        expect(tester.takeException(), isNull, reason: '$language $path');
+      }
+      backend.booking = backend._wholeVan(5, 65000);
+      backend._answer(RequestOptions(method: 'POST', path: '/private-hires/requests', data: {
+        'departsAt': backend.leaves.toIso8601String(), 'passengers': 8, 'largeBags': 4, 'airConditioned': true, 'note': 'Breakfast',
+      }));
+      backend.answer();
+      for (final path in ['/full-van?$query', '/full-van/t1?$query', '/full-van/t1/book?$query', '/hire?$query', '/hire/r1', '/hire/r1/accept/q1', '/my-trips', '/bookings/b1/pay', '/bookings/b1', '/bookings/b1/tickets']) {
         await open(tester, language: language, location: path);
         expect(tester.takeException(), isNull, reason: '$language $path');
       }

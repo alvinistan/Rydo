@@ -5,6 +5,7 @@ import 'package:mobile_core/mobile_core.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../share/parts.dart' show Loaded, Panel;
+import '../hire/hire_requests.dart';
 import 'data.dart';
 import 'home_screen.dart';
 import 'parts.dart';
@@ -38,7 +39,7 @@ class BookedScreen extends StatelessWidget {
               children: [
                 const Icon(Icons.check_circle, size: 56, color: Colors.white),
                 Text(
-                  texts.bookedTitle,
+                  booking.type == BookingType.wholeVehicle ? texts.hireBooked : texts.bookedTitle,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
                 ),
               ],
@@ -50,6 +51,7 @@ class BookedScreen extends StatelessWidget {
             RouteLines.booking(booking),
             Text('${booking.vehicle}, ${booking.company}', style: const TextStyle(fontWeight: FontWeight.w600)),
             if ((booking.registrationNumber, booking.driver) case (final plate?, final driver?)) Text(texts.bookedVan(plate, driver)),
+            if (booking.type == BookingType.wholeVehicle) Line(texts.hireVan, texts.hirePeople('${booking.passengerCount}')),
             Line(texts.payTotal, Format.of(context).money(booking.fare), big: true),
             CancelTerms(booking.freeCancellationHours, booking.lateRefundPercent),
           ],
@@ -105,7 +107,7 @@ class TicketsScreen extends ConsumerWidget {
             RouteLines.booking(booking),
             if (person != null) ...[
               SizedBox(width: double.infinity, child: Line(texts.ticketPassenger, person.fullName)),
-              SizedBox(width: double.infinity, child: Line(texts.ticketSeat, person.seat, big: true)),
+              SizedBox(width: double.infinity, child: Line(texts.ticketSeat, person.seat ?? texts.hireVan, big: true)),
             ],
           ],
         ),
@@ -137,7 +139,10 @@ class MyTripsScreen extends ConsumerWidget {
             ]..sort((a, b) => a.departsAt.compareTo(b.departsAt));
             final past = bookings.where((booking) => !coming.contains(booking));
             return RefreshIndicator(
-              onRefresh: () => ref.refresh(bookingsProvider.future),
+              onRefresh: () {
+                ref.invalidate(hireRequestsProvider);
+                return ref.refresh(bookingsProvider.future);
+              },
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
@@ -146,6 +151,7 @@ class MyTripsScreen extends ConsumerWidget {
                     const SizedBox(height: 16),
                     FilledButton(onPressed: () => context.go('/'), child: Text(texts.goFind)),
                   ],
+                  const HireRequests(),
                   if (coming.isNotEmpty) Heading(texts.mineComing),
                   for (final booking in coming) _card(context, texts, booking),
                   if (past.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 24), child: Heading(texts.minePast)),
@@ -169,6 +175,7 @@ class MyTripsScreen extends ConsumerWidget {
       BookingStatus.cancelled => (texts.mineCancelled, AppColors.muted),
       _ => (texts.mineMissed, AppColors.muted),
     };
+    final van = booking.type == BookingType.wholeVehicle;
     final labels = booking.passengers.map((person) => person.seat).join(', ');
     return Padding(
       padding: const EdgeInsets.only(top: 12),
@@ -183,7 +190,7 @@ class MyTripsScreen extends ConsumerWidget {
           ),
           RouteLines.booking(booking),
           Text(
-            '${booking.passengers.length == 1 ? texts.seatOne(labels) : texts.seatMany(labels)} · ${booking.company}',
+            '${van ? texts.hireVan : booking.passengers.length == 1 ? texts.seatOne(labels) : texts.seatMany(labels)} · ${booking.company}',
             style: const TextStyle(color: AppColors.muted),
           ),
           if (payable) FilledButton(onPressed: () => context.push('/bookings/${booking.id}/pay'), child: Text(texts.minePay)),

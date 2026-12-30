@@ -10,15 +10,24 @@ const transferNotice = '2026-12';
 
 final placeProvider = FutureProvider.family<PlaceName, String>((ref, id) => ref.watch(apiProvider).places.getPlace(id: id), retry: (_, _) => null);
 
-/// Vans with a seat for everyone. Full vans for one group have their own section.
+Future<List<TripOffer>> _search(Ref ref, Search search) =>
+    ref.watch(apiProvider).trips.searchTrips(from: search.from, to: search.to, date: Format.isoDay(search.day), passengers: search.people);
+
+/// Vans with a seat for everyone.
 final offersProvider = FutureProvider.autoDispose.family<List<TripOffer>, Search>((ref, search) async {
-  final offers = await ref
-      .watch(apiProvider)
-      .trips
-      .searchTrips(from: search.from, to: search.to, date: Format.isoDay(search.day), passengers: search.people);
+  final offers = await _search(ref, search);
   return [
     for (final offer in offers)
       if (offer.seatPrice != null && offer.freeSeats >= search.people) offer,
+  ];
+}, retry: (_, _) => null);
+
+/// Whole vans with a fixed price for one group.
+final fullVansProvider = FutureProvider.autoDispose.family<List<TripOffer>, Search>((ref, search) async {
+  final offers = await _search(ref, search);
+  return [
+    for (final offer in offers)
+      if (offer.wholeVehiclePrice != null && offer.seats >= search.people) offer,
   ];
 }, retry: (_, _) => null);
 
@@ -53,4 +62,17 @@ final bookingProvider = FutureProvider.autoDispose.family<Booking, String>((ref,
 final ticketsProvider = FutureProvider.autoDispose.family<List<Ticket>, String>((ref, id) {
   _forThisPerson(ref);
   return ref.watch(apiProvider).tickets.listTickets(id: id);
+}, retry: (_, _) => null);
+
+final hireRequestsProvider = FutureProvider.autoDispose<List<HireRequest>>((ref) {
+  _forThisPerson(ref);
+  return ref.watch(apiProvider).fullVanHire.listHireRequests();
+}, retry: (_, _) => null);
+
+final hireRequestProvider = FutureProvider.autoDispose.family<HireRequest, String>((ref, id) {
+  _forThisPerson(ref);
+  // Owners may answer at any time.
+  final timer = Timer(const Duration(seconds: 15), ref.invalidateSelf);
+  ref.onDispose(timer.cancel);
+  return ref.watch(apiProvider).fullVanHire.getHireRequest(id: id);
 }, retry: (_, _) => null);

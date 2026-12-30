@@ -103,12 +103,13 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 
 ## Phase 10: Private hire
 
-- [ ] Requests and vehicle matching
-- [ ] Quotes and acceptance
-- [ ] Fixed and per-kilometre pricing
+- [x] Requests and vehicle matching
+- [x] Quotes and acceptance
+- [x] Fixed prices
+- [ ] Per-kilometre pricing and a minimum fare: in the first brief, but not in the approved screens
 - [ ] Extra charges with passenger approval
-- [ ] Full Van Hire section in the passenger apps
-- [ ] Pausing and withdrawing unsold seat trips (H1 to H4)
+- [x] Full Van Hire section in the passenger apps
+- [x] Pausing and withdrawing unsold seat trips (H1 to H4)
 - [ ] Scenario 13
 
 ## Phase 11: Booking engine
