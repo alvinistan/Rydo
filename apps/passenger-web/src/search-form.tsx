@@ -17,8 +17,10 @@ export function usePlace(id: string) {
   }).data;
 }
 
-/** Looks for seats, or for full vans when `page` is "/full-van". */
-export function SearchForm({ start, page = "/trips" }: { start?: Search; page?: "/trips" | "/full-van" }) {
+const buttons = { "/trips": "goFind", "/full-van": "hireFind", "/cars": "rideFind" } as const;
+
+/** Looks for van seats, full vans or shared cars. Each service has its own results on its own page. */
+export function SearchForm({ start, page = "/trips" }: { start?: Search; page?: keyof typeof buttons }) {
   const { t } = useTranslation();
   const { today } = useDates();
   const go = useNavigate();
@@ -67,7 +69,7 @@ export function SearchForm({ start, page = "/trips" }: { start?: Search; page?: 
         />
       </div>
       <Button type="submit" className="flex-[1_1_9rem]">
-        {t(page === "/trips" ? "goFind" : "hireFind")}
+        {t(buttons[page])}
       </Button>
       {checked && wrongPlaces && (
         <p role="alert" className="w-full text-sm text-danger">

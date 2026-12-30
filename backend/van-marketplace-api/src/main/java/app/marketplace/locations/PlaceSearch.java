@@ -47,6 +47,6 @@ class PlaceSearch {
     }
 
     private static List<PlaceView> views(JdbcClient.StatementSpec query) {
-        return query.query(Places.Place.class).stream().map(PlaceView::of).toList();
+        return query.query(Places.Place.class).list().stream().map(PlaceView::of).toList();
     }
 }

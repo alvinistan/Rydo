@@ -33,10 +33,10 @@ Built right after the rest of this phase, in the same pull request.
 
 | Check | Result |
 |---|---|
-| Backend on PostgreSQL and Redis | 213 passed, 10 of them for Full Van Hire |
-| Browser tests with the real backend and database | 27 passed, 2 of them for Full Van Hire |
-| Database design rules | 133 passed for vans, 97 for Car Sharing |
-| Android code | 29 passed, analysis clean. These use a stand-in for the server |
+| Backend on PostgreSQL and Redis | 228 passed together with Car Sharing, 12 of them for Full Van Hire |
+| Browser tests with the real backend and database | 28 passed, 2 of them for Full Van Hire |
+| Database design rules | 135 passed for vans, 98 for Car Sharing |
+| Android code | 30 passed, analysis clean. These use a stand-in for the server |
 
 The Full Van Hire part of the Android app has not been tried against the real server or on a real phone.
 

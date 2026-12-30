@@ -73,7 +73,7 @@ class TripRepository {
         return tripIds.isEmpty() ? Map.of() : jdbc.sql("""
                 SELECT id, trip_id, driver_id, status FROM trip_assignments
                 WHERE trip_id IN (:ids) AND status IN ('ASSIGNED','ACKNOWLEDGED','ON_TRIP','COMPLETED','PAUSED')
-                """).param("ids", tripIds).query(Assignment.class).stream().collect(Collectors.toMap(Assignment::tripId, a -> a));
+                """).param("ids", tripIds).query(Assignment.class).list().stream().collect(Collectors.toMap(Assignment::tripId, a -> a));
     }
 
     static OffsetDateTime time(Instant at) {

@@ -1,12 +1,13 @@
 import { Button, Card, Facts } from "@marketplace/design-system";
 import type { MessageKey } from "@marketplace/localization";
+import { amount } from "@marketplace/shared-types";
 import { api, Failure, Field, PlaceField, type Trip, type TripInput, useChange, useCompany, useDates, useMoney, useRoad, useVansForTrip, type VanChoice, Waiting } from "@marketplace/web-core";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { NoCompany } from "../no-company";
 import { StopsEditor } from "./stops-editor";
-import { amount, driverProblems, earnings, emptyForm, formOf, inputOf, timesOf, tripErrors, type TripForm, vanProblems } from "./trips";
+import { driverProblems, earnings, emptyForm, formOf, inputOf, timesOf, tripErrors, type TripForm, vanProblems } from "./trips";
 
 const modes = [
   ["FLEXIBLE", "tripBoth", "tripBothHelp"],

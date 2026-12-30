@@ -227,6 +227,41 @@ abstract class CompanySteps {
         return as(owner, post("/api/v1/vehicles/" + van + "/driver-assignments/" + role).content("{\"driverId\": \"%s\"}".formatted(driver)));
     }
 
+    /** A person who is approved to share cars and drives them. */
+    void approvedCarOwner(Person person) throws Exception {
+        as(person, post("/api/v1/owner").content("""
+                {"type": "INDIVIDUAL", "fullName": "Sivan Kumar", "identityNumber": "199012345678", "carSharingOnly": true}""")).andExpect(status().isCreated());
+        as(person, put("/api/v1/car-sharing/emergency-contact").content("{\"phone\": \"+94771234567\"}")).andExpect(status().isOk());
+        for (var type : List.of("IDENTITY_FRONT", "IDENTITY_BACK", "BANK_PROOF")) {
+            upload(person, "/api/v1/owner/documents?type=" + type, PNG).andExpect(status().isCreated());
+        }
+        as(person, post("/api/v1/owner/submit")).andExpect(status().isOk());
+        bank(person, "1234567890").andExpect(status().isCreated());
+        var driver = invite(person, person);
+        join(person);
+        driverPapers(person);
+        as(person, post("/api/v1/driver/submit")).andExpect(status().isOk());
+        as(person, post("/api/v1/car-sharing/owner/submit")).andExpect(status().isOk());
+        var id = companyId(person);
+        decide("owners", id, "{\"decision\": \"APPROVE\"}").andExpect(status().isOk());
+        approveDriver(driver).andExpect(status().isOk());
+        var account = jdbc.sql("SELECT id::text FROM owner_bank_accounts WHERE owner_id = ?::uuid").param(id).query(String.class).single();
+        decide("bank-accounts", account, "{\"approved\": true}").andExpect(status().isOk());
+        decide("car-sharing/owners", id, "{\"decision\": \"APPROVE\"}").andExpect(status().isOk());
+    }
+
+    /** A car with four passenger seats, of which this many may be shared. */
+    String approvedCar(Person person, int shared) throws Exception {
+        var car = vehicle(person, 4);
+        vehiclePapers(person, car);
+        photos(person, car);
+        as(person, post("/api/v1/vehicles/" + car + "/submit")).andExpect(status().isOk());
+        as(person, post("/api/v1/car-sharing/cars/" + car + "/submit")).andExpect(status().isOk());
+        decide("vehicles", car, approval(5, true, 4, waitingPapers("vehicles", car, "$.vehicle.documents"))).andExpect(status().isOk());
+        decide("car-sharing/cars", car, "{\"decision\": \"APPROVE\", \"maxSharedSeats\": %d}".formatted(shared)).andExpect(status().isOk());
+        return car;
+    }
+
     int waitingCompanies() throws Exception {
         return JsonPath.read(as(admin, get("/api/v1/admin/dashboard")).andExpect(status().isOk()).andReturn().getResponse().getContentAsString(), "$.companies.count");
     }

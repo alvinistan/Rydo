@@ -2362,4 +2362,304 @@ class TextsEn extends Texts {
 
   @override
   String get shareModelRefused => 'We cannot accept this model.';
+
+  @override
+  String get rideMine => 'Trips with my car';
+
+  @override
+  String get rideNew => 'Create a trip';
+
+  @override
+  String get rideClosedOwner =>
+      'Car Sharing is not open yet. Prepare your trips now and publish them when it opens.';
+
+  @override
+  String get rideNone => 'You have no trips yet.';
+
+  @override
+  String get rideWeekly => 'Weekly trips';
+
+  @override
+  String get rideWeeklyOne => 'Weekly trip';
+
+  @override
+  String get rideOften => 'How often?';
+
+  @override
+  String get rideOnce => 'One way';
+
+  @override
+  String get rideOnceHelp => 'Only this journey';
+
+  @override
+  String get rideReturn => 'With a return trip';
+
+  @override
+  String get rideReturnHelp => 'Two trips, booked separately';
+
+  @override
+  String get rideWeek => 'Every week';
+
+  @override
+  String get rideWeekHelp => 'The same days and time each week';
+
+  @override
+  String get rideBackDay => 'Return date';
+
+  @override
+  String get rideBackLeaves => 'Return leaves at';
+
+  @override
+  String get rideMonFri => 'Mon to Fri';
+
+  @override
+  String get rideSatSun => 'Sat and Sun';
+
+  @override
+  String get rideStops => 'Stops on the way';
+
+  @override
+  String rideStop(String number) {
+    return 'Stop $number';
+  }
+
+  @override
+  String get rideStopAdd => 'Add a stop';
+
+  @override
+  String get rideStopOn => 'People get on here';
+
+  @override
+  String get rideStopOff => 'People get off here';
+
+  @override
+  String get rideCar => 'Car';
+
+  @override
+  String get rideSeats => 'Seats you offer';
+
+  @override
+  String rideUpTo(String count) {
+    return 'Up to $count';
+  }
+
+  @override
+  String get rideDetour => 'Longest detour, km';
+
+  @override
+  String get rideBags => 'Bags for each person';
+
+  @override
+  String get rideBagKg => 'Weight of a bag, kg';
+
+  @override
+  String get rideWishes => 'Your wishes';
+
+  @override
+  String get rideOwnerWishes => 'The owner asks for';
+
+  @override
+  String get rideNoSmoking => 'No smoking';
+
+  @override
+  String get ridePets => 'Pets are welcome';
+
+  @override
+  String get rideQuiet => 'Quiet ride';
+
+  @override
+  String get rideWomen => 'Women passengers only';
+
+  @override
+  String get ridePrice => 'Your price for each seat';
+
+  @override
+  String get ridePriceHelp =>
+      'You decide the price. You can change it later, but paid seats keep their price.';
+
+  @override
+  String get rideNegotiable => 'Passengers can offer a lower price';
+
+  @override
+  String get ridePublished => 'Published';
+
+  @override
+  String get rideDraftHelp =>
+      'Passengers do not see this trip yet, and the car is not reserved.';
+
+  @override
+  String get rideEdit => 'Change the trip';
+
+  @override
+  String get rideSeatsSave => 'Change the seats';
+
+  @override
+  String get ridePriceSave => 'Change the price';
+
+  @override
+  String get rideSkip => 'Skip this day';
+
+  @override
+  String get rideSkipSure => 'Skip this day? You cannot bring it back.';
+
+  @override
+  String get rideSkipped => 'You skip this day';
+
+  @override
+  String get rideEnd => 'End the weekly trip';
+
+  @override
+  String get rideEndSure =>
+      'End this weekly trip? Its coming days go off sale.';
+
+  @override
+  String rideSeatsPrice(String count, String price) {
+    return '$count seats, $price each';
+  }
+
+  @override
+  String rideNotPublished(String reason) {
+    return 'Not published: $reason';
+  }
+
+  @override
+  String get errorRidePast => 'The departure is in the past.';
+
+  @override
+  String get errorRideClosed => 'Car Sharing is not open for this day yet.';
+
+  @override
+  String get errorRideOwner => 'You are not approved as a car owner yet.';
+
+  @override
+  String get errorRideCar => 'This car is not approved yet, or not in use.';
+
+  @override
+  String get errorRidePapers =>
+      'The insurance or revenue licence of the car ends before the trip does.';
+
+  @override
+  String get errorRideDriver => 'Your driving licence is not approved yet.';
+
+  @override
+  String get errorRideLicence =>
+      'Your driving licence ends before the trip does.';
+
+  @override
+  String get errorRideAway => 'You have a day off at that time.';
+
+  @override
+  String get errorRideBusy => 'You or this car have another trip at that time.';
+
+  @override
+  String get errorRideSeats => 'This car may not offer so many seats.';
+
+  @override
+  String get errorRideDetour => 'The detour is longer than allowed.';
+
+  @override
+  String get errorRideLow => 'The price is lower than allowed.';
+
+  @override
+  String get errorRideHigh => 'The price is higher than allowed.';
+
+  @override
+  String get errorRideBack => 'The way back starts after the arrival.';
+
+  @override
+  String get errorRideStops =>
+      'Check the stops. They go in the order of travel, each place once, and people get on or off there.';
+
+  @override
+  String errorRideNumber(String from, String to) {
+    return 'Enter a number from $from to $to.';
+  }
+
+  @override
+  String get errorRideCarNone => 'Choose a car.';
+
+  @override
+  String get errorRideUnregistered =>
+      'Send your registration as a car owner first.';
+
+  @override
+  String get rideTitle => 'Share a car on your route';
+
+  @override
+  String get rideFind => 'Find a car';
+
+  @override
+  String rideCount(String people, String count) {
+    return 'Cars with room for $people: $count';
+  }
+
+  @override
+  String get rideNoneFound => 'No cars with free seats on this day';
+
+  @override
+  String get rideNoneHelp => 'Try another day, or look for a van.';
+
+  @override
+  String get rideNoneFiltered => 'No car fits these filters';
+
+  @override
+  String get rideOffers => 'Takes price offers';
+
+  @override
+  String get rideClosedTitle => 'Car Sharing opens soon';
+
+  @override
+  String get rideClosedHelp => 'You cannot book a car yet.';
+
+  @override
+  String get rideVanInstead => 'Book a van seat instead';
+
+  @override
+  String rideSeatsLeft(String free, String count) {
+    return '$free of $count seats left';
+  }
+
+  @override
+  String get rideInCar => 'In the car';
+
+  @override
+  String rideSince(String date) {
+    return 'Shares since $date';
+  }
+
+  @override
+  String get rideCheckedByUs => 'Checked by us';
+
+  @override
+  String get rideCheckedList =>
+      'Identity, driving licence, vehicle insurance and revenue licence';
+
+  @override
+  String get ridePrivate =>
+      'This is a private car, not a taxi. The owner makes this journey anyway.';
+
+  @override
+  String rideBagsEach(String count) {
+    return '$count for each person';
+  }
+
+  @override
+  String rideBagsKg(String count, String kg) {
+    return '$count for each person, $kg kg each';
+  }
+
+  @override
+  String get rideLuggage => 'Luggage';
+
+  @override
+  String rideBackToAll(String day) {
+    return 'All cars on $day';
+  }
+
+  @override
+  String get rideBookingLater => 'Booking a car is not ready yet.';
+
+  @override
+  String get rideGone =>
+      'This trip cannot be booked any more. Look for another car.';
 }

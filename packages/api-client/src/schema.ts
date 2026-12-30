@@ -1101,6 +1101,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/car-sharing/owner/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My weekly trips with their next days */
+        get: operations["listCarTripPlans"];
+        put?: never;
+        /** Repeat a trip every week. Its next days go on sale at once */
+        post: operations["createCarTripPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/plans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One weekly trip */
+        get: operations["getCarTripPlan"];
+        /** Change a weekly trip and its coming days that nobody has asked for */
+        put: operations["updateCarTripPlan"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/plans/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End a weekly trip and take its coming days off sale */
+        post: operations["endCarTripPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/car-sharing/owner/submit": {
         parameters: {
             query?: never;
@@ -1118,6 +1171,144 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/car-sharing/owner/trip-choices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My cars with what stops each at this time, and the limits for a trip */
+        get: operations["getCarTripChoices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My trips: the last 90 days and all that are planned */
+        get: operations["listMyCarTrips"];
+        put?: never;
+        /** Write a trip as a draft, and the way back as a second one */
+        post: operations["createCarTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/trips/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of my trips */
+        get: operations["getMyCarTrip"];
+        /** Change a draft */
+        put: operations["updateCarTrip"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/trips/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a trip, or skip a day of a weekly trip */
+        post: operations["cancelCarTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/trips/{id}/price": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change the price for new bookings */
+        put: operations["changeCarTripPrice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/trips/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Show a draft to passengers. Reserves the car and the driver */
+        post: operations["publishCarTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/trips/{id}/seats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Offer more or fewer seats */
+        put: operations["changeCarTripSeats"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/trips/{id}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take a trip that nobody has asked for off sale, to change it */
+        post: operations["unpublishCarTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/car-sharing/status": {
         parameters: {
             query?: never;
@@ -1127,6 +1318,40 @@ export interface paths {
         };
         /** Whether Car Sharing is open */
         get: operations["getCarSharingStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shared cars that can be booked now, by time of pickup. Refused while Car Sharing is closed */
+        get: operations["searchCarTrips"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/trips/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One shared car for passengers, with its stops, seats and features */
+        get: operations["getCarOffer"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2504,6 +2729,83 @@ export interface components {
              */
             startsOn: string;
         };
+        CarFeature: {
+            /** Format: uuid */
+            id: string;
+            /** @description true, a number or a text */
+            value: string;
+        };
+        CarJourney: {
+            /**
+             * Format: int32
+             * @description The most that one bag may weigh
+             */
+            bagKg?: number;
+            /**
+             * Format: int32
+             * @description Bags for each person
+             */
+            bags?: number;
+            /** Format: int32 */
+            detourKm: number;
+            /** Format: uuid */
+            fromId: string;
+            /**
+             * Format: int32
+             * @description From departure to arrival
+             */
+            minutes: number;
+            /** @description Passengers can offer a lower price */
+            negotiable: boolean;
+            seatPrice: number;
+            /**
+             * Format: int32
+             * @description Seats on offer
+             */
+            seats: number;
+            stops: components["schemas"]["CarStopInput"][];
+            /** Format: uuid */
+            toId: string;
+            /** Format: uuid */
+            vehicleId: string;
+            wishes: ("NO_SMOKING" | "PETS_WELCOME" | "QUIET" | "WOMEN_ONLY")[];
+        };
+        CarOffer: {
+            airConditioned: boolean;
+            /** Format: int32 */
+            bagKg?: number;
+            /** Format: int32 */
+            bags?: number;
+            car: string;
+            dropoff: components["schemas"]["CarTripStop"];
+            /** Format: int32 */
+            freeSeats: number;
+            from: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            largeBags?: number;
+            negotiable: boolean;
+            owner: string;
+            /** @description Where and when this passenger gets on */
+            pickup: components["schemas"]["CarTripStop"];
+            seatPrice: number;
+            /** Format: int32 */
+            seats: number;
+            to: components["schemas"]["PlaceName"];
+            transmission?: string;
+            wishes: ("NO_SMOKING" | "PETS_WELCOME" | "QUIET" | "WOMEN_ONLY")[];
+            /** Format: int32 */
+            year?: number;
+        };
+        CarOfferDetail: {
+            features: components["schemas"]["CarFeature"][];
+            offer: components["schemas"]["CarOffer"];
+            /** Format: date */
+            ownerSince: string;
+            seats: components["schemas"]["CarSeat"][];
+            stops: components["schemas"]["CarTripStop"][];
+        };
         /** @description What Car Sharing adds to the company, its driver and its vehicles */
         CarOwner: {
             /** @description Cars that were sent for a check */
@@ -2563,6 +2865,20 @@ export interface components {
             /** Format: date-time */
             submittedAt: string;
         };
+        CarSeat: {
+            free: boolean;
+            label: string;
+            /** Format: int32 */
+            seatNo: number;
+        };
+        CarSeatPriceInput: {
+            negotiable: boolean;
+            seatPrice: number;
+        };
+        CarSeatsInput: {
+            /** Format: int32 */
+            seats: number;
+        };
         CarSharingApproval: {
             approvedBy: string;
             document: string;
@@ -2614,6 +2930,142 @@ export interface components {
         CarSharingStatus: {
             /** @description While false, nobody can search, publish or book. Car owners can already register. */
             open: boolean;
+        };
+        /** @description A place between the start and the end */
+        CarStopInput: {
+            dropoff: boolean;
+            /**
+             * Format: int32
+             * @description After the departure
+             */
+            minutes: number;
+            pickup: boolean;
+            /** Format: uuid */
+            placeId: string;
+        };
+        CarTrip: {
+            /** Format: date-time */
+            arrivesAt: string;
+            /** Format: int32 */
+            bagKg?: number;
+            /** Format: int32 */
+            bags?: number;
+            commissionPercent: number;
+            /** Format: date-time */
+            departsAt: string;
+            /** Format: int32 */
+            detourKm: number;
+            from: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int32
+             * @description The most that this trip may offer
+             */
+            mostSeats: number;
+            negotiable: boolean;
+            /**
+             * Format: uuid
+             * @description The weekly trip it belongs to
+             */
+            planId?: string;
+            /**
+             * @description Only for drafts
+             * @enum {string}
+             */
+            problem?: "IN_THE_PAST" | "CLOSED" | "OWNER_NOT_APPROVED" | "CAR_NOT_APPROVED" | "CAR_PAPERS_END" | "DRIVER_NOT_APPROVED" | "LICENCE_ENDS" | "DRIVER_AWAY" | "BUSY" | "TOO_MANY_SEATS" | "DETOUR_TOO_LONG" | "PRICE_TOO_LOW" | "PRICE_TOO_HIGH";
+            reference: string;
+            registrationNumber: string;
+            /**
+             * Format: uuid
+             * @description The outward trip, when this is the way back
+             */
+            returnOfId?: string;
+            seatPrice: number;
+            /**
+             * Format: int32
+             * @description Seats on offer
+             */
+            seats: number;
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLISHED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+            /** @description With the start and the end */
+            stops: components["schemas"]["CarTripStop"][];
+            to: components["schemas"]["PlaceName"];
+            vehicle: string;
+            /** Format: uuid */
+            vehicleId: string;
+            wishes: ("NO_SMOKING" | "PETS_WELCOME" | "QUIET" | "WOMEN_ONLY")[];
+        };
+        CarTripChoices: {
+            cars: components["schemas"]["SharedCarChoice"][];
+            commissionPercent: number;
+            /** @description Empty without a limit */
+            highestPrice?: number;
+            /** @description Empty without a limit */
+            lowestPrice?: number;
+            /** Format: int32 */
+            mostDetourKm: number;
+        };
+        CarTripInput: {
+            /** Format: date-time */
+            departsAt: string;
+            journey: components["schemas"]["CarJourney"];
+        };
+        CarTripPlan: {
+            active: boolean;
+            /** @description The next days */
+            days: components["schemas"]["CarTripPlanDay"][];
+            /** Format: date */
+            endsOn?: string;
+            /** Format: uuid */
+            id: string;
+            journey: components["schemas"]["CarJourney"];
+            leaves: string;
+            /** @description All places of the journey */
+            places: components["schemas"]["PlaceName"][];
+            /** Format: date */
+            startsOn: string;
+            vehicle: string;
+            weekdays: number[];
+        };
+        CarTripPlanDay: {
+            /** Format: date */
+            date: string;
+            /**
+             * @description Why it is not on sale
+             * @enum {string}
+             */
+            problem?: "IN_THE_PAST" | "CLOSED" | "OWNER_NOT_APPROVED" | "CAR_NOT_APPROVED" | "CAR_PAPERS_END" | "DRIVER_NOT_APPROVED" | "LICENCE_ENDS" | "DRIVER_AWAY" | "BUSY" | "TOO_MANY_SEATS" | "DETOUR_TOO_LONG" | "PRICE_TOO_LOW" | "PRICE_TOO_HIGH";
+            /** Format: int32 */
+            seats?: number;
+            /** @enum {string} */
+            status?: "DRAFT" | "PUBLISHED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+            /**
+             * Format: uuid
+             * @description Missing when the day has no trip yet
+             */
+            tripId?: string;
+        };
+        CarTripPlanInput: {
+            /** Format: date */
+            endsOn?: string;
+            journey: components["schemas"]["CarJourney"];
+            /** @example 07:00 */
+            leaves: string;
+            /** Format: date */
+            startsOn: string;
+            /** @description 1 is Monday */
+            weekdays: number[];
+        };
+        CarTripStop: {
+            /** Format: date-time */
+            at: string;
+            dropoff: boolean;
+            /** Format: uuid */
+            id: string;
+            pickup: boolean;
+            place: components["schemas"]["PlaceName"];
         };
         Charge: {
             amount: number;
@@ -3066,6 +3518,16 @@ export interface components {
             /** @example Toyota Aqua, 2015 */
             model: string;
         };
+        NewCarTrip: {
+            /** Format: date-time */
+            departsAt: string;
+            journey: components["schemas"]["CarJourney"];
+            /**
+             * Format: date-time
+             * @description Also writes the way back, as a trip of its own
+             */
+            returnsAt?: string;
+        };
         NewService: {
             /** Format: uuid */
             fromId: string;
@@ -3340,6 +3802,19 @@ export interface components {
              * @description Passenger seats confirmed in that check
              */
             verifiedSeats?: number;
+        };
+        SharedCarChoice: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            mostSeats: number;
+            /**
+             * @description Also when the driver has another trip at that time
+             * @enum {string}
+             */
+            problem?: "IN_THE_PAST" | "CLOSED" | "OWNER_NOT_APPROVED" | "CAR_NOT_APPROVED" | "CAR_PAPERS_END" | "DRIVER_NOT_APPROVED" | "LICENCE_ENDS" | "DRIVER_AWAY" | "BUSY" | "TOO_MANY_SEATS" | "DETOUR_TOO_LONG" | "PRICE_TOO_LOW" | "PRICE_TOO_HIGH";
+            registrationNumber: string;
+            title: string;
         };
         SharedCarDecisionInput: {
             /** @enum {string} */
@@ -5533,6 +6008,118 @@ export interface operations {
             };
         };
     };
+    listCarTripPlans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTripPlan"][];
+                };
+            };
+        };
+    };
+    createCarTripPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarTripPlanInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTripPlan"];
+                };
+            };
+        };
+    };
+    getCarTripPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTripPlan"];
+                };
+            };
+        };
+    };
+    updateCarTripPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarTripPlanInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTripPlan"];
+                };
+            };
+        };
+    };
+    endCarTripPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     submitMyCarSharing: {
         parameters: {
             query?: never;
@@ -5553,6 +6140,239 @@ export interface operations {
             };
         };
     };
+    getCarTripChoices: {
+        parameters: {
+            query: {
+                departsAt: string;
+                arrivesAt: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTripChoices"];
+                };
+            };
+        };
+    };
+    listMyCarTrips: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTrip"][];
+                };
+            };
+        };
+    };
+    createCarTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewCarTrip"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTrip"][];
+                };
+            };
+        };
+    };
+    getMyCarTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTrip"];
+                };
+            };
+        };
+    };
+    updateCarTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarTripInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTrip"];
+                };
+            };
+        };
+    };
+    cancelCarTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTrip"];
+                };
+            };
+        };
+    };
+    changeCarTripPrice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarSeatPriceInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTrip"];
+                };
+            };
+        };
+    };
+    publishCarTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTrip"];
+                };
+            };
+        };
+    };
+    changeCarTripSeats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarSeatsInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTrip"];
+                };
+            };
+        };
+    };
+    unpublishCarTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTrip"];
+                };
+            };
+        };
+    };
     getCarSharingStatus: {
         parameters: {
             query?: never;
@@ -5569,6 +6389,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CarSharingStatus"];
+                };
+            };
+        };
+    };
+    searchCarTrips: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                date: string;
+                passengers?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarOffer"][];
+                };
+            };
+        };
+    };
+    getCarOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarOfferDetail"];
                 };
             };
         };

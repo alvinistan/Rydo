@@ -1,10 +1,11 @@
 import { Button, Panel, Pill, type PillTone } from "@marketplace/design-system";
 import type { MessageKey } from "@marketplace/localization";
+import { amount } from "@marketplace/shared-types";
 import { api, type Charge, chargeKinds, Failure, Field, useChange, useMoney, Waiting } from "@marketplace/web-core";
 import { useQuery } from "@tanstack/react-query";
 import { type SyntheticEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { amount, tripErrors } from "./trips";
+import { tripErrors } from "./trips";
 
 const states = {
   PENDING_APPROVAL: ["extraAsked", "wait"],

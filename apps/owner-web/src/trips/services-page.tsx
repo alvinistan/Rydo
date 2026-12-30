@@ -1,4 +1,5 @@
 import { Button, Card, cn, Panel, Pill } from "@marketplace/design-system";
+import { amount } from "@marketplace/shared-types";
 import { api, Failure, Field, PlaceField, type Service, type ServicePlan, useChange, useCompany, useDates, usePlaceName, useRoad, useServices, useVehicles, Waiting } from "@marketplace/web-core";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,7 +8,6 @@ import { NoCompany } from "../no-company";
 import { dayProblems, firstTrip, formOfService, newService, planOf, serviceErrors, type ServiceForm, weekdayNumbers } from "./services";
 import { StopsEditor } from "./stops-editor";
 import { SeatsSold } from "./trip-table";
-import { amount } from "./trips";
 
 export function ServicesPage() {
   const { t } = useTranslation();

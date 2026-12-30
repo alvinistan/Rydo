@@ -10,6 +10,7 @@ import 'exports.dart'
         CarSharingClient,
         CarSharingAdminClient,
         CarSharingOwnerClient,
+        CarSharingTripsClient,
         CompaniesAdminClient,
         ConfigurationClient,
         DailyServicesClient,
@@ -56,6 +57,8 @@ final class MarketplaceApi {
       clients.CarSharingAdminClient(_client);
   late final clients.CarSharingOwnerClient carSharingOwner =
       clients.CarSharingOwnerClient(_client);
+  late final clients.CarSharingTripsClient carSharingTrips =
+      clients.CarSharingTripsClient(_client);
   late final clients.CompaniesAdminClient companiesAdmin =
       clients.CompaniesAdminClient(_client);
   late final clients.ConfigurationClient configuration =

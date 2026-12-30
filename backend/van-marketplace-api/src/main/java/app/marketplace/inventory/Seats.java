@@ -159,7 +159,7 @@ public class Seats {
                 SELECT trip_id, count(*) AS total, count(*) FILTER (WHERE now_state = 'AVAILABLE') AS free,
                        count(*) FILTER (WHERE now_state = 'HELD') AS held, count(*) FILTER (WHERE now_state = 'BOOKED') AS booked
                 FROM (SELECT s.trip_id, %s AS now_state %s WHERE s.trip_id IN (:ids)) x GROUP BY trip_id
-                """.formatted(STATE, FROM)).param("ids", tripIds).query(Counts.class).stream().collect(Collectors.toMap(Counts::tripId, counts -> counts));
+                """.formatted(STATE, FROM)).param("ids", tripIds).query(Counts.class).list().stream().collect(Collectors.toMap(Counts::tripId, counts -> counts));
     }
 
     private static ApiException sold() {

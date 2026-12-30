@@ -49,7 +49,7 @@ class Tickets {
             throw new ApiException(HttpStatus.NOT_FOUND, "BOOKING_NOT_FOUND", "There is no such booking.");
         }
         return jdbc.sql("SELECT id, reference, seat_no::int AS seat_no, status FROM tickets WHERE booking_id = ? ORDER BY seat_no").param(bookingId)
-                .query(Row.class).stream().map(row -> new TicketDto.View(row.reference(), row.seatNo(), token(row.id()), row.status())).toList();
+                .query(Row.class).list().stream().map(row -> new TicketDto.View(row.reference(), row.seatNo(), token(row.id()), row.status())).toList();
     }
 
     /** What the QR code says. It can be made again only with the key of the server, so it need not be stored. */

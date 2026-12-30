@@ -68,7 +68,7 @@ public class Accounts implements AccountStatus {
         }
         return jdbc.sql("SELECT id, coalesce(full_name, email, '') AS name FROM users WHERE id IN (:ids)").param("ids", ids)
                 .query((row, n) -> Map.entry(row.getObject("id", UUID.class), row.getString("name")))
-                .stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+                .list().stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     Account update(UUID id, String fullName, String locale) {

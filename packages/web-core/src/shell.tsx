@@ -1,8 +1,8 @@
 import { languageNames, type MessageKey } from "@marketplace/localization";
 import { isLanguage, LANGUAGES } from "@marketplace/shared-types";
 import { cn, MessagePage } from "@marketplace/design-system";
-import { useQueryClient } from "@tanstack/react-query";
-import { type ReactElement, useEffect } from "react";
+import { type Query, useQueryClient } from "@tanstack/react-query";
+import { type ReactElement, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet } from "react-router";
 import { useConfig } from "./backend";
@@ -34,9 +34,17 @@ export function Shell({ appName, layout, navigation, gate }: ShellProps) {
   const queries = useQueryClient();
   const closed = gate !== undefined && session !== "in";
 
+  const before = useRef(session);
+
   useEffect(() => {
-    // The next person at this computer must not see what was loaded before.
-    if (session === "out") queries.removeQueries({ predicate: ({ queryKey }) => !openData.has(queryKey[0]) });
+    // The next person at this computer must not see what was loaded before. A visitor who never logged in has loaded nothing personal.
+    if (session === "out" && before.current === "in") {
+      const predicate = ({ queryKey }: Query) => !openData.has(queryKey[0]);
+      queries.removeQueries({ predicate, type: "inactive" });
+      // A page that stays open has to load again. Removing its data would leave it waiting for ever.
+      void queries.resetQueries({ predicate, type: "active" });
+    }
+    before.current = session;
   }, [session, queries]);
 
   useEffect(() => {

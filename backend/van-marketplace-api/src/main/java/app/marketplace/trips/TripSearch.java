@@ -110,7 +110,7 @@ class TripSearch {
             return List.of();
         }
         var ids = matches.stream().map(Match::tripId).toList();
-        var found = jdbc.sql(TripRepository.SELECT + "WHERE t.id IN (:ids)").param("ids", ids).query(Trip.class).stream()
+        var found = jdbc.sql(TripRepository.SELECT + "WHERE t.id IN (:ids)").param("ids", ids).query(Trip.class).list().stream()
                 .collect(Collectors.toMap(Trip::id, trip -> trip));
         var stops = trips.stops(ids);
         var counts = seats.counts(ids);

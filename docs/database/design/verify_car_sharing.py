@@ -328,6 +328,7 @@ for price in (4400, 4900):
 check("P8 the owner can lower and raise the price, and a booked seat keeps its own",
       root.execute("SELECT t.seat_price,b.seat_price FROM cs_trips t JOIN cs_bookings b ON b.trip_id=t.id WHERE b.id=%s", (held,)).fetchone() == (4900, 4500))
 refused("P9 seats, car and route cannot change after publishing", "only the price can change", lambda c: c.execute("UPDATE cs_trips SET distance_m=1 WHERE id=%s", (s,)))
+refused("P10 a trip that somebody booked cannot become a draft again", "already asked for this trip", lambda c: c.execute("UPDATE cs_trips SET status='DRAFT' WHERE id=%s", (s,)))
 
 print("Negotiation")
 q = Owner(); t = publish(draft(q, 0)); a = person()

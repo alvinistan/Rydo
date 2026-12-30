@@ -359,7 +359,7 @@ public class Vehicles {
 
     private Map<UUID, String> features(UUID id) {
         return jdbc.sql("SELECT feature_id, value FROM vehicle_feature_values WHERE vehicle_id = ?").param(id)
-                .query((row, n) -> Map.entry(row.getObject(1, UUID.class), row.getString(2))).stream()
+                .query((row, n) -> Map.entry(row.getObject(1, UUID.class), row.getString(2))).list().stream()
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
@@ -374,7 +374,7 @@ public class Vehicles {
     }
 
     private Set<PhotoView> photos(UUID id) {
-        return jdbc.sql("SELECT view_type FROM vehicle_images WHERE vehicle_id = ?").param(id).query(String.class).stream()
+        return jdbc.sql("SELECT view_type FROM vehicle_images WHERE vehicle_id = ?").param(id).query(String.class).list().stream()
                 .map(PhotoView::valueOf).collect(Collectors.toCollection(() -> EnumSet.noneOf(PhotoView.class)));
     }
 

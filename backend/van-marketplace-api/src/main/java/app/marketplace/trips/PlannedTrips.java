@@ -159,7 +159,7 @@ public class PlannedTrips {
     @Transactional(readOnly = true)
     public List<Day> days(Plan plan, List<LocalDate> running) {
         var found = jdbc.sql(TripRepository.SELECT + "WHERE t.scheduled_service_id = ? AND t.departs_at > now()").param(plan.serviceId())
-                .query(Trip.class).stream().collect(Collectors.toMap(Trip::serviceDate, Function.identity()));
+                .query(Trip.class).list().stream().collect(Collectors.toMap(Trip::serviceDate, Function.identity()));
         var counts = seats.counts(found.values().stream().map(Trip::id).toList());
         return Stream.concat(running.stream(), found.keySet().stream()).distinct().sorted().flatMap(date -> {
             var trip = found.get(date);

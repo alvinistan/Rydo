@@ -255,6 +255,7 @@ CREATE TABLE cs_trips (
   negotiable boolean NOT NULL DEFAULT true,
   max_detour_km numeric(5,1) NOT NULL DEFAULT 0 CHECK (max_detour_km >= 0),
   luggage_per_passenger smallint CHECK (luggage_per_passenger >= 0),
+  luggage_kg smallint CHECK (luggage_kg > 0),
   preferences jsonb NOT NULL DEFAULT '{}',
   status text NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT','PUBLISHED','IN_PROGRESS','COMPLETED','CANCELLED')),
   started_at timestamptz, completed_at timestamptz,
@@ -269,7 +270,8 @@ CREATE TABLE cs_trips (
 CREATE INDEX cs_trips_search_idx ON cs_trips (origin_id, destination_id, departs_at) WHERE status = 'PUBLISHED';
 CREATE INDEX cs_trips_owner_idx ON cs_trips (owner_id, departs_at);
 COMMENT ON TABLE cs_trips IS 'One dated journey of one private car. Locking this row serializes bookings of the trip.';
-COMMENT ON COLUMN cs_trips.shared_seats IS 'Seats on offer, without the driver.';
+COMMENT ON COLUMN cs_trips.shared_seats IS 'Passenger seats that the car may share. The owner keeps some of them back by blocking them in cs_trip_seats, also while the trip is on sale.';
+COMMENT ON COLUMN cs_trips.luggage_kg IS 'The most that one bag may weigh.';
 COMMENT ON COLUMN cs_trips.seat_price IS 'What the owner asks for each seat. The owner decides it.';
 COMMENT ON COLUMN cs_trips.return_of_id IS 'The outward trip, when this is the way back.';
 
@@ -296,9 +298,12 @@ BEGIN
     END IF;
     RETURN NEW;
   END IF;
-  IF NEW.status <> OLD.status AND (OLD.status, NEW.status) NOT IN (('DRAFT','PUBLISHED'),('DRAFT','CANCELLED'),
+  IF NEW.status <> OLD.status AND (OLD.status, NEW.status) NOT IN (('DRAFT','PUBLISHED'),('DRAFT','CANCELLED'),('PUBLISHED','DRAFT'),
      ('PUBLISHED','IN_PROGRESS'),('PUBLISHED','CANCELLED'),('IN_PROGRESS','COMPLETED')) THEN
     RAISE EXCEPTION 'a trip cannot go from % to %', OLD.status, NEW.status USING ERRCODE = 'restrict_violation';
+  END IF;
+  IF OLD.status = 'PUBLISHED' AND NEW.status = 'DRAFT' AND (EXISTS (SELECT 1 FROM cs_bookings WHERE trip_id = NEW.id) OR EXISTS (SELECT 1 FROM cs_offers WHERE trip_id = NEW.id)) THEN
+    RAISE EXCEPTION 'somebody has already asked for this trip' USING ERRCODE = 'restrict_violation';
   END IF;
   IF OLD.status <> 'DRAFT' AND ((NEW.owner_id, NEW.vehicle_id, NEW.driver_id, NEW.origin_id, NEW.destination_id, NEW.shared_seats, NEW.distance_m)
      IS DISTINCT FROM (OLD.owner_id, OLD.vehicle_id, OLD.driver_id, OLD.origin_id, OLD.destination_id, OLD.shared_seats, OLD.distance_m) OR (OLD.status <> 'PUBLISHED' AND NEW.seat_price <> OLD.seat_price)) THEN

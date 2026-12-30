@@ -104,6 +104,9 @@ marketplace:
   scheduled-services:
     # How many days ahead the trips of daily services go on sale.
     days-ahead: ${SERVICE_DAYS_AHEAD:30}
+  car-sharing:
+    # How many days ahead the trips of weekly shared journeys go on sale.
+    days-ahead: ${CAR_SHARING_DAYS_AHEAD:28}
   brand:
     name: ${BRAND_NAME:Rydo}
     # Each website carries the logo from the folder brand.

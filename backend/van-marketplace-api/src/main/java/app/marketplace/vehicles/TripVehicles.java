@@ -22,7 +22,7 @@ public class TripVehicles {
     /** @param onSale approved and in use. The papers are a separate question, because they depend on the day. */
     public record TripVehicle(
             UUID id, UUID ownerId, String registrationNumber, String brand, String title, String roofType, UUID categoryId, boolean airConditioned, Integer luggagePieces,
-            String luggageNote, UUID layoutId, boolean onSale, List<UUID> features) {}
+            String luggageNote, UUID layoutId, boolean onSale, List<UUID> features, Integer year, String transmission) {}
 
     public record Seat(String label, int row, int column, boolean ladies, boolean closed) {}
 
@@ -56,22 +56,30 @@ public class TripVehicles {
                 """).param(layoutId).query(Seat.class).list();
     }
 
+    /** What the owner entered about the features: true, a number or a text, by feature. */
+    public Map<UUID, String> featureValues(UUID vehicleId) {
+        return jdbc.sql("SELECT feature_id, value FROM vehicle_feature_values WHERE vehicle_id = ? AND value <> 'false'").param(vehicleId)
+                .query((row, n) -> Map.entry(row.getObject(1, UUID.class), row.getString(2))).list().stream()
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
     /** Who usually drives the vehicle at this moment: PRIMARY or BACKUP by driver. */
     public Map<UUID, String> usualDrivers(UUID vehicleId, Instant at) {
         return jdbc.sql("SELECT driver_id, assignment_role FROM vehicle_driver_assignments WHERE vehicle_id = ? AND effective @> ?")
                 .params(vehicleId, OffsetDateTime.ofInstant(at, ZoneOffset.UTC))
-                .query((row, n) -> Map.entry(row.getObject(1, UUID.class), row.getString(2))).stream()
+                .query((row, n) -> Map.entry(row.getObject(1, UUID.class), row.getString(2))).list().stream()
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     private List<TripVehicle> load(String where, Object value) {
         record Row(
                 UUID id, UUID ownerId, UUID variantId, String registrationNumber, String roofType, UUID categoryId, boolean airConditioned, Integer luggagePieces,
-                String luggageCapacityNote, UUID layoutId, boolean onSale) {}
+                String luggageCapacityNote, UUID layoutId, boolean onSale, Integer year, String transmission) {}
         var rows = jdbc.sql("""
                 SELECT v.id, v.owner_id, v.variant_id, v.registration_number, v.roof_type, v.category_id, v.air_conditioned, v.luggage_pieces::int AS luggage_pieces,
                        v.luggage_capacity_note, l.id AS layout_id,
-                       v.verification_status = 'VERIFIED' AND v.operating_status = 'ACTIVE' AS on_sale
+                       v.verification_status = 'VERIFIED' AND v.operating_status = 'ACTIVE' AS on_sale,
+                       v.manufacture_year::int AS year, v.transmission
                 FROM vehicles v JOIN vehicle_seat_layouts l ON l.vehicle_id = v.id AND l.is_current WHERE\s""" + where + " ORDER BY v.created_at")
                 .param("value", value).query(Row.class).list();
         if (rows.isEmpty()) {
@@ -80,10 +88,10 @@ public class TripVehicles {
         var models = catalogue.models(rows.stream().map(Row::variantId).collect(Collectors.toSet()));
         var features = jdbc.sql("SELECT vehicle_id, feature_id FROM vehicle_feature_values WHERE vehicle_id IN (:ids) AND value <> 'false'")
                 .param("ids", rows.stream().map(Row::id).toList())
-                .query((row, n) -> Map.entry(row.getObject(1, UUID.class), row.getObject(2, UUID.class))).stream()
+                .query((row, n) -> Map.entry(row.getObject(1, UUID.class), row.getObject(2, UUID.class))).list().stream()
                 .collect(Collectors.groupingBy(Map.Entry::getKey, Collectors.mapping(Map.Entry::getValue, Collectors.toList())));
         return rows.stream().map(r -> new TripVehicle(
                 r.id, r.ownerId, r.registrationNumber, models.get(r.variantId).brand(), models.get(r.variantId).title(), r.roofType, r.categoryId, r.airConditioned, r.luggagePieces,
-                r.luggageCapacityNote, r.layoutId, r.onSale, features.getOrDefault(r.id, List.of()))).toList();
+                r.luggageCapacityNote, r.layoutId, r.onSale, features.getOrDefault(r.id, List.of()), r.year, r.transmission)).toList();
     }
 }

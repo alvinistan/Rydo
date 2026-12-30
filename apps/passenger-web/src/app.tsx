@@ -13,6 +13,12 @@ import { MyTripsPage } from "./my-trips-page";
 import { PayPage } from "./pay-page";
 import { ResultsPage } from "./results-page";
 import { TripPage } from "./trip-page";
+import { CarOfferPage } from "./rides/car-offer-page";
+import { CarsPage } from "./rides/cars-page";
+import { MyRidesPage } from "./rides/my-rides-page";
+import { NewRidePage } from "./rides/ride-form";
+import { RidePage } from "./rides/ride-page";
+import { WeeklyPage } from "./rides/weekly-page";
 import { AboutPage } from "./share/about-page";
 import { CarPage } from "./share/car-page";
 import { FeaturesPage } from "./share/features-page";
@@ -46,6 +52,12 @@ export const passengerApp: WebApp = {
     { path: "/bookings/:id/extras/:chargeId", element: own(<ExtraPage />) },
     { path: "/bookings/:id", element: own(<BookingPage />) },
     { path: "/my-trips", element: own(<MyTripsPage />) },
+    { path: "/cars", element: <CarsPage /> },
+    { path: "/cars/:id", element: <CarOfferPage /> },
+    { path: "/share-your-car/trips", element: own(<MyRidesPage />) },
+    { path: "/share-your-car/trips/new", element: own(<NewRidePage />) },
+    { path: "/share-your-car/trips/:id", element: own(<RidePage />) },
+    { path: "/share-your-car/weekly/:id", element: own(<WeeklyPage />) },
     { path: "/share-your-car", element: <SharePage /> },
     { path: "/share-your-car/about", element: own(<AboutPage />) },
     { path: "/share-your-car/licence", element: own(<LicencePage />) },

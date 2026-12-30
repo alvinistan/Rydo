@@ -61,7 +61,7 @@ public class Drivers {
     }
 
     public Map<UUID, Driver> byId(Collection<UUID> ids) {
-        return ids.isEmpty() ? Map.of() : jdbc.sql(SELECT + "WHERE d.id IN (:ids)").param("ids", ids).query(Drivers::driver).stream()
+        return ids.isEmpty() ? Map.of() : jdbc.sql(SELECT + "WHERE d.id IN (:ids)").param("ids", ids).query(Drivers::driver).list().stream()
                 .collect(Collectors.toMap(Driver::id, driver -> driver));
     }
 

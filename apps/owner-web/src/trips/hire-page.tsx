@@ -1,12 +1,13 @@
 import { Button, Card, cn, Facts, Panel, Pill, type PillTone } from "@marketplace/design-system";
 import type { MessageKey } from "@marketplace/localization";
 import type { components } from "@marketplace/api-client";
+import { amount } from "@marketplace/shared-types";
 import { api, Failure, Field, useChange, useCompany, useDates, useMoney, usePlaceName, Waiting } from "@marketplace/web-core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type SyntheticEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NoCompany } from "../no-company";
-import { amount, shares, tripErrors } from "./trips";
+import { shares, tripErrors } from "./trips";
 
 type Lead = components["schemas"]["HireRequest"];
 type Quote = components["schemas"]["HireQuote"];

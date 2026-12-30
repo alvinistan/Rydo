@@ -386,7 +386,7 @@ public class Bookings {
                 FROM booking_passengers p LEFT JOIN booking_seats s ON s.passenger_id = p.id AND s.released_at IS NULL
                 LEFT JOIN trip_seats t ON t.trip_id = s.trip_id AND t.seat_no = s.seat_no
                 WHERE p.booking_id IN (:ids) ORDER BY s.seat_no
-                """).param("ids", bookings).query(Person.class).stream().collect(Collectors.groupingBy(Person::bookingId));
+                """).param("ids", bookings).query(Person.class).list().stream().collect(Collectors.groupingBy(Person::bookingId));
     }
 
     private List<View> views(List<Row> rows) {
