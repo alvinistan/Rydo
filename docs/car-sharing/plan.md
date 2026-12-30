@@ -165,7 +165,7 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 
 - An offer names a number of seats and a price for each. The passenger picks the exact seats when paying, and only that many.
 - Accepting names the price that the person saw. If the other side changed it in the meantime, the server refuses.
-- An offer ends by itself when the time to answer is over, when the trip leaves or is cancelled, or when the admin's rules no longer allow offers. A passenger can have 10 open offers and make 3 for one trip.
+- An offer ends by itself when the time to answer is over or when the trip is cancelled. A passenger can have 10 open offers and make 3 for one trip.
 - The other side gets an SMS for every step. SMS is pending until a provider is set up.
 - An owner sees "Passenger" instead of a name when the passenger has not given a name yet.
 - Blocking a person and the admin's list of offers are not built yet. They come with phases 8 and 9.
