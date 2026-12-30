@@ -2,7 +2,7 @@
 
 The third booking service, next to Seat Reservation and Full Van Hire. Private car owners offer the free seats of a journey they make anyway. Requirements: message of the project owner, 30 December 2026.
 
-**Status:** Phases 1 to 3 work from database to screen on the website: approvals, opening and settings, registration of car owners and their cars, and publishing, repeating and finding trips. Registration also works in the Android app; trips do not yet. Nobody can book a shared car yet. Car Sharing stays closed until [both approvals](legal-and-providers.md) are recorded and an admin opens it.
+**Status:** Phases 1 to 3 work from database to screen, on the website and in the Android app: approvals, opening and settings, registration of car owners and their cars, and publishing, repeating and finding trips. The Android app was tried against the real server, not yet on a real phone. Nobody can book a shared car yet. Car Sharing stays closed until [both approvals](legal-and-providers.md) are recorded and an admin opens it.
 
 **Decided by the project owner on 30 December 2026:** the car owner sets the price of a seat, and passengers can offer less. There is no cost sharing and no cost calculation. The normal vehicle insurance is enough to register a car. Passengers and owners see nothing about the approvals.
 
@@ -136,7 +136,7 @@ Live positions reach passengers over the shared WebSocket.
 |---|---|---|---|
 | 1 Database and architecture | Tested design, module, negotiation rules, admin settings | | **Done now.** Migrations follow with their base tables |
 | 2 Registration and checks | Approvals and opening, owner, cars, admin approval | Owner and admin | **Done**, website and Android app |
-| 3 Trips and search | Create, repeat, return trip, search by place and date | Owner and passenger | **Done on the website.** Android app next |
+| 3 Trips and search | Create, repeat, return trip, search by place and date | Owner and passenger | **Done**, website and Android app |
 | 4 Seats and booking | Seat hold, booking, tickets, expiry | Passenger | After phase 3, with a test payment |
 | 5 Negotiation and prices | Offers, answers, history | Passenger and owner | After phase 4 |
 | 6 Payment and payouts | Real payments, refunds, earnings, statements | All | After main phase 12 |

@@ -1,0 +1,61 @@
+import 'package:mobile_core/mobile_core.dart';
+
+/// Why a trip cannot go on sale.
+String problemText(Texts texts, String problem) => switch (problem) {
+  'IN_THE_PAST' => texts.errorRidePast,
+  'CLOSED' => texts.errorRideClosed,
+  'OWNER_NOT_APPROVED' => texts.errorRideOwner,
+  'CAR_NOT_APPROVED' => texts.errorRideCar,
+  'CAR_PAPERS_END' => texts.errorRidePapers,
+  'DRIVER_NOT_APPROVED' => texts.errorRideDriver,
+  'LICENCE_ENDS' => texts.errorRideLicence,
+  'DRIVER_AWAY' => texts.errorRideAway,
+  'BUSY' => texts.errorRideBusy,
+  'TOO_MANY_SEATS' => texts.errorRideSeats,
+  'DETOUR_TOO_LONG' => texts.errorRideDetour,
+  'PRICE_TOO_LOW' => texts.errorRideLow,
+  'PRICE_TOO_HIGH' => texts.errorRideHigh,
+  _ => texts.errorBody,
+};
+
+/// The same codes as in apps/passenger-web/src/rides/rides.ts.
+String rideErrorText(Texts texts, Object error) {
+  const refused = 'CAR_TRIP_';
+  return switch (errorCode(error)) {
+    final code? when code.startsWith(refused) => problemText(texts, code.substring(refused.length)),
+    'CAR_SHARING_CLOSED' => texts.rideClosedTitle,
+    'TRIP_NOT_ON_SALE' => texts.rideGone,
+    'RETURN_TOO_EARLY' => texts.errorRideBack,
+    'STOPS_WRONG' => texts.errorRideStops,
+    'TIMES_WRONG' => texts.errorTripTimes,
+    'SAME_PLACE' => texts.errorTripSamePlace,
+    'PLACE_UNKNOWN' => texts.errorTripPlace,
+    'TRIP_STATUS_WRONG' || 'TRIP_NOT_POSSIBLE' => texts.errorTripChanged,
+    'TRIP_NOT_FOUND' || 'PLAN_NOT_FOUND' => texts.notFoundTitle,
+    'VEHICLE_NOT_FOUND' => texts.errorRideCarNone,
+    'SERVICE_DATES_WRONG' => texts.errorServiceDates,
+    'REGISTRATION_INCOMPLETE' || 'NO_COMPANY' => texts.errorRideUnregistered,
+    _ => errorText(texts, error),
+  };
+}
+
+const wishList = CarJourneyWishesItem.values;
+
+String wishText(Texts texts, String wish) => switch (wish) {
+  'NO_SMOKING' => texts.rideNoSmoking,
+  'PETS_WELCOME' => texts.ridePets,
+  'QUIET' => texts.rideQuiet,
+  _ => texts.rideWomen,
+};
+
+String wishesText(Texts texts, Iterable<String> wishes) =>
+    wishes.isEmpty ? texts.ownNone : wishes.map((wish) => wishText(texts, wish)).join(', ');
+
+/// "1 for each person, 20 kg each"
+String luggageText(Texts texts, int? bags, int? kg) => switch ((bags ?? 0, kg)) {
+  (0, _) => texts.ownNone,
+  (final bags, null) => texts.rideBagsEach('$bags'),
+  (final bags, final kg?) => texts.rideBagsKg('$bags', '$kg'),
+};
+
+String carName(CarOffer offer) => offer.year == null ? offer.car : '${offer.car}, ${offer.year}';
