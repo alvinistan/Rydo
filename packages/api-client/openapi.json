@@ -1,6 +1,198 @@
 {
   "components" : {
     "schemas" : {
+      "AdminDashboard" : {
+        "description" : "What waits for an admin",
+        "properties" : {
+          "bankAccounts" : {
+            "$ref" : "#/components/schemas/WaitingChecks"
+          },
+          "companies" : {
+            "$ref" : "#/components/schemas/WaitingChecks"
+          },
+          "drivers" : {
+            "$ref" : "#/components/schemas/WaitingChecks"
+          },
+          "vehicles" : {
+            "$ref" : "#/components/schemas/WaitingChecks"
+          }
+        },
+        "required" : [ "bankAccounts", "companies", "drivers", "vehicles" ],
+        "type" : "object"
+      },
+      "Bank" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "name" ],
+        "type" : "object"
+      },
+      "BankAccount" : {
+        "properties" : {
+          "bankCode" : {
+            "type" : "string"
+          },
+          "bankName" : {
+            "type" : "string"
+          },
+          "branchCode" : {
+            "type" : "string"
+          },
+          "branchName" : {
+            "type" : "string"
+          },
+          "holderName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lastDigits" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "sentAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "PENDING", "VERIFIED", "REJECTED", "REPLACED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "bankCode", "bankName", "branchCode", "branchName", "holderName", "id", "lastDigits", "sentAt", "status" ],
+        "type" : "object"
+      },
+      "BankAccountCheck" : {
+        "properties" : {
+          "accountNumber" : {
+            "type" : "string"
+          },
+          "alsoUsedBy" : {
+            "description" : "Other companies with the same account",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "bankName" : {
+            "type" : "string"
+          },
+          "branchCode" : {
+            "type" : "string"
+          },
+          "branchName" : {
+            "type" : "string"
+          },
+          "company" : {
+            "type" : "string"
+          },
+          "companyId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "fullName" : {
+            "type" : "string"
+          },
+          "holderName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "sentAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "accountNumber", "alsoUsedBy", "bankName", "branchCode", "branchName", "company", "companyId", "fullName", "holderName", "id", "sentAt", "status" ],
+        "type" : "object"
+      },
+      "BankAccountDecisionInput" : {
+        "properties" : {
+          "approved" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "description" : "Needed when it is not approved",
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "approved" ],
+        "type" : "object"
+      },
+      "BankAccountInput" : {
+        "properties" : {
+          "accountNumber" : {
+            "pattern" : "[0-9]{5,20}",
+            "type" : "string"
+          },
+          "bankCode" : {
+            "pattern" : "[0-9]{4}",
+            "type" : "string"
+          },
+          "branchCode" : {
+            "description" : "Three digits, printed in the bank book",
+            "pattern" : "[0-9]{3}",
+            "type" : "string"
+          },
+          "branchName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "holderName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "accountNumber", "bankCode", "branchCode", "branchName", "holderName" ],
+        "type" : "object"
+      },
+      "BankAccountSummary" : {
+        "properties" : {
+          "bankName" : {
+            "type" : "string"
+          },
+          "company" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lastDigits" : {
+            "type" : "string"
+          },
+          "sentAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "bankName", "company", "id", "lastDigits", "sentAt", "status" ],
+        "type" : "object"
+      },
       "BusinessRule" : {
         "properties" : {
           "changedBy" : {
@@ -79,6 +271,593 @@
           }
         },
         "required" : [ "changes", "scope", "startsOn" ],
+        "type" : "object"
+      },
+      "CheckHistoryEntry" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "decidedBy" : {
+            "type" : "string"
+          },
+          "fromStatus" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "toStatus" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "at", "toStatus" ],
+        "type" : "object"
+      },
+      "Company" : {
+        "properties" : {
+          "address" : {
+            "type" : "string"
+          },
+          "bankAccounts" : {
+            "description" : "The newest first, without old ones",
+            "items" : {
+              "$ref" : "#/components/schemas/BankAccount"
+            },
+            "type" : "array"
+          },
+          "businessName" : {
+            "type" : "string"
+          },
+          "businessRegistrationNumber" : {
+            "type" : "string"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "documents" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Document"
+            },
+            "type" : "array"
+          },
+          "fullName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "message" : {
+            "description" : "What the last check said",
+            "type" : "string"
+          },
+          "missing" : {
+            "description" : "Papers that are still needed",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "PENDING", "MORE_INFO", "VERIFIED", "REJECTED", "SUSPENDED" ],
+            "type" : "string"
+          },
+          "town" : {
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "INDIVIDUAL", "BUSINESS" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "bankAccounts", "displayName", "documents", "fullName", "id", "missing", "phone", "status", "type" ],
+        "type" : "object"
+      },
+      "CompanyCheck" : {
+        "properties" : {
+          "address" : {
+            "type" : "string"
+          },
+          "bankAccounts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BankAccount"
+            },
+            "type" : "array"
+          },
+          "businessRegistrationNumber" : {
+            "type" : "string"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "documents" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Document"
+            },
+            "type" : "array"
+          },
+          "fullName" : {
+            "type" : "string"
+          },
+          "history" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CheckHistoryEntry"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "identityNumber" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "town" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "address", "bankAccounts", "displayName", "documents", "fullName", "history", "id", "identityNumber", "phone", "status", "town", "type" ],
+        "type" : "object"
+      },
+      "CompanyDecisionInput" : {
+        "properties" : {
+          "decision" : {
+            "enum" : [ "APPROVE", "MORE_INFO", "REJECT", "SUSPEND", "RESTORE" ],
+            "type" : "string"
+          },
+          "message" : {
+            "description" : "Sent to the company. Needed for all but APPROVE and RESTORE",
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "refusedDocuments" : {
+            "description" : "Papers that must be sent again",
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "decision" ],
+        "type" : "object"
+      },
+      "CompanyInput" : {
+        "properties" : {
+          "address" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "businessName" : {
+            "description" : "Shown to passengers. Without it, the full name is shown",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "businessRegistrationNumber" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "fullName" : {
+            "description" : "As on the identity card",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "identityNumber" : {
+            "example" : "199012345678",
+            "pattern" : "[0-9]{9}[VX]|[0-9]{12}",
+            "type" : "string"
+          },
+          "town" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "INDIVIDUAL", "BUSINESS" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "address", "fullName", "identityNumber", "town", "type" ],
+        "type" : "object"
+      },
+      "CompanySummary" : {
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "town" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "displayName", "id", "phone", "status", "town", "type" ],
+        "type" : "object"
+      },
+      "Document" : {
+        "properties" : {
+          "contentType" : {
+            "type" : "string"
+          },
+          "expiresOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "sentAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "PENDING", "ACCEPTED", "REJECTED", "EXPIRED" ],
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "contentType", "id", "sentAt", "status", "type" ],
+        "type" : "object"
+      },
+      "Driver" : {
+        "properties" : {
+          "canDrive" : {
+            "description" : "May be put on a trip that is sold today",
+            "type" : "boolean"
+          },
+          "fullName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "joined" : {
+            "description" : "The person has signed in with this number",
+            "type" : "boolean"
+          },
+          "leave" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DriverLeave"
+            },
+            "type" : "array"
+          },
+          "licenceExpiresOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "self" : {
+            "description" : "The owner drives",
+            "type" : "boolean"
+          },
+          "state" : {
+            "enum" : [ "AVAILABLE", "UNAVAILABLE", "SUSPENDED", "INACTIVE" ],
+            "type" : "string"
+          },
+          "verificationStatus" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "canDrive", "fullName", "id", "joined", "leave", "phone", "self", "state", "verificationStatus" ],
+        "type" : "object"
+      },
+      "DriverCheck" : {
+        "properties" : {
+          "company" : {
+            "type" : "string"
+          },
+          "companyId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "documents" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Document"
+            },
+            "type" : "array"
+          },
+          "fullName" : {
+            "type" : "string"
+          },
+          "history" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CheckHistoryEntry"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "licenceClass" : {
+            "type" : "string"
+          },
+          "licenceExpiresOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "licenceNumber" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "renewal" : {
+            "type" : "boolean"
+          },
+          "state" : {
+            "enum" : [ "AVAILABLE", "UNAVAILABLE", "SUSPENDED", "INACTIVE" ],
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "verificationStatus" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "company", "companyId", "documents", "fullName", "history", "id", "phone", "renewal", "state", "verificationStatus" ],
+        "type" : "object"
+      },
+      "DriverDecisionInput" : {
+        "properties" : {
+          "acceptedDocuments" : {
+            "description" : "Papers that the admin has looked at and accepts",
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "decision" : {
+            "enum" : [ "APPROVE", "MORE_INFO", "REJECT", "SUSPEND", "RESTORE" ],
+            "type" : "string"
+          },
+          "licenceClass" : {
+            "description" : "For APPROVE: the classes printed on the licence",
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "licenceExpiresOn" : {
+            "description" : "For APPROVE: the date printed on the licence",
+            "format" : "date",
+            "type" : "string"
+          },
+          "message" : {
+            "description" : "Sent to the driver. Needed for all but APPROVE and RESTORE",
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "refusedDocuments" : {
+            "description" : "Papers that must be sent again",
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "decision" ],
+        "type" : "object"
+      },
+      "DriverInvitation" : {
+        "properties" : {
+          "fullName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "phone" : {
+            "example" : "+94771234567",
+            "pattern" : "\\+947[0-9]{8}",
+            "type" : "string"
+          }
+        },
+        "required" : [ "fullName", "phone" ],
+        "type" : "object"
+      },
+      "DriverLeave" : {
+        "properties" : {
+          "from" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "to" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "from", "id", "to" ],
+        "type" : "object"
+      },
+      "DriverLeaveInput" : {
+        "description" : "Both days are included",
+        "properties" : {
+          "from" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "reason" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "to" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "from", "to" ],
+        "type" : "object"
+      },
+      "DriverProfile" : {
+        "properties" : {
+          "company" : {
+            "type" : "string"
+          },
+          "documents" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Document"
+            },
+            "type" : "array"
+          },
+          "fullName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "joined" : {
+            "description" : "False until the driver has sent their details once",
+            "type" : "boolean"
+          },
+          "leave" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DriverLeave"
+            },
+            "type" : "array"
+          },
+          "licenceClass" : {
+            "type" : "string"
+          },
+          "licenceExpiresOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "licenceNumber" : {
+            "type" : "string"
+          },
+          "message" : {
+            "description" : "What the last check said",
+            "type" : "string"
+          },
+          "missing" : {
+            "description" : "Papers that are still needed",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "state" : {
+            "enum" : [ "AVAILABLE", "UNAVAILABLE", "SUSPENDED", "INACTIVE" ],
+            "type" : "string"
+          },
+          "verificationStatus" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "company", "documents", "fullName", "id", "joined", "leave", "missing", "phone", "state", "verificationStatus" ],
+        "type" : "object"
+      },
+      "DriverProfileInput" : {
+        "properties" : {
+          "fullName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "licenceNumber" : {
+            "example" : "B1234567",
+            "pattern" : "[A-Z0-9]{5,15}",
+            "type" : "string"
+          }
+        },
+        "required" : [ "fullName", "licenceNumber" ],
+        "type" : "object"
+      },
+      "DriverSummary" : {
+        "properties" : {
+          "company" : {
+            "type" : "string"
+          },
+          "fullName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "licenceExpiresOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "renewal" : {
+            "description" : "New papers of an approved driver",
+            "type" : "boolean"
+          },
+          "state" : {
+            "enum" : [ "AVAILABLE", "UNAVAILABLE", "SUSPENDED", "INACTIVE" ],
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "verificationStatus" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "company", "fullName", "id", "renewal", "state", "verificationStatus" ],
         "type" : "object"
       },
       "LoginCodeCheck" : {
@@ -199,6 +978,16 @@
         "required" : [ "fullName", "locale" ],
         "type" : "object"
       },
+      "OperatingStatusInput" : {
+        "properties" : {
+          "status" : {
+            "enum" : [ "ACTIVE", "UNAVAILABLE" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "status" ],
+        "type" : "object"
+      },
       "PublicConfig" : {
         "properties" : {
           "brandName" : {
@@ -240,6 +1029,21 @@
         },
         "type" : "object"
       },
+      "SeatLayoutInput" : {
+        "description" : "The driver sits in row 1, column 4",
+        "properties" : {
+          "seats" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VehicleSeatInput"
+            },
+            "maxItems" : 60,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "seats" ],
+        "type" : "object"
+      },
       "StaffLoginRequest" : {
         "properties" : {
           "code" : {
@@ -259,6 +1063,148 @@
           }
         },
         "required" : [ "email", "password" ],
+        "type" : "object"
+      },
+      "Vehicle" : {
+        "properties" : {
+          "airConditioned" : {
+            "type" : "boolean"
+          },
+          "bodyType" : {
+            "type" : "string"
+          },
+          "canTravel" : {
+            "description" : "Approved, in use and with valid insurance and revenue licence today",
+            "type" : "boolean"
+          },
+          "categoryId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "colour" : {
+            "type" : "string"
+          },
+          "companyId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "declaredSeats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "documentSeats" : {
+            "description" : "What the registration shows, without the driver",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "documents" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Document"
+            },
+            "type" : "array"
+          },
+          "drivers" : {
+            "description" : "Main and backup drivers, also earlier ones",
+            "items" : {
+              "$ref" : "#/components/schemas/VehicleDriver"
+            },
+            "type" : "array"
+          },
+          "features" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "type" : "object"
+          },
+          "fuelType" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "luggageNote" : {
+            "type" : "string"
+          },
+          "luggagePieces" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "manufactureYear" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "message" : {
+            "description" : "What the last check said",
+            "type" : "string"
+          },
+          "missingDocuments" : {
+            "description" : "Papers that are still needed",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "modelCode" : {
+            "type" : "string"
+          },
+          "operatingStatus" : {
+            "enum" : [ "ACTIVE", "UNAVAILABLE", "SUSPENDED", "RETIRED" ],
+            "type" : "string"
+          },
+          "photos" : {
+            "items" : {
+              "enum" : [ "FRONT", "BACK", "LEFT", "RIGHT", "INSIDE_FRONT", "INSIDE_SEATS" ],
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "registrationNumber" : {
+            "type" : "string"
+          },
+          "renewal" : {
+            "description" : "New papers of an approved vehicle wait for a check",
+            "type" : "boolean"
+          },
+          "roofType" : {
+            "type" : "string"
+          },
+          "seats" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VehicleSeat"
+            },
+            "type" : "array"
+          },
+          "submittedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "transmission" : {
+            "type" : "string"
+          },
+          "variant" : {
+            "type" : "string"
+          },
+          "variantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "verificationStatus" : {
+            "enum" : [ "DRAFT", "PENDING", "MORE_INFO", "VERIFIED", "REJECTED" ],
+            "type" : "string"
+          },
+          "verifiedSeats" : {
+            "description" : "Confirmed by an admin. Never more are sold",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "airConditioned", "canTravel", "categoryId", "companyId", "declaredSeats", "documents", "drivers", "features", "id", "manufactureYear", "missingDocuments", "operatingStatus", "photos", "registrationNumber", "renewal", "seats", "title", "variant", "variantId", "verificationStatus" ],
         "type" : "object"
       },
       "VehicleBrand" : {
@@ -411,6 +1357,129 @@
         "required" : [ "active", "code", "maxPassengerSeats", "minPassengerSeats", "name", "sortOrder" ],
         "type" : "object"
       },
+      "VehicleCheck" : {
+        "properties" : {
+          "company" : {
+            "type" : "string"
+          },
+          "history" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CheckHistoryEntry"
+            },
+            "type" : "array"
+          },
+          "vehicle" : {
+            "$ref" : "#/components/schemas/Vehicle"
+          }
+        },
+        "required" : [ "company", "history", "vehicle" ],
+        "type" : "object"
+      },
+      "VehicleDecisionInput" : {
+        "properties" : {
+          "acceptedDocuments" : {
+            "description" : "Papers that the admin has looked at and accepts",
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "decision" : {
+            "enum" : [ "APPROVE", "MORE_INFO", "REJECT", "SUSPEND", "RESTORE" ],
+            "type" : "string"
+          },
+          "message" : {
+            "description" : "Sent to the company. Needed for all but APPROVE and RESTORE",
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "printedNumberCountsDriver" : {
+            "description" : "Whether the printed number counts the driver",
+            "type" : "boolean"
+          },
+          "printedSeats" : {
+            "description" : "For the first approval: the number printed on the registration",
+            "format" : "int32",
+            "maximum" : 61,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "refusedDocuments" : {
+            "description" : "Papers that must be sent again",
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "verifiedSeats" : {
+            "description" : "For the first approval: passenger seats that may be sold, without the driver",
+            "format" : "int32",
+            "maximum" : 60,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "decision" ],
+        "type" : "object"
+      },
+      "VehicleDriver" : {
+        "properties" : {
+          "canDrive" : {
+            "type" : "boolean"
+          },
+          "current" : {
+            "description" : "Between the two dates now",
+            "type" : "boolean"
+          },
+          "driverId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "from" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string"
+          },
+          "until" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "canDrive", "current", "driverId", "from", "id", "name", "role" ],
+        "type" : "object"
+      },
+      "VehicleDriverInput" : {
+        "properties" : {
+          "driverId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "from" : {
+            "description" : "The first day. Without it, from now",
+            "format" : "date",
+            "type" : "string"
+          },
+          "until" : {
+            "description" : "The last day, for a backup driver",
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "driverId" ],
+        "type" : "object"
+      },
       "VehicleFeature" : {
         "properties" : {
           "active" : {
@@ -480,6 +1549,70 @@
         "required" : [ "active", "code", "group", "name", "valueType" ],
         "type" : "object"
       },
+      "VehicleInput" : {
+        "properties" : {
+          "airConditioned" : {
+            "type" : "boolean"
+          },
+          "colour" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "features" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "description" : "Feature id and value. The value is true for features without a number or text",
+            "type" : "object"
+          },
+          "fuelType" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "luggageNote" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "luggagePieces" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "manufactureYear" : {
+            "format" : "int32",
+            "maximum" : 2100,
+            "minimum" : 1950,
+            "type" : "integer"
+          },
+          "passengerSeats" : {
+            "description" : "From the registration, without the driver",
+            "format" : "int32",
+            "maximum" : 60,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "registrationNumber" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "transmission" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "variantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "airConditioned", "features", "manufactureYear", "passengerSeats", "registrationNumber", "variantId" ],
+        "type" : "object"
+      },
       "VehicleModel" : {
         "properties" : {
           "active" : {
@@ -535,6 +1668,89 @@
           }
         },
         "required" : [ "active", "aliases", "brandId", "name" ],
+        "type" : "object"
+      },
+      "VehicleSeat" : {
+        "properties" : {
+          "column" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "row" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "column", "kind", "label", "row" ],
+        "type" : "object"
+      },
+      "VehicleSeatInput" : {
+        "properties" : {
+          "column" : {
+            "format" : "int32",
+            "maximum" : 4,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "kind" : {
+            "enum" : [ "NORMAL", "LADIES", "CLOSED" ],
+            "type" : "string"
+          },
+          "row" : {
+            "format" : "int32",
+            "maximum" : 20,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "column", "kind", "row" ],
+        "type" : "object"
+      },
+      "VehicleSummary" : {
+        "properties" : {
+          "company" : {
+            "type" : "string"
+          },
+          "declaredSeats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "operatingStatus" : {
+            "type" : "string"
+          },
+          "registrationNumber" : {
+            "type" : "string"
+          },
+          "renewal" : {
+            "description" : "New papers of an approved vehicle",
+            "type" : "boolean"
+          },
+          "submittedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "verificationStatus" : {
+            "type" : "string"
+          },
+          "verifiedSeats" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "company", "declaredSeats", "id", "operatingStatus", "registrationNumber", "renewal", "title", "verificationStatus" ],
         "type" : "object"
       },
       "VehicleVariant" : {
@@ -645,6 +1861,20 @@
         },
         "required" : [ "active", "capacityStatus", "codeVerified", "modelId", "name" ],
         "type" : "object"
+      },
+      "WaitingChecks" : {
+        "properties" : {
+          "count" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "oldest" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "count" ],
+        "type" : "object"
       }
     }
   },
@@ -654,6 +1884,123 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/v1/admin/bank-accounts" : {
+      "get" : {
+        "operationId" : "listBankAccounts",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/BankAccountSummary"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Bank accounts, those that wait for a check first",
+        "tags" : [ "Companies, admin" ]
+      }
+    },
+    "/api/v1/admin/bank-accounts/{id}" : {
+      "get" : {
+        "operationId" : "getBankAccountCheck",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BankAccountCheck"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A bank account with its full number. Each look is recorded",
+        "tags" : [ "Companies, admin" ]
+      }
+    },
+    "/api/v1/admin/bank-accounts/{id}/decision" : {
+      "post" : {
+        "operationId" : "decideBankAccount",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BankAccountDecisionInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BankAccountCheck"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Approve or refuse a bank account",
+        "tags" : [ "Companies, admin" ]
+      }
+    },
+    "/api/v1/admin/bank-accounts/{id}/proof" : {
+      "get" : {
+        "operationId" : "openBankProof",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The photo of the bank book",
+        "tags" : [ "Companies, admin" ]
+      }
+    },
     "/api/v1/admin/business-rules" : {
       "get" : {
         "operationId" : "listBusinessRules",
@@ -725,6 +2072,283 @@
         },
         "summary" : "Cancel a planned rule, or end a running rule for one service",
         "tags" : [ "Business rules, admin" ]
+      }
+    },
+    "/api/v1/admin/dashboard" : {
+      "get" : {
+        "operationId" : "getAdminDashboard",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminDashboard"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "How many checks wait, and since when",
+        "tags" : [ "Dashboard, admin" ]
+      }
+    },
+    "/api/v1/admin/drivers" : {
+      "get" : {
+        "operationId" : "listDriverChecks",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/DriverSummary"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Drivers of all companies, those that wait for a check first",
+        "tags" : [ "Drivers" ]
+      }
+    },
+    "/api/v1/admin/drivers/{id}" : {
+      "get" : {
+        "operationId" : "getDriverCheck",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DriverCheck"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "All details of a driver. Each look is recorded",
+        "tags" : [ "Drivers" ]
+      }
+    },
+    "/api/v1/admin/drivers/{id}/decision" : {
+      "post" : {
+        "operationId" : "decideDriver",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DriverDecisionInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DriverCheck"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Approve, ask for more, reject, suspend or restore",
+        "tags" : [ "Drivers" ]
+      }
+    },
+    "/api/v1/admin/drivers/{id}/documents/{documentId}" : {
+      "get" : {
+        "operationId" : "openCheckedDriverDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "documentId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A paper of a driver",
+        "tags" : [ "Drivers" ]
+      }
+    },
+    "/api/v1/admin/owners" : {
+      "get" : {
+        "operationId" : "listCompanies",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CompanySummary"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Companies, those that wait for a check first",
+        "tags" : [ "Companies, admin" ]
+      }
+    },
+    "/api/v1/admin/owners/{id}" : {
+      "get" : {
+        "operationId" : "getCompanyCheck",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CompanyCheck"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "All details of a company. Each look is recorded",
+        "tags" : [ "Companies, admin" ]
+      }
+    },
+    "/api/v1/admin/owners/{id}/decision" : {
+      "post" : {
+        "operationId" : "decideCompany",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CompanyDecisionInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CompanyCheck"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Approve, ask for more, reject, suspend or restore",
+        "tags" : [ "Companies, admin" ]
+      }
+    },
+    "/api/v1/admin/owners/{id}/documents/{documentId}" : {
+      "get" : {
+        "operationId" : "openCheckedCompanyDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "documentId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A paper of a company",
+        "tags" : [ "Companies, admin" ]
       }
     },
     "/api/v1/admin/vehicle-catalogue" : {
@@ -1081,6 +2705,168 @@
         "tags" : [ "Vehicle catalogue, admin" ]
       }
     },
+    "/api/v1/admin/vehicles" : {
+      "get" : {
+        "operationId" : "listVehicleChecks",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/VehicleSummary"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Vehicles of all companies, those that wait for a check first",
+        "tags" : [ "Vehicle checks, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicles/{id}" : {
+      "get" : {
+        "operationId" : "getVehicleCheck",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleCheck"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "All details of a vehicle. Each look is recorded",
+        "tags" : [ "Vehicle checks, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicles/{id}/decision" : {
+      "post" : {
+        "operationId" : "decideVehicle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleDecisionInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleCheck"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Approve with the confirmed seats, ask for more, reject, suspend or restore",
+        "tags" : [ "Vehicle checks, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicles/{id}/documents/{documentId}" : {
+      "get" : {
+        "operationId" : "openCheckedVehicleDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "documentId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A paper of a vehicle",
+        "tags" : [ "Vehicle checks, admin" ]
+      }
+    },
+    "/api/v1/admin/vehicles/{id}/images/{view}" : {
+      "get" : {
+        "operationId" : "openCheckedVehiclePhoto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "view",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "FRONT", "BACK", "LEFT", "RIGHT", "INSIDE_FRONT", "INSIDE_SEATS" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A photo of a vehicle",
+        "tags" : [ "Vehicle checks, admin" ]
+      }
+    },
     "/api/v1/auth/login" : {
       "post" : {
         "description" : "Send email and password first. The answer asks for a code, or gives the secret to set up an authenticator app. Then send all three.",
@@ -1273,6 +3059,322 @@
         "tags" : [ "Configuration" ]
       }
     },
+    "/api/v1/driver/documents" : {
+      "post" : {
+        "operationId" : "addDriverDocument",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "LICENCE_FRONT", "LICENCE_BACK", "PHOTO", "OTHER" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "expiresOn",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Document"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Send a paper: JPEG, PNG or PDF, up to 10 MB. LICENCE_FRONT needs its end date",
+        "tags" : [ "Drivers" ]
+      }
+    },
+    "/api/v1/driver/documents/{id}" : {
+      "get" : {
+        "operationId" : "openDriverDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One of my own papers",
+        "tags" : [ "Drivers" ]
+      }
+    },
+    "/api/v1/driver/profile" : {
+      "get" : {
+        "operationId" : "getDriverProfile",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DriverProfile"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Me as a driver, or the invitation to my number. 404 NOT_A_DRIVER without one",
+        "tags" : [ "Drivers" ]
+      },
+      "put" : {
+        "operationId" : "saveDriverProfile",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DriverProfileInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DriverProfile"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Join the company, or change my details before they are checked",
+        "tags" : [ "Drivers" ]
+      }
+    },
+    "/api/v1/driver/submit" : {
+      "post" : {
+        "operationId" : "submitDriver",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DriverProfile"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Send my papers for checking",
+        "tags" : [ "Drivers" ]
+      }
+    },
+    "/api/v1/drivers" : {
+      "get" : {
+        "operationId" : "listDrivers",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Driver"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The drivers of my company",
+        "tags" : [ "Drivers" ]
+      },
+      "post" : {
+        "operationId" : "inviteDriver",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DriverInvitation"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Driver"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a driver by mobile number. The owner may add their own number",
+        "tags" : [ "Drivers" ]
+      }
+    },
+    "/api/v1/drivers/{id}" : {
+      "delete" : {
+        "operationId" : "removeDriver",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "The driver no longer works for my company",
+        "tags" : [ "Drivers" ]
+      },
+      "get" : {
+        "operationId" : "getDriver",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Driver"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One driver of my company",
+        "tags" : [ "Drivers" ]
+      }
+    },
+    "/api/v1/drivers/{id}/availability" : {
+      "post" : {
+        "operationId" : "addDriverLeave",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DriverLeaveInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Driver"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Days on which the driver is away",
+        "tags" : [ "Drivers" ]
+      }
+    },
+    "/api/v1/drivers/{id}/availability/{leaveId}" : {
+      "delete" : {
+        "operationId" : "removeDriverLeave",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "leaveId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Driver"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The driver is there on these days after all",
+        "tags" : [ "Drivers" ]
+      }
+    },
     "/api/v1/me" : {
       "get" : {
         "operationId" : "getMe",
@@ -1317,6 +3419,222 @@
         },
         "summary" : "Change the own name and language",
         "tags" : [ "My account" ]
+      }
+    },
+    "/api/v1/owner" : {
+      "get" : {
+        "operationId" : "getCompany",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Company"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My company, its papers and bank accounts. 404 NO_COMPANY before registration",
+        "tags" : [ "My company" ]
+      },
+      "post" : {
+        "operationId" : "registerCompany",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CompanyInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Company"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Register a company, or yourself with a van",
+        "tags" : [ "My company" ]
+      },
+      "put" : {
+        "operationId" : "updateCompany",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CompanyInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Company"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change the details before they are checked",
+        "tags" : [ "My company" ]
+      }
+    },
+    "/api/v1/owner/bank-accounts" : {
+      "post" : {
+        "operationId" : "addBankAccount",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BankAccountInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Company"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Send a bank account for checking. Send a BANK_PROOF paper first",
+        "tags" : [ "My company" ]
+      }
+    },
+    "/api/v1/owner/banks" : {
+      "get" : {
+        "operationId" : "listBanks",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Bank"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Banks that payouts can go to",
+        "tags" : [ "My company" ]
+      }
+    },
+    "/api/v1/owner/documents" : {
+      "post" : {
+        "operationId" : "addCompanyDocument",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "IDENTITY_FRONT", "IDENTITY_BACK", "BUSINESS_REGISTRATION", "ADDRESS_PROOF", "BANK_PROOF", "OTHER" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Document"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Send a paper: JPEG, PNG or PDF, up to 10 MB",
+        "tags" : [ "My company" ]
+      }
+    },
+    "/api/v1/owner/documents/{id}" : {
+      "get" : {
+        "operationId" : "openCompanyDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One of my own papers",
+        "tags" : [ "My company" ]
+      }
+    },
+    "/api/v1/owner/submit" : {
+      "post" : {
+        "operationId" : "submitCompany",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Company"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Send the company for checking",
+        "tags" : [ "My company" ]
       }
     },
     "/api/v1/vehicle-catalogue/brands" : {
@@ -1452,6 +3770,538 @@
         },
         "summary" : "Model codes and variants, by model or by search words",
         "tags" : [ "Vehicle catalogue" ]
+      }
+    },
+    "/api/v1/vehicles" : {
+      "get" : {
+        "operationId" : "listVehicles",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Vehicle"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The vehicles of my company",
+        "tags" : [ "Vehicles" ]
+      },
+      "post" : {
+        "operationId" : "addVehicle",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Vehicle"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Register a vehicle. It starts with a usual seat layout",
+        "tags" : [ "Vehicles" ]
+      }
+    },
+    "/api/v1/vehicles/{id}" : {
+      "delete" : {
+        "operationId" : "retireVehicle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "The vehicle was sold or is no longer used",
+        "tags" : [ "Vehicles" ]
+      },
+      "get" : {
+        "operationId" : "getVehicle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Vehicle"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One vehicle of my company",
+        "tags" : [ "Vehicles" ]
+      },
+      "put" : {
+        "operationId" : "updateVehicle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Vehicle"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change the details. After approval, model, number, year and seats are fixed",
+        "tags" : [ "Vehicles" ]
+      }
+    },
+    "/api/v1/vehicles/{id}/documents" : {
+      "post" : {
+        "operationId" : "addVehicleDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "REGISTRATION", "INSURANCE", "REVENUE_LICENCE", "FITNESS", "PASSENGER_PERMIT", "OTHER" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "expiresOn",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Document"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Send a paper: JPEG, PNG or PDF, up to 10 MB. Insurance and licences need their end date",
+        "tags" : [ "Vehicles" ]
+      }
+    },
+    "/api/v1/vehicles/{id}/documents/{documentId}" : {
+      "get" : {
+        "operationId" : "openVehicleDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "documentId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A paper of my vehicle",
+        "tags" : [ "Vehicles" ]
+      }
+    },
+    "/api/v1/vehicles/{id}/driver-assignments/backup" : {
+      "post" : {
+        "operationId" : "assignBackupDriver",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleDriverInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Vehicle"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Who can step in",
+        "tags" : [ "Vehicles" ]
+      }
+    },
+    "/api/v1/vehicles/{id}/driver-assignments/primary" : {
+      "post" : {
+        "operationId" : "assignMainDriver",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleDriverInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Vehicle"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Who drives this vehicle. Replaces the main driver from that day",
+        "tags" : [ "Vehicles" ]
+      }
+    },
+    "/api/v1/vehicles/{id}/driver-assignments/{assignmentId}" : {
+      "delete" : {
+        "operationId" : "endDriverAssignment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assignmentId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Vehicle"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "End it now. Earlier drivers stay in the history",
+        "tags" : [ "Vehicles" ]
+      }
+    },
+    "/api/v1/vehicles/{id}/images/{view}" : {
+      "get" : {
+        "operationId" : "openVehiclePhoto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "view",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "FRONT", "BACK", "LEFT", "RIGHT", "INSIDE_FRONT", "INSIDE_SEATS" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A photo of my vehicle",
+        "tags" : [ "Vehicles" ]
+      },
+      "put" : {
+        "operationId" : "saveVehiclePhoto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "view",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "FRONT", "BACK", "LEFT", "RIGHT", "INSIDE_FRONT", "INSIDE_SEATS" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Vehicle"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A photo from one side, as JPEG. It replaces the one before",
+        "tags" : [ "Vehicles" ]
+      }
+    },
+    "/api/v1/vehicles/{id}/seat-layout" : {
+      "put" : {
+        "operationId" : "saveSeatLayout",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SeatLayoutInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Vehicle"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Where the seats are, which are for ladies and which are not sold",
+        "tags" : [ "Vehicles" ]
+      }
+    },
+    "/api/v1/vehicles/{id}/status" : {
+      "put" : {
+        "operationId" : "changeVehicleStatus",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OperatingStatusInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Vehicle"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "In use, or not available, for example during a repair",
+        "tags" : [ "Vehicles" ]
+      }
+    },
+    "/api/v1/vehicles/{id}/submit" : {
+      "post" : {
+        "operationId" : "submitVehicle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Vehicle"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Send the vehicle for checking. It needs its papers and six photos",
+        "tags" : [ "Vehicles" ]
       }
     }
   },

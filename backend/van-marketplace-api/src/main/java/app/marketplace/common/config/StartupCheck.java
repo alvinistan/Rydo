@@ -50,6 +50,9 @@ class StartupCheck implements InitializingBean {
         if (Set.of("", "marketplace").contains(value("spring.datasource.password"))) {
             problems.add("DATABASE_PASSWORD is missing or the development one");
         }
+        if (value("marketplace.files.directory").startsWith("/tmp")) {
+            problems.add("FILES_DIRECTORY must be a folder that is kept and backed up");
+        }
         if (value("marketplace.sms.provider").equals("file")) {
             problems.add("SMS_PROVIDER=file would write login codes to a file");
         }

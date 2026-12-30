@@ -73,15 +73,18 @@ The company account of a van owner, also for a person with one van. It holds any
 | display_name | text | no |  |  | The name customers see, for example Nila Travels. |
 | legal_name | text | no |  |  |  |
 | business_registration_no | text | yes |  |  |  |
+| identity_number_encrypted | text | yes |  |  |  |
 | contact_phone | text | no |  |  |  |
 | address | text | yes |  |  |  |
-| verification_status | text | no | `'PENDING'::text` |  |  |
+| town | text | yes |  |  |  |
+| verification_status | text | no | `'DRAFT'::text` |  |  |
+| submitted_at | timestamp with time zone | yes |  |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 | updated_at | timestamp with time zone | no | `now()` |  |  |
 
 - Unique: `UNIQUE (user_id)`
 - Check: `CHECK ((owner_type = ANY (ARRAY['INDIVIDUAL'::text, 'BUSINESS'::text])))`
-- Check: `CHECK ((verification_status = ANY (ARRAY['PENDING'::text, 'MORE_INFO'::text, 'VERIFIED'::text, 'REJECTED'::text, 'SUSPENDED'::text])))`
+- Check: `CHECK ((verification_status = ANY (ARRAY['DRAFT'::text, 'PENDING'::text, 'MORE_INFO'::text, 'VERIFIED'::text, 'REJECTED'::text, 'SUSPENDED'::text])))`
 
 ### owner_documents
 
@@ -94,11 +97,13 @@ Private S3 object keys for business documents. Files are never public.
 | document_type | text | no |  |  |  |
 | storage_key | text | no |  |  |  |
 | content_type | text | no |  |  |  |
+| expires_on | date | yes |  |  |  |
 | status | text | no | `'PENDING'::text` |  |  |
 | uploaded_by | uuid | no |  | FK users |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
 - Unique: `UNIQUE (storage_key)`
+- Check: `CHECK ((document_type = ANY (ARRAY['IDENTITY_FRONT'::text, 'IDENTITY_BACK'::text, 'BUSINESS_REGISTRATION'::text, 'ADDRESS_PROOF'::text, 'BANK_PROOF'::text, 'OTHER'::text])))`
 - Check: `CHECK ((status = ANY (ARRAY['PENDING'::text, 'ACCEPTED'::text, 'REJECTED'::text, 'EXPIRED'::text])))`
 
 ### owner_verification_history
@@ -125,9 +130,11 @@ Where earnings are paid. New details are a new row that must be verified again; 
 | owner_id | uuid | no |  | FK owners |  |
 | bank_code | text | no |  |  |  |
 | branch_code | text | no |  |  |  |
+| branch_name | text | no |  |  |  |
 | holder_name | text | no |  |  |  |
 | account_number_encrypted | text | no |  |  | Encrypted by the application before storage. Screens show only the last four digits. |
 | account_last4 | character(4) | no |  |  |  |
+| account_fingerprint | text | no |  |  | A keyed hash. It shows when another company uses the same account, without revealing the number. |
 | proof_storage_key | text | no |  |  | Private S3 object key of the bank book page or statement. |
 | status | text | no | `'PENDING'::text` |  |  |
 | verification_method | text | yes |  |  |  |
@@ -158,20 +165,20 @@ A driver of one company. Drivers have no bank account or earnings here; the comp
 | email | text | yes |  |  |  |
 | address | text | yes |  |  |  |
 | identity_document_ref | text | yes |  |  | Encrypted by the application before storage. Never returned by public APIs. |
-| licence_number | text | no |  |  |  |
-| licence_class | text | no |  |  |  |
-| licence_expires_on | date | no |  |  |  |
-| profile_photo_key | text | yes |  |  |  |
-| verification_status | text | no | `'PENDING'::text` |  |  |
+| licence_number | text | yes |  |  |  |
+| licence_class | text | yes |  |  | What the admin read on the licence when it was approved. |
+| licence_expires_on | date | yes |  |  |  |
+| verification_status | text | no | `'DRAFT'::text` |  |  |
+| submitted_at | timestamp with time zone | yes |  |  |  |
 | account_status | text | no | `'ACTIVE'::text` |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 | updated_at | timestamp with time zone | no | `now()` |  |  |
 
 - Unique: `UNIQUE (id, owner_id)`
-- Unique: `UNIQUE (licence_number)`
-- Unique: `UNIQUE (user_id)`
+- Check: `CHECK (((verification_status <> 'VERIFIED'::text) OR (licence_class IS NOT NULL)))`
+- Check: `CHECK (((verification_status = ANY (ARRAY['DRAFT'::text, 'REJECTED'::text])) OR ((user_id IS NOT NULL) AND (licence_number IS NOT NULL) AND (licence_expires_on IS NOT NULL))))`
 - Check: `CHECK ((account_status = ANY (ARRAY['ACTIVE'::text, 'SUSPENDED'::text, 'INACTIVE'::text])))`
-- Check: `CHECK ((verification_status = ANY (ARRAY['PENDING'::text, 'MORE_INFO'::text, 'VERIFIED'::text, 'REJECTED'::text])))`
+- Check: `CHECK ((verification_status = ANY (ARRAY['DRAFT'::text, 'PENDING'::text, 'MORE_INFO'::text, 'VERIFIED'::text, 'REJECTED'::text])))`
 
 ### driver_documents
 
@@ -350,12 +357,13 @@ Individual registered vehicles. All seat counts exclude the driver.
 | verified_passenger_seats | smallint | yes |  |  | What an admin approved. The only figure that limits sales. |
 | document_count_includes_driver | boolean | yes |  |  | Whether the printed figure on the document counted the driver, kept so that the conversion can be re-checked. |
 | verification_status | text | no | `'DRAFT'::text` |  |  |
+| check_message | text | yes |  |  | What the last check asked for, shown to the company. |
+| submitted_at | timestamp with time zone | yes |  |  |  |
 | operating_status | text | no | `'ACTIVE'::text` |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 | updated_at | timestamp with time zone | no | `now()` |  |  |
 
 - Unique: `UNIQUE (id, owner_id)`
-- Unique: `UNIQUE (registration_number)`
 - Check: `CHECK (((manufacture_year >= 1950) AND (manufacture_year <= 2100)))`
 - Check: `CHECK (((verification_status <> 'VERIFIED'::text) OR ((verified_passenger_seats IS NOT NULL) AND (document_passenger_seats IS NOT NULL))))`
 - Check: `CHECK ((declared_passenger_seats > 0))`
@@ -407,6 +415,7 @@ Passenger seats only. The driver seat is drawn by the UI and has no row here.
 | row_no | smallint | no |  |  |  |
 | column_no | smallint | no |  |  |  |
 | ladies_designated | boolean | no | `false` |  |  |
+| closed | boolean | no | `false` |  | The owner does not sell this seat. |
 
 - Unique: `UNIQUE (layout_id, label)`
 - Unique: `UNIQUE (layout_id, row_no, column_no)`
@@ -425,6 +434,7 @@ Marketplace photos.
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
 - Unique: `UNIQUE (storage_key)`
+- Check: `CHECK ((view_type = ANY (ARRAY['FRONT'::text, 'BACK'::text, 'LEFT'::text, 'RIGHT'::text, 'INSIDE_FRONT'::text, 'INSIDE_SEATS'::text])))`
 
 ### vehicle_documents
 
