@@ -325,5 +325,17 @@
   "errorPlaceExists": "There is already a place with this name there.",
   "errorPlaceUnknown": "This place is switched off or missing.",
   "errorSamePlace": "Choose two different places.",
-  "errorPosition": "Enter a position in Sri Lanka, for example 9.6684, 80.0074."
+  "errorPosition": "Enter a position in Sri Lanka, for example 9.6684, 80.0074.",
+  "adminMoves": "Trips with few bookings",
+  "adminMovesNone": "No trip with few bookings has another van to move to.",
+  "moveMoney": "Who gets the money",
+  "movePaid": "Customers paid",
+  "moveCommission": "Platform commission, taken once",
+  "moveLeft": "Left after commission",
+  "moveReceives": "{company} receives",
+  "moveDifference": "Difference",
+  "moveDifferenceOpen": "An admin still has to decide who gets the difference.",
+  "movePlatform": "Platform in total",
+  "moveOnce": "Commission is taken once, at the first booking.",
+  "moveNewCompany": "The receiving company gets"
 }

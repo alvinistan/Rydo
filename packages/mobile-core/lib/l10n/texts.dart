@@ -1896,6 +1896,216 @@ abstract class Texts {
   /// **'Taken back'**
   String get extraTakenBack;
 
+  /// No description provided for @movedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your van has changed'**
+  String get movedTitle;
+
+  /// No description provided for @movedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'You have been moved to {company}'**
+  String movedTo(String company);
+
+  /// No description provided for @movedWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Few people booked the {company} van. You now have a seat in another van on the same route and date.'**
+  String movedWhy(String company);
+
+  /// No description provided for @movedCanSay.
+  ///
+  /// In en, this message translates to:
+  /// **'You can say no.'**
+  String get movedCanSay;
+
+  /// No description provided for @movedChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'What changes'**
+  String get movedChanges;
+
+  /// No description provided for @movedCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Company'**
+  String get movedCompany;
+
+  /// No description provided for @movedLeaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaves'**
+  String get movedLeaves;
+
+  /// No description provided for @movedSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats'**
+  String get movedSeats;
+
+  /// No description provided for @movedPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'You paid'**
+  String get movedPaid;
+
+  /// No description provided for @movedMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More to pay'**
+  String get movedMore;
+
+  /// No description provided for @movedProtected.
+  ///
+  /// In en, this message translates to:
+  /// **'Your confirmed price is protected, whatever {company} charges.'**
+  String movedProtected(String company);
+
+  /// No description provided for @movedAnswerBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Please answer by {time}.'**
+  String movedAnswerBy(String time);
+
+  /// No description provided for @movedSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'If you do not answer, you travel with {company}.'**
+  String movedSilent(String company);
+
+  /// No description provided for @movedSilentRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'If you do not answer, you get your money back.'**
+  String get movedSilentRefund;
+
+  /// No description provided for @movedOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK, show my new ticket'**
+  String get movedOk;
+
+  /// No description provided for @movedOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another trip'**
+  String get movedOther;
+
+  /// No description provided for @movedNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No, refund me'**
+  String get movedNo;
+
+  /// No description provided for @movedOtherHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'These vans run on the same route and date. You pay nothing more, whatever the seat price is.'**
+  String get movedOtherHelp;
+
+  /// No description provided for @movedNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No other van has enough free seats for you.'**
+  String get movedNone;
+
+  /// No description provided for @movedTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take this trip'**
+  String get movedTake;
+
+  /// No description provided for @movedNoTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'No trip suits me, refund me'**
+  String get movedNoTrip;
+
+  /// No description provided for @movedFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free seats: {count}'**
+  String movedFree(String count);
+
+  /// No description provided for @movedSure.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this trip and get your money back?'**
+  String get movedSure;
+
+  /// No description provided for @movedFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation fee'**
+  String get movedFee;
+
+  /// No description provided for @movedBack.
+  ///
+  /// In en, this message translates to:
+  /// **'You get back'**
+  String get movedBack;
+
+  /// No description provided for @movedNoFee.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no fee, because the change did not come from you.'**
+  String get movedNoFee;
+
+  /// No description provided for @movedSeatGone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seat is given to someone else.'**
+  String get movedSeatGone;
+
+  /// No description provided for @movedRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund {amount}'**
+  String movedRefund(String amount);
+
+  /// No description provided for @movedGoBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get movedGoBack;
+
+  /// No description provided for @movedRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'You refused the move'**
+  String get movedRefused;
+
+  /// No description provided for @movedRefusedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The trip is cancelled. We tell you when your money is sent.'**
+  String get movedRefusedHelp;
+
+  /// No description provided for @movedLook.
+  ///
+  /// In en, this message translates to:
+  /// **'See the change and answer'**
+  String get movedLook;
+
+  /// No description provided for @movedNewTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new trip is booked'**
+  String get movedNewTrip;
+
+  /// No description provided for @errorMoveGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip can no longer be chosen. Choose again.'**
+  String get errorMoveGone;
+
+  /// No description provided for @errorMoveAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'The time to answer is over, or you have already answered.'**
+  String get errorMoveAnswered;
+
   /// No description provided for @fileOpen.
   ///
   /// In en, this message translates to:
@@ -4043,6 +4253,342 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Wait until the passenger has answered the other charges.'**
   String get errorExtraMany;
+
+  /// No description provided for @moveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move passengers to another van'**
+  String get moveTitle;
+
+  /// No description provided for @moveFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Move passengers from {company}'**
+  String moveFrom(String company);
+
+  /// No description provided for @moveWhich.
+  ///
+  /// In en, this message translates to:
+  /// **'Which van do they move to?'**
+  String get moveWhich;
+
+  /// No description provided for @moveTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaves {time}. Sold: {sold} of {seats}. Free: {free}.'**
+  String moveTarget(String time, String sold, String seats, String free);
+
+  /// No description provided for @moveNotPossible.
+  ///
+  /// In en, this message translates to:
+  /// **'{company} cannot be chosen. Its free seats ({free}) do not fit your passengers ({count}).'**
+  String moveNotPossible(String company, String free, String count);
+
+  /// No description provided for @moveWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Passengers who move'**
+  String get moveWho;
+
+  /// No description provided for @moveBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking'**
+  String get moveBooking;
+
+  /// No description provided for @moveSeatNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat now'**
+  String get moveSeatNow;
+
+  /// No description provided for @moveSeatNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New seat'**
+  String get moveSeatNew;
+
+  /// No description provided for @moveFew.
+  ///
+  /// In en, this message translates to:
+  /// **'Few seats sold'**
+  String get moveFew;
+
+  /// No description provided for @moveMinimum.
+  ///
+  /// In en, this message translates to:
+  /// **'Smallest number to run'**
+  String get moveMinimum;
+
+  /// No description provided for @moveUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'You can move them until'**
+  String get moveUntil;
+
+  /// No description provided for @moveUntilHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'That is {hours} hours before this trip leaves.'**
+  String moveUntilHelp(String hours);
+
+  /// No description provided for @moveHappens.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens'**
+  String get moveHappens;
+
+  /// No description provided for @moveWith.
+  ///
+  /// In en, this message translates to:
+  /// **'They travel with'**
+  String get moveWith;
+
+  /// No description provided for @moveExtra.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers pay extra'**
+  String get moveExtra;
+
+  /// No description provided for @moveGetMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'You get if you move them'**
+  String get moveGetMoved;
+
+  /// No description provided for @moveGetRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'You get if the trip runs'**
+  String get moveGetRuns;
+
+  /// No description provided for @moveTell.
+  ///
+  /// In en, this message translates to:
+  /// **'They get the new seats at once, with a message and a new ticket. They pay nothing more.'**
+  String get moveTell;
+
+  /// No description provided for @moveTellBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {time} each passenger can choose another trip, or refuse and get a refund.'**
+  String moveTellBoth(String time);
+
+  /// No description provided for @moveTellRefuse.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {time} each passenger can refuse and get a refund.'**
+  String moveTellRefuse(String time);
+
+  /// No description provided for @moveTellOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {time} each passenger can choose another trip.'**
+  String moveTellOther(String time);
+
+  /// No description provided for @moveSilentTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer means they travel.'**
+  String get moveSilentTravel;
+
+  /// No description provided for @moveSilentRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer means they get a refund.'**
+  String get moveSilentRefund;
+
+  /// No description provided for @moveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Move passengers: {count}'**
+  String moveButton(String count);
+
+  /// No description provided for @moveRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run the trip as planned'**
+  String get moveRun;
+
+  /// No description provided for @moveLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the trip as it is'**
+  String get moveLeave;
+
+  /// No description provided for @moveDone.
+  ///
+  /// In en, this message translates to:
+  /// **'The passengers have seats in the other van and new tickets.'**
+  String get moveDone;
+
+  /// No description provided for @moveOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Not answered yet: {count}'**
+  String moveOpen(String count);
+
+  /// No description provided for @moveAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers'**
+  String get moveAnswers;
+
+  /// No description provided for @moveBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before'**
+  String get moveBefore;
+
+  /// No description provided for @moveNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get moveNow;
+
+  /// No description provided for @moveAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get moveAnswer;
+
+  /// No description provided for @moveCompanySeat.
+  ///
+  /// In en, this message translates to:
+  /// **'{company}, seat {seat}'**
+  String moveCompanySeat(String company, String seat);
+
+  /// No description provided for @moveAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get moveAccepted;
+
+  /// No description provided for @moveCanRefuse.
+  ///
+  /// In en, this message translates to:
+  /// **'Can answer until {time}'**
+  String moveCanRefuse(String time);
+
+  /// No description provided for @moveChoseOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Chose another trip'**
+  String get moveChoseOther;
+
+  /// No description provided for @moveRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused, gets a refund'**
+  String get moveRefused;
+
+  /// No description provided for @moveNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer'**
+  String get moveNoAnswer;
+
+  /// No description provided for @moveRules.
+  ///
+  /// In en, this message translates to:
+  /// **'What each answer does'**
+  String get moveRules;
+
+  /// No description provided for @moveYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get moveYes;
+
+  /// No description provided for @moveTravels.
+  ///
+  /// In en, this message translates to:
+  /// **'Travels in the new van'**
+  String get moveTravels;
+
+  /// No description provided for @moveOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Another trip'**
+  String get moveOther;
+
+  /// No description provided for @moveOtherMeans.
+  ///
+  /// In en, this message translates to:
+  /// **'Same route and date, no extra cost'**
+  String get moveOtherMeans;
+
+  /// No description provided for @moveRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund'**
+  String get moveRefund;
+
+  /// No description provided for @moveRefundMeans.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% back'**
+  String moveRefundMeans(String percent);
+
+  /// No description provided for @moveClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip is closed. Its van and driver are free again.'**
+  String get moveClosed;
+
+  /// No description provided for @moveOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving passengers is not switched on yet.'**
+  String get moveOff;
+
+  /// No description provided for @moveNotOnSale.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip is not on sale, so nobody can be moved.'**
+  String get moveNotOnSale;
+
+  /// No description provided for @moveNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has booked a seat on this trip.'**
+  String get moveNobody;
+
+  /// No description provided for @moveTooLate.
+  ///
+  /// In en, this message translates to:
+  /// **'It is too late to move the passengers of this trip.'**
+  String get moveTooLate;
+
+  /// No description provided for @moveNoTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'No other van on this route and day has enough free seats.'**
+  String get moveNoTrip;
+
+  /// No description provided for @moveGetsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Gets on'**
+  String get moveGetsOn;
+
+  /// No description provided for @moveYouReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'You receive'**
+  String get moveYouReceive;
+
+  /// No description provided for @moveMovedHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved here'**
+  String get moveMovedHere;
+
+  /// No description provided for @moveReceiveHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For a moved passenger you get your own seat price, or what is left after the first commission if that is less. We never take commission twice.'**
+  String get moveReceiveHelp;
 
   /// No description provided for @shareCar.
   ///
