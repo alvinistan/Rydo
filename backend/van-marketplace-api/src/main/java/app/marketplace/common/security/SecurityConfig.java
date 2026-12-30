@@ -54,6 +54,7 @@ class SecurityConfig {
         "/api/v1/bookings",
         "/api/v1/bookings/**",
         "/api/v1/payments/**",
+        "/api/v1/private-hires/**",
         "/api/v1/scheduled-services",
         "/api/v1/scheduled-services/**",
         "/api/v1/car-sharing/owner/**",

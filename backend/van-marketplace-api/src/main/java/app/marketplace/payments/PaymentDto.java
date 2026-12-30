@@ -16,7 +16,7 @@ final class PaymentDto {
     @Schema(name = "PaymentInput")
     record Input(
             @NotNull UUID bookingId,
-            @Schema(description = "The version of the notice that the van may change, which the passenger accepted") @NotNull @Size(max = 20)
+            @Schema(description = "The version of the notice that the van may change, which the passenger accepted. Needed for seats, not for a whole van") @Size(max = 20)
             String transferNotice) {}
 
     @Schema(name = "TestPaymentResult")

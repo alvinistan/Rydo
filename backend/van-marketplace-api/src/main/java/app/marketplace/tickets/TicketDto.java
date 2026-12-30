@@ -12,6 +12,6 @@ final class TicketDto {
 
     @Schema(name = "Ticket")
     record View(
-            @NotNull String reference, @NotNull Integer seatNo, @Schema(description = "The text of the QR code") @NotNull String qr,
+            @NotNull String reference, @Schema(description = "Empty for a ticket for the whole van") Integer seatNo, @Schema(description = "The text of the QR code") @NotNull String qr,
             @NotNull Status status) {}
 }

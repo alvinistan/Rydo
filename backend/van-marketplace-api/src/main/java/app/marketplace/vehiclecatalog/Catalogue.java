@@ -57,6 +57,10 @@ public class Catalogue {
                 """).param("seats", seats).param("variant", variantId).query(UUID.class).single();
     }
 
+    public boolean hasCategory(UUID id) {
+        return jdbc.sql("SELECT count(*) FROM vehicle_categories WHERE id = ?").param(id).query(Integer.class).single() == 1;
+    }
+
     /** Refuses features that do not exist and values of the wrong kind. */
     public void checkFeatures(Map<UUID, String> values) {
         if (values.isEmpty()) {

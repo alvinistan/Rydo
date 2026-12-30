@@ -65,18 +65,42 @@ public class Seats {
         }
     }
 
+    /** Deletes the seats of a trip that has ended without passengers, unless an unpaid booking still points to them. */
+    public void clear(UUID tripId) {
+        jdbc.sql("DELETE FROM trip_seats WHERE trip_id = :trip AND NOT EXISTS (SELECT 1 FROM booking_seats b WHERE b.trip_id = :trip)")
+                .param("trip", tripId).update();
+    }
+
     /**
      * Holds these seats for a booking. A seat whose earlier hold has run out counts as free.
      *
      * @throws ApiException SEAT_TAKEN when one of them is not free
      */
     public void hold(UUID tripId, UUID userId, UUID bookingId, Set<Integer> seatNos, Instant until) {
+        hold(tripId, userId, bookingId, seatNos, until, "SEAT");
+    }
+
+    /** Holds the whole van: every seat that is for sale. All of them must be free. */
+    public void holdVan(UUID tripId, UUID userId, UUID bookingId, Instant until) {
+        hold(tripId, userId, bookingId, forSale(tripId), until, "WHOLE_VEHICLE");
+    }
+
+    /** Sells every seat that is for sale to one booking. */
+    public boolean sellVan(UUID tripId, UUID bookingId) {
+        return sell(tripId, bookingId, forSale(tripId));
+    }
+
+    private Set<Integer> forSale(UUID tripId) {
+        return jdbc.sql("SELECT seat_no FROM trip_seats WHERE trip_id = ? AND state <> 'BLOCKED'").param(tripId).query(Integer.class).set();
+    }
+
+    private void hold(UUID tripId, UUID userId, UUID bookingId, Set<Integer> seatNos, Instant until, String type) {
         if (!lockFree(tripId, bookingId, seatNos)) {
             throw new ApiException(HttpStatus.CONFLICT, "SEAT_TAKEN", "One of these seats is not free any more. Choose another seat.");
         }
         var hold = jdbc.sql("""
-                INSERT INTO seat_holds (trip_id, user_id, booking_id, hold_type, expires_at) VALUES (?, ?, ?, 'SEAT', ?) RETURNING id
-                """).params(tripId, userId, bookingId, OffsetDateTime.ofInstant(until, ZoneOffset.UTC)).query(UUID.class).single();
+                INSERT INTO seat_holds (trip_id, user_id, booking_id, hold_type, expires_at) VALUES (?, ?, ?, ?, ?) RETURNING id
+                """).params(tripId, userId, bookingId, type, OffsetDateTime.ofInstant(until, ZoneOffset.UTC)).query(UUID.class).single();
         jdbc.sql("UPDATE trip_seats SET state = 'HELD', hold_id = :hold, updated_at = now() WHERE trip_id = :trip AND seat_no IN (:seats)")
                 .param("hold", hold).param("trip", tripId).param("seats", seatNos).update();
     }

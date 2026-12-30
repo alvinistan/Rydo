@@ -352,6 +352,10 @@
           "lateRefundPercent" : {
             "type" : "number"
           },
+          "passengerCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "passengers" : {
             "items" : {
               "$ref" : "#/components/schemas/BookingPassenger"
@@ -372,6 +376,7 @@
             "type" : "string"
           },
           "seatPrice" : {
+            "description" : "Empty for a whole van",
             "type" : "number"
           },
           "status" : {
@@ -385,11 +390,15 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "type" : {
+            "enum" : [ "SEAT", "WHOLE_VEHICLE" ],
+            "type" : "string"
+          },
           "vehicle" : {
             "type" : "string"
           }
         },
-        "required" : [ "arrivesAt", "company", "createdAt", "departsAt", "dropoff", "fare", "freeCancellationHours", "from", "id", "lateRefundPercent", "passengers", "pickup", "product", "reference", "seatPrice", "status", "to", "tripId", "vehicle" ],
+        "required" : [ "arrivesAt", "company", "createdAt", "departsAt", "dropoff", "fare", "freeCancellationHours", "from", "id", "lateRefundPercent", "passengerCount", "passengers", "pickup", "product", "reference", "status", "to", "tripId", "type", "vehicle" ],
         "type" : "object"
       },
       "BookingPassenger" : {
@@ -401,6 +410,7 @@
             "type" : "string"
           },
           "seat" : {
+            "description" : "Empty for the contact person of a whole van",
             "type" : "string"
           },
           "seatNo" : {
@@ -408,7 +418,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "fullName", "seat", "seatNo" ],
+        "required" : [ "fullName" ],
         "type" : "object"
       },
       "BookingPassengerInput" : {
@@ -1427,6 +1437,307 @@
         "required" : [ "phone" ],
         "type" : "object"
       },
+      "HireAcceptance" : {
+        "properties" : {
+          "fullName" : {
+            "description" : "The person whom the driver can call",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "phone" : {
+            "description" : "With the country, such as +94775550142",
+            "pattern" : "\\+[1-9]\\d{7,14}",
+            "type" : "string"
+          }
+        },
+        "required" : [ "fullName", "phone" ],
+        "type" : "object"
+      },
+      "HireBooking" : {
+        "properties" : {
+          "bookingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "bookingId" ],
+        "type" : "object"
+      },
+      "HireDriverChoice" : {
+        "properties" : {
+          "fullName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "fullName", "id" ],
+        "type" : "object"
+      },
+      "HireQuote" : {
+        "properties" : {
+          "airConditioned" : {
+            "type" : "boolean"
+          },
+          "bookingId" : {
+            "description" : "Only for the passenger who has accepted this price",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "company" : {
+            "type" : "string"
+          },
+          "extraHourPrice" : {
+            "type" : "number"
+          },
+          "fuelIncluded" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "parkingIncluded" : {
+            "type" : "boolean"
+          },
+          "price" : {
+            "type" : "number"
+          },
+          "seats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "description" : "ACCEPTED: the passenger pays or has paid. DECLINED: another company got the trip",
+            "enum" : [ "OFFERED", "ACCEPTED", "DECLINED", "EXPIRED", "WITHDRAWN" ],
+            "type" : "string"
+          },
+          "tollsIncluded" : {
+            "type" : "boolean"
+          },
+          "vehicle" : {
+            "type" : "string"
+          },
+          "waitingHoursIncluded" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "airConditioned", "company", "fuelIncluded", "id", "parkingIncluded", "price", "seats", "status", "tollsIncluded", "vehicle", "waitingHoursIncluded" ],
+        "type" : "object"
+      },
+      "HireQuoteInput" : {
+        "properties" : {
+          "driverId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "extraHourPrice" : {
+            "maximum" : 1000000,
+            "minimum" : 1,
+            "type" : "number"
+          },
+          "fuelIncluded" : {
+            "type" : "boolean"
+          },
+          "parkingIncluded" : {
+            "type" : "boolean"
+          },
+          "price" : {
+            "maximum" : 10000000,
+            "minimum" : 1,
+            "type" : "number"
+          },
+          "requestId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "tollsIncluded" : {
+            "type" : "boolean"
+          },
+          "vehicleId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "waitingHoursIncluded" : {
+            "format" : "int32",
+            "maximum" : 12,
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "driverId", "fuelIncluded", "parkingIncluded", "price", "requestId", "tollsIncluded", "vehicleId", "waitingHoursIncluded" ],
+        "type" : "object"
+      },
+      "HireRequest" : {
+        "properties" : {
+          "airConditioned" : {
+            "type" : "boolean"
+          },
+          "answersUntil" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "arrivesAt" : {
+            "description" : "Estimated",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "categoryId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "distanceKm" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "largeBags" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "passengers" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pricesUntil" : {
+            "description" : "Until when a price can be accepted",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "quotes" : {
+            "description" : "The cheapest first. A company sees only its own",
+            "items" : {
+              "$ref" : "#/components/schemas/HireQuote"
+            },
+            "type" : "array"
+          },
+          "status" : {
+            "enum" : [ "OPEN", "ACCEPTED", "EXPIRED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          }
+        },
+        "required" : [ "airConditioned", "answersUntil", "arrivesAt", "departsAt", "distanceKm", "from", "id", "largeBags", "passengers", "pricesUntil", "quotes", "status", "to" ],
+        "type" : "object"
+      },
+      "HireRequestInput" : {
+        "properties" : {
+          "airConditioned" : {
+            "type" : "boolean"
+          },
+          "categoryId" : {
+            "description" : "The size that the passenger would like",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "fromId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "largeBags" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "note" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "passengers" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "toId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "airConditioned", "departsAt", "fromId", "largeBags", "passengers", "toId" ],
+        "type" : "object"
+      },
+      "HireSeatTrip" : {
+        "properties" : {
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          }
+        },
+        "required" : [ "departsAt", "from", "to" ],
+        "type" : "object"
+      },
+      "HireVanChoice" : {
+        "properties" : {
+          "airConditioned" : {
+            "type" : "boolean"
+          },
+          "commissionPercent" : {
+            "type" : "number"
+          },
+          "drivers" : {
+            "description" : "The usual driver comes first",
+            "items" : {
+              "$ref" : "#/components/schemas/HireDriverChoice"
+            },
+            "type" : "array"
+          },
+          "givesWay" : {
+            "description" : "Seat trips without customers that pause while the passenger pays",
+            "items" : {
+              "$ref" : "#/components/schemas/HireSeatTrip"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "registrationNumber" : {
+            "type" : "string"
+          },
+          "seats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "airConditioned", "commissionPercent", "drivers", "givesWay", "id", "registrationNumber", "seats", "title" ],
+        "type" : "object"
+      },
       "LoginCodeCheck" : {
         "properties" : {
           "code" : {
@@ -1651,13 +1962,13 @@
             "type" : "string"
           },
           "transferNotice" : {
-            "description" : "The version of the notice that the van may change, which the passenger accepted",
+            "description" : "The version of the notice that the van may change, which the passenger accepted. Needed for seats, not for a whole van",
             "maxLength" : 20,
             "minLength" : 0,
             "type" : "string"
           }
         },
-        "required" : [ "bookingId", "transferNotice" ],
+        "required" : [ "bookingId" ],
         "type" : "object"
       },
       "Place" : {
@@ -2319,6 +2630,7 @@
             "type" : "string"
           },
           "seatNo" : {
+            "description" : "Empty for a ticket for the whole van",
             "format" : "int32",
             "type" : "integer"
           },
@@ -2327,7 +2639,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "qr", "reference", "seatNo", "status" ],
+        "required" : [ "qr", "reference", "status" ],
         "type" : "object"
       },
       "Trip" : {
@@ -2670,6 +2982,10 @@
           "fullName" : {
             "type" : "string"
           },
+          "people" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "phone" : {
             "type" : "string"
           },
@@ -2677,10 +2993,11 @@
             "$ref" : "#/components/schemas/BookingStop"
           },
           "seat" : {
+            "description" : "Empty for the contact person of a whole van",
             "type" : "string"
           }
         },
-        "required" : [ "booking", "dropoff", "fare", "fullName", "pickup", "seat" ],
+        "required" : [ "booking", "dropoff", "fare", "fullName", "people", "pickup" ],
         "type" : "object"
       },
       "TripSeat" : {
@@ -2798,6 +3115,41 @@
           }
         },
         "required" : [ "id", "registrationNumber", "title" ],
+        "type" : "object"
+      },
+      "VanBookingInput" : {
+        "properties" : {
+          "dropoffStopId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "fullName" : {
+            "description" : "The person whom the driver can call",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "passengers" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "phone" : {
+            "description" : "With the country, such as +94775550142",
+            "pattern" : "\\+[1-9]\\d{7,14}",
+            "type" : "string"
+          },
+          "pickupStopId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "tripId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "dropoffStopId", "fullName", "passengers", "phone", "pickupStopId", "tripId" ],
         "type" : "object"
       },
       "Vehicle" : {
@@ -5319,6 +5671,45 @@
         "tags" : [ "Bookings" ]
       }
     },
+    "/api/v1/bookings/full-van" : {
+      "post" : {
+        "operationId" : "bookVan",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "maxLength" : 100,
+            "minLength" : 8,
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VanBookingInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Booking"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Hold a whole van at its fixed price while the passenger pays. The same key gives the same booking",
+        "tags" : [ "Bookings" ]
+      }
+    },
     "/api/v1/bookings/{id}" : {
       "get" : {
         "operationId" : "getBooking",
@@ -6489,6 +6880,280 @@
         },
         "summary" : "The names of one place that anybody may use",
         "tags" : [ "Places" ]
+      }
+    },
+    "/api/v1/private-hires/leads" : {
+      "get" : {
+        "operationId" : "listHireLeads",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/HireRequest"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Requests that a van of the own company could drive, and those it has answered",
+        "tags" : [ "Full van hire" ]
+      }
+    },
+    "/api/v1/private-hires/leads/{id}/dismiss" : {
+      "post" : {
+        "operationId" : "dismissHireLead",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Not interested in this request",
+        "tags" : [ "Full van hire" ]
+      }
+    },
+    "/api/v1/private-hires/leads/{id}/vans" : {
+      "get" : {
+        "operationId" : "listHireVans",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/HireVanChoice"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Own vans and drivers that are free for this request",
+        "tags" : [ "Full van hire" ]
+      }
+    },
+    "/api/v1/private-hires/quotes" : {
+      "post" : {
+        "operationId" : "sendHireQuote",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HireQuoteInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HireRequest"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Send a price. It cannot be changed, only withdrawn",
+        "tags" : [ "Full van hire" ]
+      }
+    },
+    "/api/v1/private-hires/quotes/{id}/accept" : {
+      "post" : {
+        "operationId" : "acceptHireQuote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HireAcceptance"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HireBooking"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Reserve the van at this price while the passenger pays. Asking twice gives the same booking",
+        "tags" : [ "Full van hire" ]
+      }
+    },
+    "/api/v1/private-hires/quotes/{id}/withdraw" : {
+      "post" : {
+        "operationId" : "withdrawHireQuote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HireRequest"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Take back a price that nobody has accepted",
+        "tags" : [ "Full van hire" ]
+      }
+    },
+    "/api/v1/private-hires/requests" : {
+      "get" : {
+        "operationId" : "listHireRequests",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/HireRequest"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Own requests with the prices, the newest first",
+        "tags" : [ "Full van hire" ]
+      },
+      "post" : {
+        "operationId" : "askForVan",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HireRequestInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HireRequest"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Ask companies for a price",
+        "tags" : [ "Full van hire" ]
+      }
+    },
+    "/api/v1/private-hires/requests/{id}" : {
+      "get" : {
+        "operationId" : "getHireRequest",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HireRequest"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One own request with its prices",
+        "tags" : [ "Full van hire" ]
+      }
+    },
+    "/api/v1/private-hires/requests/{id}/cancel" : {
+      "post" : {
+        "operationId" : "cancelHireRequest",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HireRequest"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Stop asking",
+        "tags" : [ "Full van hire" ]
       }
     },
     "/api/v1/routes/travel" : {

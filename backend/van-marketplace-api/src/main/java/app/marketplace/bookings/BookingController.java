@@ -2,6 +2,7 @@ package app.marketplace.bookings;
 
 import app.marketplace.bookings.BookingDto.SeatInput;
 import app.marketplace.bookings.BookingDto.TripPassenger;
+import app.marketplace.bookings.BookingDto.VanInput;
 import app.marketplace.bookings.BookingDto.View;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,6 +37,13 @@ class BookingController {
     @Operation(operationId = "bookSeats", summary = "Hold seats while the passenger pays. The same key gives the same booking")
     View book(@RequestHeader("Idempotency-Key") @Size(min = 8, max = 100) String key, @Valid @RequestBody SeatInput input) {
         return bookings.bookSeats(input, key);
+    }
+
+    @PostMapping("/bookings/full-van")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(operationId = "bookVan", summary = "Hold a whole van at its fixed price while the passenger pays. The same key gives the same booking")
+    View bookVan(@RequestHeader("Idempotency-Key") @Size(min = 8, max = 100) String key, @Valid @RequestBody VanInput input) {
+        return bookings.bookVan(input, key);
     }
 
     @GetMapping("/bookings")
