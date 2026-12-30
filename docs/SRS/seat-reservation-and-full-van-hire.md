@@ -103,3 +103,4 @@ The transfer deadline and the division of the difference are the rules in force 
 - The receiving company does not approve each transfer. It can close a trip to transfers beforehand.
 - When a late cancellation keeps 50%, commission is taken from the kept part and the rest goes to the company that would have driven.
 - Ladies-designated seats are respected when new seats are given. If that is impossible, the transfer is not offered.
+- The owner of the first trip does not see the receiving company's price or the platform's difference. Only the admin does.
