@@ -272,7 +272,7 @@
   "reviewErrorSeats": "Enter the seats. They cannot be more than the registration shows without the driver.",
   "reviewErrorLicence": "Enter the classes and an end date that is still to come.",
   "adminCarOwners": "Car owners",
-  "adminSharedCars": "Shared cars",
+  "adminSharedCars": "Registered cars",
   "reviewPerson": "Person and identity card",
   "reviewLicence": "Driving licence",
   "reviewVehicle": "Papers and photos of the car",

@@ -15,7 +15,7 @@ Updated after each finished phase. A feature counts as completed only when its s
 | 7 Car Sharing registration | Partly | On the website: registration of the person, licence, bank account and several cars, the checks and approval by an admin | The same screens in the Android app, a choice for a model that is not in the list |
 | 8 Car Sharing trips and prices | Partly | Approvals, opening, price rules | Trips, seats, offers, bookings |
 | 9 Payments and finance (12) | Partly | Settings for commission, refunds, cash and payouts | All calculations and records, **a payment gateway** |
-| 10 Admin panel | Partly | Dashboard of waiting checks, companies, drivers, vans, bank accounts, vehicle catalogue, business rules, Car Sharing approvals, car owners and shared cars | A page comes with each feature |
+| 10 Admin panel | Partly | Dashboard of waiting checks, companies, drivers, vans, bank accounts, vehicle catalogue, business rules, Car Sharing approvals, car owners and registered cars | A page comes with each feature |
 | 11 Maps, tracking, safety (7, 13, 14) | Not started | | Everything, **a map provider** |
 | 12 Screens and languages (15) | Partly | Login, account, company registration, vans, drivers, admin checks and the driver's papers in three languages, the logo | Most of the 190 approved screens, a language check by native speakers |
 | 13 Testing (16) | Partly | Tests for everything built | Load, security and restore tests, real phones |
