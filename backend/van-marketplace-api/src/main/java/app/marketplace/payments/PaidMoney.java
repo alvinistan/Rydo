@@ -35,6 +35,12 @@ public class PaidMoney {
                 .param(bookingId).query(Paid.class).list();
     }
 
+    /** What was paid for seats in a shared car. A confirmed booking has exactly one such payment. */
+    public Paid ofCar(UUID csBookingId) {
+        return jdbc.sql("SELECT id, NULL::uuid AS charge_id, amount FROM payments WHERE cs_booking_id = ? AND status = 'SUCCESS' FOR UPDATE").param(csBookingId)
+                .query(Paid.class).single();
+    }
+
     public void willGoBack(UUID paymentId, String reason) {
         set(paymentId, Status.REFUND_PENDING, reason);
     }

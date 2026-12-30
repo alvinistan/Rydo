@@ -132,14 +132,14 @@ class CarTrips {
     }
 
     /** For a day of a weekly trip, this skips the day. */
-    View cancel(UUID id) {
+    /** @param refundPassengers the owner knows that everybody who has paid gets everything back */
+    View cancel(UUID id, boolean refundPassengers) {
         var trip = lock(id);
         require(trip.status() == Status.DRAFT || trip.status() == Status.PUBLISHED);
-        // The money has to go back first, which comes with the finance phase.
-        if (trip.bookedSeats() > 0) {
-            throw new ApiException(HttpStatus.CONFLICT, "REFUNDS_NOT_READY", "Passengers have paid for this trip. Please contact support.");
+        if (trip.bookedSeats() > 0 && !refundPassengers) {
+            throw new ApiException(HttpStatus.CONFLICT, "TRIP_HAS_PASSENGERS", "Somebody has paid for a seat on this trip.");
         }
-        bookings.endUnpaid(id);
+        bookings.endAll(trip);
         writer.move(trip, Status.CANCELLED);
         offers.endAll(id);
         log(id, "CANCEL");
