@@ -3,6 +3,7 @@ import { CheckPill, useDates, Waiting } from "@marketplace/web-core";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { type CheckKind, type Item, useItems, waits } from "./api";
+import { MissingModels } from "./missing-models";
 import { names } from "./dashboard-page";
 
 /** What waits for a check, the oldest first, and below it what was checked before. */
@@ -15,6 +16,7 @@ export function ListPage({ kind }: { kind: CheckKind }) {
   return (
     <div className="flex max-w-4xl flex-col gap-5">
       <h1 className="text-2xl font-bold">{t(names[kind])}</h1>
+      {kind === "shared-cars" && <MissingModels />}
       <Panel title={t("reviewWaits")}>
         {waiting.length === 0 ? <p className="text-muted">{t("reviewNoneWaiting")}</p> : <Items kind={kind} items={waiting} />}
       </Panel>
@@ -39,8 +41,7 @@ function Items({ kind, items }: { kind: CheckKind; items: Item[] }) {
               {item.title}
             </Link>
             <span className="text-sm text-muted">
-              {item.detail}
-              {item.sentAt && ` · ${t("reviewSent", { date: dayOf(item.sentAt) })}`}
+              {[item.detail, item.sentAt && t("reviewSent", { date: dayOf(item.sentAt) })].filter(Boolean).join(" · ")}
             </span>
           </div>
           {item.renewal ? <Pill tone="wait">{t("reviewNewPapers")}</Pill> : <CheckPill status={item.status} />}

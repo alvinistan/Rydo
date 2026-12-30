@@ -1,6 +1,5 @@
 import type { components } from "@marketplace/api-client";
 import type { MessageKey } from "@marketplace/localization";
-import type { useTranslation } from "react-i18next";
 
 type Schemas = components["schemas"];
 export type Rule = Schemas["BusinessRule"];
@@ -228,7 +227,8 @@ export function weekdayName(day: number, language: string) {
   return new Intl.DateTimeFormat(language, { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2024, 0, day)));
 }
 
-type Translate = ReturnType<typeof useTranslation>["t"];
+/** Simpler than the type of `t`, which is too deep for TypeScript with this many texts. */
+export type Translate = (key: MessageKey, values?: Record<string, string>) => string;
 
 /** One line that says what a rule does. */
 export function describe(key: string, value: Value, t: Translate, language: string): string {

@@ -1,8 +1,7 @@
 import { cn, Pill } from "@marketplace/design-system";
-import { useDates, usePlaceName } from "@marketplace/web-core";
+import { type Trip, useDates, usePlaceName } from "@marketplace/web-core";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import type { Trip } from "../api";
 import { kindOf } from "./trips";
 
 export function useRouteName() {

@@ -2,6 +2,7 @@ import { cn, Panel } from "@marketplace/design-system";
 import type { MessageKey } from "@marketplace/localization";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { SearchForm } from "./search-form";
 
 const services = ["goSeats", "goVan", "goCar"] as const satisfies MessageKey[];
@@ -39,6 +40,11 @@ export function HomePage() {
           <div role="status" className="rounded-2xl bg-surface p-5 text-navy">
             <p className="font-semibold">{t("goSoon", { service: t(service) })}</p>
             <p className="text-muted">{t("goSoonHelp")}</p>
+            {service === "goCar" && (
+              <Link to="/share-your-car" className="mt-3 inline-flex min-h-11 items-center font-semibold text-primary underline">
+                {t("shareCar")}
+              </Link>
+            )}
           </div>
         )}
       </section>

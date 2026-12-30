@@ -1,9 +1,8 @@
 import { Button, Panel } from "@marketplace/design-system";
 import type { MessageKey } from "@marketplace/localization";
-import { HomePage, paperNames, useDates, useSessionStatus, Waiting } from "@marketplace/web-core";
+import { HomePage, paperNames, useCompany, useDates, useSessionStatus, useTrips, useVehicles, Waiting } from "@marketplace/web-core";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { useCompany, useTrips, useVehicles } from "./api";
 import { type Todo, todos } from "./todo";
 import { TripTable } from "./trips/trip-table";
 import { groupOf } from "./trips/trips";

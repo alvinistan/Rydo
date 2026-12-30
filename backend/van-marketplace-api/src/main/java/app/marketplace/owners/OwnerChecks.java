@@ -35,13 +35,13 @@ public class OwnerChecks {
 
     @Schema(name = "CompanySummary")
     record Summary(
-            @NotNull UUID id, @NotNull String displayName, @NotNull String type, @NotNull String town, @NotNull String phone, @NotNull String status,
+            @NotNull UUID id, @NotNull String displayName, @NotNull String type, String town, @NotNull String phone, @NotNull String status,
             Instant submittedAt) {}
 
     @Schema(name = "CompanyCheck")
     record Detail(
             @NotNull UUID id, @NotNull String type, @NotNull String displayName, @NotNull String fullName, @NotNull String identityNumber,
-            String businessRegistrationNumber, @NotNull String address, @NotNull String town, @NotNull String phone, @NotNull String status,
+            String businessRegistrationNumber, String address, String town, @NotNull String phone, @NotNull Boolean carSharingOnly, @NotNull String status,
             Instant submittedAt, @NotNull List<DocumentView> documents, @NotNull List<BankView> bankAccounts,
             @NotNull List<HistoryEntry> history) {}
 
@@ -116,8 +116,8 @@ public class OwnerChecks {
         return jdbc.sql("SELECT * FROM owners WHERE id = ?").param(id).query((row, n) -> new Detail(
                 id, row.getString("owner_type"), row.getString("display_name"), row.getString("legal_name"),
                 box.openText(row.getString("identity_number_encrypted")), row.getString("business_registration_no"), row.getString("address"),
-                row.getString("town"), row.getString("contact_phone"), row.getString("verification_status"), instant(row, "submitted_at"),
-                registration.documents().of(id), OwnerRegistration.bankAccounts(jdbc, id), registration.history(id))).single();
+                row.getString("town"), row.getString("contact_phone"), row.getBoolean("car_sharing_only"), row.getString("verification_status"),
+                instant(row, "submitted_at"), registration.documents().of(id), OwnerRegistration.bankAccounts(jdbc, id), registration.history(id))).single();
     }
 
     @Transactional(readOnly = true)

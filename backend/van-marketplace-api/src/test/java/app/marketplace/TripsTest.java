@@ -44,6 +44,14 @@ class TripsTest extends CompanySteps {
         driver = approvedDriver(owner, driverPerson);
     }
 
+    @Test
+    void anOwnerWhoOnlySharesACarCannotSellVanTrips() throws Exception {
+        var id = draft(MORNING);
+        jdbc.sql("UPDATE owners SET car_sharing_only = true WHERE id = ?::uuid").param(company).update();
+        as(owner, post("/api/v1/trips/" + id + "/publish").content(driverBody(driver))).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CAR_SHARING_ONLY"));
+    }
+
     // ---- writing a trip
 
     @Test

@@ -7,17 +7,23 @@
           "bankAccounts" : {
             "$ref" : "#/components/schemas/WaitingChecks"
           },
+          "carOwners" : {
+            "$ref" : "#/components/schemas/WaitingChecks"
+          },
           "companies" : {
             "$ref" : "#/components/schemas/WaitingChecks"
           },
           "drivers" : {
             "$ref" : "#/components/schemas/WaitingChecks"
           },
+          "sharedCars" : {
+            "$ref" : "#/components/schemas/WaitingChecks"
+          },
           "vehicles" : {
             "$ref" : "#/components/schemas/WaitingChecks"
           }
         },
-        "required" : [ "bankAccounts", "companies", "drivers", "vehicles" ],
+        "required" : [ "bankAccounts", "carOwners", "companies", "drivers", "sharedCars", "vehicles" ],
         "type" : "object"
       },
       "AdminPlace" : {
@@ -523,6 +529,124 @@
         "required" : [ "changes", "scope", "startsOn" ],
         "type" : "object"
       },
+      "CarOwner" : {
+        "description" : "What Car Sharing adds to the company, its driver and its vehicles",
+        "properties" : {
+          "cars" : {
+            "description" : "Cars that were sent for a check",
+            "items" : {
+              "$ref" : "#/components/schemas/SharedCar"
+            },
+            "type" : "array"
+          },
+          "emergencyPhone" : {
+            "type" : "string"
+          },
+          "message" : {
+            "description" : "What the last check said",
+            "type" : "string"
+          },
+          "status" : {
+            "description" : "DRAFT: not sent yet",
+            "enum" : [ "DRAFT", "PENDING", "MORE_INFO", "VERIFIED", "REJECTED", "SUSPENDED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "cars", "status" ],
+        "type" : "object"
+      },
+      "CarOwnerCheck" : {
+        "properties" : {
+          "bankAccountId" : {
+            "description" : "Missing without a bank account",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "bankAccountStatus" : {
+            "type" : "string"
+          },
+          "cars" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SharedCarSummary"
+            },
+            "type" : "array"
+          },
+          "driverId" : {
+            "description" : "The owner as a driver. Missing when the owner has not registered as one",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "history" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CheckHistoryEntry"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "identityStatus" : {
+            "description" : "State of the check of the person",
+            "type" : "string"
+          },
+          "licenceStatus" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "status" : {
+            "description" : "DRAFT: not sent yet",
+            "enum" : [ "DRAFT", "PENDING", "MORE_INFO", "VERIFIED", "REJECTED", "SUSPENDED" ],
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "cars", "history", "id", "identityStatus", "name", "status", "submittedAt" ],
+        "type" : "object"
+      },
+      "CarOwnerDecisionInput" : {
+        "properties" : {
+          "decision" : {
+            "enum" : [ "APPROVE", "MORE_INFO", "REJECT", "SUSPEND", "RESTORE" ],
+            "type" : "string"
+          },
+          "message" : {
+            "description" : "Sent to the owner. Needed for all but APPROVE and RESTORE",
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "decision" ],
+        "type" : "object"
+      },
+      "CarOwnerSummary" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "status" : {
+            "description" : "DRAFT: not sent yet",
+            "enum" : [ "DRAFT", "PENDING", "MORE_INFO", "VERIFIED", "REJECTED", "SUSPENDED" ],
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name", "status", "submittedAt" ],
+        "type" : "object"
+      },
       "CarSharingApproval" : {
         "properties" : {
           "approvedBy" : {
@@ -692,6 +816,9 @@
           "businessRegistrationNumber" : {
             "type" : "string"
           },
+          "carSharingOnly" : {
+            "type" : "boolean"
+          },
           "displayName" : {
             "type" : "string"
           },
@@ -735,7 +862,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "bankAccounts", "displayName", "documents", "fullName", "id", "missing", "phone", "status", "type" ],
+        "required" : [ "bankAccounts", "carSharingOnly", "displayName", "documents", "fullName", "id", "missing", "phone", "status", "type" ],
         "type" : "object"
       },
       "CompanyCheck" : {
@@ -751,6 +878,9 @@
           },
           "businessRegistrationNumber" : {
             "type" : "string"
+          },
+          "carSharingOnly" : {
+            "type" : "boolean"
           },
           "displayName" : {
             "type" : "string"
@@ -794,7 +924,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "address", "bankAccounts", "displayName", "documents", "fullName", "history", "id", "identityNumber", "phone", "status", "town", "type" ],
+        "required" : [ "bankAccounts", "carSharingOnly", "displayName", "documents", "fullName", "history", "id", "identityNumber", "phone", "status", "type" ],
         "type" : "object"
       },
       "CompanyDecisionInput" : {
@@ -824,6 +954,7 @@
       "CompanyInput" : {
         "properties" : {
           "address" : {
+            "description" : "Needed unless carSharingOnly",
             "maxLength" : 300,
             "minLength" : 0,
             "type" : "string"
@@ -839,6 +970,10 @@
             "minLength" : 0,
             "type" : "string"
           },
+          "carSharingOnly" : {
+            "description" : "A private person who only shares a car. No address and no proof of it are needed, and no van trips are possible",
+            "type" : "boolean"
+          },
           "fullName" : {
             "description" : "As on the identity card",
             "maxLength" : 100,
@@ -851,6 +986,7 @@
             "type" : "string"
           },
           "town" : {
+            "description" : "Needed unless carSharingOnly",
             "maxLength" : 100,
             "minLength" : 0,
             "type" : "string"
@@ -860,7 +996,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "address", "fullName", "identityNumber", "town", "type" ],
+        "required" : [ "fullName", "identityNumber", "type" ],
         "type" : "object"
       },
       "CompanyStop" : {
@@ -930,7 +1066,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "displayName", "id", "phone", "status", "town", "type" ],
+        "required" : [ "displayName", "id", "phone", "status", "type" ],
         "type" : "object"
       },
       "Document" : {
@@ -1280,6 +1416,17 @@
         "required" : [ "company", "fullName", "id", "renewal", "state", "verificationStatus" ],
         "type" : "object"
       },
+      "EmergencyContactInput" : {
+        "properties" : {
+          "phone" : {
+            "example" : "+94771234567",
+            "pattern" : "\\+[1-9][0-9]{7,14}",
+            "type" : "string"
+          }
+        },
+        "required" : [ "phone" ],
+        "type" : "object"
+      },
       "LoginCodeCheck" : {
         "properties" : {
           "code" : {
@@ -1396,6 +1543,49 @@
           }
         },
         "required" : [ "fullName", "locale" ],
+        "type" : "object"
+      },
+      "ModelRequest" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "sentAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "OPEN", "ADDED", "REFUSED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "model", "sentAt", "status" ],
+        "type" : "object"
+      },
+      "ModelRequestDecision" : {
+        "properties" : {
+          "added" : {
+            "description" : "True when the model is in the list now",
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "added" ],
+        "type" : "object"
+      },
+      "ModelRequestInput" : {
+        "properties" : {
+          "model" : {
+            "example" : "Toyota Aqua, 2015",
+            "maxLength" : 100,
+            "minLength" : 2,
+            "type" : "string"
+          }
+        },
+        "required" : [ "model" ],
         "type" : "object"
       },
       "NewService" : {
@@ -1926,6 +2116,137 @@
           }
         },
         "required" : [ "minutes", "pickup", "placeId" ],
+        "type" : "object"
+      },
+      "SharedCar" : {
+        "properties" : {
+          "maxSharedSeats" : {
+            "description" : "Passenger seats that may be offered on a trip",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "message" : {
+            "description" : "What the last check said",
+            "type" : "string"
+          },
+          "status" : {
+            "description" : "DRAFT: not sent yet",
+            "enum" : [ "DRAFT", "PENDING", "MORE_INFO", "VERIFIED", "REJECTED", "SUSPENDED" ],
+            "type" : "string"
+          },
+          "vehicleId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "status", "vehicleId" ],
+        "type" : "object"
+      },
+      "SharedCarCheck" : {
+        "properties" : {
+          "history" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CheckHistoryEntry"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "maxSharedSeats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "owner" : {
+            "type" : "string"
+          },
+          "ownerId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "ownerStatus" : {
+            "description" : "DRAFT: not sent yet",
+            "enum" : [ "DRAFT", "PENDING", "MORE_INFO", "VERIFIED", "REJECTED", "SUSPENDED" ],
+            "type" : "string"
+          },
+          "registrationNumber" : {
+            "type" : "string"
+          },
+          "status" : {
+            "description" : "DRAFT: not sent yet",
+            "enum" : [ "DRAFT", "PENDING", "MORE_INFO", "VERIFIED", "REJECTED", "SUSPENDED" ],
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "vehicleStatus" : {
+            "description" : "State of the normal check of the vehicle",
+            "type" : "string"
+          },
+          "verifiedSeats" : {
+            "description" : "Passenger seats confirmed in that check",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "history", "id", "owner", "ownerId", "ownerStatus", "registrationNumber", "status", "submittedAt", "title", "vehicleStatus" ],
+        "type" : "object"
+      },
+      "SharedCarDecisionInput" : {
+        "properties" : {
+          "decision" : {
+            "enum" : [ "APPROVE", "MORE_INFO", "REJECT", "SUSPEND", "RESTORE" ],
+            "type" : "string"
+          },
+          "maxSharedSeats" : {
+            "description" : "For APPROVE: passenger seats that may be offered on a trip",
+            "format" : "int32",
+            "maximum" : 60,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "message" : {
+            "description" : "Sent to the owner. Needed for all but APPROVE and RESTORE",
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "decision" ],
+        "type" : "object"
+      },
+      "SharedCarSummary" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "owner" : {
+            "type" : "string"
+          },
+          "registrationNumber" : {
+            "type" : "string"
+          },
+          "status" : {
+            "description" : "DRAFT: not sent yet",
+            "enum" : [ "DRAFT", "PENDING", "MORE_INFO", "VERIFIED", "REJECTED", "SUSPENDED" ],
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "owner", "registrationNumber", "status", "submittedAt", "title" ],
         "type" : "object"
       },
       "StaffLoginRequest" : {
@@ -3555,6 +3876,157 @@
         "tags" : [ "Car Sharing, admin" ]
       }
     },
+    "/api/v1/admin/car-sharing/cars" : {
+      "get" : {
+        "operationId" : "listSharedCars",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SharedCarSummary"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cars for Car Sharing, those that wait for a check first",
+        "tags" : [ "Car Sharing, admin" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/cars/{id}" : {
+      "get" : {
+        "operationId" : "getSharedCarCheck",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SharedCarCheck"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A car with the state of its checks",
+        "tags" : [ "Car Sharing, admin" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/cars/{id}/decision" : {
+      "post" : {
+        "operationId" : "decideSharedCar",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SharedCarDecisionInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SharedCarCheck"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Decide about a car and how many seats it may offer",
+        "tags" : [ "Car Sharing, admin" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/model-requests" : {
+      "get" : {
+        "operationId" : "listModelRequests",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ModelRequest"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Car models that owners miss, the oldest first",
+        "tags" : [ "Car Sharing, admin" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/model-requests/{id}/decision" : {
+      "post" : {
+        "operationId" : "decideModelRequest",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ModelRequestDecision"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ModelRequest"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Say that a model was added to the catalogue, or refuse it",
+        "tags" : [ "Car Sharing, admin" ]
+      }
+    },
     "/api/v1/admin/car-sharing/opening" : {
       "get" : {
         "operationId" : "getCarSharingOpening",
@@ -3598,6 +4070,94 @@
           }
         },
         "summary" : "Open or close Car Sharing. Opening needs both approvals",
+        "tags" : [ "Car Sharing, admin" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/owners" : {
+      "get" : {
+        "operationId" : "listCarOwners",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CarOwnerSummary"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Car owners, those that wait for a check first",
+        "tags" : [ "Car Sharing, admin" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/owners/{id}" : {
+      "get" : {
+        "operationId" : "getCarOwnerCheck",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarOwnerCheck"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A car owner with the state of all checks",
+        "tags" : [ "Car Sharing, admin" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/owners/{id}/decision" : {
+      "post" : {
+        "operationId" : "decideCarOwner",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CarOwnerDecisionInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarOwnerCheck"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Decide about a car owner. An approval needs approved papers",
         "tags" : [ "Car Sharing, admin" ]
       }
     },
@@ -4844,6 +5404,153 @@
         },
         "summary" : "The tickets of an own booking",
         "tags" : [ "Tickets" ]
+      }
+    },
+    "/api/v1/car-sharing/cars/{vehicleId}/submit" : {
+      "post" : {
+        "operationId" : "submitSharedCar",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "vehicleId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarOwner"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ask to share a car, after its papers and photos were sent",
+        "tags" : [ "Car Sharing, owner" ]
+      }
+    },
+    "/api/v1/car-sharing/emergency-contact" : {
+      "put" : {
+        "operationId" : "saveMyEmergencyContact",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EmergencyContactInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarOwner"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Whom to call in an emergency. Other travellers never see it",
+        "tags" : [ "Car Sharing, owner" ]
+      }
+    },
+    "/api/v1/car-sharing/model-requests" : {
+      "get" : {
+        "operationId" : "listMyModelRequests",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ModelRequest"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Car models that I asked for, the newest first",
+        "tags" : [ "Car Sharing, owner" ]
+      },
+      "post" : {
+        "operationId" : "requestCarModel",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ModelRequestInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ModelRequest"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Ask for a car model that is not in the list",
+        "tags" : [ "Car Sharing, owner" ]
+      }
+    },
+    "/api/v1/car-sharing/owner" : {
+      "get" : {
+        "operationId" : "getMyCarSharing",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarOwner"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My registration for Car Sharing, also before I start",
+        "tags" : [ "Car Sharing, owner" ]
+      }
+    },
+    "/api/v1/car-sharing/owner/submit" : {
+      "post" : {
+        "operationId" : "submitMyCarSharing",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarOwner"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ask to become a car owner, after the details, licence and bank account were sent",
+        "tags" : [ "Car Sharing, owner" ]
       }
     },
     "/api/v1/car-sharing/status" : {

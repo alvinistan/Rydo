@@ -179,9 +179,7 @@ class TripWriter {
 
     /** Puts a draft on sale. From now on the van and the driver are taken for that time. */
     void sell(Owner owner, Trip trip, UUID driverId, Actor actor) {
-        if (!owner.isVerified()) {
-            throw conflict("COMPANY_NOT_VERIFIED", "Your company must be approved before it can sell trips.");
-        }
+        owner.mustSellVanTrips();
         checkTimes(trip.departsAt(), trip.arrivesAt());
         var van = vehicles.byId(List.of(trip.vehicleId())).get(trip.vehicleId());
         if (!van.onSale() || !vehicles.papersValidOn(van.id(), LocalDate.ofInstant(trip.arrivesAt().plus(TURNAROUND), zone))) {

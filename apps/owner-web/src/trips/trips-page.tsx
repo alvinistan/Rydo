@@ -1,9 +1,8 @@
 import { Button, cn, Panel } from "@marketplace/design-system";
-import { Waiting } from "@marketplace/web-core";
+import { useCompany, useTrips, Waiting } from "@marketplace/web-core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { useCompany, useTrips } from "../api";
 import { NoCompany } from "../no-company";
 import { TripTable } from "./trip-table";
 import { type Group, groupNames, groupOf, groups } from "./trips";

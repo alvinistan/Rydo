@@ -1,8 +1,7 @@
 import type { PillTone } from "@marketplace/design-system";
 import type { MessageKey } from "@marketplace/localization";
 import { clockTime, momentAt, nextTime } from "@marketplace/shared-types";
-import type { Place } from "@marketplace/web-core";
-import type { DriverChoice, Trip, TripInput, VanChoice } from "../api";
+import type { DriverChoice, Place, Trip, TripInput, VanChoice } from "@marketplace/web-core";
 
 export const groups = ["coming", "road", "finished", "cancelled"] as const;
 export type Group = (typeof groups)[number];
@@ -41,6 +40,7 @@ export const tripErrors = {
   DRIVER_BUSY: "errorTripDriverBusy",
   DRIVER_CANNOT_DRIVE: "errorTripDriver",
   VEHICLE_CANNOT_TRAVEL: "errorTripVan",
+  CAR_SHARING_ONLY: "ownAddVans",
   COMPANY_NOT_VERIFIED: "errorTripCompany",
   TIMES_WRONG: "errorTripTimes",
   STOPS_WRONG: "errorTripStops",

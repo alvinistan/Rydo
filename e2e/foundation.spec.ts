@@ -19,10 +19,12 @@ async function open(page: Page, app: (typeof apps)[number]) {
   else await page.goto(app.url);
 }
 
-/** Words that the page shows only after an answer of the backend. */
+const titles = { en: "Going home? Share the van.", ta: "ஊருக்குப் போகிறீர்களா? வேனைப் பகிருங்கள்.", si: "ගෙදර යනවාද? වෑන් රථය බෙදාගන්න." };
+
+/** Words that the page shows in its language. The home page of the passengers has no line about the connection. */
 const answered = (page: Page, app: (typeof apps)[number], words: (typeof languages)[number]) =>
-  app.name === "Admin"
-    ? expect(page.getByRole("heading", { level: 1 })).toHaveText(words.dashboard)
+  app.name !== "Owner"
+    ? expect(page.getByRole("heading", { level: 1 })).toHaveText(app.name === "Admin" ? words.dashboard : titles[words.code])
     : expect(page.getByRole("status")).toHaveText(words.connected);
 
 for (const app of apps) {
@@ -55,14 +57,14 @@ for (const app of apps) {
 }
 
 test("a direct link to an unknown page offers a way back", async ({ page }) => {
-  await page.goto("http://localhost:5173/nowhere");
+  await page.goto("http://localhost:5174/nowhere");
   await page.getByRole("link", { name: "Go to the home page" }).click();
   await expect(page.getByRole("status")).toHaveText("Connected");
 });
 
 test("an unreachable backend is reported and can be retried", async ({ page }) => {
   await page.route("**/actuator/**", (route) => route.abort());
-  await page.goto("http://localhost:5173");
+  await page.goto("http://localhost:5174");
   await expect(page.getByRole("status")).toContainText("Cannot reach the service");
   await page.unroute("**/actuator/**");
   await page.getByRole("button", { name: "Try again" }).click();

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { Company, Vehicle } from "./api";
+import type { Company, Vehicle } from "@marketplace/web-core";
 import { todos } from "./todo";
 
 const TODAY = "2026-12-30";

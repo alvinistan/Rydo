@@ -1,10 +1,9 @@
 import { Button, Card, Facts } from "@marketplace/design-system";
 import type { MessageKey } from "@marketplace/localization";
-import { api, Failure, Field, PlaceField, useDates, useMoney, Waiting } from "@marketplace/web-core";
+import { api, Failure, Field, PlaceField, type Trip, type TripInput, useChange, useCompany, useDates, useMoney, useRoad, useVansForTrip, type VanChoice, Waiting } from "@marketplace/web-core";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { type Trip, type TripInput, useChange, useCompany, useRoad, useVansForTrip, type VanChoice } from "../api";
 import { NoCompany } from "../no-company";
 import { StopsEditor } from "./stops-editor";
 import { amount, driverProblems, earnings, emptyForm, formOf, inputOf, timesOf, tripErrors, type TripForm, vanProblems } from "./trips";

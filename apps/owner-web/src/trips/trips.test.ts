@@ -1,5 +1,5 @@
+import type { Trip } from "@marketplace/web-core";
 import { expect, it } from "vitest";
-import type { Trip } from "../api";
 import { amount, earnings, emptyForm, formOf, groupOf, inputOf, kindOf, timesOf } from "./trips";
 
 const COLOMBO = "Asia/Colombo";

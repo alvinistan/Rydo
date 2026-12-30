@@ -1,9 +1,8 @@
 import { Button, cn, Panel, Status } from "@marketplace/design-system";
 import type { MessageKey } from "@marketplace/localization";
-import { api, Failure } from "@marketplace/web-core";
+import { api, Failure, type SeatPlace, useChange, type Vehicle } from "@marketplace/web-core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type SeatPlace, useChange, type Vehicle } from "./api";
 
 type Kind = SeatPlace["kind"];
 const COLUMNS = [1, 2, 3, 4];

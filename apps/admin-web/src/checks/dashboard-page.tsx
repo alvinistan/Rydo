@@ -10,6 +10,8 @@ export const names = {
   vehicles: "adminVehicles",
   drivers: "adminDrivers",
   "bank-accounts": "adminBankAccounts",
+  "car-owners": "adminCarOwners",
+  "shared-cars": "adminSharedCars",
 } as const satisfies Record<CheckKind, MessageKey>;
 
 export function DashboardPage() {
@@ -22,6 +24,8 @@ export function DashboardPage() {
     ["drivers", data.drivers],
     ["companies", data.companies],
     ["bank-accounts", data.bankAccounts],
+    ["car-owners", data.carOwners],
+    ["shared-cars", data.sharedCars],
   ] as const;
   return (
     <div className="flex max-w-5xl flex-col gap-5">

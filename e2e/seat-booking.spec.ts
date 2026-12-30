@@ -49,6 +49,7 @@ test("a passenger finds a van, books two seats, pays and gets tickets", async ({
   await page.goto(PASSENGER);
   await page.getByRole("button", { name: "Car Sharing" }).click();
   await expect(page.getByText("Car Sharing opens soon.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Share your car" })).toBeVisible();
   await page.getByRole("button", { name: "Seat Reservation" }).click();
   await page.getByRole("button", { name: "Find seats" }).click();
   await expect(page.getByText("Choose two different places.")).toBeVisible();

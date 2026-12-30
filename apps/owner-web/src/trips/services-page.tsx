@@ -1,9 +1,8 @@
 import { Button, Card, cn, Panel, Pill } from "@marketplace/design-system";
-import { api, Failure, Field, PlaceField, useDates, usePlaceName, Waiting } from "@marketplace/web-core";
+import { api, Failure, Field, PlaceField, type Service, type ServicePlan, useChange, useCompany, useDates, usePlaceName, useRoad, useServices, useVehicles, Waiting } from "@marketplace/web-core";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { type Service, type ServicePlan, useChange, useCompany, useRoad, useServices, useVehicles } from "../api";
 import { NoCompany } from "../no-company";
 import { dayProblems, firstTrip, formOfService, newService, planOf, serviceErrors, type ServiceForm, weekdayNumbers } from "./services";
 import { StopsEditor } from "./stops-editor";

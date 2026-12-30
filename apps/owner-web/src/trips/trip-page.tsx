@@ -1,9 +1,8 @@
 import { Button, Facts, Panel } from "@marketplace/design-system";
-import { api, Failure, Field, useDates, useMoney, usePlaceName, Waiting } from "@marketplace/web-core";
+import { api, Failure, Field, type Trip, useChange, useDates, useMoney, usePlaceName, useTrip, useVansForTrip, Waiting } from "@marketplace/web-core";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
-import { type Trip, useChange, useTrip, useVansForTrip } from "../api";
 import { TripEditor } from "./trip-form";
 import { TripPill, useRouteName } from "./trip-table";
 import { driverProblems, tripErrors } from "./trips";

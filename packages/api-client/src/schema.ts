@@ -141,6 +141,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/car-sharing/cars": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cars for Car Sharing, those that wait for a check first */
+        get: operations["listSharedCars"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/cars/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A car with the state of its checks */
+        get: operations["getSharedCarCheck"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/cars/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide about a car and how many seats it may offer */
+        post: operations["decideSharedCar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/model-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Car models that owners miss, the oldest first */
+        get: operations["listModelRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/model-requests/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Say that a model was added to the catalogue, or refuse it */
+        post: operations["decideModelRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/car-sharing/opening": {
         parameters: {
             query?: never;
@@ -153,6 +238,57 @@ export interface paths {
         /** Open or close Car Sharing. Opening needs both approvals */
         put: operations["setCarSharingOpening"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/owners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Car owners, those that wait for a check first */
+        get: operations["listCarOwners"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/owners/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A car owner with the state of all checks */
+        get: operations["getCarOwnerCheck"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/owners/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide about a car owner. An approval needs approved papers */
+        post: operations["decideCarOwner"];
         delete?: never;
         options?: never;
         head?: never;
@@ -788,6 +924,92 @@ export interface paths {
         get: operations["listTickets"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/cars/{vehicleId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask to share a car, after its papers and photos were sent */
+        post: operations["submitSharedCar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/emergency-contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Whom to call in an emergency. Other travellers never see it */
+        put: operations["saveMyEmergencyContact"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/model-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Car models that I asked for, the newest first */
+        get: operations["listMyModelRequests"];
+        put?: never;
+        /** Ask for a car model that is not in the list */
+        post: operations["requestCarModel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My registration for Car Sharing, also before I start */
+        get: operations["getMyCarSharing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask to become a car owner, after the details, licence and bank account were sent */
+        post: operations["submitMyCarSharing"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1802,8 +2024,10 @@ export interface components {
         /** @description What waits for an admin */
         AdminDashboard: {
             bankAccounts: components["schemas"]["WaitingChecks"];
+            carOwners: components["schemas"]["WaitingChecks"];
             companies: components["schemas"]["WaitingChecks"];
             drivers: components["schemas"]["WaitingChecks"];
+            sharedCars: components["schemas"]["WaitingChecks"];
             vehicles: components["schemas"]["WaitingChecks"];
         };
         AdminPlace: {
@@ -2001,6 +2225,65 @@ export interface components {
              */
             startsOn: string;
         };
+        /** @description What Car Sharing adds to the company, its driver and its vehicles */
+        CarOwner: {
+            /** @description Cars that were sent for a check */
+            cars: components["schemas"]["SharedCar"][];
+            emergencyPhone?: string;
+            /** @description What the last check said */
+            message?: string;
+            /**
+             * @description DRAFT: not sent yet
+             * @enum {string}
+             */
+            status: "DRAFT" | "PENDING" | "MORE_INFO" | "VERIFIED" | "REJECTED" | "SUSPENDED";
+        };
+        CarOwnerCheck: {
+            /**
+             * Format: uuid
+             * @description Missing without a bank account
+             */
+            bankAccountId?: string;
+            bankAccountStatus?: string;
+            cars: components["schemas"]["SharedCarSummary"][];
+            /**
+             * Format: uuid
+             * @description The owner as a driver. Missing when the owner has not registered as one
+             */
+            driverId?: string;
+            history: components["schemas"]["CheckHistoryEntry"][];
+            /** Format: uuid */
+            id: string;
+            /** @description State of the check of the person */
+            identityStatus: string;
+            licenceStatus?: string;
+            name: string;
+            /**
+             * @description DRAFT: not sent yet
+             * @enum {string}
+             */
+            status: "DRAFT" | "PENDING" | "MORE_INFO" | "VERIFIED" | "REJECTED" | "SUSPENDED";
+            /** Format: date-time */
+            submittedAt: string;
+        };
+        CarOwnerDecisionInput: {
+            /** @enum {string} */
+            decision: "APPROVE" | "MORE_INFO" | "REJECT" | "SUSPEND" | "RESTORE";
+            /** @description Sent to the owner. Needed for all but APPROVE and RESTORE */
+            message?: string;
+        };
+        CarOwnerSummary: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /**
+             * @description DRAFT: not sent yet
+             * @enum {string}
+             */
+            status: "DRAFT" | "PENDING" | "MORE_INFO" | "VERIFIED" | "REJECTED" | "SUSPENDED";
+            /** Format: date-time */
+            submittedAt: string;
+        };
         CarSharingApproval: {
             approvedBy: string;
             document: string;
@@ -2067,6 +2350,7 @@ export interface components {
             bankAccounts: components["schemas"]["BankAccount"][];
             businessName?: string;
             businessRegistrationNumber?: string;
+            carSharingOnly: boolean;
             displayName: string;
             documents: components["schemas"]["Document"][];
             fullName: string;
@@ -2084,9 +2368,10 @@ export interface components {
             type: "INDIVIDUAL" | "BUSINESS";
         };
         CompanyCheck: {
-            address: string;
+            address?: string;
             bankAccounts: components["schemas"]["BankAccount"][];
             businessRegistrationNumber?: string;
+            carSharingOnly: boolean;
             displayName: string;
             documents: components["schemas"]["Document"][];
             fullName: string;
@@ -2098,7 +2383,7 @@ export interface components {
             status: string;
             /** Format: date-time */
             submittedAt?: string;
-            town: string;
+            town?: string;
             type: string;
         };
         CompanyDecisionInput: {
@@ -2110,15 +2395,19 @@ export interface components {
             refusedDocuments?: string[];
         };
         CompanyInput: {
-            address: string;
+            /** @description Needed unless carSharingOnly */
+            address?: string;
             /** @description Shown to passengers. Without it, the full name is shown */
             businessName?: string;
             businessRegistrationNumber?: string;
+            /** @description A private person who only shares a car. No address and no proof of it are needed, and no van trips are possible */
+            carSharingOnly?: boolean;
             /** @description As on the identity card */
             fullName: string;
             /** @example 199012345678 */
             identityNumber: string;
-            town: string;
+            /** @description Needed unless carSharingOnly */
+            town?: string;
             /** @enum {string} */
             type: "INDIVIDUAL" | "BUSINESS";
         };
@@ -2147,7 +2436,7 @@ export interface components {
             status: string;
             /** Format: date-time */
             submittedAt?: string;
-            town: string;
+            town?: string;
             type: string;
         };
         Document: {
@@ -2282,6 +2571,10 @@ export interface components {
             submittedAt?: string;
             verificationStatus: string;
         };
+        EmergencyContactInput: {
+            /** @example +94771234567 */
+            phone: string;
+        };
         LoginCodeCheck: {
             code: string;
             /** @description Language of a new account */
@@ -2322,6 +2615,23 @@ export interface components {
         MeInput: {
             fullName: string;
             locale: string;
+        };
+        ModelRequest: {
+            /** Format: uuid */
+            id: string;
+            model: string;
+            /** Format: date-time */
+            sentAt: string;
+            /** @enum {string} */
+            status: "OPEN" | "ADDED" | "REFUSED";
+        };
+        ModelRequestDecision: {
+            /** @description True when the model is in the list now */
+            added: boolean;
+        };
+        ModelRequestInput: {
+            /** @example Toyota Aqua, 2015 */
+            model: string;
         };
         NewService: {
             /** Format: uuid */
@@ -2540,6 +2850,78 @@ export interface components {
             pickup: boolean;
             /** Format: uuid */
             placeId: string;
+        };
+        SharedCar: {
+            /**
+             * Format: int32
+             * @description Passenger seats that may be offered on a trip
+             */
+            maxSharedSeats?: number;
+            /** @description What the last check said */
+            message?: string;
+            /**
+             * @description DRAFT: not sent yet
+             * @enum {string}
+             */
+            status: "DRAFT" | "PENDING" | "MORE_INFO" | "VERIFIED" | "REJECTED" | "SUSPENDED";
+            /** Format: uuid */
+            vehicleId: string;
+        };
+        SharedCarCheck: {
+            history: components["schemas"]["CheckHistoryEntry"][];
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            maxSharedSeats?: number;
+            owner: string;
+            /** Format: uuid */
+            ownerId: string;
+            /**
+             * @description DRAFT: not sent yet
+             * @enum {string}
+             */
+            ownerStatus: "DRAFT" | "PENDING" | "MORE_INFO" | "VERIFIED" | "REJECTED" | "SUSPENDED";
+            registrationNumber: string;
+            /**
+             * @description DRAFT: not sent yet
+             * @enum {string}
+             */
+            status: "DRAFT" | "PENDING" | "MORE_INFO" | "VERIFIED" | "REJECTED" | "SUSPENDED";
+            /** Format: date-time */
+            submittedAt: string;
+            title: string;
+            /** @description State of the normal check of the vehicle */
+            vehicleStatus: string;
+            /**
+             * Format: int32
+             * @description Passenger seats confirmed in that check
+             */
+            verifiedSeats?: number;
+        };
+        SharedCarDecisionInput: {
+            /** @enum {string} */
+            decision: "APPROVE" | "MORE_INFO" | "REJECT" | "SUSPEND" | "RESTORE";
+            /**
+             * Format: int32
+             * @description For APPROVE: passenger seats that may be offered on a trip
+             */
+            maxSharedSeats?: number;
+            /** @description Sent to the owner. Needed for all but APPROVE and RESTORE */
+            message?: string;
+        };
+        SharedCarSummary: {
+            /** Format: uuid */
+            id: string;
+            owner: string;
+            registrationNumber: string;
+            /**
+             * @description DRAFT: not sent yet
+             * @enum {string}
+             */
+            status: "DRAFT" | "PENDING" | "MORE_INFO" | "VERIFIED" | "REJECTED" | "SUSPENDED";
+            /** Format: date-time */
+            submittedAt: string;
+            title: string;
         };
         StaffLoginRequest: {
             code?: string;
@@ -3274,6 +3656,120 @@ export interface operations {
             };
         };
     };
+    listSharedCars: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedCarSummary"][];
+                };
+            };
+        };
+    };
+    getSharedCarCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedCarCheck"];
+                };
+            };
+        };
+    };
+    decideSharedCar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SharedCarDecisionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedCarCheck"];
+                };
+            };
+        };
+    };
+    listModelRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelRequest"][];
+                };
+            };
+        };
+    };
+    decideModelRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModelRequestDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelRequest"][];
+                };
+            };
+        };
+    };
     getCarSharingOpening: {
         parameters: {
             query?: never;
@@ -3314,6 +3810,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CarSharingOpening"];
+                };
+            };
+        };
+    };
+    listCarOwners: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarOwnerSummary"][];
+                };
+            };
+        };
+    };
+    getCarOwnerCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarOwnerCheck"];
+                };
+            };
+        };
+    };
+    decideCarOwner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarOwnerDecisionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarOwnerCheck"];
                 };
             };
         };
@@ -4254,6 +4818,136 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Ticket"][];
+                };
+            };
+        };
+    };
+    submitSharedCar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarOwner"];
+                };
+            };
+        };
+    };
+    saveMyEmergencyContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmergencyContactInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarOwner"];
+                };
+            };
+        };
+    };
+    listMyModelRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelRequest"][];
+                };
+            };
+        };
+    };
+    requestCarModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModelRequestInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelRequest"][];
+                };
+            };
+        };
+    };
+    getMyCarSharing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarOwner"];
+                };
+            };
+        };
+    };
+    submitMyCarSharing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarOwner"];
                 };
             };
         };

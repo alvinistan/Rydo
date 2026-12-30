@@ -1,7 +1,6 @@
 import type { MessageKey } from "@marketplace/localization";
 import { clockTime, momentAt, nextTime } from "@marketplace/shared-types";
-import type { Place } from "@marketplace/web-core";
-import type { Service, ServicePlan } from "../api";
+import type { Place, Service, ServicePlan } from "@marketplace/web-core";
 import { amount, type StopRow, tripErrors } from "./trips";
 
 export const weekdayNumbers = [1, 2, 3, 4, 5, 6, 7] as const;

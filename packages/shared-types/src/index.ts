@@ -11,4 +11,8 @@ export function parseMobileNumber(text: string): string | undefined {
   const match = /^(?:\+94|0094|94|0)?(7\d{8})$/.exec(text.replace(/[\s()-]/g, ""));
   return match ? `+94${match[1]}` : undefined;
 }
+
+/** The state of a check in which the person can still change details and papers, and send them. */
+export const isOpen = (status: string) => ["DRAFT", "MORE_INFO", "REJECTED"].includes(status);
+
 export { clockTime, momentAt, nextTime } from "./moments";

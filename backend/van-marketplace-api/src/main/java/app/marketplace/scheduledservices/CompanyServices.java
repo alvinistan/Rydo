@@ -199,9 +199,7 @@ class CompanyServices {
 
     private Owner approved() {
         var owner = owners.currentForChange();
-        if (!owner.isVerified()) {
-            throw new ApiException(HttpStatus.CONFLICT, "COMPANY_NOT_VERIFIED", "Your company must be approved before it can sell trips.");
-        }
+        owner.mustSellVanTrips();
         return owner;
     }
 

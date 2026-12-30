@@ -1,8 +1,7 @@
 import { Card, cn, Panel } from "@marketplace/design-system";
-import { useDates, Waiting } from "@marketplace/web-core";
+import { type Driver, type Trip, useCompany, useDates, useDrivers, useTrips, useVehicles, type Vehicle, Waiting } from "@marketplace/web-core";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { type Driver, type Trip, useCompany, useDrivers, useTrips, useVehicles, type Vehicle } from "../api";
 import { NoCompany } from "../no-company";
 import { useRouteName } from "./trip-table";
 import { NewTripButton } from "./trips-page";
