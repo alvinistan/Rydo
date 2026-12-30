@@ -46,7 +46,12 @@ class BusinessRuleAdmin {
         CASH_PAYMENT(Set.of("enabled"), Set.of()),
         TRANSFER_DEADLINE(Set.of("hoursBeforeDeparture"), Set.of()),
         TRANSFER_DIFFERENCE(Set.of("method"), Set.of("platformPercent", "firstCompanyPercent")),
-        TRANSFER_REFUSAL(Set.of("allowed", "refundPercent", "offerOtherTrip", "answerUntilHours", "withoutAnswer"), Set.of());
+        TRANSFER_REFUSAL(Set.of("allowed", "refundPercent", "offerOtherTrip", "answerUntilHours", "withoutAnswer"), Set.of()),
+        CS_SEAT_PRICE(Set.of(), Set.of("minimum", "maximum")),
+        CS_PASSENGER_FEE(Set.of("amount"), Set.of()),
+        CS_NEGOTIATION(Set.of("enabled", "lowestOfferPercent", "maxCounterOffers", "answerHours"), Set.of()),
+        CS_SEAT_HOLD(Set.of("minutes"), Set.of()),
+        CS_DETOUR(Set.of("maxKm"), Set.of());
 
         final Set<String> needed;
         final Set<String> optional;
@@ -58,13 +63,14 @@ class BusinessRuleAdmin {
     }
 
     enum Scope {
-        EVERYONE, SEAT_RESERVATION, FULL_VAN_HIRE;
+        EVERYONE, SEAT_RESERVATION, FULL_VAN_HIRE, CAR_SHARING;
 
         List<String> products() {
             return switch (this) {
                 case EVERYONE -> java.util.Collections.singletonList(null);
                 case SEAT_RESERVATION -> List.of("RETURN_TRIP", "SCHEDULED");
                 case FULL_VAN_HIRE -> List.of("PRIVATE_HIRE");
+                case CAR_SHARING -> List.of("CAR_SHARING");
             };
         }
     }
@@ -144,8 +150,8 @@ class BusinessRuleAdmin {
             at(rule.key(), rule.productType(), "upper(effective)", rule.startsAt()).ifPresent(before -> end(before.id(), rule.endsAt()));
         } else if (rule.endsAt() != null && !rule.endsAt().isAfter(now)) {
             throw invalid("RULE_ENDED", "This rule has ended already.");
-        } else if (rule.productType() == null) {
-            throw invalid("RULE_NEEDED", "The general rule cannot be removed. Change it instead.");
+        } else if (rule.productType() == null || rule.key().startsWith("CS_")) {
+            throw invalid("RULE_NEEDED", "This rule is always needed. Change it instead.");
         } else {
             end(id, now);
         }
@@ -220,9 +226,16 @@ class BusinessRuleAdmin {
         }
     }
 
-    /** A payout covers all trips of a company, and only seats can be moved. */
+    /**
+     * A payout covers all van trips of a company, and only seats in vans can be moved. Car Sharing has its own payouts
+     * and rules, and no cash.
+     */
     private static void checkScope(String key, Scope scope) {
-        if (key.equals("PAYOUT") && scope != Scope.EVERYONE || key.startsWith("TRANSFER_") && scope == Scope.FULL_VAN_HIRE) {
+        var possible = key.startsWith("CS_") ? scope == Scope.CAR_SHARING
+                : key.startsWith("TRANSFER_") ? scope == Scope.EVERYONE || scope == Scope.SEAT_RESERVATION
+                : key.equals("PAYOUT") ? scope == Scope.EVERYONE || scope == Scope.CAR_SHARING
+                : !key.equals("CASH_PAYMENT") || scope != Scope.CAR_SHARING;
+        if (!possible) {
             throw invalid("RULE_SCOPE_INVALID", "The rule " + key + " cannot be set for this service alone.");
         }
     }

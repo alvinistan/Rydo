@@ -7,11 +7,10 @@ import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { adminApp } from "../src/app";
-import type { Approval, Approvals } from "../src/car-sharing/api";
+import type { Approval, Opening } from "../src/car-sharing/api";
 
 const legal: Approval = {
   id: "a1",
-  pricingMethod: "COST_SHARING",
   kind: "LEGAL",
   state: "VALID",
   approvedBy: "Test Lawyer",
@@ -21,7 +20,9 @@ const legal: Approval = {
   recordedAt: "2030-01-10T04:00:00Z",
 };
 
-let data: Approvals;
+const insurance: Approval = { ...legal, id: "a2", kind: "INSURANCE", approvedBy: "Test Insurance" };
+
+let data: Opening;
 let refusal: Response | undefined;
 let sent: { path: string; body: unknown }[];
 
@@ -49,7 +50,7 @@ beforeAll(() => {
 });
 
 beforeEach(async () => {
-  data = { openMethods: [], approvals: [] };
+  data = { open: false, approved: false, approvals: [] };
   refusal = undefined;
   sent = [];
   vi.stubGlobal(
@@ -68,16 +69,28 @@ beforeEach(async () => {
   await startSession("ADMIN_WEB");
 });
 
-it("starts with both ways to set a price switched off", async () => {
+it("starts closed and cannot be opened without both approvals", async () => {
   open();
-  expect(await screen.findAllByText("Switched off")).toHaveLength(2);
-  expect(screen.getAllByText("None yet")).toHaveLength(4);
-  expect(screen.queryByText("Both approvals valid")).toBeNull();
+  expect(await screen.findByText("Closed")).toBeTruthy();
+  expect(screen.getAllByText("None yet")).toHaveLength(2);
+  expect(screen.getByText(/Record both approvals first/)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Open Car Sharing" })).toBeNull();
 });
 
-it("records an approval for the chosen price and kind", async () => {
+it("opens and closes with both approvals", async () => {
+  data = { open: false, approved: true, approvals: [legal, insurance] };
   const user = open();
-  await user.click(await screen.findByRole("button", { name: "Record an approval: Fixed price for a seat, Insurance approval" }));
+  await user.click(await screen.findByRole("button", { name: "Open Car Sharing" }));
+  expect(sent).toEqual([{ path: "/api/v1/admin/car-sharing/opening", body: { open: true } }]);
+
+  refusal = Response.json({ code: "APPROVALS_MISSING" }, { status: 409 });
+  await user.click(screen.getByRole("button", { name: "Open Car Sharing" }));
+  expect((await screen.findByRole("alert")).textContent).toContain("Record both approvals first.");
+});
+
+it("records an approval of the chosen kind", async () => {
+  const user = open();
+  await user.click(await screen.findByRole("button", { name: "Record an approval: Insurance approval" }));
   const dialog = within(screen.getByRole("dialog"));
   await user.click(dialog.getByRole("button", { name: "Save" }));
   expect(await dialog.findAllByText("Fill in this field.")).toHaveLength(3);
@@ -101,7 +114,7 @@ it("records an approval for the chosen price and kind", async () => {
     {
       path: "/api/v1/admin/car-sharing/approvals",
       body: {
-        pricingMethod: "FIXED_PRICE", kind: "INSURANCE", approvedBy: "Test Insurance", document: "Letter 7, blue folder",
+        kind: "INSURANCE", approvedBy: "Test Insurance", document: "Letter 7, blue folder",
         validFrom: "2099-02-01", validUntil: "2099-12-31",
       },
     },
@@ -109,10 +122,9 @@ it("records an approval for the chosen price and kind", async () => {
 });
 
 it("shows what is valid and ends an approval only with a reason", async () => {
-  data = { openMethods: ["COST_SHARING"], approvals: [legal, { ...legal, id: "a2", kind: "INSURANCE", approvedBy: "Test Insurance" }] };
+  data = { open: true, approved: true, approvals: [legal, insurance] };
   const user = open();
-  expect(await screen.findByText("Both approvals valid")).toBeTruthy();
-  expect(screen.getAllByText("Switched off")).toHaveLength(1);
+  expect(await screen.findByRole("button", { name: "Close Car Sharing" })).toBeTruthy();
 
   await user.click(screen.getByRole("button", { name: /^End now: .*Test Insurance$/ }));
   const dialog = within(screen.getByRole("dialog"));
@@ -126,11 +138,11 @@ it("shows what is valid and ends an approval only with a reason", async () => {
 });
 
 it("keeps ended approvals in view, in the chosen language", async () => {
-  data = { openMethods: [], approvals: [{ ...legal, state: "ENDED", endReason: "Withdrawn" }] };
+  data = { open: false, approved: false, approvals: [{ ...legal, state: "ENDED", endReason: "Withdrawn" }] };
   const user = open();
   expect(await screen.findByRole("heading", { name: "Earlier approvals" })).toBeTruthy();
   expect(screen.getByText("Reason: Withdrawn")).toBeTruthy();
-  expect(screen.getAllByText("None yet")).toHaveLength(4);
+  expect(screen.getAllByText("None yet")).toHaveLength(2);
   await user.selectOptions(screen.getByLabelText("Language"), "ta");
   expect(await screen.findByRole("heading", { name: "முந்தைய ஒப்புதல்கள்" })).toBeTruthy();
 });

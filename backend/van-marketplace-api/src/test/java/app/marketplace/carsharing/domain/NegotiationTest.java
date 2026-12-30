@@ -55,6 +55,14 @@ class NegotiationTest {
     }
 
     @Test
+    void withoutLimitsAnyLowerPriceIsAnOffer() {
+        var free = new Negotiation.Terms(true, lkr("4500"), null, BigDecimal.ZERO, 3, Duration.ofHours(12), DEPARTURE);
+        assertThat(Negotiation.open(lkr("1"), free, NOW).status()).isEqualTo(Status.SENT);
+        refused("OFFER_OUT_OF_RANGE", () -> Negotiation.open(lkr("0"), free, NOW));
+        refused("OFFER_OUT_OF_RANGE", () -> Negotiation.open(lkr("4501"), free, NOW));
+    }
+
+    @Test
     void offersStayInRange() {
         assertThat(Negotiation.open(lkr("3150"), TERMS, NOW).status()).isEqualTo(Status.SENT);
         refused("OFFER_OUT_OF_RANGE", () -> Negotiation.open(lkr("3149.99"), TERMS, NOW));

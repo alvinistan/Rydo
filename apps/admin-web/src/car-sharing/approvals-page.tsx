@@ -2,16 +2,17 @@ import { ApiError } from "@marketplace/api-client";
 import { Button, Card, MessagePage, Status } from "@marketplace/design-system";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type Approval, type Approvals, useApprovals } from "./api";
-import { EndDialog, RecordDialog, type Start } from "./dialogs";
-import { kindList, kinds, methodList, methods, states } from "./names";
+import { Link } from "react-router";
+import { type Approval, type Opening, useChangeOpening, useOpening } from "./api";
+import { EndDialog, RecordDialog } from "./dialogs";
+import { kindList, kinds, states } from "./names";
 
-type Open = { dialog: "record"; start: Start } | { dialog: "end"; approval: Approval };
+type Dialog = { name: "record"; kind: Approval["kind"] } | { name: "end"; approval: Approval };
 
 export function ApprovalsPage() {
   const { t } = useTranslation();
-  const { data, error, isPending, refetch } = useApprovals();
-  const [open, setOpen] = useState<Open>();
+  const { data, error, isPending, refetch } = useOpening();
+  const [dialog, setDialog] = useState<Dialog>();
   const [saved, setSaved] = useState(false);
 
   if (isPending) return <MessagePage title={t("loading")} />;
@@ -25,14 +26,14 @@ export function ApprovalsPage() {
     );
   }
 
-  const show = (next: Open) => {
+  const show = (next: Dialog) => {
     setSaved(false);
-    setOpen(next);
+    setDialog(next);
   };
-  const dialog = {
-    onClose: () => setOpen(undefined),
+  const closing = {
+    onClose: () => setDialog(undefined),
     onSaved: () => {
-      setOpen(undefined);
+      setDialog(undefined);
       setSaved(true);
     },
   };
@@ -47,83 +48,102 @@ export function ApprovalsPage() {
         </div>
         <p className="text-muted">{t("approvalsIntro")}</p>
       </div>
-      <div className="grid gap-5 xl:grid-cols-2">
-        {methodList.map((method) => (
-          <MethodCard key={method} method={method} data={data} show={show} />
-        ))}
+      <div className="grid items-start gap-5 xl:grid-cols-2">
+        <Card className="flex flex-col gap-4">
+          <h2 className="text-lg font-bold">{t("approvalsBoth")}</h2>
+          {kindList.map((kind) => (
+            <KindSection key={kind} kind={kind} approvals={data.approvals} show={show} />
+          ))}
+        </Card>
+        <OpeningCard opening={data} />
       </div>
-      <p className="text-muted">{t("approvalsNote")}</p>
       {past.length > 0 && (
         <Card className="flex flex-col gap-4">
           <h2 className="text-lg font-bold">{t("approvalsPast")}</h2>
           <ul className="flex flex-col gap-4">
             {past.map((approval) => (
               <li key={approval.id} className="border-t border-line pt-4">
-                <p className="font-semibold">
-                  {t(methods[approval.pricingMethod])}: {t(kinds[approval.kind])}
-                </p>
+                <p className="font-semibold">{t(kinds[approval.kind])}</p>
                 <Details approval={approval} />
               </li>
             ))}
           </ul>
         </Card>
       )}
-      {open?.dialog === "record" && <RecordDialog start={open.start} {...dialog} />}
-      {open?.dialog === "end" && <EndDialog approval={open.approval} {...dialog} />}
+      {dialog?.name === "record" && <RecordDialog kind={dialog.kind} {...closing} />}
+      {dialog?.name === "end" && <EndDialog approval={dialog.approval} {...closing} />}
     </div>
   );
 }
 
 const isCurrent = ({ state }: Approval) => state === "VALID" || state === "PLANNED";
 
-interface MethodCardProps {
-  method: Approval["pricingMethod"];
-  data: Approvals;
-  show: (open: Open) => void;
-}
-
-function MethodCard({ method, data, show }: MethodCardProps) {
+function OpeningCard({ opening: { open, approved } }: { opening: Opening }) {
   const { t } = useTranslation();
-  const isOpen = data.openMethods.includes(method);
+  const change = useChangeOpening();
   return (
     <Card className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <h2 className="text-lg font-bold">{t(methods[method])}</h2>
-        <Status tone={isOpen ? "success" : "pending"}>{t(isOpen ? "pricingOpen" : "statusOff")}</Status>
+        <h2 className="text-lg font-bold">{t("openingTitle")}</h2>
+        <Status tone={open ? "success" : "pending"}>{t(open ? "openingOpen" : "openingClosed")}</Status>
       </div>
-      {kindList.map((kind) => {
-        const current = data.approvals.filter((a) => a.pricingMethod === method && a.kind === kind && isCurrent(a));
-        const name = `${t(methods[method])}, ${t(kinds[kind])}`;
-        return (
-          <section key={kind} aria-label={name} className="flex flex-col gap-3 border-t border-line pt-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-semibold">{t(kinds[kind])}</h3>
-              <Button
-                variant="outline"
-                aria-label={`${t("approvalRecord")}: ${name}`}
-                onClick={() => show({ dialog: "record", start: { pricingMethod: method, kind } })}
-              >
-                {t("approvalRecord")}
-              </Button>
-            </div>
-            {current.length === 0 && <p className="text-muted">{t("approvalNone")}</p>}
-            {current.map((approval) => (
-              <div key={approval.id} className="flex flex-wrap items-end justify-between gap-2">
-                <Details approval={approval} />
-                <button
-                  type="button"
-                  aria-label={`${t("approvalEnd")}: ${name}, ${approval.approvedBy}`}
-                  onClick={() => show({ dialog: "end", approval })}
-                  className="min-h-11 cursor-pointer px-2 font-medium text-danger underline"
-                >
-                  {t("approvalEnd")}
-                </button>
-              </div>
-            ))}
-          </section>
-        );
-      })}
+      {!approved && <p>{t("openingNeedsBoth")}</p>}
+      {approved && (
+        <Button
+          variant={open ? "outline" : "primary"}
+          disabled={change.isPending}
+          onClick={() => change.mutate({ kind: "open", open: !open })}
+          className="self-start"
+        >
+          {t(open ? "openingClose" : "openingStart")}
+        </Button>
+      )}
+      {change.error && (
+        <p role="alert" className="font-medium text-danger">
+          {t(change.error instanceof ApiError && change.error.code === "APPROVALS_MISSING" ? "openingNeedsBoth" : "errorNotSaved")}
+        </p>
+      )}
+      <p className="text-muted">{t("openingNote")}</p>
+      <Link to="/business-rules?for=CAR_SHARING" className="flex min-h-11 items-center text-blue-dark underline">
+        {t("openingRules")}
+      </Link>
     </Card>
+  );
+}
+
+interface KindSectionProps {
+  kind: Approval["kind"];
+  approvals: Approval[];
+  show: (dialog: Dialog) => void;
+}
+
+function KindSection({ kind, approvals, show }: KindSectionProps) {
+  const { t } = useTranslation();
+  const name = t(kinds[kind]);
+  const current = approvals.filter((approval) => approval.kind === kind && isCurrent(approval));
+  return (
+    <section aria-label={name} className="flex flex-col gap-3 border-t border-line pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-semibold">{name}</h3>
+        <Button variant="outline" aria-label={`${t("approvalRecord")}: ${name}`} onClick={() => show({ name: "record", kind })}>
+          {t("approvalRecord")}
+        </Button>
+      </div>
+      {current.length === 0 && <p className="text-muted">{t("approvalNone")}</p>}
+      {current.map((approval) => (
+        <div key={approval.id} className="flex flex-wrap items-end justify-between gap-2">
+          <Details approval={approval} />
+          <button
+            type="button"
+            aria-label={`${t("approvalEnd")}: ${name}, ${approval.approvedBy}`}
+            onClick={() => show({ name: "end", approval })}
+            className="min-h-11 cursor-pointer px-2 font-medium text-danger underline"
+          >
+            {t("approvalEnd")}
+          </button>
+        </div>
+      ))}
+    </section>
   );
 }
 

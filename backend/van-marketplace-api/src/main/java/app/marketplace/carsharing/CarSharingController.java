@@ -1,6 +1,6 @@
 package app.marketplace.carsharing;
 
-import app.marketplace.carsharing.PricingApprovalDto.StatusView;
+import app.marketplace.carsharing.ApprovalDto.StatusView;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.CacheControl;
@@ -14,16 +14,15 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Car Sharing")
 class CarSharingController {
 
-    private final PricingApprovals approvals;
+    private final Approvals approvals;
 
-    CarSharingController(PricingApprovals approvals) {
+    CarSharingController(Approvals approvals) {
         this.approvals = approvals;
     }
 
     @GetMapping("/status")
-    @Operation(operationId = "getCarSharingStatus", summary = "Whether Car Sharing is open, and how owners may charge")
+    @Operation(operationId = "getCarSharingStatus", summary = "Whether Car Sharing is open")
     ResponseEntity<StatusView> status() {
-        var open = approvals.openMethods();
-        return ResponseEntity.ok().cacheControl(CacheControl.noCache()).body(new StatusView(!open.isEmpty(), open));
+        return ResponseEntity.ok().cacheControl(CacheControl.noCache()).body(new StatusView(approvals.isOpen()));
     }
 }

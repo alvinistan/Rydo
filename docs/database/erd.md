@@ -724,6 +724,19 @@ erDiagram
   locations ||--o{ cs_trips : "destination_id"
   vehicles ||--o{ cs_trips : "vehicle_id, owner_id"
   vehicles ||--o{ cs_vehicle_approvals : "vehicle_id, owner_id"
+  cs_approvals {
+    uuid id PK
+    text kind
+    text approved_by
+    text document
+    date valid_from
+    date valid_until
+    uuid recorded_by FK
+    timestamptz created_at
+    timestamptz ended_at
+    uuid ended_by FK
+    text end_reason
+  }
   cs_blocks {
     uuid blocker_id PK,FK
     uuid blocked_id PK,FK
@@ -744,6 +757,7 @@ erDiagram
     smallint seat_count FK
     numeric seat_price
     numeric fare_amount
+    numeric passenger_fee
     uuid pickup_stop_id FK
     uuid dropoff_stop_id FK
     uuid commission_rule_id FK
@@ -775,6 +789,7 @@ erDiagram
     text entry
     uuid refund_id FK
     numeric customer_amount
+    numeric fee_amount
     numeric commission_amount
     numeric owner_amount
     timestamptz created_at
@@ -799,6 +814,12 @@ erDiagram
     timestamptz valid_until
     timestamptz created_at
   }
+  cs_openings {
+    bigint id PK
+    boolean open
+    uuid changed_by FK
+    timestamptz changed_at
+  }
   cs_owner_profiles {
     uuid owner_id PK,FK
     text photo_key
@@ -808,20 +829,6 @@ erDiagram
     uuid decided_by FK
     timestamptz decided_at
     timestamptz created_at
-  }
-  cs_pricing_approvals {
-    uuid id PK
-    text pricing_method
-    text kind
-    text approved_by
-    text document
-    date valid_from
-    date valid_until
-    uuid recorded_by FK
-    timestamptz created_at
-    timestamptz ended_at
-    uuid ended_by FK
-    text end_reason
   }
   cs_reports {
     uuid id PK
@@ -931,10 +938,6 @@ erDiagram
     integer distance_m
     geography_LineString path
     smallint shared_seats
-    text pricing_method
-    numeric fuel_cost
-    numeric toll_cost
-    numeric share_percent
     numeric seat_price
     boolean negotiable
     numeric max_detour_km
@@ -950,7 +953,6 @@ erDiagram
     uuid owner_id FK
     text status
     smallint max_shared_seats
-    boolean paying_passengers_insured
     text reason
     uuid decided_by FK
     timestamptz decided_at

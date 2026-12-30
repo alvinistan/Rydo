@@ -3,18 +3,18 @@ import { api } from "@marketplace/web-core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 type Schemas = components["schemas"];
-export type Approvals = Schemas["PricingApprovals"];
-export type Approval = Schemas["PricingApproval"];
-export type ApprovalInput = Schemas["PricingApprovalInput"];
+export type Opening = Schemas["CarSharingOpening"];
+export type Approval = Schemas["CarSharingApproval"];
+export type ApprovalInput = Schemas["CarSharingApprovalInput"];
 
-const KEY = ["car-sharing-approvals"];
-const ROOT = "/api/v1/admin/car-sharing/approvals";
+const KEY = ["car-sharing-opening"];
+const ROOT = "/api/v1/admin/car-sharing";
 
-export function useApprovals() {
+export function useOpening() {
   return useQuery({
     queryKey: KEY,
     queryFn: async ({ signal }) => {
-      const { data } = await api.GET(ROOT, { signal });
+      const { data } = await api.GET(`${ROOT}/opening`, { signal });
       if (!data) throw new Error("The approvals came back empty");
       return data;
     },
@@ -22,15 +22,20 @@ export function useApprovals() {
   });
 }
 
-export type Change = { kind: "record"; body: ApprovalInput } | { kind: "end"; id: string; reason: string };
+export type Change = { kind: "open"; open: boolean } | { kind: "record"; body: ApprovalInput } | { kind: "end"; id: string; reason: string };
 
-export function useSaveApproval() {
+export function useChangeOpening() {
   const client = useQueryClient();
-  return useMutation({
-    mutationFn: async (change: Change): Promise<unknown> =>
-      change.kind === "record"
-        ? api.POST(ROOT, { body: change.body })
-        : api.POST(`${ROOT}/{id}/end`, { params: { path: { id: change.id } }, body: { reason: change.reason } }),
-    onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
-  });
+  return useMutation({ mutationFn: send, onSettled: () => client.invalidateQueries({ queryKey: KEY }) });
+}
+
+async function send(change: Change): Promise<unknown> {
+  switch (change.kind) {
+    case "open":
+      return api.PUT(`${ROOT}/opening`, { body: { open: change.open } });
+    case "record":
+      return api.POST(`${ROOT}/approvals`, { body: change.body });
+    case "end":
+      return api.POST(`${ROOT}/approvals/{id}/end`, { params: { path: { id: change.id } }, body: { reason: change.reason } });
+  }
 }

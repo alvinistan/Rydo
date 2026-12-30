@@ -2,7 +2,9 @@
 
 The third booking service, next to Seat Reservation and Full Van Hire. Private car owners offer the free seats of a journey they make anyway. Requirements: message of the project owner, 30 December 2026.
 
-**Status:** Phase 1 is done as far as it can go now. The database design is written and tested, and the first backend rules (prices and negotiation) work. The first full feature works from database to screen: an admin records the legal and the insurance approval for each way of charging, and apps can ask whether Car Sharing is open. Nothing can take money until [both approvals](legal-and-providers.md) are recorded. Everything else has no screen or API yet.
+**Status:** Phase 1 is done as far as it can go now. The database design is written and tested, and the backend rules for negotiation work. Two parts work from database to screen: the admin records the legal and the insurance approval and opens Car Sharing, and the admin changes its settings. Everything else has no screen or API yet. Car Sharing stays closed until [both approvals](legal-and-providers.md) are recorded and an admin opens it.
+
+**Decided by the project owner on 30 December 2026:** the car owner sets the price of a seat, and passengers can offer less. There is no cost sharing and no cost calculation. The normal vehicle insurance is enough to register a car. Passengers and owners see nothing about the approvals.
 
 ## 1. What exists and what is reused
 
@@ -59,49 +61,47 @@ An accepted offer is not a booking. It holds no seat until the passenger starts 
 
 ## 3. Rules the database enforces
 
-Tested with `verify_car_sharing.py`: 90 checks, including 50 simultaneous attempts on one seat.
+Tested with `verify_car_sharing.py`: 95 checks, including 50 simultaneous attempts on one seat.
 
 | Group | Rule |
 |---|---|
-| Legal | No trip is published or booked without a recorded legal approval and a recorded insurance approval for its pricing method, both valid today and on the day of travel. Cost sharing and fixed prices are checked separately |
-| Approval | An admin approves the owner and each car. The owner needs a verified identity, licence and bank account. The insurance must cover paying passengers. Papers must be valid until the trip ends |
+| Opening | No trip is published or booked while Car Sharing is closed. An admin can open it only while one legal and one insurance approval are valid. It closes by itself when one ends, and both must also be valid on the day of travel |
+| Approval | An admin approves the owner and each car. The owner needs a verified identity, licence and bank account. A car needs its registration, normal vehicle insurance and revenue licence, valid until the trip ends. No extra passenger insurance is asked for |
 | Calendar | No overlapping trips for a car or driver across all three services, and none during leave |
-| Cost sharing | Passengers together pay at most the shared part of fuel and tolls. The driver carries a part too. Fuel cost has a limit per kilometre |
-| Fixed price | Between the minimum and maximum of the admin. After publishing, a price can only go down |
+| Seat price | The owner sets it and can change it after publishing. Paid seats keep their price. An admin can set a lowest and a highest price, but does not have to |
 | Negotiation | The sides take turns. Offers stay between the lowest percentage and the asked price. Every move is kept. Only that passenger can use the agreed price, once |
 | Seats | One seat, one booking. A group gets all its seats or none. A hold ends by itself when the payment time is over |
 | Price | It never changes after booking. To change it, cancel and book again. This is stricter than the requirement, which allows a change when both sides agree |
-| Money | One commission per booking, at the rate of the day it was booked. A refund gives back its part |
+| Money | One commission per booking, on the seat prices, at the rate of the day it was booked. The service fee of the passenger goes to the platform. A refund gives back its part |
 | Privacy | Positions are stored only during the trip. A family link shows nothing before the start or after the end |
 | Reviews | Only people who travelled together, once each |
 
 ### Settings in the admin dashboard
 
-All are **suggested start values**, not decided by the project owner.
+All are **suggested start values**, except the empty price limits, which follow from the decision that owners set the price.
 
 | Setting | Start value |
 |---|---|
 | Commission | 10%, as for the vans |
 | Cancellation | Free until 24 hours before, then 50%, as for the vans |
-| Seat price | LKR 500 to 5,000 |
+| Lowest and highest seat price | Empty, so no limit |
+| Service fee for passengers | LKR 0 for each booking |
+| Payouts | Every Friday, as for the vans. Can differ for Car Sharing |
 | Negotiation | On, at least 70% of the asked price, 3 counter-offers, 12 hours to answer |
 | Seat hold while paying | 8 minutes |
 | Longest detour | 20 km |
-| Cost sharing | The driver carries a share: at most 75% from 3 passengers. Fuel at most LKR 40 per km |
 
-The fuel limit comes from [petrol at LKR 394 a litre](https://businessnews.lk/2026/11/30/petrol-92-octane-price-reduced-rs-30/) and an assumed 10 km per litre.
-
-**Example.** Colombo to Jaffna, taken as 400 km, in a car that drives 15 km per litre, needs about LKR 10,500 of petrol. With LKR 500 of tolls (assumed), three passengers can pay LKR 8,250 together, or **LKR 2,750 a seat**. The LKR 4,500 of the requirements would bring in LKR 13,500, more than the journey costs, so it counts as a fixed price and not as cost sharing.
+Turning card or online bank payment on and off follows when a payment gateway is chosen.
 
 ## 4. Database migrations
 
-Written when their base tables exist, numbered at the moment of merging.
+Written when their base tables exist. They take the next free number at the moment of merging.
 
 | Migration | Contents | Needs main phase |
 |---|---|---|
-| Shared additions | Product type and rule keys in `business_rules` | 3 |
-| Pricing approvals | Legal and insurance approvals. Built as `V100`, takes the next free number at merge | 1 |
-| Approvals | Owner profiles, car approvals | 5 |
+| Shared additions | Product type and rule keys in `business_rules`. Built as `V101` | 3 |
+| Approvals and opening | Legal and insurance approval, record of opening and closing. Built as `V100` | 1 |
+| Registration | Owner profiles, car approvals | 5 |
 | Trips | Plans, trips, stops, seats, and the calendar `occupancies` | 7; the van side of the calendar with 8 |
 | Offers and bookings | Offers, steps, bookings, passengers, tickets, blocks | After trips |
 | Money | `cs_booking_id` in `payments` and `ledger_entries`, money lines | 12 |
@@ -117,15 +117,15 @@ All under `/api/v1/car-sharing`, for admins under `/api/v1/admin/car-sharing`. O
 
 | Who | Endpoints |
 |---|---|
-| Everyone | `GET /status` (built: is Car Sharing open, and how may owners charge), `GET /trips` (search), `GET /trips/{id}`, `GET /owners/{id}`, `GET /follow/{token}` |
+| Everyone | `GET /status` (built: is Car Sharing open), `GET /trips` (search), `GET /trips/{id}`, `GET /owners/{id}`, `GET /follow/{token}` |
 | Passenger | `POST /trips/{id}/offers`, `GET /offers`, `POST /offers/{id}/counter`, `/accept`, `/refuse`, `/withdraw` |
 | Passenger | `POST /trips/{id}/bookings`, `GET /bookings`, `GET /bookings/{id}`, `POST /bookings/{id}/pay`, `/cancel`, `/share-links`, `/review` |
 | Passenger | `GET` and `PUT /emergency-contact`, `POST /trips/{id}/sos`, `POST /reports`, `PUT` and `DELETE /blocks/{userId}` |
 | Owner | `GET` and `PUT /owner/profile`, `GET` and `POST /owner/cars`, `PUT /owner/cars/{id}`, `POST /owner/cars/{id}/submit` |
 | Owner | `GET` and `POST /owner/trips`, `PUT /owner/trips/{id}`, `POST /owner/trips/{id}/publish`, `/start`, `/complete`, `/cancel`, `PUT /owner/trips/{id}/seats/{no}` |
 | Owner | `GET` and `POST /owner/plans`, `PUT /owner/plans/{id}`, `GET /owner/offers`, `GET /owner/trips/{id}/passengers`, `POST /owner/trips/{id}/positions`, `/scan`, `GET /owner/earnings`, `/payouts` |
-| Admin | `/approvals` and `/approvals/{id}/end` (built), `/owners`, `/cars`, `/trips`, `/bookings`, `/offers`, `/reports`, `/sos` |
-| Admin | Prices, commission, refunds and payouts use the shared admin endpoints with the service as a filter |
+| Admin | `/opening`, `/approvals` and `/approvals/{id}/end` (built), `/owners`, `/cars`, `/trips`, `/bookings`, `/offers`, `/reports`, `/sos` |
+| Admin | Prices and commission use the shared business rules page (built). Refunds and payouts use the shared admin endpoints with the service as a filter |
 
 Live positions reach passengers over the shared WebSocket.
 
@@ -133,8 +133,8 @@ Live positions reach passengers over the shared WebSocket.
 
 | Phase | Backend | Screens | Can start |
 |---|---|---|---|
-| 1 Database and architecture | Tested design, module, price and negotiation rules | | **Done now.** Migrations follow with their base tables |
-| 2 Registration and checks | Legal and insurance approvals (**done**), owner profile, cars, admin approval | Owner and admin | After main phase 5 |
+| 1 Database and architecture | Tested design, module, negotiation rules, admin settings | | **Done now.** Migrations follow with their base tables |
+| 2 Registration and checks | Approvals and opening (**done**), owner profile, cars, admin approval | Owner and admin | After main phase 5 |
 | 3 Trips and search | Create, repeat, return trip, search by place and date | Owner and passenger | After main phase 7 |
 | 4 Seats and booking | Seat hold, booking, tickets, expiry | Passenger | After phase 3, with a test payment |
 | 5 Negotiation and prices | Offers, answers, history | Passenger and owner | After phase 4 |

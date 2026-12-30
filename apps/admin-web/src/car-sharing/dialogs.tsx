@@ -6,8 +6,8 @@ import { type ComponentProps, type ReactNode, useEffect, useId, useRef } from "r
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
-import { type Approval, type ApprovalInput, type Change, useSaveApproval } from "./api";
-import { kindList, kinds, methodList, methods } from "./names";
+import { type Approval, type ApprovalInput, type Change, useChangeOpening } from "./api";
+import { kindList, kinds } from "./names";
 
 const message = (key: MessageKey) => key;
 const text = (min: number, max: number) =>
@@ -18,7 +18,6 @@ const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Colombo" 
 
 const approvalSchema = z
   .object({
-    pricingMethod: z.enum(methodList),
     kind: z.enum(kindList),
     approvedBy: text(3, 200),
     document: text(10, 500),
@@ -39,17 +38,15 @@ const serverErrors: Record<string, MessageKey> = {
   FORBIDDEN: "errorAdminOnly",
 };
 
-export type Start = Pick<ApprovalInput, "pricingMethod" | "kind">;
-
 interface Closing {
   onClose: () => void;
   onSaved: () => void;
 }
 
-export function RecordDialog({ start, ...closing }: Closing & { start: Start }) {
+export function RecordDialog({ kind, ...closing }: Closing & { kind: Approval["kind"] }) {
   const { t } = useTranslation();
   const { register, handleSubmit, formState } = useForm<ApprovalInput>({
-    defaultValues: { ...start, approvedBy: "", document: "", validFrom: today(), validUntil: "" },
+    defaultValues: { kind, approvedBy: "", document: "", validFrom: today(), validUntil: "" },
     resolver: zodResolver(approvalSchema),
   });
   const error = (name: keyof ApprovalInput) => formState.errors[name]?.message as MessageKey | undefined;
@@ -60,28 +57,7 @@ export function RecordDialog({ start, ...closing }: Closing & { start: Start }) 
       {...closing}
       onSubmit={(save) => handleSubmit((body) => save({ kind: "record", body }))}
     >
-      <Field label="pricingMethod">
-        {(field) => (
-          <select {...field} {...register("pricingMethod")}>
-            {methodList.map((method) => (
-              <option key={method} value={method}>
-                {t(methods[method])}
-              </option>
-            ))}
-          </select>
-        )}
-      </Field>
-      <Field label="approvalKind">
-        {(field) => (
-          <select {...field} {...register("kind")}>
-            {kindList.map((kind) => (
-              <option key={kind} value={kind}>
-                {t(kinds[kind])}
-              </option>
-            ))}
-          </select>
-        )}
-      </Field>
+      <p className="font-semibold">{t(kinds[kind])}</p>
       <Field label="approvalBy" hint="approvalByHint" error={error("approvedBy")}>
         {(field) => <input autoComplete="off" {...field} {...register("approvedBy")} />}
       </Field>
@@ -112,7 +88,7 @@ export function EndDialog({ approval, ...closing }: Closing & { approval: Approv
     >
       <p>
         <span className="font-semibold">
-          {t(methods[approval.pricingMethod])}: {t(kinds[approval.kind])}
+          {t(kinds[approval.kind])}
         </span>
         <br />
         {t("approvalEndNote")}
@@ -135,7 +111,7 @@ function FormDialog({ title, action, onClose, onSaved, onSubmit, children }: For
   const { t } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const change = useSaveApproval();
+  const change = useChangeOpening();
   const failure = change.error && ((change.error instanceof ApiError && serverErrors[change.error.code]) || "errorNotSaved");
 
   useEffect(() => dialog.current?.showModal(), []);

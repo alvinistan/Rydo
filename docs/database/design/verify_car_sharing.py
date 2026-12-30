@@ -68,8 +68,8 @@ def race(n, work):
 def book(c, trip, passenger, seats, offer=None, minutes=8, price=None):
     """Holds seats for a passenger. Seats whose time has run out are free again."""
     c.execute("SELECT 1 FROM cs_trips WHERE id=%s FOR UPDATE", (trip,))
-    b = one(c, """INSERT INTO cs_bookings(reference,trip_id,passenger_id,offer_id,seat_count,seat_price,fare_amount,commission_rule_id,cancellation_rule_id,hold_expires_at)
-                  SELECT %s,t.id,%s,%s,%s,p,p*%s,(business_rule('COMMISSION',t.owner_id,'CAR_SHARING',now())).id,
+    b = one(c, """INSERT INTO cs_bookings(reference,trip_id,passenger_id,offer_id,seat_count,seat_price,fare_amount,passenger_fee,commission_rule_id,cancellation_rule_id,hold_expires_at)
+                  SELECT %s,t.id,%s,%s,%s,p,p*%s,(cs_rule('CS_PASSENGER_FEE',t.owner_id)->>'amount')::numeric,(business_rule('COMMISSION',t.owner_id,'CAR_SHARING',now())).id,
                     (business_rule('CANCELLATION',t.owner_id,'CAR_SHARING',now())).id,now()+make_interval(secs=>%s)
                   FROM cs_trips t, LATERAL (SELECT COALESCE(%s,(SELECT seat_price FROM cs_offers WHERE id=%s),t.seat_price)::numeric p) x WHERE t.id=%s RETURNING id""",
             f"C{next(ids)}", passenger, offer, len(seats), len(seats), minutes * 60, price, offer, trip)
@@ -85,10 +85,10 @@ def book(c, trip, passenger, seats, offer=None, minutes=8, price=None):
 def pay(c, b, amount=None):
     """A verified payment message confirms the booking and writes its money line."""
     c.execute("""INSERT INTO payments(cs_booking_id,provider,provider_reference,amount,status)
-                 SELECT id,'SANDBOX',%s,COALESCE(%s,fare_amount),'SUCCESS' FROM cs_bookings WHERE id=%s""", (f"P{next(ids)}", amount, b))
+                 SELECT id,'SANDBOX',%s,COALESCE(%s,fare_amount+passenger_fee),'SUCCESS' FROM cs_bookings WHERE id=%s""", (f"P{next(ids)}", amount, b))
     c.execute("UPDATE cs_bookings SET status='CONFIRMED', confirmed_at=now() WHERE id=%s", (b,))
-    c.execute("""INSERT INTO cs_money_lines(booking_id,owner_id,entry,customer_amount,commission_amount)
-                 SELECT b.id,t.owner_id,'BOOKING',b.fare_amount,round(b.fare_amount*(r.value->>'percent')::numeric/100,2)
+    c.execute("""INSERT INTO cs_money_lines(booking_id,owner_id,entry,customer_amount,fee_amount,commission_amount)
+                 SELECT b.id,t.owner_id,'BOOKING',b.fare_amount+b.passenger_fee,b.passenger_fee,round(b.fare_amount*(r.value->>'percent')::numeric/100,2)
                  FROM cs_bookings b JOIN cs_trips t ON t.id=b.trip_id JOIN business_rules r ON r.id=b.commission_rule_id WHERE b.id=%s""", (b,))
     return b
 
@@ -158,18 +158,18 @@ class Owner:
                             VALUES (%s,%s,%s,'image/jpeg',%s,'ACCEPTED',%s)""", (v, kind, f"doc{next(ids)}", until, self.user))
         root.execute("INSERT INTO cs_vehicle_approvals(vehicle_id,owner_id) VALUES (%s,%s)", (v, self.id))
         if approve:
-            root.execute("""UPDATE cs_vehicle_approvals SET status='VERIFIED',max_shared_seats=3,paying_passengers_insured=true,decided_by=%s,decided_at=now()
+            root.execute("""UPDATE cs_vehicle_approvals SET status='VERIFIED',max_shared_seats=3,decided_by=%s,decided_at=now()
                             WHERE vehicle_id=%s""", (admin, v))
         root.commit()
         return v
 
 
-def draft(o, day, hour=7, car=None, seats=3, price=4500, method="FIXED_PRICE", fuel=None, toll=None, share=None, detour=0, driver=None):
+def draft(o, day, hour=7, car=None, seats=3, price=4500, detour=0, driver=None):
     t = one(root, """INSERT INTO cs_trips(reference,owner_id,vehicle_id,driver_id,origin_id,destination_id,departs_at,arrives_at,distance_m,
-                       shared_seats,pricing_method,fuel_cost,toll_cost,share_percent,seat_price,max_detour_km)
-                     SELECT %s,%s,%s,%s,%s,%s,d,d+interval '8 hours',400000,%s,%s,%s,%s,%s,%s,%s
+                       shared_seats,seat_price,max_detour_km)
+                     SELECT %s,%s,%s,%s,%s,%s,d,d+interval '8 hours',400000,%s,%s,%s
                      FROM (SELECT (%s::date + %s * interval '1 hour') AT TIME ZONE 'Asia/Colombo' d) x RETURNING id""",
-            f"T{next(ids)}", o.id, car or o.car, driver or o.driver, colombo, jaffna, seats, method, fuel, toll, share, price, detour,
+            f"T{next(ids)}", o.id, car or o.car, driver or o.driver, colombo, jaffna, seats, price, detour,
             BASE + datetime.timedelta(days=day), hour)
     root.execute("INSERT INTO cs_trip_seats(trip_id,seat_no,shared_seats,label) SELECT %s,n,%s,'S'||n FROM generate_series(1,%s) n", (t, seats, seats))
     root.commit()
@@ -192,37 +192,49 @@ def rule(key, value, product="CAR_SHARING"):
         c.execute("INSERT INTO business_rules(rule_key,product_type,value,effective) VALUES (%s,%s,%s,tstzrange(now(),NULL))", (key, product, Json(value)))
 
 
-def approve(method, kind, days=90):
-    root.execute("""INSERT INTO cs_pricing_approvals(pricing_method,kind,approved_by,document,valid_from,valid_until,recorded_by)
-        SELECT %s,%s,'Test only','Not a real document',d,d+%s,%s FROM (SELECT (now() AT TIME ZONE 'Asia/Colombo')::date) AS today(d)""",
-                 (method, kind, days, admin))
+def approve(kind, days=90):
+    root.execute("""INSERT INTO cs_approvals(kind,approved_by,document,valid_from,valid_until,recorded_by)
+        SELECT %s,'Test only','Not a real document',d,d+%s,%s FROM (SELECT (now() AT TIME ZONE 'Asia/Colombo')::date) AS today(d)""",
+                 (kind, days, admin))
     root.commit()
 
 
-print("Permission to take money")
+def switch(c, on):
+    c.execute("INSERT INTO cs_openings(open,changed_by) VALUES (%s,%s)", (on, admin))
+
+
+print("Approval and opening")
 o = Owner()
 t = draft(o, 0)
-refused("L1 nothing can be published before an approval is recorded", "no legal and insurance approval", lambda c: c.execute(PUBLISH, (t,)))
-approve("COST_SHARING", "LEGAL")
-refused("L1a the legal approval alone is not enough", "no legal and insurance approval", lambda c: c.execute(PUBLISH, (t,)))
-approve("COST_SHARING", "INSURANCE")
-refused("L2 approvals of cost sharing do not open fixed prices", "no legal and insurance approval", lambda c: c.execute(PUBLISH, (t,)))
-approve("FIXED_PRICE", "INSURANCE")
-refused("L2a the insurance approval alone is not enough", "no legal and insurance approval", lambda c: c.execute(PUBLISH, (t,)))
-approve("FIXED_PRICE", "LEGAL")
+refused("L1 nothing can be published while Car Sharing is closed", "not open for this day", lambda c: c.execute(PUBLISH, (t,)))
+refused("L2 it cannot open without approvals", "both approvals are needed", lambda c: switch(c, True))
+approve("LEGAL")
+refused("L3 the legal approval alone is not enough", "both approvals are needed", lambda c: switch(c, True))
+approve("INSURANCE")
+refused("L4 two approvals do not open it, an admin does", "not open for this day", lambda c: c.execute(PUBLISH, (t,)))
+switch(root, True); root.commit()
 far = draft(o, 60)
-refused("L3 both approvals must still be valid on the day of travel", "no legal and insurance approval", lambda c: c.execute(PUBLISH, (far,)))
+refused("L5 both approvals must still be valid on the day of travel", "not open for this day", lambda c: c.execute(PUBLISH, (far,)))
 publish(t)
-check("L4 with both approvals the trip goes on sale", one(root, "SELECT status FROM cs_trips WHERE id=%s", t) == "PUBLISHED")
-END_LEGAL = "UPDATE cs_pricing_approvals SET ended_at=now(),ended_by=%s,end_reason='Test' WHERE pricing_method='FIXED_PRICE' AND kind='LEGAL'"
+check("L6 once open, the trip goes on sale", one(root, "SELECT status FROM cs_trips WHERE id=%s", t) == "PUBLISHED")
+for kind in ("LEGAL", "INSURANCE"):
+    with connect() as c:
+        c.execute("UPDATE cs_approvals SET ended_at=now(),ended_by=%s,end_reason='Test' WHERE kind=%s", (admin, kind))
+        check(f"L7 it closes at once when the approval ends: {kind}", not one(c, "SELECT cs_open(now())"))
+        c.rollback()
+buyer = person()
 with connect() as c:
-    c.execute(END_LEGAL, (admin,))
-    check("L5 ending one approval closes the method at once", not one(c, "SELECT cs_pricing_open('FIXED_PRICE',now())"))
+    switch(c, False)
+    try:
+        book(c, t, buyer, [1]); check("L8 no booking while it is closed", False, "was accepted")
+    except psycopg.Error as e:
+        check("L8 no booking while it is closed", "not on sale" in str(e), str(e).splitlines()[0])
     c.rollback()
-refused("L6 an approval cannot be extended or rewritten", "only be ended", lambda c: c.execute("UPDATE cs_pricing_approvals SET valid_until=valid_until+1"))
-refused("L7 an approval cannot be deleted", "only be ended", lambda c: c.execute("DELETE FROM cs_pricing_approvals"))
-refused("L8 no two running approvals of one kind", "one_approval_at_a_time", lambda c: c.execute("""INSERT INTO cs_pricing_approvals(pricing_method,kind,approved_by,document,valid_from,valid_until,recorded_by)
-    SELECT pricing_method,kind,approved_by,document,valid_until,valid_until+9,recorded_by FROM cs_pricing_approvals"""))
+refused("L9 an approval cannot be extended or rewritten", "only be ended", lambda c: c.execute("UPDATE cs_approvals SET valid_until=valid_until+1"))
+refused("L10 an approval cannot be deleted", "only be ended", lambda c: c.execute("DELETE FROM cs_approvals"))
+refused("L11 no two running approvals of one kind", "one_approval_at_a_time", lambda c: c.execute("""INSERT INTO cs_approvals(kind,approved_by,document,valid_from,valid_until,recorded_by)
+    SELECT kind,approved_by,document,valid_until,valid_until+9,recorded_by FROM cs_approvals"""))
+refused("L12 the record of openings cannot be edited", "append-only", lambda c: c.execute("DELETE FROM cs_openings"))
 
 print("Owners and cars")
 new = Owner(bank=False, approve=False, car=False)
@@ -234,8 +246,8 @@ refused("O2 owners cannot approve themselves", "cannot approve themselves",
 refused("O3 an owner without approval cannot publish", "owner is not approved", lambda c: c.execute(PUBLISH, (draft(own_approval, 1),)))
 unchecked = o.add_car(approve=False)
 refused("O4 a car without approval cannot be used", "car is not approved", lambda c: c.execute(PUBLISH, (draft(o, 1, car=unchecked),)))
-refused("O5 no approval when the insurance does not cover paying passengers", "insurance_checked",
-        lambda c: c.execute("UPDATE cs_vehicle_approvals SET status='VERIFIED',max_shared_seats=3,decided_by=%s,decided_at=now() WHERE vehicle_id=%s", (admin, unchecked)))
+refused("O5 no approval without the number of seats to share", "shared_seats_decided",
+        lambda c: c.execute("UPDATE cs_vehicle_approvals SET status='VERIFIED',decided_by=%s,decided_at=now() WHERE vehicle_id=%s", (admin, unchecked)))
 old = o.add_car(insurance=str(BASE + datetime.timedelta(days=1)))
 refused("O6 the insurance must be valid on the day of travel", "must be valid until the trip ends", lambda c: c.execute(PUBLISH, (draft(o, 2, car=old),)))
 refused("O7 never more seats than approved", "more seats than", lambda c: c.execute(PUBLISH, (draft(o, 1, seats=4),)))
@@ -289,19 +301,28 @@ check("C8 of simultaneous van and car trips for one car exactly one wins", one(r
 root.commit()
 
 print("Prices")
-SHARE = dict(method="COST_SHARING", fuel=10000, toll=1000, share=75)
 q = Owner()
-refused("P1 passengers never pay more than the shared cost", "more than the shared cost", lambda c: c.execute(PUBLISH, (draft(q, 0, price=2751, **SHARE),)))
-refused("P2 the driver carries a share too", "driver must carry a share", lambda c: c.execute(PUBLISH, (draft(q, 0, price=2750, **{**SHARE, "share": 76}),)))
-refused("P3 fuel cost has a limit for the distance", "fuel cost is too high", lambda c: c.execute(PUBLISH, (draft(q, 0, price=2750, **{**SHARE, "fuel": 16001}),)))
-publish(draft(q, 0, price=2750, **SHARE))
-check("P4 LKR 11,000 of costs, 3 seats: LKR 2,750 a seat is accepted", True)
-refused("P5 a price above the maximum is refused", "outside the allowed range", lambda c: c.execute(PUBLISH, (draft(q, 1, price=5001),)))
-refused("P6 a price below the minimum is refused", "outside the allowed range", lambda c: c.execute(PUBLISH, (draft(q, 1, price=499),)))
+for n, price in enumerate((1, 4500, 250000)):
+    publish(draft(q, n, price=price))
+check("P1 owners set any seat price while there are no limits", True)
+rule("CS_SEAT_PRICE", {"minimum": 500})
+refused("P2 an admin can set only a lowest price", "outside the allowed range", lambda c: c.execute(PUBLISH, (draft(q, 3, price=499),)))
+publish(draft(q, 3, price=250000))
+rule("CS_SEAT_PRICE", {"maximum": 5000})
+refused("P3 or only a highest price", "outside the allowed range", lambda c: c.execute(PUBLISH, (draft(q, 4, price=5001),)))
+publish(draft(q, 4, price=1))
+refused("P4 the highest price is not below the lowest", "rule_value_valid", lambda c: c.execute(
+    "INSERT INTO business_rules(rule_key,product_type,value,effective) VALUES ('CS_SEAT_PRICE','CAR_SHARING','{\"minimum\": 9, \"maximum\": 8}',tstzrange(now()+interval '1 day',NULL))"))
+rule("CS_SEAT_PRICE", {})
+q = Owner()
 refused("P7 a longer detour than allowed is refused", "detour", lambda c: c.execute(PUBLISH, (draft(q, 1, detour=21),)))
 s = publish(draft(q, 2))
-refused("P8 the price cannot rise after publishing", "only the price can go down", lambda c: c.execute("UPDATE cs_trips SET seat_price=4600 WHERE id=%s", (s,)))
-with connect() as c: check("P9 but it can go down", c.execute("UPDATE cs_trips SET seat_price=4400 WHERE id=%s", (s,)).rowcount == 1)
+with connect() as c: held = book(c, s, person(), [1])
+for price in (4400, 4900):
+    with connect() as c: c.execute("UPDATE cs_trips SET seat_price=%s WHERE id=%s", (price, s))
+check("P8 the owner can lower and raise the price, and a booked seat keeps its own",
+      root.execute("SELECT t.seat_price,b.seat_price FROM cs_trips t JOIN cs_bookings b ON b.trip_id=t.id WHERE b.id=%s", (held,)).fetchone() == (4900, 4500))
+refused("P9 seats, car and route cannot change after publishing", "only the price can change", lambda c: c.execute("UPDATE cs_trips SET distance_m=1 WHERE id=%s", (s,)))
 
 print("Negotiation")
 q = Owner(); t = publish(draft(q, 0)); a = person()
@@ -409,6 +430,19 @@ with connect() as c: refund(c, b, 2250, 225)
 check("M6 half refunded: customer 2,250, commission 225, owner 2,025", root.execute(LINE, (b,)).fetchone() == (2250, 225, 2025))
 root.commit()
 refused("M7 refunds never exceed the payment", "refunds exceed", lambda c: refund(c, b, 2251, 225.1))
+rule("CS_PASSENGER_FEE", {"amount": 100}); rule("COMMISSION", {"percent": 10})
+refused("M9 the service fee is part of the payment", "needs its payment", lambda c: pay(c, book(c, w, person(), [3]), 4500))
+with connect() as c: k = pay(c, book(c, w, person(), [3]))
+check("M10 a service fee of LKR 100 goes to the platform, not to the owner", root.execute(LINE, (k,)).fetchone() == (4600, 450, 4050))
+def refund_all(c, fee):
+    r = one(c, "INSERT INTO refunds(payment_id,amount,reason) SELECT id,amount,'Cancelled' FROM payments WHERE cs_booking_id=%s RETURNING id", k)
+    c.execute("INSERT INTO cs_money_lines(booking_id,owner_id,entry,refund_id,customer_amount,fee_amount,commission_amount) VALUES (%s,%s,'REFUND',%s,-4600,%s,-450)", (k, q.id, r, -fee))
+refused("M11 a full refund gives back the fee too", "do not match the booking", lambda c: refund_all(c, 0))
+with connect() as c:
+    refund_all(c, 100); c.execute("SET CONSTRAINTS ALL IMMEDIATE")
+    check("M12 and then nobody keeps anything", c.execute(LINE, (k,)).fetchone() == (0, 0, 0))
+    c.rollback()
+rule("CS_PASSENGER_FEE", {"amount": 0})
 refused("M8 a payment belongs to one service", "payment_of_one_service", lambda c: c.execute("INSERT INTO payments(provider,amount) VALUES ('X',1)"))
 
 print("On the road")

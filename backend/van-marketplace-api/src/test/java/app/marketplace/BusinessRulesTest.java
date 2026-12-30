@@ -16,6 +16,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -99,6 +100,40 @@ class BusinessRulesTest {
     }
 
     @Test
+    void carSharingHasItsOwnRulesAndLeavesTheVansAlone() throws Exception {
+        assertThat(rule("CS_SEAT_PRICE", "CAR_SHARING", TODAY.plusDays(1), "maximum")).as("owners decide").isNull();
+        assertThat(rule("CS_PASSENGER_FEE", "CAR_SHARING", TODAY.plusDays(1), "amount")).isEqualTo("0");
+        change("CAR_SHARING", 1, "COMMISSION", "{\"percent\": 12}").andExpect(status().isOk());
+        assertThat(rule("COMMISSION", "CAR_SHARING", TODAY.plusDays(1), "percent")).isEqualTo("12");
+        assertThat(rule("COMMISSION", "RETURN_TRIP", TODAY.plusDays(1), "percent")).isEqualTo("10");
+        change("CAR_SHARING", 1, "PAYOUT", "{\"frequency\": \"DAILY\", \"minimumAmount\": 0, \"hoursAfterTrip\": 0, \"automatic\": true}")
+                .andExpect(status().isOk());
+        assertThat(rule("PAYOUT", "PRIVATE_HIRE", TODAY.plusDays(1), "frequency")).isEqualTo("WEEKLY");
+        for (var limits : List.of("{\"maximum\": 9000}", "{\"minimum\": 500}", "{\"minimum\": 500, \"maximum\": 9000}", "{}")) {
+            change("CAR_SHARING", 1, "CS_SEAT_PRICE", limits).andExpect(status().isOk());
+        }
+
+        var running = jdbc.sql("SELECT id FROM business_rules WHERE rule_key = 'CS_SEAT_HOLD'").query(UUID.class).single();
+        send(delete(RULES + "/" + running), null).andExpect(status().is(422)).andExpect(jsonPath("$.code").value("RULE_NEEDED"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"EVERYONE,CS_SEAT_HOLD,minutes", "SEAT_RESERVATION,CS_DETOUR,maxKm", "CAR_SHARING,TRANSFER_DEADLINE,hoursBeforeDeparture"})
+    void rulesStayWithTheirOwnService(String scope, String key, String field) throws Exception {
+        change(scope, 1, key, "{\"%s\": 5}".formatted(field))
+                .andExpect(status().is(422)).andExpect(jsonPath("$.code").value("RULE_SCOPE_INVALID"));
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "CS_SEAT_PRICE|{\"minimum\": 900, \"maximum\": 800}", "CS_SEAT_PRICE|{\"minimum\": 0}", "CS_PASSENGER_FEE|{\"amount\": -1}",
+        "CS_SEAT_HOLD|{\"minutes\": 0}", "CS_NEGOTIATION|{\"enabled\": true, \"lowestOfferPercent\": 101, \"maxCounterOffers\": 3, \"answerHours\": 12}"
+    })
+    void wrongCarSharingValuesAreRefused(String key, String value) throws Exception {
+        change("CAR_SHARING", 1, key, value).andExpect(status().is(422)).andExpect(jsonPath("$.code").value("RULE_VALUE_INVALID"));
+    }
+
+    @Test
     void nothingStartsInThePastAndHistoryStays() throws Exception {
         change("EVERYONE", -1, "COMMISSION", "{\"percent\": 5}")
                 .andExpect(status().is(422)).andExpect(jsonPath("$.code").value("RULE_IN_THE_PAST"));
@@ -131,7 +166,7 @@ class BusinessRulesTest {
         return jdbc.sql("SELECT (business_rule(:key, NULL, :product, :moment)).value->>:field")
                 .param("key", key).param("product", product, java.sql.Types.VARCHAR)
                 .param("moment", day.atStartOfDay(ZoneId.of("Asia/Colombo")).toOffsetDateTime()).param("field", field)
-                .query(String.class).single();
+                .query((row, n) -> java.util.Optional.ofNullable(row.getString(1))).single().orElse(null);
     }
 
     private ResultActions change(String scope, int days, String key, String value) throws Exception {

@@ -5,9 +5,6 @@
 -- something and none changes how the van services work.
 
 -- ===================================================================== 1. shared tables
-ALTER TABLE business_rules DROP CONSTRAINT business_rules_product_type_check;
-ALTER TABLE business_rules ADD CONSTRAINT business_rules_product_type_check
-  CHECK (product_type IN ('RETURN_TRIP','SCHEDULED','PRIVATE_HIRE','CAR_SHARING'));
 ALTER TABLE business_rules DROP CONSTRAINT rule_value_valid;
 ALTER TABLE business_rules ADD CONSTRAINT rule_value_valid CHECK (COALESCE(CASE rule_key
     WHEN 'COMMISSION' THEN (value->>'percent')::numeric BETWEEN 0 AND 100
@@ -25,18 +22,19 @@ ALTER TABLE business_rules ADD CONSTRAINT rule_value_valid CHECK (COALESCE(CASE 
     WHEN 'TRANSFER_REFUSAL' THEN jsonb_typeof(value->'allowed') = 'boolean' AND jsonb_typeof(value->'offerOtherTrip') = 'boolean'
                              AND (value->>'refundPercent')::numeric BETWEEN 0 AND 100 AND (value->>'answerUntilHours')::numeric >= 0
                              AND value->>'withoutAnswer' IN ('ACCEPT','REFUND')
-    WHEN 'CS_SEAT_PRICE' THEN (value->>'minimum')::numeric > 0 AND (value->>'maximum')::numeric >= (value->>'minimum')::numeric
-    WHEN 'CS_COST_SHARING' THEN jsonb_typeof(value->'driverPaysShare') = 'boolean' AND (value->>'maxFuelCostPerKm')::numeric > 0
-    WHEN 'CS_NEGOTIATION' THEN jsonb_typeof(value->'enabled') = 'boolean' AND (value->>'lowestOfferPercent')::numeric BETWEEN 1 AND 100
+    WHEN 'CS_SEAT_PRICE' THEN COALESCE((value->>'minimum')::numeric, 1) > 0
+                          AND COALESCE((value->>'maximum')::numeric, 'Infinity') >= COALESCE((value->>'minimum')::numeric, 1)
+    WHEN 'CS_PASSENGER_FEE' THEN (value->>'amount')::numeric >= 0
+    WHEN 'CS_NEGOTIATION' THEN jsonb_typeof(value->'enabled') = 'boolean' AND (value->>'lowestOfferPercent')::numeric BETWEEN 0 AND 100
                            AND (value->>'maxCounterOffers')::int >= 0 AND (value->>'answerHours')::numeric > 0
     WHEN 'CS_SEAT_HOLD' THEN (value->>'minutes')::numeric BETWEEN 1 AND 60
     WHEN 'CS_DETOUR' THEN (value->>'maxKm')::numeric >= 0
   END, false));
 
--- Suggested start values. None of them is decided yet; admins can change all of them.
+-- Owners set their own seat price, so its limits start empty. The other values are suggested start values.
 INSERT INTO business_rules (rule_key, product_type, value, effective, reason) VALUES
-  ('CS_SEAT_PRICE', 'CAR_SHARING', '{"minimum": 500, "maximum": 5000}', tstzrange(now(), NULL), 'Suggested'),
-  ('CS_COST_SHARING', 'CAR_SHARING', '{"driverPaysShare": true, "maxFuelCostPerKm": 40}', tstzrange(now(), NULL), 'Suggested: petrol at LKR 394 and 10 km per litre'),
+  ('CS_SEAT_PRICE', 'CAR_SHARING', '{}', tstzrange(now(), NULL), 'Default: car owners decide'),
+  ('CS_PASSENGER_FEE', 'CAR_SHARING', '{"amount": 0}', tstzrange(now(), NULL), 'Suggested: no fee'),
   ('CS_NEGOTIATION', 'CAR_SHARING', '{"enabled": true, "lowestOfferPercent": 70, "maxCounterOffers": 3, "answerHours": 12}', tstzrange(now(), NULL), 'Suggested'),
   ('CS_SEAT_HOLD', 'CAR_SHARING', '{"minutes": 8}', tstzrange(now(), NULL), 'Suggested'),
   ('CS_DETOUR', 'CAR_SHARING', '{"maxKm": 20}', tstzrange(now(), NULL), 'Suggested');
@@ -84,10 +82,9 @@ END $$;
 CREATE TRIGGER trip_occupies_vehicle AFTER INSERT OR UPDATE ON trips FOR EACH ROW EXECUTE FUNCTION van_trip_occupies();
 CREATE TRIGGER assignment_occupies_driver AFTER INSERT OR UPDATE ON trip_assignments FOR EACH ROW EXECUTE FUNCTION van_trip_occupies();
 
--- ===================================================================== 2. permission to take money
-CREATE TABLE cs_pricing_approvals (
+-- ===================================================================== 2. approval and opening
+CREATE TABLE cs_approvals (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  pricing_method text NOT NULL CHECK (pricing_method IN ('COST_SHARING','FIXED_PRICE')),
   kind text NOT NULL CHECK (kind IN ('LEGAL','INSURANCE')),
   approved_by text NOT NULL CHECK (length(trim(approved_by)) >= 3),
   document text NOT NULL CHECK (length(trim(document)) >= 10),
@@ -100,16 +97,16 @@ CREATE TABLE cs_pricing_approvals (
   end_reason text CHECK (length(trim(end_reason)) >= 3),
   CHECK (valid_until >= valid_from),
   CHECK (num_nonnulls(ended_at, ended_by, end_reason) IN (0, 3)),
-  CONSTRAINT one_approval_at_a_time EXCLUDE USING gist (pricing_method WITH =, kind WITH =, daterange(valid_from, valid_until, '[]') WITH &&)
+  CONSTRAINT one_approval_at_a_time EXCLUDE USING gist (kind WITH =, daterange(valid_from, valid_until, '[]') WITH &&)
     WHERE (ended_at IS NULL)
 );
-COMMENT ON TABLE cs_pricing_approvals IS 'Written confirmation that private car owners may take money in this way: one row from a lawyer or authority and one from an insurer. Without both, no trip with that pricing method can be published or booked. Empty at the start.';
-COMMENT ON COLUMN cs_pricing_approvals.approved_by IS 'The lawyer, authority or insurance company that confirmed it.';
-COMMENT ON COLUMN cs_pricing_approvals.document IS 'Which signed document says so and where it is kept, for example the number and date of a letter.';
-COMMENT ON COLUMN cs_pricing_approvals.valid_until IS 'The last day it counts, Asia/Colombo.';
-COMMENT ON COLUMN cs_pricing_approvals.ended_at IS 'Withdrawn early by an admin. The row stays as history.';
+COMMENT ON TABLE cs_approvals IS 'Written confirmation that private car owners may take money from passengers: one from a lawyer or authority and one from an insurer. Without both, Car Sharing cannot open. Empty at the start.';
+COMMENT ON COLUMN cs_approvals.approved_by IS 'The lawyer, authority or insurance company that confirmed it.';
+COMMENT ON COLUMN cs_approvals.document IS 'Which signed document says so and where it is kept, for example the number and date of a letter.';
+COMMENT ON COLUMN cs_approvals.valid_until IS 'The last day it counts, Asia/Colombo.';
+COMMENT ON COLUMN cs_approvals.ended_at IS 'Withdrawn early by an admin. The row stays as history.';
 
-CREATE FUNCTION cs_pricing_approvals_history() RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE FUNCTION cs_approvals_history() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP = 'UPDATE' AND OLD.ended_at IS NULL
      AND to_jsonb(NEW) - '{ended_at,ended_by,end_reason}'::text[] = to_jsonb(OLD) - '{ended_at,ended_by,end_reason}'::text[] THEN
@@ -117,14 +114,38 @@ BEGIN
   END IF;
   RAISE EXCEPTION 'an approval can only be ended, once' USING ERRCODE = 'restrict_violation';
 END $$;
-CREATE TRIGGER only_ending BEFORE UPDATE OR DELETE ON cs_pricing_approvals FOR EACH ROW EXECUTE FUNCTION cs_pricing_approvals_history();
-CREATE TRIGGER never_emptied BEFORE TRUNCATE ON cs_pricing_approvals EXECUTE FUNCTION forbid_change();
+CREATE TRIGGER only_ending BEFORE UPDATE OR DELETE ON cs_approvals FOR EACH ROW EXECUTE FUNCTION cs_approvals_history();
+CREATE TRIGGER never_emptied BEFORE TRUNCATE ON cs_approvals EXECUTE FUNCTION forbid_change();
 
-CREATE FUNCTION cs_pricing_open(method text, moment timestamptz) RETURNS boolean LANGUAGE sql STABLE AS $$
-  SELECT count(DISTINCT kind) = 2 FROM cs_pricing_approvals
-  WHERE pricing_method = method AND ended_at IS NULL
+CREATE FUNCTION cs_approved(moment timestamptz) RETURNS boolean LANGUAGE sql STABLE AS $$
+  SELECT count(DISTINCT kind) = 2 FROM cs_approvals
+  WHERE ended_at IS NULL
     AND (moment AT TIME ZONE 'Asia/Colombo')::date BETWEEN valid_from AND valid_until
     AND (now() AT TIME ZONE 'Asia/Colombo')::date BETWEEN valid_from AND valid_until
+$$;
+
+CREATE TABLE cs_openings (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  open boolean NOT NULL,
+  changed_by uuid NOT NULL REFERENCES users,
+  changed_at timestamptz NOT NULL DEFAULT now()
+);
+COMMENT ON TABLE cs_openings IS 'Each time an admin opened or closed Car Sharing. The newest row counts, and without a row it is closed. Append-only.';
+
+CREATE FUNCTION cs_check_opening() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.open AND NOT cs_approved(now()) THEN
+    RAISE EXCEPTION 'both approvals are needed before Car Sharing opens' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER needs_approval BEFORE INSERT ON cs_openings FOR EACH ROW EXECUTE FUNCTION cs_check_opening();
+CREATE TRIGGER append_only BEFORE UPDATE OR DELETE ON cs_openings FOR EACH ROW EXECUTE FUNCTION forbid_change();
+CREATE TRIGGER append_only_truncate BEFORE TRUNCATE ON cs_openings EXECUTE FUNCTION forbid_change();
+
+-- For a trip that departs at this moment.
+CREATE FUNCTION cs_open(moment timestamptz) RETURNS boolean LANGUAGE sql STABLE AS $$
+  SELECT cs_approved(moment) AND COALESCE((SELECT open FROM cs_openings ORDER BY id DESC LIMIT 1), false)
 $$;
 
 -- ===================================================================== 3. car owners and cars
@@ -145,16 +166,14 @@ CREATE TABLE cs_vehicle_approvals (
   owner_id uuid NOT NULL,
   status text NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING','MORE_INFO','VERIFIED','REJECTED','SUSPENDED')),
   max_shared_seats smallint CHECK (max_shared_seats > 0),
-  paying_passengers_insured boolean NOT NULL DEFAULT false,
   reason text, decided_by uuid REFERENCES users, decided_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (vehicle_id, owner_id) REFERENCES vehicles (id, owner_id),
   CHECK (status = 'PENDING' OR (decided_by IS NOT NULL AND decided_at IS NOT NULL)),
   CHECK (status IN ('PENDING','VERIFIED') OR reason IS NOT NULL),
-  CONSTRAINT insurance_checked CHECK (status <> 'VERIFIED' OR (paying_passengers_insured AND max_shared_seats IS NOT NULL))
+  CONSTRAINT shared_seats_decided CHECK (status <> 'VERIFIED' OR max_shared_seats IS NOT NULL)
 );
-COMMENT ON TABLE cs_vehicle_approvals IS 'Permission of one car for Car Sharing, on top of the normal vehicle check.';
-COMMENT ON COLUMN cs_vehicle_approvals.paying_passengers_insured IS 'An admin has read the insurance certificate and it covers passengers who pay. A private policy often does not.';
+COMMENT ON TABLE cs_vehicle_approvals IS 'Permission of one car for Car Sharing, on top of the normal vehicle check. The normal vehicle insurance is enough; no extra passenger cover is asked for.';
 
 CREATE FUNCTION cs_check_owner_approval() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE o owners;
@@ -208,10 +227,6 @@ CREATE TABLE cs_trips (
   distance_m integer CHECK (distance_m > 0),
   path geography(LineString,4326),
   shared_seats smallint NOT NULL CHECK (shared_seats > 0),
-  pricing_method text NOT NULL CHECK (pricing_method IN ('COST_SHARING','FIXED_PRICE')),
-  fuel_cost numeric(12,2) CHECK (fuel_cost >= 0),
-  toll_cost numeric(12,2) CHECK (toll_cost >= 0),
-  share_percent numeric(5,2) CHECK (share_percent > 0 AND share_percent <= 100),
   seat_price numeric(12,2) NOT NULL CHECK (seat_price > 0),
   negotiable boolean NOT NULL DEFAULT true,
   max_detour_km numeric(5,1) NOT NULL DEFAULT 0 CHECK (max_detour_km >= 0),
@@ -225,15 +240,13 @@ CREATE TABLE cs_trips (
   FOREIGN KEY (vehicle_id, owner_id) REFERENCES vehicles (id, owner_id),
   FOREIGN KEY (driver_id, owner_id) REFERENCES drivers (id, owner_id),
   CHECK (origin_id <> destination_id AND arrives_at > departs_at),
-  CHECK ((plan_id IS NULL) = (service_date IS NULL)),
-  CHECK ((pricing_method = 'COST_SHARING') = (fuel_cost IS NOT NULL AND toll_cost IS NOT NULL AND share_percent IS NOT NULL)),
-  CHECK (pricing_method <> 'COST_SHARING' OR status = 'DRAFT' OR distance_m IS NOT NULL)
+  CHECK ((plan_id IS NULL) = (service_date IS NULL))
 );
 CREATE INDEX cs_trips_search_idx ON cs_trips (origin_id, destination_id, departs_at) WHERE status = 'PUBLISHED';
 CREATE INDEX cs_trips_owner_idx ON cs_trips (owner_id, departs_at);
 COMMENT ON TABLE cs_trips IS 'One dated journey of one private car. Locking this row serializes bookings of the trip.';
 COMMENT ON COLUMN cs_trips.shared_seats IS 'Seats on offer, without the driver.';
-COMMENT ON COLUMN cs_trips.share_percent IS 'Part of fuel and tolls that all passengers carry together when the car is full.';
+COMMENT ON COLUMN cs_trips.seat_price IS 'What the owner asks for each seat. The owner decides it.';
 COMMENT ON COLUMN cs_trips.return_of_id IS 'The outward trip, when this is the way back.';
 
 CREATE TABLE cs_trip_stops (
@@ -251,7 +264,7 @@ CREATE INDEX cs_trip_stops_geo_idx ON cs_trip_stops USING gist (geo);
 COMMENT ON TABLE cs_trip_stops IS 'Pickup, drop-off and passing points in driving order. A point that allows neither is only on the way.';
 
 CREATE FUNCTION cs_check_trip() RETURNS trigger LANGUAGE plpgsql AS $$
-DECLARE v vehicles; d drivers; a cs_vehicle_approvals; costs jsonb; limits jsonb; last_day date := (NEW.arrives_at AT TIME ZONE 'Asia/Colombo')::date;
+DECLARE v vehicles; d drivers; a cs_vehicle_approvals; limits jsonb; last_day date := (NEW.arrives_at AT TIME ZONE 'Asia/Colombo')::date;
 BEGIN
   IF TG_OP = 'INSERT' THEN
     IF NEW.status <> 'DRAFT' THEN
@@ -263,11 +276,9 @@ BEGIN
      ('PUBLISHED','IN_PROGRESS'),('PUBLISHED','CANCELLED'),('IN_PROGRESS','COMPLETED')) THEN
     RAISE EXCEPTION 'a trip cannot go from % to %', OLD.status, NEW.status USING ERRCODE = 'restrict_violation';
   END IF;
-  IF OLD.status <> 'DRAFT' AND ((NEW.owner_id, NEW.vehicle_id, NEW.driver_id, NEW.origin_id, NEW.destination_id, NEW.shared_seats, NEW.pricing_method,
-       NEW.fuel_cost, NEW.toll_cost, NEW.share_percent, NEW.distance_m)
-     IS DISTINCT FROM (OLD.owner_id, OLD.vehicle_id, OLD.driver_id, OLD.origin_id, OLD.destination_id, OLD.shared_seats, OLD.pricing_method,
-       OLD.fuel_cost, OLD.toll_cost, OLD.share_percent, OLD.distance_m) OR NEW.seat_price > OLD.seat_price) THEN
-    RAISE EXCEPTION 'after publishing only the price can go down' USING ERRCODE = 'restrict_violation';
+  IF OLD.status <> 'DRAFT' AND ((NEW.owner_id, NEW.vehicle_id, NEW.driver_id, NEW.origin_id, NEW.destination_id, NEW.shared_seats, NEW.distance_m)
+     IS DISTINCT FROM (OLD.owner_id, OLD.vehicle_id, OLD.driver_id, OLD.origin_id, OLD.destination_id, OLD.shared_seats, OLD.distance_m) OR (OLD.status <> 'PUBLISHED' AND NEW.seat_price <> OLD.seat_price)) THEN
+    RAISE EXCEPTION 'after publishing only the price can change, until the trip starts' USING ERRCODE = 'restrict_violation';
   END IF;
   IF (NEW.departs_at, NEW.arrives_at) IS DISTINCT FROM (OLD.departs_at, OLD.arrives_at) AND EXISTS (
     SELECT 1 FROM cs_bookings WHERE trip_id = NEW.id AND (status = 'CONFIRMED' OR (status = 'PENDING_PAYMENT' AND hold_expires_at > now()))) THEN
@@ -278,8 +289,8 @@ BEGIN
   IF NEW.departs_at <= now() THEN
     RAISE EXCEPTION 'the departure is in the past' USING ERRCODE = 'check_violation';
   END IF;
-  IF NOT cs_pricing_open(NEW.pricing_method, NEW.departs_at) THEN
-    RAISE EXCEPTION 'no legal and insurance approval for this way of charging' USING ERRCODE = 'check_violation';
+  IF NOT cs_open(NEW.departs_at) THEN
+    RAISE EXCEPTION 'Car Sharing is not open for this day' USING ERRCODE = 'check_violation';
   END IF;
   IF (SELECT status FROM cs_owner_profiles WHERE owner_id = NEW.owner_id FOR SHARE) IS DISTINCT FROM 'VERIFIED' THEN
     RAISE EXCEPTION 'the owner is not approved for car sharing' USING ERRCODE = 'check_violation';
@@ -311,20 +322,8 @@ BEGIN
     RAISE EXCEPTION 'the detour is longer than allowed' USING ERRCODE = 'check_violation';
   END IF;
   limits := cs_rule('CS_SEAT_PRICE', NEW.owner_id);
-  IF NEW.seat_price NOT BETWEEN (limits->>'minimum')::numeric AND (limits->>'maximum')::numeric THEN
+  IF NEW.seat_price < (limits->>'minimum')::numeric OR NEW.seat_price > (limits->>'maximum')::numeric THEN
     RAISE EXCEPTION 'the seat price is outside the allowed range' USING ERRCODE = 'check_violation';
-  END IF;
-  IF NEW.pricing_method = 'COST_SHARING' THEN
-    costs := cs_rule('CS_COST_SHARING', NEW.owner_id);
-    IF NEW.fuel_cost > (costs->>'maxFuelCostPerKm')::numeric * NEW.distance_m / 1000 THEN
-      RAISE EXCEPTION 'the fuel cost is too high for this distance' USING ERRCODE = 'check_violation';
-    END IF;
-    IF (costs->>'driverPaysShare')::boolean AND NEW.share_percent * (NEW.shared_seats + 1) > 100 * NEW.shared_seats THEN
-      RAISE EXCEPTION 'the driver must carry a share too' USING ERRCODE = 'check_violation';
-    END IF;
-    IF NEW.seat_price * NEW.shared_seats > (NEW.fuel_cost + NEW.toll_cost) * NEW.share_percent / 100 THEN
-      RAISE EXCEPTION 'passengers would pay more than the shared cost' USING ERRCODE = 'check_violation';
-    END IF;
   END IF;
   RETURN NEW;
 END $$;
@@ -474,6 +473,7 @@ CREATE TABLE cs_bookings (
   seat_count smallint NOT NULL CHECK (seat_count > 0),
   seat_price numeric(12,2) NOT NULL CHECK (seat_price > 0),
   fare_amount numeric(12,2) NOT NULL,
+  passenger_fee numeric(12,2) NOT NULL DEFAULT 0 CHECK (passenger_fee >= 0),
   pickup_stop_id uuid, dropoff_stop_id uuid,
   commission_rule_id uuid NOT NULL REFERENCES business_rules,
   cancellation_rule_id uuid NOT NULL REFERENCES business_rules,
@@ -492,6 +492,7 @@ CREATE INDEX cs_bookings_trip_idx ON cs_bookings (trip_id);
 CREATE INDEX cs_bookings_passenger_idx ON cs_bookings (passenger_id, created_at DESC);
 CREATE INDEX cs_bookings_expiry_idx ON cs_bookings (hold_expires_at) WHERE status = 'PENDING_PAYMENT';
 CREATE UNIQUE INDEX one_booking_per_offer ON cs_bookings (offer_id) WHERE status IN ('PENDING_PAYMENT','CONFIRMED','COMPLETED','NO_SHOW');
+COMMENT ON COLUMN cs_bookings.passenger_fee IS 'Service fee of the platform for this booking, on top of the fare. The owner and the commission are not affected.';
 COMMENT ON TABLE cs_bookings IS 'Seats of one passenger account on one shared trip. While PENDING_PAYMENT it holds its seats until hold_expires_at.';
 
 CREATE TABLE cs_trip_seats (
@@ -550,7 +551,7 @@ DECLARE t cs_trips; f cs_offers;
 BEGIN
   SELECT * INTO t FROM cs_trips WHERE id = NEW.trip_id FOR UPDATE;
   IF TG_OP = 'INSERT' THEN
-    IF NEW.status <> 'PENDING_PAYMENT' OR t.status <> 'PUBLISHED' OR t.departs_at <= now() OR NOT cs_pricing_open(t.pricing_method, t.departs_at) THEN
+    IF NEW.status <> 'PENDING_PAYMENT' OR t.status <> 'PUBLISHED' OR t.departs_at <= now() OR NOT cs_open(t.departs_at) THEN
       RAISE EXCEPTION 'the trip is not on sale' USING ERRCODE = 'check_violation';
     END IF;
     IF NOT cs_may_travel(t, NEW.passenger_id) THEN
@@ -565,6 +566,9 @@ BEGIN
     IF NEW.seat_price <> COALESCE(f.seat_price, t.seat_price) THEN
       RAISE EXCEPTION 'the price is neither the asked nor the agreed one' USING ERRCODE = 'check_violation';
     END IF;
+    IF NEW.passenger_fee <> (cs_rule('CS_PASSENGER_FEE', t.owner_id)->>'amount')::numeric THEN
+      RAISE EXCEPTION 'the service fee is not the one in force' USING ERRCODE = 'check_violation';
+    END IF;
     IF NEW.hold_expires_at > now() + make_interval(secs => (cs_rule('CS_SEAT_HOLD', t.owner_id)->>'minutes')::float8 * 60) THEN
       RAISE EXCEPTION 'the seats are held for too long' USING ERRCODE = 'check_violation';
     END IF;
@@ -574,8 +578,8 @@ BEGIN
     END IF;
     RETURN NEW;
   END IF;
-  IF (NEW.reference, NEW.trip_id, NEW.passenger_id, NEW.offer_id, NEW.seat_count, NEW.seat_price, NEW.fare_amount, NEW.commission_rule_id, NEW.cancellation_rule_id, NEW.hold_expires_at)
-     IS DISTINCT FROM (OLD.reference, OLD.trip_id, OLD.passenger_id, OLD.offer_id, OLD.seat_count, OLD.seat_price, OLD.fare_amount, OLD.commission_rule_id, OLD.cancellation_rule_id, OLD.hold_expires_at) THEN
+  IF (NEW.reference, NEW.trip_id, NEW.passenger_id, NEW.offer_id, NEW.seat_count, NEW.seat_price, NEW.fare_amount, NEW.passenger_fee, NEW.commission_rule_id, NEW.cancellation_rule_id, NEW.hold_expires_at)
+     IS DISTINCT FROM (OLD.reference, OLD.trip_id, OLD.passenger_id, OLD.offer_id, OLD.seat_count, OLD.seat_price, OLD.fare_amount, OLD.passenger_fee, OLD.commission_rule_id, OLD.cancellation_rule_id, OLD.hold_expires_at) THEN
     RAISE EXCEPTION 'the price and terms of a booking cannot change' USING ERRCODE = 'restrict_violation';
   END IF;
   IF NEW.status = OLD.status THEN RETURN NEW; END IF;
@@ -584,7 +588,7 @@ BEGIN
     RAISE EXCEPTION 'a booking cannot go from % to %', OLD.status, NEW.status USING ERRCODE = 'restrict_violation';
   END IF;
   IF NEW.status = 'CONFIRMED' AND (t.status <> 'PUBLISHED'
-     OR NOT EXISTS (SELECT 1 FROM payments WHERE cs_booking_id = NEW.id AND status = 'SUCCESS' AND amount = NEW.fare_amount)
+     OR NOT EXISTS (SELECT 1 FROM payments WHERE cs_booking_id = NEW.id AND status = 'SUCCESS' AND amount = NEW.fare_amount + NEW.passenger_fee)
      OR (SELECT count(*) FROM cs_trip_seats WHERE booking_id = NEW.id) <> NEW.seat_count) THEN
     RAISE EXCEPTION 'a booking needs its payment and all its seats' USING ERRCODE = 'check_violation';
   END IF;
@@ -626,24 +630,26 @@ CREATE TABLE cs_money_lines (
   entry text NOT NULL CHECK (entry IN ('BOOKING','REFUND')),
   refund_id uuid UNIQUE REFERENCES refunds,
   customer_amount numeric(12,2) NOT NULL,
+  fee_amount numeric(12,2) NOT NULL DEFAULT 0,
   commission_amount numeric(12,2) NOT NULL,
-  owner_amount numeric(12,2) GENERATED ALWAYS AS (customer_amount - commission_amount) STORED,
+  owner_amount numeric(12,2) GENERATED ALWAYS AS (customer_amount - fee_amount - commission_amount) STORED,
   created_at timestamptz NOT NULL DEFAULT now(),
-  CHECK (CASE entry WHEN 'BOOKING' THEN customer_amount > 0 AND commission_amount >= 0 AND refund_id IS NULL
-                    ELSE customer_amount < 0 AND commission_amount <= 0 AND refund_id IS NOT NULL END)
+  CHECK (CASE entry WHEN 'BOOKING' THEN customer_amount > 0 AND commission_amount >= 0 AND fee_amount >= 0 AND refund_id IS NULL
+                    ELSE customer_amount < 0 AND commission_amount <= 0 AND fee_amount <= 0 AND refund_id IS NOT NULL END)
 );
 CREATE UNIQUE INDEX cs_one_commission_per_booking ON cs_money_lines (booking_id) WHERE entry = 'BOOKING';
 CREATE INDEX cs_money_lines_owner_idx ON cs_money_lines (owner_id);
+COMMENT ON COLUMN cs_money_lines.fee_amount IS 'The part of customer_amount that is the service fee. It belongs to the platform.';
 COMMENT ON TABLE cs_money_lines IS 'What each booking brings to the owner and the platform. Kept apart from the commissions of the van services. Append-only.';
 
 CREATE FUNCTION cs_check_money() RETURNS trigger LANGUAGE plpgsql AS $$
-DECLARE k cs_bookings; percent numeric; paid numeric; fee numeric;
+DECLARE k cs_bookings; percent numeric; fare numeric; fee numeric; commission numeric;
 BEGIN
   SELECT * INTO k FROM cs_bookings WHERE id = NEW.booking_id;
   SELECT (value->>'percent')::numeric INTO percent FROM business_rules WHERE id = k.commission_rule_id;
-  SELECT sum(customer_amount), sum(commission_amount) INTO paid, fee FROM cs_money_lines WHERE booking_id = k.id;
-  IF NEW.owner_id <> (SELECT owner_id FROM cs_trips WHERE id = k.trip_id) OR paid < 0 OR fee <> round(paid * percent / 100, 2)
-     OR NOT EXISTS (SELECT 1 FROM cs_money_lines WHERE booking_id = k.id AND entry = 'BOOKING' AND customer_amount = k.fare_amount)
+  SELECT sum(customer_amount - fee_amount), sum(fee_amount), sum(commission_amount) INTO fare, fee, commission FROM cs_money_lines WHERE booking_id = k.id;
+  IF NEW.owner_id <> (SELECT owner_id FROM cs_trips WHERE id = k.trip_id) OR fare < 0 OR fee < 0 OR commission <> round(fare * percent / 100, 2)
+     OR NOT EXISTS (SELECT 1 FROM cs_money_lines WHERE booking_id = k.id AND entry = 'BOOKING' AND fee_amount = k.passenger_fee AND customer_amount = k.fare_amount + k.passenger_fee)
      OR (NEW.entry = 'REFUND' AND NOT EXISTS (SELECT 1 FROM refunds r JOIN payments p ON p.id = r.payment_id
          WHERE r.id = NEW.refund_id AND p.cs_booking_id = k.id AND r.amount = -NEW.customer_amount)) THEN
     RAISE EXCEPTION 'the money lines do not match the booking' USING ERRCODE = 'check_violation';

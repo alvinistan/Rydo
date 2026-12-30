@@ -69,7 +69,7 @@
             "type" : "string"
           },
           "scope" : {
-            "enum" : [ "EVERYONE", "SEAT_RESERVATION", "FULL_VAN_HIRE" ],
+            "enum" : [ "EVERYONE", "SEAT_RESERVATION", "FULL_VAN_HIRE", "CAR_SHARING" ],
             "type" : "string"
           },
           "startsOn" : {
@@ -81,24 +81,133 @@
         "required" : [ "changes", "scope", "startsOn" ],
         "type" : "object"
       },
-      "CarSharingPricingMethod" : {
-        "enum" : [ "COST_SHARING", "FIXED_PRICE" ],
+      "CarSharingApproval" : {
+        "properties" : {
+          "approvedBy" : {
+            "type" : "string"
+          },
+          "document" : {
+            "type" : "string"
+          },
+          "endReason" : {
+            "type" : "string"
+          },
+          "endedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/CarSharingApprovalKind"
+          },
+          "recordedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "state" : {
+            "$ref" : "#/components/schemas/CarSharingApprovalState"
+          },
+          "validFrom" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "validUntil" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "approvedBy", "document", "id", "kind", "recordedAt", "state", "validFrom", "validUntil" ],
+        "type" : "object"
+      },
+      "CarSharingApprovalEnd" : {
+        "properties" : {
+          "reason" : {
+            "maxLength" : 500,
+            "minLength" : 3,
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ],
+        "type" : "object"
+      },
+      "CarSharingApprovalInput" : {
+        "properties" : {
+          "approvedBy" : {
+            "description" : "The lawyer, authority or insurance company.",
+            "maxLength" : 200,
+            "minLength" : 3,
+            "type" : "string"
+          },
+          "document" : {
+            "description" : "Which signed document says so and where it is kept.",
+            "maxLength" : 500,
+            "minLength" : 10,
+            "type" : "string"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/CarSharingApprovalKind"
+          },
+          "validFrom" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "validUntil" : {
+            "description" : "The last day it counts.",
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "approvedBy", "document", "kind", "validFrom", "validUntil" ],
+        "type" : "object"
+      },
+      "CarSharingApprovalKind" : {
+        "enum" : [ "LEGAL", "INSURANCE" ],
         "type" : "string"
+      },
+      "CarSharingApprovalState" : {
+        "enum" : [ "PLANNED", "VALID", "EXPIRED", "ENDED" ],
+        "type" : "string"
+      },
+      "CarSharingOpening" : {
+        "properties" : {
+          "approvals" : {
+            "description" : "Newest first, with the ended ones.",
+            "items" : {
+              "$ref" : "#/components/schemas/CarSharingApproval"
+            },
+            "type" : "array"
+          },
+          "approved" : {
+            "description" : "Both approvals are valid today, so an admin can open Car Sharing.",
+            "type" : "boolean"
+          },
+          "open" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "approvals", "approved", "open" ],
+        "type" : "object"
+      },
+      "CarSharingOpeningInput" : {
+        "properties" : {
+          "open" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "open" ],
+        "type" : "object"
       },
       "CarSharingStatus" : {
         "properties" : {
           "open" : {
-            "description" : "False while no way of charging is approved. Then nobody can search, publish or book.",
+            "description" : "While false, nobody can search, publish or book. Car owners can already register.",
             "type" : "boolean"
-          },
-          "pricingMethods" : {
-            "items" : {
-              "$ref" : "#/components/schemas/CarSharingPricingMethod"
-            },
-            "type" : "array"
           }
         },
-        "required" : [ "open", "pricingMethods" ],
+        "required" : [ "open" ],
         "type" : "object"
       },
       "LoginCodeCheck" : {
@@ -217,122 +326,6 @@
           }
         },
         "required" : [ "fullName", "locale" ],
-        "type" : "object"
-      },
-      "PricingApproval" : {
-        "properties" : {
-          "approvedBy" : {
-            "type" : "string"
-          },
-          "document" : {
-            "type" : "string"
-          },
-          "endReason" : {
-            "type" : "string"
-          },
-          "endedAt" : {
-            "format" : "date-time",
-            "type" : "string"
-          },
-          "id" : {
-            "format" : "uuid",
-            "type" : "string"
-          },
-          "kind" : {
-            "$ref" : "#/components/schemas/PricingApprovalKind"
-          },
-          "pricingMethod" : {
-            "$ref" : "#/components/schemas/CarSharingPricingMethod"
-          },
-          "recordedAt" : {
-            "format" : "date-time",
-            "type" : "string"
-          },
-          "state" : {
-            "$ref" : "#/components/schemas/PricingApprovalState"
-          },
-          "validFrom" : {
-            "format" : "date",
-            "type" : "string"
-          },
-          "validUntil" : {
-            "format" : "date",
-            "type" : "string"
-          }
-        },
-        "required" : [ "approvedBy", "document", "id", "kind", "pricingMethod", "recordedAt", "state", "validFrom", "validUntil" ],
-        "type" : "object"
-      },
-      "PricingApprovalEnd" : {
-        "properties" : {
-          "reason" : {
-            "maxLength" : 500,
-            "minLength" : 3,
-            "type" : "string"
-          }
-        },
-        "required" : [ "reason" ],
-        "type" : "object"
-      },
-      "PricingApprovalInput" : {
-        "properties" : {
-          "approvedBy" : {
-            "description" : "The lawyer, authority or insurance company.",
-            "maxLength" : 200,
-            "minLength" : 3,
-            "type" : "string"
-          },
-          "document" : {
-            "description" : "Which signed document says so and where it is kept.",
-            "maxLength" : 500,
-            "minLength" : 10,
-            "type" : "string"
-          },
-          "kind" : {
-            "$ref" : "#/components/schemas/PricingApprovalKind"
-          },
-          "pricingMethod" : {
-            "$ref" : "#/components/schemas/CarSharingPricingMethod"
-          },
-          "validFrom" : {
-            "format" : "date",
-            "type" : "string"
-          },
-          "validUntil" : {
-            "description" : "The last day it counts.",
-            "format" : "date",
-            "type" : "string"
-          }
-        },
-        "required" : [ "approvedBy", "document", "kind", "pricingMethod", "validFrom", "validUntil" ],
-        "type" : "object"
-      },
-      "PricingApprovalKind" : {
-        "enum" : [ "LEGAL", "INSURANCE" ],
-        "type" : "string"
-      },
-      "PricingApprovalState" : {
-        "enum" : [ "PLANNED", "VALID", "EXPIRED", "ENDED" ],
-        "type" : "string"
-      },
-      "PricingApprovals" : {
-        "properties" : {
-          "approvals" : {
-            "description" : "Newest first, with the ended ones.",
-            "items" : {
-              "$ref" : "#/components/schemas/PricingApproval"
-            },
-            "type" : "array"
-          },
-          "openMethods" : {
-            "description" : "The ways of charging that have both approvals today.",
-            "items" : {
-              "$ref" : "#/components/schemas/CarSharingPricingMethod"
-            },
-            "type" : "array"
-          }
-        },
-        "required" : [ "approvals", "openMethods" ],
         "type" : "object"
       },
       "PublicConfig" : {
@@ -864,30 +857,13 @@
       }
     },
     "/api/v1/admin/car-sharing/approvals" : {
-      "get" : {
-        "operationId" : "listPricingApprovals",
-        "responses" : {
-          "200" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/PricingApprovals"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Legal and insurance approvals, also the ended ones",
-        "tags" : [ "Car Sharing, admin" ]
-      },
       "post" : {
-        "operationId" : "recordPricingApproval",
+        "operationId" : "recordCarSharingApproval",
         "requestBody" : {
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/PricingApprovalInput"
+                "$ref" : "#/components/schemas/CarSharingApprovalInput"
               }
             }
           },
@@ -898,7 +874,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/PricingApproval"
+                  "$ref" : "#/components/schemas/CarSharingApproval"
                 }
               }
             },
@@ -911,7 +887,7 @@
     },
     "/api/v1/admin/car-sharing/approvals/{id}/end" : {
       "post" : {
-        "operationId" : "endPricingApproval",
+        "operationId" : "endCarSharingApproval",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -925,7 +901,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/PricingApprovalEnd"
+                "$ref" : "#/components/schemas/CarSharingApprovalEnd"
               }
             }
           },
@@ -936,7 +912,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/PricingApproval"
+                  "$ref" : "#/components/schemas/CarSharingApproval"
                 }
               }
             },
@@ -944,6 +920,52 @@
           }
         },
         "summary" : "End an approval now. It stays in the history",
+        "tags" : [ "Car Sharing, admin" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/opening" : {
+      "get" : {
+        "operationId" : "getCarSharingOpening",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarSharingOpening"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Whether Car Sharing is open, with its approvals, also the ended ones",
+        "tags" : [ "Car Sharing, admin" ]
+      },
+      "put" : {
+        "operationId" : "setCarSharingOpening",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CarSharingOpeningInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarSharingOpening"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Open or close Car Sharing. Opening needs both approvals",
         "tags" : [ "Car Sharing, admin" ]
       }
     },
@@ -1489,7 +1511,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Whether Car Sharing is open, and how owners may charge",
+        "summary" : "Whether Car Sharing is open",
         "tags" : [ "Car Sharing" ]
       }
     },

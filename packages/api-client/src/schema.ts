@@ -46,11 +46,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Legal and insurance approvals, also the ended ones */
-        get: operations["listPricingApprovals"];
+        get?: never;
         put?: never;
         /** Record a legal or an insurance approval */
-        post: operations["recordPricingApproval"];
+        post: operations["recordCarSharingApproval"];
         delete?: never;
         options?: never;
         head?: never;
@@ -67,7 +66,25 @@ export interface paths {
         get?: never;
         put?: never;
         /** End an approval now. It stays in the history */
-        post: operations["endPricingApproval"];
+        post: operations["endCarSharingApproval"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/opening": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether Car Sharing is open, with its approvals, also the ended ones */
+        get: operations["getCarSharingOpening"];
+        /** Open or close Car Sharing. Opening needs both approvals */
+        put: operations["setCarSharingOpening"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -356,7 +373,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Whether Car Sharing is open, and how owners may charge */
+        /** Whether Car Sharing is open */
         get: operations["getCarSharingStatus"];
         put?: never;
         post?: never;
@@ -518,19 +535,64 @@ export interface components {
             changes: components["schemas"]["BusinessRuleChange"][];
             reason?: string;
             /** @enum {string} */
-            scope: "EVERYONE" | "SEAT_RESERVATION" | "FULL_VAN_HIRE";
+            scope: "EVERYONE" | "SEAT_RESERVATION" | "FULL_VAN_HIRE" | "CAR_SHARING";
             /**
              * Format: date
              * @description In Sri Lanka time. Today means from now on
              */
             startsOn: string;
         };
+        CarSharingApproval: {
+            approvedBy: string;
+            document: string;
+            endReason?: string;
+            /** Format: date-time */
+            endedAt?: string;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["CarSharingApprovalKind"];
+            /** Format: date-time */
+            recordedAt: string;
+            state: components["schemas"]["CarSharingApprovalState"];
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validUntil: string;
+        };
+        CarSharingApprovalEnd: {
+            reason: string;
+        };
+        CarSharingApprovalInput: {
+            /** @description The lawyer, authority or insurance company. */
+            approvedBy: string;
+            /** @description Which signed document says so and where it is kept. */
+            document: string;
+            kind: components["schemas"]["CarSharingApprovalKind"];
+            /** Format: date */
+            validFrom: string;
+            /**
+             * Format: date
+             * @description The last day it counts.
+             */
+            validUntil: string;
+        };
         /** @enum {string} */
-        CarSharingPricingMethod: "COST_SHARING" | "FIXED_PRICE";
-        CarSharingStatus: {
-            /** @description False while no way of charging is approved. Then nobody can search, publish or book. */
+        CarSharingApprovalKind: "LEGAL" | "INSURANCE";
+        /** @enum {string} */
+        CarSharingApprovalState: "PLANNED" | "VALID" | "EXPIRED" | "ENDED";
+        CarSharingOpening: {
+            /** @description Newest first, with the ended ones. */
+            approvals: components["schemas"]["CarSharingApproval"][];
+            /** @description Both approvals are valid today, so an admin can open Car Sharing. */
+            approved: boolean;
             open: boolean;
-            pricingMethods: components["schemas"]["CarSharingPricingMethod"][];
+        };
+        CarSharingOpeningInput: {
+            open: boolean;
+        };
+        CarSharingStatus: {
+            /** @description While false, nobody can search, publish or book. Car owners can already register. */
+            open: boolean;
         };
         LoginCodeCheck: {
             code: string;
@@ -572,52 +634,6 @@ export interface components {
         MeInput: {
             fullName: string;
             locale: string;
-        };
-        PricingApproval: {
-            approvedBy: string;
-            document: string;
-            endReason?: string;
-            /** Format: date-time */
-            endedAt?: string;
-            /** Format: uuid */
-            id: string;
-            kind: components["schemas"]["PricingApprovalKind"];
-            pricingMethod: components["schemas"]["CarSharingPricingMethod"];
-            /** Format: date-time */
-            recordedAt: string;
-            state: components["schemas"]["PricingApprovalState"];
-            /** Format: date */
-            validFrom: string;
-            /** Format: date */
-            validUntil: string;
-        };
-        PricingApprovalEnd: {
-            reason: string;
-        };
-        PricingApprovalInput: {
-            /** @description The lawyer, authority or insurance company. */
-            approvedBy: string;
-            /** @description Which signed document says so and where it is kept. */
-            document: string;
-            kind: components["schemas"]["PricingApprovalKind"];
-            pricingMethod: components["schemas"]["CarSharingPricingMethod"];
-            /** Format: date */
-            validFrom: string;
-            /**
-             * Format: date
-             * @description The last day it counts.
-             */
-            validUntil: string;
-        };
-        /** @enum {string} */
-        PricingApprovalKind: "LEGAL" | "INSURANCE";
-        /** @enum {string} */
-        PricingApprovalState: "PLANNED" | "VALID" | "EXPIRED" | "ENDED";
-        PricingApprovals: {
-            /** @description Newest first, with the ended ones. */
-            approvals: components["schemas"]["PricingApproval"][];
-            /** @description The ways of charging that have both approvals today. */
-            openMethods: components["schemas"]["CarSharingPricingMethod"][];
         };
         PublicConfig: {
             brandName: string;
@@ -847,7 +863,57 @@ export interface operations {
             };
         };
     };
-    listPricingApprovals: {
+    recordCarSharingApproval: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarSharingApprovalInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarSharingApproval"];
+                };
+            };
+        };
+    };
+    endCarSharingApproval: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarSharingApprovalEnd"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarSharingApproval"];
+                };
+            };
+        };
+    };
+    getCarSharingOpening: {
         parameters: {
             query?: never;
             header?: never;
@@ -862,12 +928,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PricingApprovals"];
+                    "application/json": components["schemas"]["CarSharingOpening"];
                 };
             };
         };
     };
-    recordPricingApproval: {
+    setCarSharingOpening: {
         parameters: {
             query?: never;
             header?: never;
@@ -876,33 +942,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PricingApprovalInput"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PricingApproval"];
-                };
-            };
-        };
-    };
-    endPricingApproval: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PricingApprovalEnd"];
+                "application/json": components["schemas"]["CarSharingOpeningInput"];
             };
         };
         responses: {
@@ -912,7 +952,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PricingApproval"];
+                    "application/json": components["schemas"]["CarSharingOpening"];
                 };
             };
         };

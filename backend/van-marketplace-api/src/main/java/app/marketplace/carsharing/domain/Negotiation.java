@@ -23,7 +23,7 @@ public record Negotiation(Status status, BigDecimal seatPrice, int counterOffers
      * What applies to this trip now.
      *
      * @param askedPrice the seat price of the trip, which no offer exceeds
-     * @param lowestPrice the lowest seat price that an admin allows
+     * @param lowestPrice the lowest seat price that an admin allows, or null
      * @param lowestOfferPercent the lowest offer as a percentage of the asked price
      */
     public record Terms(
@@ -39,8 +39,11 @@ public record Negotiation(Status status, BigDecimal seatPrice, int counterOffers
             if (!enabled) {
                 throw refused("NEGOTIATION_CLOSED", "This trip has a fixed price.");
             }
-            var lowest = askedPrice.multiply(lowestOfferPercent).movePointLeft(2).max(lowestPrice);
-            if (price.compareTo(askedPrice) > 0 || price.compareTo(lowest) < 0) {
+            var lowest = askedPrice.multiply(lowestOfferPercent).movePointLeft(2);
+            if (lowestPrice != null) {
+                lowest = lowest.max(lowestPrice);
+            }
+            if (price.signum() <= 0 || price.compareTo(askedPrice) > 0 || price.compareTo(lowest) < 0) {
                 throw refused("OFFER_OUT_OF_RANGE", "The offer must be between " + lowest.stripTrailingZeros().toPlainString()
                         + " and " + askedPrice.stripTrailingZeros().toPlainString() + ".");
             }

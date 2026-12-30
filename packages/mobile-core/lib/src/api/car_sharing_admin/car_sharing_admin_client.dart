@@ -4,45 +4,25 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
-import 'models/pricing_approval.dart' as models show PricingApproval;
-import 'models/pricing_approval_end.dart' as models show PricingApprovalEnd;
-import 'models/pricing_approval_input.dart' as models show PricingApprovalInput;
-import 'models/pricing_approvals.dart' as models show PricingApprovals;
+import 'models/car_sharing_approval.dart' as models show CarSharingApproval;
+import 'models/car_sharing_approval_end.dart'
+    as models
+    show CarSharingApprovalEnd;
+import 'models/car_sharing_approval_input.dart'
+    as models
+    show CarSharingApprovalInput;
+import 'models/car_sharing_opening.dart' as models show CarSharingOpening;
+import 'models/car_sharing_opening_input.dart'
+    as models
+    show CarSharingOpeningInput;
 
 class CarSharingAdminClient {
   CarSharingAdminClient(this._transport);
 
   final Dio _transport;
 
-  /// Legal and insurance approvals, also the ended ones
-  Future<models.PricingApprovals> listPricingApprovals({
-    Map<String, Object?> extra = const {
-      "openapi.servers": [
-        {"url": "/"},
-      ],
-    },
-    CancelToken? cancelToken,
-    Options? options,
-  }) async {
-    final _options = (options ?? Options()).copyWith(
-      method: "GET",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/api/v1/admin/car-sharing/approvals",
-      options: _options,
-      cancelToken: cancelToken,
-    );
-    return models.PricingApprovals.fromJson(
-      response.data as Map<String, Object?>,
-    );
-  }
-
   /// Record a legal or an insurance approval
-  Future<models.PricingApproval> recordPricingApproval({
+  Future<models.CarSharingApproval> recordCarSharingApproval({
     Map<String, Object?> extra = const {
       "openapi.servers": [
         {"url": "/"},
@@ -50,7 +30,7 @@ class CarSharingAdminClient {
     },
     CancelToken? cancelToken,
     Options? options,
-    required models.PricingApprovalInput body,
+    required models.CarSharingApprovalInput body,
   }) async {
     final _options = (options ?? Options()).copyWith(
       method: "POST",
@@ -71,13 +51,13 @@ class CarSharingAdminClient {
       data: convert.jsonEncode(body),
       cancelToken: cancelToken,
     );
-    return models.PricingApproval.fromJson(
+    return models.CarSharingApproval.fromJson(
       response.data as Map<String, Object?>,
     );
   }
 
   /// End an approval now. It stays in the history
-  Future<models.PricingApproval> endPricingApproval({
+  Future<models.CarSharingApproval> endCarSharingApproval({
     Map<String, Object?> extra = const {
       "openapi.servers": [
         {"url": "/"},
@@ -86,7 +66,7 @@ class CarSharingAdminClient {
     CancelToken? cancelToken,
     Options? options,
     required String id,
-    required models.PricingApprovalEnd body,
+    required models.CarSharingApprovalEnd body,
   }) async {
     if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
       throw ArgumentError('Invalid path segment.');
@@ -110,7 +90,69 @@ class CarSharingAdminClient {
       data: convert.jsonEncode(body),
       cancelToken: cancelToken,
     );
-    return models.PricingApproval.fromJson(
+    return models.CarSharingApproval.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Whether Car Sharing is open, with its approvals, also the ended ones
+  Future<models.CarSharingOpening> getCarSharingOpening({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/car-sharing/opening",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.CarSharingOpening.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Open or close Car Sharing. Opening needs both approvals
+  Future<models.CarSharingOpening> setCarSharingOpening({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.CarSharingOpeningInput body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "PUT",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/car-sharing/opening",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.CarSharingOpening.fromJson(
       response.data as Map<String, Object?>,
     );
   }

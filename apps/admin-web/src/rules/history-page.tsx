@@ -4,7 +4,7 @@ import { errorText, useConfig } from "@marketplace/web-core";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { useRemoveRule, useRules } from "./api";
-import { describe, products, type Rule, ruleNames } from "./rules";
+import { canEnd, describe, products, type Rule, ruleNames } from "./rules";
 
 const statuses = {
   CURRENT: "ruleCurrent",
@@ -57,7 +57,7 @@ export function RulesHistoryPage() {
           <tbody>
             {rules.map((rule) => {
               const name = t(ruleNames[rule.key] ?? "columnRule");
-              const removable = rule.status === "PLANNED" ? "ruleCancelPlan" : rule.status === "CURRENT" && rule.productType ? "ruleEndNow" : undefined;
+              const removable = rule.status === "PLANNED" ? "ruleCancelPlan" : canEnd(rule) ? "ruleEndNow" : undefined;
               return (
                 <tr key={rule.id}>
                   <td className={cn(cell, "font-semibold")}>{name}</td>

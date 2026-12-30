@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-96 tables, grouped by owning module. Only the owning module writes to a table.
+97 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -534,9 +534,9 @@ CASE rule_key
     WHEN 'TRANSFER_DEADLINE'::text THEN (((value ->> 'hoursBeforeDeparture'::text))::numeric >= (0)::numeric)
     WHEN 'TRANSFER_DIFFERENCE'::text THEN (((value ->> 'method'::text) = 'EACH_TIME'::text) OR (((value ->> 'method'::text) = 'SHARE'::text) AND (((value ->> 'platformPercent'::text))::numeric >= (0)::numeric) AND (((value ->> 'firstCompanyPercent'::text))::numeric >= (0)::numeric) AND ((((value ->> 'platformPercent'::text))::numeric + ((value ->> 'firstCompanyPercent'::text))::numeric) = (100)::numeric)))
     WHEN 'TRANSFER_REFUSAL'::text THEN ((jsonb_typeof((value -> 'allowed'::text)) = 'boolean'::text) AND (jsonb_typeof((value -> 'offerOtherTrip'::text)) = 'boolean'::text) AND ((((value ->> 'refundPercent'::text))::numeric >= (0)::numeric) AND (((value ->> 'refundPercent'::text))::numeric <= (100)::numeric)) AND (((value ->> 'answerUntilHours'::text))::numeric >= (0)::numeric) AND ((value ->> 'withoutAnswer'::text) = ANY (ARRAY['ACCEPT'::text, 'REFUND'::text])))
-    WHEN 'CS_SEAT_PRICE'::text THEN ((((value ->> 'minimum'::text))::numeric > (0)::numeric) AND (((value ->> 'maximum'::text))::numeric >= ((value ->> 'minimum'::text))::numeric))
-    WHEN 'CS_COST_SHARING'::text THEN ((jsonb_typeof((value -> 'driverPaysShare'::text)) = 'boolean'::text) AND (((value ->> 'maxFuelCostPerKm'::text))::numeric > (0)::numeric))
-    WHEN 'CS_NEGOTIATION'::text THEN ((jsonb_typeof((value -> 'enabled'::text)) = 'boolean'::text) AND ((((value ->> 'lowestOfferPercent'::text))::numeric >= (1)::numeric) AND (((value ->> 'lowestOfferPercent'::text))::numeric <= (100)::numeric)) AND (((value ->> 'maxCounterOffers'::text))::integer >= 0) AND (((value ->> 'answerHours'::text))::numeric > (0)::numeric))
+    WHEN 'CS_SEAT_PRICE'::text THEN ((COALESCE(((value ->> 'minimum'::text))::numeric, (1)::numeric) > (0)::numeric) AND (COALESCE(((value ->> 'maximum'::text))::numeric, 'Infinity'::numeric) >= COALESCE(((value ->> 'minimum'::text))::numeric, (1)::numeric)))
+    WHEN 'CS_PASSENGER_FEE'::text THEN (((value ->> 'amount'::text))::numeric >= (0)::numeric)
+    WHEN 'CS_NEGOTIATION'::text THEN ((jsonb_typeof((value -> 'enabled'::text)) = 'boolean'::text) AND ((((value ->> 'lowestOfferPercent'::text))::numeric >= (0)::numeric) AND (((value ->> 'lowestOfferPercent'::text))::numeric <= (100)::numeric)) AND (((value ->> 'maxCounterOffers'::text))::integer >= 0) AND (((value ->> 'answerHours'::text))::numeric > (0)::numeric))
     WHEN 'CS_SEAT_HOLD'::text THEN ((((value ->> 'minutes'::text))::numeric >= (1)::numeric) AND (((value ->> 'minutes'::text))::numeric <= (60)::numeric))
     WHEN 'CS_DETOUR'::text THEN (((value ->> 'maxKm'::text))::numeric >= (0)::numeric)
     ELSE NULL::boolean
@@ -1270,14 +1270,13 @@ Bank transfers to owners. A transfer that the bank returns stays on record, and 
 
 ## carsharing
 
-### cs_pricing_approvals
+### cs_approvals
 
-Written confirmation that private car owners may take money in this way: one row from a lawyer or authority and one from an insurer. Without both, no trip with that pricing method can be published or booked. Empty at the start.
+Written confirmation that private car owners may take money from passengers: one from a lawyer or authority and one from an insurer. Without both, Car Sharing cannot open. Empty at the start.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
-| pricing_method | text | no |  |  |  |
 | kind | text | no |  |  |  |
 | approved_by | text | no |  |  | The lawyer, authority or insurance company that confirmed it. |
 | document | text | no |  |  | Which signed document says so and where it is kept, for example the number and date of a letter. |
@@ -1289,14 +1288,24 @@ Written confirmation that private car owners may take money in this way: one row
 | ended_by | uuid | yes |  | FK users |  |
 | end_reason | text | yes |  |  |  |
 
-- Overlap rule: `EXCLUDE USING gist (pricing_method WITH =, kind WITH =, daterange(valid_from, valid_until, '[]'::text) WITH &&) WHERE ((ended_at IS NULL))`
+- Overlap rule: `EXCLUDE USING gist (kind WITH =, daterange(valid_from, valid_until, '[]'::text) WITH &&) WHERE ((ended_at IS NULL))`
 - Check: `CHECK ((kind = ANY (ARRAY['LEGAL'::text, 'INSURANCE'::text])))`
 - Check: `CHECK ((length(TRIM(BOTH FROM approved_by)) >= 3))`
 - Check: `CHECK ((length(TRIM(BOTH FROM document)) >= 10))`
 - Check: `CHECK ((length(TRIM(BOTH FROM end_reason)) >= 3))`
 - Check: `CHECK ((num_nonnulls(ended_at, ended_by, end_reason) = ANY (ARRAY[0, 3])))`
-- Check: `CHECK ((pricing_method = ANY (ARRAY['COST_SHARING'::text, 'FIXED_PRICE'::text])))`
 - Check: `CHECK ((valid_until >= valid_from))`
+
+### cs_openings
+
+Each time an admin opened or closed Car Sharing. The newest row counts, and without a row it is closed. Append-only.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | bigint | no |  | PK |  |
+| open | boolean | no |  |  |  |
+| changed_by | uuid | no |  | FK users |  |
+| changed_at | timestamp with time zone | no | `now()` |  |  |
 
 ### cs_owner_profiles
 
@@ -1320,7 +1329,7 @@ Permission of one owner to offer shared cars. Identity, licence and bank account
 
 ### cs_vehicle_approvals
 
-Permission of one car for Car Sharing, on top of the normal vehicle check.
+Permission of one car for Car Sharing, on top of the normal vehicle check. The normal vehicle insurance is enough; no extra passenger cover is asked for.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
@@ -1328,13 +1337,12 @@ Permission of one car for Car Sharing, on top of the normal vehicle check.
 | owner_id | uuid | no |  | FK vehicles |  |
 | status | text | no | `'PENDING'::text` |  |  |
 | max_shared_seats | smallint | yes |  |  |  |
-| paying_passengers_insured | boolean | no | `false` |  | An admin has read the insurance certificate and it covers passengers who pay. A private policy often does not. |
 | reason | text | yes |  |  |  |
 | decided_by | uuid | yes |  | FK users |  |
 | decided_at | timestamp with time zone | yes |  |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
-- Check: `CHECK (((status <> 'VERIFIED'::text) OR (paying_passengers_insured AND (max_shared_seats IS NOT NULL))))`
+- Check: `CHECK (((status <> 'VERIFIED'::text) OR (max_shared_seats IS NOT NULL)))`
 - Check: `CHECK (((status = 'PENDING'::text) OR ((decided_by IS NOT NULL) AND (decided_at IS NOT NULL))))`
 - Check: `CHECK (((status = ANY (ARRAY['PENDING'::text, 'VERIFIED'::text])) OR (reason IS NOT NULL)))`
 - Check: `CHECK ((max_shared_seats > 0))`
@@ -1388,11 +1396,7 @@ One dated journey of one private car. Locking this row serializes bookings of th
 | distance_m | integer | yes |  |  |  |
 | path | geography(LineString,4326) | yes |  |  |  |
 | shared_seats | smallint | no |  |  | Seats on offer, without the driver. |
-| pricing_method | text | no |  |  |  |
-| fuel_cost | numeric(12,2) | yes |  |  |  |
-| toll_cost | numeric(12,2) | yes |  |  |  |
-| share_percent | numeric(5,2) | yes |  |  | Part of fuel and tolls that all passengers carry together when the car is full. |
-| seat_price | numeric(12,2) | no |  |  |  |
+| seat_price | numeric(12,2) | no |  |  | What the owner asks for each seat. The owner decides it. |
 | negotiable | boolean | no | `true` |  |  |
 | max_detour_km | numeric(5,1) | no | `0` |  |  |
 | luggage_per_passenger | smallint | yes |  |  |  |
@@ -1408,18 +1412,12 @@ One dated journey of one private car. Locking this row serializes bookings of th
 - Unique: `UNIQUE (return_of_id)`
 - Check: `CHECK (((origin_id <> destination_id) AND (arrives_at > departs_at)))`
 - Check: `CHECK (((plan_id IS NULL) = (service_date IS NULL)))`
-- Check: `CHECK (((pricing_method <> 'COST_SHARING'::text) OR (status = 'DRAFT'::text) OR (distance_m IS NOT NULL)))`
-- Check: `CHECK (((pricing_method = 'COST_SHARING'::text) = ((fuel_cost IS NOT NULL) AND (toll_cost IS NOT NULL) AND (share_percent IS NOT NULL))))`
-- Check: `CHECK (((share_percent > (0)::numeric) AND (share_percent <= (100)::numeric)))`
 - Check: `CHECK ((distance_m > 0))`
-- Check: `CHECK ((fuel_cost >= (0)::numeric))`
 - Check: `CHECK ((luggage_per_passenger >= 0))`
 - Check: `CHECK ((max_detour_km >= (0)::numeric))`
-- Check: `CHECK ((pricing_method = ANY (ARRAY['COST_SHARING'::text, 'FIXED_PRICE'::text])))`
 - Check: `CHECK ((seat_price > (0)::numeric))`
 - Check: `CHECK ((shared_seats > 0))`
 - Check: `CHECK ((status = ANY (ARRAY['DRAFT'::text, 'PUBLISHED'::text, 'IN_PROGRESS'::text, 'COMPLETED'::text, 'CANCELLED'::text])))`
-- Check: `CHECK ((toll_cost >= (0)::numeric))`
 
 ### cs_trip_stops
 
@@ -1497,6 +1495,7 @@ Seats of one passenger account on one shared trip. While PENDING_PAYMENT it hold
 | seat_count | smallint | no |  | FK cs_offers |  |
 | seat_price | numeric(12,2) | no |  |  |  |
 | fare_amount | numeric(12,2) | no |  |  |  |
+| passenger_fee | numeric(12,2) | no | `0` |  | Service fee of the platform for this booking, on top of the fare. The owner and the commission are not affected. |
 | pickup_stop_id | uuid | yes |  | FK cs_trip_stops |  |
 | dropoff_stop_id | uuid | yes |  | FK cs_trip_stops |  |
 | commission_rule_id | uuid | no |  | FK business_rules |  |
@@ -1510,6 +1509,7 @@ Seats of one passenger account on one shared trip. While PENDING_PAYMENT it hold
 - Unique: `UNIQUE (id, trip_id)`
 - Unique: `UNIQUE (reference)`
 - Check: `CHECK ((fare_amount = (seat_price * (seat_count)::numeric)))`
+- Check: `CHECK ((passenger_fee >= (0)::numeric))`
 - Check: `CHECK ((seat_count > 0))`
 - Check: `CHECK ((seat_price > (0)::numeric))`
 - Check: `CHECK ((status = ANY (ARRAY['PENDING_PAYMENT'::text, 'CONFIRMED'::text, 'COMPLETED'::text, 'CANCELLED'::text, 'EXPIRED'::text, 'NO_SHOW'::text])))`
@@ -1572,15 +1572,16 @@ What each booking brings to the owner and the platform. Kept apart from the comm
 | entry | text | no |  |  |  |
 | refund_id | uuid | yes |  | FK refunds |  |
 | customer_amount | numeric(12,2) | no |  |  |  |
+| fee_amount | numeric(12,2) | no | `0` |  | The part of customer_amount that is the service fee. It belongs to the platform. |
 | commission_amount | numeric(12,2) | no |  |  |  |
-| owner_amount | numeric(12,2) | yes | `(customer_amount - commission_amount)` |  |  |
+| owner_amount | numeric(12,2) | yes | `((customer_amount - fee_amount) - commission_amount)` |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
 - Unique: `UNIQUE (refund_id)`
 - Check: `CHECK (
 CASE entry
-    WHEN 'BOOKING'::text THEN ((customer_amount > (0)::numeric) AND (commission_amount >= (0)::numeric) AND (refund_id IS NULL))
-    ELSE ((customer_amount < (0)::numeric) AND (commission_amount <= (0)::numeric) AND (refund_id IS NOT NULL))
+    WHEN 'BOOKING'::text THEN ((customer_amount > (0)::numeric) AND (commission_amount >= (0)::numeric) AND (fee_amount >= (0)::numeric) AND (refund_id IS NULL))
+    ELSE ((customer_amount < (0)::numeric) AND (commission_amount <= (0)::numeric) AND (fee_amount <= (0)::numeric) AND (refund_id IS NOT NULL))
 END)`
 - Check: `CHECK ((entry = ANY (ARRAY['BOOKING'::text, 'REFUND'::text])))`
 

@@ -9,7 +9,7 @@ class CarSharingClient {
 
   final Dio _transport;
 
-  /// Whether Car Sharing is open, and how owners may charge
+  /// Whether Car Sharing is open
   Future<models.CarSharingStatus> getCarSharingStatus({
     Map<String, Object?> extra = const {
       "openapi.servers": [
