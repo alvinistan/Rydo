@@ -92,7 +92,7 @@ Every transaction takes locks in the same order: trip, driver, vehicle, seats, b
 
 Commission, cancellation, payout, cash and transfer terms are rows in `business_rules` with a start and an end. Code asks the `businessrules` module for the rule at a moment and stores the id of the rule it used. Nothing falls back to a number in the code: without a rule, the feature is off.
 
-`commissions` records how each price is divided. A transfer or refund adds a row that reverses the earlier one and then a new row, so history stays complete and every row adds up to what the customer paid.
+`commissions` is the money trail of each booking. The first line takes the commission, once. A move adds two lines that pass the rest to the receiving company, and a refund adds one line. Lines are never edited.
 
 ### Payouts
 

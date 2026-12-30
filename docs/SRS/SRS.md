@@ -45,7 +45,7 @@ First areas: Jaffna, Colombo and Bandaranaike International Airport.
 | R16 | An unverified vehicle cannot be sold | 5, 8 |
 | R17 | A backup can be restored | 16 |
 
-R1 to R17 match the 17 mandatory scenarios of the brief. The rules for the two booking sections (H1 to H4), transfers (T1 to T8), refusing a transfer (F1 to F6) and business rules (B1 to B3) are in [Seat reservation, full van hire and business rules](seat-reservation-and-full-van-hire.md). The rules for vans and drivers (V1 to V3) and money (P1 to P15) are in [Payments and payouts](../payments/payments-and-payouts.md).
+R1 to R17 match the 17 mandatory scenarios of the brief. The rules for the two booking sections (H1 to H4), transfers (T1 to T8), their money trail (M1 to M4), refusing a transfer (F1 to F6) and business rules (B1 to B3) are in [Seat reservation, full van hire and business rules](seat-reservation-and-full-van-hire.md). The rules for vans and drivers (V1 to V3) and money (P1 to P15) are in [Payments and payouts](../payments/payments-and-payouts.md).
 
 ## Quality
 

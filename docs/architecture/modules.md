@@ -24,7 +24,7 @@ A module may call only the modules in its "May call" column. "Stores ids of" is 
 | `privatehire` | Selling | Requests, quotes, extra charges and their approval | private_hire_requests, fare_quotes, additional_charges | users, owners, vehiclecatalog, vehicles, pricing, trips, bookings |  |
 | `payments` | Money | Provider adapters, webhooks, gateway deposits, cash records, the ledger | gateway_deposits, payments, payment_events, cash_dues, cash_collections, ledger_entries | users, owners, bookings, privatehire |  |
 | `refunds` | Money | Full and partial refunds | refunds | users, payments, bookings, pricing |  |
-| `commissions` | Money | Dividing each booking price between company and platform | commissions | users, owners, bookings, payments, businessrules | settlements |
+| `commissions` | Money | The one commission of each booking and its money trail through moves and refunds | commissions | users, owners, bookings, payments, businessrules | settlements, refunds |
 | `settlements` | Money | Payout statements, bank transfers to owners and reconciliation | settlements, payouts | users, owners, payments, refunds, commissions, businessrules |  |
 | `tickets` | Travel | QR tickets and boarding | tickets, ticket_scans | users, bookings, trips |  |
 | `tracking` | Travel | Live location and WebSocket feed | driver_locations | trips |  |

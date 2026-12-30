@@ -536,9 +536,7 @@ erDiagram
     uuid to_trip_id FK
     smallint seat_count
     numeric customer_amount
-    numeric receiver_list_amount
     numeric provider_amount
-    numeric platform_difference
     xid8 transaction_id
     timestamptz created_at
   }
@@ -645,7 +643,6 @@ erDiagram
     text requested_as
     text reason
     uuid deadline_rule_id FK
-    uuid split_rule_id FK
     uuid refusal_rule_id FK
     timestamptz created_at
   }
@@ -659,9 +656,9 @@ erDiagram
   bookings ||--o{ cash_dues : "booking_id"
   booking_transfers |o--o{ commissions : "booking_transfer_id"
   bookings ||--o{ commissions : "booking_id"
-  business_rules |o--o{ commissions : "rule_id"
-  commissions |o--o{ commissions : "reverses_id"
+  business_rules ||--o{ commissions : "rule_id"
   owners ||--o{ commissions : "owner_id"
+  refunds |o--o{ commissions : "refund_id"
   settlements |o--o{ commissions : "settlement_id"
   bookings |o--o{ ledger_entries : "booking_id"
   owners |o--o{ ledger_entries : "owner_id"
@@ -691,15 +688,17 @@ erDiagram
   }
   commissions {
     uuid id PK
+    bigint line_no
     uuid booking_id FK
     uuid owner_id FK
+    text entry
     uuid booking_transfer_id FK
-    uuid reverses_id FK
+    uuid refund_id FK
     uuid rule_id FK
     numeric customer_amount
-    numeric platform_difference
-    numeric rate_percent
     numeric commission_amount
+    numeric transferred_amount
+    numeric cash_amount
     numeric provider_net
     uuid settlement_id FK
     timestamptz created_at
@@ -780,8 +779,8 @@ erDiagram
     uuid owner_id FK
     daterange period
     numeric customer_amount
-    numeric platform_difference
     numeric commission_amount
+    numeric transferred_amount
     numeric cash_amount
     uuid carried_from_id FK
     numeric carried_amount

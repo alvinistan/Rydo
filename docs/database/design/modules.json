@@ -17,7 +17,7 @@
   "privatehire": {"layer": "Selling", "tables": ["private_hire_requests", "fare_quotes", "additional_charges"], "uses": ["users", "owners", "vehiclecatalog", "vehicles", "pricing", "trips", "bookings"], "owns": "Requests, quotes, extra charges and their approval"},
   "payments": {"layer": "Money", "tables": ["gateway_deposits", "payments", "payment_events", "cash_dues", "cash_collections", "ledger_entries"], "uses": ["users", "owners", "bookings", "privatehire"], "owns": "Provider adapters, webhooks, gateway deposits, cash records, the ledger"},
   "refunds": {"layer": "Money", "tables": ["refunds"], "uses": ["users", "payments", "bookings", "pricing"], "owns": "Full and partial refunds"},
-  "commissions": {"layer": "Money", "tables": ["commissions"], "uses": ["users", "owners", "bookings", "payments", "businessrules"], "refs": ["settlements"], "owns": "Dividing each booking price between company and platform"},
+  "commissions": {"layer": "Money", "tables": ["commissions"], "uses": ["users", "owners", "bookings", "payments", "businessrules"], "refs": ["settlements", "refunds"], "owns": "The one commission of each booking and its money trail through moves and refunds"},
   "settlements": {"layer": "Money", "tables": ["settlements", "payouts"], "uses": ["users", "owners", "payments", "refunds", "commissions", "businessrules"], "owns": "Payout statements, bank transfers to owners and reconciliation"},
   "tickets": {"layer": "Travel", "tables": ["tickets", "ticket_scans"], "uses": ["users", "bookings", "trips"], "owns": "QR tickets and boarding"},
   "tracking": {"layer": "Travel", "tables": ["driver_locations", "driver_locations_default"], "uses": ["trips"], "owns": "Live location and WebSocket feed"},

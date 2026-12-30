@@ -463,8 +463,6 @@ CREATE TABLE business_rules (
                     AND jsonb_typeof(value->'automatic') = 'boolean'
     WHEN 'CASH_PAYMENT' THEN jsonb_typeof(value->'enabled') = 'boolean'
     WHEN 'TRANSFER_DEADLINE' THEN (value->>'hoursBeforeDeparture')::numeric >= 0
-    WHEN 'TRANSFER_SPLIT' THEN (value->>'differenceToPlatformPercent')::numeric BETWEEN 0 AND 100
-                           AND jsonb_typeof(value->'commissionApplies') = 'boolean'
     WHEN 'TRANSFER_REFUSAL' THEN jsonb_typeof(value->'allowed') = 'boolean' AND jsonb_typeof(value->'offerOtherTrip') = 'boolean'
                              AND (value->>'refundPercent')::numeric BETWEEN 0 AND 100 AND (value->>'answerUntilHours')::numeric >= 0
                              AND value->>'withoutAnswer' IN ('ACCEPT','REFUND')
@@ -488,7 +486,6 @@ INSERT INTO business_rules (rule_key, value, effective, reason) VALUES
   ('PAYOUT', '{"frequency": "WEEKLY", "weekday": 5, "minimumAmount": 0, "hoursAfterTrip": 0, "automatic": true}', tstzrange(now(), NULL), 'Default: every Friday'),
   ('CASH_PAYMENT', '{"enabled": false}', tstzrange(now(), NULL), 'Default: customers pay through the platform'),
   ('TRANSFER_DEADLINE', '{"hoursBeforeDeparture": 3}', tstzrange(now(), NULL), 'Default'),
-  ('TRANSFER_SPLIT', '{"differenceToPlatformPercent": 100, "commissionApplies": false}', tstzrange(now(), NULL), 'Default from the examples. Whether commission applies is an open question'),
   ('TRANSFER_REFUSAL', '{"allowed": true, "refundPercent": 100, "offerOtherTrip": true, "answerUntilHours": 1, "withoutAnswer": "ACCEPT"}', tstzrange(now(), NULL), 'Default, everything except the right to refuse is suggested');
 
 CREATE FUNCTION business_rule(wanted_key text, for_owner uuid, for_product text, moment timestamptz) RETURNS business_rules
@@ -785,7 +782,6 @@ CREATE TABLE trip_transfers (
   requested_as text NOT NULL CHECK (requested_as IN ('OWNER','ADMIN','CUSTOMER')),
   reason text NOT NULL,
   deadline_rule_id uuid NOT NULL REFERENCES business_rules,
-  split_rule_id uuid NOT NULL REFERENCES business_rules,
   refusal_rule_id uuid NOT NULL REFERENCES business_rules,
   created_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (id, from_trip_id, to_trip_id),
@@ -805,23 +801,16 @@ CREATE TABLE booking_transfers (
   to_trip_id uuid NOT NULL,
   seat_count smallint NOT NULL CHECK (seat_count > 0),
   customer_amount numeric(12,2) NOT NULL CHECK (customer_amount > 0),
-  receiver_list_amount numeric(12,2) NOT NULL CHECK (receiver_list_amount > 0),
-  provider_amount numeric(12,2) NOT NULL,
-  platform_difference numeric(12,2) NOT NULL,
+  provider_amount numeric(12,2) NOT NULL CHECK (provider_amount BETWEEN 0 AND customer_amount),
   transaction_id xid8 NOT NULL DEFAULT pg_current_xact_id(),
   created_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (transfer_id, booking_id),
-  FOREIGN KEY (transfer_id, from_trip_id, to_trip_id) REFERENCES trip_transfers (id, from_trip_id, to_trip_id),
-  CONSTRAINT price_is_protected CHECK (
-    provider_amount + platform_difference = customer_amount
-    AND platform_difference BETWEEN 0 AND GREATEST(customer_amount - receiver_list_amount, 0))
+  FOREIGN KEY (transfer_id, from_trip_id, to_trip_id) REFERENCES trip_transfers (id, from_trip_id, to_trip_id)
 );
 CREATE INDEX booking_transfers_booking_idx ON booking_transfers (booking_id);
-COMMENT ON TABLE booking_transfers IS 'One moved booking and how its unchanged price is divided. Append-only.';
+COMMENT ON TABLE booking_transfers IS 'One moved booking. Its price and its commission stay the same; only the company that earns the rest changes. Append-only.';
 COMMENT ON COLUMN booking_transfers.customer_amount IS 'The confirmed price of the booking. The customer never pays more or less because of a transfer.';
-COMMENT ON COLUMN booking_transfers.receiver_list_amount IS 'What the receiving company charges for the same number of seats.';
-COMMENT ON COLUMN booking_transfers.provider_amount IS 'What the receiving company earns: its own price, or the customer price if that is lower.';
-COMMENT ON COLUMN booking_transfers.platform_difference IS 'What is left for the platform when the receiving company is cheaper.';
+COMMENT ON COLUMN booking_transfers.provider_amount IS 'What passes from the first company to the receiving one: the price minus the one commission of the original booking.';
 
 CREATE TABLE transfer_responses (
   booking_transfer_id uuid PRIMARY KEY REFERENCES booking_transfers,
@@ -959,12 +948,12 @@ CREATE TABLE settlements (
   owner_id uuid NOT NULL REFERENCES owners,
   period daterange NOT NULL CHECK (NOT isempty(period)),
   customer_amount numeric(12,2) NOT NULL DEFAULT 0,
-  platform_difference numeric(12,2) NOT NULL DEFAULT 0,
   commission_amount numeric(12,2) NOT NULL DEFAULT 0,
+  transferred_amount numeric(12,2) NOT NULL DEFAULT 0,
   cash_amount numeric(12,2) NOT NULL DEFAULT 0,
   carried_from_id uuid UNIQUE REFERENCES settlements,
   carried_amount numeric(12,2) NOT NULL DEFAULT 0,
-  net_amount numeric(12,2) GENERATED ALWAYS AS (customer_amount - platform_difference - commission_amount - cash_amount + carried_amount) STORED,
+  net_amount numeric(12,2) GENERATED ALWAYS AS (customer_amount - commission_amount + transferred_amount - cash_amount + carried_amount) STORED,
   status text NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT','APPROVED','PAID','CARRIED','CANCELLED')),
   payout_rule_id uuid NOT NULL REFERENCES business_rules, payout_on date NOT NULL,
   approved_by uuid REFERENCES users, paid_at timestamptz,
@@ -976,6 +965,7 @@ CREATE TABLE settlements (
   EXCLUDE USING gist (owner_id WITH =, period WITH &&) WHERE (status <> 'CANCELLED')
 );
 COMMENT ON TABLE settlements IS 'The payout statement of one owner for one period. Its amounts are frozen once it leaves DRAFT.';
+COMMENT ON COLUMN settlements.transferred_amount IS 'Earnings that came with customers moved to this company, minus those that left with customers moved away.';
 COMMENT ON COLUMN settlements.cash_amount IS 'Price of cash bookings in this statement. The owner already has this money.';
 COMMENT ON COLUMN settlements.carried_amount IS 'Balance of the earlier CARRIED statement. Negative when the owner owes the platform.';
 COMMENT ON COLUMN settlements.status IS 'CARRIED: too small or negative, so it moves to the next statement.';
@@ -1006,30 +996,38 @@ COMMENT ON COLUMN payouts.reference IS 'Our own reference, sent to the bank, so 
 
 CREATE TABLE commissions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  line_no bigint GENERATED ALWAYS AS IDENTITY,
   booking_id uuid NOT NULL REFERENCES bookings,
   owner_id uuid NOT NULL REFERENCES owners,
+  entry text NOT NULL CHECK (entry IN ('BOOKING','TRANSFER_OUT','TRANSFER_IN','REFUND')),
   booking_transfer_id uuid REFERENCES booking_transfers,
-  reverses_id uuid UNIQUE REFERENCES commissions,
-  rule_id uuid REFERENCES business_rules,
+  refund_id uuid REFERENCES refunds,
+  rule_id uuid NOT NULL REFERENCES business_rules,
   customer_amount numeric(12,2) NOT NULL,
-  platform_difference numeric(12,2) NOT NULL DEFAULT 0,
-  rate_percent numeric(5,2) NOT NULL CHECK (rate_percent BETWEEN 0 AND 100),
   commission_amount numeric(12,2) NOT NULL,
+  transferred_amount numeric(12,2) NOT NULL DEFAULT 0,
+  cash_amount numeric(12,2) NOT NULL DEFAULT 0,
   provider_net numeric(12,2) NOT NULL,
   settlement_id uuid REFERENCES settlements,
   created_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT split_adds_up CHECK (provider_net + commission_amount + platform_difference = customer_amount),
-  CHECK (commission_amount = round((customer_amount - platform_difference) * rate_percent / 100, 2)),
-  CHECK ((customer_amount < 0) = (reverses_id IS NOT NULL))
+  UNIQUE (booking_transfer_id, entry),
+  CONSTRAINT line_adds_up CHECK (provider_net = customer_amount - commission_amount + transferred_amount),
+  CONSTRAINT transfer_takes_no_commission CHECK (
+    CASE WHEN entry IN ('TRANSFER_OUT','TRANSFER_IN') THEN customer_amount = 0 AND commission_amount = 0 AND booking_transfer_id IS NOT NULL
+         ELSE transferred_amount = 0 AND booking_transfer_id IS NULL END)
 );
-CREATE INDEX commissions_booking_idx ON commissions (booking_id);
+CREATE UNIQUE INDEX one_commission_per_booking ON commissions (booking_id) WHERE entry = 'BOOKING';
+CREATE INDEX commissions_booking_idx ON commissions (booking_id, line_no);
 CREATE INDEX commissions_unsettled_idx ON commissions (owner_id) WHERE settlement_id IS NULL;
-COMMENT ON TABLE commissions IS 'How the price of each booking is divided between the company and the platform. A transfer or refund adds a negative row that reverses the old one, and then a new row.';
+COMMENT ON TABLE commissions IS 'The money trail of each booking, line by line. BOOKING takes the commission, once. TRANSFER_OUT and TRANSFER_IN pass the rest from the first company to the receiving one. REFUND takes back what the customer got back. Lines are never edited.';
+COMMENT ON COLUMN commissions.owner_id IS 'The company whose earnings the line changes.';
+COMMENT ON COLUMN commissions.provider_net IS 'Change of the earnings of that company.';
+COMMENT ON COLUMN commissions.cash_amount IS 'For cash bookings, what that company collects itself.';
 
 CREATE TABLE ledger_entries (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   transaction_id uuid NOT NULL,
-  account text NOT NULL CHECK (account IN ('PROVIDER_CLEARING','CUSTOMER_PREPAYMENT','OWNER_PAYABLE','PLATFORM_COMMISSION','PLATFORM_PRICE_DIFFERENCE','GATEWAY_FEES','PASSENGER_REFUNDS','CASH_WITH_OWNER','OWNER_RECEIVABLE','BANK')),
+  account text NOT NULL CHECK (account IN ('PROVIDER_CLEARING','CUSTOMER_PREPAYMENT','OWNER_PAYABLE','PLATFORM_COMMISSION','GATEWAY_FEES','PASSENGER_REFUNDS','CASH_WITH_OWNER','OWNER_RECEIVABLE','BANK')),
   owner_id uuid REFERENCES owners,
   booking_id uuid REFERENCES bookings,
   amount numeric(12,2) NOT NULL CHECK (amount <> 0),
@@ -1389,7 +1387,7 @@ END $$;
 CREATE TRIGGER booking_protected BEFORE INSERT OR UPDATE ON bookings FOR EACH ROW EXECUTE FUNCTION protect_booking();
 
 CREATE FUNCTION check_trip_transfer() RETURNS trigger LANGUAGE plpgsql AS $$
-DECLARE a trips; b trips; d business_rules; s business_rules; r business_rules; hours numeric;
+DECLARE a trips; b trips; d business_rules; r business_rules; hours numeric;
 BEGIN
   -- Always in the same order, so that two opposite transfers cannot block each other.
   PERFORM 1 FROM trips WHERE id IN (NEW.from_trip_id, NEW.to_trip_id) ORDER BY id FOR UPDATE;
@@ -1403,9 +1401,8 @@ BEGIN
     RAISE EXCEPTION 'the trips differ in route or date' USING ERRCODE = 'check_violation';
   END IF;
   d := business_rule('TRANSFER_DEADLINE', a.owner_id, a.product_type, now());
-  s := business_rule('TRANSFER_SPLIT', a.owner_id, a.product_type, now());
   r := business_rule('TRANSFER_REFUSAL', a.owner_id, a.product_type, now());
-  IF NEW.deadline_rule_id IS DISTINCT FROM d.id OR NEW.split_rule_id IS DISTINCT FROM s.id OR NEW.refusal_rule_id IS DISTINCT FROM r.id THEN
+  IF NEW.deadline_rule_id IS DISTINCT FROM d.id OR NEW.refusal_rule_id IS DISTINCT FROM r.id THEN
     RAISE EXCEPTION 'the transfer must use the rules in force' USING ERRCODE = 'check_violation';
   END IF;
   hours := (d.value->>'hoursBeforeDeparture')::numeric;
@@ -1429,7 +1426,7 @@ END $$;
 CREATE TRIGGER trip_transfer_allowed BEFORE INSERT ON trip_transfers FOR EACH ROW EXECUTE FUNCTION check_trip_transfer();
 
 CREATE FUNCTION check_booking_transfer() RETURNS trigger LANGUAGE plpgsql AS $$
-DECLARE k bookings; price numeric; to_platform numeric; seats int;
+DECLARE k bookings; rest numeric; seats int;
 BEGIN
   SELECT * INTO k FROM bookings WHERE id = NEW.booking_id FOR UPDATE;
   IF k.trip_id <> NEW.from_trip_id OR k.booking_type <> 'SEAT' OR k.status <> 'CONFIRMED' THEN
@@ -1438,13 +1435,10 @@ BEGIN
   IF EXISTS (SELECT 1 FROM trip_transfers WHERE id = NEW.transfer_id AND requested_as = 'CUSTOMER' AND requested_by <> k.passenger_id) THEN
     RAISE EXCEPTION 'customers can move only their own booking' USING ERRCODE = 'check_violation';
   END IF;
-  SELECT seat_price INTO price FROM trips WHERE id = NEW.to_trip_id;
   SELECT count(*) INTO seats FROM booking_seats WHERE booking_id = k.id AND trip_id = NEW.from_trip_id AND released_at IS NULL;
-  SELECT (r.value->>'differenceToPlatformPercent')::numeric INTO to_platform
-    FROM trip_transfers t JOIN business_rules r ON r.id = t.split_rule_id WHERE t.id = NEW.transfer_id;
-  IF NEW.seat_count <> seats OR NEW.customer_amount <> k.fare_amount OR NEW.receiver_list_amount <> price * seats
-     OR NEW.platform_difference <> round(GREATEST(k.fare_amount - price * seats, 0) * to_platform / 100, 2) THEN
-    RAISE EXCEPTION 'the amounts do not follow the booking and the split rule' USING ERRCODE = 'check_violation';
+  SELECT sum(provider_net) INTO rest FROM commissions WHERE booking_id = k.id;
+  IF NEW.seat_count <> seats OR NEW.customer_amount <> k.fare_amount OR NEW.provider_amount IS DISTINCT FROM rest THEN
+    RAISE EXCEPTION 'the amounts do not follow the booking and its one commission' USING ERRCODE = 'check_violation';
   END IF;
   RETURN NEW;
 END $$;
@@ -1487,13 +1481,62 @@ END $$;
 CREATE TRIGGER bank_account_protected BEFORE INSERT OR UPDATE OR DELETE ON owner_bank_accounts
   FOR EACH ROW EXECUTE FUNCTION protect_bank_account();
 
--- A split never changes. It joins one statement, and only when the money is earned and has arrived.
+-- Every line of the money trail follows from the booking. The commission is taken with the BOOKING line and never again.
+CREATE FUNCTION check_commission_line() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE k bookings; m booking_transfers; percent numeric; paid numeric; taken numeric; holder uuid; left_over numeric; in_hand numeric;
+BEGIN
+  SELECT * INTO k FROM bookings WHERE id = NEW.booking_id FOR UPDATE;
+  SELECT (value->>'percent')::numeric INTO percent FROM business_rules WHERE id = k.commission_rule_id;
+  SELECT COALESCE(sum(customer_amount), 0), COALESCE(sum(commission_amount), 0) INTO paid, taken FROM commissions WHERE booking_id = k.id;
+  -- The company that holds the earnings now.
+  SELECT owner_id INTO holder FROM commissions WHERE booking_id = k.id AND entry IN ('BOOKING','TRANSFER_IN') ORDER BY line_no DESC LIMIT 1;
+  in_hand := CASE WHEN k.payment_method = 'CASH' THEN paid ELSE 0 END;
+  IF NEW.rule_id <> k.commission_rule_id THEN
+    RAISE EXCEPTION 'a booking keeps its commission rule' USING ERRCODE = 'check_violation';
+  END IF;
+  IF NEW.entry = 'BOOKING' THEN
+    IF NEW.owner_id <> (SELECT owner_id FROM trips WHERE id = k.original_trip_id) OR NEW.customer_amount <> k.fare_amount
+       OR NEW.commission_amount <> round(k.fare_amount * percent / 100, 2)
+       OR NEW.cash_amount <> (CASE WHEN k.payment_method = 'CASH' THEN k.fare_amount ELSE 0 END) THEN
+      RAISE EXCEPTION 'the first line must follow the booking' USING ERRCODE = 'check_violation';
+    END IF;
+  ELSIF NEW.entry = 'REFUND' THEN
+    left_over := paid + NEW.customer_amount;
+    IF NEW.owner_id IS DISTINCT FROM holder OR NEW.customer_amount >= 0 OR left_over < 0
+       OR taken + NEW.commission_amount <> round(left_over * percent / 100, 2)
+       OR NEW.cash_amount <> (CASE WHEN k.payment_method = 'CASH' THEN NEW.customer_amount ELSE 0 END) THEN
+      RAISE EXCEPTION 'the refund line must follow the booking' USING ERRCODE = 'check_violation';
+    END IF;
+  ELSE
+    SELECT * INTO m FROM booking_transfers WHERE id = NEW.booking_transfer_id;
+    IF m.booking_id <> k.id OR NEW.transferred_amount <> (CASE NEW.entry WHEN 'TRANSFER_OUT' THEN -m.provider_amount ELSE m.provider_amount END)
+       OR NEW.cash_amount <> (CASE NEW.entry WHEN 'TRANSFER_OUT' THEN -in_hand ELSE in_hand END)
+       OR NEW.owner_id <> (SELECT owner_id FROM trips WHERE id = (CASE NEW.entry WHEN 'TRANSFER_OUT' THEN m.from_trip_id ELSE m.to_trip_id END)) THEN
+      RAISE EXCEPTION 'the transfer line must follow the transfer' USING ERRCODE = 'check_violation';
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER commission_line_checked BEFORE INSERT ON commissions FOR EACH ROW EXECUTE FUNCTION check_commission_line();
+
+-- At the end of a transaction every move has both of its lines.
+CREATE FUNCTION check_transfer_lines() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF (SELECT count(*) FROM commissions WHERE booking_transfer_id = NEW.id) <> 2 THEN
+    RAISE EXCEPTION 'the earnings did not move with the customer' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NULL;
+END $$;
+CREATE CONSTRAINT TRIGGER transfer_has_both_lines AFTER INSERT ON booking_transfers DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW EXECUTE FUNCTION check_transfer_lines();
+
+-- A line never changes. It joins one statement, and only when the money is earned and has arrived.
 CREATE FUNCTION protect_commission() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE p settlements; b bookings; t trips; hours numeric;
 BEGIN
   IF TG_OP = 'INSERT' THEN
     IF NEW.settlement_id IS NOT NULL THEN
-      RAISE EXCEPTION 'a split joins a statement later' USING ERRCODE = 'check_violation';
+      RAISE EXCEPTION 'a line joins a statement later' USING ERRCODE = 'check_violation';
     END IF;
     RETURN NEW;
   END IF;
@@ -1553,17 +1596,17 @@ BEGIN
     RAISE EXCEPTION 'release the lines of the statement first' USING ERRCODE = 'check_violation';
   END IF;
   IF OLD.status = 'DRAFT' AND NEW.status <> 'CANCELLED' THEN
-    SELECT COALESCE(sum(c.customer_amount), 0) customers, COALESCE(sum(c.platform_difference), 0) difference,
+    SELECT COALESCE(sum(c.customer_amount), 0) customers, COALESCE(sum(c.transferred_amount), 0) transferred,
            COALESCE(sum(c.commission_amount), 0) commission,
-           COALESCE(sum(c.customer_amount) FILTER (WHERE b.payment_method = 'CASH'), 0) cash
-      INTO sums FROM commissions c JOIN bookings b ON b.id = c.booking_id WHERE c.settlement_id = NEW.id;
-    IF (sums.customers, sums.difference, sums.commission, sums.cash)
-       <> (NEW.customer_amount, NEW.platform_difference, NEW.commission_amount, NEW.cash_amount) THEN
+           COALESCE(sum(c.cash_amount), 0) cash
+      INTO sums FROM commissions c WHERE c.settlement_id = NEW.id;
+    IF (sums.customers, sums.transferred, sums.commission, sums.cash)
+       <> (NEW.customer_amount, NEW.transferred_amount, NEW.commission_amount, NEW.cash_amount) THEN
       RAISE EXCEPTION 'the totals differ from the lines' USING ERRCODE = 'check_violation';
     END IF;
     SELECT * INTO before FROM settlements WHERE id = NEW.carried_from_id;
     IF NEW.carried_from_id IS NOT NULL AND (before.owner_id <> NEW.owner_id OR before.status <> 'CARRIED'
-       OR before.customer_amount - before.platform_difference - before.commission_amount - before.cash_amount + before.carried_amount <> NEW.carried_amount) THEN
+       OR before.net_amount <> NEW.carried_amount) THEN
       RAISE EXCEPTION 'the amount brought forward is wrong' USING ERRCODE = 'check_violation';
     END IF;
     IF EXISTS (SELECT 1 FROM settlements o WHERE o.owner_id = NEW.owner_id AND o.id <> NEW.id AND o.status = 'CARRIED' AND o.net_amount <> 0

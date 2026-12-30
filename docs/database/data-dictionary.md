@@ -512,7 +512,6 @@ CASE rule_key
     WHEN 'PAYOUT'::text THEN ((((value ->> 'frequency'::text) = 'DAILY'::text) OR (((value ->> 'frequency'::text) = ANY (ARRAY['WEEKLY'::text, 'FORTNIGHTLY'::text])) AND ((((value ->> 'weekday'::text))::integer >= 1) AND (((value ->> 'weekday'::text))::integer <= 7))) OR (((value ->> 'frequency'::text) = 'MONTHLY'::text) AND ((((value ->> 'dayOfMonth'::text))::integer >= 1) AND (((value ->> 'dayOfMonth'::text))::integer <= 28)))) AND (((value ->> 'minimumAmount'::text))::numeric >= (0)::numeric) AND (((value ->> 'hoursAfterTrip'::text))::numeric >= (0)::numeric) AND (jsonb_typeof((value -> 'automatic'::text)) = 'boolean'::text))
     WHEN 'CASH_PAYMENT'::text THEN (jsonb_typeof((value -> 'enabled'::text)) = 'boolean'::text)
     WHEN 'TRANSFER_DEADLINE'::text THEN (((value ->> 'hoursBeforeDeparture'::text))::numeric >= (0)::numeric)
-    WHEN 'TRANSFER_SPLIT'::text THEN (((((value ->> 'differenceToPlatformPercent'::text))::numeric >= (0)::numeric) AND (((value ->> 'differenceToPlatformPercent'::text))::numeric <= (100)::numeric)) AND (jsonb_typeof((value -> 'commissionApplies'::text)) = 'boolean'::text))
     WHEN 'TRANSFER_REFUSAL'::text THEN ((jsonb_typeof((value -> 'allowed'::text)) = 'boolean'::text) AND (jsonb_typeof((value -> 'offerOtherTrip'::text)) = 'boolean'::text) AND ((((value ->> 'refundPercent'::text))::numeric >= (0)::numeric) AND (((value ->> 'refundPercent'::text))::numeric <= (100)::numeric)) AND (((value ->> 'answerUntilHours'::text))::numeric >= (0)::numeric) AND ((value ->> 'withoutAnswer'::text) = ANY (ARRAY['ACCEPT'::text, 'REFUND'::text])))
     ELSE NULL::boolean
 END, false))`
@@ -862,7 +861,6 @@ One decision to move customers from a trip with few bookings to another trip on 
 | requested_as | text | no |  |  | CUSTOMER: somebody who was moved chose another trip instead. |
 | reason | text | no |  |  |  |
 | deadline_rule_id | uuid | no |  | FK business_rules |  |
-| split_rule_id | uuid | no |  | FK business_rules |  |
 | refusal_rule_id | uuid | no |  | FK business_rules | The refusal terms the customers were told. Later rule changes do not affect them. |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
@@ -872,7 +870,7 @@ One decision to move customers from a trip with few bookings to another trip on 
 
 ### booking_transfers
 
-One moved booking and how its unchanged price is divided. Append-only.
+One moved booking. Its price and its commission stay the same; only the company that earns the rest changes. Append-only.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
@@ -883,16 +881,13 @@ One moved booking and how its unchanged price is divided. Append-only.
 | to_trip_id | uuid | no |  | FK trip_transfers |  |
 | seat_count | smallint | no |  |  |  |
 | customer_amount | numeric(12,2) | no |  |  | The confirmed price of the booking. The customer never pays more or less because of a transfer. |
-| receiver_list_amount | numeric(12,2) | no |  |  | What the receiving company charges for the same number of seats. |
-| provider_amount | numeric(12,2) | no |  |  | What the receiving company earns: its own price, or the customer price if that is lower. |
-| platform_difference | numeric(12,2) | no |  |  | What is left for the platform when the receiving company is cheaper. |
+| provider_amount | numeric(12,2) | no |  |  | What passes from the first company to the receiving one: the price minus the one commission of the original booking. |
 | transaction_id | xid8 | no | `pg_current_xact_id()` |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
 - Unique: `UNIQUE (transfer_id, booking_id)`
-- Check: `CHECK ((((provider_amount + platform_difference) = customer_amount) AND ((platform_difference >= (0)::numeric) AND (platform_difference <= GREATEST((customer_amount - receiver_list_amount), (0)::numeric)))))`
+- Check: `CHECK (((provider_amount >= (0)::numeric) AND (provider_amount <= customer_amount)))`
 - Check: `CHECK ((customer_amount > (0)::numeric))`
-- Check: `CHECK ((receiver_list_amount > (0)::numeric))`
 - Check: `CHECK ((seat_count > 0))`
 
 ### transfer_responses
@@ -1099,7 +1094,7 @@ Append-only double-entry ledger. Debits are positive, credits negative, and ever
 | description | text | no |  |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
-- Check: `CHECK ((account = ANY (ARRAY['PROVIDER_CLEARING'::text, 'CUSTOMER_PREPAYMENT'::text, 'OWNER_PAYABLE'::text, 'PLATFORM_COMMISSION'::text, 'PLATFORM_PRICE_DIFFERENCE'::text, 'GATEWAY_FEES'::text, 'PASSENGER_REFUNDS'::text, 'CASH_WITH_OWNER'::text, 'OWNER_RECEIVABLE'::text, 'BANK'::text])))`
+- Check: `CHECK ((account = ANY (ARRAY['PROVIDER_CLEARING'::text, 'CUSTOMER_PREPAYMENT'::text, 'OWNER_PAYABLE'::text, 'PLATFORM_COMMISSION'::text, 'GATEWAY_FEES'::text, 'PASSENGER_REFUNDS'::text, 'CASH_WITH_OWNER'::text, 'OWNER_RECEIVABLE'::text, 'BANK'::text])))`
 - Check: `CHECK ((amount <> (0)::numeric))`
 
 ## refunds
@@ -1128,29 +1123,34 @@ Full or partial refunds. Together they cannot exceed the payment.
 
 ### commissions
 
-How the price of each booking is divided between the company and the platform. A transfer or refund adds a negative row that reverses the old one, and then a new row.
+The money trail of each booking, line by line. BOOKING takes the commission, once. TRANSFER_OUT and TRANSFER_IN pass the rest from the first company to the receiving one. REFUND takes back what the customer got back. Lines are never edited.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
+| line_no | bigint | no |  |  |  |
 | booking_id | uuid | no |  | FK bookings |  |
-| owner_id | uuid | no |  | FK owners |  |
+| owner_id | uuid | no |  | FK owners | The company whose earnings the line changes. |
+| entry | text | no |  |  |  |
 | booking_transfer_id | uuid | yes |  | FK booking_transfers |  |
-| reverses_id | uuid | yes |  | FK commissions |  |
-| rule_id | uuid | yes |  | FK business_rules |  |
+| refund_id | uuid | yes |  | FK refunds |  |
+| rule_id | uuid | no |  | FK business_rules |  |
 | customer_amount | numeric(12,2) | no |  |  |  |
-| platform_difference | numeric(12,2) | no | `0` |  |  |
-| rate_percent | numeric(5,2) | no |  |  |  |
 | commission_amount | numeric(12,2) | no |  |  |  |
-| provider_net | numeric(12,2) | no |  |  |  |
+| transferred_amount | numeric(12,2) | no | `0` |  |  |
+| cash_amount | numeric(12,2) | no | `0` |  | For cash bookings, what that company collects itself. |
+| provider_net | numeric(12,2) | no |  |  | Change of the earnings of that company. |
 | settlement_id | uuid | yes |  | FK settlements |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
-- Unique: `UNIQUE (reverses_id)`
-- Check: `CHECK ((((provider_net + commission_amount) + platform_difference) = customer_amount))`
-- Check: `CHECK (((customer_amount < (0)::numeric) = (reverses_id IS NOT NULL)))`
-- Check: `CHECK (((rate_percent >= (0)::numeric) AND (rate_percent <= (100)::numeric)))`
-- Check: `CHECK ((commission_amount = round((((customer_amount - platform_difference) * rate_percent) / (100)::numeric), 2)))`
+- Unique: `UNIQUE (booking_transfer_id, entry)`
+- Check: `CHECK (
+CASE
+    WHEN (entry = ANY (ARRAY['TRANSFER_OUT'::text, 'TRANSFER_IN'::text])) THEN ((customer_amount = (0)::numeric) AND (commission_amount = (0)::numeric) AND (booking_transfer_id IS NOT NULL))
+    ELSE ((transferred_amount = (0)::numeric) AND (booking_transfer_id IS NULL))
+END)`
+- Check: `CHECK ((entry = ANY (ARRAY['BOOKING'::text, 'TRANSFER_OUT'::text, 'TRANSFER_IN'::text, 'REFUND'::text])))`
+- Check: `CHECK ((provider_net = ((customer_amount - commission_amount) + transferred_amount)))`
 
 ## settlements
 
@@ -1164,12 +1164,12 @@ The payout statement of one owner for one period. Its amounts are frozen once it
 | owner_id | uuid | no |  | FK owners |  |
 | period | daterange | no |  |  |  |
 | customer_amount | numeric(12,2) | no | `0` |  |  |
-| platform_difference | numeric(12,2) | no | `0` |  |  |
 | commission_amount | numeric(12,2) | no | `0` |  |  |
+| transferred_amount | numeric(12,2) | no | `0` |  | Earnings that came with customers moved to this company, minus those that left with customers moved away. |
 | cash_amount | numeric(12,2) | no | `0` |  | Price of cash bookings in this statement. The owner already has this money. |
 | carried_from_id | uuid | yes |  | FK settlements |  |
 | carried_amount | numeric(12,2) | no | `0` |  | Balance of the earlier CARRIED statement. Negative when the owner owes the platform. |
-| net_amount | numeric(12,2) | yes | `((((customer_amount - platform_difference) - commission_amount) - cash_amount) + carried_amount)` |  |  |
+| net_amount | numeric(12,2) | yes | `((((customer_amount - commission_amount) + transferred_amount) - cash_amount) + carried_amount)` |  |  |
 | status | text | no | `'DRAFT'::text` |  | CARRIED: too small or negative, so it moves to the next statement. |
 | payout_rule_id | uuid | no |  | FK business_rules |  |
 | payout_on | date | no |  |  |  |

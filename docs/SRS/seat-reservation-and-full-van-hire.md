@@ -35,10 +35,10 @@ For example, Nila Travels has 2 of 11 seats booked and Jana Travels has 9 of 11 
 
 | No. | Rule |
 |---|---|
-| T1 | The receiving company earns its own price. If the customer paid more, the platform gets the difference |
+| T1 | The receiving company earns what is left of the customer's price after the one commission of the original booking. The first company earns nothing |
 | T2 | The booking reference, the confirmed price, the payments and the original trip never change |
 | T3 | A booking moves as a whole. Its seats are never split over two vans |
-| T4 | If the receiving company is dearer, it earns what the customer paid. The customer never pays extra |
+| T4 | The receiving company's own price does not matter: the customer never pays extra and the company earns the same amount |
 | T5 | A booking moves only through a recorded transfer |
 | T6 | Both trips have the same route and the same date |
 | T7 | A transfer is possible until 3 hours before departure, counted from the earlier of the two trips |
@@ -58,22 +58,43 @@ The move takes effect at once, so the customer has a sure seat. The message offe
 |---|---|
 | F1 | Only the customer can answer, once for each move |
 | F2 | A refusal pays back the percentage in the policy. No company and no commission keeps any of the refunded part |
-| F3 | On another trip the customer still pays the original price. The money is divided again as in T1 and T4 |
+| F3 | On another trip the customer still pays the original price. The new company earns the rest, as in T1 |
 | F4 | The answer is possible until the set number of hours before departure |
 | F5 | The policy that was in force at the move applies, even if an admin changes it later |
 | F6 | The policy says what silence means: travelling on the new trip, or a refund |
 
 ### The money
 
-| | Nila to Jana, Jana is cheaper | Nila to Jana, Jana is dearer |
-|---|---|---|
-| Customer paid Nila's price | LKR 4,800 | LKR 4,800 |
-| Jana's price | LKR 4,400 | LKR 5,000 |
-| Jana receives | LKR 4,400 | LKR 4,800 |
-| Platform receives the difference | LKR 400 | LKR 0 |
-| Nila receives | LKR 0 | LKR 0 |
+The platform takes its commission once, when the booking is made. A move takes no second commission. The rest goes to the receiving company, whatever its own seat price is.
 
-If the customer pays cash, Jana's driver collects LKR 4,800 and Jana owes the platform the LKR 400. It is taken from the next payout.
+| | LKR |
+|---|---|
+| Customer paid at Nila Travels | 4,800 |
+| Platform, 10%, once | 480 |
+| Jana Travels, after the move | 4,320 |
+| Nila Travels, after the move | 0 |
+
+This replaces the earlier rule that the platform also kept a price difference.
+
+The money trail of a booking has one line for each step, and lines are never edited:
+
+| Line | Company | Customer paid | Commission | Company earns |
+|---|---|---|---|---|
+| BOOKING | Nila | 4,800 | 480 | 4,320 |
+| TRANSFER_OUT | Nila | | | -4,320 |
+| TRANSFER_IN | Jana | | | 4,320 |
+
+The move itself is stored with who decided it, when and why. A refund adds a REFUND line for the company that has the customer then.
+
+| No. | Rule |
+|---|---|
+| M1 | The trail shows the booking, the commission, the move, the adjustment of the first company and the receiving company |
+| M2 | A booking has one commission line. The database refuses a second one |
+| M3 | This also holds when a customer is moved more than once: only the last company earns |
+| M4 | With cash, the receiving company collects LKR 4,800 and owes the platform the one commission of LKR 480 |
+
+Because the receiving company's own price does not count, a move can earn it more or less than its own sale. After commission, a company that charges LKR 4,400 normally earns 3,960, and one that charges LKR 5,000 earns 4,500. A company that does not want this can close its trips to transfers.
+
 
 ## 3. Business rules in the admin dashboard
 
@@ -83,7 +104,6 @@ If the customer pays cash, Jana's driver collects LKR 4,800 and Jana owes the pl
 | Free cancellation, and refund after it | Until 24 hours before departure, then 50% | `CANCELLATION` |
 | Owner payouts | Every Friday | `PAYOUT` |
 | Transfer deadline | 3 hours before departure | `TRANSFER_DEADLINE` |
-| Dividing the price difference | All of it to the platform | `TRANSFER_SPLIT` |
 | Cash payment | Off | `CASH_PAYMENT` |
 | Refusing a transfer | Allowed. *Suggested:* 100% back, another trip is offered, answer until 1 hour before departure, silence means travelling | `TRANSFER_REFUSAL` |
 
@@ -95,7 +115,7 @@ A rule can apply to everyone, to one company or to one product. The most specifi
 | B2 | A booking keeps the commission and cancellation rules it was made under. |
 | B3 | A planned change starts by itself on its date |
 
-The transfer deadline and the division of the difference are the rules in force at the moment of the transfer. The payout rule is the one in force when the payout is prepared.
+The transfer deadline and the refusal policy are the rules in force at the moment of the transfer. The payout rule is the one in force when the payout is prepared.
 
 ## 4. Where it is built
 
@@ -112,7 +132,6 @@ The transfer deadline and the division of the difference are the rules in force 
 
 | Question | Until answered |
 |---|---|
-| Does the 10% commission also apply to a transferred seat? | No, because the examples give Jana the full LKR 4,400. With commission, Jana would get LKR 3,960 and the platform LKR 840 |
 | Are the suggested values for refusing a transfer right? | The suggested values apply. An admin can change them at any time |
 
 ## 6. Assumptions
@@ -120,4 +139,4 @@ The transfer deadline and the division of the difference are the rules in force 
 - The receiving company does not approve each transfer. It can close a trip to transfers beforehand.
 - When a late cancellation keeps 50%, commission is taken from the kept part and the rest goes to the company that would have driven.
 - Ladies-designated seats are respected when new seats are given. If that is impossible, the transfer is not offered.
-- The owner of the first trip does not see the receiving company's price or the platform's difference. Only the admin does.
+- The owner of the first trip does not see the receiving company's price. Only the admin does.

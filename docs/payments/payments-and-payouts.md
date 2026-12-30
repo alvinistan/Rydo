@@ -64,7 +64,7 @@ sequenceDiagram
 | No. | Rule |
 |---|---|
 | P1 | An amount can be paid out only when the trip is finished |
-| P2 | Each statement shows customer payments, price difference, commission, cash already collected, earlier balance and the amount to receive |
+| P2 | Each statement shows customer payments, commission, amounts moved with customers, cash already collected, earlier balance and the amount to receive |
 | P3 | An online payment is paid out only after the gateway has sent the money to the platform's bank |
 | P4 | No payout without a verified bank account. Until then the earnings wait. Owners cannot verify their own account |
 | P5 | Money goes only to the owner's own verified account, for exactly the amount of the statement. New bank details are checked again |
@@ -73,7 +73,7 @@ sequenceDiagram
 | P8 | Closed statements and the division of a price never change. Corrections are new lines |
 | P9 | If a refund comes after the payout, the owner's share is taken from the next payouts |
 | P10 | After a late cancellation the commission applies to what the customer did not get back. With 50% of LKR 4,800: platform 240, owner 2,160 |
-| P11 | After a transfer the owner who drives is paid, and the first owner gets nothing |
+| P11 | After a transfer the commission of the original booking stays, the receiving company is paid the rest, and the first company gets nothing |
 | P12 | Cash is off until the admin allows it, for everyone or for one company. The commission is the same as online. The company owes it, and it is taken from the next payouts |
 | P13 | A seat booking stores which version of the transfer notice the customer accepted |
 | P14 | Every payout setting must be filled in. Nothing falls back to a number in the code |
@@ -104,7 +104,6 @@ The owner enters bank, branch, account number and name, and uploads a photo of t
 | Waiting time after the trip | 0 hours |
 | Payouts sent automatically, or after an admin approves | Automatically |
 | Cash payment | Off |
-| Dividing the price difference of a moved customer | All to the platform |
 
 Each setting can apply to everyone, one owner or one product, has a start date and keeps its history.
 
