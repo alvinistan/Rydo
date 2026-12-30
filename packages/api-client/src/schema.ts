@@ -569,6 +569,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trips with few passengers who could travel on another trip */
+        get: operations["listMoveSuggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/trips/{id}/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The same as for the company, with the money */
+        get: operations["getMovePlanForAdmin"];
+        put?: never;
+        /** Move all passengers of a trip to another trip */
+        post: operations["movePassengersForAdmin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/vehicle-catalogue": {
         parameters: {
             query?: never;
@@ -1009,6 +1044,74 @@ export interface paths {
         put?: never;
         /** Give up seats that are not paid yet */
         post: operations["cancelBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/move/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Travel on the new trip */
+        post: operations["acceptMove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/move/other-trip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Travel on another trip instead */
+        post: operations["takeOtherTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/move/refuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Do not travel, and get the money back */
+        post: operations["refuseMove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/move/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trips that a moved passenger can take instead, at the price already paid */
+        get: operations["listOtherTrips"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2222,6 +2325,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trips/{id}/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where the passengers of an own trip could travel instead, and who was moved */
+        get: operations["getMovePlan"];
+        put?: never;
+        /** Move all passengers of an own trip to another trip */
+        post: operations["movePassengers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/trips/{id}/unpublish": {
         parameters: {
             query?: never;
@@ -2653,6 +2774,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             lateRefundPercent: number;
+            /** @description Only when the company or an admin moved this booking to another trip */
+            move?: components["schemas"]["BookingMove"];
             /** Format: int32 */
             passengerCount: number;
             passengers: components["schemas"]["BookingPassenger"][];
@@ -2671,6 +2794,30 @@ export interface components {
             /** @enum {string} */
             type: "SEAT" | "WHOLE_VEHICLE";
             vehicle: string;
+        };
+        BookingMove: {
+            /**
+             * @description NONE: the time to answer is over and nothing was said
+             * @enum {string}
+             */
+            answer: "WAITING" | "ACCEPTED" | "OTHER_TRIP" | "REFUSED" | "NONE";
+            /** Format: date-time */
+            answerBy: string;
+            fromCompany: string;
+            /** Format: date-time */
+            fromDepartsAt: string;
+            fromSeats: string[];
+            mayChooseOther: boolean;
+            mayRefuse: boolean;
+            /** Format: date-time */
+            movedAt: string;
+            /** @description What a refusal pays back */
+            refund: number;
+            /**
+             * @description What happens without an answer
+             * @enum {string}
+             */
+            withoutAnswer: "ACCEPT" | "REFUND";
         };
         BookingPassenger: {
             fullName: string;
@@ -2693,6 +2840,13 @@ export interface components {
             /** Format: date-time */
             at: string;
             place: components["schemas"]["PlaceName"];
+        };
+        BookingToMove: {
+            passenger: string;
+            /** Format: int32 */
+            people: number;
+            reference: string;
+            seats: string;
         };
         BusinessRule: {
             /** @description Empty for the starting rules */
@@ -3518,6 +3672,107 @@ export interface components {
             /** @example Toyota Aqua, 2015 */
             model: string;
         };
+        MoveInput: {
+            /** Format: uuid */
+            toTripId: string;
+        };
+        /** @description Who gets what for the moved seats. Only admins see it */
+        MoveMoney: {
+            commission: number;
+            customersPaid: number;
+            difference: number;
+            /** @description Part of the difference for the platform. Empty while an admin has to decide */
+            differenceToPlatform?: number;
+            receives: number;
+        };
+        MovePlan: {
+            bookings: components["schemas"]["BookingToMove"][];
+            company: string;
+            /** Format: date-time */
+            departsAt: string;
+            /** @description What the company gets when the trip runs */
+            earnsIfRuns: number;
+            from: components["schemas"]["PlaceName"];
+            moved: components["schemas"]["MovedBooking"][];
+            /**
+             * Format: int32
+             * @description Seats sold
+             */
+            passengers: number;
+            /**
+             * @description Why passengers cannot be moved now
+             * @enum {string}
+             */
+            problem?: "OFF" | "NOT_ON_SALE" | "NO_PASSENGERS" | "TOO_LATE" | "NO_TRIP";
+            /** Format: int32 */
+            seats: number;
+            targets: components["schemas"]["MoveTarget"][];
+            terms: components["schemas"]["MoveTerms"];
+            to: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            tripId: string;
+            /**
+             * Format: date-time
+             * @description The last moment for a move, counted from the earliest trip
+             */
+            until: string;
+            vehicle: string;
+        };
+        MoveTarget: {
+            /** Format: date-time */
+            arrivesAt: string;
+            company: string;
+            /** Format: date-time */
+            departsAt: string;
+            /** @description What the first company keeps after the move */
+            firstCompanyGets: number;
+            /** Format: int32 */
+            freeSeats: number;
+            money?: components["schemas"]["MoveMoney"];
+            /** @description The seats that each booking of the plan would get, in the same order */
+            newSeats: string[];
+            /** @description False when the free seats do not suffice */
+            possible: boolean;
+            /** Format: int32 */
+            seats: number;
+            /** Format: uuid */
+            tripId: string;
+            vehicle: string;
+        };
+        MoveTerms: {
+            answerUntilHours: number;
+            mayChooseOther: boolean;
+            mayRefuse: boolean;
+            refundPercent: number;
+            /**
+             * @description What happens without an answer
+             * @enum {string}
+             */
+            withoutAnswer: "ACCEPT" | "REFUND";
+        };
+        MovedBooking: {
+            /**
+             * @description NONE: the time to answer is over and nothing was said
+             * @enum {string}
+             */
+            answer: "WAITING" | "ACCEPTED" | "OTHER_TRIP" | "REFUSED" | "NONE";
+            /** Format: date-time */
+            answerBy: string;
+            /** @description Where the booking is now, also after the passenger chose another trip */
+            company: string;
+            /** Format: date-time */
+            departsAt: string;
+            fromSeats: string;
+            money?: components["schemas"]["MoveMoney"];
+            /** Format: date-time */
+            movedAt: string;
+            passenger: string;
+            /** Format: int32 */
+            people: number;
+            reference: string;
+            /** @description Empty after a refusal */
+            seats: string;
+        };
         NewCarTrip: {
             /** Format: date-time */
             departsAt: string;
@@ -3538,6 +3793,22 @@ export interface components {
         OperatingStatusInput: {
             /** @enum {string} */
             status: "ACTIVE" | "UNAVAILABLE";
+        };
+        OtherTrip: {
+            /** Format: date-time */
+            arrivesAt: string;
+            company: string;
+            /** Format: date-time */
+            departsAt: string;
+            /** Format: int32 */
+            freeSeats: number;
+            /** Format: uuid */
+            tripId: string;
+            vehicle: string;
+        };
+        OtherTripInput: {
+            /** Format: uuid */
+            tripId: string;
         };
         Payment: {
             amount: number;
@@ -4003,10 +4274,23 @@ export interface components {
             stops: components["schemas"]["TripStop"][];
         };
         TripPassenger: {
+            /**
+             * Format: date-time
+             * @description Until when a moved passenger can still refuse
+             */
+            answerBy?: string;
             booking: string;
+            /** @description What the company gets, after the commission */
+            companyGets: number;
             dropoff: components["schemas"]["BookingStop"];
-            fare: number;
+            /** @description What was paid for this seat or van. Empty for a passenger who was moved here from another trip */
+            fare?: number;
             fullName: string;
+            /**
+             * @description The answer of a passenger who was moved here
+             * @enum {string}
+             */
+            moved?: "WAITING" | "ACCEPTED" | "OTHER_TRIP" | "REFUSED" | "NONE";
             /** Format: int32 */
             people: number;
             phone?: string;
@@ -5228,6 +5512,74 @@ export interface operations {
             };
         };
     };
+    listMoveSuggestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovePlan"][];
+                };
+            };
+        };
+    };
+    getMovePlanForAdmin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovePlan"];
+                };
+            };
+        };
+    };
+    movePassengersForAdmin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovePlan"];
+                };
+            };
+        };
+    };
     getVehicleCatalogue: {
         parameters: {
             query?: never;
@@ -5872,6 +6224,98 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Booking"];
+                };
+            };
+        };
+    };
+    acceptMove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
+                };
+            };
+        };
+    };
+    takeOtherTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OtherTripInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
+                };
+            };
+        };
+    };
+    refuseMove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
+                };
+            };
+        };
+    };
+    listOtherTrips: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OtherTrip"][];
                 };
             };
         };
@@ -7857,6 +8301,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Trip"];
+                };
+            };
+        };
+    };
+    getMovePlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovePlan"];
+                };
+            };
+        };
+    };
+    movePassengers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovePlan"];
                 };
             };
         };
