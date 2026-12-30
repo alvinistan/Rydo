@@ -3,12 +3,16 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show TextField;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_core/mobile_core.dart';
 import 'package:mobile_core/src/app.dart';
-import 'package:mobile_core/src/backend.dart';
+import 'package:mobile_core/src/dio.dart';
 import 'package:mobile_core/src/language.dart';
+import 'package:mobile_core/src/phone.dart';
+import 'package:mobile_core/src/session.dart';
+import 'package:mobile_core/src/session_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -16,10 +20,43 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 /// Answers like the real backend, or fails like a phone without a connection.
 class FakeBackend implements HttpClientAdapter {
   bool up = true;
+  String validToken = 'access-1';
+  final sent = <(String, Object?)>[];
+
+  /// Answers of the login, as (status, body), or null for other requests.
+  (int, Object?)? _login(RequestOptions options) {
+    final body = options.data is String ? jsonDecode(options.data as String) as Map : const <String, Object?>{};
+    final path = options.path.replaceFirst('/api/v1', '');
+    if (path.startsWith('/auth/')) sent.add((path, body));
+    switch (path) {
+      case '/auth/otp/request':
+        return (202, {'resendAfterSeconds': 60, 'validForSeconds': 300});
+      case '/auth/otp/verify':
+        return body['code'] == '123456'
+            ? (200, {'next': 'DONE', 'accessToken': validToken, 'refreshToken': 'refresh-1'})
+            : (401, {'code': 'CODE_WRONG'});
+      case '/auth/refresh':
+        return body['refreshToken'] == 'refresh-1'
+            ? (200, {'next': 'DONE', 'accessToken': validToken, 'refreshToken': 'refresh-2'})
+            : (401, {'code': 'SESSION_ENDED'});
+      case '/auth/logout':
+        return (204, null);
+      case '/me':
+        return options.headers['Authorization'] == 'Bearer $validToken'
+            ? (200, {'id': 'u1', 'phone': '+94771234567', 'fullName': 'Kavitha', 'locale': 'ta', 'roles': ['PASSENGER']})
+            : (401, {'code': 'UNAUTHENTICATED'});
+    }
+    return null;
+  }
 
   @override
   Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? body, Future<void>? cancel) async {
     if (!up) throw DioException.connectionError(requestOptions: options, reason: 'offline');
+    if (_login(options) case (final status, final body)) {
+      return ResponseBody.fromString(body == null ? '' : jsonEncode(body), status, headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      });
+    }
     final answer = options.path.contains('config')
         ? {'brandName': 'Test Brand', 'languages': ['en', 'ta', 'si'], 'currency': 'LKR', 'timeZone': 'Asia/Colombo'}
         : {'status': 'UP'};
@@ -32,12 +69,27 @@ class FakeBackend implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+class MemoryStore implements SessionStore {
+  String? token;
+
+  @override
+  Future<String?> read() async => token;
+
+  @override
+  Future<void> save(String refreshToken) async => token = refreshToken;
+
+  @override
+  Future<void> clear() async => token = null;
+}
+
 void main() {
+  late MemoryStore store;
   late FakeBackend backend;
   late SharedPreferencesWithCache preferences;
 
   setUp(() async {
     backend = FakeBackend();
+    store = MemoryStore();
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
     preferences = await SharedPreferencesWithCache.create(cacheOptions: const SharedPreferencesWithCacheOptions());
   });
@@ -51,6 +103,7 @@ void main() {
       ProviderScope(
         overrides: [
           preferencesProvider.overrideWithValue(preferences),
+          sessionStoreProvider.overrideWithValue(store),
           dioProvider.overrideWithValue(Dio(BaseOptions(baseUrl: 'http://test'))..httpClientAdapter = backend),
         ],
         child: MobileAppRoot(app, initialLocation: location),
@@ -94,6 +147,97 @@ void main() {
     await tester.tap(find.text('Go to the home page'));
     await tester.pumpAndSettle();
     expect(find.text('Connected'), findsOneWidget);
+  });
+
+  Future<void> logIn(WidgetTester tester, String code) async {
+    await tester.tap(find.text('Sign in or register'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '077 123 4567');
+    await tester.tap(find.text('Send code'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), code);
+    await tester.pump();
+    await tester.tap(find.text('Confirm'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('logs in with a code, keeps only the refresh token, and signs out', (tester) async {
+    await open(tester);
+    await logIn(tester, '123456');
+    await tester.pumpAndSettle();
+    expect(store.token, 'refresh-1');
+    expect(backend.sent.first.$1, '/auth/otp/request');
+    expect(backend.sent.first.$2, {'phone': '+94771234567', 'locale': 'en'});
+
+    await tester.tap(find.text('My account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kavitha'), findsOneWidget);
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in or register'), findsOneWidget);
+    expect(store.token, isNull);
+    expect(backend.sent.last.$1, '/auth/logout');
+    expect(backend.sent.last.$2, {'refreshToken': 'refresh-1'});
+  });
+
+  testWidgets('explains a wrong number and a wrong code', (tester) async {
+    await open(tester, location: '/login');
+    await tester.enterText(find.byType(TextField), '0112345678');
+    await tester.tap(find.text('Send code'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('077 123 4567'), findsOneWidget);
+    expect(backend.sent, isEmpty);
+
+    await tester.enterText(find.byType(TextField), '0771234567');
+    await tester.tap(find.text('Send code'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '999999');
+    await tester.pump();
+    await tester.tap(find.text('Confirm'));
+    await tester.pumpAndSettle();
+    expect(find.text('The code is wrong or too old.'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('takes up the session of the last visit', (tester) async {
+    store.token = 'refresh-1';
+    await open(tester);
+    await tester.tap(find.text('My account'));
+    await tester.pumpAndSettle();
+    expect(find.text('+94771234567'), findsOneWidget);
+    expect(store.token, 'refresh-2');
+  });
+
+  testWidgets('asks for a new login when the session has ended, but not when the phone is offline', (tester) async {
+    store.token = 'old';
+    await open(tester);
+    backend.up = false;
+    await tester.tap(find.text('My account'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Cannot reach the service'), findsOneWidget);
+    expect(store.token, 'old');
+
+    backend.up = true;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(store.token, isNull);
+    expect(find.text('Sign in or register'), findsOneWidget);
+  });
+
+  testWidgets('the login fits in every language', (tester) async {
+    for (final code in ['ta', 'si']) {
+      await preferences.setString('language', code);
+      await open(tester, location: '/login');
+      expect(find.text(lookupTexts(Locale(code)).phoneTitle), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  test('reads the ways people write a mobile number', () {
+    for (final text in ['077 123 4567', '771234567', '+94 (77) 123-4567', '0094771234567']) {
+      expect(parseMobileNumber(text), '+94771234567');
+    }
+    expect(parseMobileNumber('0112345678'), isNull);
   });
 
   test('picks the saved language, then the phone language, then English', () {

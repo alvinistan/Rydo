@@ -4,6 +4,7 @@ import app.marketplace.common.error.ApiException;
 import app.marketplace.common.security.AccessTokens;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -112,6 +113,7 @@ class AuthController {
 
     @PostMapping("/logout")
     @Operation(operationId = "logout", summary = "End this session on the server")
+    @ApiResponse(responseCode = "204", description = "Logged out")
     ResponseEntity<Void> logout(
             @RequestHeader("X-App") App app, @RequestBody(required = false) RefreshRequest input, HttpServletRequest request) {
         var token = token(app, input, request);

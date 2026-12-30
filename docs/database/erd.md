@@ -20,6 +20,7 @@ erDiagram
   owners ||--o{ owner_verification_history : "owner_id"
   users ||--o{ owners : "user_id"
   users ||--o{ refresh_tokens : "user_id"
+  users ||--o{ second_factors : "user_id"
   roles ||--o{ user_roles : "role_code"
   users ||--o{ user_roles : "user_id"
   device_tokens {
@@ -138,12 +139,18 @@ erDiagram
     timestamptz created_at
     timestamptz updated_at
   }
+  rate_limits {
+    text bucket PK
+    integer hits
+    timestamptz resets_at
+  }
   refresh_tokens {
     uuid id PK
     uuid user_id FK
     uuid family_id
     text token_hash
     text device_label
+    boolean second_factor
     timestamptz expires_at
     timestamptz rotated_at
     timestamptz revoked_at
@@ -152,6 +159,13 @@ erDiagram
   roles {
     text code PK
     text description
+  }
+  second_factors {
+    uuid user_id PK,FK
+    bytea secret_encrypted
+    timestamptz confirmed_at
+    bigint last_used_step
+    timestamptz created_at
   }
   user_roles {
     uuid user_id PK,FK

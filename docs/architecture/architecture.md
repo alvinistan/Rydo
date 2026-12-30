@@ -26,7 +26,7 @@ flowchart LR
   API <--> EXT
 ```
 
-PostgreSQL holds every fact. Redis holds only what can be lost: rate-limit counters, caches and the latest GPS point. If Redis stops, bookings remain correct.
+PostgreSQL holds every fact. Redis holds only what can be lost: caches and the latest GPS point. If Redis stops, bookings remain correct.
 
 ## Versions
 
@@ -135,9 +135,12 @@ The browser's return from the payment page never changes a payment. Every moveme
 
 ## Security
 
-- Access tokens last 15 minutes. Refresh tokens rotate, and reuse of an old one ends the session everywhere it was copied. Web apps keep the refresh token in an HttpOnly cookie, mobile apps in the system keystore.
+- Access tokens last 15 minutes. Refresh tokens rotate, and reuse of an old one ends the session everywhere it was copied. Web apps keep the refresh token in an HttpOnly cookie, mobile apps in the system keystore. A copy that comes back within 30 seconds is accepted, because two tabs or a lost answer cause that too.
+- A suspended account or an ended session keeps its current access token until it runs out, at most 15 minutes.
+- SMS codes: 6 digits, 5 minutes, 5 attempts. At most 1 message a minute, 5 an hour and 10 a day per number, and 20 an hour per internet address. The counters are in PostgreSQL, so they also hold without Redis.
 - Endpoints are denied unless opened explicitly. Every owner request is filtered by membership of that owner, inside the query.
-- Admin accounts need a second factor.
+- Staff log in with email, password and an authenticator app. A login by SMS never gives staff rights. Staff sessions end after 12 hours. The authenticator secrets are encrypted with `DATA_KEY`.
+- Login cookies are SameSite=Strict, and the endpoints that read them need the header `X-App`, so other websites cannot use them.
 - Documents go to a private S3 bucket. Links are signed, short-lived and audited. File type is checked from content, not from the name.
 - QR codes hold a random token. The database stores only its hash.
 - GPS points are accepted only while the driver's assignment is on a trip, and are deleted after the configured retention period.

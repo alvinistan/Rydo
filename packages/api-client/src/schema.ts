@@ -1053,8 +1053,8 @@ export interface operations {
             };
         };
         responses: {
-            /** @description OK */
-            200: {
+            /** @description Logged out */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -239,6 +239,162 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Go to the home page'**
   String get goHome;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @signInOrRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in or register'**
+  String get signInOrRegister;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @phoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is your mobile number?'**
+  String get phoneTitle;
+
+  /// No description provided for @phoneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'We will send a 6-digit code by SMS. New numbers get an account automatically.'**
+  String get phoneHelp;
+
+  /// No description provided for @phoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number'**
+  String get phoneNumber;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get sendCode;
+
+  /// No description provided for @codeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code'**
+  String get codeTitle;
+
+  /// No description provided for @codeSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {phone}'**
+  String codeSentTo(String phone);
+
+  /// No description provided for @changeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Change number'**
+  String get changeNumber;
+
+  /// No description provided for @codeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get codeLabel;
+
+  /// No description provided for @codeWait.
+  ///
+  /// In en, this message translates to:
+  /// **'You can ask for a new code in {seconds} seconds.'**
+  String codeWait(String seconds);
+
+  /// No description provided for @codeAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get codeAgain;
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// No description provided for @errorPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a Sri Lankan mobile number, for example 077 123 4567.'**
+  String get errorPhone;
+
+  /// No description provided for @errorCode.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is wrong or too old.'**
+  String get errorCode;
+
+  /// No description provided for @errorTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait and try again.'**
+  String get errorTooMany;
+
+  /// No description provided for @errorSms.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS messages cannot be sent now. Please try again later.'**
+  String get errorSms;
+
+  /// No description provided for @errorSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is suspended. Please contact support.'**
+  String get errorSuspended;
+
+  /// No description provided for @errorConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach the service. Please try again.'**
+  String get errorConnection;
+
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'My account'**
+  String get account;
+
+  /// No description provided for @accountName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get accountName;
+
+  /// No description provided for @accountLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language for messages'**
+  String get accountLanguage;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get saved;
+
+  /// No description provided for @errorName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name.'**
+  String get errorName;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

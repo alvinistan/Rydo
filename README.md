@@ -2,7 +2,7 @@
 
 A marketplace for return-trip seats, daily van services and private van hire in Sri Lanka. "Rydo" is the repository's working name only. The public brand, logo and domain are configuration.
 
-**Status:** Phases 1 (foundation) and 2 (vehicle catalogue) are built. Login, vehicles and bookings do not exist yet. See the [Phase 2 report](docs/planning/phase-2-report.md).
+**Status:** Phases 1 (foundation), 2 (vehicle catalogue) and 3 (login and business rules) are built. Vehicles and bookings do not exist yet. See the [Phase 3 report](docs/planning/phase-3-report.md).
 
 | Read this | For |
 |---|---|
@@ -34,7 +34,17 @@ cd backend/van-marketplace-api
 BRAND_NAME="My Brand" mvn spring-boot:run
 ```
 
-The API documentation is at http://localhost:8080/api/v1/docs/ui. Access tokens need `TOKEN_SECRET`, at least 32 characters; without it they stop working at each restart. Settings and their defaults are in `src/main/resources/application.yml`. Use a UTF-8 locale such as `LANG=C.UTF-8` if a setting contains Tamil or Sinhala.
+The API documentation is at http://localhost:8080/api/v1/docs/ui. Access tokens need `TOKEN_SECRET`, at least 32 characters; without it they stop working at each restart. Settings and their defaults are in `src/main/resources/application.yml`.
+
+To log in on a development machine, start the backend like this. SMS messages are then written to `/tmp/marketplace-sms.log` and not sent. The admin website asks for the email and password below, and shows a code to set up an authenticator app.
+
+```bash
+SMS_PROVIDER=file DATA_KEY=any-text-with-at-least-32-characters \
+FIRST_ADMIN_EMAIL=you@example.com FIRST_ADMIN_PASSWORD=choose-at-least-12-characters \
+java -jar target/van-marketplace-api-0.1.0-SNAPSHOT.jar
+```
+
+ Use a UTF-8 locale such as `LANG=C.UTF-8` if a setting contains Tamil or Sinhala.
 
 Web apps, each in its own terminal:
 

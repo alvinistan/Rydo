@@ -6,6 +6,7 @@ import '../l10n/texts.dart';
 import 'app.dart';
 import 'backend.dart';
 import 'language.dart';
+import 'session.dart';
 import 'theme.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -21,7 +22,7 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text([?brand, app.name(texts)].join(' · ')),
-        actions: const [_LanguageMenu()],
+        actions: const [LanguageMenu()],
       ),
       body: SafeArea(
         child: ListView(
@@ -32,6 +33,8 @@ class HomeScreen extends ConsumerWidget {
             Text(texts.comingSoon, style: theme.bodyLarge?.copyWith(color: AppColors.muted)),
             const SizedBox(height: 24),
             const _ServiceStatus(),
+            const SizedBox(height: 24),
+            const _AccountButton(),
           ],
         ),
       ),
@@ -39,8 +42,22 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class _LanguageMenu extends ConsumerWidget {
-  const _LanguageMenu();
+class _AccountButton extends ConsumerWidget {
+  const _AccountButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Texts.of(context);
+    return switch (ref.watch(sessionProvider).value) {
+      null => const SizedBox.shrink(),
+      true => OutlinedButton(onPressed: () => context.push('/account'), child: Text(texts.account)),
+      false => FilledButton(onPressed: () => context.push('/login'), child: Text(texts.signInOrRegister)),
+    };
+  }
+}
+
+class LanguageMenu extends ConsumerWidget {
+  const LanguageMenu({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

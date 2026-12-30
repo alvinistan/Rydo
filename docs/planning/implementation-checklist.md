@@ -34,13 +34,12 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 
 ## Phase 3: Authentication
 
-- [ ] OTP with rate limits, password login
-- [ ] Access and rotating refresh tokens
-- [ ] Roles and resource-level authorization
-- [ ] Second factor for admins
-- [ ] Registration and login in all five apps
-- [ ] Scenario 11: one owner cannot reach another's data
-- [ ] Business rules with dates, and their admin screen (B1 to B3)
+- [x] OTP with rate limits, password login
+- [x] Access and rotating refresh tokens
+- [x] Roles, and access to the own account only
+- [x] Second factor for admins
+- [x] Registration and login in all five apps
+- [x] Business rules with dates, and their admin screen (B1 to B3)
 
 ## Phase 4: Owners and drivers
 
@@ -51,6 +50,9 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [ ] Private uploads with type checks
 - [ ] Admin review, suspension, history
 - [ ] Scenarios 4 and 5
+- [ ] Scenario 11: one owner cannot reach another's data (moved from Phase 3, because companies start here)
+- [ ] Business rules for one company, and the database reference from rules to companies
+- [ ] Admin page to add more staff
 
 ## Phase 5: Vehicles
 

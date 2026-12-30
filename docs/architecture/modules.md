@@ -13,7 +13,7 @@ A module may call only the modules in its "May call" column. "Stores ids of" is 
 | `vehiclecatalog` | Vehicles | Reference data on brands, models, variants, features | vehicle_brands, vehicle_categories, vehicle_models, vehicle_variants, vehicle_features | common only |  |
 | `vehicles` | Vehicles | Individual vehicles, layouts, documents, main and backup drivers | vehicles, vehicle_feature_values, vehicle_seat_layouts, vehicle_seats, vehicle_images, vehicle_documents, vehicle_driver_assignments | owners, drivers, vehiclecatalog |  |
 | `vehicleverification` | Vehicles | The review workflow and the verified capacity decision | vehicle_verification_history | vehicles |  |
-| `businessrules` | Shared | Commission, cancellation, payout, cash and transfer rules with their dates | business_rules | owners |  |
+| `businessrules` | Shared | Commission, cancellation, payout, cash and transfer rules with their dates | business_rules | owners, users |  |
 | `locations` | Places | Provinces to stops, autocomplete, spatial search | locations | owners |  |
 | `routes` | Places | Routes, distance, travel time, map provider adapter | routes, route_stops | locations |  |
 | `pricing` | Selling | Fare calculation and refund amounts |  | routes, businessrules |  |
@@ -31,6 +31,6 @@ A module may call only the modules in its "May call" column. "Stores ids of" is 
 | `reviews` | Travel | Ratings and moderation | reviews | users, owners, bookings |  |
 | `support` | Travel | Tickets, disputes, emergencies | support_tickets, support_messages | users, trips, bookings |  |
 | `notifications` | Platform | Templates, delivery, in-app inbox. Uses other modules only for their event types | notifications, notification_templates | users, owners, drivers, vehicleverification, trips, bookings, privatehire, payments, refunds, settlements |  |
-| `identity` | Platform | OTP, login, tokens, roles. No other module calls it | roles, user_roles, otp_challenges, refresh_tokens | users, notifications |  |
+| `identity` | Platform | SMS codes, login, second factor of staff, sessions, roles. No other module calls it | roles, user_roles, otp_challenges, refresh_tokens, second_factors, rate_limits | users, notifications |  |
 | `audit` | Platform | Implements the audit interface from common | audit_logs, status_history | common only |  |
 | `admin` | Platform | Dashboard figures, reports, settings. Writes always go through the owning module | system_settings | users, owners, drivers, vehicles, trips, bookings, payments, refunds, settlements, support, audit, businessrules |  |

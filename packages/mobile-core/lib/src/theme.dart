@@ -26,6 +26,14 @@ ThemeData marketplaceTheme() {
     fontFamily: 'packages/mobile_core/Inter',
     fontFamilyFallback: fonts,
     appBarTheme: const AppBarTheme(backgroundColor: AppColors.navy, foregroundColor: Colors.white),
+    filledButtonTheme: const FilledButtonThemeData(style: ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(64, 52)))),
+    outlinedButtonTheme: const OutlinedButtonThemeData(style: ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(64, 52)))),
+    inputDecorationTheme: const InputDecorationTheme(
+      filled: true,
+      fillColor: Colors.white,
+      errorMaxLines: 3,
+      border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+    ),
     cardTheme: const CardThemeData(
       color: Colors.white,
       elevation: 0,

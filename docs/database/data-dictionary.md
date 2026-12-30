@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-72 tables, grouped by owning module. Only the owning module writes to a table.
+74 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -507,7 +507,7 @@ Percentages, fees, deadlines and schedules that admins change. Each change is a 
 
 - Overlap rule: `EXCLUDE USING gist (rule_key WITH =, COALESCE(owner_id, '00000000-0000-0000-0000-000000000000'::uuid) WITH =, COALESCE(product_type, '*'::text) WITH =, effective WITH &&)`
 - Check: `CHECK (((NOT isempty(effective)) AND (lower(effective) IS NOT NULL)))`
-- Check: `CHECK ((product_type = ANY (ARRAY['RETURN_TRIP'::text, 'SCHEDULED'::text, 'PRIVATE_HIRE'::text])))`
+- Check: `CHECK ((product_type = ANY (ARRAY['RETURN_TRIP'::text, 'SCHEDULED'::text, 'PRIVATE_HIRE'::text, 'CAR_SHARING'::text])))`
 - Check: `CHECK (COALESCE(
 CASE rule_key
     WHEN 'COMMISSION'::text THEN ((((value ->> 'percent'::text))::numeric >= (0)::numeric) AND (((value ->> 'percent'::text))::numeric <= (100)::numeric))
@@ -1421,7 +1421,7 @@ Roles held by each user.
 
 ### otp_challenges
 
-One-time codes, stored hashed. Rate limits run in Redis; this table is the audit record.
+One-time codes, stored hashed. rate_limits limits how many are sent.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
@@ -1447,12 +1447,35 @@ Rotating refresh tokens. Reuse of a rotated token revokes its whole family.
 | family_id | uuid | no |  |  |  |
 | token_hash | text | no |  |  |  |
 | device_label | text | yes |  |  |  |
+| second_factor | boolean | no | `false` |  | True after a login with password and second factor. Staff roles count only in such sessions. |
 | expires_at | timestamp with time zone | no |  |  |  |
 | rotated_at | timestamp with time zone | yes |  |  |  |
 | revoked_at | timestamp with time zone | yes |  |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
 - Unique: `UNIQUE (token_hash)`
+
+### second_factors
+
+Authenticator app secrets of staff, encrypted by the application. last_used_step stops a code from being used twice.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| user_id | uuid | no |  | PK; FK users |  |
+| secret_encrypted | bytea | no |  |  |  |
+| confirmed_at | timestamp with time zone | yes |  |  |  |
+| last_used_step | bigint | no | `0` |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+### rate_limits
+
+Counters that limit SMS codes and logins. Kept here so that the limits also hold when Redis is away. Buckets hold a hash, never a phone number or address.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| bucket | text | no |  | PK |  |
+| hits | integer | no |  |  |  |
+| resets_at | timestamp with time zone | no |  |  |  |
 
 ## audit
 

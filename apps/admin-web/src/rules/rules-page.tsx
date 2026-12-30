@@ -110,7 +110,7 @@ function RulesForm({ rules, timeZone }: { rules: Rule[]; timeZone: string }) {
         }}
         className="grid items-start gap-5 xl:grid-cols-[1fr_22rem]"
       >
-        <div className="grid items-start gap-5 md:grid-cols-2">
+        <div className="gap-5 md:columns-2 *:mb-5 *:break-inside-avoid">
           <Part title="ruleCommission">{number("percent", "ruleCommissionField")}</Part>
           <Part title="ruleCancelling">
             {number("freeUntilHours", "ruleFreeHours")}
