@@ -4,11 +4,12 @@ import { QRCodeSVG } from "qrcode.react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useParams } from "react-router";
 import { RouteLine } from "../route-line";
-import { useCarBooking } from "./use-rides";
+import { useCarBooking, useSeatsText } from "./use-rides";
 
 /** A paid booking with its one ticket. */
 export function CarBookingPage() {
   const { t } = useTranslation();
+  const seatsText = useSeatsText();
   const money = useMoney();
   const { id = "" } = useParams();
   const { data: booking, error, isFetching, refetch } = useCarBooking(id);
@@ -45,7 +46,7 @@ export function CarBookingPage() {
           <Card className="flex flex-col items-center gap-3">
             <QRCodeSVG value={ticket.qr} size={200} marginSize={2} title={booking.reference} />
             <span className="text-lg font-bold">{booking.reference}</span>
-            <span>{t("seatMany", { labels: booking.passengers.map((person) => person.seat).join(", ") })}</span>
+            <span>{seatsText(booking.passengers.map((person) => person.seat))}</span>
             <Pill tone={ticket.status === "ISSUED" ? "good" : "plain"}>{t(ticket.status === "ISSUED" ? "ticketReady" : ticket.status === "CANCELLED" ? "mineCancelled" : "ticketUsed")}</Pill>
           </Card>
           <p className="text-muted">{t("rideTicketHelp")}</p>

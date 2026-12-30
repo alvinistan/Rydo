@@ -4,10 +4,12 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 import type { OfferDetail } from "./rides";
+import { useSeatsText } from "./use-rides";
 
 /** The seats of a private car. There are only a few, so they stand in a row and not on a plan. */
 export function SeatPicker({ detail, on, off }: { detail: OfferDetail; on: string; off: string }) {
   const { t } = useTranslation();
+  const seatsText = useSeatsText();
   const money = useMoney();
   const [params] = useSearchParams();
   const [picked, setPicked] = useState<number[]>([]);
@@ -32,7 +34,7 @@ export function SeatPicker({ detail, on, off }: { detail: OfferDetail; on: strin
               disabled={!seat.free}
               onClick={() => setPicked(mine ? picked.filter((no) => no !== seat.seatNo) : [...picked, seat.seatNo])}
               className={cn(
-                "flex min-h-16 min-w-20 flex-1 cursor-pointer flex-col items-center justify-center rounded-xl border-2 px-2 disabled:cursor-default",
+                "flex min-h-16 min-w-min flex-[1_0_5rem] cursor-pointer flex-col items-center justify-center rounded-xl border-2 px-2 disabled:cursor-default",
                 mine ? "border-blue bg-blue text-white" : seat.free ? "border-muted bg-surface" : "border-line bg-line text-muted",
               )}
             >
@@ -43,7 +45,7 @@ export function SeatPicker({ detail, on, off }: { detail: OfferDetail; on: strin
         })}
       </div>
       <p aria-live="polite" className="flex flex-wrap justify-between gap-3">
-        <span>{chosen.length > 0 ? t("seatMany", { labels: chosen.map((seat) => seat.label).join(", ") }) : t("seatNoneChosen")}</span>
+        <span>{chosen.length > 0 ? seatsText(chosen.map((seat) => seat.label)) : t("seatNoneChosen")}</span>
         <span className="font-bold">{money(chosen.length * detail.offer.seatPrice)}</span>
       </p>
       {chosen.length > 0 ? (

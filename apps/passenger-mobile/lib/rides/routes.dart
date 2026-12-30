@@ -4,6 +4,7 @@ import 'package:mobile_core/mobile_core.dart';
 
 import '../seats/parts.dart' show MembersOnly;
 import '../seats/search.dart';
+import 'booking_screens.dart';
 import 'form_screen.dart';
 import 'my_rides_screen.dart';
 import 'offer_screens.dart';
@@ -15,9 +16,19 @@ GoRoute _own(String path, Widget Function(String id) screen) => GoRoute(
   builder: (context, state) => MembersOnly(title: Texts.of(context).rideMine, child: screen(state.pathParameters['id'] ?? '')),
 );
 
+GoRoute _booked(String path, Widget Function(String id, Map<String, String> query) screen) => GoRoute(
+  path: path,
+  builder: (context, state) =>
+      MembersOnly(title: Texts.of(context).rideBooked, child: screen(state.pathParameters['id'] ?? '', state.uri.queryParameters)),
+);
+
 final rideRoutes = [
   GoRoute(path: '/cars', builder: (_, state) => CarsScreen(Search.read(state.uri.queryParameters))),
   GoRoute(path: '/cars/:id', builder: (_, state) => CarOfferScreen(state.pathParameters['id']!, state.uri.queryParameters)),
+  _booked('/cars/:id/book', CarCheckoutScreen.new),
+  _booked('/car-bookings/:id', (id, _) => CarBookingLoader(id, CarBookedScreen.new)),
+  _booked('/car-bookings/:id/pay', (id, _) => CarBookingLoader(id, CarPayScreen.new)),
+  _booked('/my-car-rides', (_, _) => const CarRidesScreen()),
   _own('/share/trips', (_) => const MyRidesScreen()),
   // Before the one with an id.
   _own('/share/trips/new', (_) => const RideFormScreen()),

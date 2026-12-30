@@ -164,6 +164,8 @@ class MyTripsScreen extends ConsumerWidget {
                   for (final booking in coming) _card(context, texts, booking),
                   if (past.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 24), child: Heading(texts.minePast)),
                   for (final booking in past) _card(context, texts, booking),
+                  const SizedBox(height: 16),
+                  TextButton(onPressed: () => context.push('/my-car-rides'), child: Text(texts.rideBooked)),
                 ],
               ),
             );

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -119,6 +121,7 @@ class _DetailsState extends ConsumerState<_Details> with Saving {
             if (weekly) OutlinedButton(onPressed: () => context.push('/share/weekly/${ride.planId}'), child: Text(texts.rideWeeklyOne)),
           ],
         ),
+        if (!draft && ride.status != CarTripStatus.cancelled) _People(ride),
         if (draft || onSale) ...[
           _seatsPanel(texts, ride),
           _pricePanel(texts, format, ride),
@@ -138,7 +141,8 @@ class _DetailsState extends ConsumerState<_Details> with Saving {
   }
 
   Widget _seatsPanel(Texts texts, CarTrip ride) {
-    final seats = whole(_seats.text, 1, ride.mostSeats);
+    final least = max(1, ride.bookedSeats + ride.heldSeats);
+    final seats = whole(_seats.text, least, ride.mostSeats);
     return Panel(
       title: texts.rideSeats,
       children: [
@@ -148,7 +152,7 @@ class _DetailsState extends ConsumerState<_Details> with Saving {
           maxLength: 2,
           keyboard: TextInputType.number,
           onChanged: () => setState(() {}),
-          error: seats == null ? texts.errorRideNumber('1', '${ride.mostSeats}') : null,
+          error: seats == null ? texts.errorRideNumber('$least', '${ride.mostSeats}') : null,
         ),
         OutlinedButton(
           onPressed: busy || seats == null || seats == ride.seats
@@ -186,6 +190,49 @@ class _DetailsState extends ConsumerState<_Details> with Saving {
               ? null
               : () => run(() => _trips.changeCarTripPrice(id: ride.id, body: CarSeatPriceInput(seatPrice: price, negotiable: _negotiable))),
           child: Text(texts.ridePriceSave),
+        ),
+      ],
+    );
+  }
+}
+
+/// Who has paid for a seat, and how many seats are gone.
+class _People extends ConsumerWidget {
+  const _People(this.ride);
+
+  final CarTrip ride;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Texts.of(context);
+    final format = Format.of(context);
+    final provider = ridePeopleProvider(ride.id);
+    String stop(CarBookingStop stop) => '${format.place(stop.place)}, ${format.time(stop.at)}';
+    return Panel(
+      title: texts.ridePeople,
+      children: [
+        Text(texts.rideSold('${ride.bookedSeats}', '${ride.seats}'), style: const TextStyle(fontWeight: FontWeight.w600)),
+        if (ride.heldSeats > 0) Note(texts.ridePaying('${ride.heldSeats}')),
+        Loaded(
+          ref.watch(provider),
+          retry: () => ref.invalidate(provider),
+          explain: rideErrorText,
+          builder: (people) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
+            children: [
+              if (people.isEmpty) Note(texts.ridePeopleNone),
+              for (final person in people)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Line('${texts.seatOne(person.seat)}, ${person.booking}', person.fullName),
+                    if (person.phone case final phone?) SelectableText(phone),
+                    Note('${stop(person.pickup)} → ${stop(person.dropoff)}'),
+                  ],
+                ),
+            ],
+          ),
         ),
       ],
     );

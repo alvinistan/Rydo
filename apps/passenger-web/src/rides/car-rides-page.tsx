@@ -5,7 +5,7 @@ import { Link } from "react-router";
 import { states } from "../my-trips-page";
 import { RouteLine } from "../route-line";
 import type { CarBooking } from "./rides";
-import { useCarBookings } from "./use-rides";
+import { useCarBookings, useSeatsText } from "./use-rides";
 
 const payable = (booking: CarBooking) => booking.status === "PENDING_PAYMENT" && booking.heldUntil !== undefined && new Date(booking.heldUntil) > new Date();
 
@@ -40,6 +40,7 @@ export function CarRidesPage() {
 
 function List({ title, bookings }: { title: string; bookings: CarBooking[] }) {
   const { t } = useTranslation();
+  const seatsText = useSeatsText();
   if (bookings.length === 0) return null;
   return (
     <section className="flex flex-col gap-3">
@@ -56,7 +57,7 @@ function List({ title, bookings }: { title: string; bookings: CarBooking[] }) {
                 </div>
                 <RouteLine on={booking.pickup} off={booking.dropoff} />
                 <p className="text-muted">
-                  {t("seatMany", { labels: booking.passengers.map((person) => person.seat).join(", ") })} · {booking.car}
+                  {seatsText(booking.passengers.map((person) => person.seat))} · {booking.car}
                 </p>
                 {payable(booking) && (
                   <Button asChild>

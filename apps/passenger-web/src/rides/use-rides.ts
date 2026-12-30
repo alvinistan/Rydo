@@ -1,5 +1,6 @@
 import { api } from "@marketplace/web-core";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import type { CarBooking, Choices, OfferDetail, Plan, Ride } from "./rides";
 
 // Under the key of the registration, so that every change of the owner loads them again.
@@ -68,3 +69,9 @@ export const useChoices = (times: { departsAt: string; arrivesAt: string } | und
     enabled: Boolean(times),
     placeholderData: (before) => before,
   });
+
+/** "Seat 1" or "Seats 1, 2" */
+export function useSeatsText() {
+  const { t } = useTranslation();
+  return (labels: string[]) => (labels.length === 1 ? t("seatOne", { label: labels[0] }) : t("seatMany", { labels: labels.join(", ") }));
+}
