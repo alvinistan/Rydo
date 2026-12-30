@@ -6,8 +6,10 @@ import 'waiting_checks.dart';
 class AdminDashboard {
   const AdminDashboard({
     required this.bankAccounts,
+    required this.carOwners,
     required this.companies,
     required this.drivers,
+    required this.sharedCars,
     required this.vehicles,
     this.additionalProperties = const {},
   });
@@ -16,10 +18,16 @@ class AdminDashboard {
     bankAccounts: WaitingChecks.fromJson(
       json["bankAccounts"] as Map<String, Object?>,
     ),
+    carOwners: WaitingChecks.fromJson(
+      json["carOwners"] as Map<String, Object?>,
+    ),
     companies: WaitingChecks.fromJson(
       json["companies"] as Map<String, Object?>,
     ),
     drivers: WaitingChecks.fromJson(json["drivers"] as Map<String, Object?>),
+    sharedCars: WaitingChecks.fromJson(
+      json["sharedCars"] as Map<String, Object?>,
+    ),
     vehicles: WaitingChecks.fromJson(json["vehicles"] as Map<String, Object?>),
     additionalProperties: {
       for (final entry in json.entries)
@@ -29,16 +37,22 @@ class AdminDashboard {
 
   final WaitingChecks bankAccounts;
 
+  final WaitingChecks carOwners;
+
   final WaitingChecks companies;
 
   final WaitingChecks drivers;
+
+  final WaitingChecks sharedCars;
 
   final WaitingChecks vehicles;
 
   static const _knownKeys = <String>{
     "bankAccounts",
+    "carOwners",
     "companies",
     "drivers",
+    "sharedCars",
     "vehicles",
   };
 
@@ -48,8 +62,10 @@ class AdminDashboard {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "bankAccounts": this.bankAccounts.toJson(),
+    "carOwners": this.carOwners.toJson(),
     "companies": this.companies.toJson(),
     "drivers": this.drivers.toJson(),
+    "sharedCars": this.sharedCars.toJson(),
     "vehicles": this.vehicles.toJson(),
   };
 }

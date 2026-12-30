@@ -121,10 +121,10 @@ All under `/api/v1/car-sharing`, for admins under `/api/v1/admin/car-sharing`. O
 | Passenger | `POST /trips/{id}/offers`, `GET /offers`, `POST /offers/{id}/counter`, `/accept`, `/refuse`, `/withdraw` |
 | Passenger | `POST /trips/{id}/bookings`, `GET /bookings`, `GET /bookings/{id}`, `POST /bookings/{id}/pay`, `/cancel`, `/share-links`, `/review` |
 | Passenger | `GET` and `PUT /emergency-contact`, `POST /trips/{id}/sos`, `POST /reports`, `PUT` and `DELETE /blocks/{userId}` |
-| Owner | `GET` and `PUT /owner/profile`, `GET` and `POST /owner/cars`, `PUT /owner/cars/{id}`, `POST /owner/cars/{id}/submit` |
+| Owner | `GET /owner`, `POST /owner/submit`, `PUT /emergency-contact`, `POST /cars/{vehicleId}/submit` (built). The person, licence, bank account and car use the endpoints of companies, drivers and vehicles |
 | Owner | `GET` and `POST /owner/trips`, `PUT /owner/trips/{id}`, `POST /owner/trips/{id}/publish`, `/start`, `/complete`, `/cancel`, `PUT /owner/trips/{id}/seats/{no}` |
 | Owner | `GET` and `POST /owner/plans`, `PUT /owner/plans/{id}`, `GET /owner/offers`, `GET /owner/trips/{id}/passengers`, `POST /owner/trips/{id}/positions`, `/scan`, `GET /owner/earnings`, `/payouts` |
-| Admin | `/opening`, `/approvals` and `/approvals/{id}/end` (built), `/owners`, `/cars`, `/trips`, `/bookings`, `/offers`, `/reports`, `/sos` |
+| Admin | `/opening`, `/approvals` and `/approvals/{id}/end`, `/owners` and `/cars` with `/{id}` and `/{id}/decision` (built), `/trips`, `/bookings`, `/offers`, `/reports`, `/sos` |
 | Admin | Prices and commission use the shared business rules page (built). Refunds and payouts use the shared admin endpoints with the service as a filter |
 
 Live positions reach passengers over the shared WebSocket.
@@ -134,7 +134,7 @@ Live positions reach passengers over the shared WebSocket.
 | Phase | Backend | Screens | Can start |
 |---|---|---|---|
 | 1 Database and architecture | Tested design, module, negotiation rules, admin settings | | **Done now.** Migrations follow with their base tables |
-| 2 Registration and checks | Approvals and opening (**done**), owner profile, cars, admin approval | Owner and admin | After main phase 5 |
+| 2 Registration and checks | Approvals and opening, owner, cars, admin approval (**done** on the website, Android app later) | Owner and admin | After main phase 5 |
 | 3 Trips and search | Create, repeat, return trip, search by place and date | Owner and passenger | After main phase 7 |
 | 4 Seats and booking | Seat hold, booking, tickets, expiry | Passenger | After phase 3, with a test payment |
 | 5 Negotiation and prices | Offers, answers, history | Passenger and owner | After phase 4 |

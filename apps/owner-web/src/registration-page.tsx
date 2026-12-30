@@ -1,11 +1,22 @@
 import type { components } from "@marketplace/api-client";
 import { Button, Card, Facts, Panel } from "@marketplace/design-system";
-import { api, CheckPill, Failure, Field, PaperRow, Waiting } from "@marketplace/web-core";
+import { isOpen } from "@marketplace/shared-types";
+import {
+  api,
+  CheckPill,
+  type Company,
+  Failure,
+  Field,
+  Message,
+  PaperRow,
+  sendCompanyPaper,
+  useChange,
+  useCompany,
+  Waiting,
+} from "@marketplace/web-core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { type Company, sendCompanyPaper, useChange, useCompany } from "./api";
-import { Message } from "./parts";
 
 type Input = components["schemas"]["CompanyInput"];
 const errors = { COMPANY_LOCKED: "errorLocked", BUSINESS_DETAILS_NEEDED: "errorNeeded" } as const;
@@ -32,21 +43,24 @@ export function RegistrationPage() {
 function Registration({ company }: { company: Company }) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
-  const open = ["DRAFT", "MORE_INFO", "REJECTED"].includes(company.status);
+  const open = isOpen(company.status);
+  // Registered for Car Sharing. With an address and its proof, the same account can offer vans.
+  const addsVans = company.carSharingOnly && company.status !== "SUSPENDED";
   const send = useChange(({ type, file }: { type: Parameters<typeof sendCompanyPaper>[0]; file: File }) => sendCompanyPaper(type, file));
   const submit = useChange(() => api.POST("/api/v1/owner/submit"));
-  const types = ["IDENTITY_FRONT", "IDENTITY_BACK", "ADDRESS_PROOF", ...(company.type === "BUSINESS" ? ["BUSINESS_REGISTRATION" as const] : [])] as const;
+  const types = ["IDENTITY_FRONT", "IDENTITY_BACK", ...(company.carSharingOnly ? [] : ["ADDRESS_PROOF" as const]), ...(company.type === "BUSINESS" ? ["BUSINESS_REGISTRATION" as const] : [])] as const;
   return (
     <>
       {company.message && <Message text={company.message} />}
       {company.status === "PENDING" && <p className="text-muted">{t("ownChecking")}</p>}
+      {addsVans && <p className="text-muted">{t("ownAddVans")}</p>}
       {editing ? (
         <Details company={company} onDone={() => setEditing(false)} />
       ) : (
         <Panel
           title={t("ownDetails")}
           action={
-            open && (
+            (open || (addsVans && company.status === "VERIFIED")) && (
               <Button variant="outline" onClick={() => setEditing(true)}>
                 {t("ownEdit")}
               </Button>

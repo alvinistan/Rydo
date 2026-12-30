@@ -21,7 +21,7 @@ function Check({ company }: { company: CompanyCheck }) {
   const papers = company.documents.filter((paper) => paper.type !== "BANK_PROOF");
   return (
     <div className="flex flex-col gap-5">
-      <CheckHeader kind="companies" id={company.id} title={company.displayName} detail={`${company.town}, ${company.phone}`} status={company.status} saved={decide.isSuccess} />
+      <CheckHeader kind="companies" id={company.id} title={company.displayName} detail={[company.town, company.phone].filter(Boolean).join(", ")} status={company.status} saved={decide.isSuccess} />
       <div className="grid items-start gap-5 xl:grid-cols-[2fr_1fr]">
         <div className="flex min-w-0 flex-col gap-5">
           <Panel title={t("reviewCompare")}>
@@ -35,6 +35,7 @@ function Check({ company }: { company: CompanyCheck }) {
                 [t("ownTown"), company.town],
               ]}
             />
+            {company.carSharingOnly && <p className="text-muted">{t("reviewOnlyCars")}</p>}
           </Panel>
           <Papers
             papers={papers}

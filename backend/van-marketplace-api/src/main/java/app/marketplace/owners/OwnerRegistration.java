@@ -50,7 +50,15 @@ class OwnerRegistration {
             @Schema(description = "Shown to passengers. Without it, the full name is shown") @Size(max = 100) String businessName,
             @Size(max = 50) String businessRegistrationNumber,
             @Schema(example = "199012345678") @NotNull @Pattern(regexp = "[0-9]{9}[VX]|[0-9]{12}") String identityNumber,
-            @NotBlank @Size(max = 300) String address, @NotBlank @Size(max = 100) String town) {}
+            @Schema(description = "Needed unless carSharingOnly") @Size(max = 300) String address,
+            @Schema(description = "Needed unless carSharingOnly") @Size(max = 100) String town,
+            @Schema(description = "A private person who only shares a car. No address and no proof of it are needed, and no van trips are possible")
+            Boolean carSharingOnly) {
+
+        boolean onlyCarSharing() {
+            return Boolean.TRUE.equals(carSharingOnly);
+        }
+    }
 
     @Schema(name = "BankAccountInput")
     record BankInput(
@@ -70,7 +78,7 @@ class OwnerRegistration {
     @Schema(name = "Company")
     record View(
             @NotNull UUID id, @NotNull Type type, @NotNull String displayName, @NotNull String fullName, String businessName,
-            String businessRegistrationNumber, String address, String town, @NotNull String phone,
+            String businessRegistrationNumber, String address, String town, @NotNull String phone, @NotNull Boolean carSharingOnly,
             @Schema(allowableValues = {"DRAFT", "PENDING", "MORE_INFO", "VERIFIED", "REJECTED", "SUSPENDED"}) @NotNull String status,
             @Schema(description = "What the last check said") String message,
             @NotNull List<DocumentView> documents, @Schema(description = "Papers that are still needed") @NotNull Set<String> missing,
@@ -99,7 +107,7 @@ class OwnerRegistration {
     }
 
     View register(Input input) {
-        checkBusiness(input);
+        checkDetails(input);
         var userId = CurrentUser.id();
         var phone = accounts.find(userId).orElseThrow().phone();
         if (phone == null) {
@@ -107,8 +115,8 @@ class OwnerRegistration {
         }
         var id = jdbc.sql("""
                 INSERT INTO owners (user_id, owner_type, display_name, legal_name, business_registration_no, identity_number_encrypted,
-                                    contact_phone, address, town)
-                VALUES (:user, :type, :display, :legal, :business, :identity, :phone, :address, :town)
+                                    contact_phone, address, town, car_sharing_only)
+                VALUES (:user, :type, :display, :legal, :business, :identity, :phone, :address, :town, :carOnly)
                 ON CONFLICT (user_id) DO NOTHING RETURNING id
                 """)
                 .params(values(input)).param("user", userId).param("phone", phone).query(UUID.class).optional()
@@ -119,13 +127,21 @@ class OwnerRegistration {
     }
 
     View update(Input input) {
-        checkBusiness(input);
+        checkDetails(input);
         var owner = owners.currentForChange();
-        requireOpen(owner);
+        // An approved car owner can add what is needed for vans. That is checked like a new registration.
+        var forVans = owner.carSharingOnly() && owner.isVerified() && !input.onlyCarSharing();
+        if (!forVans) {
+            requireOpen(owner);
+        }
         jdbc.sql("""
                 UPDATE owners SET owner_type = :type, display_name = :display, legal_name = :legal, business_registration_no = :business,
-                  identity_number_encrypted = :identity, address = :address, town = :town, updated_at = now() WHERE id = :id
-                """).params(values(input)).param("id", owner.id()).update();
+                  identity_number_encrypted = :identity, address = :address, town = :town, car_sharing_only = :carOnly,
+                  verification_status = :status, updated_at = now() WHERE id = :id
+                """).params(values(input)).param("id", owner.id()).param("status", forVans ? "DRAFT" : owner.status()).update();
+        if (forVans) {
+            history(owner.id(), owner.status(), "DRAFT", null, null);
+        }
         log(owner.id(), "UPDATE", null);
         return view(owner(owner.id()));
     }
@@ -138,14 +154,18 @@ class OwnerRegistration {
         values.put("legal", input.fullName().trim());
         values.put("business", business ? input.businessRegistrationNumber().trim() : null);
         values.put("identity", box.sealText(input.identityNumber()));
-        values.put("address", input.address().trim());
-        values.put("town", input.town().trim());
+        values.put("address", blank(input.address()) ? null : input.address().trim());
+        values.put("town", blank(input.town()) ? null : input.town().trim());
+        values.put("carOnly", input.onlyCarSharing());
         return values;
     }
 
-    private static void checkBusiness(Input input) {
+    private static void checkDetails(Input input) {
         if (input.type() == Type.BUSINESS && (blank(input.businessName()) || blank(input.businessRegistrationNumber()))) {
             throw invalid("BUSINESS_DETAILS_NEEDED", "Enter the name and the registration number of the business.");
+        }
+        if (input.onlyCarSharing() ? input.type() == Type.BUSINESS : blank(input.address()) || blank(input.town())) {
+            throw invalid("ADDRESS_NEEDED", "Enter the address and the town.");
         }
     }
 
@@ -216,7 +236,7 @@ class OwnerRegistration {
         return jdbc.sql("SELECT * FROM owners WHERE id = ?").param(owner.id()).query((row, n) -> new View(
                 owner.id(), Type.valueOf(row.getString("owner_type")), owner.displayName(), row.getString("legal_name"),
                 row.getString("owner_type").equals("BUSINESS") ? owner.displayName() : null, row.getString("business_registration_no"),
-                row.getString("address"), row.getString("town"), row.getString("contact_phone"), owner.status(), lastMessage(owner),
+                row.getString("address"), row.getString("town"), row.getString("contact_phone"), owner.carSharingOnly(), owner.status(), lastMessage(owner),
                 documents.of(owner.id()), documents.missing(owner.id(), needed(owner.id())), accounts)).single();
     }
 
@@ -239,7 +259,11 @@ class OwnerRegistration {
     }
 
     List<String> needed(UUID id) {
-        var needed = new ArrayList<>(List.of("IDENTITY_FRONT", "IDENTITY_BACK", "ADDRESS_PROOF"));
+        var needed = new ArrayList<>(List.of("IDENTITY_FRONT", "IDENTITY_BACK"));
+        if (owners.find(id).orElseThrow().carSharingOnly()) {
+            return needed;
+        }
+        needed.add("ADDRESS_PROOF");
         if (jdbc.sql("SELECT owner_type FROM owners WHERE id = ?").param(id).query(String.class).single().equals("BUSINESS")) {
             needed.add("BUSINESS_REGISTRATION");
         }

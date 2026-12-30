@@ -19,6 +19,7 @@ const choices = {
 const errors = {
   MESSAGE_NEEDED: "reviewErrorMessage",
   OWN_CHECK: "reviewErrorOwn",
+  PAPERS_NOT_CHECKED: "reviewErrorPapers",
   NEW_DOCUMENT: "reviewErrorChanged",
   DECISION_NOT_POSSIBLE: "reviewErrorChanged",
   ALREADY_DECIDED: "reviewErrorChanged",

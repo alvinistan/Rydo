@@ -7,7 +7,7 @@ class CompanySummary {
     required this.phone,
     required this.status,
     this.submittedAt,
-    required this.town,
+    this.town,
     required this.type,
     this.additionalProperties = const {},
   });
@@ -20,7 +20,7 @@ class CompanySummary {
     submittedAt: json.containsKey("submittedAt")
         ? DateTime.parse(json["submittedAt"] as String).toUtc()
         : null,
-    town: json["town"] as String,
+    town: json.containsKey("town") ? json["town"] as String : null,
     type: json["type"] as String,
     additionalProperties: {
       for (final entry in json.entries)
@@ -38,7 +38,7 @@ class CompanySummary {
 
   final DateTime? submittedAt;
 
-  final String town;
+  final String? town;
 
   final String type;
 
@@ -63,7 +63,7 @@ class CompanySummary {
     "status": this.status,
     if (this.submittedAt != null)
       "submittedAt": this.submittedAt?.toUtc().toIso8601String(),
-    "town": this.town,
+    if (this.town != null) "town": this.town,
     "type": this.type,
   };
 }

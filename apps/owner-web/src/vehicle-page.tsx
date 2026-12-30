@@ -1,11 +1,23 @@
 import { Button, Facts, Panel } from "@marketplace/design-system";
-import type { MessageKey } from "@marketplace/localization";
-import { api, Failure, Field, FileButton, fileBody, PaperRow, PrivateFile, toJpeg, useDates, Waiting } from "@marketplace/web-core";
+import {
+  api,
+  Failure,
+  Field,
+  fileBody,
+  Message,
+  PaperRow,
+  photoViews,
+  useChange,
+  useDates,
+  useDrivers,
+  useVehicle,
+  type Vehicle,
+  VehiclePhotos,
+  Waiting,
+} from "@marketplace/web-core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
-import { type PhotoView, useChange, useDrivers, useVehicle, type Vehicle } from "./api";
-import { Message } from "./parts";
 import { SeatLayout } from "./seat-layout";
 import { VehicleForm } from "./vehicle-form";
 import { VehiclePill } from "./vehicles-page";
@@ -23,15 +35,6 @@ const papers = [
   ["FITNESS", true, true],
   ["PASSENGER_PERMIT", true, true],
 ] as const;
-export const views = {
-  FRONT: "viewFront",
-  BACK: "viewBack",
-  LEFT: "viewLeft",
-  RIGHT: "viewRight",
-  INSIDE_FRONT: "viewInsideFront",
-  INSIDE_SEATS: "viewInsideSeats",
-} as const satisfies Record<PhotoView, MessageKey>;
-
 export function VehiclePage() {
   const { id = "" } = useParams();
   const vehicle = useVehicle(id);
@@ -50,7 +53,7 @@ function Page({ vehicle }: { vehicle: Vehicle }) {
   const open = ["DRAFT", "MORE_INFO", "REJECTED"].includes(vehicle.verificationStatus);
   const pending = vehicle.verificationStatus === "PENDING";
   const suspended = vehicle.operatingStatus === "SUSPENDED";
-  const photosMissing = Object.keys(views).length - vehicle.photos.length;
+  const photosMissing = Object.keys(photoViews).length - vehicle.photos.length;
   return (
     <div className="flex flex-col gap-5">
       <Link to="/vehicles" className="inline-flex min-h-11 items-center self-start text-blue-dark underline">
@@ -81,7 +84,7 @@ function Page({ vehicle }: { vehicle: Vehicle }) {
               />
             ))}
           </Panel>
-          <Photos vehicle={vehicle} locked={!open || suspended} />
+          <VehiclePhotos vehicle={vehicle} locked={!open || suspended} />
         </div>
         <div className="flex min-w-0 flex-col gap-5">
           <Panel title={t("ownPassengerSeats")}>
@@ -218,55 +221,6 @@ function DriversPanel({ vehicle }: { vehicle: Vehicle }) {
     </>
   );
 }
-
-function Photos({ vehicle, locked }: { vehicle: Vehicle; locked: boolean }) {
-  const { t } = useTranslation();
-  const [version, setVersion] = useState(0);
-  const send = useChange(async ({ view, file }: { view: PhotoView; file: File }) => {
-    const photo = await toJpeg(file).catch(() => {
-      throw new PictureError();
-    });
-    await api.PUT("/api/v1/vehicles/{id}/images/{view}", { params: { path: { id: vehicle.id, view } }, ...fileBody(photo) });
-    setVersion((n) => n + 1);
-  });
-  return (
-    <Panel title={t("ownPhotos")}>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {(Object.keys(views) as PhotoView[]).map((view) => (
-          <div key={view} className="flex min-w-0 flex-col gap-2">
-            <span className="font-semibold">{t(views[view])}</span>
-            {vehicle.photos.includes(view) && (
-              <PrivateFile
-                id={`${vehicle.id}-${view}-${version}`}
-                alt={t(views[view])}
-                className="h-40"
-                load={() => api.GET("/api/v1/vehicles/{id}/images/{view}", { params: { path: { id: vehicle.id, view } }, parseAs: "blob" })}
-              />
-            )}
-            {!locked && (
-              <FileButton
-                label={t(vehicle.photos.includes(view) ? "paperReplace" : "paperUpload")}
-                name={t(views[view])}
-                accept="image/*"
-                disabled={send.isPending}
-                onFile={(file) => send.mutate({ view, file })}
-              />
-            )}
-          </div>
-        ))}
-      </div>
-      {send.error instanceof PictureError ? (
-        <p role="alert" className="font-medium text-danger">
-          {t("errorPicture")}
-        </p>
-      ) : (
-        <Failure error={send.error} own={errors} />
-      )}
-    </Panel>
-  );
-}
-
-class PictureError extends Error {}
 
 function Use({ vehicle }: { vehicle: Vehicle }) {
   const { t } = useTranslation();

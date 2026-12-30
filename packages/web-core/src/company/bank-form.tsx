@@ -1,0 +1,94 @@
+import type { components } from "@marketplace/api-client";
+import { Button, Card, Panel } from "@marketplace/design-system";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useDates } from "../dates";
+import { Field } from "../field";
+import { CheckPill, PaperRow } from "../papers";
+import { Failure } from "../private";
+import { api } from "../session";
+import { type Company, sendCompanyPaper, useBanks, useChange } from "./api";
+
+type Input = components["schemas"]["BankAccountInput"];
+const errors = { BANK_ACCOUNT_WAITING: "errorBankWaiting", BANK_PROOF_MISSING: "errorPapersMissing" } as const;
+const EMPTY: Input = { bankCode: "", branchCode: "", branchName: "", accountNumber: "", holderName: "" };
+
+/** Those in use and those that wait or were refused. */
+export function BankAccounts({ accounts }: { accounts: Company["bankAccounts"] }) {
+  const { t } = useTranslation();
+  const { dayOf } = useDates();
+  return (
+    <>
+      {accounts.map((account) => (
+        <Card key={account.id} className="flex flex-col gap-2 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="font-semibold">{t("ownBankEnding", { bank: account.bankName, digits: account.lastDigits })}</span>
+            <CheckPill status={account.status} />
+          </div>
+          <span className="text-muted">
+            {account.holderName}, {account.branchName}, {dayOf(account.sentAt)}
+          </span>
+          {account.status === "REJECTED" && account.reason && <p className="font-medium text-danger">{account.reason}</p>}
+        </Card>
+      ))}
+    </>
+  );
+}
+
+export function BankForm({ company }: { company: Company }) {
+  const { t } = useTranslation();
+  const banks = useBanks();
+  const [input, setInput] = useState(EMPTY);
+  const [checked, setChecked] = useState(false);
+  const paper = useChange((file: File) => sendCompanyPaper("BANK_PROOF", file));
+  const save = useChange((body: Input) => api.POST("/api/v1/owner/bank-accounts", { body }));
+  const proof = company.documents.some((d) => d.type === "BANK_PROOF" && d.status === "PENDING");
+  const number = input.accountNumber.replace(/[\s-]/g, "");
+  const wrong = {
+    bank: !input.bankCode,
+    branchCode: !/^\d{3}$/.test(input.branchCode),
+    branch: !input.branchName.trim(),
+    number: !/^\d{5,20}$/.test(number),
+    holder: !input.holderName.trim(),
+  };
+  const set = (change: Partial<Input>) => setInput({ ...input, ...change });
+  const say = (bad: boolean, text: "errorNeeded" | "errorDigits" = "errorNeeded") => (checked && bad ? t(text) : undefined);
+  return (
+    <Panel title={t("ownBankTitle")}>
+      <p className="text-muted">{t("ownHolderHint")}</p>
+      <PaperRow type="BANK_PROOF" papers={company.documents.filter((d) => d.type === "BANK_PROOF" && d.status !== "ACCEPTED")} send={(file) => paper.mutateAsync(file)} />
+      <form
+        noValidate
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setChecked(true);
+          if (!Object.values(wrong).includes(true)) save.mutate({ ...input, accountNumber: number }, { onSuccess: () => setInput(EMPTY) });
+        }}
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={t("ownBankName")} error={say(wrong.bank)}>
+            {(props) => (
+              <select {...props} value={input.bankCode} onChange={(e) => set({ bankCode: e.target.value })}>
+                <option value="">{t("ownBankChoose")}</option>
+                {banks.data?.map((bank) => (
+                  <option key={bank.code} value={bank.code}>
+                    {bank.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+          <Field label={t("ownBranch")} maxLength={100} value={input.branchName} onChange={(e) => set({ branchName: e.target.value })} error={say(wrong.branch)} />
+          <Field label={t("ownBranchCode")} inputMode="numeric" maxLength={3} value={input.branchCode} onChange={(e) => set({ branchCode: e.target.value })} error={say(wrong.branchCode, "errorDigits")} />
+          <Field label={t("ownAccountNumber")} inputMode="numeric" autoComplete="off" maxLength={30} value={input.accountNumber} onChange={(e) => set({ accountNumber: e.target.value })} error={say(wrong.number, "errorDigits")} />
+          <Field label={t("ownHolder")} autoComplete="off" maxLength={100} value={input.holderName} onChange={(e) => set({ holderName: e.target.value })} error={say(wrong.holder)} />
+        </div>
+        <Failure error={save.error ?? banks.error} own={errors} />
+        <Button type="submit" className="self-start" disabled={!proof || save.isPending}>
+          {t("sendForCheck")}
+        </Button>
+      </form>
+    </Panel>
+  );
+}

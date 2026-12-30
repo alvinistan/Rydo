@@ -1,8 +1,7 @@
 import { Card, Panel, Pill } from "@marketplace/design-system";
-import { CheckPill, Waiting } from "@marketplace/web-core";
+import { CheckPill, useCompany, useVehicles, type Vehicle, Waiting } from "@marketplace/web-core";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
-import { useCompany, useVehicles, type Vehicle } from "./api";
 import { NoCompany } from "./no-company";
 import { VehicleForm } from "./vehicle-form";
 

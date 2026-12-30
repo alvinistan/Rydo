@@ -417,6 +417,117 @@ class CompanyRegistrationTest {
         }
     }
 
+    // ---- car sharing
+
+    @Test
+    void aCarOwnerAndACarAreApprovedForCarSharing() throws Exception {
+        as(owner, get(CAR_OWNER)).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("DRAFT")).andExpect(jsonPath("$.cars", empty()));
+        as(owner, post("/api/v1/owner").content(CAR_OWNER_DETAILS)).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.carSharingOnly").value(true)).andExpect(jsonPath("$.missing", containsInAnyOrder("IDENTITY_FRONT", "IDENTITY_BACK")));
+        as(owner, post(CAR_OWNER + "/submit")).andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.code").value("REGISTRATION_INCOMPLETE"));
+        as(owner, put("/api/v1/car-sharing/emergency-contact").content("{\"phone\": \"0771234567\"}")).andExpect(status().isBadRequest());
+        as(owner, put("/api/v1/car-sharing/emergency-contact").content("{\"phone\": \"+94771234567\"}"))
+                .andExpect(jsonPath("$.emergencyPhone").value("+94771234567"));
+        for (var type : List.of("IDENTITY_FRONT", "IDENTITY_BACK", "BANK_PROOF")) {
+            upload(owner, "/api/v1/owner/documents?type=" + type, PNG).andExpect(status().isCreated());
+        }
+        as(owner, post("/api/v1/owner/submit")).andExpect(status().isOk());
+        bank(owner, "1234567890").andExpect(status().isCreated());
+        as(owner, post(CAR_OWNER + "/submit")).andExpect(status().isUnprocessableContent());
+        var driver = invite(owner, owner);
+        join(owner);
+        driverPapers(owner);
+        as(owner, post("/api/v1/driver/submit")).andExpect(status().isOk());
+        as(owner, post(CAR_OWNER + "/submit")).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("PENDING"));
+        as(owner, post(CAR_OWNER + "/submit")).andExpect(status().isConflict());
+
+        var id = companyId(owner);
+        as(admin, get("/api/v1/admin/car-sharing/owners")).andExpect(jsonPath("$[*].id", hasItem(id)));
+        decide("car-sharing/owners", id, APPROVE).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("PAPERS_NOT_CHECKED"));
+        decide("owners", id, APPROVE).andExpect(status().isOk());
+        approveDriver(driver).andExpect(status().isOk());
+        decide("car-sharing/owners", id, APPROVE).andExpect(status().isConflict());
+        decide("bank-accounts", bankAccount("PENDING"), "{\"approved\": true}").andExpect(status().isOk());
+        decide("car-sharing/owners", id, APPROVE).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("VERIFIED"))
+                .andExpect(jsonPath("$.licenceStatus").value("VERIFIED")).andExpect(jsonPath("$.history", hasSize(2)));
+
+        var car = vehicle(owner, 4);
+        var submitCar = "/api/v1/car-sharing/cars/" + car + "/submit";
+        as(owner, post(submitCar)).andExpect(status().isUnprocessableContent());
+        vehiclePapers(owner, car);
+        photos(owner, car);
+        as(owner, post("/api/v1/vehicles/" + car + "/submit")).andExpect(status().isOk());
+        as(owner, post(submitCar)).andExpect(jsonPath("$.cars[0].status").value("PENDING"));
+        decide("car-sharing/cars", car, seats(3)).andExpect(jsonPath("$.code").value("PAPERS_NOT_CHECKED"));
+        decide("vehicles", car, approval(5, true, 4, waitingPapers("vehicles", car, "$.vehicle.documents"))).andExpect(status().isOk());
+        decide("car-sharing/cars", car, APPROVE).andExpect(jsonPath("$.code").value("SEATS_NEEDED"));
+        decide("car-sharing/cars", car, seats(5)).andExpect(jsonPath("$.code").value("SEATS_WRONG"));
+        decide("car-sharing/cars", car, seats(3)).andExpect(status().isOk()).andExpect(jsonPath("$.maxSharedSeats").value(3));
+        as(owner, get(CAR_OWNER)).andExpect(jsonPath("$.status").value("VERIFIED")).andExpect(jsonPath("$.cars[0].maxSharedSeats").value(3));
+
+        decide("car-sharing/cars", car, "{\"decision\": \"SUSPEND\"}").andExpect(jsonPath("$.code").value("MESSAGE_NEEDED"));
+        decide("car-sharing/cars", car, "{\"decision\": \"SUSPEND\", \"message\": \"Complaint\"}").andExpect(jsonPath("$.status").value("SUSPENDED"));
+        as(owner, get(CAR_OWNER)).andExpect(jsonPath("$.cars[0].message").value("Complaint"));
+        as(owner, post(submitCar)).andExpect(status().isConflict());
+        decide("car-sharing/cars", car, "{\"decision\": \"RESTORE\"}").andExpect(jsonPath("$.status").value("VERIFIED"));
+        assertThat(jdbc.sql("SELECT action FROM audit_logs WHERE entity_id = ?::uuid AND entity_type = 'SHARED_CAR'").param(car).query(String.class).list())
+                .containsExactlyInAnyOrder("SUBMIT", "APPROVE", "SUSPEND", "RESTORE");
+    }
+
+    @Test
+    void nobodySharesTheCarOfAnotherPersonOrChecksTheirOwn() throws Exception {
+        registerCompany(owner);
+        var car = vehicle(owner, 4);
+        vehiclePapers(owner, car);
+        photos(owner, car);
+        as(owner, post("/api/v1/vehicles/" + car + "/submit")).andExpect(status().isOk());
+        var stranger = person("PASSENGER");
+        as(stranger, post("/api/v1/car-sharing/cars/" + car + "/submit")).andExpect(status().isNotFound());
+        registerCompany(stranger);
+        as(stranger, post("/api/v1/car-sharing/cars/" + car + "/submit")).andExpect(status().isNotFound());
+        as(owner, get("/api/v1/admin/car-sharing/cars")).andExpect(status().isForbidden());
+        mvc.perform(get(CAR_OWNER)).andExpect(status().isUnauthorized());
+
+        registerCompany(admin);
+        var own = vehicle(admin, 4);
+        vehiclePapers(admin, own);
+        photos(admin, own);
+        as(admin, post("/api/v1/vehicles/" + own + "/submit")).andExpect(status().isOk());
+        as(admin, post("/api/v1/car-sharing/cars/" + own + "/submit")).andExpect(status().isOk());
+        decide("car-sharing/cars", own, seats(3)).andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("OWN_CHECK"));
+    }
+
+    @Test
+    void anOwnerAsksForAModelThatIsNotInTheList() throws Exception {
+        var url = "/api/v1/car-sharing/model-requests";
+        as(owner, post(url).content("{\"model\": \" \"}")).andExpect(status().isBadRequest());
+        for (int i = 0; i < 3; i++) {
+            as(owner, post(url).content("{\"model\": \"Toyota Aqua\"}")).andExpect(status().isCreated()).andExpect(jsonPath("$[0].status").value("OPEN"));
+        }
+        as(owner, post(url).content("{\"model\": \"Toyota Aqua\"}")).andExpect(status().isTooManyRequests());
+        as(person("PASSENGER"), get(url)).andExpect(jsonPath("$", empty()));
+        as(owner, get("/api/v1/admin/car-sharing/model-requests")).andExpect(status().isForbidden());
+        var id = JsonPath.<String>read(as(owner, get(url)).andReturn().getResponse().getContentAsString(), "$[0].id");
+        as(admin, get("/api/v1/admin/car-sharing/model-requests")).andExpect(jsonPath("$[*].id", hasItem(id)));
+        decide("car-sharing/model-requests", id, "{\"added\": true}").andExpect(jsonPath("$[*].id", not(hasItem(id))));
+        decide("car-sharing/model-requests", id, "{\"added\": false}").andExpect(status().isConflict());
+        as(owner, get(url)).andExpect(jsonPath("$[?(@.id == '" + id + "')].status").value("ADDED"));
+    }
+
+    @Test
+    void anApprovedCarOwnerAddsAnAddressToOfferVans() throws Exception {
+        as(owner, post("/api/v1/owner").content(CAR_OWNER_DETAILS)).andExpect(status().isCreated());
+        upload(owner, "/api/v1/owner/documents?type=IDENTITY_FRONT", PNG);
+        upload(owner, "/api/v1/owner/documents?type=IDENTITY_BACK", PNG);
+        as(owner, post("/api/v1/owner/submit")).andExpect(status().isOk());
+        decide("owners", companyId(owner), APPROVE).andExpect(status().isOk());
+        as(owner, put("/api/v1/owner").content(CAR_OWNER_DETAILS)).andExpect(status().isConflict());
+        as(owner, put("/api/v1/owner").content(CAR_OWNER_DETAILS.replace("true", "false"))).andExpect(jsonPath("$.code").value("ADDRESS_NEEDED"));
+        as(owner, put("/api/v1/owner").content(COMPANY)).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("DRAFT"))
+                .andExpect(jsonPath("$.carSharingOnly").value(false))
+                .andExpect(jsonPath("$.missing", containsInAnyOrder("ADDRESS_PROOF", "BUSINESS_REGISTRATION")));
+    }
+
     @Test
     void theDashboardCountsWhatWaits() throws Exception {
         registerCompany(owner);
@@ -432,6 +543,15 @@ class CompanyRegistrationTest {
     private static final String COMPANY = """
             {"type": "BUSINESS", "fullName": "Sivan Kumar", "businessName": "Nila Travels", "businessRegistrationNumber": "PV 0000",
              "identityNumber": "199012345678", "address": "1 Temple Road", "town": "Jaffna"}""";
+
+    private static final String CAR_OWNER = "/api/v1/car-sharing/owner";
+    private static final String CAR_OWNER_DETAILS = """
+            {"type": "INDIVIDUAL", "fullName": "Sivan Kumar", "identityNumber": "199012345678", "carSharingOnly": true}""";
+    private static final String APPROVE = "{\"decision\": \"APPROVE\"}";
+
+    private static String seats(int number) {
+        return "{\"decision\": \"APPROVE\", \"maxSharedSeats\": %d}".formatted(number);
+    }
 
     private Person person(String role) {
         var phone = "+947" + ThreadLocalRandom.current().nextInt(10_000_000, 99_999_999);

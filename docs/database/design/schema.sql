@@ -117,6 +117,7 @@ CREATE TABLE owners (
   contact_phone text NOT NULL,
   address text,
   town text,
+  car_sharing_only boolean NOT NULL DEFAULT false,
   verification_status text NOT NULL DEFAULT 'DRAFT'
     CHECK (verification_status IN ('DRAFT','PENDING','MORE_INFO','VERIFIED','REJECTED','SUSPENDED')),
   submitted_at timestamptz,
@@ -125,6 +126,7 @@ CREATE TABLE owners (
 );
 COMMENT ON TABLE owners IS 'The company account of a van owner, also for a person with one van. It holds any number of vans and drivers, and receives all earnings. Tenancy boundary for vehicles, drivers, trips and money.';
 COMMENT ON COLUMN owners.user_id IS 'The login. One person has one owner account.';
+COMMENT ON COLUMN owners.car_sharing_only IS 'Registered only to share a private car, so the address and its proof were not asked for. Such an owner cannot offer van trips.';
 COMMENT ON COLUMN owners.display_name IS 'The name customers see, for example Nila Travels.';
 
 CREATE TABLE owner_documents (
@@ -1301,6 +1303,9 @@ BEGIN
   SELECT * INTO v FROM vehicles WHERE id = NEW.vehicle_id FOR SHARE;
   IF NEW.status = 'PUBLISHED' AND (v.verification_status <> 'VERIFIED' OR v.operating_status <> 'ACTIVE') THEN
     RAISE EXCEPTION 'vehicle is not verified and active' USING ERRCODE = 'check_violation';
+  END IF;
+  IF NEW.status = 'PUBLISHED' AND (SELECT car_sharing_only FROM owners WHERE id = NEW.owner_id) THEN
+    RAISE EXCEPTION 'the owner is registered only for car sharing' USING ERRCODE = 'check_violation';
   END IF;
   IF NEW.passenger_seats > COALESCE(v.verified_passenger_seats, 0) THEN
     RAISE EXCEPTION 'trip exceeds verified vehicle capacity' USING ERRCODE = 'check_violation';

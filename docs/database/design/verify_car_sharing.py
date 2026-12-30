@@ -142,7 +142,7 @@ class Owner:
             b = one(root, """INSERT INTO owner_bank_accounts(owner_id,bank_code,branch_code,holder_name,account_number_encrypted,account_last4,branch_name,account_fingerprint,proof_storage_key)
                              VALUES (%s,'7010','001','X','enc','1234','Jaffna','f','k') RETURNING id""", self.id)
             root.execute("UPDATE owner_bank_accounts SET status='VERIFIED',verification_method='DOCUMENT',verified_by=%s,decided_at=now() WHERE id=%s", (admin, b))
-        root.execute("INSERT INTO cs_owner_profiles(owner_id,photo_key) VALUES (%s,'photo')", (self.id,))
+        root.execute("INSERT INTO cs_owner_profiles(owner_id) VALUES (%s)", (self.id,))
         root.commit()
         if approve:
             root.execute("UPDATE cs_owner_profiles SET status='VERIFIED',decided_by=%s,decided_at=now() WHERE owner_id=%s", (admin, self.id))
@@ -254,6 +254,11 @@ refused("O7 never more seats than approved", "more seats than", lambda c: c.exec
 second = o.add_car()
 publish(draft(o, 3, car=second))
 check("O8 one owner can use several cars", one(root, "SELECT count(DISTINCT vehicle_id) FROM cs_trips WHERE owner_id=%s AND status='PUBLISHED'", o.id) == 2)
+root.execute("UPDATE owners SET verification_status='SUSPENDED' WHERE id=%s", (o.id,)); root.commit()
+refused("O9 an owner whose identity is no longer verified cannot publish", "identity of the owner", lambda c: c.execute(PUBLISH, (draft(o, 4),)))
+root.execute("UPDATE owners SET verification_status='VERIFIED' WHERE id=%s", (o.id,)); root.commit()
+refused("O10 the history of the checks cannot be edited", "append-only",
+        lambda c: (c.execute("INSERT INTO cs_check_history(owner_id,to_status) VALUES (%s,'PENDING')", (o.id,)), c.execute("DELETE FROM cs_check_history")))
 
 print("One calendar across all services")
 refused("C1 one car or driver is never on two shared trips at once", "busy_in_one_service_at_a_time", lambda c: c.execute(PUBLISH, (draft(o, 0, 9, car=second),)))

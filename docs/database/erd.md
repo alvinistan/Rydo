@@ -140,6 +140,7 @@ erDiagram
     text contact_phone
     text address
     text town
+    boolean car_sharing_only
     text verification_status
     timestamptz submitted_at
     timestamptz created_at
@@ -710,8 +711,11 @@ erDiagram
   cs_trip_stops |o--o{ cs_bookings : "dropoff_stop_id, trip_id"
   cs_trips ||--o{ cs_bookings : "trip_id"
   users ||--o{ cs_bookings : "passenger_id"
+  owners ||--o{ cs_check_history : "owner_id"
+  vehicles |o--o{ cs_check_history : "vehicle_id, owner_id"
   users ||--o{ cs_emergency_contacts : "user_id"
   cs_trips ||--o{ cs_locations : "trip_id"
+  users ||--o{ cs_model_requests : "user_id"
   cs_bookings ||--o{ cs_money_lines : "booking_id"
   owners ||--o{ cs_money_lines : "owner_id"
   refunds |o--o{ cs_money_lines : "refund_id"
@@ -782,6 +786,16 @@ erDiagram
     timestamptz cancelled_at
     timestamptz created_at
   }
+  cs_check_history {
+    bigint id PK
+    uuid owner_id FK
+    uuid vehicle_id FK
+    text from_status
+    text to_status
+    text reason
+    uuid decided_by FK
+    timestamptz created_at
+  }
   cs_emergency_contacts {
     uuid user_id PK,FK
     text full_name
@@ -795,6 +809,15 @@ erDiagram
     real accuracy_m
     real speed_mps
     real heading_deg
+  }
+  cs_model_requests {
+    uuid id PK
+    uuid user_id FK
+    text model
+    text status
+    uuid decided_by FK
+    timestamptz decided_at
+    timestamptz created_at
   }
   cs_money_lines {
     uuid id PK
@@ -836,13 +859,11 @@ erDiagram
   }
   cs_owner_profiles {
     uuid owner_id PK,FK
-    text photo_key
-    text about
     text status
     text reason
     uuid decided_by FK
     timestamptz decided_at
-    timestamptz created_at
+    timestamptz submitted_at
   }
   cs_reports {
     uuid id PK
@@ -970,7 +991,7 @@ erDiagram
     text reason
     uuid decided_by FK
     timestamptz decided_at
-    timestamptz created_at
+    timestamptz submitted_at
   }
 ```
 
