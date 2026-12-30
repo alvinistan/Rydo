@@ -137,10 +137,10 @@ class Owner:
         self.id = one(root, """INSERT INTO owners(user_id,owner_type,display_name,legal_name,contact_phone,verification_status)
                                VALUES (%s,'INDIVIDUAL','Car owner','Car owner','x','VERIFIED') RETURNING id""", self.user)
         self.driver = one(root, """INSERT INTO drivers(owner_id,user_id,full_name,phone,licence_number,licence_class,licence_expires_on,verification_status)
-                                   VALUES (%s,%s,'D','x',%s,'B','2035-01-01','VERIFIED') RETURNING id""", self.id, self.user, f"L{n}")
+                                   VALUES (%s,%s,'D',%s,%s,'B','2035-01-01','VERIFIED') RETURNING id""", self.id, self.user, f"P{n}", f"L{n}")
         if bank:
-            b = one(root, """INSERT INTO owner_bank_accounts(owner_id,bank_code,branch_code,holder_name,account_number_encrypted,account_last4,proof_storage_key)
-                             VALUES (%s,'7010','001','X','enc','1234','k') RETURNING id""", self.id)
+            b = one(root, """INSERT INTO owner_bank_accounts(owner_id,bank_code,branch_code,holder_name,account_number_encrypted,account_last4,branch_name,account_fingerprint,proof_storage_key)
+                             VALUES (%s,'7010','001','X','enc','1234','Jaffna','f','k') RETURNING id""", self.id)
             root.execute("UPDATE owner_bank_accounts SET status='VERIFIED',verification_method='DOCUMENT',verified_by=%s,decided_at=now() WHERE id=%s", (admin, b))
         root.execute("INSERT INTO cs_owner_profiles(owner_id,photo_key) VALUES (%s,'photo')", (self.id,))
         root.commit()
