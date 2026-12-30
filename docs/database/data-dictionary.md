@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-99 tables, grouped by owning module. Only the owning module writes to a table.
+100 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -812,22 +812,41 @@ Recurring service definition. It holds no inventory; each generated trip has its
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
-| owner_id | uuid | no |  | FK drivers; FK owners; FK vehicles |  |
+| owner_id | uuid | no |  | FK owners; FK vehicles |  |
 | route_id | uuid | no |  | FK routes |  |
 | default_vehicle_id | uuid | no |  | FK vehicles |  |
-| default_driver_id | uuid | yes |  | FK drivers |  |
 | departure_local_time | time without time zone | no |  |  | Asia/Colombo wall-clock time. |
 | weekdays | smallint[] | no |  |  | ISO weekdays, 1 = Monday. Daily is all seven. |
 | starts_on | date | no |  |  |  |
 | ends_on | date | yes |  |  |  |
+| duration_minutes | integer | no |  |  |  |
 | seat_price | numeric(12,2) | no |  |  |  |
+| accepts_transfers | boolean | no | `true` |  |  |
 | status | text | no | `'DRAFT'::text` |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
+| updated_at | timestamp with time zone | no | `now()` |  |  |
 
+- Check: `CHECK (((duration_minutes >= 1) AND (duration_minutes <= 2160)))`
 - Check: `CHECK (((ends_on IS NULL) OR (ends_on >= starts_on)))`
 - Check: `CHECK (((weekdays <@ ARRAY[(1)::smallint, (2)::smallint, (3)::smallint, (4)::smallint, (5)::smallint, (6)::smallint, (7)::smallint]) AND (cardinality(weekdays) > 0)))`
 - Check: `CHECK ((seat_price > (0)::numeric))`
 - Check: `CHECK ((status = ANY (ARRAY['DRAFT'::text, 'ACTIVE'::text, 'PAUSED'::text, 'ENDED'::text])))`
+
+### scheduled_service_stops
+
+Stops of a recurring service, in minutes after departure. Without rows people get on at the start and off at the end.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| service_id | uuid | no |  | PK; FK scheduled_services |  |
+| stop_no | smallint | no |  | PK |  |
+| location_id | uuid | no |  | FK locations |  |
+| allows_pickup | boolean | no |  |  |  |
+| allows_dropoff | boolean | no |  |  |  |
+| after_minutes | integer | no |  |  |  |
+
+- Check: `CHECK ((after_minutes >= 0))`
+- Check: `CHECK ((allows_pickup OR allows_dropoff))`
 
 ## bookings
 
@@ -850,7 +869,7 @@ Seat and whole-vehicle bookings. Fare is calculated by the server and frozen whe
 | fare_breakdown | jsonb | no |  |  |  |
 | commission_rule_id | uuid | no |  | FK business_rules | The rule in force when the booking was made. Later rule changes do not affect the booking. |
 | cancellation_rule_id | uuid | no |  | FK business_rules |  |
-| transfer_notice_version | text | yes |  |  | Which wording of "your booking may be transferred" the customer accepted. Required for seats. |
+| transfer_notice_version | text | yes |  |  | Which wording of "your booking may be transferred" the customer accepted, before paying. A seat cannot be confirmed without it. |
 | status | text | no | `'PENDING_PAYMENT'::text` |  |  |
 | confirmed_at | timestamp with time zone | yes |  |  |  |
 | cancelled_at | timestamp with time zone | yes |  |  |  |
@@ -859,7 +878,7 @@ Seat and whole-vehicle bookings. Fare is calculated by the server and frozen whe
 
 - Unique: `UNIQUE (id, trip_id)`
 - Unique: `UNIQUE (reference)`
-- Check: `CHECK (((booking_type <> 'SEAT'::text) OR (transfer_notice_version IS NOT NULL)))`
+- Check: `CHECK (((booking_type <> 'SEAT'::text) OR (status = ANY (ARRAY['PENDING_PAYMENT'::text, 'CANCELLED'::text, 'EXPIRED'::text])) OR (transfer_notice_version IS NOT NULL)))`
 - Check: `CHECK ((booking_type = ANY (ARRAY['SEAT'::text, 'WHOLE_VEHICLE'::text])))`
 - Check: `CHECK ((fare_amount > (0)::numeric))`
 - Check: `CHECK ((payment_method = ANY (ARRAY['ONLINE'::text, 'CASH'::text])))`

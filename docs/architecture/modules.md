@@ -19,8 +19,8 @@ A module may call only the modules in its "May call" column. "Stores ids of" is 
 | `pricing` | Selling | Fare calculation and refund amounts |  | routes, businessrules |  |
 | `inventory` | Selling | Seat states and holds | trip_seats, seat_holds | common only | trips, bookings |
 | `trips` | Selling | Trips, booking mode, trip drivers, the timetable of each van, search, start and completion | trips, trip_stops, trip_assignments, trip_mode_overrides, driver_assignment_history | owners, drivers, vehicles, locations, routes, pricing, inventory | scheduledservices |
-| `scheduledservices` | Selling | Recurring schedules and trip generation | scheduled_services | owners, vehicles, drivers, routes, trips |  |
-| `bookings` | Selling | The booking transaction, booking states, moving customers to another trip and their answers | bookings, booking_passengers, booking_seats, trip_transfers, booking_transfers, difference_decisions, transfer_responses | users, trips, inventory, pricing, businessrules |  |
+| `scheduledservices` | Selling | Recurring schedules and trip generation | scheduled_services, scheduled_service_stops | owners, vehicles, locations, routes, trips |  |
+| `bookings` | Selling | The booking transaction, booking states, moving customers to another trip and their answers | bookings, booking_passengers, booking_seats, trip_transfers, booking_transfers, difference_decisions, transfer_responses | users, owners, locations, trips, inventory, pricing, businessrules |  |
 | `privatehire` | Selling | Requests, quotes, extra charges and their approval | private_hire_requests, fare_quotes, additional_charges | users, owners, vehiclecatalog, vehicles, pricing, trips, bookings |  |
 | `payments` | Money | Provider adapters, webhooks, gateway deposits, cash records, the ledger | gateway_deposits, payments, payment_events, cash_dues, cash_collections, ledger_entries | users, owners, bookings, privatehire | carsharing |
 | `refunds` | Money | Full and partial refunds | refunds | users, payments, bookings, pricing |  |

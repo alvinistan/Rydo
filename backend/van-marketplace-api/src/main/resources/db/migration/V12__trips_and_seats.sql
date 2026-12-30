@@ -7,7 +7,6 @@ CREATE TABLE scheduled_services (
   owner_id uuid NOT NULL REFERENCES owners,
   route_id uuid NOT NULL REFERENCES routes,
   default_vehicle_id uuid NOT NULL,
-  default_driver_id uuid,
   departure_local_time time NOT NULL,
   weekdays smallint[] NOT NULL CHECK (weekdays <@ ARRAY[1,2,3,4,5,6,7]::smallint[] AND cardinality(weekdays) > 0),
   starts_on date NOT NULL, ends_on date,
@@ -18,7 +17,6 @@ CREATE TABLE scheduled_services (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (default_vehicle_id, owner_id) REFERENCES vehicles (id, owner_id),
-  FOREIGN KEY (default_driver_id, owner_id) REFERENCES drivers (id, owner_id),
   CHECK (ends_on IS NULL OR ends_on >= starts_on)
 );
 CREATE INDEX scheduled_services_owner_idx ON scheduled_services (owner_id);
