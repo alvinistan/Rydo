@@ -1529,6 +1529,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/car-sharing/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Offers that I made as a passenger, the open ones first */
+        get: operations["listMyCarPriceOffers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/offers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of these offers with every step */
+        get: operations["getMyCarPriceOffer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/offers/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Agree to the last price. The seats are booked only when the passenger pays */
+        post: operations["acceptMyCarPriceOffer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/offers/{id}/counter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer with another price */
+        post: operations["counterMyCarPriceOffer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/offers/{id}/refuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End the talks */
+        post: operations["refuseMyCarPriceOffer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/offers/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take my offer back, also after the owner has agreed, until I book */
+        post: operations["withdrawMyCarPriceOffer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/car-sharing/owner": {
         parameters: {
             query?: never;
@@ -1540,6 +1642,91 @@ export interface paths {
         get: operations["getMyCarSharing"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Offers for my trips, the open ones first */
+        get: operations["listReceivedCarPriceOffers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/offers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of these offers with every step */
+        get: operations["getReceivedCarPriceOffer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/offers/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Agree to the last price. The seats are booked only when the passenger pays */
+        post: operations["acceptReceivedCarPriceOffer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/offers/{id}/counter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer with another price */
+        post: operations["counterReceivedCarPriceOffer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/offers/{id}/refuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End the talks */
+        post: operations["refuseReceivedCarPriceOffer"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1816,6 +2003,23 @@ export interface paths {
         get: operations["getCarOffer"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/trips/{id}/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Offer the owner a lower price. It holds no seats */
+        post: operations["offerCarSeatPrice"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3515,6 +3719,11 @@ export interface components {
             allWomen: boolean;
             /** Format: uuid */
             dropoffStopId: string;
+            /**
+             * Format: uuid
+             * @description The accepted price offer to use. Its price and number of seats hold
+             */
+            offerId?: string;
             /** @description One for each seat */
             passengers: components["schemas"]["CarBookingPassengerInput"][];
             /** Format: uuid */
@@ -3544,6 +3753,11 @@ export interface components {
             /** Format: uuid */
             id: string;
             place: components["schemas"]["PlaceName"];
+        };
+        CarCounterOfferInput: {
+            message?: string;
+            /** @description For one seat */
+            seatPrice: number;
         };
         CarFeature: {
             /** Format: uuid */
@@ -3616,6 +3830,8 @@ export interface components {
         };
         CarOfferDetail: {
             features: components["schemas"]["CarFeature"][];
+            /** @description The lowest price that a passenger may offer for a seat. Missing when the price is fixed */
+            lowestOffer?: number;
             offer: components["schemas"]["CarOffer"];
             /** Format: date */
             ownerSince: string;
@@ -3680,6 +3896,71 @@ export interface components {
             status: "DRAFT" | "PENDING" | "MORE_INFO" | "VERIFIED" | "REJECTED" | "SUSPENDED";
             /** Format: date-time */
             submittedAt: string;
+        };
+        CarPriceAcceptance: {
+            /** @description The price for a seat that the person saw. Refused when it is not the last one */
+            seatPrice: number;
+        };
+        CarPriceOffer: {
+            /** @description What the owner asks from everybody now */
+            askedPrice: number;
+            /**
+             * Format: uuid
+             * @description The booking that uses the accepted price
+             */
+            bookingId?: string;
+            car: string;
+            /** @description Only for the owner */
+            commissionPercent?: number;
+            /** Format: date-time */
+            departsAt: string;
+            from: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            id: string;
+            /** @description Of a new price. Missing when no new price is possible */
+            lowestPrice?: number;
+            /** @description Whether the side that has to answer may name another price */
+            mayCounter: boolean;
+            owner: string;
+            /** @description Empty when the passenger has not given a name yet */
+            passenger: string;
+            /** @description The last price for one seat */
+            seatPrice: number;
+            /** Format: int32 */
+            seats: number;
+            /**
+             * @description SENT: the owner has to answer. COUNTERED: the passenger has to answer. ACCEPTED: can be booked
+             * @enum {string}
+             */
+            status: "SENT" | "COUNTERED" | "ACCEPTED" | "REFUSED" | "WITHDRAWN" | "EXPIRED";
+            /** @description In order */
+            steps: components["schemas"]["CarPriceOfferStep"][];
+            to: components["schemas"]["PlaceName"];
+            total: number;
+            /** Format: uuid */
+            tripId: string;
+            /**
+             * Format: date-time
+             * @description Until when to answer, or to book an accepted price. Missing for closed offers
+             */
+            until?: string;
+        };
+        CarPriceOfferInput: {
+            message?: string;
+            /** @description For one seat */
+            seatPrice: number;
+            /** Format: int32 */
+            seats: number;
+        };
+        CarPriceOfferStep: {
+            /** @enum {string} */
+            action: "OFFER" | "COUNTER" | "ACCEPT" | "REFUSE" | "WITHDRAW" | "EXPIRE";
+            /** Format: date-time */
+            at: string;
+            /** @description False for the owner, and when the time ran out */
+            byPassenger: boolean;
+            message?: string;
+            seatPrice?: number;
         };
         CarSeat: {
             free: boolean;
@@ -7914,6 +8195,144 @@ export interface operations {
             };
         };
     };
+    listMyCarPriceOffers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarPriceOffer"][];
+                };
+            };
+        };
+    };
+    getMyCarPriceOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarPriceOffer"];
+                };
+            };
+        };
+    };
+    acceptMyCarPriceOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarPriceAcceptance"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarPriceOffer"];
+                };
+            };
+        };
+    };
+    counterMyCarPriceOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarCounterOfferInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarPriceOffer"];
+                };
+            };
+        };
+    };
+    refuseMyCarPriceOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarPriceOffer"];
+                };
+            };
+        };
+    };
+    withdrawMyCarPriceOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarPriceOffer"];
+                };
+            };
+        };
+    };
     getMyCarSharing: {
         parameters: {
             query?: never;
@@ -7930,6 +8349,122 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CarOwner"];
+                };
+            };
+        };
+    };
+    listReceivedCarPriceOffers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarPriceOffer"][];
+                };
+            };
+        };
+    };
+    getReceivedCarPriceOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarPriceOffer"];
+                };
+            };
+        };
+    };
+    acceptReceivedCarPriceOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarPriceAcceptance"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarPriceOffer"];
+                };
+            };
+        };
+    };
+    counterReceivedCarPriceOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarCounterOfferInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarPriceOffer"];
+                };
+            };
+        };
+    };
+    refuseReceivedCarPriceOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarPriceOffer"];
                 };
             };
         };
@@ -8384,6 +8919,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CarOfferDetail"];
+                };
+            };
+        };
+    };
+    offerCarSeatPrice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarPriceOfferInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarPriceOffer"];
                 };
             };
         };

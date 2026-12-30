@@ -3191,6 +3191,156 @@ class TextsEn extends Texts {
   }
 
   @override
+  String get offerMake => 'Offer your own price';
+
+  @override
+  String get offerAsks => 'Owner asks for a seat';
+
+  @override
+  String get offerPrice => 'Your price for a seat, LKR';
+
+  @override
+  String get offerLess => 'Less';
+
+  @override
+  String get offerMore => 'More';
+
+  @override
+  String offerRange(String low, String high) {
+    return 'You can offer between $low and $high for this trip.';
+  }
+
+  @override
+  String offerSeats(String count) {
+    return 'Seats: $count';
+  }
+
+  @override
+  String get offerMessage => 'Message, if you like';
+
+  @override
+  String get offerSeen =>
+      'The owner sees your name and your message, but not your number.';
+
+  @override
+  String get offerHow =>
+      'The owner can accept, refuse or answer with another price. Your seats are booked only when you both agree and you have paid.';
+
+  @override
+  String get offerOpen => 'Until you pay, others can still book these seats.';
+
+  @override
+  String get offerSend => 'Send my offer';
+
+  @override
+  String get offerMine => 'My price offers';
+
+  @override
+  String get offerNone => 'You have not made a price offer yet.';
+
+  @override
+  String get offerReceived => 'Price offers for my trips';
+
+  @override
+  String get offerReceivedNone => 'Nobody has made a price offer yet.';
+
+  @override
+  String offerToAnswer(String count) {
+    return 'Price offers that wait for your answer: $count';
+  }
+
+  @override
+  String get offerTitle => 'Price offer';
+
+  @override
+  String get offerYourTurn => 'Your turn to answer';
+
+  @override
+  String get offerWaiting => 'Waiting for an answer';
+
+  @override
+  String get offerAgreed => 'Price agreed';
+
+  @override
+  String get offerRefused => 'Refused';
+
+  @override
+  String get offerWithdrawn => 'Taken back';
+
+  @override
+  String get offerExpired => 'Ended without an answer or a booking';
+
+  @override
+  String offerUntil(String time) {
+    return 'Answer by $time';
+  }
+
+  @override
+  String offerBookUntil(String time) {
+    return 'Book by $time';
+  }
+
+  @override
+  String get offerFirst => 'First price';
+
+  @override
+  String get offerYou => 'You';
+
+  @override
+  String get offerAccepted => 'Accepted';
+
+  @override
+  String offerEach(String price) {
+    return '$price a seat';
+  }
+
+  @override
+  String offerAccept(String price) {
+    return 'Accept $price a seat';
+  }
+
+  @override
+  String get offerRefuse => 'Refuse';
+
+  @override
+  String get offerRefuseSure => 'Refuse this price? This ends the talks.';
+
+  @override
+  String get offerCounter => 'Answer with another price';
+
+  @override
+  String get offerCounterSend => 'Send this price';
+
+  @override
+  String get offerLastWord =>
+      'No other price is possible now. Accept or refuse.';
+
+  @override
+  String get offerTakeBack => 'Take my offer back';
+
+  @override
+  String get offerTakeBackSure => 'Take your offer back? This ends the talks.';
+
+  @override
+  String get offerChoose => 'Choose seats and pay';
+
+  @override
+  String offerExact(String count) {
+    return 'Seats to choose for the agreed price: $count';
+  }
+
+  @override
+  String get offerOwnerAgreed =>
+      'You both agree. You get a message when the passenger has paid.';
+
+  @override
+  String get offerKept =>
+      'We keep every offer. After payment, the price is fixed.';
+
+  @override
+  String get offerSomebody => 'Passenger';
+
+  @override
   String get errorRidePast => 'The departure is in the past.';
 
   @override
@@ -3423,4 +3573,45 @@ class TextsEn extends Texts {
   @override
   String get errorRidePaid =>
       'Passengers have paid for this trip. Please contact support to cancel it.';
+
+  @override
+  String get errorOfferRange =>
+      'This price is not allowed for this trip. Choose one in the range.';
+
+  @override
+  String get errorOfferExists =>
+      'You already have a price offer for this trip. Look under My price offers.';
+
+  @override
+  String get errorOfferMany =>
+      'You have made too many offers. You can still book at the asked price.';
+
+  @override
+  String get errorOfferSeats =>
+      'This trip does not have so many free seats any more.';
+
+  @override
+  String get errorOfferTurn => 'The other side has to answer first.';
+
+  @override
+  String get errorOfferOver =>
+      'This offer is over. The time has passed, or somebody has closed it.';
+
+  @override
+  String get errorOfferFixed => 'This trip has a fixed price now.';
+
+  @override
+  String get errorOfferBooked =>
+      'You have already booked at this price. Look under My car rides.';
+
+  @override
+  String get errorOfferCount =>
+      'The price was agreed for another number of seats.';
+
+  @override
+  String get errorOfferChanged =>
+      'The offer has changed. Look at the last price again.';
+
+  @override
+  String get errorOfferOwn => 'You cannot make an offer for your own car.';
 }

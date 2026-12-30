@@ -119,13 +119,14 @@ All under `/api/v1/car-sharing`, for admins under `/api/v1/admin/car-sharing`. O
 | Who | Endpoints |
 |---|---|
 | Everyone | `GET /status` (built: is Car Sharing open), `GET /trips` (built: search), `GET /trips/{id}` (built), `GET /owners/{id}`, `GET /follow/{token}` |
-| Passenger | `POST /trips/{id}/offers`, `GET /offers`, `POST /offers/{id}/counter`, `/accept`, `/refuse`, `/withdraw` |
+| Passenger | `POST /trips/{id}/offers`, `GET /offers`, `GET /offers/{id}`, `POST /offers/{id}/counter`, `/accept`, `/refuse`, `/withdraw` (built) |
+| Owner | `GET /owner/offers`, `GET /owner/offers/{id}`, `POST /owner/offers/{id}/counter`, `/accept`, `/refuse` (built) |
 | Passenger | `GET` and `POST /bookings`, `GET /bookings/{id}`, `POST /bookings/{id}/cancel` (built, for unpaid bookings), `/share-links`, `/review`. Paying uses the shared `POST /api/v1/payments/initialize` with `service: CAR_SHARING` (built) |
 | Passenger | `GET` and `PUT /emergency-contact`, `POST /trips/{id}/sos`, `POST /reports`, `PUT` and `DELETE /blocks/{userId}` |
 | Owner | `GET /owner`, `POST /owner/submit`, `PUT /emergency-contact`, `POST /cars/{vehicleId}/submit` (built). The person, licence, bank account and car use the endpoints of companies, drivers and vehicles |
 | Owner | `GET` and `POST /owner/trips`, `GET` and `PUT /owner/trips/{id}`, `POST /owner/trips/{id}/publish`, `/unpublish`, `/cancel`, `PUT /owner/trips/{id}/price`, `/seats`, `/passengers`, `GET /owner/trip-choices` (built) |
 | Owner | `GET` and `POST /owner/plans`, `GET` and `PUT /owner/plans/{id}`, `POST /owner/plans/{id}/end` (built) |
-| Owner | `POST /owner/trips/{id}/start`, `/complete`, `/positions`, `/scan`, `/owner/offers`, `/owner/earnings`, `/owner/payouts` |
+| Owner | `POST /owner/trips/{id}/start`, `/complete`, `/positions`, `/scan`, `/owner/earnings`, `/owner/payouts` |
 | Admin | `/opening`, `/approvals` and `/approvals/{id}/end`, `/owners` and `/cars` with `/{id}` and `/{id}/decision` (built), `/trips`, `/bookings`, `/offers`, `/reports`, `/sos` |
 | Admin | Prices and commission use the shared business rules page (built). Refunds and payouts use the shared admin endpoints with the service as a filter |
 
@@ -139,7 +140,7 @@ Live positions reach passengers over the shared WebSocket.
 | 2 Registration and checks | Approvals and opening, owner, cars, admin approval | Owner and admin | **Done**, website and Android app |
 | 3 Trips and search | Create, repeat, return trip, search by place and date | Owner and passenger | **Done**, website and Android app |
 | 4 Seats and booking | Seat hold, booking, tickets, expiry | Passenger and owner | **Done** with a test payment, website and Android app |
-| 5 Negotiation and prices | Offers, answers, history | Passenger and owner | After phase 4 |
+| 5 Negotiation and prices | Offers, answers, history | Passenger and owner | **Done**, website and Android app |
 | 6 Payment and payouts | Real payments, refunds, earnings, statements | All | After main phase 12 |
 | 7 Maps and tracking | Live position, family link, SOS | Passenger and owner | After main phase 14 |
 | 8 Dashboards | Earnings, reviews, history | Passenger and owner | After phases 5 to 7 |
@@ -150,7 +151,6 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 
 ### Left out of phase 4 on purpose
 
-- Price offers come with phase 5. Until then a booking costs the price that the owner asks.
 - A paid booking cannot be cancelled, and an owner cannot cancel a trip with paid seats. Both come with phase 6, together with commission and earnings. Money that arrives after the seats are gone already goes back by itself.
 - Tickets are issued but not scanned yet. That comes with starting a trip (phase 7).
 - The owner and the passenger see each other's phone number after payment. There is no chat, and nobody can block another person yet.
@@ -160,3 +160,12 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 - Passengers cannot ask for another pickup place yet. The longest detour is stored, but nothing uses it.
 - No photos of the owner and the car, no owner page with reviews, no overview of the cheapest price of each day.
 - Starting and finishing a trip comes with tracking (phase 7), a list of trips for admins with phase 9.
+
+### How price offers work
+
+- An offer names a number of seats and a price for each. The passenger picks the exact seats when paying, and only that many.
+- Accepting names the price that the person saw. If the other side changed it in the meantime, the server refuses.
+- An offer ends by itself when the time to answer is over or when the trip is cancelled. A passenger can have 10 open offers and make 3 for one trip.
+- The other side gets an SMS for every step. SMS is pending until a provider is set up.
+- An owner sees "Passenger" instead of a name when the passenger has not given a name yet.
+- Blocking a person and the admin's list of offers are not built yet. They come with phases 8 and 9.

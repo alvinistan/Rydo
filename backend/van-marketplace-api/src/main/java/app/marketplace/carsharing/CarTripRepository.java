@@ -101,9 +101,9 @@ class CarTripRepository {
                 s -> new StopView(s.id, names.get(s.locationId).name(), s.allowsPickup, s.allowsDropoff, s.plannedAt), Collectors.toList())));
     }
 
-    /** Also bookings that ended without a payment, because they still name the stops of the trip. */
-    boolean hasBookings(UUID tripId) {
-        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM cs_bookings WHERE trip_id = ?)").param(tripId).query(Boolean.class).single();
+    /** Also by bookings and offers that have ended, because they still point to the trip. */
+    boolean isAskedFor(UUID tripId) {
+        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM cs_bookings WHERE trip_id = :trip) OR EXISTS (SELECT 1 FROM cs_offers WHERE trip_id = :trip)").param("trip", tripId).query(Boolean.class).single();
     }
 
     List<Seat> seats(UUID tripId) {

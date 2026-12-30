@@ -11,35 +11,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.JsonPath;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
-import java.util.stream.Collectors;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationContext;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.test.web.servlet.ResultActions;
 
 /** Seats in a shared car, from choosing them to the ticket, with everything that can go wrong with the payment. */
-class CarBookingsTest extends CarTripSteps {
-
-    private static final String BOOKINGS = "/api/v1/car-sharing/bookings";
-
-    @Autowired
-    ApplicationContext context;
-
-    private String trip;
-    private Person passenger;
-
-    @BeforeEach
-    void aTripOnSale() throws Exception {
-        trip = draft(3, 3);
-        publish(trip).andExpect(status().isOk());
-        passenger = person("PASSENGER");
-    }
+class CarBookingsTest extends CarBookingSteps {
 
     @Test
     void aPaidBookingGetsItsSeatsAndOneTicket() throws Exception {
@@ -219,62 +197,5 @@ class CarBookingsTest extends CarTripSteps {
         trip(trip).andExpect(jsonPath("$.departsAt").value(at(6).toString())).andExpect(jsonPath("$.status").value("PUBLISHED"));
         assertThat(jdbc.sql("SELECT count(*) FROM cs_trips WHERE plan_id = ?::uuid AND departs_at = ?::timestamptz").params(plan, at(13).plusSeconds(7200).toString())
                 .query(Integer.class).single()).isEqualTo(1);
-    }
-
-    // ---- steps
-
-    private static String key() {
-        return UUID.randomUUID().toString();
-    }
-
-    /** 0 is Colombo, 1 Vavuniya and 2 Jaffna. */
-    private String stop(int number) {
-        return jdbc.sql("SELECT id::text FROM cs_trip_stops WHERE trip_id = ?::uuid ORDER BY stop_no OFFSET ? LIMIT 1").params(trip, number).query(String.class).single();
-    }
-
-    private String input(int price, int... seats) {
-        return """
-                {"tripId": "%s", "pickupStopId": "%s", "dropoffStopId": "%s", "seatPrice": %d, "allWomen": false, "passengers": [%s]}"""
-                .formatted(trip, stop(0), stop(2), price, Arrays.stream(seats).mapToObj("""
-                        {"seatNo": %1$d, "fullName": "Passenger %1$d", "phone": "+9477123450%1$d"}"""::formatted).collect(Collectors.joining(",")));
-    }
-
-    private ResultActions send(Person person, String key, String body) throws Exception {
-        return as(person, post(BOOKINGS).header("Idempotency-Key", key).content(body));
-    }
-
-    private ResultActions book(Person person, String key, int... seats) throws Exception {
-        return send(person, key, input(4500, seats));
-    }
-
-    private String held(Person person, int... seats) throws Exception {
-        return id(book(person, key(), seats).andExpect(status().isCreated()));
-    }
-
-    private ResultActions booking(Person person, String id) throws Exception {
-        return as(person, get(BOOKINGS + "/" + id));
-    }
-
-    private static String payFor(String booking) {
-        return "{\"bookingId\": \"%s\", \"service\": \"CAR_SHARING\"}".formatted(booking);
-    }
-
-    private String pay(Person person, String booking) throws Exception {
-        return id(as(person, post("/api/v1/payments/initialize").content(payFor(booking))).andExpect(status().isOk()));
-    }
-
-    private ResultActions finish(Person person, String payment, boolean paid) throws Exception {
-        return as(person, post("/api/v1/payments/" + payment + "/test-result").content("{\"paid\": %s}".formatted(paid)));
-    }
-
-    private static String id(ResultActions answer) throws Exception {
-        return JsonPath.read(answer.andReturn().getResponse().getContentAsString(), "$.id");
-    }
-
-    /** The database keeps the end of the hold as it was promised, so its guard sleeps for a moment. */
-    private void runOut(String booking) {
-        jdbc.sql("ALTER TABLE cs_bookings DISABLE TRIGGER cs_booking_checked").update();
-        jdbc.sql("UPDATE cs_bookings SET hold_expires_at = now() - interval '1 second' WHERE id = ?::uuid").param(booking).update();
-        jdbc.sql("ALTER TABLE cs_bookings ENABLE TRIGGER cs_booking_checked").update();
     }
 }

@@ -3,6 +3,7 @@ import { useDates, usePlaceName, Waiting } from "@marketplace/web-core";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { OffersToAnswer } from "./price-offers-page";
 import { groupRides, problems, type Plan, type Ride } from "./rides";
 import { useCarSharingOpen, usePlans, useRides } from "./use-rides";
 
@@ -23,6 +24,7 @@ export function MyRidesPage() {
         </Button>
       </div>
       {open.data === false && <p className="rounded-2xl bg-orange/10 p-4 text-orange-text">{t("rideClosedOwner")}</p>}
+      <OffersToAnswer />
       {coming.length + finished.length + plans.data.length === 0 && <p className="text-muted">{t("rideNone")}</p>}
       {coming.length > 0 && (
         <Group title={t("tripComing")}>
@@ -45,6 +47,9 @@ export function MyRidesPage() {
           ))}
         </Group>
       )}
+      <Link to="/share-your-car/offers" className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
+        {t("offerReceived")}
+      </Link>
       <Link to="/share-your-car" className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
         {t("shareMyCars")}
       </Link>

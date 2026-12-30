@@ -35,6 +35,7 @@ class CarTrips {
     private final CarTripRepository trips;
     private final CarTripWriter writer;
     private final CarBookings bookings;
+    private final CarPriceOffers offers;
     private final Owners owners;
     private final Drivers drivers;
     private final TripVehicles vehicles;
@@ -42,12 +43,13 @@ class CarTrips {
     private final AuditRecorder audit;
 
     CarTrips(
-            JdbcClient jdbc, CarTripRepository trips, CarTripWriter writer, CarBookings bookings, Owners owners, Drivers drivers, TripVehicles vehicles, Places places,
+            JdbcClient jdbc, CarTripRepository trips, CarTripWriter writer, CarBookings bookings, CarPriceOffers offers, Owners owners, Drivers drivers, TripVehicles vehicles, Places places,
             AuditRecorder audit) {
         this.jdbc = jdbc;
         this.trips = trips;
         this.writer = writer;
         this.bookings = bookings;
+        this.offers = offers;
         this.owners = owners;
         this.drivers = drivers;
         this.vehicles = vehicles;
@@ -121,8 +123,8 @@ class CarTrips {
         var trip = lock(id);
         require(trip.status() == Status.PUBLISHED);
         notPlanned(trip);
-        if (trips.hasBookings(id)) {
-            throw new ApiException(HttpStatus.CONFLICT, "TRIP_HAS_BOOKINGS", "Passengers have already booked this trip.");
+        if (trips.isAskedFor(id)) {
+            throw new ApiException(HttpStatus.CONFLICT, "TRIP_HAS_BOOKINGS", "Passengers have already booked this trip or made an offer for it.");
         }
         writer.move(trip, Status.DRAFT);
         log(id, "UNPUBLISH");
@@ -139,6 +141,7 @@ class CarTrips {
         }
         bookings.endUnpaid(id);
         writer.move(trip, Status.CANCELLED);
+        offers.endAll(id);
         log(id, "CANCEL");
         return get(id);
     }

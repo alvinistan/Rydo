@@ -7,6 +7,7 @@ import '../share/parts.dart';
 import 'data.dart';
 import 'draft.dart';
 import 'parts.dart';
+import 'price_screens.dart' show OffersToAnswer;
 import 'words.dart';
 
 class MyRidesScreen extends ConsumerWidget {
@@ -20,6 +21,7 @@ class MyRidesScreen extends ConsumerWidget {
       children: [
         if (ref.watch(carSharingOpenProvider).value == false) Warning(texts.rideClosedOwner),
         FilledButton.icon(onPressed: () => context.push('/share/trips/new'), icon: const Icon(Icons.add), label: Text(texts.rideNew)),
+        const OffersToAnswer(),
         Loaded(ref.watch(ridesProvider), retry: () => ref.invalidate(ridesProvider), explain: rideErrorText, builder: (mine) => _list(texts, mine)),
       ],
     );

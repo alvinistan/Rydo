@@ -2,6 +2,7 @@ package app.marketplace.carsharing.domain;
 
 import app.marketplace.common.error.ApiException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.Instant;
 import org.springframework.http.HttpStatus;
@@ -15,7 +16,7 @@ import org.springframework.http.HttpStatus;
 public record Negotiation(Status status, BigDecimal seatPrice, int counterOffers, Instant validUntil) {
 
     /** SENT waits for the owner, COUNTERED for the passenger. The others are final, except that ACCEPTED can be withdrawn. */
-    public enum Status { SENT, COUNTERED, ACCEPTED, REFUSED, WITHDRAWN }
+    public enum Status { SENT, COUNTERED, ACCEPTED, REFUSED, WITHDRAWN, EXPIRED }
 
     public enum Side { PASSENGER, OWNER }
 
@@ -35,13 +36,22 @@ public record Negotiation(Status status, BigDecimal seatPrice, int counterOffers
             Duration timeToAnswer,
             Instant departure) {
 
-        private void checkPrice(BigDecimal price) {
+        /** The lowest offer that this trip takes, or null when its price is fixed. */
+        public BigDecimal lowestOffer() {
             if (!enabled) {
-                throw refused("NEGOTIATION_CLOSED", "This trip has a fixed price.");
+                return null;
             }
-            var lowest = askedPrice.multiply(lowestOfferPercent).movePointLeft(2);
+            var lowest = askedPrice.multiply(lowestOfferPercent).movePointLeft(2).setScale(2, RoundingMode.CEILING);
             if (lowestPrice != null) {
                 lowest = lowest.max(lowestPrice);
+            }
+            return lowest.compareTo(askedPrice) > 0 ? null : lowest;
+        }
+
+        private void checkPrice(BigDecimal price) {
+            var lowest = lowestOffer();
+            if (lowest == null) {
+                throw refused("NEGOTIATION_CLOSED", "This trip has a fixed price.");
             }
             if (price.signum() <= 0 || price.compareTo(askedPrice) > 0 || price.compareTo(lowest) < 0) {
                 throw refused("OFFER_OUT_OF_RANGE", "The offer must be between " + lowest.stripTrailingZeros().toPlainString()
@@ -84,7 +94,7 @@ public record Negotiation(Status status, BigDecimal seatPrice, int counterOffers
 
     /** Only the passenger withdraws, and only until the agreed price is booked. */
     public Negotiation withdraw() {
-        if (status == Status.REFUSED || status == Status.WITHDRAWN) {
+        if (status == Status.REFUSED || status == Status.WITHDRAWN || status == Status.EXPIRED) {
             throw refused("OFFER_CLOSED", "This offer is already closed.");
         }
         return new Negotiation(Status.WITHDRAWN, seatPrice, counterOffers, validUntil);
@@ -94,6 +104,7 @@ public record Negotiation(Status status, BigDecimal seatPrice, int counterOffers
         var waitsFor = switch (status) {
             case SENT -> Side.OWNER;
             case COUNTERED -> Side.PASSENGER;
+            case EXPIRED -> throw refused("OFFER_EXPIRED", "The time to answer has passed.");
             default -> throw refused("OFFER_CLOSED", "This offer is already closed.");
         };
         if (side != waitsFor) {

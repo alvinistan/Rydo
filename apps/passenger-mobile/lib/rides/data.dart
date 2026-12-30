@@ -59,8 +59,7 @@ final carOffersProvider = FutureProvider.autoDispose.family<List<CarOffer>, Sear
 
 final carOfferProvider = FutureProvider.autoDispose.family<CarOfferDetail, String>((ref, id) {
   // Others book at the same time.
-  final timer = Timer(const Duration(seconds: 15), ref.invalidateSelf);
-  ref.onDispose(timer.cancel);
+  _lookAgain(ref);
   return ref.watch(apiProvider).carSharingTrips.getCarOffer(id: id);
 }, retry: (_, _) => null);
 
@@ -80,3 +79,33 @@ final ridePeopleProvider = FutureProvider.autoDispose.family<List<CarTripPasseng
   ref.watch(rideChanges);
   return ref.watch(apiProvider).carSharingBookings.listCarTripPassengers(id: id);
 }, retry: (_, _) => null);
+
+/// Every price offer hangs on this, on both sides.
+final offerChanges = Provider<Object>((ref) {
+  ref.watch(sessionProvider.select((session) => session.value));
+  return Object();
+});
+
+/// The other side answers at any time.
+void _lookAgain(Ref ref) {
+  final timer = Timer(const Duration(seconds: 15), ref.invalidateSelf);
+  ref.onDispose(timer.cancel);
+}
+
+/// The offers for the trips of this owner, or those that this person made as a passenger.
+final priceOffersProvider = FutureProvider.autoDispose.family<List<CarPriceOffer>, bool>((ref, owner) {
+  ref.watch(offerChanges);
+  _lookAgain(ref);
+  final offers = ref.watch(apiProvider).carSharingPriceOffers;
+  return owner ? offers.listReceivedCarPriceOffers() : offers.listMyCarPriceOffers();
+}, retry: (_, _) => null);
+
+final priceOfferProvider = FutureProvider.autoDispose.family<CarPriceOffer, ({String id, bool owner})>((ref, one) {
+  ref.watch(offerChanges);
+  _lookAgain(ref);
+  final offers = ref.watch(apiProvider).carSharingPriceOffers;
+  return one.owner ? offers.getReceivedCarPriceOffer(id: one.id) : offers.getMyCarPriceOffer(id: one.id);
+}, retry: (_, _) => null);
+
+/// Whether the passenger can book at this price now.
+bool isAgreed(CarPriceOffer offer) => offer.status == CarPriceOfferStatus.accepted && offer.bookingId == null;

@@ -6,6 +6,7 @@ import { type SyntheticEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router";
 import { Stops } from "../checkout-page";
+import { isAgreed, type PriceOffer, usePriceOffer } from "./offers";
 import { carBookingErrors, dropoffs, type OfferDetail, pickups } from "./rides";
 import { useCarOffer } from "./use-rides";
 
@@ -20,14 +21,20 @@ export function CarCheckoutPage() {
   const [params] = useSearchParams();
   const { data, error, isFetching, refetch } = useCarOffer(id);
   const me = useQuery({ queryKey: ["me"], queryFn: async ({ signal }) => (await api.GET("/api/v1/me", { signal })).data });
-  if (!data || !me.data) return <Waiting error={isFetching || me.isFetching ? undefined : (error ?? me.error)} retry={() => Promise.all([refetch(), me.refetch()])} own={carBookingErrors} />;
+  const offerId = params.get("offer");
+  const offer = usePriceOffer("passenger", offerId);
+  if (!data || !me.data || (offerId && !offer.data)) {
+    const failed = isFetching || me.isFetching || offer.isFetching ? undefined : (error ?? me.error ?? offer.error);
+    return <Waiting error={failed} retry={() => Promise.all([refetch(), me.refetch(), ...(offerId ? [offer.refetch()] : [])])} own={carBookingErrors} />;
+  }
+  if (offer.data && !isAgreed(offer.data)) return <Navigate to={`/car-offers/${offer.data.id}`} replace />;
   const asked = (params.get("seats") ?? "").split(",").map(Number);
   const seats = data.seats.filter((seat) => asked.includes(seat.seatNo));
   if (seats.length === 0) return <Navigate to={`/cars/${id}?${params}`} replace />;
-  return <Checkout detail={data} seats={seats} me={{ name: me.data.fullName ?? "", phone: me.data.phone ?? "" }} />;
+  return <Checkout detail={data} seats={seats} agreed={offer.data ?? undefined} me={{ name: me.data.fullName ?? "", phone: me.data.phone ?? "" }} />;
 }
 
-function Checkout({ detail, seats, me }: { detail: OfferDetail; seats: OfferDetail["seats"]; me: Traveller }) {
+function Checkout({ detail, seats, agreed, me }: { detail: OfferDetail; seats: OfferDetail["seats"]; agreed: PriceOffer | undefined; me: Traveller }) {
   const { t } = useTranslation();
   const { name } = usePlaceName();
   const go = useNavigate();
@@ -39,7 +46,7 @@ function Checkout({ detail, seats, me }: { detail: OfferDetail; seats: OfferDeta
   const [people, setPeople] = useState<Traveller[]>(() => seats.map((_, i) => (i === 0 ? me : { name: "", phone: "" })));
   const [allWomen, setAllWomen] = useState(false);
   // What this person saw when the page opened. If the owner changes the price now, the server says so.
-  const [price] = useState(detail.offer.seatPrice);
+  const [price] = useState((agreed ?? detail.offer).seatPrice);
   const [checked, setChecked] = useState(false);
   // One key for each version of the form, so that a second click or a lost answer cannot book twice.
   const [key, setKey] = useState(() => crypto.randomUUID());
@@ -54,6 +61,7 @@ function Checkout({ detail, seats, me }: { detail: OfferDetail; seats: OfferDeta
             pickupStopId: on,
             dropoffStopId: off,
             seatPrice: price,
+            ...(agreed && { offerId: agreed.id }),
             allWomen,
             passengers: seats.map((seat, i) => ({ seatNo: seat.seatNo, fullName: people[i]?.name.trim() ?? "", phone: parseMobileNumber(people[i]?.phone ?? "") ?? "" })),
           },
