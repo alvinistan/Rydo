@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Regenerates erd.md, data-dictionary.md and ../architecture/modules.md.
 
-Usage: python3 generate_docs.py "dbname=<database with schema.sql loaded>"
+Usage: python3 generate_docs.py "dbname=<database with schema.sql and car-sharing.sql loaded>"
 
 It fails if a table has no owning module, a table has no comment, modules
 depend on each other in a circle, or a foreign key crosses into a module that
@@ -54,6 +54,7 @@ AREAS = [
     ("Vehicle catalogue and vehicles", ["vehiclecatalog", "vehicles", "vehicleverification"]),
     ("Places, trips and schedules", ["locations", "routes", "scheduledservices", "trips"]),
     ("Inventory and bookings", ["businessrules", "inventory", "bookings", "pricing", "privatehire"]),
+    ("Car Sharing", ["carsharing"]),
     ("Money", ["payments", "refunds", "commissions", "settlements"]),
     ("Tickets, tracking and reviews", ["tickets", "tracking", "reviews", "support"]),
     ("Platform", ["common", "notifications", "audit", "admin"]),
