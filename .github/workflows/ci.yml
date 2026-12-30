@@ -44,7 +44,7 @@ jobs:
       - name: Build and test the backend
         working-directory: backend/van-marketplace-api
         run: mvn --batch-mode --no-transfer-progress verify
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: backend
           path: backend/van-marketplace-api/target/*.jar
@@ -95,7 +95,7 @@ jobs:
         env:
           DATABASE_URL: jdbc:postgresql://localhost:5432/marketplace_test
         run: pnpm test:e2e
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
@@ -144,7 +144,7 @@ jobs:
             rm -rf "apps/$app-mobile/build"
           done
           df -h /
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: android-debug
           path: "*-debug.apk"
