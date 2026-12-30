@@ -14,9 +14,13 @@ String errorText(Texts texts, Object error) {
     'FILE_TYPE_REFUSED' || 'FILE_DAMAGED' => texts.errorFileType,
     'CONTENT_TOO_LARGE' || 'PAYLOAD_TOO_LARGE' => texts.errorFileLarge,
     'EXPIRY_NEEDED' || 'DOCUMENT_EXPIRED' => texts.errorEndDate,
-    'DOCUMENTS_MISSING' => texts.errorPapersMissing,
+    'DOCUMENTS_MISSING' || 'BANK_PROOF_MISSING' => texts.errorPapersMissing,
     'LICENCE_IN_USE' => texts.errorLicenceUsed,
-    'DRIVER_LOCKED' => texts.errorLocked,
+    'DRIVER_LOCKED' || 'COMPANY_LOCKED' || 'VEHICLE_LOCKED' => texts.errorLocked,
+    'DRIVER_HAS_COMPANY' => texts.errorDriverTaken,
+    'REGISTRATION_IN_USE' => texts.errorPlateUsed,
+    'REGISTRATION_NUMBER_WRONG' => texts.errorPlate,
+    'BANK_ACCOUNT_WAITING' => texts.errorBankWaiting,
     _ => texts.errorBody,
   };
 }

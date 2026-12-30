@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { read, target, toArb } from "./generate-arb.mjs";
+import { read, readMobile, target, toArb } from "./generate-arb.mjs";
 
 const scripts = { ta: /\p{Script=Tamil}/u, si: /\p{Script=Sinhala}/u };
 const placeholders = (text) => (text.match(/\{\w+\}/g) ?? []).sort();
@@ -25,6 +25,6 @@ test("no text is in two files", () => {
 
 test("the generated mobile files are up to date (run pnpm generate:l10n)", () => {
   for (const language of ["en", "ta", "si"]) {
-    assert.equal(readFileSync(new URL(`app_${language}.arb`, target), "utf8"), toArb(language, read(language)));
+    assert.equal(readFileSync(new URL(`app_${language}.arb`, target), "utf8"), toArb(language, readMobile(language)));
   }
 });

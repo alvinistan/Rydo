@@ -17,6 +17,9 @@ export function toArb(language, messages) {
   return `${JSON.stringify(arb, null, 2)}\n`;
 }
 
+/** The mobile apps also register car owners, who enter the same details as companies. */
+export const readMobile = (language) => ({ ...read(language), ...read(`owner.${language}`), ...read(`car-sharing.${language}`) });
+
 export function read(language) {
   return JSON.parse(readFileSync(new URL(`${language}.json`, source), "utf8"));
 }
@@ -24,6 +27,6 @@ export function read(language) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   mkdirSync(target, { recursive: true });
   for (const language of ["en", "ta", "si"]) {
-    writeFileSync(new URL(`app_${language}.arb`, target), toArb(language, read(language)));
+    writeFileSync(new URL(`app_${language}.arb`, target), toArb(language, readMobile(language)));
   }
 }

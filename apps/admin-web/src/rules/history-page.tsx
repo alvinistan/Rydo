@@ -61,7 +61,7 @@ export function RulesHistoryPage() {
               return (
                 <tr key={rule.id}>
                   <td className={cn(cell, "font-semibold")}>{name}</td>
-                  <td className={cell}>{describe(rule.key, rule.value, t as Translate, i18n.language)}</td>
+                  <td className={cell}>{describe(rule.key, rule.value, t as unknown as Translate, i18n.language)}</td>
                   <td className={cell}>{t(rule.productType ? (products[rule.productType] ?? "scopeEveryone") : "scopeEveryone")}</td>
                   <td className={cell}>{date.format(new Date(rule.startsAt))}</td>
                   <td className={cn(cell, "font-semibold", colours[rule.status])}>{t(statuses[rule.status])}</td>

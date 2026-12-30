@@ -381,5 +381,644 @@
   "errorSeatTaken": "One of these seats is not free any more. Choose another seat.",
   "errorTripGone": "This trip cannot be booked any more. Look for another van.",
   "errorManyUnpaid": "You have other bookings that are not paid. Pay or give them up first.",
-  "errorPassengers": "Enter a number from 1 to 20."
+  "errorPassengers": "Enter a number from 1 to 20.",
+  "fileOpen": "Open full size",
+  "fileFailed": "The file cannot be shown.",
+  "ownDashboard": "Dashboard",
+  "ownRegistration": "My registration",
+  "ownBank": "Bank account",
+  "ownVehicles": "Vehicles",
+  "ownDrivers": "Drivers",
+  "ownHello": "Welcome, {name}",
+  "@ownHello": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ownTodo": "Needs you today",
+  "ownTodoNone": "Nothing is waiting for you.",
+  "ownTodoStart": "Register your company or van",
+  "ownTodoCompany": "Complete your registration",
+  "ownTodoBank": "Add a bank account for your earnings",
+  "ownTodoFirstVehicle": "Add your first vehicle",
+  "ownTodoVehicle": "{vehicle}: complete it and send it for checking",
+  "@ownTodoVehicle": {
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      }
+    }
+  },
+  "ownTodoPaper": "{vehicle}: {paper} ends on {date}",
+  "@ownTodoPaper": {
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      },
+      "paper": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ownTodoDriver": "{vehicle} has no driver",
+  "@ownTodoDriver": {
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      }
+    }
+  },
+  "ownOpen": "Open",
+  "ownRegisterTitle": "Register your company or van",
+  "ownDetails": "Your details",
+  "ownWho": "Who owns the vehicles?",
+  "ownPrivate": "I do, as a person",
+  "ownBusiness": "A registered business",
+  "ownNameHint": "Full name as on the identity card",
+  "ownBusinessName": "Business name",
+  "ownBusinessNumber": "Business registration number",
+  "ownIdentityNumber": "Identity card number",
+  "ownAddress": "Address",
+  "ownTown": "Town",
+  "ownPhone": "Phone",
+  "ownPapers": "Papers we need",
+  "docIdentityFront": "Identity card, front",
+  "docIdentityBack": "Identity card, back",
+  "docBusiness": "Business registration",
+  "docAddress": "Proof of address, not older than 3 months",
+  "docBankProof": "Bank book or statement",
+  "ownOneAccount": "One company account",
+  "ownOneAccountHelp": "Add as many vans as you have. Each van gets its own driver, login and schedule. All earnings go to one company bank account.",
+  "ownChecking": "We are checking your registration. You can add vans and drivers meanwhile.",
+  "ownFromUs": "Message from us",
+  "ownBankTitle": "Where we send your earnings",
+  "ownBankName": "Bank",
+  "ownBankChoose": "Choose the bank",
+  "ownBranch": "Branch",
+  "ownBranchCode": "Branch code, 3 digits",
+  "ownAccountNumber": "Account number",
+  "ownHolder": "Name on the account",
+  "ownHolderHint": "The account must be in your name or your company name.",
+  "ownPayouts": "Payouts",
+  "ownPayoutsHelp": "No money is sent to an account that is not approved. Payouts start together with trips.",
+  "ownBankChange": "If you change it later",
+  "ownBankChangeHelp": "We send you an SMS and check the new account first. Until then, payouts go to the old one.",
+  "ownBankEnding": "{bank}, ending {digits}",
+  "@ownBankEnding": {
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      },
+      "digits": {
+        "type": "String"
+      }
+    }
+  },
+  "ownVehicleAdd": "Add a vehicle",
+  "ownVehicleNone": "No vehicles yet.",
+  "ownSeatsVerified": "{count} verified seats",
+  "@ownSeatsVerified": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ownSeatsNotVerified": "Seats not verified yet",
+  "ownDriverIs": "Driver: {name}",
+  "@ownDriverIs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ownNoDriver": "No driver yet",
+  "ownBrand": "Brand",
+  "ownModel": "Model",
+  "ownVariant": "Model code",
+  "ownChoose": "Choose",
+  "ownYear": "Year",
+  "ownPlate": "Registration number",
+  "ownSeats": "Passenger seats on the registration",
+  "ownSeatsHint": "Do not count the driver. The model does not tell us the seats, so we read them from your registration.",
+  "ownAc": "Air conditioned",
+  "ownLuggage": "Large bags that fit",
+  "ownColour": "Colour",
+  "ownFeatures": "Features",
+  "ownEdit": "Edit details",
+  "ownCancel": "Cancel",
+  "ownVehicleDetails": "Details",
+  "ownWhoDrives": "Who drives this van?",
+  "ownMainDriver": "Main driver since {date}",
+  "@ownMainDriver": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ownBackupDriver": "Backup driver since {date}",
+  "@ownBackupDriver": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ownFromDate": "From {date}",
+  "@ownFromDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ownEarlierDrivers": "Earlier drivers",
+  "ownDates": "{from} to {until}",
+  "@ownDates": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "ownDriver": "Driver",
+  "ownFirstDay": "From",
+  "ownSetMain": "Make main driver",
+  "ownSetBackup": "Add as backup driver",
+  "ownEnd": "End",
+  "ownAddDriverFirst": "Add a driver first.",
+  "ownVehiclePapers": "Papers",
+  "docRegistration": "Registration",
+  "docInsurance": "Insurance",
+  "docRevenue": "Revenue licence",
+  "docFitness": "Fitness certificate",
+  "docPermit": "Passenger permit",
+  "ownPhotos": "Photos",
+  "viewFront": "Front",
+  "viewBack": "Back",
+  "viewLeft": "Left side",
+  "viewRight": "Right side",
+  "viewInsideFront": "Inside, front",
+  "viewInsideSeats": "Inside, seats",
+  "ownPassengerSeats": "Passenger seats",
+  "ownDeclared": "You declared",
+  "ownOnRegistration": "On the registration",
+  "ownConfirmed": "Confirmed by us",
+  "ownNotYet": "Not yet",
+  "ownSeatLimit": "You can never sell more than the confirmed number.",
+  "ownLayout": "Seat layout",
+  "ownLayoutHelp": "Tap a seat to change it",
+  "ownLayoutMove": "Move seats",
+  "ownLayoutMoveHelp": "Tap a seat to take it out, and an empty place to put one in.",
+  "ownLayoutDone": "Finish moving",
+  "seatNormal": "Normal",
+  "seatLadies": "Ladies",
+  "seatClosed": "Closed",
+  "seatDriver": "Driver",
+  "seatEmpty": "Empty place, row {row}, place {column}",
+  "@seatEmpty": {
+    "placeholders": {
+      "row": {
+        "type": "String"
+      },
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "seatName": "Seat {label}, {kind}",
+  "@seatName": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "ownLayoutSum": "{count} seats on sale, {ladies} for ladies",
+  "@ownLayoutSum": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "ladies": {
+        "type": "String"
+      }
+    }
+  },
+  "ownLayoutSave": "Save layout",
+  "ownPhotosMissing": "{count} photos are still missing.",
+  "@ownPhotosMissing": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ownInUse": "In use",
+  "ownNotInUse": "Not available",
+  "ownPause": "Take out of use for now",
+  "ownUseAgain": "Use again",
+  "ownRetire": "I sold this vehicle",
+  "ownRetireSure": "Remove {vehicle} from your company? Its history is kept.",
+  "@ownRetireSure": {
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      }
+    }
+  },
+  "ownRemove": "Remove",
+  "ownVehicleChecking": "We are checking this vehicle. You can publish trips after we confirm the seats.",
+  "ownRenewal": "New papers are being checked",
+  "ownDriverList": "One driver account for each van",
+  "ownDriverNone": "No drivers yet.",
+  "ownDriverYou": "{name} (you)",
+  "@ownDriverYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ownVan": "Van",
+  "ownLicence": "Licence",
+  "ownState": "State",
+  "ownNone": "None",
+  "ownInvited": "Invited",
+  "ownCanDrive": "Can drive",
+  "ownCannotDrive": "Cannot drive yet",
+  "ownAway": "Away",
+  "ownLeft": "Left the company",
+  "ownDriverAdd": "Add a driver",
+  "ownInvite": "Send an invitation by SMS",
+  "ownInviteHelp": "The driver signs in on their own phone and sends their licence. Drivers see trips and passengers, not the company’s money.",
+  "ownIDrive": "I drive myself",
+  "ownIDriveHelp": "Add yourself with your own number and send your licence here.",
+  "ownLeaveAdd": "Add days off",
+  "ownLeaveFrom": "First day",
+  "ownLeaveTo": "Last day",
+  "ownDriverRemove": "Remove driver",
+  "ownDriverRemoveSure": "Remove {name}? They can then work for another company.",
+  "@ownDriverRemoveSure": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ownManage": "Manage",
+  "errorNeeded": "Please fill this in.",
+  "errorIdentity": "Enter 12 digits, or 9 digits and V or X.",
+  "errorDigits": "Enter only digits.",
+  "errorPlate": "Enter the number as on the plate, for example PA-1234.",
+  "errorPlateUsed": "This vehicle is registered already. If it is yours, contact support.",
+  "errorYear": "Enter a year between 1950 and next year.",
+  "errorSeats": "Enter a number from 1 to 60.",
+  "errorDriverTaken": "This number is already a driver, here or at another company.",
+  "errorDriverBusy": "This driver is the main driver of another vehicle at that time.",
+  "errorDriverUnavailable": "This driver is suspended or has left.",
+  "errorDates": "Check the two dates.",
+  "errorLeave": "The driver is away on some of these days already.",
+  "errorPicture": "This picture cannot be read. Try another one.",
+  "errorBankWaiting": "We are still checking your last bank account.",
+  "errorCompanySuspended": "This company is suspended. Please contact support.",
+  "errorManySeats": "There are more seats than this vehicle may have.",
+  "ownAddVans": "You are registered to share a car. To offer vans too, edit your details, add your address and send its proof. We then check your registration again.",
+  "tripSchedules": "Trip schedules",
+  "tripTrips": "Trips",
+  "tripReturnTrips": "Return trips",
+  "tripNew": "Create a return trip",
+  "tripWhere": "Where and when",
+  "tripFrom": "From",
+  "tripTo": "To",
+  "tripDate": "Date",
+  "tripLeaves": "Leaves at",
+  "tripArrives": "Arrives at",
+  "tripEstimate": "Arrives about {time}. {distance} km by road. Enter a time if you know it better.",
+  "@tripEstimate": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "tripEditStops": "Edit stops",
+  "tripPickup": "Pickup",
+  "tripDropoff": "Drop-off",
+  "tripPickupAt": "Pickup: {place}, {time}",
+  "@tripPickupAt": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tripDropoffAt": "Drop-off: {place}, {time}",
+  "@tripDropoffAt": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tripStopKind": "Passengers",
+  "tripPlace": "Place",
+  "tripTime": "Time",
+  "tripAddPickup": "Add a pickup",
+  "tripAddDropoff": "Add a drop-off",
+  "tripPlainStops": "Only start and end",
+  "tripOwnStop": "Add your own stop, such as your office",
+  "tripOwnStopName": "Name of the stop",
+  "tripOwnStopSave": "Save stop",
+  "tripOwnStopSaved": "Saved. You can choose it as a place now.",
+  "tripSell": "Where do you want to sell it?",
+  "tripBoth": "Both sections",
+  "tripBothHelp": "The first confirmed booking decides: seats or the full van",
+  "tripSeatsOnly": "Seat Reservation only",
+  "tripSeatsOnlyHelp": "Passengers share the van",
+  "tripFullVan": "Full van",
+  "tripFullVanOnly": "Full Van Hire only",
+  "tripFullVanHelp": "One group takes the van",
+  "tripSeatPrice": "Price for a seat, LKR",
+  "tripVanPrice": "Price for the full van, LKR",
+  "tripTransfers": "Passengers from other companies can be moved to this trip",
+  "tripNote": "Note for passengers",
+  "tripWhichVan": "Which van?",
+  "tripTimesFirst": "Choose the places, the date and the time first.",
+  "tripVanSeats": "{vehicle}, {count} seats",
+  "@tripVanSeats": {
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tripDriverFree": "Driver: {name}, free at that time",
+  "@tripDriverFree": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tripVanNotApproved": "Not approved yet, or not in use",
+  "tripVanPapers": "A paper ends before the trip does",
+  "tripDriverNotApproved": "Not approved yet",
+  "tripDriverLicence": "The licence ends before the trip does",
+  "tripBusy": "Has another trip at that time",
+  "tripPreview": "What passengers see",
+  "tripSeats": "Seats",
+  "tripSeat": "Seat",
+  "tripIfAll": "If all seats sell",
+  "tripIfVan": "If the van is hired",
+  "tripCommission": "Our commission, {percent}%",
+  "@tripCommission": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "tripYouGet": "You get",
+  "tripPublish": "Publish trip",
+  "tripSave": "Save for later",
+  "tripSavedOnly": "The trip is saved as a draft, but it is not on sale.",
+  "tripComing": "Coming up",
+  "tripOnRoad": "On the road",
+  "tripFinished": "Finished",
+  "tripCancelled": "Cancelled",
+  "tripPaused": "Paused",
+  "tripDraft": "Draft",
+  "tripSoldOut": "Sold out",
+  "tripNone": "No trips here.",
+  "tripLeavesColumn": "Leaves",
+  "tripRoute": "Route",
+  "tripSeatsSold": "Seats sold",
+  "tripSold": "{sold} of {count}",
+  "@tripSold": {
+    "placeholders": {
+      "sold": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tripType": "Type",
+  "tripNext": "Next trips",
+  "tripAll": "All trips",
+  "tripEmpty": "Returning empty?",
+  "tripEmptyHelp": "Publish the way back and sell the seats.",
+  "tripDetails": "Trip",
+  "tripReference": "Reference",
+  "tripStops": "Stops",
+  "tripDraftHelp": "Nobody sees this trip yet, and the van is not reserved.",
+  "tripContinue": "Continue and publish",
+  "tripChange": "Change this trip",
+  "tripUnpublish": "Take off sale and change",
+  "tripCancel": "Cancel trip",
+  "tripCancelSure": "Cancel this trip for good?",
+  "tripReason": "Reason",
+  "tripOtherDriver": "Another driver",
+  "tripReplace": "Replace driver",
+  "tripReplaceHelp": "Both drivers get a message.",
+  "tripSchedulesFrom": "Trip schedules, {from} to {until}",
+  "@tripSchedulesFrom": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "tripScheduleTitle": "Each van has its own schedule",
+  "tripScheduleRules": "What the schedule checks",
+  "tripScheduleRulesHelp": "Two vans can be on the road at the same time. One van, or one driver, cannot have two trips that overlap.",
+  "tripVanAndDriver": "Van and driver",
+  "tripNotOnSale": "Not on sale",
+  "tripDayOff": "Day off",
+  "tripFree": "Free",
+  "ownBack": "Back",
+  "errorLeaveTrip": "The driver has a trip on these days. Give it to another driver first.",
+  "errorAmount": "Enter an amount, for example 4500.",
+  "errorTripVanBusy": "This van has another trip at that time.",
+  "errorTripDriverBusy": "This driver has another trip at that time.",
+  "errorTripDriver": "Choose an approved driver who is free at that time.",
+  "errorTripVan": "This van is not approved, or a paper ends before the trip does.",
+  "errorTripCompany": "Your company must be approved before it can sell trips.",
+  "errorTripTimes": "A trip starts in the future, at most 180 days ahead, and takes at most 36 hours.",
+  "errorTripStops": "Check the stops. The first is a pickup, the last a drop-off, all times are within the trip, and each place comes once.",
+  "errorTripChanged": "This trip has changed. Load the page again.",
+  "errorTripPassengers": "Passengers have booked this trip. It cannot be changed or cancelled here now.",
+  "errorTripSamePlace": "Choose two different places.",
+  "errorTripPlace": "One of the places cannot be used any more.",
+  "errorTripStopExists": "You have a stop with this name in this town already.",
+  "errorTripStopTown": "Choose a town for the stop.",
+  "errorTripChooseVan": "Choose a van.",
+  "errorTripIncomplete": "Something is still missing. Check the marked fields.",
+  "serviceTitle": "Daily services",
+  "serviceAdd": "Add a daily service",
+  "serviceNew": "New daily service",
+  "serviceNone": "You have no daily service yet. Add one if a van drives the same route again and again.",
+  "serviceName": "{from} to {to}, {time}",
+  "@serviceName": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceRunning": "Running",
+  "serviceRunsOn": "Runs on: {days}",
+  "@serviceRunsOn": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceEveryDay": "Every day",
+  "serviceDaysAWeek": "{count} days a week",
+  "@serviceDaysAWeek": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceFirstDay": "First day",
+  "serviceLastDay": "Last day (if there is one)",
+  "serviceUsualVan": "Usual vehicle",
+  "serviceTransfers": "Passengers from other companies can be moved to these trips",
+  "serviceDriverNote": "The main driver of the van drives. When that driver is not free, a backup driver takes the day.",
+  "serviceChangeNote": "Changes apply to days with no bookings. Booked days stay as they are.",
+  "serviceStart": "Start the service",
+  "serviceSave": "Save changes",
+  "serviceSaved": "Saved. The next days follow the new plan.",
+  "servicePause": "Pause the service",
+  "serviceResume": "Start again",
+  "serviceNextDays": "Next days",
+  "serviceNoDays": "No days on sale.",
+  "serviceDay": "Day",
+  "serviceState": "Status",
+  "serviceOpen": "Open",
+  "serviceAsBefore": "As before the change",
+  "serviceVanBusy": "The van has another trip",
+  "serviceNoDriver": "No driver of this van is free",
+  "serviceAllDays": "All {count} days",
+  "@serviceAllDays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceFewerDays": "Fewer days",
+  "serviceTryAgain": "Try the missing days again",
+  "errorServiceDays": "Choose at least one day of the week.",
+  "errorServiceDates": "The last day cannot be in the past or before the first day.",
+  "errorServiceDayFixed": "A trip of a daily service stays on its day. Choose a time on the same day.",
+  "shareCar": "Share your car",
+  "shareTitle": "Going that way anyway? Share your car.",
+  "shareNeeds": "What you need",
+  "shareYou": "You",
+  "shareNeedsYou": "Identity card, licence",
+  "shareYourCar": "Your car",
+  "shareNeedsCar": "Registration, vehicle insurance, revenue licence",
+  "shareForPayouts": "For payouts",
+  "shareNeedsBank": "Your own bank account",
+  "shareWeCheck": "We check every person and car. You can publish trips after we approve both.",
+  "shareSameLogin": "Use the same login as for van bookings.",
+  "shareRegister": "Register as a car owner",
+  "shareStep": "Step {step} of 4",
+  "@shareStep": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "shareAbout": "About you",
+  "shareLicence": "Licence and bank",
+  "shareFeatures": "Car features",
+  "shareEmergency": "Emergency contact",
+  "shareEmergencyHint": "We call this number only in an emergency. Passengers never see it.",
+  "shareIdentity": "Identity card",
+  "shareNextLicence": "Next: licence and bank",
+  "shareNextCar": "Next: your car",
+  "shareNextFeatures": "Next: features",
+  "shareDrivingLicence": "Driving licence and photo",
+  "sharePhotoHint": "Passengers see your photo.",
+  "shareSeats": "Seats, with the driver",
+  "shareSeatsHint": "As on the registration certificate.",
+  "shareMoreCars": "You can add more cars later. Each car is checked on its own.",
+  "shareGears": "Gears",
+  "shareAutomatic": "Automatic",
+  "shareManual": "Manual",
+  "shareStatus": "Your registration",
+  "shareCarOwner": "Car owner",
+  "shareApproved": "You are approved as a car owner.",
+  "shareChecking": "We are checking your registration. We show the result here.",
+  "shareStillNeeded": "Still needed: {parts}",
+  "@shareStillNeeded": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "shareMyCars": "My cars",
+  "shareAddCar": "Add a car",
+  "shareCarPapers": "Papers and photos of the car",
+  "shareSeatsOffered": "{count} seats may be offered on a trip",
+  "@shareSeatsOffered": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "shareInsuranceEnds": "Insurance ends",
+  "shareRevenueEnds": "Revenue licence ends",
+  "shareTripsLater": "Publishing trips is not ready yet.",
+  "shareNoModel": "My model is not here",
+  "shareModelName": "Brand, model and year",
+  "shareModelAsk": "Ask us to add it",
+  "shareModelOpen": "We are checking this. The answer appears here.",
+  "shareModelAdded": "Added. You can choose it in the list now.",
+  "shareModelRefused": "We cannot accept this model."
 }

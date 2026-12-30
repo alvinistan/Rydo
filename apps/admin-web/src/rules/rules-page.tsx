@@ -178,7 +178,7 @@ function RulesForm({ rules, timeZone }: { rules: Rule[]; timeZone: string }) {
               {changes.map(({ key, value }) => (
                 <div key={key} className="border-b border-line pb-3">
                   <dt className="text-sm text-muted">{t(ruleNames[key] ?? "columnRule")}</dt>
-                  <dd className="font-bold">{describe(key, value, t as Translate, i18n.language)}</dd>
+                  <dd className="font-bold">{describe(key, value, t as unknown as Translate, i18n.language)}</dd>
                 </div>
               ))}
             </dl>
