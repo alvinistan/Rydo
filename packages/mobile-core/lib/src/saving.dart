@@ -12,6 +12,9 @@ mixin Saving<W extends ConsumerStatefulWidget> on ConsumerState<W> {
   /// What to load again after a change. Also after an error, because a change can have several steps.
   ProviderOrFamily get changes;
 
+  /// What to say about a failure. A part of the app with its own rules can say more.
+  String explain(Texts texts, Object error) => errorText(texts, error);
+
   /// Whether the work succeeded and this widget is still shown.
   Future<bool> run(Future<void> Function() work) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -23,7 +26,7 @@ mixin Saving<W extends ConsumerStatefulWidget> on ConsumerState<W> {
       await work();
       done = true;
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(errorText(texts, e))));
+      messenger.showSnackBar(SnackBar(content: Text(explain(texts, e))));
     }
     container.invalidate(changes);
     if (mounted) setState(() => busy = false);

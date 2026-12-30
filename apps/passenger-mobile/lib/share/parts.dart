@@ -5,11 +5,12 @@ import 'package:mobile_core/mobile_core.dart';
 
 /// Shows the value once it is loaded. While it loads again, the old one stays, so that nothing typed is lost.
 class Loaded<T> extends StatelessWidget {
-  const Loaded(this.value, {super.key, required this.retry, required this.builder});
+  const Loaded(this.value, {super.key, required this.retry, required this.builder, this.explain = errorText});
 
   final AsyncValue<T> value;
   final VoidCallback retry;
   final Widget Function(T value) builder;
+  final String Function(Texts texts, Object error) explain;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +23,7 @@ class Loaded<T> extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 16,
           children: [
-            Text(errorText(texts, error), textAlign: TextAlign.center),
+            Text(explain(texts, error), textAlign: TextAlign.center),
             OutlinedButton(onPressed: retry, child: Text(texts.tryAgain)),
           ],
         ),

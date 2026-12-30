@@ -107,7 +107,8 @@ class _OverviewState extends ConsumerState<_Overview> with Saving {
         if (vehicles.isEmpty) Text(texts.ownVehicleNone),
         for (final car in vehicles) _Car(registration, car),
         if (company != null) OutlinedButton(onPressed: () => context.push('/share/cars/new'), child: Text(texts.shareAddCar)),
-        Text(texts.shareTripsLater, style: const TextStyle(color: AppColors.muted)),
+        if (vehicles.isNotEmpty && (driver?.joined ?? false))
+          FilledButton(onPressed: () => context.push('/share/trips'), child: Text(texts.rideMine)),
       ],
     );
   }

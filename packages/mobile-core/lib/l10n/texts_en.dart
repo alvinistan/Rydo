@@ -2667,9 +2667,6 @@ class TextsEn extends Texts {
   String get shareRevenueEnds => 'Revenue licence ends';
 
   @override
-  String get shareTripsLater => 'Publishing trips is not ready yet.';
-
-  @override
   String get shareNoModel => 'My model is not here';
 
   @override

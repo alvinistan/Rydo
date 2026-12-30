@@ -2645,9 +2645,6 @@ class TextsSi extends Texts {
   String get shareRevenueEnds => 'ආදායම් බලපත්‍රය අවසන් වන දිනය';
 
   @override
-  String get shareTripsLater => 'ගමන් පළ කිරීම තවම සූදානම් නැත.';
-
-  @override
   String get shareNoModel => 'මගේ මාදිලිය මෙහි නැත';
 
   @override

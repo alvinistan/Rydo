@@ -28,7 +28,7 @@
 | Browser tests with the real backend and database | 29 passed, 1 of them for a move with three passengers and all three answers |
 | Website code | 80 passed |
 | Database design rules | 135 passed for vans, 98 for Car Sharing |
-| Android code | 31 passed, analysis clean. These use a stand-in for the server |
+| Android code | 38 passed together with Car Sharing, analysis clean. These use a stand-in for the server |
 
 The Android screens have not been tried against the real server or on a real phone.
 

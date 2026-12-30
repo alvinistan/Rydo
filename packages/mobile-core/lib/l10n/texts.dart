@@ -4836,12 +4836,6 @@ abstract class Texts {
   /// **'Revenue licence ends'**
   String get shareRevenueEnds;
 
-  /// No description provided for @shareTripsLater.
-  ///
-  /// In en, this message translates to:
-  /// **'Publishing trips is not ready yet.'**
-  String get shareTripsLater;
-
   /// No description provided for @shareNoModel.
   ///
   /// In en, this message translates to:

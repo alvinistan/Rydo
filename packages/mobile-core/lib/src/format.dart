@@ -38,6 +38,9 @@ class Format {
   /// Weekday and day.
   String day(DateTime day) => DateFormat.MMMEd(language).format(day);
 
+  /// The short name of a day of the week. 1 is Monday.
+  String weekday(int number) => DateFormat.E(language).format(DateTime(2024, 1, number));
+
   /// Only the time of a moment.
   String time(DateTime moment) => DateFormat.jm(language).format(there(moment));
 

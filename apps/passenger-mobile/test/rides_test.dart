@@ -1,0 +1,401 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show CheckboxListTile, FilterChip, TextField, TimeOfDay;
+import 'package:mobile_core/mobile_core.dart';
+import 'package:passenger_mobile/main.dart';
+import 'package:passenger_mobile/rides/draft.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+typedef Json = Map<String, Object?>;
+
+const colombo = {'id': 'p1', 'nameEn': 'Colombo', 'nameTa': 'கொழும்பு', 'nameSi': 'කොළඹ'};
+const jaffna = {'id': 'p2', 'nameEn': 'Jaffna', 'nameTa': 'யாழ்ப்பாணம்', 'nameSi': 'යාපනය'};
+const vavuniya = {'id': 'p3', 'nameEn': 'Vavuniya', 'nameTa': 'வவுனியா', 'nameSi': 'වවුනියාව'};
+const places = {'p1': colombo, 'p2': jaffna, 'p3': vavuniya};
+
+/// Keeps the trips of one owner, like the real backend does.
+class FakeBackend implements HttpClientAdapter {
+  bool open = true;
+  final rides = <String, Json>{};
+  final plans = <String, Json>{};
+
+  static DateTime _moment(Object? text) => DateTime.parse(text! as String);
+
+  Json _ride(String id, Json journey, DateTime departs, {String? planId, String status = 'DRAFT'}) {
+    Json stop(String key, Object? place, int minutes, {bool pickup = true, bool dropoff = true}) => {
+      'id': '$id-$key', 'place': places[place], 'at': departs.add(Duration(minutes: minutes)).toUtc().toIso8601String(), 'pickup': pickup, 'dropoff': dropoff,
+    };
+    return rides[id] = {
+      ...journey, 'id': id, 'reference': 'CT-$id', 'status': status, 'from': places[journey['fromId']], 'to': places[journey['toId']],
+      'departsAt': departs.toUtc().toIso8601String(), 'arrivesAt': departs.add(Duration(minutes: journey['minutes']! as int)).toUtc().toIso8601String(),
+      'vehicle': 'Toyota Prius', 'registrationNumber': 'CAB-1234', 'mostSeats': 3, 'commissionPercent': 10, 'planId': ?planId,
+      'stops': [
+        stop('a', journey['fromId'], 0, dropoff: false),
+        for (final (index, other as Json) in (journey['stops']! as List).indexed) stop('$index', other['placeId'], other['minutes']! as int),
+        stop('z', journey['toId'], journey['minutes']! as int, pickup: false),
+      ],
+    };
+  }
+
+  Json _offer(Json ride) => {
+    for (final key in ['id', 'from', 'to', 'seats', 'seatPrice', 'negotiable', 'bags', 'bagKg', 'wishes']) key: ride[key],
+    'owner': 'R. Nathan', 'car': 'Toyota Prius', 'year': 2016, 'airConditioned': true, 'transmission': 'AUTOMATIC', 'largeBags': 2, 'freeSeats': ride['seats'],
+    'pickup': (ride['stops']! as List).first, 'dropoff': (ride['stops']! as List).last,
+  };
+
+  @override
+  Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? body, Future<void>? cancel) async {
+    await body?.drain<void>();
+    final (status, answer) = _answer(options);
+    return ResponseBody.fromString(jsonEncode(answer), status, headers: {
+      Headers.contentTypeHeader: [Headers.jsonContentType],
+    });
+  }
+
+  (int, Object?) _answer(RequestOptions options) {
+    final input = options.data is String ? jsonDecode(options.data as String) as Json : const <String, Object?>{};
+    final path = options.path.replaceFirst('/api/v1', '');
+    final parts = path.split('/');
+    switch ((options.method, path)) {
+      case (_, '/auth/refresh'):
+        return (200, {'next': 'DONE', 'accessToken': 'access', 'refreshToken': 'refresh'});
+      case (_, '/config'):
+        return (200, {'brandName': 'Test Brand', 'languages': ['en', 'ta', 'si'], 'currency': 'LKR', 'timeZone': 'Asia/Colombo'});
+      case (_, '/places'):
+        return (200, [
+          for (final place in places.values) {...place, 'areaEn': 'District', 'type': 'TOWN', 'latitude': 7, 'longitude': 80},
+        ]);
+      case (_, '/places/p1' || '/places/p2' || '/places/p3'):
+        return (200, places[parts.last]);
+      case (_, '/routes/travel'):
+        return (200, {'distanceKm': 396, 'minutes': 475, 'estimated': true});
+      case (_, '/vehicle-catalogue/categories' || '/vehicle-catalogue/features'):
+        return (200, <Object?>[]);
+      case (_, '/car-sharing/status'):
+        return (200, {'open': open});
+      case (_, '/car-sharing/owner/trip-choices'):
+        return (200, {
+          'commissionPercent': 10, 'mostDetourKm': 20,
+          'cars': [
+            {'id': 'c1', 'title': 'Toyota Prius', 'registrationNumber': 'CAB-1234', 'mostSeats': 3},
+            {'id': 'c2', 'title': 'Suzuki Wagon R', 'registrationNumber': 'CAC-5678', 'mostSeats': 2, 'problem': 'CAR_PAPERS_END'},
+          ],
+        });
+      case ('GET', '/car-sharing/owner/trips'):
+        return (200, rides.values.toList());
+      case ('POST', '/car-sharing/owner/trips'):
+        final journey = input['journey']! as Json;
+        return (201, [
+          _ride('r1', journey, _moment(input['departsAt'])),
+          if (input['returnsAt'] case final back?) _ride('r2', {...journey, 'fromId': journey['toId'], 'toId': journey['fromId'], 'stops': <Object?>[]}, _moment(back)),
+        ]);
+      case ('GET', '/car-sharing/owner/plans'):
+        return (200, plans.values.toList());
+      case ('POST' || 'PUT', '/car-sharing/owner/plans' || '/car-sharing/owner/plans/w1'):
+        final journey = input['journey']! as Json;
+        _ride('d1', journey, DateTime.parse('${input['startsOn']}T${input['leaves']}:00+05:30'), planId: 'w1', status: 'PUBLISHED');
+        plans['w1'] = {
+          ...input, 'id': 'w1', 'active': true, 'vehicle': 'Toyota Prius, CAB-1234', 'places': places.values.toList(),
+          'days': [
+            {'date': input['startsOn'], 'tripId': 'd1', 'status': 'PUBLISHED', 'seats': 3},
+            {'date': input['startsOn'], 'problem': 'BUSY'},
+          ],
+        };
+        return (options.method == 'POST' ? 201 : 200, plans['w1']);
+      case ('GET', '/car-sharing/owner/plans/w1'):
+        return (200, plans['w1']);
+      case ('POST', '/car-sharing/owner/plans/w1/end'):
+        plans.clear();
+        return (204, null);
+      case ('GET', '/car-sharing/trips'):
+        if (!open) return (409, {'code': 'CAR_SHARING_CLOSED'});
+        return (200, [for (final ride in rides.values) if (ride['status'] == 'PUBLISHED') _offer(ride)]);
+      case ('GET', '/car-sharing/trips/r1'):
+        if (!open) return (409, {'code': 'CAR_SHARING_CLOSED'});
+        return (200, {'offer': _offer(rides['r1']!), 'stops': rides['r1']!['stops'], 'features': <Object?>[], 'seats': <Object?>[], 'ownerSince': '2026-12-30'});
+    }
+    if (path.startsWith('/car-sharing/owner/trips/')) {
+      final ride = rides[parts[4]]!;
+      switch ((options.method, parts.length > 5 ? parts[5] : '')) {
+        case ('GET', ''):
+          return (200, ride);
+        case ('PUT', ''):
+          return (200, _ride(parts[4], input['journey']! as Json, _moment(input['departsAt'])));
+        case ('POST', 'publish'):
+          if (!open) return (409, {'code': 'CAR_TRIP_CLOSED'});
+          return (200, ride..['status'] = 'PUBLISHED');
+        case ('POST', 'unpublish'):
+          return (200, ride..['status'] = 'DRAFT');
+        case ('POST', 'cancel'):
+          return (200, ride..['status'] = 'CANCELLED');
+        case ('PUT', 'seats' || 'price'):
+          return (200, ride..addAll(input));
+      }
+    }
+    fail('No answer for ${options.method} ${options.path}');
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+class MemoryStore implements SessionStore {
+  @override
+  Future<String?> read() async => 'refresh';
+
+  @override
+  Future<void> save(String refreshToken) async {}
+
+  @override
+  Future<void> clear() async {}
+}
+
+PlaceName named(Json place) => PlaceName.fromJson(place);
+
+void main() {
+  late FakeBackend backend;
+
+  Future<void> open(WidgetTester tester, String location, {String language = 'en'}) async {
+    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+    final preferences = await SharedPreferencesWithCache.create(cacheOptions: const SharedPreferencesWithCacheOptions());
+    await preferences.setString('language', language);
+    final dio = Dio(BaseOptions(baseUrl: 'http://test'))..httpClientAdapter = backend;
+    await tester.pumpWidget(
+      ProviderScope(
+        key: UniqueKey(),
+        overrides: [
+          preferencesProvider.overrideWithValue(preferences),
+          dioProvider.overrideWithValue(dio),
+          sessionStoreProvider.overrideWithValue(MemoryStore()),
+        ],
+        child: MobileAppRoot(app, initialLocation: location),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tap(WidgetTester tester, Finder what) async {
+    await tester.ensureVisible(what);
+    await tester.pumpAndSettle();
+    await tester.tap(what);
+    await tester.pumpAndSettle();
+  }
+
+  /// Opens a field and takes what is offered: today, or the time shown.
+  Future<void> accept(WidgetTester tester, String field) async {
+    await tap(tester, find.text(field));
+    await tap(tester, find.text('OK'));
+  }
+
+  Future<void> place(WidgetTester tester, String field, String name) async {
+    await tap(tester, find.text(field));
+    await tap(tester, find.text(name).last);
+  }
+
+  Future<void> type(WidgetTester tester, String label, String text) async {
+    final field = find.widgetWithText(TextField, label);
+    await tester.ensureVisible(field);
+    await tester.enterText(field, text);
+    await tester.pumpAndSettle();
+  }
+
+  setUp(() => backend = FakeBackend());
+
+  RideDraft draft() => RideDraft()
+    ..from = named(colombo)
+    ..to = named(jaffna)
+    ..day = DateTime(2027, 1, 5)
+    ..vehicleId = 'c1';
+
+  test('an arrival or a stop earlier on the clock is on the next day', () {
+    final ride = draft()
+      ..leaves = const TimeOfDay(hour: 22, minute: 0)
+      ..arrives = const TimeOfDay(hour: 5, minute: 30)
+      ..stops.addAll([
+        StopRow(place: named(vavuniya), time: const TimeOfDay(hour: 3, minute: 0)),
+        StopRow(place: named(vavuniya), time: const TimeOfDay(hour: 23, minute: 0)),
+      ]);
+    final times = ride.times(null)!;
+    expect(times.departs, DateTime.utc(2027, 1, 5, 16, 30));
+    final journey = ride.journey(times, seats: 3, price: 4500, detour: 5, bags: 1)!;
+    expect(journey.minutes, 450);
+    expect(journey.stops.map((stop) => stop.minutes), [60, 300]);
+    expect((draft()..leaves = const TimeOfDay(hour: 7, minute: 0)).times(475)!.arrives, DateTime.utc(2027, 1, 5, 9, 25));
+  });
+
+  test('nothing is sent while something is missing', () {
+    final ride = draft()..leaves = const TimeOfDay(hour: 7, minute: 0);
+    expect(ride.journey(ride.times(475), seats: 3, detour: 5, bags: 1), isNull, reason: 'no price');
+    ride.stops.add(StopRow(place: named(vavuniya)));
+    expect(ride.journey(ride.times(475), seats: 3, price: 4500, detour: 5, bags: 1), isNull, reason: 'a stop without a time');
+    expect((draft()..to = named(colombo)).samePlace, isTrue);
+    expect((draft()..often = Often.weekly).timed, isFalse);
+  });
+
+  test('prices and earnings are the same as on the website', () {
+    expect([amount('4,500'), amount('4500.50'), amount('0'), amount('4500.505'), amount('abc')], [4500, 4500.5, null, null, null]);
+    expect(earnings(4500, 3, 10), (sum: 13500, commission: 1350, rest: 12150));
+    expect(earnings(33.33, 1, 12.5), (sum: 33.33, commission: 4.17, rest: 29.16));
+  });
+
+  testWidgets('an owner writes a return trip while Car Sharing is closed, and publishes and changes it later', (tester) async {
+    backend.open = false;
+    await open(tester, '/share/trips');
+    expect(find.textContaining('Car Sharing is not open yet.'), findsOneWidget);
+    await tap(tester, find.text('Create a trip'));
+    await tap(tester, find.text('Publish trip'));
+    expect(find.textContaining('Something is still missing.'), findsOneWidget);
+    expect(backend.rides, isEmpty);
+
+    await place(tester, 'From', 'Colombo');
+    await place(tester, 'To', 'Jaffna');
+    await tap(tester, find.text('With a return trip'));
+    await accept(tester, 'Date');
+    await accept(tester, 'Leaves at');
+    expect(find.textContaining('396 km by road'), findsOneWidget);
+    await accept(tester, 'Return date');
+    await accept(tester, 'Return leaves at');
+    await tap(tester, find.text('Add a stop'));
+    await place(tester, 'Place', 'Vavuniya');
+    await accept(tester, 'Time');
+    expect(find.text('The insurance or revenue licence of the car ends before the trip does.'), findsOneWidget);
+    await tap(tester, find.text('Toyota Prius, CAB-1234'));
+    await type(tester, 'Seats you offer', '4');
+    expect(find.text('Enter a number from 1 to 3.'), findsOneWidget);
+    await type(tester, 'Seats you offer', '3');
+    await tap(tester, find.text('No smoking'));
+    await type(tester, 'Price for a seat, LKR', '4,500');
+    expect(find.text('LKR 12,150'), findsOneWidget);
+    await tap(tester, find.text('Publish trip'));
+
+    expect(find.text('Trips with my car'), findsOneWidget);
+    expect(find.text('Draft'), findsNWidgets(2));
+    expect(backend.rides['r1'], allOf(containsPair('seatPrice', 4500), containsPair('wishes', ['NO_SMOKING']), containsPair('minutes', 475)));
+
+    // Refused while it is closed, with the reason.
+    backend.rides['r1']!['departsAt'] = DateTime.now().add(const Duration(days: 2)).toUtc().toIso8601String();
+    await tap(tester, find.text('Colombo to Jaffna'));
+    await tap(tester, find.text('Publish trip'));
+    expect(find.text('Car Sharing is not open for this day yet.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    backend.open = true;
+    await tap(tester, find.text('Publish trip'));
+    expect(find.text('Published'), findsOneWidget);
+
+    await type(tester, 'Up to 3', '2');
+    await tap(tester, find.text('Change the seats'));
+    await type(tester, 'Price for a seat, LKR', '4200');
+    await tap(tester, find.text('Change the price'));
+    expect(find.text('Your price for each seat: LKR 4,200'), findsOneWidget);
+    expect(backend.rides['r1']!['seats'], 2);
+
+    await tap(tester, find.text('Take off sale and change'));
+    expect(find.text('Vavuniya'), findsOneWidget);
+    await type(tester, 'Longest detour, km', '15');
+    await tap(tester, find.text('Save for later'));
+    expect(backend.rides['r1'], allOf(containsPair('detourKm', 15), containsPair('seats', 2)));
+    expect(find.text('15'), findsOneWidget);
+    await tap(tester, find.text('Cancel trip'));
+    await tap(tester, find.text('No'));
+    expect(backend.rides['r1']!['status'], 'DRAFT');
+    await tap(tester, find.text('Cancel trip'));
+    await tap(tester, find.text('Yes'));
+    expect(find.text('Cancelled'), findsOneWidget);
+    expect(find.text('Change the seats'), findsNothing);
+  });
+
+  testWidgets('an owner starts, changes and ends a weekly trip', (tester) async {
+    await open(tester, '/share/trips');
+    await tap(tester, find.text('Create a trip'));
+    await place(tester, 'From', 'Colombo');
+    await place(tester, 'To', 'Jaffna');
+    await tap(tester, find.text('Every week'));
+    await accept(tester, 'First day');
+    await accept(tester, 'Leaves at');
+    await tap(tester, find.text('Toyota Prius, CAB-1234'));
+    await type(tester, 'Price for a seat, LKR', '4000');
+    await tap(tester, find.text('Publish trip'));
+    expect(find.text('Choose at least one day of the week.'), findsOneWidget);
+    await tap(tester, find.text('Mon to Fri'));
+    await tap(tester, find.widgetWithText(FilterChip, 'Fri'));
+    await tap(tester, find.text('Publish trip'));
+
+    expect(find.text('Next days'), findsOneWidget);
+    expect(backend.plans['w1'], allOf(containsPair('weekdays', [1, 2, 3, 4]), containsPair('leaves', '07:00')));
+    expect(find.text('You or this car have another trip at that time.'), findsOneWidget);
+    await tap(tester, find.text('Change the trip'));
+    expect(find.text('How often?'), findsNothing);
+    await type(tester, 'Price for a seat, LKR', '3900');
+    await tap(tester, find.text('Save changes'));
+    expect((backend.plans['w1']!['journey']! as Json)['seatPrice'], 3900);
+    await tap(tester, find.text('End the weekly trip'));
+    await tap(tester, find.text('Yes'));
+    expect(find.text('Trips with my car'), findsOneWidget);
+    expect(find.text('Weekly trips'), findsNothing);
+  });
+
+  void onSale() => backend._ride('r1', {
+    'fromId': 'p1', 'toId': 'p2', 'minutes': 475, 'vehicleId': 'c1', 'seats': 3, 'seatPrice': 4500, 'negotiable': true, 'detourKm': 5, 'bags': 1,
+    'bagKg': 20, 'wishes': ['NO_SMOKING'], 'stops': [{'placeId': 'p3', 'minutes': 270, 'pickup': true, 'dropoff': true}],
+  }, DateTime.now().add(const Duration(days: 2)), status: 'PUBLISHED');
+
+  testWidgets('a passenger finds a car and sees what matters', (tester) async {
+    onSale();
+    await open(tester, '/');
+    await tap(tester, find.text('Car Sharing'));
+    await place(tester, 'From', 'Colombo');
+    await place(tester, 'To', 'Jaffna');
+    await tap(tester, find.byTooltip('Passengers: 2'));
+    await tap(tester, find.text('Find a car'));
+    expect(find.text('Colombo to Jaffna'), findsOneWidget);
+    expect(find.text('Cars with room for 2: 1'), findsOneWidget);
+    await tap(tester, find.widgetWithText(FilterChip, 'No smoking'));
+    await tap(tester, find.text('Toyota Prius, 2016'));
+    for (final text in ['LKR 4,500', 'R. Nathan', 'Automatic', '3 of 3 seats left', 'Booking a car is not ready yet.']) {
+      expect(find.text(text), findsOneWidget);
+    }
+    expect(find.textContaining('CAB-1234'), findsNothing);
+
+    backend.open = false;
+    await open(tester, '/');
+    await tap(tester, find.text('Car Sharing'));
+    expect(find.text('Car Sharing opens soon'), findsOneWidget);
+    expect(find.text('Find a car'), findsNothing);
+    await open(tester, '/cars?from=p1&to=p2');
+    expect(find.text('Car Sharing opens soon'), findsOneWidget);
+    await open(tester, '/cars/r1');
+    expect(find.text('Car Sharing opens soon'), findsOneWidget);
+  });
+
+  testWidgets('every screen fits a small phone in every language', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    onSale();
+    final journey = {for (final key in ['fromId', 'toId', 'minutes', 'vehicleId', 'seats', 'seatPrice', 'negotiable', 'detourKm', 'bags', 'bagKg', 'wishes', 'stops']) key: backend.rides['r1']![key]};
+    journey['stops'] = [{'placeId': 'p3', 'minutes': 270, 'pickup': true, 'dropoff': true}];
+    backend._answer(RequestOptions(
+      method: 'POST', path: '/api/v1/car-sharing/owner/plans',
+      data: jsonEncode({'journey': journey, 'weekdays': [1, 2, 3, 4, 5, 6, 7], 'leaves': '07:00', 'startsOn': '2027-01-05'}),
+    ));
+    for (final language in ['en', 'ta', 'si']) {
+      final texts = lookupTexts(Locale(language));
+      for (final path in ['/share/trips', '/share/trips/new', '/share/trips/r1', '/share/weekly/w1', '/cars?from=p1&to=p2', '/cars/r1']) {
+        await open(tester, path, language: language);
+        expect(tester.takeException(), isNull, reason: '$language $path');
+      }
+      await open(tester, '/share/weekly/w1', language: language);
+      await tap(tester, find.text(texts.rideEdit));
+      expect(find.byType(CheckboxListTile), findsWidgets);
+      expect(tester.takeException(), isNull, reason: '$language form');
+    }
+  });
+}
