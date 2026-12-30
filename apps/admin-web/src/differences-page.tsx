@@ -109,7 +109,7 @@ function Decide({ one }: { one: Difference }) {
       <Failure error={decide.error} own={errors} />
       <div className="flex flex-wrap gap-3">
         {choices.map(([percent, label]) => (
-          <Button key={percent} variant={percent === 100 ? "default" : "outline"} disabled={!reason.trim() || decide.isPending} onClick={() => decide.mutate(percent)}>
+          <Button key={percent} variant={percent === 100 ? "primary" : "outline"} disabled={!reason.trim() || decide.isPending} onClick={() => decide.mutate(percent)}>
             {t(label)}
           </Button>
         ))}
