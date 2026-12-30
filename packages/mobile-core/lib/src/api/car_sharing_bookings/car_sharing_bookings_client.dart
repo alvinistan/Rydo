@@ -5,7 +5,11 @@ import 'dart:convert' as convert;
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
 import 'models/car_booking.dart' as models show CarBooking;
+import 'models/car_booking_cancellation_input.dart'
+    as models
+    show CarBookingCancellationInput;
 import 'models/car_booking_input.dart' as models show CarBookingInput;
+import 'models/car_earnings.dart' as models show CarEarnings;
 import 'models/car_trip_passenger.dart' as models show CarTripPassenger;
 
 class CarSharingBookingsClient {
@@ -104,7 +108,7 @@ class CarSharingBookingsClient {
     return models.CarBooking.fromJson(response.data as Map<String, Object?>);
   }
 
-  /// Give up seats that are not paid yet
+  /// Give up seats. A paid booking is refunded by its terms
   Future<models.CarBooking> cancelCarBooking({
     Map<String, Object?> extra = const {
       "openapi.servers": [
@@ -114,6 +118,7 @@ class CarSharingBookingsClient {
     CancelToken? cancelToken,
     Options? options,
     required String id,
+    models.CarBookingCancellationInput? body,
   }) async {
     if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
       throw ArgumentError('Invalid path segment.');
@@ -122,15 +127,47 @@ class CarSharingBookingsClient {
       method: "POST",
       responseType: ResponseType.json,
       extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
       validateStatus: (status) => status != null && (status == 200),
     );
     final response = await _transport.request<dynamic>(
       "/api/v1/car-sharing/bookings/" + Uri.encodeComponent(id) + "/cancel",
       options: _options,
+      data: body == null ? null : convert.jsonEncode(body),
       cancelToken: cancelToken,
     );
     return models.CarBooking.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// What my shared trips bring me after the commission
+  Future<models.CarEarnings> getCarEarnings({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/car-sharing/owner/earnings",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.CarEarnings.fromJson(response.data as Map<String, Object?>);
   }
 
   /// Who has paid for a seat on my trip

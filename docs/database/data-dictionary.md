@@ -1188,7 +1188,7 @@ Append-only double-entry ledger. Debits are positive, credits negative, and ever
 | created_at | timestamp with time zone | no | `now()` |  |  |
 | cs_booking_id | uuid | yes |  | FK cs_bookings | Set instead of booking_id for Car Sharing, so that both services can be reported apart. |
 
-- Check: `CHECK ((account = ANY (ARRAY['PROVIDER_CLEARING'::text, 'CUSTOMER_PREPAYMENT'::text, 'OWNER_PAYABLE'::text, 'PLATFORM_COMMISSION'::text, 'PLATFORM_DIFFERENCE'::text, 'DIFFERENCE_HELD'::text, 'GATEWAY_FEES'::text, 'PASSENGER_REFUNDS'::text, 'CASH_WITH_OWNER'::text, 'OWNER_RECEIVABLE'::text, 'BANK'::text])))`
+- Check: `CHECK ((account = ANY (ARRAY['PROVIDER_CLEARING'::text, 'CUSTOMER_PREPAYMENT'::text, 'OWNER_PAYABLE'::text, 'PLATFORM_COMMISSION'::text, 'PLATFORM_DIFFERENCE'::text, 'DIFFERENCE_HELD'::text, 'GATEWAY_FEES'::text, 'PASSENGER_REFUNDS'::text, 'CASH_WITH_OWNER'::text, 'OWNER_RECEIVABLE'::text, 'BANK'::text, 'SERVICE_FEES'::text])))`
 - Check: `CHECK ((amount <> (0)::numeric))`
 - Check: `CHECK ((num_nonnulls(booking_id, cs_booking_id) <= 1))`
 

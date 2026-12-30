@@ -76,7 +76,7 @@ class _DetailsState extends ConsumerState<_Details> with Saving {
   }
 
   Future<void> _cancel(String question) async {
-    if (await isSure(context, question)) await run(() => _trips.cancelCarTrip(id: widget.ride.id));
+    if (await isSure(context, question)) await run(() => _trips.cancelCarTrip(id: widget.ride.id, body: CarTripCancellation(refundPassengers: widget.ride.bookedSeats > 0)));
   }
 
   @override
@@ -129,7 +129,13 @@ class _DetailsState extends ConsumerState<_Details> with Saving {
             children: [
               if (!weekly) OutlinedButton(onPressed: busy ? null : _change, child: Text(draft ? texts.rideEdit : texts.tripUnpublish, textAlign: TextAlign.center)),
               OutlinedButton(
-                onPressed: busy ? null : () => _cancel(weekly ? texts.rideSkipSure : texts.tripCancelSure),
+                onPressed: busy ? null : () => _cancel(
+                        ride.bookedSeats > 0
+                            ? texts.tripCancelRefund('${ride.bookedSeats}')
+                            : weekly
+                            ? texts.rideSkipSure
+                            : texts.tripCancelSure,
+                      ),
                 child: Text(weekly ? texts.rideSkip : texts.tripCancel),
               ),
             ],

@@ -3410,7 +3410,7 @@ class TextsSi extends Texts {
 
   @override
   String get errorRidePaid =>
-      'මගීන් මෙම ගමනට ගෙවා ඇත. අවලංගු කිරීමට සහාය අමතන්න.';
+      'යමෙකු දැන් ආසනයකට ගෙවුවා. අවලංගු කිරීමට පෙර ගමන නැවත බලන්න.';
 
   @override
   String get errorOfferRange =>
@@ -3449,4 +3449,38 @@ class TextsSi extends Texts {
 
   @override
   String get errorOfferOwn => 'ඔබේම කාරයට යෝජනාවක් කළ නොහැක.';
+
+  @override
+  String get refundOwner => 'හිමිකරු ගමන අවලංගු කළා';
+
+  @override
+  String get rideRefundShow => 'මුදල් ආපසු ගෙවීම බලන්න';
+
+  @override
+  String get earnTitle => 'මගේ කාරයෙන් ලැබෙන ආදායම';
+
+  @override
+  String get earnComing => 'ඉදිරි ගමන්';
+
+  @override
+  String get earnDone => 'අවසන් වූ ගමන්';
+
+  @override
+  String get earnTrips => 'ගමන්';
+
+  @override
+  String get earnNone => 'තවම කිසිවෙකු ආසනයකට ගෙවා නැත.';
+
+  @override
+  String earnLine(String seats, String fares, String commission) {
+    return 'ගෙවූ ආසන: $seats. $fares, කොමිස් $commission අඩු කර';
+  }
+
+  @override
+  String get earnApart =>
+      'කාර් බෙදාගැනීමේ මුදල් වෑන් වෙන්කිරීම් වලින් වෙන්ව තබා ඇත.';
+
+  @override
+  String get earnPayoutsLater =>
+      'ඔබේ බැංකුවට ගෙවීම තවම ආරම්භ වී නැත. එතෙක් ඔබේ ආදායම මෙහි සටහන් වේ.';
 }

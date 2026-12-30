@@ -36,7 +36,7 @@ String rideErrorText(Texts texts, Object error) {
     'OFFER_BOOKED' => texts.errorOfferBooked,
     'OFFER_SEATS_WRONG' => texts.errorOfferCount,
     'TRIP_HAS_BOOKINGS' => texts.errorRideKept,
-    'REFUNDS_NOT_READY' => texts.errorRidePaid,
+    'TRIP_HAS_PASSENGERS' => texts.errorRidePaid,
     'SAME_PLACE' => texts.errorTripSamePlace,
     'PLACE_UNKNOWN' => texts.errorTripPlace,
     'TRIP_STATUS_WRONG' || 'TRIP_NOT_POSSIBLE' => texts.errorTripChanged,

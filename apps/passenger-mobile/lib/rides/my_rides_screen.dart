@@ -22,12 +22,12 @@ class MyRidesScreen extends ConsumerWidget {
         if (ref.watch(carSharingOpenProvider).value == false) Warning(texts.rideClosedOwner),
         FilledButton.icon(onPressed: () => context.push('/share/trips/new'), icon: const Icon(Icons.add), label: Text(texts.rideNew)),
         const OffersToAnswer(),
-        Loaded(ref.watch(ridesProvider), retry: () => ref.invalidate(ridesProvider), explain: rideErrorText, builder: (mine) => _list(texts, mine)),
+        Loaded(ref.watch(ridesProvider), retry: () => ref.invalidate(ridesProvider), explain: rideErrorText, builder: (mine) => _list(context, texts, mine)),
       ],
     );
   }
 
-  Widget _list(Texts texts, ({List<CarTrip> rides, List<CarTripPlan> plans}) mine) {
+  Widget _list(BuildContext context, Texts texts, ({List<CarTrip> rides, List<CarTripPlan> plans}) mine) {
     final (:coming, :finished) = groupRides(mine.rides, DateTime.now());
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -40,6 +40,7 @@ class MyRidesScreen extends ConsumerWidget {
         for (final plan in mine.plans) _PlanCard(plan),
         if (finished.isNotEmpty) Heading(texts.tripFinished),
         for (final ride in finished) _RideCard(ride, finished: true),
+        OutlinedButton(onPressed: () => context.push('/share/earnings'), child: Text(texts.earnTitle, textAlign: TextAlign.center)),
       ],
     );
   }

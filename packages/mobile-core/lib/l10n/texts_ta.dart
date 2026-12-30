@@ -3488,7 +3488,7 @@ class TextsTa extends Texts {
 
   @override
   String get errorRidePaid =>
-      'பயணிகள் இந்தப் பயணத்திற்குப் பணம் செலுத்தியுள்ளனர். ரத்துசெய்ய ஆதரவைத் தொடர்புகொள்ளவும்.';
+      'ஒருவர் இப்போதுதான் இருக்கைக்குப் பணம் செலுத்தினார். ரத்து செய்வதற்கு முன் பயணத்தை மீண்டும் பார்க்கவும்.';
 
   @override
   String get errorOfferRange =>
@@ -3531,4 +3531,38 @@ class TextsTa extends Texts {
   @override
   String get errorOfferOwn =>
       'உங்கள் சொந்த காருக்கு முன்மொழிவு அனுப்ப முடியாது.';
+
+  @override
+  String get refundOwner => 'உரிமையாளர் பயணத்தை ரத்து செய்தார்';
+
+  @override
+  String get rideRefundShow => 'பணம் திரும்பும் நிலையைப் பார்க்கவும்';
+
+  @override
+  String get earnTitle => 'என் காரின் வருமானம்';
+
+  @override
+  String get earnComing => 'வரவுள்ள பயணங்கள்';
+
+  @override
+  String get earnDone => 'முடிந்த பயணங்கள்';
+
+  @override
+  String get earnTrips => 'பயணங்கள்';
+
+  @override
+  String get earnNone => 'இன்னும் யாரும் இருக்கைக்குப் பணம் செலுத்தவில்லை.';
+
+  @override
+  String earnLine(String seats, String fares, String commission) {
+    return 'பணம் செலுத்திய இருக்கைகள்: $seats. $fares, தரகு $commission கழித்து';
+  }
+
+  @override
+  String get earnApart =>
+      'கார் பகிர்வுப் பணம் வேன் முன்பதிவுகளிலிருந்து தனியாக வைக்கப்படுகிறது.';
+
+  @override
+  String get earnPayoutsLater =>
+      'உங்கள் வங்கிக்குப் பணம் அனுப்புவது இன்னும் தொடங்கவில்லை. அதுவரை உங்கள் வருமானம் இங்கே பதிவு செய்யப்படும்.';
 }

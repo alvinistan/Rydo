@@ -38,9 +38,6 @@ const states = {
 
 /** Shows what comes back before a paid booking is cancelled. */
 export function CancelPage() {
-  const { t } = useTranslation();
-  const { dayTime } = useDates();
-  const money = useMoney();
   const { id = "" } = useParams();
   const queries = useQueryClient();
   const navigate = useNavigate();
@@ -53,6 +50,30 @@ export function CancelPage() {
   if (!booking) return <Waiting error={isFetching ? undefined : error} retry={refetch} />;
   const terms = booking.cancellation;
   if (!terms) return <Navigate to={`/bookings/${id}`} replace />;
+  return <CancelQuestion booking={booking} terms={terms} error={cancel.error} busy={cancel.isPending} back={`/bookings/${id}`} onSure={() => cancel.mutate(terms.refund)} />;
+}
+
+type Ending = Pick<Booking, "reference" | "pickup" | "dropoff">;
+
+/** The same question for vans and for shared cars. */
+export function CancelQuestion({
+  booking,
+  terms,
+  error,
+  busy,
+  back,
+  onSure,
+}: {
+  booking: Ending;
+  terms: NonNullable<Booking["cancellation"]>;
+  error: Error | null;
+  busy: boolean;
+  back: string;
+  onSure: () => void;
+}) {
+  const { t } = useTranslation();
+  const { dayTime } = useDates();
+  const money = useMoney();
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
       <h1 className="text-2xl font-bold">{t("cancelTitle")}</h1>
@@ -73,13 +94,13 @@ export function CancelPage() {
         </p>
       </Card>
       <p className="text-muted">{t("cancelGone")}</p>
-      <Failure error={cancel.error} own={errors} />
+      <Failure error={error} own={errors} />
       <div className="flex flex-wrap gap-3">
-        <Button className="bg-danger hover:bg-danger/90" disabled={cancel.isPending} onClick={() => cancel.mutate(terms.refund)}>
+        <Button className="bg-danger hover:bg-danger/90" disabled={busy} onClick={onSure}>
           {terms.refund > 0 ? t("cancelDo", { amount: money(terms.refund) }) : t("cancelDoNone")}
         </Button>
         <Button variant="outline" asChild>
-          <Link to={`/bookings/${id}`}>{t("cancelKeep")}</Link>
+          <Link to={back}>{t("cancelKeep")}</Link>
         </Button>
       </div>
     </div>
@@ -105,19 +126,20 @@ export function CancelledBooking({ booking }: { booking: Booking }) {
 }
 
 /** Every refund of a booking. */
-export function Refunds({ booking, none }: { booking: string; none?: ReactNode }) {
+export function Refunds({ booking, none, car = false }: { booking: string; none?: ReactNode; car?: boolean }) {
   const { data, error, isFetching, refetch } = useQuery({
     queryKey: ["refunds", booking],
-    queryFn: async ({ signal }) => (await api.GET("/api/v1/bookings/{id}/refunds", { params: { path: { id: booking } }, signal })).data ?? [],
+    queryFn: async ({ signal }) =>
+      (await api.GET(car ? "/api/v1/car-sharing/bookings/{id}/refunds" : "/api/v1/bookings/{id}/refunds", { params: { path: { id: booking } }, signal })).data ?? [],
     // The money is sent soon after a booking ends.
     refetchInterval: 30_000,
   });
   if (!data) return <Waiting part error={isFetching ? undefined : error} retry={refetch} />;
   if (data.length === 0) return none;
-  return data.map((refund) => <RefundCard key={refund.id} refund={refund} />);
+  return data.map((refund) => <RefundCard key={refund.id} refund={refund} car={car} />);
 }
 
-function RefundCard({ refund }: { refund: Refund }) {
+function RefundCard({ refund, car }: { refund: Refund; car: boolean }) {
   const { t } = useTranslation();
   const { dayTime } = useDates();
   const money = useMoney();
@@ -134,7 +156,7 @@ function RefundCard({ refund }: { refund: Refund }) {
         <p className="text-3xl font-extrabold">{money(refund.amount)}</p>
       </div>
       <ol className="flex flex-col gap-4">
-        <Step done title={t(reasons[refund.reason])} note={dayTime(refund.createdAt)} />
+        <Step done title={t(car && refund.reason === "TRIP_CANCELLED" ? "refundOwner" : reasons[refund.reason])} note={dayTime(refund.createdAt)} />
         {status !== "REJECTED" && (
           <>
             <Step done={approved} title={t("refundApproved")} note={approved ? undefined : t("refundNotYet")} />

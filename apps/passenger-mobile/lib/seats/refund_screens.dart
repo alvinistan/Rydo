@@ -37,7 +37,7 @@ class _CancelScreenState extends ConsumerState<CancelScreen> {
       ..invalidate(bookingProvider(id))
       ..invalidate(bookingsProvider)
       ..invalidate(ticketsProvider(id))
-      ..invalidate(refundsProvider(id))
+      ..invalidate(refundsProvider((booking: id, car: false)))
       ..invalidate(hireRequestsProvider);
     if (mounted) setState(() => _busy = false);
   }
@@ -47,7 +47,6 @@ class _CancelScreenState extends ConsumerState<CancelScreen> {
     final booking = widget.booking;
     final terms = booking.cancellation;
     final texts = Texts.of(context);
-    final format = Format.of(context);
     if (booking.status == BookingStatus.cancelled) return CancelledScreen(booking);
     if (terms == null) {
       return StepScaffold(
@@ -56,28 +55,65 @@ class _CancelScreenState extends ConsumerState<CancelScreen> {
         children: [Text(texts.errorCancelLate)],
       );
     }
-    final free = format.dayTime(terms.freeUntil);
+    return CancelQuestion(
+      reference: booking.reference,
+      route: RouteLines.booking(booking),
+      refund: terms.refund,
+      fee: terms.fee,
+      freeUntil: terms.freeUntil,
+      onCancel: _busy ? null : () => _cancel(terms.refund),
+      onKeep: _busy ? null : () => context.go('/bookings/${booking.id}'),
+    );
+  }
+}
+
+/// The same question for vans and for shared cars.
+class CancelQuestion extends StatelessWidget {
+  const CancelQuestion({
+    super.key,
+    required this.reference,
+    required this.route,
+    required this.refund,
+    required this.fee,
+    required this.freeUntil,
+    required this.onCancel,
+    required this.onKeep,
+  });
+
+  final String reference;
+  final Widget route;
+  final num refund;
+  final num fee;
+  final DateTime freeUntil;
+  final VoidCallback? onCancel;
+  final VoidCallback? onKeep;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    final format = Format.of(context);
+    final free = format.dayTime(freeUntil);
     return StepScaffold(
       title: texts.cancelTitle,
-      subtitle: texts.bookedReference(booking.reference),
+      subtitle: texts.bookedReference(reference),
       footer: [
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
-          onPressed: _busy ? null : () => _cancel(terms.refund),
-          child: Text(terms.refund > 0 ? texts.cancelDo(format.money(terms.refund)) : texts.cancelDoNone),
+          onPressed: onCancel,
+          child: Text(refund > 0 ? texts.cancelDo(format.money(refund)) : texts.cancelDoNone),
         ),
-        OutlinedButton(onPressed: _busy ? null : () => context.go('/bookings/${booking.id}'), child: Text(texts.cancelKeep)),
+        OutlinedButton(onPressed: onKeep, child: Text(texts.cancelKeep)),
       ],
       children: [
-        Panel(children: [RouteLines.booking(booking)]),
+        Panel(children: [route]),
         Panel(
           children: [
-            Line(texts.movedPaid, format.money(terms.refund + terms.fee)),
-            Line(texts.movedFee, format.money(terms.fee)),
+            Line(texts.movedPaid, format.money(refund + fee)),
+            Line(texts.movedFee, format.money(fee)),
             const Divider(height: 1),
-            Line(texts.movedBack, format.money(terms.refund), big: true),
+            Line(texts.movedBack, format.money(refund), big: true),
             Text(
-              [terms.fee == 0 ? texts.cancelFree(free) : texts.cancelLate(free), if (terms.refund > 0) texts.cancelBackTo].join(' '),
+              [fee == 0 ? texts.cancelFree(free) : texts.cancelLate(free), if (refund > 0) texts.cancelBackTo].join(' '),
               style: _muted,
             ),
           ],
@@ -111,25 +147,29 @@ class CancelledScreen extends StatelessWidget {
 
 /// Every refund of a booking.
 class Refunds extends ConsumerWidget {
-  const Refunds(this.booking, {this.none = const SizedBox.shrink(), super.key});
+  const Refunds(this.booking, {this.car = false, this.none = const SizedBox.shrink(), super.key});
 
   final String booking;
+
+  /// Whether it is a booking of a shared car.
+  final bool car;
   final Widget none;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Loaded(
-    ref.watch(refundsProvider(booking)),
-    retry: () => ref.invalidate(refundsProvider(booking)),
+    ref.watch(refundsProvider((booking: booking, car: car))),
+    retry: () => ref.invalidate(refundsProvider((booking: booking, car: car))),
     builder: (refunds) => refunds.isEmpty
         ? none
-        : Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: [for (final refund in refunds) _RefundPanel(refund)]),
+        : Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: [for (final refund in refunds) _RefundPanel(refund, car: car)]),
   );
 }
 
 class _RefundPanel extends StatelessWidget {
-  const _RefundPanel(this.refund);
+  const _RefundPanel(this.refund, {required this.car});
 
   final Refund refund;
+  final bool car;
 
   @override
   Widget build(BuildContext context) {
@@ -148,7 +188,7 @@ class _RefundPanel extends StatelessWidget {
     };
     final reason = switch (refund.reason) {
       RefundReason.moveRefused => texts.movedRefused,
-      RefundReason.tripCancelled => texts.refundCompany,
+      RefundReason.tripCancelled => car ? texts.refundOwner : texts.refundCompany,
       RefundReason.paidTwice => texts.refundTwice,
       RefundReason.paidTooLate => texts.refundLate,
       RefundReason.wrongAmount => texts.refundAmount,
