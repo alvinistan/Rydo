@@ -90,7 +90,7 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm audit --prod --audit-level high
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: backend
           path: backend/van-marketplace-api/target
