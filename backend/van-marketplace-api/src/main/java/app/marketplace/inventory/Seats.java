@@ -96,6 +96,9 @@ public class Seats {
 
     private void hold(UUID tripId, UUID userId, UUID bookingId, Set<Integer> seatNos, Instant until, String type) {
         if (!lockFree(tripId, bookingId, seatNos)) {
+            if (type.equals("WHOLE_VEHICLE")) {
+                throw new ApiException(HttpStatus.CONFLICT, "VAN_NOT_FREE", "This van cannot be hired as a whole, or not any more.");
+            }
             throw new ApiException(HttpStatus.CONFLICT, "SEAT_TAKEN", "One of these seats is not free any more. Choose another seat.");
         }
         var hold = jdbc.sql("""

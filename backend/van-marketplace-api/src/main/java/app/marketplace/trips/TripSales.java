@@ -101,8 +101,10 @@ public class TripSales {
     }
 
     private VanSale vanSale(Trip trip) {
+        // Its size, not what is free now: whether every seat is free is checked when the van is held.
+        var counts = seats.counts(List.of(trip.id())).get(trip.id());
         return new VanSale(
-                trip.id(), trip.ownerId(), trip.product().name(), trip.wholeVehiclePrice(), seats.counts(List.of(trip.id())).get(trip.id()).free(),
+                trip.id(), trip.ownerId(), trip.product().name(), trip.wholeVehiclePrice(), counts.free() + counts.held() + counts.booked(),
                 trip.departsAt(), stops(List.of(trip.id())).get(trip.id()));
     }
 
