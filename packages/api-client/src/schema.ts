@@ -448,6 +448,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All places, also what is switched off, and the areas they belong to */
+        get: operations["listAdminPlaces"];
+        put?: never;
+        /** Add a place */
+        post: operations["createPlace"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/places/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a place, confirm its position or switch it off */
+        put: operations["updatePlace"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/routes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Routes in use, with distance and travel time */
+        get: operations["listAdminRoutes"];
+        /** Set the real distance and travel time between two places */
+        put: operations["saveRoute"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/vehicle-catalogue": {
         parameters: {
             query?: never;
@@ -1172,6 +1225,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/owner/stops": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Own pickup and drop-off points of the company */
+        get: operations["listCompanyStops"];
+        put?: never;
+        /** Add a pickup or drop-off point */
+        post: operations["createCompanyStop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/stops/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a stop or switch it off */
+        put: operations["updateCompanyStop"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/owner/submit": {
         parameters: {
             query?: never;
@@ -1183,6 +1271,57 @@ export interface paths {
         put?: never;
         /** Send the company for checking */
         post: operations["submitCompany"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Up to 10 places by name, in English, Tamil or Sinhala. Without words: the main places */
+        get: operations["searchPlaces"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/places/nearby": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Up to 10 places within 30 km, nearest first */
+        get: operations["nearbyPlaces"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/routes/travel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Distance and travel time between two places */
+        get: operations["getRoadTravel"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1478,6 +1617,47 @@ export interface components {
             sharedCars: components["schemas"]["WaitingChecks"];
             vehicles: components["schemas"]["WaitingChecks"];
         };
+        AdminPlace: {
+            active: boolean;
+            aliases: string;
+            companyName?: string;
+            featured: boolean;
+            /** Format: uuid */
+            id: string;
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            nameEn: string;
+            nameSi?: string;
+            nameTa?: string;
+            /** Format: uuid */
+            parentId: string;
+            parentName: string;
+            /** @enum {string} */
+            positionSource: "GEONAMES" | "ESTIMATE" | "TOWN" | "COMPANY" | "ADMIN";
+            /** @enum {string} */
+            type: "TOWN" | "AIRPORT" | "BUS_STAND" | "LANDMARK" | "STOP";
+        };
+        AdminPlaceList: {
+            areas: components["schemas"]["PlaceArea"][];
+            places: components["schemas"]["AdminPlace"][];
+        };
+        AdminRoute: {
+            destination: string;
+            /** Format: uuid */
+            destinationId: string;
+            /** Format: int32 */
+            distanceKm: number;
+            estimated: boolean;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            minutes: number;
+            origin: string;
+            /** Format: uuid */
+            originId: string;
+        };
         Bank: {
             code: string;
             name: string;
@@ -1760,6 +1940,23 @@ export interface components {
             /** @enum {string} */
             type: "INDIVIDUAL" | "BUSINESS";
         };
+        CompanyStop: {
+            active: boolean;
+            /** Format: uuid */
+            id: string;
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            name: string;
+            /** @enum {string} */
+            positionSource: "GEONAMES" | "ESTIMATE" | "TOWN" | "COMPANY" | "ADMIN";
+            townEn: string;
+            /** Format: uuid */
+            townId: string;
+            townSi?: string;
+            townTa?: string;
+        };
         CompanySummary: {
             displayName: string;
             /** Format: uuid */
@@ -1969,6 +2166,45 @@ export interface components {
             /** @enum {string} */
             status: "ACTIVE" | "UNAVAILABLE";
         };
+        Place: {
+            areaEn: string;
+            areaSi?: string;
+            areaTa?: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            nameEn: string;
+            nameSi?: string;
+            nameTa?: string;
+            /** @enum {string} */
+            type: "TOWN" | "AIRPORT" | "BUS_STAND" | "LANDMARK" | "STOP";
+        };
+        PlaceArea: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            type: string;
+        };
+        PlaceInput: {
+            active: boolean;
+            aliases?: string;
+            featured: boolean;
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            nameEn: string;
+            nameSi?: string;
+            nameTa?: string;
+            /** Format: uuid */
+            parentId: string;
+            positionChecked: boolean;
+            /** @enum {string} */
+            type: "TOWN" | "AIRPORT" | "BUS_STAND" | "LANDMARK" | "STOP";
+        };
         PublicConfig: {
             brandName: string;
             /** @example LKR */
@@ -1989,6 +2225,23 @@ export interface components {
         /** @description Only mobile apps send it */
         RefreshRequest: {
             refreshToken?: string;
+        };
+        RoadTravel: {
+            /** Format: int32 */
+            distanceKm: number;
+            estimated: boolean;
+            /** Format: int32 */
+            minutes: number;
+        };
+        RouteInput: {
+            /** Format: uuid */
+            destinationId: string;
+            /** Format: int32 */
+            distanceKm: number;
+            /** Format: int32 */
+            minutes: number;
+            /** Format: uuid */
+            originId: string;
         };
         /** @description The driver sits in row 1, column 4 */
         SeatLayoutInput: {
@@ -2071,6 +2324,16 @@ export interface components {
             /** Format: email */
             email: string;
             password: string;
+        };
+        StopInput: {
+            active: boolean;
+            /** Format: double */
+            latitude?: number;
+            /** Format: double */
+            longitude?: number;
+            name: string;
+            /** Format: uuid */
+            townId: string;
         };
         Vehicle: {
             airConditioned: boolean;
@@ -3016,6 +3279,120 @@ export interface operations {
                 };
                 content: {
                     "application/json": string;
+                };
+            };
+        };
+    };
+    listAdminPlaces: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPlaceList"];
+                };
+            };
+        };
+    };
+    createPlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPlace"];
+                };
+            };
+        };
+    };
+    updatePlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPlace"];
+                };
+            };
+        };
+    };
+    listAdminRoutes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRoute"][];
+                };
+            };
+        };
+    };
+    saveRoute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RouteInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRoute"];
                 };
             };
         };
@@ -4158,6 +4535,76 @@ export interface operations {
             };
         };
     };
+    listCompanyStops: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyStop"][];
+                };
+            };
+        };
+    };
+    createCompanyStop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StopInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyStop"];
+                };
+            };
+        };
+    };
+    updateCompanyStop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StopInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyStop"];
+                };
+            };
+        };
+    };
     submitCompany: {
         parameters: {
             query?: never;
@@ -4174,6 +4621,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Company"];
+                };
+            };
+        };
+    };
+    searchPlaces: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Place"][];
+                };
+            };
+        };
+    };
+    nearbyPlaces: {
+        parameters: {
+            query: {
+                latitude: number;
+                longitude: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Place"][];
+                };
+            };
+        };
+    };
+    getRoadTravel: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoadTravel"];
                 };
             };
         };

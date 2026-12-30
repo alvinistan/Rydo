@@ -1,13 +1,14 @@
 import { ApiError } from "@marketplace/api-client";
-import { Button, Card, cn, inputStyle, MessagePage, Status } from "@marketplace/design-system";
+import { Button, Card, inputStyle, MessagePage, Status } from "@marketplace/design-system";
 import type { MessageKey } from "@marketplace/localization";
-import { type ReactNode, useId, useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { type Catalogue, type Model, useCatalogue, type Variant } from "./api";
 import { EntryDialog } from "./entry-dialog";
 import { type Editing, groups, valueTypes } from "./forms";
 import { filterModels } from "./search";
+import { EditButton, InUse, Panel, Table } from "../table";
 
 const sections = {
   models: "catalogueModels",
@@ -243,79 +244,4 @@ function useLocalName() {
   const { i18n } = useTranslation();
   return (entry: { name: string; nameTa?: string; nameSi?: string }) =>
     (i18n.language === "ta" ? entry.nameTa : i18n.language === "si" ? entry.nameSi : undefined) ?? entry.name;
-}
-
-function Panel({ title, note, action, children }: { title: string; note?: string; action: ReactNode; children: ReactNode }) {
-  return (
-    <Card className="overflow-hidden p-0">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
-        <div>
-          <h2 className="text-lg font-bold">{title}</h2>
-          {note && <p className="text-sm text-muted">{note}</p>}
-        </div>
-        {action}
-      </div>
-      {children}
-    </Card>
-  );
-}
-
-interface Row {
-  key: string;
-  cells: ReactNode[];
-  edit: ReactNode;
-}
-
-function Table({ head, rows }: { head: MessageKey[]; rows: Row[] }) {
-  const { t } = useTranslation();
-  const cell = "border-b border-line px-4 py-2 text-left align-middle";
-  return (
-    <div className="relative overflow-x-auto">
-      <table className="w-full min-w-2xl table-fixed border-collapse">
-        <thead className="bg-canvas text-sm text-muted">
-          <tr>
-            {head.map((label) => (
-              <th key={label} scope="col" className={cn(cell, "font-semibold")}>
-                {t(label)}
-              </th>
-            ))}
-            <th scope="col" className={cn(cell, "w-32")}>
-              <span className="sr-only">{t("actionEdit")}</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.key}>
-              {row.cells.map((content, index) => (
-                <td key={head[index]} className={cell}>
-                  {content}
-                </td>
-              ))}
-              <td className={cn(cell, "text-right")}>{row.edit}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function EditButton({ name, onClick }: { name: string; onClick: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={`${t("actionEdit")}: ${name}`}
-      className="min-h-11 cursor-pointer px-2 font-medium text-blue-dark underline"
-    >
-      {t("actionEdit")}
-    </button>
-  );
-}
-
-function InUse({ active }: { active: boolean }) {
-  const { t } = useTranslation();
-  return <span className={active ? "text-green-text" : "font-semibold text-orange-text"}>{t(active ? "statusInUse" : "statusOff")}</span>;
 }

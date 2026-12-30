@@ -131,5 +131,21 @@ test("a company registers with its bank account, van and driver, and an admin ch
   // Every page fits a phone in every language
   await card.click();
   const paths = [new URL(page.url()).pathname, "/", "/registration", "/bank-account", "/vehicles", "/drivers"];
+  // A part of a page that is still loading must not add a second main heading
+  let release = () => {};
+  const held = new Promise<void>((done) => {
+    release = done;
+  });
+  await page.route(/vehicle-catalogue/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto(`${OWNER}/vehicles`);
+  await expect(page.getByRole("heading", { name: "Vehicles", exact: true })).toBeVisible();
+  await expect(page.getByText("Loading")).toBeVisible();
+  expect(await page.locator("main h1").count()).toBe(1);
+  release();
+  await expect(page.getByText("Loading")).toHaveCount(0);
+  await page.unroute(/vehicle-catalogue/);
   await expectToFitAPhone(page, OWNER, paths);
 });

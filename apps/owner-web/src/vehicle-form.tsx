@@ -33,7 +33,7 @@ export function VehicleForm({ vehicle, onDone, onCancel }: { vehicle?: Vehicle; 
       : await api.POST("/api/v1/vehicles", { body });
     return data;
   });
-  if (!catalogue.data) return <Waiting error={catalogue.error} retry={catalogue.refetch} />;
+  if (!catalogue.data) return <Waiting part error={catalogue.error} retry={catalogue.refetch} />;
 
   const { variants } = catalogue.data;
   const chosen = variants.find((v) => v.id === variantId);

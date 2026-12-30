@@ -41,6 +41,7 @@ export async function expectToFitAPhone(page: Page, address: string, paths: stri
   for (const path of paths) {
     await page.goto(`${address}${path}`);
     await expect(page.locator("main h1")).toBeVisible();
+    await expect(page.getByText("Loading")).toHaveCount(0);
     for (const language of ["ta", "si", "en"]) {
       await page.locator("header select").selectOption(language);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

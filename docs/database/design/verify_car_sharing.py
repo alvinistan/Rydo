@@ -123,7 +123,7 @@ brand = one(root, "INSERT INTO vehicle_brands(name) VALUES ('Toyota') RETURNING 
 model = one(root, "INSERT INTO vehicle_models(brand_id,name) VALUES (%s,'Prius') RETURNING id", brand)
 variant = one(root, "INSERT INTO vehicle_variants(model_id,name) VALUES (%s,'Prius') RETURNING id", model)
 category = one(root, "INSERT INTO vehicle_categories(code,name,min_passenger_seats,max_passenger_seats) VALUES ('CAR','Car',1,4) RETURNING id")
-jaffna, colombo = [one(root, "INSERT INTO locations(location_type,name_en,geo) VALUES ('TOWN',%s,ST_MakePoint(%s,%s)::geography) RETURNING id", *p)
+jaffna, colombo = [one(root, "WITH d AS (INSERT INTO locations(location_type,name_en) VALUES ('DISTRICT',%s) RETURNING id) INSERT INTO locations(parent_id,location_type,name_en,geo,geo_source) SELECT id,'TOWN','Town',ST_MakePoint(%s,%s)::geography,'ADMIN' FROM d RETURNING id", *p)
                    for p in (("Jaffna", 80.0255, 9.6615), ("Colombo", 79.8612, 6.9271))]
 root.commit()
 
