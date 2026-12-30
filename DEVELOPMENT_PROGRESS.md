@@ -2,14 +2,14 @@
 
 Updated after each finished phase. A feature counts as completed only when its screens, its API and its database tables work together and are tested. The 14 phases are those of the [development analysis report](https://claude.ai/artifact/DTcD1hBautMsQopTidvHBb), which the project owner approved on 30 December 2026. The numbers in brackets are the phases of the main plan.
 
-**Last update:** 30 December 2026, after Full Van Hire and the trips of Car Sharing.
+**Last update:** 30 December 2026, after moving passengers to another van.
 
 | Phase | Status | Works today | Still missing |
 |---|---|---|---|
 | 1 Repository audit | Completed | The report | |
 | 2 Architecture and database (0 to 2) | Partly | Backend, three websites, two Android apps, vehicle catalogue | Tables are added together with their features |
 | 3 Login and users (3) | Partly | SMS code login, staff login with an authenticator app, sessions, passenger, company, driver, car owner and admin accounts | A page to add staff, **an SMS company** |
-| 4 Seat Reservation (7, 8, 9, 11) | Partly | Companies sell return trips and daily services. Passengers search, choose seats, pay in test mode, and get a QR ticket, on the website and in the Android app. A van, a driver or a seat cannot be booked twice | Ticket scanning, the company's page of all bookings, a test on a real phone, cancelling a paid booking, moving passengers |
+| 4 Seat Reservation (7, 8, 9, 11) | Partly | Companies sell return trips and daily services. Passengers search, choose seats, pay in test mode, and get a QR ticket, on the website and in the Android app. A van, a driver or a seat cannot be booked twice. A company or an admin moves the passengers of a trip with few bookings to another van, and each passenger accepts, takes another trip or refuses. **Moving is switched off on a real server** until text messages and refunds work | Ticket scanning, the company's page of all bookings, a test on a real phone, cancelling a paid booking |
 | 5 Full Van Hire (10) | Partly | Passengers hire a whole van at a fixed price, or ask companies for a price and accept one, pay in test mode and get a QR ticket, on the website and in the Android app. Companies answer requests on their website. An unsold seat trip of the same van gives way. The company can ask for an extra charge, which is paid only after the passenger approves it | Asking for an extra charge in the driver app, cancelling a paid hire, messages about new requests and prices, a test on a real phone |
 | 6 Companies, owners and drivers (4, 5, 6) | Partly | Company registration, papers, bank account check, several vans with photos, papers and seats, main and backup drivers, days off, the checks by an admin, the schedule of each van and driver | Earnings and payouts, business rules for one company |
 | 7 Car Sharing registration | Partly | On the website and in the Android app: registration of the person, licence, bank account and several cars. The checks and approval by an admin | A test on a real phone |
@@ -56,4 +56,5 @@ The Car Sharing work keeps this section up to date.
 | 30 Dec 2026 | Seat Reservation on the server and the websites | [PR 14](https://github.com/alvinistan/rydo/pull/14), merged as 87dddd0 | V12 and V13: 17 | Backend 203, web 73, browser 25, database rules 133 for vans and 97 for Car Sharing |
 | 30 Dec 2026 | Seat Reservation in the passenger Android app | [PR 15](https://github.com/alvinistan/rydo/pull/15), merged as fb3e633 | None | Android code 26. [Report](docs/planning/phase-7-11-report.md) |
 | 30 Dec 2026 | Car Sharing trips and search on the website, a leak of database connections closed | [PR 17](https://github.com/alvinistan/rydo/pull/17), merged as 4596204 | V14: 4 | Backend 216, web 80, browser 26, Android code 26, database rules 98 for Car Sharing |
-| 30 Dec 2026 | Full Van Hire with extra charges | [PR 16](https://github.com/alvinistan/rydo/pull/16) | V15 and V16: 4 new, 1 new column each in `bookings` and `payments` | Backend 228, browser 28, Android code 30, database rules 135 for vans and 98 for Car Sharing. [Report](docs/planning/phase-10-report.md) |
+| 30 Dec 2026 | Full Van Hire with extra charges | [PR 16](https://github.com/alvinistan/rydo/pull/16), merged as 7114e51 | V15 and V16: 4 new, 1 new column each in `bookings` and `payments` | Backend 228, browser 28, Android code 30, database rules 135 for vans and 98 for Car Sharing. [Report](docs/planning/phase-10-report.md) |
+| 31 Dec 2026 | Moving passengers to another van | PRLINK | V18: 3 new | Backend 244, web 80, browser 29, Android code 31, database rules 135 for vans and 98 for Car Sharing. [Report](docs/planning/phase-11-transfers-report.md) |

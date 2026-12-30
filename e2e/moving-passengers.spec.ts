@@ -27,7 +27,7 @@ test("passengers of a trip with few bookings move to another van and answer", as
   const owner = await visitor(browser);
   const nila = tripOnSale(await loginWithSms(owner, OWNER), date);
   const jana = tripOnSale(`+9472${now.slice(-7)}`, date);
-  const sitha = tripOnSale(`+9474${now.slice(-7)}`, date);
+  const sitha = tripOnSale(`+9474${String(Number(now) + 1).slice(-7)}`, date);
   query(`UPDATE trips SET seat_price = 4000 WHERE id = '${jana.id}'`);
 
   // Three people book at Nila
@@ -102,7 +102,7 @@ test("passengers of a trip with few bookings move to another van and answer", as
   await expect(owner.getByRole("row", { name: /Passenger 3/ })).toContainText("Refused, gets a refund");
   await shot(owner, "owner-moved");
   await admin.goto(`${ADMIN}/transfers/${nila.id}`);
-  await expect(admin.getByText("Who gets the money", { exact: false })).toHaveCount(3);
+  await expect(admin.getByText("Who gets the money", { exact: false })).toHaveCount(2);
   await shot(admin, "admin-moved");
   expect(query(`SELECT status FROM trips WHERE id = '${nila.id}'`)).toBe("CANCELLED");
   expect(query(`SELECT string_agg(state, ',' ORDER BY seat_no) FROM trip_seats WHERE trip_id = '${jana.id}' AND state <> 'AVAILABLE'`)).toBe("BOOKED");

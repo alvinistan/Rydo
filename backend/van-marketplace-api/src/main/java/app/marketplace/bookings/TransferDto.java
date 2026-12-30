@@ -56,7 +56,7 @@ final class TransferDto {
             @NotNull String reference, @NotNull String passenger, @NotNull Integer people, @NotNull String fromSeats,
             @Schema(description = "Where the booking is now, also after the passenger chose another trip") @NotNull String company, @NotNull Instant departsAt,
             @Schema(description = "Empty after a refusal") @NotNull String seats, @NotNull Instant movedAt, @NotNull Answer answer, @NotNull Instant answerBy,
-            Money money) {}
+            @Schema(description = "For the trip it is on now. Empty after a refusal") Money money) {}
 
     @Schema(name = "MoveTerms")
     record Terms(

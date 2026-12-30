@@ -22,7 +22,7 @@ import org.springframework.stereotype.Component;
 @Component
 class Moves {
 
-    /** The last time that a company or an admin moved a booking. */
+    /** The last time that a company or an admin moved a booking. The two amounts and their rule are those of the trip it is on now. */
     record Row(
             UUID id, UUID bookingId, UUID fromTripId, UUID toTripId, UUID refusalRuleId, UUID differenceRuleId, Instant createdAt, String response,
             BigDecimal refundAmount, BigDecimal customerAmount, BigDecimal providerAmount, BigDecimal differenceAmount, int seatCount, UUID nowOnTripId,
@@ -32,9 +32,12 @@ class Moves {
     record Seat(UUID bookingId, UUID tripId, String label, boolean released) {}
 
     private static final String SELECT = """
-            SELECT m.id, m.booking_id, m.from_trip_id, m.to_trip_id, t.refusal_rule_id, t.difference_rule_id, m.created_at, r.response, r.refund_amount,
-                   m.customer_amount, m.provider_amount, m.difference_amount, m.seat_count::int AS seat_count, b.trip_id AS now_on_trip_id, b.status AS booking_status
+            SELECT m.id, m.booking_id, m.from_trip_id, m.to_trip_id, t.refusal_rule_id, now.difference_rule_id, m.created_at, r.response, r.refund_amount,
+                   m.customer_amount, now.provider_amount, now.difference_amount, m.seat_count::int AS seat_count, b.trip_id AS now_on_trip_id, b.status AS booking_status
             FROM booking_transfers m JOIN trip_transfers t ON t.id = m.transfer_id JOIN bookings b ON b.id = m.booking_id
+            CROSS JOIN LATERAL (
+                SELECT l.provider_amount, l.difference_amount, lt.difference_rule_id FROM booking_transfers l JOIN trip_transfers lt ON lt.id = l.transfer_id
+                WHERE l.booking_id = b.id AND l.to_trip_id = b.trip_id ORDER BY l.created_at DESC LIMIT 1) now
             LEFT JOIN transfer_responses r ON r.booking_transfer_id = m.id
             WHERE t.requested_as <> 'CUSTOMER'\s""";
 

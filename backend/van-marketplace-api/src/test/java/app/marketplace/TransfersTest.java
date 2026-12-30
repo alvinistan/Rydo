@@ -198,6 +198,8 @@ class TransfersTest extends CompanySteps {
         assertThat(booked(janaTrip)).isZero();
         assertThat(tickets(priya, booking)).isEmpty();
         assertThat(jdbc.sql("SELECT status FROM payments WHERE booking_id = ?::uuid").param(booking).query(String.class).single()).isEqualTo("REFUND_PENDING");
+        as(admin, get("/api/v1/admin/trips/" + nilaTrip + "/transfers")).andExpect(jsonPath("$.moved[0].answer").value("REFUSED"))
+                .andExpect(jsonPath("$.moved[0].seats").value("")).andExpect(jsonPath("$.moved[0].money").doesNotExist());
         answer(priya, "refuse").andExpect(jsonPath("$.code").value("ANSWER_NOT_POSSIBLE"));
         as(priya, get("/api/v1/bookings")).andExpect(status().isOk());
     }
@@ -214,6 +216,8 @@ class TransfersTest extends CompanySteps {
         assertThat(tripStatus(janaTrip)).as("the trip of Jana Travels goes on").isEqualTo("PUBLISHED");
         assertThat(jdbc.sql("SELECT provider_amount::int FROM booking_transfers WHERE booking_id = ?::uuid ORDER BY created_at DESC LIMIT 1").param(booking)
                 .query(Integer.class).single()).isEqualTo(8640);
+        as(admin, get("/api/v1/admin/trips/" + nilaTrip + "/transfers")).andExpect(jsonPath("$.moved[0].money.receives").value(8640.0))
+                .andExpect(jsonPath("$.moved[0].money.difference").value(0.0));
     }
 
     @Test

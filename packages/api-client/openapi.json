@@ -2765,7 +2765,8 @@
             "type" : "string"
           },
           "money" : {
-            "$ref" : "#/components/schemas/MoveMoney"
+            "$ref" : "#/components/schemas/MoveMoney",
+            "description" : "For the trip it is on now. Empty after a refusal"
           },
           "movedAt" : {
             "format" : "date-time",

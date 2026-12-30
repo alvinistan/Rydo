@@ -3763,6 +3763,7 @@ export interface components {
             /** Format: date-time */
             departsAt: string;
             fromSeats: string;
+            /** @description For the trip it is on now. Empty after a refusal */
             money?: components["schemas"]["MoveMoney"];
             /** Format: date-time */
             movedAt: string;

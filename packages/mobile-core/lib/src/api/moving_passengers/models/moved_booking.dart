@@ -14,7 +14,7 @@ class MovedBooking {
     required this.departsAt,
     required this.fromSeats,
 
-    /// Who gets what for the moved seats. Only admins see it
+    /// For the trip it is on now. Empty after a refusal
     this.money,
     required this.movedAt,
     required this.passenger,
@@ -58,7 +58,7 @@ class MovedBooking {
 
   final String fromSeats;
 
-  /// Who gets what for the moved seats. Only admins see it
+  /// For the trip it is on now. Empty after a refusal
   final MoveMoney? money;
 
   final DateTime movedAt;

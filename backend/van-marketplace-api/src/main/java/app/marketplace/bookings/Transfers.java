@@ -179,7 +179,7 @@ class Transfers {
             return new Moved(
                     person.reference(), person.fullName(), row.seatCount(), seatsOf(seatsHad, row.bookingId(), row.fromTripId(), true), now.company(), now.departsAt(),
                     seatsOf(seatsHad, row.bookingId(), row.nowOnTripId(), false), row.createdAt(), Moves.answer(row, until), until,
-                    !forAdmin ? null : new Money(row.customerAmount(), row.customerAmount().subtract(rest), row.providerAmount(), row.differenceAmount(),
+                    !forAdmin || row.bookingStatus().equals("CANCELLED") ? null : new Money(row.customerAmount(), row.customerAmount().subtract(rest), row.providerAmount(), row.differenceAmount(),
                             toPlatform(row.differenceAmount(), row.differenceRuleId() == null ? null : rules.byId(row.differenceRuleId()))));
         }).toList();
     }
