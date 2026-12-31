@@ -34,6 +34,9 @@ class CarBooking {
     this.ownerPhone,
     required this.passengers,
     required this.pickup,
+
+    /// Until when the passenger can rate the owner. Missing before the trip has ended, and when it is done or too late
+    this.rateUntil,
     required this.reference,
 
     /// Only for a paid booking
@@ -79,6 +82,9 @@ class CarBooking {
         )
         .toList(),
     pickup: CarBookingStop.fromJson(json["pickup"] as Map<String, Object?>),
+    rateUntil: json.containsKey("rateUntil")
+        ? DateTime.parse(json["rateUntil"] as String).toUtc()
+        : null,
     reference: json["reference"] as String,
     registrationNumber: json.containsKey("registrationNumber")
         ? json["registrationNumber"] as String
@@ -135,6 +141,9 @@ class CarBooking {
 
   final CarBookingStop pickup;
 
+  /// Until when the passenger can rate the owner. Missing before the trip has ended, and when it is done or too late
+  final DateTime? rateUntil;
+
   final String reference;
 
   /// Only for a paid booking
@@ -171,6 +180,7 @@ class CarBooking {
     "ownerPhone",
     "passengers",
     "pickup",
+    "rateUntil",
     "reference",
     "registrationNumber",
     "seatPrice",
@@ -204,6 +214,8 @@ class CarBooking {
     if (this.ownerPhone != null) "ownerPhone": this.ownerPhone,
     "passengers": this.passengers.map((item) => item.toJson()).toList(),
     "pickup": this.pickup.toJson(),
+    if (this.rateUntil != null)
+      "rateUntil": this.rateUntil?.toUtc().toIso8601String(),
     "reference": this.reference,
     if (this.registrationNumber != null)
       "registrationNumber": this.registrationNumber,

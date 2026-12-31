@@ -2,6 +2,7 @@ import { Card, Pill } from "@marketplace/design-system";
 import { useDates, useMoney, usePlaceName, Waiting } from "@marketplace/web-core";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { RatingText } from "./reviews";
 import { offerState, type Side, usePriceOffers, waitsFor } from "./offers";
 
 export const offerPath = (side: Side) => (side === "owner" ? "/share-your-car/offers" : "/car-offers");
@@ -34,6 +35,7 @@ export function PriceOffersPage({ side }: { side: Side }) {
                   <span className="text-muted">
                     {dayTime(offer.departsAt)} · {t("offerSeats", { count: offer.seats })}
                   </span>
+                  {offer.passengerRating && <RatingText rating={offer.passengerRating} />}
                   <span className="font-bold">{t("offerEach", { price: money(offer.seatPrice) })}</span>
                   {offer.until && waitsFor(offer, side) && (
                     <span className="text-orange-text">{t(offer.status === "ACCEPTED" ? "offerBookUntil" : "offerUntil", { time: dayTime(offer.until) })}</span>

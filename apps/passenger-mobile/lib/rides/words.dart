@@ -41,6 +41,8 @@ String rideErrorText(Texts texts, Object error) {
     'TOO_EARLY_TO_START' => texts.errorGoEarly,
     'TOO_EARLY_TO_FINISH' => texts.errorGoFinishEarly,
     'PASSENGERS_CHANGED' => texts.errorGoChanged,
+    'REVIEW_CLOSED' => texts.rateOver,
+    'REVIEW_WRITTEN' => texts.rateWritten,
     'BOARDING_CLOSED' => texts.errorBoarding,
     'TICKET_USED' => texts.errorTicketUsed,
     'TICKET_WRONG' => texts.errorTicketWrong,

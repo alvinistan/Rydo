@@ -75,6 +75,22 @@ class FakeBackend implements HttpClientAdapter {
     };
   }
 
+  /// What the passenger and the owner wrote about each other.
+  Json? ofPassenger;
+  Json? ofOwner;
+
+  Json _reviews({required bool owner}) {
+    final (mine, theirs) = owner ? (ofOwner, ofPassenger) : (ofPassenger, ofOwner);
+    return {
+      'name': owner ? 'Priya K.' : 'R. Nathan', 'from': colombo, 'to': jaffna, 'departsAt': '2027-01-04T01:30:00Z', 'mine': ?mine,
+      if (mine == null) 'until': '2027-01-11T09:30:00Z',
+      if (mine != null) 'theirs': ?theirs,
+    };
+  }
+
+  /// Whose app asks. The server knows it from the login.
+  bool asOwner = false;
+
   String? contact;
   bool blocked = false;
   final List<Json> help = [];
@@ -265,6 +281,32 @@ class FakeBackend implements HttpClientAdapter {
           _giveBack(refund, 'PASSENGER_CANCELLED');
         }
         return (200, booking!..['status'] = 'CANCELLED'..remove('cancellation'));
+      case ('GET', '/car-sharing/bookings/b1/review'):
+        return (200, _reviews(owner: asOwner));
+      case ('POST', '/car-sharing/bookings/b1/review'):
+        final review = {...input, 'id': asOwner ? 'v2' : 'v1', 'name': asOwner ? 'R. Nathan' : 'Priya K.', 'at': '2027-01-04T10:00:00Z'};
+        if (asOwner) {
+          ofOwner = review;
+        } else {
+          ofPassenger = review;
+          booking!.remove('rateUntil');
+        }
+        return (201, _reviews(owner: asOwner));
+      case ('GET', '/car-sharing/owner/reviews'):
+        final open = ofOwner != null && ofPassenger != null;
+        return (200, {
+          'stars': [0, 0, 0, if (open) 1 else 0, 0], 'reviews': [if (open) ofPassenger], if (open) 'rating': {'average': 4, 'count': 1},
+          'toRate': [
+            if (ofOwner == null) {'bookingId': 'b1', 'name': 'Priya K.', 'departsAt': '2027-01-04T01:30:00Z', 'until': '2027-01-11T09:30:00Z'},
+          ],
+        });
+      case ('GET', '/car-sharing/trips/r1/owner'):
+        return (200, {
+          'name': 'R. Nathan', 'since': '2026-12-30', 'rating': {'average': 4.9, 'count': 38}, 'tripsFinished': 40, 'tripsCancelled': 1, 'answerMinutes': 130,
+          'reviews': [
+            {'id': 'v0', 'name': '', 'rating': 5, 'comment': 'Very safe driver', 'at': '2026-12-20T10:00:00Z'},
+          ],
+        });
       case ('GET', '/car-sharing/bookings/b1/refunds'):
         return (200, refunds);
       case ('POST', '/car-sharing/owner/trips/r1/bookings/b1/board'):
@@ -1023,6 +1065,40 @@ void main() {
     expect(backend.booking!['status'], 'NO_SHOW');
   });
 
+  testWidgets('a passenger and an owner rate each other', (tester) async {
+    paid();
+    backend.booking!.addAll({'status': 'COMPLETED', 'rateUntil': '2027-01-11T09:30:00Z'});
+    await open(tester, '/my-car-rides');
+    await tap(tester, find.text('Rate this ride'));
+    expect(find.text('Choose 1 to 5 stars'), findsOneWidget);
+    await tap(tester, find.byTooltip('4 of 5 stars, Good'));
+    expect(find.text('Good'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Safe driving');
+    await tap(tester, find.text('Send review'));
+    expect(backend.ofPassenger, containsPair('comment', 'Safe driving'));
+    expect(find.text('Your review'), findsOneWidget);
+    expect(find.textContaining('There is no review from the other person'), findsOneWidget);
+    backend.asOwner = true;
+    await open(tester, '/share/reviews');
+    expect(find.text('No reviews yet'), findsOneWidget);
+    await tap(tester, find.text('Rate Priya K.'));
+    await tap(tester, find.byTooltip('5 of 5 stars, Excellent'));
+    await tap(tester, find.text('Send review'));
+    expect(find.text('Safe driving'), findsOneWidget);
+    await open(tester, '/share/reviews');
+    expect(find.text('4.0 (reviews: 1)'), findsOneWidget);
+    expect(find.text('Your turn'), findsNothing);
+  });
+
+  testWidgets('a passenger reads about the owner before booking', (tester) async {
+    onSale();
+    await open(tester, '/cars/r1');
+    await tap(tester, find.text('See the owner and the reviews'));
+    expect(find.text('4.9 (reviews: 38)'), findsOneWidget);
+    expect(find.text('2 h'), findsOneWidget);
+    expect(find.text('Very safe driver'), findsOneWidget);
+  });
+
   testWidgets('every screen fits a small phone in every language', (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
@@ -1050,7 +1126,7 @@ void main() {
         await open(tester, path, language: language);
         expect(tester.takeException(), isNull, reason: '$language $path');
       }
-      for (final (status, path) in [('PENDING_PAYMENT', '/car-bookings/b1/pay'), ('CONFIRMED', '/car-bookings/b1'), ('CONFIRMED', '/my-car-rides'), ('CONFIRMED', '/car-bookings/b1/cancel'), ('CONFIRMED', '/car-bookings/b1/safety'), ('CONFIRMED', '/car-bookings/b1/report'), ('CONFIRMED', '/share/trips/r1/safety'), ('CANCELLED', '/car-bookings/b1'), ('CANCELLED', '/my-car-rides'), ('CONFIRMED', '/share/earnings'), ('CONFIRMED', '/share/payouts'), ('CONFIRMED', '/share/payouts/p1')]) {
+      for (final (status, path) in [('PENDING_PAYMENT', '/car-bookings/b1/pay'), ('CONFIRMED', '/car-bookings/b1'), ('CONFIRMED', '/my-car-rides'), ('CONFIRMED', '/car-bookings/b1/cancel'), ('CONFIRMED', '/car-bookings/b1/safety'), ('CONFIRMED', '/car-bookings/b1/report'), ('CONFIRMED', '/share/trips/r1/safety'), ('CANCELLED', '/car-bookings/b1'), ('CANCELLED', '/my-car-rides'), ('COMPLETED', '/car-bookings/b1/rate'), ('CONFIRMED', '/share/reviews'), ('CONFIRMED', '/cars/r1/owner'), ('CONFIRMED', '/share/earnings'), ('CONFIRMED', '/share/payouts'), ('CONFIRMED', '/share/payouts/p1')]) {
         backend.booking!['status'] = status;
         await open(tester, path, language: language);
         expect(tester.takeException(), isNull, reason: '$language $path');

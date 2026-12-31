@@ -1530,6 +1530,7 @@ One dated journey of one private car. Locking this row serializes bookings of th
 | status | text | no | `'DRAFT'::text` |  |  |
 | started_at | timestamp with time zone | yes |  |  |  |
 | completed_at | timestamp with time zone | yes |  |  |  |
+| let_down | boolean | no | `false` |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
 - Unique: `UNIQUE (id, shared_seats)`
@@ -1767,22 +1768,24 @@ People who do not want to travel together. It works in both directions, and the 
 
 ### cs_reviews
 
-After a finished trip the passenger rates the owner and the owner rates the passenger, once each.
+After a finished trip the passenger rates the owner and the owner rates the passenger, once each. What was written never changes.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` |  |  |
 | booking_id | uuid | no |  | PK; FK cs_bookings |  |
 | about | text | no |  | PK |  |
 | author_id | uuid | no |  | FK users |  |
 | rating | smallint | no |  |  |  |
 | comment | text | yes |  |  |  |
-| status | text | no | `'PUBLISHED'::text` |  |  |
+| hidden_reason | text | yes |  |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
+- Unique: `UNIQUE (id)`
+- Check: `CHECK (((length(comment) >= 1) AND (length(comment) <= 1000)))`
+- Check: `CHECK (((length(hidden_reason) >= 1) AND (length(hidden_reason) <= 500)))`
 - Check: `CHECK (((rating >= 1) AND (rating <= 5)))`
 - Check: `CHECK ((about = ANY (ARRAY['OWNER'::text, 'PASSENGER'::text])))`
-- Check: `CHECK ((length(comment) <= 1000))`
-- Check: `CHECK ((status = ANY (ARRAY['PUBLISHED'::text, 'HIDDEN'::text])))`
 
 ### cs_status_history
 

@@ -227,5 +227,17 @@
   "FAMILY_ALARM_LINK": {
     "title": "Emergency",
     "text": "%1$s pressed the emergency button in a shared car, %2$s, %3$s. Call: %4$s Follow the car: %5$s"
+  },
+  "RATED_BY_PASSENGER": {
+    "title": "A passenger has rated you",
+    "text": "A passenger has rated your trip %s. Rate the passenger too and you both see the reviews, or wait until 7 days after the trip."
+  },
+  "RATED_BY_OWNER": {
+    "title": "The car owner has rated you",
+    "text": "The car owner has rated you after your trip %s. Rate the owner too and you both see the reviews, or wait until 7 days after the trip."
+  },
+  "REVIEWS_OPEN": {
+    "title": "You can see your review",
+    "text": "Both of you have rated the trip %s. You can now read what the other person wrote."
   }
 }

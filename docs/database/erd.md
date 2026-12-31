@@ -876,12 +876,13 @@ erDiagram
     timestamptz submitted_at
   }
   cs_reviews {
+    uuid id
     uuid booking_id PK,FK
     text about PK
     uuid author_id FK
     smallint rating
     text comment
-    text status
+    text hidden_reason
     timestamptz created_at
   }
   cs_share_links {
@@ -969,6 +970,7 @@ erDiagram
     text status
     timestamptz started_at
     timestamptz completed_at
+    boolean let_down
     timestamptz created_at
   }
   cs_vehicle_approvals {

@@ -13,6 +13,7 @@ import app.marketplace.bookings.BookingNews;
 import app.marketplace.carsharing.CarBookingCancelled;
 import app.marketplace.carsharing.CarBookingConfirmed;
 import app.marketplace.carsharing.CarOfferMoved;
+import app.marketplace.carsharing.CarReviewed;
 import app.marketplace.carsharing.CarTripMoved;
 import app.marketplace.common.CheckOutcome;
 import app.marketplace.common.config.MarketplaceProperties;
@@ -300,6 +301,13 @@ class Announcements {
     void on(CarTripMoved event) {
         person(event.passengerUserId(), PASSENGER, event.arrived() ? "CAR_ARRIVED" : "CAR_LEFT", Link.CAR_BOOKINGS, null, true,
                 language -> new Object[] {event.route(language), event.registrationNumber(), event.reference()});
+    }
+
+    @EventListener
+    void on(CarReviewed event) {
+        var code = event.answer() ? "REVIEWS_OPEN" : event.toOwner() ? "RATED_BY_PASSENGER" : "RATED_BY_OWNER";
+        person(event.receiverUserId(), event.toOwner() ? CAR_OWNER : PASSENGER, code, event.toOwner() ? Link.CAR_REVIEWS : Link.CAR_BOOKINGS, null, false,
+                language -> new Object[] {event.route(language)});
     }
 
     @EventListener

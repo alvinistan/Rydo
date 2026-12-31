@@ -4279,4 +4279,117 @@ class TextsSi extends Texts {
 
   @override
   String get safeShare => 'මගේ ගමන බෙදාගන්න';
+
+  @override
+  String get rateTitle => 'ඔබේ ගමන කොහොමද?';
+
+  @override
+  String rateStars(String stars) {
+    return 'තරු 5න් $stars';
+  }
+
+  @override
+  String get rate1 => 'ඉතා නරකයි';
+
+  @override
+  String get rate2 => 'නරකයි';
+
+  @override
+  String get rate3 => 'සාමාන්‍යයි';
+
+  @override
+  String get rate4 => 'හොඳයි';
+
+  @override
+  String get rate5 => 'විශිෂ්ටයි';
+
+  @override
+  String get rateChoose => 'තරු 1 සිට 5 දක්වා තෝරන්න';
+
+  @override
+  String get rateMore => 'කැමති නම් අනෙක් අයට තවත් කියන්න';
+
+  @override
+  String get rateBoth =>
+      'අනෙක් කෙනාත් ඔබව අගයනවා. දෙදෙනාම ලියූ පසු හෝ දින 7කට පසු දෙදෙනාටම සමාලෝචන පෙනෙනවා.';
+
+  @override
+  String get rateInstead => 'ඒ වෙනුවට ගැටලුවක් වාර්තා කරන්න';
+
+  @override
+  String get rateSend => 'සමාලෝචනය යවන්න';
+
+  @override
+  String get rateRide => 'මෙම ගමන අගයන්න';
+
+  @override
+  String rateUntil(String time) {
+    return '$time දක්වා අගයන්න පුළුවන්.';
+  }
+
+  @override
+  String get rateMine => 'ඔබේ සමාලෝචනය';
+
+  @override
+  String get rateTheirs => 'අනෙක් කෙනා ලියූ දේ';
+
+  @override
+  String get rateTheirsNone => 'ඔබට පෙනෙන අනෙක් කෙනාගේ සමාලෝචනයක් නැහැ.';
+
+  @override
+  String get rateOver =>
+      'දැන් මෙම ගමන අගයන්න බැහැ. ගමනෙන් පසු දින 7ක් දක්වා පුළුවන්.';
+
+  @override
+  String get rateWritten => 'ඔබ දැනටමත් මෙම ගමන අගයා ඇත.';
+
+  @override
+  String get rateReviews => 'සමාලෝචන';
+
+  @override
+  String rateFrom(String average, String count) {
+    return '$average (සමාලෝචන: $count)';
+  }
+
+  @override
+  String get rateRating => 'ඇගයීම';
+
+  @override
+  String get rateNone => 'තවම සමාලෝචන නැහැ';
+
+  @override
+  String get rateTurn => 'ඔබේ වාරය';
+
+  @override
+  String rateWho(String name) {
+    return '$name අගයන්න';
+  }
+
+  @override
+  String get rateYours => 'ඔබේ ඇගයීම';
+
+  @override
+  String get profileSee => 'හිමිකරු සහ සමාලෝචන බලන්න';
+
+  @override
+  String get profileFinished => 'අවසන් කළ ගමන්';
+
+  @override
+  String get profileCancelled => 'හිමිකරු අවලංගු කළ ගමන්';
+
+  @override
+  String get profileAnswers => 'සාමාන්‍යයෙන් පිළිතුරු දෙන කාලය';
+
+  @override
+  String profileMinutes(String count) {
+    return 'මිනිත්තු $count';
+  }
+
+  @override
+  String profileHours(String count) {
+    return 'පැය $count';
+  }
+
+  @override
+  String get profileBack => 'මෝටර් රථය වෙත ආපසු';
 }

@@ -48,9 +48,10 @@ public class CarSafety {
     private final TripVehicles vehicles;
     private final Places places;
     private final Accounts accounts;
+    private final CarPeople people;
 
     CarSafety(
-            JdbcClient jdbc, CarTripRepository trips, CarTracking tracking, Owners owners, Drivers drivers, TripVehicles vehicles, Places places, Accounts accounts) {
+            JdbcClient jdbc, CarTripRepository trips, CarTracking tracking, Owners owners, Drivers drivers, TripVehicles vehicles, Places places, Accounts accounts, CarPeople people) {
         this.jdbc = jdbc;
         this.trips = trips;
         this.tracking = tracking;
@@ -59,6 +60,7 @@ public class CarSafety {
         this.vehicles = vehicles;
         this.places = places;
         this.accounts = accounts;
+        this.people = people;
     }
 
     // ---- for help and emergencies
@@ -131,7 +133,7 @@ public class CarSafety {
     @Transactional(readOnly = true)
     List<BlockedPerson> blocked() {
         var ids = jdbc.sql("SELECT blocked_id FROM cs_blocks WHERE blocker_id = ? ORDER BY created_at DESC").param(CurrentUser.id()).query(UUID.class).list();
-        var names = accounts.names(ids);
+        var names = people.names(ids);
         return ids.stream().map(id -> new BlockedPerson(id, CarTripSearch.shortName(names.getOrDefault(id, "")))).toList();
     }
 

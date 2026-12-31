@@ -581,5 +581,19 @@
   "caseCallAbout": "Call this person",
   "caseReports": "Reports about this person",
   "caseCarPlace": "Show where the car is",
-  "caseCarPlaceNone": "The car has not sent a place."
+  "caseCarPlaceNone": "The car has not sent a place.",
+  "adminCarReviews": "Car reviews",
+  "adminCarReviewsHelp": "What passengers and car owners wrote about each other. A hidden review is not shown to anybody and does not count for the rating.",
+  "adminCarReviewsLow": "Only 1 and 2 stars",
+  "adminCarReviewsNone": "There are no reviews.",
+  "adminCarReviewOwner": "{author} about the car owner {person}",
+  "adminCarReviewPassenger": "{author} about the passenger {person}",
+  "adminCarReviewWaits": "People cannot see it yet",
+  "adminCarReviewHidden": "Hidden",
+  "adminCarReviewHide": "Hide",
+  "adminCarReviewShow": "Show again",
+  "adminCarReviewReason": "Why do you hide it? Only the team sees it.",
+  "auditTypeCarReview": "Car review",
+  "auditDidHide": "Hidden",
+  "auditDidShow": "Shown again"
 }

@@ -80,6 +80,7 @@ class CarSafetyTest extends CarBookingSteps {
             as(person("PASSENGER"), get(detail)).andExpect(status().isOk());
             mvc.perform(get(detail)).andExpect(status().isOk());
             var list = as(who, get(BLOCKS)).andExpect(jsonPath("$.length()").value(1));
+            as(passenger, get(BLOCKS)).andExpect(jsonPath("$[?(@.name == '')]").isEmpty());
             as(who, delete(BLOCKS + "/" + com.jayway.jsonpath.JsonPath.<String>read(list.andReturn().getResponse().getContentAsString(), "$[0].id"))).andExpect(status().isNoContent());
             as(passenger, get(detail)).andExpect(status().isOk());
         }

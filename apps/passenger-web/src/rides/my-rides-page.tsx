@@ -50,6 +50,9 @@ export function MyRidesPage() {
       <Link to="/share-your-car/offers" className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
         {t("offerReceived")}
       </Link>
+      <Link to="/share-your-car/reviews" className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
+        {t("rateReviews")}
+      </Link>
       <Link to="/share-your-car/earnings" className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
         {t("rideEarnTitle")}
       </Link>

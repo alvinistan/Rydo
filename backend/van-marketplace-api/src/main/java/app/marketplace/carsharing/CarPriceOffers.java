@@ -21,6 +21,7 @@ import app.marketplace.vehicles.TripVehicles;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -81,12 +82,13 @@ class CarPriceOffers {
     private final TripVehicles vehicles;
     private final Places places;
     private final Accounts accounts;
+    private final CarReviews reviews;
     private final ApplicationEventPublisher events;
     private final TransactionTemplate transaction;
 
     CarPriceOffers(
             JdbcClient jdbc, CarTripRepository trips, CarTripSearch search, CarTripWriter writer, CarOfferTerms terms, Owners owners, Drivers drivers,
-            TripVehicles vehicles, Places places, Accounts accounts, ApplicationEventPublisher events, PlatformTransactionManager transactions) {
+            TripVehicles vehicles, Places places, Accounts accounts, CarReviews reviews, ApplicationEventPublisher events, PlatformTransactionManager transactions) {
         this.jdbc = jdbc;
         this.trips = trips;
         this.search = search;
@@ -97,6 +99,7 @@ class CarPriceOffers {
         this.vehicles = vehicles;
         this.places = places;
         this.accounts = accounts;
+        this.reviews = reviews;
         this.events = events;
         this.transaction = new TransactionTemplate(transactions);
     }
@@ -303,6 +306,8 @@ class CarPriceOffers {
         var hosts = drivers.byId(found.values().stream().map(Trip::driverId).collect(Collectors.toSet()));
         var names = places.byId(found.values().stream().flatMap(t -> Stream.of(t.originId(), t.destinationId())).collect(Collectors.toSet()));
         var people = side == Side.OWNER ? accounts.givenNames(rows.stream().map(Row::passengerId).collect(Collectors.toSet())) : null;
+        var ratings = people == null ? Map.<UUID, CarReviewDto.Rating>of()
+                : reviews.ratings(CarReviewDto.About.PASSENGER, rows.stream().map(Row::passengerId).collect(Collectors.toSet()));
         var settings = found.values().stream().map(Trip::ownerId).distinct().collect(Collectors.toMap(id -> id, terms::of));
         return rows.stream().map(row -> {
             var trip = found.get(row.tripId());
@@ -316,7 +321,7 @@ class CarPriceOffers {
                     people == null ? "" : people.getOrDefault(row.passengerId(), ""), names.get(trip.originId()).name(), names.get(trip.destinationId()).name(),
                     trip.departsAt(), row.seatCount(), trip.seatPrice(), row.seatPrice(), row.seatPrice().multiply(BigDecimal.valueOf(row.seatCount())),
                     open ? row.validUntil() : null, mayCounter, mayCounter ? lowest : null, side == Side.OWNER ? writer.commission(trip.ownerId()) : null,
-                    row.bookingId(), steps.get(row.id()).stream().map(s -> new Step(
+                    ratings.get(row.passengerId()), row.bookingId(), steps.get(row.id()).stream().map(s -> new Step(
                             s.action(), row.passengerId().equals(s.actorId()), s.seatPrice(), s.message(), s.createdAt())).toList());
         }).toList();
     }

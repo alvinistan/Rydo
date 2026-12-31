@@ -8,6 +8,7 @@ import { Closed } from "./cars-page";
 import { isAgreed, usePriceOffer } from "./offers";
 import { useLuggage } from "./ride-page";
 import { carName, type OfferDetail, wishes } from "./rides";
+import { RatingText } from "./reviews";
 import { SeatPicker } from "./seat-picker";
 import { useCarOffer } from "./use-rides";
 
@@ -88,11 +89,17 @@ function Details({ detail }: { detail: OfferDetail }) {
           <SeatPicker detail={detail} on={on.id} off={off.id} agreed={agreed} />
           <Panel title={t("shareCarOwner")}>
             <p className="font-semibold">{offer.owner}</p>
+            <p>
+              <RatingText rating={offer.rating} />
+            </p>
             <p className="text-muted">{t("rideSince", { date: day(detail.ownerSince) })}</p>
             <p>
               <span className="font-semibold">{t("rideCheckedByUs")}: </span>
               {t("rideCheckedList")}
             </p>
+            <Link to={`/cars/${offer.id}/owner?${params}`} className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
+              {t("profileSee")}
+            </Link>
           </Panel>
           <p className="rounded-2xl bg-blue/10 p-4">{t("ridePrivate")}</p>
         </div>

@@ -3,6 +3,7 @@
 import '../../help/models/place_name.dart';
 import 'car_price_offer_status.dart';
 import 'car_price_offer_step.dart';
+import 'car_rating.dart';
 
 class CarPriceOffer {
   const CarPriceOffer({
@@ -28,6 +29,9 @@ class CarPriceOffer {
 
     /// Empty when the passenger has not given a name yet
     required this.passenger,
+
+    /// Of the passenger, only for the owner. Missing without reviews
+    this.passengerRating,
 
     /// The last price for one seat
     required this.seatPrice,
@@ -65,6 +69,9 @@ class CarPriceOffer {
     mayCounter: json["mayCounter"] as bool,
     owner: json["owner"] as String,
     passenger: json["passenger"] as String,
+    passengerRating: json.containsKey("passengerRating")
+        ? CarRating.fromJson(json["passengerRating"] as Map<String, Object?>)
+        : null,
     seatPrice: json["seatPrice"] as num,
     seats: json["seats"] as int,
     status: CarPriceOfferStatus.fromJson(json["status"]),
@@ -111,6 +118,9 @@ class CarPriceOffer {
   /// Empty when the passenger has not given a name yet
   final String passenger;
 
+  /// Of the passenger, only for the owner. Missing without reviews
+  final CarRating? passengerRating;
+
   /// The last price for one seat
   final num seatPrice;
 
@@ -143,6 +153,7 @@ class CarPriceOffer {
     "mayCounter",
     "owner",
     "passenger",
+    "passengerRating",
     "seatPrice",
     "seats",
     "status",
@@ -170,6 +181,8 @@ class CarPriceOffer {
     "mayCounter": this.mayCounter,
     "owner": this.owner,
     "passenger": this.passenger,
+    if (this.passengerRating != null)
+      "passengerRating": this.passengerRating?.toJson(),
     "seatPrice": this.seatPrice,
     "seats": this.seats,
     "status": this.status.toJson(),

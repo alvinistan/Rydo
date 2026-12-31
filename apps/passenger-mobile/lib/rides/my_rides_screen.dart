@@ -40,6 +40,7 @@ class MyRidesScreen extends ConsumerWidget {
         for (final plan in mine.plans) _PlanCard(plan),
         if (finished.isNotEmpty) Heading(texts.tripFinished),
         for (final ride in finished) _RideCard(ride, finished: true),
+        OutlinedButton(onPressed: () => context.push('/share/reviews'), child: Text(texts.rateReviews, textAlign: TextAlign.center)),
         OutlinedButton(onPressed: () => context.push('/share/earnings'), child: Text(texts.rideEarnTitle, textAlign: TextAlign.center)),
       ],
     );
