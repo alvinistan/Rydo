@@ -55,7 +55,7 @@ class Payouts {
 
     record Row(
             UUID id, UUID ownerId, LocalDate payoutOn, BigDecimal customerAmount, BigDecimal commissionAmount, BigDecimal transferredAmount,
-            BigDecimal carriedAmount, BigDecimal netAmount, String status, Instant paidAt, UUID transferId, String transferStatus, String reference,
+            BigDecimal cashAmount, BigDecimal carriedAmount, BigDecimal netAmount, String status, Instant paidAt, UUID transferId, String transferStatus, String reference,
             String failureReason, UUID fileId, String bankCode, String accountLast4) {
 
         State state() {
@@ -73,13 +73,13 @@ class Payouts {
 
         View view() {
             return new View(
-                    id, payoutOn, customerAmount, commissionAmount, transferredAmount, carriedAmount, netAmount, state(), reference,
+                    id, payoutOn, customerAmount, commissionAmount, transferredAmount, cashAmount, carriedAmount, netAmount, state(), reference,
                     bankCode == null ? null : PayoutAccounts.bank(bankCode), accountLast4, paidAt);
         }
     }
 
     private static final String SELECT = """
-            SELECT s.id, s.owner_id, s.payout_on, s.customer_amount, s.commission_amount, s.transferred_amount, s.carried_amount, s.net_amount, s.status, s.paid_at,
+            SELECT s.id, s.owner_id, s.payout_on, s.customer_amount, s.commission_amount, s.transferred_amount, s.cash_amount, s.carried_amount, s.net_amount, s.status, s.paid_at,
               p.id AS transfer_id, p.status AS transfer_status, p.reference, p.failure_reason, p.file_id, a.bank_code, a.account_last4
             FROM settlements s LEFT JOIN LATERAL (SELECT * FROM payouts WHERE settlement_id = s.id ORDER BY status = 'RETURNED', created_at DESC LIMIT 1) p ON true
               LEFT JOIN owner_bank_accounts a ON a.id = p.bank_account_id
@@ -182,8 +182,8 @@ class Payouts {
                 .param("from", before.map(Balance::id).orElse(null), java.sql.Types.OTHER).param("carried", before.map(Balance::amount).orElse(BigDecimal.ZERO))
                 .query(UUID.class).single();
         var sums = earnings.join(id, company, number(rule, "hoursAfterTrip"));
-        var net = jdbc.sql("UPDATE settlements SET customer_amount = ?, commission_amount = ?, transferred_amount = ? WHERE id = ? RETURNING net_amount")
-                .params(sums.customers(), sums.commission(), sums.transferred(), id).query(BigDecimal.class).single();
+        var net = jdbc.sql("UPDATE settlements SET customer_amount = ?, commission_amount = ?, transferred_amount = ?, cash_amount = ? WHERE id = ? RETURNING net_amount")
+                .params(sums.customers(), sums.commission(), sums.transferred(), sums.cash(), id).query(BigDecimal.class).single();
         history.record(StatusHistory.Kind.SETTLEMENT, id, null, "DRAFT", null, null);
         if (!worthPaying(net, minimum)) {
             set(id, "DRAFT", "CARRIED", null, null);
@@ -277,7 +277,7 @@ class Payouts {
                 account.map(PayoutAccounts.Account::endsWith).orElse(null),
                 waiting.stream().map(trip -> new Expected(trip, switch (trip.state()) {
                     case READY -> next;
-                    case MONEY_ON_THE_WAY -> PayoutDays.next(rule.value(), next.isAfter(today) ? next : today.plusDays(1));
+                    case CASH_OPEN, MONEY_ON_THE_WAY -> PayoutDays.next(rule.value(), next.isAfter(today) ? next : today.plusDays(1));
                     case TRIP_NOT_FINISHED -> PayoutDays.next(rule.value(), later(next, LocalDate.ofInstant(
                             trip.arrivesAt().plusSeconds(hours.multiply(BigDecimal.valueOf(3600)).longValue()), zone).plusDays(DAYS_ON_THE_WAY)));
                 })).toList(),

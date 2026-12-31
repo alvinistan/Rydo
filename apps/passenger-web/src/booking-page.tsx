@@ -1,5 +1,5 @@
 import { Button, Card, Facts, Pill } from "@marketplace/design-system";
-import { api, useMoney, Waiting } from "@marketplace/web-core";
+import { api, useDates, useMoney, Waiting } from "@marketplace/web-core";
 import { useQuery } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
 import { useTranslation } from "react-i18next";
@@ -45,8 +45,9 @@ export function BookingPage() {
             [t("payTotal"), money(booking.fare)],
           ]}
         />
-        <p className="text-sm text-muted">{t("tripCancelTerms", { hours: booking.freeCancellationHours, percent: booking.lateRefundPercent })}</p>
+        {booking.paymentMethod !== "CASH" && <p className="text-sm text-muted">{t("tripCancelTerms", { hours: booking.freeCancellationHours, percent: booking.lateRefundPercent })}</p>}
       </Card>
+      {booking.paymentMethod === "CASH" && <CashToDriver booking={id} />}
       {booking.type === "WHOLE_VEHICLE" && <Extras booking={id} />}
       <Refunds booking={id} />
       <Tickets id={id} names={new Map(booking.passengers.map((person) => [person.seatNo, person]))} />
@@ -59,6 +60,38 @@ export function BookingPage() {
         </Link>
       )}
     </div>
+  );
+}
+
+/** What the passenger still pays in the van, and a receipt for each time the driver took money. */
+function CashToDriver({ booking }: { booking: string }) {
+  const { t } = useTranslation();
+  const { dayTime } = useDates();
+  const money = useMoney();
+  const { data, error, isFetching, refetch } = useQuery({
+    queryKey: ["booking", booking, "cash"],
+    queryFn: async ({ signal }) => (await api.GET("/api/v1/bookings/{id}/cash", { params: { path: { id: booking } }, signal })).data,
+    refetchInterval: 30_000,
+  });
+  if (!data) return <Waiting part error={isFetching ? undefined : error} retry={refetch} />;
+  return (
+    <Card className="flex flex-col gap-4">
+      <h2 className="text-xl font-bold">{data.outstanding > 0 ? t("cashBring", { amount: money(data.outstanding) }) : t("cashPaid")}</h2>
+      <Facts
+        rows={[
+          [t("cashFare"), money(data.due)],
+          [t("cashPaid"), money(data.collected)],
+          [t("cashLeft"), money(data.outstanding)],
+        ]}
+      />
+      <ul className="flex flex-col gap-1 empty:hidden">
+        {data.receipts.map((receipt) => (
+          <li key={receipt.reference} className="text-sm text-muted">
+            {`${t("cashReceipt", { reference: receipt.reference })}: ${money(receipt.amount)}, ${dayTime(receipt.at)}`}
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }
 

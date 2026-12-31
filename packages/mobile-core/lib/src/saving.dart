@@ -1,9 +1,18 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/texts.dart';
 import 'errors.dart';
+
+/// Marks one attempt, so that the server can tell a repeated request from a new one. Written like a UUID.
+String newKey() {
+  final random = Random.secure();
+  String part(int bytes) => [for (var i = 0; i < bytes; i++) random.nextInt(256).toRadixString(16).padLeft(2, '0')].join();
+  return [part(4), part(2), part(2), part(2), part(6)].join('-');
+}
 
 /// Runs one change at a time and says why it failed.
 mixin Saving<W extends ConsumerStatefulWidget> on ConsumerState<W> {

@@ -7,6 +7,9 @@ class TripEarning {
   const TripEarning({
     required this.arrivesAt,
     required this.bookings,
+
+    /// Passengers paid this to the driver, so the company has it already
+    required this.cash,
     required this.commission,
     required this.customers,
     required this.departsAt,
@@ -17,6 +20,8 @@ class TripEarning {
 
     /// Passengers who came from another company
     required this.movedHere,
+
+    /// What the platform pays. Below zero when the company owes something
     required this.net,
     required this.registrationNumber,
     required this.state,
@@ -28,6 +33,7 @@ class TripEarning {
   factory TripEarning.fromJson(Map<String, Object?> json) => TripEarning(
     arrivesAt: DateTime.parse(json["arrivesAt"] as String).toUtc(),
     bookings: json["bookings"] as int,
+    cash: json["cash"] as num,
     commission: json["commission"] as num,
     customers: json["customers"] as num,
     departsAt: DateTime.parse(json["departsAt"] as String).toUtc(),
@@ -49,6 +55,9 @@ class TripEarning {
 
   final int bookings;
 
+  /// Passengers paid this to the driver, so the company has it already
+  final num cash;
+
   final num commission;
 
   final num customers;
@@ -63,6 +72,7 @@ class TripEarning {
   /// Passengers who came from another company
   final int movedHere;
 
+  /// What the platform pays. Below zero when the company owes something
   final num net;
 
   final String registrationNumber;
@@ -76,6 +86,7 @@ class TripEarning {
   static const _knownKeys = <String>{
     "arrivesAt",
     "bookings",
+    "cash",
     "commission",
     "customers",
     "departsAt",
@@ -96,6 +107,7 @@ class TripEarning {
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "arrivesAt": this.arrivesAt.toUtc().toIso8601String(),
     "bookings": this.bookings,
+    "cash": this.cash,
     "commission": this.commission,
     "customers": this.customers,
     "departsAt": this.departsAt.toUtc().toIso8601String(),

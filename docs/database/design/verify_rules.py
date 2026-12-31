@@ -668,8 +668,6 @@ r = race(10, lambda c, i: c.execute("INSERT INTO refunds(payment_id,amount,reaso
 check("   10 simultaneous refunds of 1000 on 4500: four fit", r.count(1) == 4, f"{r.count(1)} accepted")
 refused("   the amount of a refund never changes", errors.RestrictViolation, ("UPDATE refunds SET amount=1 WHERE payment_id=%s", pay))
 refused("   a refund is not back before it was sent", errors.RestrictViolation, ("UPDATE refunds SET status='SUCCEEDED', finished_at=now() WHERE payment_id=%s", pay))
-root.execute("INSERT INTO cash_dues VALUES (%s,4500)", (b,)); root.commit()
-check("10 cash due is not collected", root.execute("SELECT amount_collected, outstanding FROM cash_balances WHERE booking_id=%s", (b,)).fetchone() == (0, 4500)); root.commit()
 driver_user = one(root, "INSERT INTO users(phone) VALUES ('+94770000001') RETURNING id"); root.commit()
 CHARGE = "INSERT INTO additional_charges(booking_id,charge_type,description,amount,requested_by,status,decided_by,decided_at) VALUES (%s,'WAITING','x',500,%s,'APPROVED',%s,now())"
 refused("13 the driver cannot approve an extra charge", errors.CheckViolation, (CHARGE, b, driver_user, driver_user))
@@ -783,9 +781,16 @@ refused("P12 cash is refused while the rule is off", errors.CheckViolation, (CAS
 root.execute("INSERT INTO business_rules(rule_key,owner_id,value,effective) VALUES ('CASH_PAYMENT',%s,'{\"enabled\":true}',tstzrange(now(),NULL))", (own[t],)); root.commit()
 refused("P13 a seat needs the accepted transfer notice", errors.CheckViolation, (CASH, "C2", user, None, t))
 b = one(root, CASH + " RETURNING id", "C3", user, "v1", t); split(root, b)
-root.execute("INSERT INTO cash_dues VALUES (%s,4800)", (b,))
-root.execute("INSERT INTO cash_collections(booking_id,amount_collected,collected_by,collected_at,receipt_reference) VALUES (%s,4800,%s,now(),'R1')", (b, user)); root.commit()
+TAKE = "INSERT INTO cash_collections(booking_id,amount_collected,collected_by,collected_at,receipt_reference) VALUES (%s,%s,%s,now(),%s)"
+refused("P12 the cash due is the fare", errors.CheckViolation, ("INSERT INTO cash_dues VALUES (%s,4000)", b))
+root.execute("INSERT INTO cash_dues VALUES (%s,4800)", (b,)); root.commit()
+check("10 cash due is not collected", root.execute("SELECT amount_collected, outstanding FROM cash_balances WHERE booking_id=%s", (b,)).fetchone() == (0, 4800)); root.commit()
+refused("P12 no cash is recorded before the trip starts", errors.CheckViolation, (TAKE, b, 4800, user, "R0"))
 finish(t)
+check("P12 the commission waits until the cash is collected", one(root, "SELECT earning_state(%s,0,now())", b) == "CASH_OPEN"); root.commit()
+root.execute(TAKE, (b, 4000, user, "R1a")); root.commit()
+refused("P12 nobody can record more than is due", errors.CheckViolation, (TAKE, b, 801, user, "R1b"))
+root.execute(TAKE, (b, 800, user, "R1")); root.commit()
 with connect() as c: s = settle(c, own[t], *week(0))
 with connect() as c: check("P12 cash in the owner's hand: the owner owes the commission of 480", c.execute(LINES, (s,)).fetchone() == (4800, 480, 0, 4800, 0, -480, "CARRIED"))
 src, _, _ = published(300, "SEAT_ONLY", 11, 4800); dst, _, _ = published(301, "SEAT_ONLY", 11, 4000)
@@ -793,8 +798,8 @@ root.execute("INSERT INTO business_rules(rule_key,owner_id,value,effective) VALU
 with connect() as c:
     b = confirm(c, src, user, hold(c, src, user, [1]), "CASH")
     c.execute("INSERT INTO cash_dues VALUES (%s,4800)", (b,)); transfer(c, [b], src, dst)
-root.execute("INSERT INTO cash_collections(booking_id,amount_collected,collected_by,collected_at,receipt_reference) VALUES (%s,4800,%s,now(),'R2')", (b, user)); root.commit()
 finish(dst)
+root.execute(TAKE, (b, 4800, user, "R2")); root.commit()
 with connect() as c: s, z = settle(c, own[dst], *week(0)), settle(c, own[src], *week(0))
 with connect() as c: check("M4 a moved cash customer: Jana collects 4,800, earns 4,000 and owes 800",
                            (c.execute(LINES, (s,)).fetchone(), c.execute(LINES, (z,)).fetchone()) == ((0, 0, 4000, 4800, 0, -800, "CARRIED"), (4800, 480, -4320, 0, 0, 0, "CARRIED")))

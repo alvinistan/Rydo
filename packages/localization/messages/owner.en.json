@@ -422,5 +422,10 @@
   "earnDownload": "Download report",
   "earnBankLink": "Go to my bank account",
   "earnBankChange": "Change account",
-  "earnReturnedHelp": "The bank sent this money back. Please check your bank account. We send it again after that."
+  "earnReturnedHelp": "The bank sent this money back. Please check your bank account. We send it again after that.",
+  "cashPill": "Pays cash",
+  "cashTaken": "Taken by",
+  "cashRecord": "Record cash",
+  "cashRecordHelp": "Your driver records cash in the driver app. Record it here only if that was not possible.",
+  "cashShort": "If the commission is more than the card money, the rest is taken from your next payout."
 }

@@ -1360,7 +1360,7 @@ DO $$
 DECLARE t text;
 BEGIN
   FOREACH t IN ARRAY ARRAY['owner_verification_history','driver_verification_history','vehicle_verification_history',
-    'driver_assignment_history','trip_mode_overrides','trip_transfers','booking_transfers','difference_decisions','transfer_responses','payment_events','cash_collections','ledger_entries',
+    'driver_assignment_history','trip_mode_overrides','trip_transfers','booking_transfers','difference_decisions','transfer_responses','payment_events','cash_dues','cash_collections','ledger_entries',
     'ticket_scans','status_history','audit_logs'] LOOP
     EXECUTE format('CREATE TRIGGER append_only BEFORE UPDATE OR DELETE ON %I FOR EACH ROW EXECUTE FUNCTION forbid_change()', t);
     EXECUTE format('CREATE TRIGGER append_only_truncate BEFORE TRUNCATE ON %I EXECUTE FUNCTION forbid_change()', t);
@@ -1550,6 +1550,30 @@ END $$;
 CREATE TRIGGER business_rule_protected BEFORE INSERT OR UPDATE OR DELETE ON business_rules
   FOR EACH ROW EXECUTE FUNCTION protect_business_rule();
 
+-- The due is the fare of a cash booking. Cash is taken only once the trip has started, and never more than is due.
+CREATE FUNCTION check_cash_due() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM bookings WHERE id = NEW.booking_id AND payment_method = 'CASH' AND fare_amount = NEW.amount_due) THEN
+    RAISE EXCEPTION 'the cash due must be the fare of a cash booking' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER cash_due_allowed BEFORE INSERT ON cash_dues FOR EACH ROW EXECUTE FUNCTION check_cash_due();
+CREATE FUNCTION check_cash_collection() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE due numeric;
+BEGIN
+  SELECT amount_due INTO due FROM cash_dues WHERE booking_id = NEW.booking_id FOR UPDATE;
+  IF NEW.amount_collected + (SELECT COALESCE(sum(amount_collected), 0) FROM cash_collections WHERE booking_id = NEW.booking_id) > due THEN
+    RAISE EXCEPTION 'more cash than is due' USING ERRCODE = 'check_violation';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM bookings b JOIN trips t ON t.id = b.trip_id WHERE b.id = NEW.booking_id AND b.status IN ('CONFIRMED','COMPLETED')
+                 AND t.status IN ('IN_PROGRESS','COMPLETED')) THEN
+    RAISE EXCEPTION 'cash is collected on the trip' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER cash_collection_allowed BEFORE INSERT ON cash_collections FOR EACH ROW EXECUTE FUNCTION check_cash_collection();
+
 -- The confirmed price and the original booking never change. Only a recorded transfer moves a booking.
 CREATE FUNCTION protect_booking() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
@@ -1569,6 +1593,15 @@ BEGIN
       OLD.commission_rule_id, OLD.cancellation_rule_id)
      OR OLD.transfer_notice_version IS NOT NULL AND NEW.transfer_notice_version IS DISTINCT FROM OLD.transfer_notice_version THEN
     RAISE EXCEPTION 'the price and origin of a booking cannot change' USING ERRCODE = 'restrict_violation';
+  END IF;
+  IF NEW.payment_method <> OLD.payment_method THEN
+    IF OLD.confirmed_at IS NOT NULL THEN
+      RAISE EXCEPTION 'how a confirmed booking is paid cannot change' USING ERRCODE = 'restrict_violation';
+    END IF;
+    IF NEW.payment_method = 'CASH' AND (SELECT ((business_rule('CASH_PAYMENT', owner_id, product_type, now())).value->>'enabled')::boolean
+                                        FROM trips WHERE id = NEW.trip_id) IS NOT TRUE THEN
+      RAISE EXCEPTION 'cash is not enabled for this trip' USING ERRCODE = 'check_violation';
+    END IF;
   END IF;
   IF NEW.trip_id <> OLD.trip_id AND NOT EXISTS (
     SELECT 1 FROM booking_transfers t WHERE t.booking_id = OLD.id AND t.from_trip_id = OLD.trip_id
@@ -1772,11 +1805,12 @@ CREATE FUNCTION earning_state(of_booking uuid, hours_after_trip numeric, moment 
   SELECT CASE
     WHEN b.status NOT IN ('COMPLETED','NO_SHOW','CANCELLED') OR (b.status <> 'CANCELLED' AND (t.actual_completed_at IS NULL
       OR t.actual_completed_at + make_interval(secs => hours_after_trip::float8 * 3600) > moment)) THEN 'TRIP_NOT_FINISHED'
+    WHEN b.payment_method = 'CASH' AND b.status <> 'CANCELLED'
+      AND COALESCE((SELECT outstanding FROM cash_balances c WHERE c.booking_id = b.id), 1) > 0 THEN 'CASH_OPEN'
     WHEN EXISTS (SELECT 1 FROM payments p WHERE p.booking_id = b.id AND p.gateway_deposit_id IS NULL
                  AND p.status IN ('SUCCESS','REFUND_PENDING','PARTIALLY_REFUNDED'))
       OR (b.payment_method = 'ONLINE' AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.booking_id = b.id
-                 AND p.status IN ('SUCCESS','REFUND_PENDING','PARTIALLY_REFUNDED','REFUNDED')))
-      OR (b.payment_method = 'CASH' AND COALESCE((SELECT outstanding FROM cash_balances WHERE booking_id = b.id), 1) > 0) THEN 'MONEY_ON_THE_WAY'
+                 AND p.status IN ('SUCCESS','REFUND_PENDING','PARTIALLY_REFUNDED','REFUNDED'))) THEN 'MONEY_ON_THE_WAY'
     ELSE 'READY' END
   FROM bookings b JOIN trips t ON t.id = b.trip_id WHERE b.id = of_booking
 $$;
@@ -1808,6 +1842,7 @@ BEGIN
   CASE earning_state(NEW.booking_id, hours, now())
     WHEN 'TRIP_NOT_FINISHED' THEN RAISE EXCEPTION 'the trip is not finished' USING ERRCODE = 'check_violation';
     WHEN 'MONEY_ON_THE_WAY' THEN RAISE EXCEPTION 'the money of the customer has not arrived' USING ERRCODE = 'check_violation';
+    WHEN 'CASH_OPEN' THEN RAISE EXCEPTION 'the cash of the customer is not collected' USING ERRCODE = 'check_violation';
     ELSE NULL;
   END CASE;
   RETURN NEW;
@@ -1922,7 +1957,8 @@ BEGIN
     IF too_late <> (NEW.responded_by IS NULL) THEN
       RAISE EXCEPTION 'the time to refuse has passed, or has not yet passed for an automatic refund' USING ERRCODE = 'check_violation';
     END IF;
-    IF NEW.refund_amount <> round(k.fare_amount * (terms->>'refundPercent')::numeric / 100, 2) THEN
+    -- Who wanted to pay the driver has paid nothing yet.
+    IF NEW.refund_amount <> (CASE k.payment_method WHEN 'CASH' THEN 0 ELSE round(k.fare_amount * (terms->>'refundPercent')::numeric / 100, 2) END) THEN
       RAISE EXCEPTION 'the refund does not follow the terms of the move' USING ERRCODE = 'check_violation';
     END IF;
   END IF;

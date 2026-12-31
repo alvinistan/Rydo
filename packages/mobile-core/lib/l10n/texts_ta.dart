@@ -1469,6 +1469,122 @@ class TextsTa extends Texts {
   String get earnLeaves => 'புறப்பாடு';
 
   @override
+  String get cashHow => 'எப்படிச் செலுத்த விரும்புகிறீர்கள்?';
+
+  @override
+  String get cashOnline => 'இப்போதே ஆன்லைனில் செலுத்து';
+
+  @override
+  String get cashDriver => 'ஓட்டுநரிடம் பணமாக';
+
+  @override
+  String cashWhen(String amount) {
+    return 'ஏறும்போது $amount செலுத்தவும்';
+  }
+
+  @override
+  String get cashSame => 'அட்டைக்கும் பணத்திற்கும் ஒரே விலை.';
+
+  @override
+  String get cashBook => 'என் இருக்கைகளை முன்பதிவு செய்';
+
+  @override
+  String get cashBookVan => 'இந்த வேனை முன்பதிவு செய்';
+
+  @override
+  String get cashTick => 'முன்பதிவு செய்ய மேலுள்ள பெட்டியில் குறியிடவும்';
+
+  @override
+  String cashBring(String amount) {
+    return '$amount பணமாகக் கொண்டு வாருங்கள்';
+  }
+
+  @override
+  String get cashPaid => 'ஓட்டுநரிடம் செலுத்தியது';
+
+  @override
+  String get cashLeft => 'இன்னும் செலுத்த வேண்டியது';
+
+  @override
+  String cashReceipt(String reference) {
+    return 'ரசீது $reference';
+  }
+
+  @override
+  String get cashFare => 'கட்டணம்';
+
+  @override
+  String get cashNothing =>
+      'நீங்கள் எதுவும் செலுத்த வேண்டியதில்லை. ஓட்டுநரிடம் இன்னும் செலுத்தவில்லை.';
+
+  @override
+  String get cashCancel => 'முன்பதிவை ரத்து செய்';
+
+  @override
+  String get cashSure => 'இந்தப் பயணத்தை ரத்து செய்யவா?';
+
+  @override
+  String get cashRefuse => 'வேண்டாம், என் பயணத்தை ரத்து செய்';
+
+  @override
+  String get cashNoTrip => 'எந்தப் பயணமும் பொருந்தவில்லை, முன்பதிவை ரத்து செய்';
+
+  @override
+  String get cashSilent =>
+      'நீங்கள் பதிலளிக்காவிட்டால், உங்கள் முன்பதிவு ரத்து செய்யப்படும்.';
+
+  @override
+  String get errorCashOff =>
+      'இந்தப் பயணத்திற்கு இனி பணமாகச் செலுத்த முடியாது. ஆன்லைனில் செலுத்தவும்.';
+
+  @override
+  String get errorCashMany =>
+      'உங்களிடம் ஏற்கனவே பணமாகச் செலுத்தும் 3 முன்பதிவுகள் உள்ளன. இதற்கு ஆன்லைனில் செலுத்தவும்.';
+
+  @override
+  String get cashTitle => 'பயணிகளிடமிருந்து பணம்';
+
+  @override
+  String get cashFrom => 'பயணியிடமிருந்து பணம்';
+
+  @override
+  String get cashDue => 'பெற வேண்டியது';
+
+  @override
+  String get cashField => 'நீங்கள் பெற்ற தொகை, LKR';
+
+  @override
+  String get cashNow => 'இப்போது பெற்றது';
+
+  @override
+  String get cashDone => 'பெற்றது';
+
+  @override
+  String get cashOpen => 'இன்னும் பெற வேண்டியது';
+
+  @override
+  String get cashHelp =>
+      'பயணிக்கு SMS மூலம் ரசீது கிடைக்கும். இந்தப் பணம் உங்களிடம் இருப்பதை நிறுவனம் பார்க்கும். இதற்கான தரகுக் கட்டணம் நிறுவனத்தின் அடுத்த கொடுப்பனவிலிருந்து எடுக்கப்படும்.';
+
+  @override
+  String cashGot(String amount) {
+    return '$amount பெற்றுக்கொண்டேன்';
+  }
+
+  @override
+  String get cashLater => 'பயணம் தொடங்கிய பின் பணத்தைப் பதிவு செய்யலாம்.';
+
+  @override
+  String get errorCashMuch =>
+      'இந்தப் பயணி இன்னும் செலுத்த வேண்டியதை விட இது அதிகம்.';
+
+  @override
+  String get earnCash => 'ஏற்கனவே உங்களிடம் உள்ள பணம்';
+
+  @override
+  String get earnCashOpen => 'பணம் இன்னும் பதிவு செய்யப்படவில்லை';
+
+  @override
   String get fileOpen => 'முழு அளவில் திற';
 
   @override
@@ -2909,6 +3025,23 @@ class TextsTa extends Texts {
   @override
   String get earnReturnedHelp =>
       'வங்கி இந்தப் பணத்தைத் திருப்பி அனுப்பியது. உங்கள் வங்கிக் கணக்கைச் சரிபார்க்கவும். பின்னர் மீண்டும் அனுப்புவோம்.';
+
+  @override
+  String get cashPill => 'பணமாகச் செலுத்துகிறார்';
+
+  @override
+  String get cashTaken => 'பெற்றவர்';
+
+  @override
+  String get cashRecord => 'பணத்தைப் பதிவு செய்';
+
+  @override
+  String get cashRecordHelp =>
+      'உங்கள் ஓட்டுநர் ஓட்டுநர் செயலியில் பணத்தைப் பதிவு செய்கிறார். அது முடியாதபோது மட்டும் இங்கே பதிவு செய்யவும்.';
+
+  @override
+  String get cashShort =>
+      'தரகுக் கட்டணம் அட்டைப் பணத்தை விட அதிகமானால், மீதி அடுத்த கொடுப்பனவிலிருந்து எடுக்கப்படும்.';
 
   @override
   String get shareCar => 'உங்கள் காரைப் பகிருங்கள்';

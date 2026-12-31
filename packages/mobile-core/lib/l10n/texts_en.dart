@@ -1453,6 +1453,121 @@ class TextsEn extends Texts {
   String get earnLeaves => 'Departure';
 
   @override
+  String get cashHow => 'How do you want to pay?';
+
+  @override
+  String get cashOnline => 'Pay online now';
+
+  @override
+  String get cashDriver => 'Cash to the driver';
+
+  @override
+  String cashWhen(String amount) {
+    return 'Pay $amount when you board';
+  }
+
+  @override
+  String get cashSame => 'The price is the same for card and cash.';
+
+  @override
+  String get cashBook => 'Book my seats';
+
+  @override
+  String get cashBookVan => 'Book this van';
+
+  @override
+  String get cashTick => 'Tick the box above to book';
+
+  @override
+  String cashBring(String amount) {
+    return 'Bring $amount in cash';
+  }
+
+  @override
+  String get cashPaid => 'Paid to the driver';
+
+  @override
+  String get cashLeft => 'Still to pay';
+
+  @override
+  String cashReceipt(String reference) {
+    return 'Receipt $reference';
+  }
+
+  @override
+  String get cashFare => 'Fare';
+
+  @override
+  String get cashNothing =>
+      'You pay nothing, because you have not paid the driver yet.';
+
+  @override
+  String get cashCancel => 'Cancel the booking';
+
+  @override
+  String get cashSure => 'Cancel this trip?';
+
+  @override
+  String get cashRefuse => 'No, cancel my trip';
+
+  @override
+  String get cashNoTrip => 'No trip suits me, cancel my booking';
+
+  @override
+  String get cashSilent => 'If you do not answer, your booking is cancelled.';
+
+  @override
+  String get errorCashOff =>
+      'Cash is not possible for this trip any more. Please pay online.';
+
+  @override
+  String get errorCashMany =>
+      'You already have 3 open bookings with cash. Please pay online for this one.';
+
+  @override
+  String get cashTitle => 'Cash from passengers';
+
+  @override
+  String get cashFrom => 'Cash from passenger';
+
+  @override
+  String get cashDue => 'To collect';
+
+  @override
+  String get cashField => 'Amount you received, LKR';
+
+  @override
+  String get cashNow => 'Received now';
+
+  @override
+  String get cashDone => 'Collected';
+
+  @override
+  String get cashOpen => 'Still to collect';
+
+  @override
+  String get cashHelp =>
+      'The passenger gets a receipt by SMS. The company sees that you hold this money. Its commission is taken from the company\'s next payout.';
+
+  @override
+  String cashGot(String amount) {
+    return 'I received $amount';
+  }
+
+  @override
+  String get cashLater => 'You can record cash when the trip has started.';
+
+  @override
+  String get errorCashMuch =>
+      'That is more than this passenger still has to pay.';
+
+  @override
+  String get earnCash => 'Cash you already have';
+
+  @override
+  String get earnCashOpen => 'Cash not recorded yet';
+
+  @override
   String get fileOpen => 'Open full size';
 
   @override
@@ -2878,6 +2993,23 @@ class TextsEn extends Texts {
   @override
   String get earnReturnedHelp =>
       'The bank sent this money back. Please check your bank account. We send it again after that.';
+
+  @override
+  String get cashPill => 'Pays cash';
+
+  @override
+  String get cashTaken => 'Taken by';
+
+  @override
+  String get cashRecord => 'Record cash';
+
+  @override
+  String get cashRecordHelp =>
+      'Your driver records cash in the driver app. Record it here only if that was not possible.';
+
+  @override
+  String get cashShort =>
+      'If the commission is more than the card money, the rest is taken from your next payout.';
 
   @override
   String get shareCar => 'Share your car';

@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,12 +45,6 @@ class CancelTerms extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Text(Texts.of(context).tripCancelTerms('$hours', '$percent'), style: const TextStyle(color: AppColors.muted));
-}
-
-/// Marks one attempt to book, so that the server can tell a repeated request from a new one.
-String newKey() {
-  final random = Random.secure();
-  return [for (var i = 0; i < 16; i++) random.nextInt(256).toRadixString(16).padLeft(2, '0')].join();
 }
 
 /// Asks for a login where it is needed. The person comes back to the same place.

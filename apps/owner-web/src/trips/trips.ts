@@ -67,6 +67,8 @@ export const tripErrors = {
   TOO_LATE_FOR_CHARGE: "errorExtraLate",
   TOO_MANY_CHARGES_OPEN: "errorExtraMany",
   CHARGE_DECIDED: "extraGone",
+  CASH_TOO_MUCH: "errorCashMuch",
+  TRIP_NOT_STARTED: "cashLater",
 } as const satisfies Record<string, MessageKey>;
 
 // ---- the form

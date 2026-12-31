@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
+import 'cash.dart';
 import 'trips.dart';
 
 const _muted = TextStyle(color: AppColors.muted);
@@ -50,6 +51,7 @@ class _TripState extends ConsumerState<_Trip> {
     container
       ..invalidate(driverTripsProvider)
       ..invalidate(driverPassengersProvider(id))
+      ..invalidate(tripCashProvider(id))
       ..invalidate(driverTripProvider(id));
     if (mounted) setState(() => _busy = false);
   }
@@ -118,6 +120,7 @@ class _TripState extends ConsumerState<_Trip> {
             onTap: () => context.push('/trips/${trip.id}/passengers'),
           ),
         ),
+        CashCard(trip.id),
       ],
     );
   }
@@ -150,7 +153,7 @@ class _Stop extends StatelessWidget {
   }
 }
 
-/// Who travels, by seat. The driver sees no prices.
+/// Who travels, by seat. The driver sees no prices, only the cash to collect.
 class PassengersScreen extends ConsumerWidget {
   const PassengersScreen(this.id, {super.key});
 

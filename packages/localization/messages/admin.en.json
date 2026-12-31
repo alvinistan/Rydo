@@ -448,5 +448,9 @@
   "errorPayoutNoBank": "This company has no approved bank account.",
   "errorDepositSum": "The amounts do not add up. Check the fee, the refunds and the chosen payments.",
   "errorDepositKnown": "A deposit with this number is recorded already.",
-  "errorDepositChanged": "Some of these payments are in another deposit already. Load the page again."
+  "errorDepositChanged": "Some of these payments are in another deposit already. Load the page again.",
+  "payoutCash": "Cash with the company",
+  "cashMissing": "Cash that nobody has recorded",
+  "cashMissingHelp": "These trips are finished. The company cannot be paid for them until it or its driver records the cash.",
+  "cashBooking": "Booking"
 }

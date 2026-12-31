@@ -2670,6 +2670,210 @@ abstract class Texts {
   /// **'Departure'**
   String get earnLeaves;
 
+  /// No description provided for @cashHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you want to pay?'**
+  String get cashHow;
+
+  /// No description provided for @cashOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay online now'**
+  String get cashOnline;
+
+  /// No description provided for @cashDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash to the driver'**
+  String get cashDriver;
+
+  /// No description provided for @cashWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount} when you board'**
+  String cashWhen(String amount);
+
+  /// No description provided for @cashSame.
+  ///
+  /// In en, this message translates to:
+  /// **'The price is the same for card and cash.'**
+  String get cashSame;
+
+  /// No description provided for @cashBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book my seats'**
+  String get cashBook;
+
+  /// No description provided for @cashBookVan.
+  ///
+  /// In en, this message translates to:
+  /// **'Book this van'**
+  String get cashBookVan;
+
+  /// No description provided for @cashTick.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick the box above to book'**
+  String get cashTick;
+
+  /// No description provided for @cashBring.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring {amount} in cash'**
+  String cashBring(String amount);
+
+  /// No description provided for @cashPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid to the driver'**
+  String get cashPaid;
+
+  /// No description provided for @cashLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to pay'**
+  String get cashLeft;
+
+  /// No description provided for @cashReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt {reference}'**
+  String cashReceipt(String reference);
+
+  /// No description provided for @cashFare.
+  ///
+  /// In en, this message translates to:
+  /// **'Fare'**
+  String get cashFare;
+
+  /// No description provided for @cashNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay nothing, because you have not paid the driver yet.'**
+  String get cashNothing;
+
+  /// No description provided for @cashCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the booking'**
+  String get cashCancel;
+
+  /// No description provided for @cashSure.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this trip?'**
+  String get cashSure;
+
+  /// No description provided for @cashRefuse.
+  ///
+  /// In en, this message translates to:
+  /// **'No, cancel my trip'**
+  String get cashRefuse;
+
+  /// No description provided for @cashNoTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'No trip suits me, cancel my booking'**
+  String get cashNoTrip;
+
+  /// No description provided for @cashSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'If you do not answer, your booking is cancelled.'**
+  String get cashSilent;
+
+  /// No description provided for @errorCashOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash is not possible for this trip any more. Please pay online.'**
+  String get errorCashOff;
+
+  /// No description provided for @errorCashMany.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have 3 open bookings with cash. Please pay online for this one.'**
+  String get errorCashMany;
+
+  /// No description provided for @cashTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash from passengers'**
+  String get cashTitle;
+
+  /// No description provided for @cashFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash from passenger'**
+  String get cashFrom;
+
+  /// No description provided for @cashDue.
+  ///
+  /// In en, this message translates to:
+  /// **'To collect'**
+  String get cashDue;
+
+  /// No description provided for @cashField.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount you received, LKR'**
+  String get cashField;
+
+  /// No description provided for @cashNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Received now'**
+  String get cashNow;
+
+  /// No description provided for @cashDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected'**
+  String get cashDone;
+
+  /// No description provided for @cashOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to collect'**
+  String get cashOpen;
+
+  /// No description provided for @cashHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The passenger gets a receipt by SMS. The company sees that you hold this money. Its commission is taken from the company\'s next payout.'**
+  String get cashHelp;
+
+  /// No description provided for @cashGot.
+  ///
+  /// In en, this message translates to:
+  /// **'I received {amount}'**
+  String cashGot(String amount);
+
+  /// No description provided for @cashLater.
+  ///
+  /// In en, this message translates to:
+  /// **'You can record cash when the trip has started.'**
+  String get cashLater;
+
+  /// No description provided for @errorCashMuch.
+  ///
+  /// In en, this message translates to:
+  /// **'That is more than this passenger still has to pay.'**
+  String get errorCashMuch;
+
+  /// No description provided for @earnCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash you already have'**
+  String get earnCash;
+
+  /// No description provided for @earnCashOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash not recorded yet'**
+  String get earnCashOpen;
+
   /// No description provided for @fileOpen.
   ///
   /// In en, this message translates to:
@@ -5213,6 +5417,36 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'The bank sent this money back. Please check your bank account. We send it again after that.'**
   String get earnReturnedHelp;
+
+  /// No description provided for @cashPill.
+  ///
+  /// In en, this message translates to:
+  /// **'Pays cash'**
+  String get cashPill;
+
+  /// No description provided for @cashTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken by'**
+  String get cashTaken;
+
+  /// No description provided for @cashRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record cash'**
+  String get cashRecord;
+
+  /// No description provided for @cashRecordHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your driver records cash in the driver app. Record it here only if that was not possible.'**
+  String get cashRecordHelp;
+
+  /// No description provided for @cashShort.
+  ///
+  /// In en, this message translates to:
+  /// **'If the commission is more than the card money, the rest is taken from your next payout.'**
+  String get cashShort;
 
   /// No description provided for @shareCar.
   ///

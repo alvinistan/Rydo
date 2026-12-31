@@ -76,12 +76,13 @@ export function PayoutsPage() {
           </ul>
         )}
       </Panel>
+      <MissingCash />
       <Panel title={t("payoutAll")}>
         {data.payouts.length === 0 ? (
           <p className="text-muted">{t("earnNone")}</p>
         ) : (
           <MoveTable
-            head={["earnDay", "payoutCompany", "earnPaid", "earnCommission", "earnMoved", "payoutToBank", "earnState"]}
+            head={["earnDay", "payoutCompany", "earnPaid", "earnCommission", "earnMoved", "payoutCash", "payoutToBank", "earnState"]}
             rows={data.payouts.map(({ payout, company }) => ({
               key: payout.id,
               cells: [
@@ -92,6 +93,7 @@ export function PayoutsPage() {
                 money(payout.customers),
                 money(payout.commission),
                 money(payout.moved),
+                money(payout.cash),
                 <strong key="amount">{money(payout.amount)}</strong>,
                 <PayoutPill key="state" payout={payout} paid="payReceived" />,
               ],
@@ -100,6 +102,41 @@ export function PayoutsPage() {
         )}
       </Panel>
     </div>
+  );
+}
+
+/** Without a record of the cash, nobody knows what the company has, so its trip cannot be paid out. */
+function MissingCash() {
+  const { t } = useTranslation();
+  const { dayTime } = useDates();
+  const money = useMoney();
+  const { data, error, refetch } = useQuery({
+    queryKey: ["payouts", "cash"],
+    queryFn: async ({ signal }) => (await api.GET("/api/v1/admin/cash", { signal })).data,
+    refetchInterval: 30_000,
+    retry: false,
+  });
+  if (!data) return <Waiting part error={error} retry={refetch} own={payoutErrors} />;
+  if (data.length === 0) return null;
+  return (
+    <Panel title={t("cashMissing")}>
+      <p className="text-muted">{t("cashMissingHelp")}</p>
+      <MoveTable
+        head={["cashBooking", "payoutCompany", "earnLeaves", "cashDue", "cashOpen"]}
+        rows={data.map((one) => ({
+          key: one.booking,
+          cells: [
+            one.booking,
+            <Link key="company" to={`/companies/${one.companyId}`} className={linkStyle}>
+              {one.company}
+            </Link>,
+            dayTime(one.departsAt),
+            money(one.due),
+            <strong key="open">{money(one.outstanding)}</strong>,
+          ],
+        }))}
+      />
+    </Panel>
   );
 }
 

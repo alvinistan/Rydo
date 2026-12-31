@@ -9,11 +9,14 @@ class TripPassenger {
     this.answerBy,
     required this.booking,
 
+    /// The passenger pays the driver
+    required this.cash,
+
     /// What the company gets, after the commission
     required this.companyGets,
     required this.dropoff,
 
-    /// What was paid for this seat or van. Empty for a passenger who was moved here from another trip
+    /// The price of this seat or van. Empty for a passenger who was moved here from another trip
     this.fare,
     required this.fullName,
 
@@ -33,6 +36,7 @@ class TripPassenger {
         ? DateTime.parse(json["answerBy"] as String).toUtc()
         : null,
     booking: json["booking"] as String,
+    cash: json["cash"] as bool,
     companyGets: json["companyGets"] as num,
     dropoff: BookingStop.fromJson(json["dropoff"] as Map<String, Object?>),
     fare: json.containsKey("fare") ? json["fare"] as num : null,
@@ -55,12 +59,15 @@ class TripPassenger {
 
   final String booking;
 
+  /// The passenger pays the driver
+  final bool cash;
+
   /// What the company gets, after the commission
   final num companyGets;
 
   final BookingStop dropoff;
 
-  /// What was paid for this seat or van. Empty for a passenger who was moved here from another trip
+  /// The price of this seat or van. Empty for a passenger who was moved here from another trip
   final num? fare;
 
   final String fullName;
@@ -80,6 +87,7 @@ class TripPassenger {
   static const _knownKeys = <String>{
     "answerBy",
     "booking",
+    "cash",
     "companyGets",
     "dropoff",
     "fare",
@@ -99,6 +107,7 @@ class TripPassenger {
     if (this.answerBy != null)
       "answerBy": this.answerBy?.toUtc().toIso8601String(),
     "booking": this.booking,
+    "cash": this.cash,
     "companyGets": this.companyGets,
     "dropoff": this.dropoff.toJson(),
     if (this.fare != null) "fare": this.fare,

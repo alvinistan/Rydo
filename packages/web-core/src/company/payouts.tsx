@@ -37,7 +37,7 @@ export function PayoutPill({ payout, paid }: { payout: Payout; paid?: MessageKey
 }
 
 /** From what the passengers paid to what goes to the bank. */
-export function PayoutSum({ payout }: { payout: Payout }) {
+export function PayoutSum({ payout, cash = "earnCash" }: { payout: Payout; /** What to call the cash, which the reader does not have on every page. */ cash?: MessageKey }) {
   const { t } = useTranslation();
   const money = useMoney();
   return (
@@ -46,6 +46,7 @@ export function PayoutSum({ payout }: { payout: Payout }) {
         [t("earnPaid"), money(payout.customers)],
         [t("earnCommission"), money(-payout.commission)],
         [t("earnMoved"), payout.moved === 0 ? undefined : money(payout.moved)],
+        [t(cash), payout.cash === 0 ? undefined : money(-payout.cash)],
         [t("earnBefore"), payout.broughtForward === 0 ? undefined : money(payout.broughtForward)],
         [t("earnAmount"), money(payout.amount)],
         [t("earnReference"), payout.reference],
@@ -59,13 +60,15 @@ export function useTripName() {
   return (trip: TripEarning) => `${name(trip.from)} – ${name(trip.to)}`;
 }
 
-export function EarningTable({ trips, last }: { trips: TripEarning[]; /** One more column, such as when the money is expected. */ last?: { head: MessageKey; cell: (trip: TripEarning) => string } }) {
+export function EarningTable({ trips, cash = "earnCash", last }: { trips: TripEarning[]; cash?: MessageKey | undefined; /** One more column, such as when the money is expected. */ last?: { head: MessageKey; cell: (trip: TripEarning) => string } }) {
   const { dayTime } = useDates();
   const money = useMoney();
   const tripName = useTripName();
+  // Only where an admin allows cash
+  const inCash = trips.some((trip) => trip.cash !== 0);
   return (
     <MoveTable
-      head={["earnTrip", "earnVan", "earnPaid", "earnCommission", "earnMoved", "earnYouGet", ...(last ? [last.head] : [])]}
+      head={["earnTrip", "earnVan", "earnPaid", "earnCommission", "earnMoved", ...(inCash ? [cash] : []), "earnYouGet", ...(last ? [last.head] : [])]}
       rows={trips.map((trip) => ({
         key: trip.tripId,
         cells: [
@@ -77,6 +80,7 @@ export function EarningTable({ trips, last }: { trips: TripEarning[]; /** One mo
           money(trip.customers),
           money(-trip.commission),
           money(trip.moved),
+          ...(inCash ? [money(-trip.cash)] : []),
           <strong key="net">{money(trip.net)}</strong>,
           ...(last ? [last.cell(trip)] : []),
         ],
@@ -85,11 +89,11 @@ export function EarningTable({ trips, last }: { trips: TripEarning[]; /** One mo
   );
 }
 
-export function PayoutTrips({ trips }: { trips: TripEarning[] }) {
+export function PayoutTrips({ trips, cash }: { trips: TripEarning[]; cash?: MessageKey }) {
   const { t } = useTranslation();
   return (
     <Panel title={t("earnTrips")}>
-      <EarningTable trips={trips} />
+      <EarningTable trips={trips} cash={cash} />
     </Panel>
   );
 }

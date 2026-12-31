@@ -11,6 +11,7 @@ const linkStyle = "inline-flex min-h-11 items-center font-semibold text-blue-dar
 const waitingFor = {
   TRIP_NOT_FINISHED: "earnTripOpen",
   MONEY_ON_THE_WAY: "earnOnWay",
+  CASH_OPEN: "earnCashOpen",
   READY: "earnReady",
 } as const satisfies Record<TripEarning["state"], MessageKey>;
 
@@ -35,6 +36,7 @@ function Earnings() {
       <h1 className="text-2xl font-bold">{t("earnTitle")}</h1>
       <Panel title={t("earnNext", { day: day(data.nextPayoutOn) })}>
         <p className="text-3xl font-bold">{money(data.nextAmount)}</p>
+        {data.nextAmount < 0 && <p className="text-muted">{t("cashShort")}</p>}
         {data.broughtForward !== 0 && (
           <p>
             {t("earnBefore")}: {money(data.broughtForward)}
@@ -107,10 +109,10 @@ export function StatementPage() {
   const download = () =>
     saveFile(
       tableFile([
-        [t("earnTrip"), t("earnLeaves"), t("earnVan"), t("earnPaid"), t("earnCommission"), t("earnMoved"), t("earnYouGet")],
-        ...trips.map((trip) => [tripName(trip), dayTime(trip.departsAt), trip.registrationNumber, trip.customers, -trip.commission, trip.moved, trip.net]),
-        [t("earnBefore"), "", "", "", "", "", payout.broughtForward],
-        [t("earnAmount"), day(payout.payoutOn), "", payout.customers, -payout.commission, payout.moved, payout.amount],
+        [t("earnTrip"), t("earnLeaves"), t("earnVan"), t("earnPaid"), t("earnCommission"), t("earnMoved"), t("earnCash"), t("earnYouGet")],
+        ...trips.map((trip) => [tripName(trip), dayTime(trip.departsAt), trip.registrationNumber, trip.customers, -trip.commission, trip.moved, -trip.cash, trip.net]),
+        [t("earnBefore"), "", "", "", "", "", "", payout.broughtForward],
+        [t("earnAmount"), day(payout.payoutOn), "", payout.customers, -payout.commission, payout.moved, -payout.cash, payout.amount],
       ]),
       `payout-${payout.payoutOn}.csv`,
     );
@@ -124,6 +126,7 @@ export function StatementPage() {
       </div>
       <Panel title={t("earnStatement")} action={<PayoutPill payout={payout} />}>
         <PayoutSum payout={payout} />
+        {payout.cash > 0 && <p className="text-sm text-muted">{t("cashShort")}</p>}
         {payout.bank && payout.accountEndsWith && <p>{t("earnTo", { bank: payout.bank, digits: payout.accountEndsWith })}</p>}
         {payout.state === "RETURNED" && <p className="font-semibold text-danger">{t("earnReturnedHelp")}</p>}
       </Panel>

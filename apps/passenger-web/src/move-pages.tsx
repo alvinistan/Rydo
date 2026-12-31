@@ -67,14 +67,14 @@ function Moved({ booking, move }: Step) {
             [t("movedCompany"), `${move.fromCompany} → ${booking.company}`],
             [t("movedLeaves"), `${dayTime(move.fromDepartsAt)} → ${dayTime(booking.departsAt)}`],
             [t("movedSeats"), `${move.fromSeats.join(", ")} → ${seats}`],
-            [t("movedPaid"), money(booking.fare)],
+            [t(booking.paymentMethod === "CASH" ? "cashFare" : "movedPaid"), money(booking.fare)],
             [t("movedMore"), money(0)],
           ]}
         />
         <p className="text-sm text-muted">{t("movedProtected", { company: booking.company })}</p>
       </Card>
       <p className="rounded-xl bg-orange/10 p-4 text-orange-text">
-        {t("movedAnswerBy", { time: dayTime(move.answerBy) })} {t(move.withoutAnswer === "ACCEPT" ? "movedSilent" : "movedSilentRefund", { company: booking.company })}
+        {t("movedAnswerBy", { time: dayTime(move.answerBy) })} {t(move.withoutAnswer === "ACCEPT" ? "movedSilent" : booking.paymentMethod === "CASH" ? "cashSilent" : "movedSilentRefund", { company: booking.company })}
       </p>
       <Failure error={accept.error} own={errors} />
       <div className="flex flex-wrap gap-3">
@@ -88,7 +88,7 @@ function Moved({ booking, move }: Step) {
         )}
         {move.mayRefuse && (
           <Button variant="outline" asChild>
-            <Link to={`/bookings/${booking.id}/move/refuse`}>{t("movedNo")}</Link>
+            <Link to={`/bookings/${booking.id}/move/refuse`}>{t(booking.paymentMethod === "CASH" ? "cashRefuse" : "movedNo")}</Link>
           </Button>
         )}
       </div>
@@ -135,7 +135,7 @@ function OtherTrips({ booking, move }: Step) {
       <Card>
         <Facts
           rows={[
-            [t("movedPaid"), money(booking.fare)],
+            [t(booking.paymentMethod === "CASH" ? "cashFare" : "movedPaid"), money(booking.fare)],
             [t("movedMore"), money(0)],
           ]}
         />
@@ -149,7 +149,7 @@ function OtherTrips({ booking, move }: Step) {
         )}
         {move.mayRefuse && (
           <Button variant="outline" asChild>
-            <Link to={`/bookings/${booking.id}/move/refuse`}>{t("movedNoTrip")}</Link>
+            <Link to={`/bookings/${booking.id}/move/refuse`}>{t(booking.paymentMethod === "CASH" ? "cashNoTrip" : "movedNoTrip")}</Link>
           </Button>
         )}
         <Button variant="outline" asChild>
@@ -165,25 +165,30 @@ function Refuse({ booking, move }: Step) {
   const money = useMoney();
   const refuse = useAnswer(booking.id, () => api.POST("/api/v1/bookings/{id}/move/refuse", { params: { path: { id: booking.id } } }));
   if (!move.mayRefuse) return <Navigate to={`/bookings/${booking.id}/move`} replace />;
+  const cash = booking.paymentMethod === "CASH";
   const fee = booking.fare - move.refund;
   return (
     <>
-      <h1 className="text-2xl font-bold">{t("movedSure")}</h1>
-      <Card className="flex flex-col gap-4">
-        <Facts
-          rows={[
-            [t("movedPaid"), money(booking.fare)],
-            [t("movedFee"), money(fee)],
-            [t("movedBack"), money(move.refund)],
-          ]}
-        />
-        {fee === 0 && <p className="text-sm text-muted">{t("movedNoFee")}</p>}
-      </Card>
+      <h1 className="text-2xl font-bold">{t(cash ? "cashSure" : "movedSure")}</h1>
+      {cash ? (
+        <Card>{t("cashNothing")}</Card>
+      ) : (
+        <Card className="flex flex-col gap-4">
+          <Facts
+            rows={[
+              [t("movedPaid"), money(booking.fare)],
+              [t("movedFee"), money(fee)],
+              [t("movedBack"), money(move.refund)],
+            ]}
+          />
+          {fee === 0 && <p className="text-sm text-muted">{t("movedNoFee")}</p>}
+        </Card>
+      )}
       <p className="text-muted">{t("movedSeatGone")}</p>
       <Failure error={refuse.error} own={errors} />
       <div className="flex flex-wrap gap-3">
         <Button className="bg-danger hover:bg-danger/90" disabled={refuse.isPending} onClick={() => refuse.mutate()}>
-          {t("movedRefund", { amount: money(move.refund) })}
+          {cash ? t("cashCancel") : t("movedRefund", { amount: money(move.refund) })}
         </Button>
         <Button variant="outline" asChild>
           <Link to={`/bookings/${booking.id}/move`}>{t("movedGoBack")}</Link>

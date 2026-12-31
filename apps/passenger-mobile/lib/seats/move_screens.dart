@@ -5,6 +5,9 @@ import 'package:mobile_core/mobile_core.dart';
 
 import 'data.dart';
 
+/// Nothing is paid before the trip, so nothing is given back.
+bool _cash(Booking booking) => booking.paymentMethod == BookingPaymentMethod.cash;
+
 const _muted = TextStyle(color: AppColors.muted);
 
 /// Loads everything again that an answer changes, and sends the answer.
@@ -82,7 +85,7 @@ class _MovedScreenState extends ConsumerState<MovedScreen> with _Answering {
         ),
         if (move.mayChooseOther)
           OutlinedButton(onPressed: busy ? null : () => context.push('$path/move/other'), child: Text(texts.movedOther)),
-        if (move.mayRefuse) TextButton(onPressed: busy ? null : () => context.push('$path/move/refuse'), child: Text(texts.movedNo)),
+        if (move.mayRefuse) TextButton(onPressed: busy ? null : () => context.push('$path/move/refuse'), child: Text(_cash(booking) ? texts.cashRefuse : texts.movedNo)),
       ],
       children: [
         Heading(texts.movedTo(booking.company)),
@@ -100,14 +103,19 @@ class _MovedScreenState extends ConsumerState<MovedScreen> with _Answering {
             Line(texts.movedCompany, '${move.fromCompany} → ${booking.company}'),
             Line(texts.movedLeaves, '${format.dayTime(move.fromDepartsAt)} → ${format.dayTime(booking.departsAt)}'),
             Line(texts.movedSeats, '${move.fromSeats.join(', ')} → ${booking.passengers.map((person) => person.seat).join(', ')}'),
-            Line(texts.movedPaid, format.money(booking.fare)),
+            Line(_cash(booking) ? texts.cashFare : texts.movedPaid, format.money(booking.fare)),
             Line(texts.movedMore, format.money(0), big: true),
             Text(texts.movedProtected(booking.company), style: _muted),
           ],
         ),
         Text(
-          '${texts.movedAnswerBy(format.dayTime(move.answerBy))} '
-          '${move.withoutAnswer == BookingMoveWithoutAnswer.accept ? texts.movedSilent(booking.company) : texts.movedSilentRefund}',
+          [
+            texts.movedAnswerBy(format.dayTime(move.answerBy)),
+            if (move.withoutAnswer == BookingMoveWithoutAnswer.accept)
+              texts.movedSilent(booking.company)
+            else
+              _cash(booking) ? texts.cashSilent : texts.movedSilentRefund,
+          ].join(' '),
           style: const TextStyle(color: AppColors.orangeText, fontWeight: FontWeight.w600),
         ),
       ],
@@ -157,7 +165,7 @@ class _OtherTripScreenState extends ConsumerState<OtherTripScreen> with _Answeri
             child: Text(texts.movedTake),
           ),
         if (move.mayRefuse)
-          TextButton(onPressed: busy ? null : () => context.push('/bookings/${booking.id}/move/refuse'), child: Text(texts.movedNoTrip)),
+          TextButton(onPressed: busy ? null : () => context.push('/bookings/${booking.id}/move/refuse'), child: Text(_cash(booking) ? texts.cashNoTrip : texts.movedNoTrip)),
       ],
       children: [
         Text(texts.movedOtherHelp, style: _muted),
@@ -183,7 +191,7 @@ class _OtherTripScreenState extends ConsumerState<OtherTripScreen> with _Answeri
                   ),
                 ),
         ),
-        Panel(children: [Line(texts.movedPaid, format.money(booking.fare)), Line(texts.movedMore, format.money(0), big: true)]),
+        Panel(children: [Line(_cash(booking) ? texts.cashFare : texts.movedPaid, format.money(booking.fare)), Line(texts.movedMore, format.money(0), big: true)]),
       ],
     );
   }
@@ -210,26 +218,28 @@ class _RefuseScreenState extends ConsumerState<RefuseScreen> with _Answering {
     final format = Format.of(context);
     final fee = booking.fare - move.refund;
     return StepScaffold(
-      title: texts.movedNo,
+      title: _cash(booking) ? texts.cashRefuse : texts.movedNo,
       subtitle: texts.bookedReference(booking.reference),
       footer: [
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
           onPressed: busy ? null : () => answer((moves) => moves.refuseMove(id: booking.id), next: '/bookings/${booking.id}'),
-          child: Text(texts.movedRefund(format.money(move.refund))),
+          child: Text(_cash(booking) ? texts.cashCancel : texts.movedRefund(format.money(move.refund))),
         ),
         OutlinedButton(onPressed: busy ? null : () => context.pop(), child: Text(texts.movedGoBack)),
       ],
       children: [
-        Heading(texts.movedSure),
+        Heading(_cash(booking) ? texts.cashSure : texts.movedSure),
         Panel(
-          children: [
-            Line(texts.movedPaid, format.money(booking.fare)),
-            Line(texts.movedFee, format.money(fee)),
-            const Divider(height: 1),
-            Line(texts.movedBack, format.money(move.refund), big: true),
-            if (fee == 0) Text(texts.movedNoFee, style: _muted),
-          ],
+          children: _cash(booking)
+              ? [Text(texts.cashNothing)]
+              : [
+                  Line(texts.movedPaid, format.money(booking.fare)),
+                  Line(texts.movedFee, format.money(fee)),
+                  const Divider(height: 1),
+                  Line(texts.movedBack, format.money(move.refund), big: true),
+                  if (fee == 0) Text(texts.movedNoFee, style: _muted),
+                ],
         ),
         Text(texts.movedSeatGone, style: _muted),
       ],
