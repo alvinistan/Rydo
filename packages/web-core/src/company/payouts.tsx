@@ -26,6 +26,7 @@ const states = {
   PAID: ["payDone", "good"],
   RETURNED: ["payReturned", "bad"],
   NEXT_TIME: ["payNextTime", "plain"],
+  ON_HOLD: ["payOnHold", "wait"],
 } as const satisfies Record<Payout["state"], [MessageKey, PillTone]>;
 
 /** @param paid the text for a finished payout, because the bank is not that of the reader on every page */

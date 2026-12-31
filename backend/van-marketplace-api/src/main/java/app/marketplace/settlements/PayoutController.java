@@ -5,12 +5,15 @@ import app.marketplace.settlements.PayoutDto.Board;
 import app.marketplace.settlements.PayoutDto.Confirmation;
 import app.marketplace.settlements.PayoutDto.Detail;
 import app.marketplace.settlements.PayoutDto.FileView;
+import app.marketplace.settlements.PayoutDto.Hold;
+import app.marketplace.settlements.PayoutDto.HoldInput;
 import app.marketplace.settlements.PayoutDto.Overview;
 import app.marketplace.settlements.PayoutDto.PayoutService;
 import app.marketplace.settlements.PayoutDto.Return;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -33,10 +36,12 @@ class PayoutController {
 
     private final Payouts payouts;
     private final BankTransfers transfers;
+    private final PayoutHolds holds;
 
-    PayoutController(Payouts payouts, BankTransfers transfers) {
+    PayoutController(Payouts payouts, BankTransfers transfers, PayoutHolds holds) {
         this.payouts = payouts;
         this.transfers = transfers;
+        this.holds = holds;
     }
 
     @GetMapping("/owner/earnings")
@@ -85,6 +90,25 @@ class PayoutController {
     @Operation(operationId = "sendPayoutAgain", summary = "Prepare a new transfer after the bank sent the money back")
     AdminView sendAgain(@PathVariable UUID id) {
         return payouts.sendAgain(id);
+    }
+
+    @GetMapping("/admin/car-sharing/owners/{id}/payout-holds")
+    @Operation(operationId = "listCarPayoutHolds", summary = "When and why the payouts of a car owner were on hold, the newest first")
+    List<Hold> holds(@PathVariable UUID id) {
+        return holds.of(PayoutService.CAR_SHARING, id);
+    }
+
+    @PostMapping("/admin/car-sharing/owners/{id}/payout-holds")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(operationId = "holdCarPayouts", summary = "Send no money to a car owner while a report is looked at")
+    List<Hold> hold(@PathVariable UUID id, @Valid @RequestBody HoldInput input) {
+        return holds.place(PayoutService.CAR_SHARING, id, input.reason());
+    }
+
+    @PostMapping("/admin/car-sharing/owners/{id}/payout-holds/release")
+    @Operation(operationId = "releaseCarPayouts", summary = "Let the payouts of a car owner go on")
+    List<Hold> release(@PathVariable UUID id) {
+        return holds.release(PayoutService.CAR_SHARING, id);
     }
 
     @PostMapping("/admin/payout-files")

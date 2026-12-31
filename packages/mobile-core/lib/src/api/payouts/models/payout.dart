@@ -31,7 +31,7 @@ class Payout {
     /// VAN: Seat Reservation and Full Van Hire. Car owners have their own statements, rule and bank lists
     required this.service,
 
-    /// NEXT_TIME: too small or less than nothing, so it moves to the next statement. NO_ACCOUNT: waits for an approved bank account
+    /// NEXT_TIME: too small or less than nothing, so it moves to the next statement. NO_ACCOUNT: waits for an approved bank account. ON_HOLD: an admin looks at something first
     required this.state,
     this.additionalProperties = const {},
   });
@@ -95,7 +95,7 @@ class Payout {
   /// VAN: Seat Reservation and Full Van Hire. Car owners have their own statements, rule and bank lists
   final PayoutService service;
 
-  /// NEXT_TIME: too small or less than nothing, so it moves to the next statement. NO_ACCOUNT: waits for an approved bank account
+  /// NEXT_TIME: too small or less than nothing, so it moves to the next statement. NO_ACCOUNT: waits for an approved bank account. ON_HOLD: an admin looks at something first
   final PayoutState state;
 
   static const _knownKeys = <String>{

@@ -799,6 +799,15 @@
   "paySent": "Sent to the bank",
   "payDone": "In your bank",
   "payReturned": "Returned by the bank",
+  "payOnHold": "On hold",
+  "payHeldNote": "Your payouts are on hold since {day}. We are checking something first and will contact you. Your earnings are safe.",
+  "@payHeldNote": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "payNextTime": "Moves to the next payout",
   "payNothing": "Nothing to pay",
   "errorPayoutNone": "This payout does not exist.",

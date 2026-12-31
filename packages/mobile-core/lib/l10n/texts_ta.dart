@@ -1457,6 +1457,14 @@ class TextsTa extends Texts {
   String get payReturned => 'வங்கி திருப்பி அனுப்பியது';
 
   @override
+  String get payOnHold => 'நிறுத்தி வைக்கப்பட்டுள்ளது';
+
+  @override
+  String payHeldNote(String day) {
+    return 'உங்கள் பணப்பரிமாற்றங்கள் $day முதல் நிறுத்தி வைக்கப்பட்டுள்ளன. முதலில் ஒன்றைச் சரிபார்க்கிறோம், பின்னர் உங்களைத் தொடர்புகொள்வோம். உங்கள் வருமானம் பாதுகாப்பாக உள்ளது.';
+  }
+
+  @override
   String get payNextTime => 'அடுத்த கொடுப்பனவிற்குச் செல்கிறது';
 
   @override

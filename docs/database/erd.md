@@ -1011,6 +1011,7 @@ erDiagram
   bookings |o--o{ payments : "booking_id"
   cs_bookings |o--o{ payments : "cs_booking_id"
   gateway_deposits |o--o{ payments : "gateway_deposit_id"
+  owners ||--o{ payout_holds : "owner_id"
   owner_bank_accounts ||--o{ payouts : "bank_account_id, owner_id"
   payout_files |o--o{ payouts : "file_id"
   settlements ||--o{ payouts : "settlement_id, owner_id"
@@ -1110,6 +1111,16 @@ erDiagram
     uuid created_by FK
     timestamptz created_at
     text service
+  }
+  payout_holds {
+    uuid id PK
+    uuid owner_id FK
+    text service
+    text reason
+    uuid placed_by FK
+    timestamptz placed_at
+    uuid released_by FK
+    timestamptz released_at
   }
   payout_runs {
     text service PK

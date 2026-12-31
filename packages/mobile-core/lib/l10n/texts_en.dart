@@ -1441,6 +1441,14 @@ class TextsEn extends Texts {
   String get payReturned => 'Returned by the bank';
 
   @override
+  String get payOnHold => 'On hold';
+
+  @override
+  String payHeldNote(String day) {
+    return 'Your payouts are on hold since $day. We are checking something first and will contact you. Your earnings are safe.';
+  }
+
+  @override
   String get payNextTime => 'Moves to the next payout';
 
   @override

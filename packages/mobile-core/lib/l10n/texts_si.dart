@@ -1435,6 +1435,14 @@ class TextsSi extends Texts {
   String get payReturned => 'බැංකුව ආපසු එවා ඇත';
 
   @override
+  String get payOnHold => 'රඳවා ඇත';
+
+  @override
+  String payHeldNote(String day) {
+    return 'ඔබේ ගෙවීම් $day සිට රඳවා ඇත. අපි පළමුව යමක් පරීක්ෂා කර ඔබව සම්බන්ධ කර ගනිමු. ඔබේ ඉපැයීම් ආරක්ෂිතයි.';
+  }
+
+  @override
   String get payNextTime => 'ඊළඟ ගෙවීමට යයි';
 
   @override

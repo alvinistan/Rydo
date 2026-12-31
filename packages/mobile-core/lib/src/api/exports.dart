@@ -331,6 +331,8 @@ export 'payouts/models/payout_board.dart';
 export 'payouts/models/payout_confirmation.dart';
 export 'payouts/models/payout_detail.dart';
 export 'payouts/models/payout_file.dart';
+export 'payouts/models/payout_hold.dart';
+export 'payouts/models/payout_hold_input.dart';
 export 'payouts/models/payout_return.dart';
 export 'payouts/models/payout_service.dart';
 export 'payouts/models/payout_state.dart';

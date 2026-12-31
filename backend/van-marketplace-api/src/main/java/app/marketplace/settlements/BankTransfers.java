@@ -62,6 +62,9 @@ class BankTransfers {
                 SELECT p.id, p.settlement_id, p.owner_id, p.amount, p.status FROM payouts p JOIN settlements s ON s.id = p.settlement_id
                 WHERE p.status = 'CREATED' AND s.service = ? ORDER BY p.id FOR UPDATE OF p SKIP LOCKED
                 """).param(service.name()).query(Transfer.class).list();
+        // A hold that is placed at this moment either finds the transfer sent, or keeps it out of the list.
+        var free = ready.stream().map(Transfer::ownerId).distinct().sorted().filter(owner -> !payouts.isHeld(service, owner)).collect(Collectors.toSet());
+        ready.removeIf(transfer -> !free.contains(transfer.ownerId()));
         if (ready.isEmpty()) {
             throw new ApiException(HttpStatus.CONFLICT, "NOTHING_TO_SEND", "No payout is ready to be sent.");
         }

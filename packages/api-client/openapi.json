@@ -267,6 +267,10 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "heldBecause" : {
+            "description" : "Why an admin holds the payouts of this owner. Never shown to the owner",
+            "type" : "string"
+          },
           "payout" : {
             "$ref" : "#/components/schemas/Payout"
           },
@@ -3444,6 +3448,11 @@
           "broughtForward" : {
             "type" : "number"
           },
+          "heldSince" : {
+            "description" : "No money is sent since then, because an admin looks at something first. Usually empty",
+            "format" : "date-time",
+            "type" : "string"
+          },
           "nextAmount" : {
             "description" : "What the next payout would be now",
             "type" : "number"
@@ -5758,8 +5767,8 @@
             "type" : "string"
           },
           "state" : {
-            "description" : "NEXT_TIME: too small or less than nothing, so it moves to the next statement. NO_ACCOUNT: waits for an approved bank account",
-            "enum" : [ "TO_APPROVE", "NO_ACCOUNT", "READY", "SENT", "PAID", "RETURNED", "NEXT_TIME" ],
+            "description" : "NEXT_TIME: too small or less than nothing, so it moves to the next statement. NO_ACCOUNT: waits for an approved bank account. ON_HOLD: an admin looks at something first",
+            "enum" : [ "TO_APPROVE", "NO_ACCOUNT", "READY", "SENT", "PAID", "RETURNED", "NEXT_TIME", "ON_HOLD" ],
             "type" : "string"
           }
         },
@@ -5839,6 +5848,46 @@
           }
         },
         "required" : [ "createdAt", "id", "paid", "returned", "total", "transfers" ],
+        "type" : "object"
+      },
+      "PayoutHold" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "placedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "placedBy" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "releasedAt" : {
+            "description" : "Empty while it lasts",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "releasedBy" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "placedAt", "placedBy", "reason" ],
+        "type" : "object"
+      },
+      "PayoutHoldInput" : {
+        "properties" : {
+          "reason" : {
+            "description" : "Only admins read it",
+            "maxLength" : 300,
+            "minLength" : 3,
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ],
         "type" : "object"
       },
       "PayoutReturn" : {
@@ -9393,6 +9442,107 @@
         },
         "summary" : "Decide about a car owner. An approval needs approved papers",
         "tags" : [ "Car Sharing, admin" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/owners/{id}/payout-holds" : {
+      "get" : {
+        "operationId" : "listCarPayoutHolds",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PayoutHold"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "When and why the payouts of a car owner were on hold, the newest first",
+        "tags" : [ "Payouts" ]
+      },
+      "post" : {
+        "operationId" : "holdCarPayouts",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PayoutHoldInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PayoutHold"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Send no money to a car owner while a report is looked at",
+        "tags" : [ "Payouts" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/owners/{id}/payout-holds/release" : {
+      "post" : {
+        "operationId" : "releaseCarPayouts",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PayoutHold"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Let the payouts of a car owner go on",
+        "tags" : [ "Payouts" ]
       }
     },
     "/api/v1/admin/car-sharing/reviews" : {

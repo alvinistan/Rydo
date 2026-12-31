@@ -214,7 +214,8 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 - Payout days, smallest amount and approval by an admin are set for car owners on the business rules page. Without an own rule, the general one applies: every Friday, automatically.
 - The car owner gets a notification in the app when the bank has confirmed the money.
 - Vans and cars never share a statement or a list for the bank, also when one person has both. The admin has a page for each.
-- Holding back a payout because of a report, as drawn, is not built yet.
+- An admin can hold the payouts of one owner, for example after a safety report (`V41`). Statements are still made, but no transfer is prepared, and one that is ready stays out of the list for the bank. What the bank already has cannot be held. The database refuses it too.
+- The owner is told that the payouts wait and that we will get in touch, but not the reason, because it could lead to the person who reported something. The reason is only for admins. Each hold stays on record.
 
 ### Following a car live (`V33`)
 

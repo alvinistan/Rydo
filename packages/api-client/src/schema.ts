@@ -482,6 +482,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/car-sharing/owners/{id}/payout-holds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** When and why the payouts of a car owner were on hold, the newest first */
+        get: operations["listCarPayoutHolds"];
+        put?: never;
+        /** Send no money to a car owner while a report is looked at */
+        post: operations["holdCarPayouts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/owners/{id}/payout-holds/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Let the payouts of a car owner go on */
+        post: operations["releaseCarPayouts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/car-sharing/reviews": {
         parameters: {
             query?: never;
@@ -4660,6 +4695,8 @@ export interface components {
             companyId: string;
             /** Format: uuid */
             fileId?: string;
+            /** @description Why an admin holds the payouts of this owner. Never shown to the owner */
+            heldBecause?: string;
             payout: components["schemas"]["Payout"];
             /** @description Why the bank sent the money back */
             returnedBecause?: string;
@@ -5999,6 +6036,11 @@ export interface components {
             /** @description Empty while no bank account is approved */
             bank?: string;
             broughtForward: number;
+            /**
+             * Format: date-time
+             * @description No money is sent since then, because an admin looks at something first. Usually empty
+             */
+            heldSince?: string;
             /** @description What the next payout would be now */
             nextAmount: number;
             /** Format: date */
@@ -6971,10 +7013,10 @@ export interface components {
              */
             service: "VAN" | "CAR_SHARING";
             /**
-             * @description NEXT_TIME: too small or less than nothing, so it moves to the next statement. NO_ACCOUNT: waits for an approved bank account
+             * @description NEXT_TIME: too small or less than nothing, so it moves to the next statement. NO_ACCOUNT: waits for an approved bank account. ON_HOLD: an admin looks at something first
              * @enum {string}
              */
-            state: "TO_APPROVE" | "NO_ACCOUNT" | "READY" | "SENT" | "PAID" | "RETURNED" | "NEXT_TIME";
+            state: "TO_APPROVE" | "NO_ACCOUNT" | "READY" | "SENT" | "PAID" | "RETURNED" | "NEXT_TIME" | "ON_HOLD";
         };
         PayoutBoard: {
             files: components["schemas"]["PayoutFile"][];
@@ -7001,6 +7043,24 @@ export interface components {
             total: number;
             /** Format: int32 */
             transfers: number;
+        };
+        PayoutHold: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            placedAt: string;
+            placedBy: string;
+            reason: string;
+            /**
+             * Format: date-time
+             * @description Empty while it lasts
+             */
+            releasedAt?: string;
+            releasedBy?: string;
+        };
+        PayoutHoldInput: {
+            /** @description Only admins read it */
+            reason: string;
         };
         PayoutReturn: {
             reason: string;
@@ -8762,6 +8822,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CarOwnerCheck"];
+                };
+            };
+        };
+    };
+    listCarPayoutHolds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutHold"][];
+                };
+            };
+        };
+    };
+    holdCarPayouts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayoutHoldInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutHold"][];
+                };
+            };
+        };
+    };
+    releaseCarPayouts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutHold"][];
                 };
             };
         };

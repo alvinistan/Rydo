@@ -26,6 +26,7 @@ Pill _state(Texts texts, Payout payout) => switch (payout.state) {
   PayoutState.sent => Pill(texts.paySent, AppColors.blue),
   PayoutState.paid => Pill(texts.payDone, AppColors.greenText),
   PayoutState.returned => Pill(texts.payReturned, AppColors.danger),
+  PayoutState.onHold => Pill(texts.payOnHold, AppColors.orangeText),
   PayoutState.nextTime => Pill(payout.amount == 0 ? texts.payNothing : texts.payNextTime, AppColors.muted),
 };
 
@@ -45,6 +46,7 @@ class NextPayout extends ConsumerWidget {
         title: texts.earnNext(_day(format, next.nextPayoutOn)),
         children: [
           Text(format.money(next.nextAmount), style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
+          if (next.heldSince case final since?) Warning(texts.payHeldNote(format.day(Format.there(since)))),
           if (next.broughtForward != 0) Line(texts.earnBefore, format.money(next.broughtForward)),
           Note(texts.earnWaitingHelp),
           if ((next.bank, next.accountEndsWith) case (final bank?, final digits?))

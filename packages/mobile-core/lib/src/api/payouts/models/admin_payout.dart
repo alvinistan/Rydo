@@ -8,6 +8,9 @@ class AdminPayout {
     required this.companyId,
     this.fileId,
 
+    /// Why an admin holds the payouts of this owner. Never shown to the owner
+    this.heldBecause,
+
     /// One statement: what passengers paid, what was taken off and what goes to the bank
     required this.payout,
 
@@ -21,6 +24,9 @@ class AdminPayout {
     company: json["company"] as String,
     companyId: json["companyId"] as String,
     fileId: json.containsKey("fileId") ? json["fileId"] as String : null,
+    heldBecause: json.containsKey("heldBecause")
+        ? json["heldBecause"] as String
+        : null,
     payout: Payout.fromJson(json["payout"] as Map<String, Object?>),
     returnedBecause: json.containsKey("returnedBecause")
         ? json["returnedBecause"] as String
@@ -40,6 +46,9 @@ class AdminPayout {
 
   final String? fileId;
 
+  /// Why an admin holds the payouts of this owner. Never shown to the owner
+  final String? heldBecause;
+
   /// One statement: what passengers paid, what was taken off and what goes to the bank
   final Payout payout;
 
@@ -52,6 +61,7 @@ class AdminPayout {
     "company",
     "companyId",
     "fileId",
+    "heldBecause",
     "payout",
     "returnedBecause",
     "transferId",
@@ -65,6 +75,7 @@ class AdminPayout {
     "company": this.company,
     "companyId": this.companyId,
     if (this.fileId != null) "fileId": this.fileId,
+    if (this.heldBecause != null) "heldBecause": this.heldBecause,
     "payout": this.payout.toJson(),
     if (this.returnedBecause != null) "returnedBecause": this.returnedBecause,
     if (this.transferId != null) "transferId": this.transferId,

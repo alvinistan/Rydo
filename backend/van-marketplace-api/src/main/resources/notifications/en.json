@@ -151,6 +151,14 @@
     "title": "Your payout is in your bank",
     "text": "LKR %s, to the account ending %s."
   },
+  "PAYOUT_ON_HOLD": {
+    "title": "Your payouts are on hold",
+    "text": "We are checking something first. Your earnings are safe, and we will contact you."
+  },
+  "PAYOUT_GOES_ON": {
+    "title": "Your payouts go on",
+    "text": "The check is finished. Your earnings are in the next payout."
+  },
   "CHECK_APPROVED": {
     "title": "%s: approved",
     "text": "The check is finished."

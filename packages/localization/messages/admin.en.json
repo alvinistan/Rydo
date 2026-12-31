@@ -722,5 +722,18 @@
   "deskPayoutOn": "In the payout on {day}",
   "deskPayoutPaid": "Paid out, payout on {day}",
   "deskPayoutNone": "Not in a payout yet",
-  "deskPriceLock": "After payment the price is fixed. A new price needs a new booking that both people accept."
+  "deskPriceLock": "After payment the price is fixed. A new price needs a new booking that both people accept.",
+  "holdTitle": "Payouts of this owner",
+  "holdHelp": "While a report is looked at, you can stop the money. Earnings are still counted, but nothing goes to the bank.",
+  "holdSince": "On hold since {day}, by {name}",
+  "holdPlace": "Put payouts on hold",
+  "holdReason": "Why? Only admins read this",
+  "holdRelease": "Let payouts go on",
+  "errorHeldAlready": "These payouts are on hold already.",
+  "errorNotHeld": "These payouts are not on hold any more.",
+  "holdPast": "{from} to {until}, by {name}",
+  "holdTotal": "On hold: {amount}",
+  "auditTypePayoutHold": "Payout hold",
+  "auditDidHold": "Put payouts on hold",
+  "auditDidRelease": "Let payouts go on"
 }

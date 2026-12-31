@@ -19,7 +19,7 @@ function usePayoutChange<Input = void>(change: (input: Input) => Promise<unknown
 }
 
 /** An admin has something to do, or waits for the answer of the bank. */
-export const isOpen = ({ payout }: AdminPayout) => ["TO_APPROVE", "NO_ACCOUNT", "RETURNED", "SENT"].includes(payout.state);
+export const isOpen = ({ payout }: AdminPayout) => ["TO_APPROVE", "NO_ACCOUNT", "RETURNED", "SENT", "ON_HOLD"].includes(payout.state);
 
 export const usePayoutBoard = (service: PayoutService | undefined) =>
   useQuery({
@@ -41,6 +41,7 @@ export function PayoutsPage({ service }: { service: PayoutService }) {
   if (!data) return <Waiting error={error} retry={refetch} own={payoutErrors} />;
   const ready = data.payouts.filter(({ payout }) => payout.state === "READY");
   const open = data.payouts.filter(isOpen);
+  const held = data.payouts.filter(({ payout }) => payout.state === "ON_HOLD").reduce((sum, { payout }) => sum + payout.amount, 0);
   return (
     <div className="flex max-w-6xl flex-col gap-5">
       <h1 className="text-2xl font-bold">{t(vans ? "adminPayouts" : "ruleOwnerPayout")}</h1>
@@ -71,6 +72,7 @@ export function PayoutsPage({ service }: { service: PayoutService }) {
         </Panel>
       )}
       <Panel title={t("payoutOpen")}>
+        {held > 0 && <p className="font-semibold">{t("holdTotal", { amount: money(held) })}</p>}
         {open.length === 0 ? (
           <p className="text-muted">{t("payoutNothingOpen")}</p>
         ) : (
@@ -220,7 +222,7 @@ function OpenPayout({ one }: { one: AdminPayout }) {
   );
 }
 
-export function PayoutActions({ one: { payout, transferId, returnedBecause } }: { one: AdminPayout }) {
+export function PayoutActions({ one: { payout, companyId, transferId, returnedBecause, heldBecause } }: { one: AdminPayout }) {
   const { t } = useTranslation();
   const path = { params: { path: { id: payout.id } } };
   const transfer = { params: { path: { id: transferId ?? "" } } };
@@ -232,6 +234,14 @@ export function PayoutActions({ one: { payout, transferId, returnedBecause } }: 
   return (
     <>
       {payout.state === "RETURNED" && returnedBecause && <p className="text-danger">{returnedBecause}</p>}
+      {heldBecause && payout.state !== "SENT" && payout.state !== "PAID" && (
+        <p>
+          {heldBecause}{" "}
+          <Link to={`/car-owners/${companyId}`} className={linkStyle}>
+            {t("holdTitle")}
+          </Link>
+        </p>
+      )}
       <Failure error={approve.error ?? again.error ?? paid.error ?? returned.error} own={payoutErrors} />
       {payout.state === "TO_APPROVE" && (
         <Button className="self-start" disabled={busy} onClick={() => approve.mutate()}>

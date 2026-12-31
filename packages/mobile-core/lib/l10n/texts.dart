@@ -2646,6 +2646,18 @@ abstract class Texts {
   /// **'Returned by the bank'**
   String get payReturned;
 
+  /// No description provided for @payOnHold.
+  ///
+  /// In en, this message translates to:
+  /// **'On hold'**
+  String get payOnHold;
+
+  /// No description provided for @payHeldNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payouts are on hold since {day}. We are checking something first and will contact you. Your earnings are safe.'**
+  String payHeldNote(String day);
+
   /// No description provided for @payNextTime.
   ///
   /// In en, this message translates to:

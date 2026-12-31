@@ -41,6 +41,9 @@ class FakeBackend implements HttpClientAdapter {
   final plans = <String, Json>{};
   Json? booking;
 
+  /// The payouts of the owner are on hold.
+  bool held = false;
+
   /// Whether the passengers have got on.
   String presence = 'EXPECTED';
 
@@ -350,7 +353,8 @@ class FakeBackend implements HttpClientAdapter {
       case ('GET', '/car-sharing/owner/payouts'):
         return (200, {
           'nextPayoutOn': '2027-01-08', 'nextAmount': 0, 'broughtForward': 0, 'smallestPayout': 0, 'bank': 'Test Bank', 'accountEndsWith': '4821',
-          'waiting': [{'trip': _earning('TRIP_NOT_FINISHED'), 'expectedOn': '2027-01-15'}], 'payouts': [_payout],
+          if (held) 'heldSince': '2026-12-30T20:00:00Z',
+          'waiting': [{'trip': _earning('TRIP_NOT_FINISHED'), 'expectedOn': '2027-01-15'}], 'payouts': [{..._payout, if (held) 'state': 'ON_HOLD'}],
         });
       case ('GET', '/car-sharing/owner/payouts/p1'):
         return (200, {'payout': _payout, 'trips': [_earning('READY')]});
@@ -912,6 +916,13 @@ void main() {
     await tap(tester, find.text('Yes'));
     expect(backend.rides['r1']!['status'], 'CANCELLED');
     expect(backend.refundPassengers, true);
+  });
+
+  testWidgets('an owner reads that the payouts are on hold', (tester) async {
+    backend.held = true;
+    await open(tester, '/share/payouts');
+    expect(find.textContaining('on hold since Thu, Dec 31'), findsOneWidget);
+    expect(find.text('On hold'), findsOneWidget);
   });
 
   /// As if time had passed.

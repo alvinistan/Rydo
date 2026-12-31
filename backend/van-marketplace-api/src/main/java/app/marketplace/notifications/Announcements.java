@@ -33,6 +33,7 @@ import app.marketplace.privatehire.HireAsked;
 import app.marketplace.privatehire.HirePriced;
 import app.marketplace.refunds.ComplaintRefunded;
 import app.marketplace.refunds.RefundPaid;
+import app.marketplace.settlements.PayoutHeld;
 import app.marketplace.settlements.PayoutPaid;
 import app.marketplace.support.CompanyAsked;
 import app.marketplace.support.DriverNeedsHelp;
@@ -224,6 +225,13 @@ class Announcements {
         } else {
             owner(event.ownerId(), "PAYOUT_PAID", Link.EARNINGS, null, false, values);
         }
+    }
+
+    /** The owner is not told the reason, because it may lead to the person who reported something. */
+    @EventListener
+    void on(PayoutHeld event) {
+        owners.find(event.ownerId()).ifPresent(owner -> person(
+                owner.userId(), CAR_OWNER, event.released() ? "PAYOUT_GOES_ON" : "PAYOUT_ON_HOLD", Link.EARNINGS, null, false, language -> new Object[] {}));
     }
 
     // ---- papers
