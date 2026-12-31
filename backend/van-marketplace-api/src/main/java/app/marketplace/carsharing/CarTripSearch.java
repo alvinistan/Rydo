@@ -79,6 +79,7 @@ class CarTripSearch {
                                       AND s.stop_no > p.stop_no ORDER BY s.stop_no DESC LIMIT 1) d
                 WHERE t.status = 'PUBLISHED' AND t.departs_at > now() AND t.departs_at < :end AND t.arrives_at > :start
                   AND p.planned_at >= :start AND p.planned_at < :end AND cs_open(t.departs_at)
+                  AND NOT EXISTS (SELECT 1 FROM cs_withdrawn_trips w WHERE w.trip_id = t.id)
                   AND NOT EXISTS (SELECT 1 FROM owners o WHERE o.id = t.owner_id AND cs_blocked(o.user_id, :me::uuid))
                 ORDER BY p.planned_at, t.id LIMIT :most
                 """).param("from", places.around(from)).param("to", places.around(to))
@@ -90,7 +91,7 @@ class CarTripSearch {
 
     OfferDetail detail(UUID id) {
         requireOpen();
-        var trip = trips.find(id).filter(t -> t.status() == Status.PUBLISHED && t.departsAt().isAfter(Instant.now())
+        var trip = trips.find(id).filter(t -> t.status() == Status.PUBLISHED && t.withdrawnReason() == null && t.departsAt().isAfter(Instant.now())
                 && jdbc.sql("SELECT cs_open(?)").param(time(t.departsAt())).query(Boolean.class).single()).orElseThrow(CarTripSearch::notOnSale);
         // Somebody who is blocked is not told so.
         if (CurrentUser.ifLoggedIn().filter(me -> isBlocked(trip.ownerId(), me)).isPresent()) {

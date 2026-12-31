@@ -753,6 +753,7 @@ erDiagram
   locations ||--o{ cs_trips : "destination_id"
   vehicles ||--o{ cs_trips : "vehicle_id, owner_id"
   vehicles ||--o{ cs_vehicle_approvals : "vehicle_id, owner_id"
+  cs_trips ||--o{ cs_withdrawn_trips : "trip_id"
   cs_approvals {
     uuid id PK
     text kind
@@ -982,6 +983,11 @@ erDiagram
     uuid decided_by FK
     timestamptz decided_at
     timestamptz submitted_at
+  }
+  cs_withdrawn_trips {
+    uuid trip_id PK,FK
+    text reason
+    timestamptz created_at
   }
 ```
 

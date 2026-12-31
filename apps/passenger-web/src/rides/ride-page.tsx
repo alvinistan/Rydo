@@ -52,6 +52,12 @@ function Details({ ride }: { ride: Ride }) {
         </h1>
         <RidePill ride={ride} />
       </div>
+      {ride.withdrawnReason && (
+        <Panel title={t(ride.status === "CANCELLED" ? "tripCancelled" : "rideOffSalePill")}>
+          <p>{t(ride.status === "CANCELLED" ? "rideStopped" : "rideOffSale")}</p>
+          <p className="wrap-anywhere font-semibold">{ride.withdrawnReason}</p>
+        </Panel>
+      )}
       {draft && (
         <Panel title={t("tripDraft")}>
           <p>{t("rideDraftHelp")}</p>

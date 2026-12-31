@@ -8,11 +8,13 @@ import java.util.UUID;
 /**
  * A paid booking of a shared car has ended before the trip. Published inside the transaction that ends it.
  *
- * @param byOwner true when the owner cancelled the whole trip
+ * @param by the passenger gives up the seats of the booking. The owner and the team cancel the whole trip
  * @param refund what the passenger gets back
  */
 public record CarBookingCancelled(
-        String reference, UUID passengerUserId, UUID ownerUserId, Places.Name from, Places.Name to, Instant departsAt, String seats, BigDecimal refund, boolean byOwner) {
+        String reference, UUID passengerUserId, UUID ownerUserId, Places.Name from, Places.Name to, Instant departsAt, String seats, BigDecimal refund, By by) {
+
+    public enum By { PASSENGER, OWNER, TEAM }
 
     public String route(String language) {
         return CarBookingConfirmed.route(from, to, language);

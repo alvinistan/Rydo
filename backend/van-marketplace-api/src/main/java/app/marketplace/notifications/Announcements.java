@@ -15,6 +15,7 @@ import app.marketplace.carsharing.CarBookingConfirmed;
 import app.marketplace.carsharing.CarOfferMoved;
 import app.marketplace.carsharing.CarReviewed;
 import app.marketplace.carsharing.CarTripMoved;
+import app.marketplace.carsharing.CarTripWithdrawn;
 import app.marketplace.common.CheckOutcome;
 import app.marketplace.common.config.MarketplaceProperties;
 import app.marketplace.common.files.PaperEnding;
@@ -308,8 +309,9 @@ class Announcements {
 
     @EventListener
     void on(CarBookingCancelled event) {
-        if (event.byOwner()) {
-            person(event.passengerUserId(), PASSENGER, "CAR_TRIP_CANCELLED", Link.CAR_BOOKINGS, null, true,
+        if (event.by() != CarBookingCancelled.By.PASSENGER) {
+            var code = event.by() == CarBookingCancelled.By.TEAM ? "CAR_TRIP_CANCELLED_BY_US" : "CAR_TRIP_CANCELLED";
+            person(event.passengerUserId(), PASSENGER, code, Link.CAR_BOOKINGS, null, true,
                     language -> new Object[] {event.route(language), at(event.departsAt()), event.reference(), money(event.refund())});
         } else {
             person(event.ownerUserId(), CAR_OWNER, "SEATS_GIVEN_UP", Link.CAR_TRIPS, null, true,
@@ -321,6 +323,12 @@ class Announcements {
     void on(CarTripMoved event) {
         person(event.passengerUserId(), PASSENGER, event.arrived() ? "CAR_ARRIVED" : "CAR_LEFT", Link.CAR_BOOKINGS, null, true,
                 language -> new Object[] {event.route(language), event.registrationNumber(), event.reference()});
+    }
+
+    @EventListener
+    void on(CarTripWithdrawn event) {
+        person(event.ownerUserId(), CAR_OWNER, "OWN_CAR_TRIP_" + event.decision(), Link.CAR_TRIPS, null, true,
+                language -> new Object[] {event.route(language), at(event.departsAt()), event.reason()});
     }
 
     @EventListener

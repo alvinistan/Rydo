@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { bookingPath } from "./booking-path";
 
 type Refund = components["schemas"]["AdminRefund"];
 
@@ -79,7 +80,7 @@ function Item({ refund }: { refund: Refund }) {
   return (
     <Card className="flex flex-col gap-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link to={`/bookings/${refund.booking}/money`} className="inline-flex min-h-11 items-center font-semibold text-blue-dark underline">
+        <Link to={bookingPath(refund.booking)} className="inline-flex min-h-11 items-center font-semibold text-blue-dark underline">
           {refund.booking}
         </Link>
         <span className="flex flex-wrap gap-2">

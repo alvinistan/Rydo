@@ -260,7 +260,7 @@ class CarBookings implements CarBookingPayments {
                 throw new ApiException(HttpStatus.CONFLICT, "REFUND_CHANGED", "The refund is LKR " + terms.refund() + " now.");
             }
             var percent = percentBack(row, trip);
-            endPaid(row, trip, part(row.fareAmount(), percent), part(row.passengerFee(), percent), CarRefunds.Reason.PASSENGER_CANCELLED);
+            endPaid(row, trip, part(row.fareAmount(), percent), part(row.passengerFee(), percent), CarRefunds.Reason.PASSENGER_CANCELLED, CarBookingCancelled.By.PASSENGER);
             return get(id);
         }
         if (row.status() != Status.PENDING_PAYMENT) {
@@ -270,16 +270,16 @@ class CarBookings implements CarBookingPayments {
         return get(id);
     }
 
-    /** The owner takes the trip away, so everybody gets everything back. The caller has locked the trip. */
+    /** The owner or the team takes the trip away, so everybody gets everything back. The caller has locked the trip. */
     @Transactional(propagation = Propagation.MANDATORY)
-    void endAll(Trip trip) {
+    void endAll(Trip trip, CarBookingCancelled.By by) {
         var open = jdbc.sql(SELECT + "WHERE b.trip_id = ? AND b.status IN ('PENDING_PAYMENT','CONFIRMED') ORDER BY b.id FOR UPDATE OF b").param(trip.id())
                 .query(Row.class).list();
         for (var row : open) {
             if (row.status() == Status.CONFIRMED) {
-                endPaid(row, trip, row.fareAmount(), row.passengerFee(), CarRefunds.Reason.TRIP_CANCELLED);
+                endPaid(row, trip, row.fareAmount(), row.passengerFee(), CarRefunds.Reason.TRIP_CANCELLED, by);
             } else {
-                end(row, Status.CANCELLED, CurrentUser.id(), "The owner cancelled the trip");
+                end(row, Status.CANCELLED, CurrentUser.id(), by == CarBookingCancelled.By.TEAM ? "The team cancelled the trip" : "The owner cancelled the trip");
             }
         }
     }
@@ -383,7 +383,7 @@ class CarBookings implements CarBookingPayments {
         };
     }
 
-    private void endPaid(Row row, Trip trip, BigDecimal fareBack, BigDecimal feeBack, CarRefunds.Reason reason) {
+    private void endPaid(Row row, Trip trip, BigDecimal fareBack, BigDecimal feeBack, CarRefunds.Reason reason, CarBookingCancelled.By by) {
         end(row, Status.CANCELLED, CurrentUser.id(), reason.name());
         jdbc.sql("UPDATE cs_tickets SET status = 'CANCELLED' WHERE booking_id = ?").param(row.id()).update();
         var back = fareBack.add(feeBack);
@@ -393,7 +393,7 @@ class CarBookings implements CarBookingPayments {
         var names = places.byId(List.of(trip.originId(), trip.destinationId()));
         events.publishEvent(new CarBookingCancelled(
                 row.reference(), row.passengerId(), owners.find(trip.ownerId()).orElseThrow().userId(), names.get(trip.originId()).name(),
-                names.get(trip.destinationId()).name(), trip.departsAt(), seats(row.id()), back, reason == CarRefunds.Reason.TRIP_CANCELLED));
+                names.get(trip.destinationId()).name(), trip.departsAt(), seats(row.id()), back, by));
     }
 
     /** What the passenger gets back now, or null when the booking cannot be cancelled any more. */
