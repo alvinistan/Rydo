@@ -13,16 +13,16 @@ type Praise = components["schemas"]["ReviewPraise"];
 type Rating = components["schemas"]["CompanyRating"];
 type Own = components["schemas"]["OwnReview"];
 
-const words = ["rateStar1", "rateStar2", "rateStar3", "rateStar4", "rateStar5"] as const;
+const words = ["vanRateStar1", "vanRateStar2", "vanRateStar3", "vanRateStar4", "vanRateStar5"] as const;
 
 const praises = {
-  ON_TIME: "rateOnTime",
-  CLEAN_VAN: "rateCleanVan",
-  SAFE_DRIVING: "rateSafeDriving",
-  HELPFUL_DRIVER: "rateHelpfulDriver",
+  ON_TIME: "vanRateOnTime",
+  CLEAN_VAN: "vanRateCleanVan",
+  SAFE_DRIVING: "vanRateSafeDriving",
+  HELPFUL_DRIVER: "vanRateHelpfulDriver",
 } as const satisfies Record<Praise, MessageKey>;
 
-const errors = { TRIP_NOT_FINISHED: "rateNotYet", TOO_LATE_TO_REVIEW: "rateOver" } as const;
+const errors = { TRIP_NOT_FINISHED: "vanRateNotYet", TOO_LATE_TO_REVIEW: "vanRateOver" } as const;
 
 function useAverage() {
   const { i18n } = useTranslation();
@@ -34,20 +34,20 @@ function useAverage() {
 export function useRated() {
   const { t } = useTranslation();
   const average = useAverage();
-  return (company: string, rating?: Rating) => (rating ? `${company}, ${average(rating)} (${rating.reviews})` : t("rateNew", { company }));
+  return (company: string, rating?: Rating) => (rating ? `${company}, ${average(rating)} (${rating.reviews})` : t("vanRateNew", { company }));
 }
 
 function useRatingText() {
   const { t } = useTranslation();
   const average = useAverage();
-  return (rating: Rating) => t(rating.reviews === 1 ? "rateTrip" : "rateTrips", { average: average(rating), count: rating.reviews });
+  return (rating: Rating) => t(rating.reviews === 1 ? "vanRateTrip" : "vanRateTrips", { average: average(rating), count: rating.reviews });
 }
 
 /** A company with a way to what passengers say about it. */
 export function RatedCompany({ trip, company, rating }: { trip: string; company: string; rating?: Rating }) {
   const { t } = useTranslation();
   const text = useRatingText();
-  if (!rating) return <p className="text-muted">{t("rateNew", { company })}</p>;
+  if (!rating) return <p className="text-muted">{t("vanRateNew", { company })}</p>;
   return (
     <p className="flex flex-wrap items-center gap-x-3 text-muted">
       {company}
@@ -61,7 +61,7 @@ export function RatedCompany({ trip, company, rating }: { trip: string; company:
 function Stars({ count }: { count: number }) {
   const { t } = useTranslation();
   return (
-    <span role="img" aria-label={t("rateOf5", { stars: count })} className="text-xl leading-none">
+    <span role="img" aria-label={t("vanRateOf5", { stars: count })} className="text-xl leading-none">
       <span className="text-orange-text">{"★".repeat(count)}</span>
       <span className="text-line">{"★".repeat(5 - count)}</span>
     </span>
@@ -97,16 +97,16 @@ export function ReviewsPage() {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
       <h1 className="text-2xl font-bold wrap-anywhere">{data.company}</h1>
-      <p>{data.rating ? text(data.rating) : t("rateNone")}</p>
+      <p>{data.rating ? text(data.rating) : t("vanRateNone")}</p>
       {data.reviews.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-bold">{t("rateSay")}</h2>
+          <h2 className="text-xl font-bold">{t("vanRateSay")}</h2>
           <ul className="flex flex-col gap-3">
             {data.reviews.map((review) => (
               <li key={`${review.at} ${review.author}`}>
                 <Card className="flex flex-col gap-3 p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold">{review.author || t("rateSomebody")}</span>
+                    <span className="font-semibold">{review.author || t("vanRateSomebody")}</span>
                     <Stars count={review.rating} />
                   </div>
                   <Praised praise={review.praise} />
@@ -159,10 +159,10 @@ function Rate({ booking }: { booking: Booking }) {
         send.mutate();
       }}
     >
-      <h1 className="text-2xl font-bold">{t("rateTitle")}</h1>
+      <h1 className="text-2xl font-bold">{t("vanRateTitle")}</h1>
       <Journey booking={booking} />
       <fieldset className="flex flex-col items-center gap-2">
-        <legend className="sr-only">{t("rateStars")}</legend>
+        <legend className="sr-only">{t("vanRateStars")}</legend>
         <div className="flex gap-1 sm:gap-3">
           {words.map((name, index) => (
             <label key={name} className="relative grid size-12 cursor-pointer place-items-center rounded-xl has-focus-visible:outline-2 has-focus-visible:outline-blue">
@@ -176,7 +176,7 @@ function Rate({ booking }: { booking: Booking }) {
         <p className="min-h-7 text-lg font-semibold">{word && t(word)}</p>
       </fieldset>
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 font-semibold">{t("rateGood")}</legend>
+        <legend className="mb-3 font-semibold">{t("vanRateGood")}</legend>
         <div className="flex flex-wrap gap-2">
           {(Object.keys(praises) as Praise[]).map((one) => (
             <label
@@ -190,7 +190,7 @@ function Rate({ booking }: { booking: Booking }) {
         </div>
       </fieldset>
       <label className="flex flex-col gap-2 font-semibold">
-        {t("rateMore")}
+        {t("vanRateMore")}
         <textarea
           rows={4}
           maxLength={1000}
@@ -199,10 +199,10 @@ function Rate({ booking }: { booking: Booking }) {
           className="w-full rounded-xl border border-line bg-surface p-3 font-normal"
         />
       </label>
-      <p className="text-sm text-muted">{t("ratePublic")}</p>
+      <p className="text-sm text-muted">{t("vanRatePublic")}</p>
       <Failure error={send.error} own={errors} />
       <Button type="submit" disabled={stars === 0 || send.isPending}>
-        {t("rateSend")}
+        {t("vanRateSend")}
       </Button>
     </form>
   );
@@ -218,10 +218,10 @@ function Rated({ booking }: { booking: Booking }) {
   if (isPending) return <Waiting retry={() => undefined} />;
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col items-start gap-5">
-      <h1 className="text-2xl font-bold">{t(data ? "rateThanks" : booking.status === "COMPLETED" ? "rateOver" : "rateNotYet")}</h1>
+      <h1 className="text-2xl font-bold">{t(data ? "vanRateThanks" : booking.status === "COMPLETED" ? "vanRateOver" : "vanRateNotYet")}</h1>
       <Journey booking={booking} />
       {data && (
-        <Panel title={t("rateTitle")} className="w-full">
+        <Panel title={t("vanRateTitle")} className="w-full">
           <Stars count={data.rating} />
           <Praised praise={data.praise} />
           {data.comment && <p className="wrap-anywhere">{data.comment}</p>}

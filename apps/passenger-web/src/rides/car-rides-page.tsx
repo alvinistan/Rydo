@@ -67,6 +67,11 @@ function List({ title, bookings }: { title: string; bookings: CarBooking[] }) {
                     <Link to={`/car-bookings/${booking.id}/pay`}>{t("minePay")}</Link>
                   </Button>
                 )}
+                {booking.rateUntil && (
+                  <Button asChild>
+                    <Link to={`/car-bookings/${booking.id}/rate`}>{t("rateRide")}</Link>
+                  </Button>
+                )}
                 {(booking.status === "CONFIRMED" || booking.status === "COMPLETED") && (
                   <Button asChild variant="outline">
                     <Link to={`/car-bookings/${booking.id}`}>{t("rideTicketShow")}</Link>

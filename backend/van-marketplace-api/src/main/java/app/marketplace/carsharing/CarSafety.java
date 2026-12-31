@@ -12,7 +12,9 @@ import app.marketplace.users.Account;
 import app.marketplace.users.Accounts;
 import app.marketplace.vehicles.TripVehicles;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -48,9 +50,10 @@ public class CarSafety {
     private final TripVehicles vehicles;
     private final Places places;
     private final Accounts accounts;
+    private final CarPeople people;
 
     CarSafety(
-            JdbcClient jdbc, CarTripRepository trips, CarTracking tracking, Owners owners, Drivers drivers, TripVehicles vehicles, Places places, Accounts accounts) {
+            JdbcClient jdbc, CarTripRepository trips, CarTracking tracking, Owners owners, Drivers drivers, TripVehicles vehicles, Places places, Accounts accounts, CarPeople people) {
         this.jdbc = jdbc;
         this.trips = trips;
         this.tracking = tracking;
@@ -59,6 +62,7 @@ public class CarSafety {
         this.vehicles = vehicles;
         this.places = places;
         this.accounts = accounts;
+        this.people = people;
     }
 
     // ---- for help and emergencies
@@ -87,8 +91,14 @@ public class CarSafety {
         var car = vehicles.byId(List.of(trip.vehicleId())).get(trip.vehicleId());
         var owner = owner(trip);
         return new Ride(
-                tripId, trip.status().name(), names.get(trip.originId()).name(), names.get(trip.destinationId()).name(), trip.departsAt(), owner.fullName(), owner.phone(),
+                tripId, trip.status().name(), names.get(trip.originId()).name(), names.get(trip.destinationId()).name(), trip.departsAt(), owners.find(trip.ownerId()).orElseThrow().displayName(), owner.phone(),
                 car.title(), car.registrationNumber(), drivers.find(trip.driverId()).orElseThrow().fullName());
+    }
+
+    /** Also of car owners, who often have a name only in their registration. People without any name are not in the answer. */
+    @Transactional(readOnly = true)
+    public Map<UUID, String> names(Collection<UUID> ids) {
+        return people.names(ids);
     }
 
     private Account owner(Trip trip) {
@@ -131,7 +141,7 @@ public class CarSafety {
     @Transactional(readOnly = true)
     List<BlockedPerson> blocked() {
         var ids = jdbc.sql("SELECT blocked_id FROM cs_blocks WHERE blocker_id = ? ORDER BY created_at DESC").param(CurrentUser.id()).query(UUID.class).list();
-        var names = accounts.names(ids);
+        var names = people.names(ids);
         return ids.stream().map(id -> new BlockedPerson(id, CarTripSearch.shortName(names.getOrDefault(id, "")))).toList();
     }
 

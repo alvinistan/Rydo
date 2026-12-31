@@ -121,7 +121,7 @@ final class CarTripDto {
             @NotNull UUID id, @NotNull String owner, @NotNull String car, Integer year, @NotNull Boolean airConditioned, String transmission, Integer largeBags,
             @NotNull Places.Name from, @NotNull Places.Name to, @Schema(description = "Where and when this passenger gets on") @NotNull StopView pickup,
             @NotNull StopView dropoff, @NotNull Integer seats, @NotNull Integer freeSeats, @NotNull BigDecimal seatPrice, @NotNull Boolean negotiable,
-            Integer bags, Integer bagKg, @NotNull List<Wish> wishes) {}
+            Integer bags, Integer bagKg, @NotNull List<Wish> wishes, @Schema(description = "Of the owner. Missing without reviews") CarReviewDto.Rating rating) {}
 
     @Schema(name = "CarSeat")
     record SeatView(

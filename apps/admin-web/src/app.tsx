@@ -1,6 +1,7 @@
 import type { WebApp } from "@marketplace/web-core";
 import { AuditPage } from "./audit/page";
 import { ApprovalsPage } from "./car-sharing/approvals-page";
+import { ReviewsPage as CarReviewsPage } from "./car-sharing/reviews-page";
 import { CataloguePage } from "./catalogue/catalogue-page";
 import { BankAccountPage } from "./checks/bank-account-page";
 import { CarOwnerPage } from "./checks/car-owner-page";
@@ -48,6 +49,7 @@ export const adminApp: WebApp = {
     { to: "/business-rules", label: "rules" },
     { to: "/car-owners", label: "adminCarOwners" },
     { to: "/shared-cars", label: "adminSharedCars" },
+    { to: "/car-sharing/reviews", label: "adminCarReviews" },
     { to: "/car-sharing/payouts", label: "ruleOwnerPayout" },
     { to: "/car-sharing/approvals", label: "adminCarSharingApprovals" },
     { to: "/audit-log", label: "adminAudit" },
@@ -82,6 +84,7 @@ export const adminApp: WebApp = {
     { path: "/business-rules", element: <RulesPage /> },
     { path: "/business-rules/history", element: <RulesHistoryPage /> },
     { path: "/audit-log", element: <AuditPage /> },
+    { path: "/car-sharing/reviews", element: <CarReviewsPage /> },
     { path: "/car-sharing/approvals", element: <ApprovalsPage /> },
   ],
 };

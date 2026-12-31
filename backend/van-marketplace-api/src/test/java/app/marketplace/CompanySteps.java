@@ -42,6 +42,8 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 abstract class CompanySteps {
 
     static final Map<String, String> SENT = new ConcurrentHashMap<>();
+    /** Never the same number twice in one run, and another start each time, because the database may still hold the last run. */
+    private static final AtomicInteger NUMBERS = new AtomicInteger(ThreadLocalRandom.current().nextInt(10_000_000, 90_000_000));
     static final LocalDate TODAY = LocalDate.now(ZoneId.of("Asia/Colombo"));
     static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3};
 
@@ -81,15 +83,8 @@ abstract class CompanySteps {
             {"type": "BUSINESS", "fullName": "Sivan Kumar", "businessName": "Nila Travels", "businessRegistrationNumber": "PV 0000",
              "identityNumber": "199012345678", "address": "1 Temple Road", "town": "Jaffna"}""";
 
-    private static final AtomicInteger NEXT = new AtomicInteger(ThreadLocalRandom.current().nextInt(10_000_000, 90_000_000));
-
-    /** A number of eight digits that no other test has. Random ones met each other now and then. */
-    static int unique() {
-        return NEXT.getAndIncrement();
-    }
-
     static String newPhone() {
-        return "+947" + unique();
+        return "+947" + NUMBERS.incrementAndGet();
     }
 
     Person person(String role) {
@@ -144,7 +139,7 @@ abstract class CompanySteps {
 
     /** Another number for every company, as in real life. An admin sees when two companies use the same account. */
     static String accountNumber() {
-        return java.util.concurrent.ThreadLocalRandom.current().nextInt(200_000, 1_000_000) + "7890";
+        return ThreadLocalRandom.current().nextInt(200_000, 1_000_000) + "7890";
     }
 
     ResultActions bank(Person person, String number) throws Exception {
@@ -165,7 +160,7 @@ abstract class CompanySteps {
 
     ResultActions join(Person driver) throws Exception {
         return as(driver, put("/api/v1/driver/profile")
-                .content("{\"fullName\": \"R. Nathan\", \"licenceNumber\": \"B%d\"}".formatted(unique())));
+                .content("{\"fullName\": \"R. Nathan\", \"licenceNumber\": \"B%d\"}".formatted(NUMBERS.incrementAndGet())));
     }
 
     void driverPapers(Person driver) throws Exception {
@@ -194,8 +189,9 @@ abstract class CompanySteps {
     }
 
     static String number() {
-        var number = unique();
-        return "%c%c%c-%04d".formatted('A' + number / 3_640_000 % 26, 'A' + number / 260_000 % 14, 'A' + number / 10_000 % 26, number % 10_000);
+        var number = NUMBERS.incrementAndGet();
+        var letters = number / 10_000;
+        return "%c%c%c-%04d".formatted('A' + letters / 26 / 14 % 26, 'A' + letters / 26 % 14, 'A' + letters % 26, number % 10_000);
     }
 
     String vehicleInput(String number, int seats, boolean ac) {

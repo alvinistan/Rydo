@@ -530,6 +530,11 @@ class CarBookedScreen extends StatelessWidget {
             icon: const Icon(Icons.location_on_outlined),
             label: Text(texts.rideTrackShow, textAlign: TextAlign.center),
           ),
+        if (booking.status == CarBookingStatus.completed)
+          FilledButton(
+            onPressed: () => context.push('/car-bookings/${booking.id}/rate'),
+            child: Text(booking.rateUntil == null ? texts.rateReviews : texts.rateRide),
+          ),
         OutlinedButton(onPressed: () => context.push('/car-bookings/${booking.id}/safety'), child: Text(texts.safeTitle)),
         Refunds(booking.id, car: true),
         if (booking.cancellation != null)
@@ -616,6 +621,8 @@ class CarRidesScreen extends ConsumerWidget {
           carRoute(booking),
           Note('${seatsText(texts, booking.passengers.map((person) => person.seat))} · ${booking.car}'),
           if (payable) FilledButton(onPressed: () => context.push('/car-bookings/${booking.id}/pay'), child: Text(texts.minePay)),
+          if (booking.rateUntil != null)
+            FilledButton(onPressed: () => context.push('/car-bookings/${booking.id}/rate'), child: Text(texts.rateRide)),
           if (booking.status == CarBookingStatus.confirmed || booking.status == CarBookingStatus.completed)
             OutlinedButton(onPressed: () => context.push('/car-bookings/${booking.id}'), child: Text(texts.rideTicketShow)),
           if (booking.status == CarBookingStatus.cancelled)

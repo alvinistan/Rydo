@@ -81,7 +81,7 @@ function List({ title, bookings }: { title: string; bookings: Booking[] }) {
                 )}
                 {toRate.includes(booking.id) && (
                   <Button asChild>
-                    <Link to={`/bookings/${booking.id}/rate`}>{t("rateThis")}</Link>
+                    <Link to={`/bookings/${booking.id}/rate`}>{t("vanRateThis")}</Link>
                   </Button>
                 )}
                 {booking.status === "CANCELLED" && (

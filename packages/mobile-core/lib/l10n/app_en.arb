@@ -1064,43 +1064,43 @@
       }
     }
   },
-  "rateTitle": "How was your trip?",
-  "rateStars": "Stars",
-  "rateStar1": "Very bad",
-  "rateStar2": "Bad",
-  "rateStar3": "OK",
-  "rateStar4": "Good",
-  "rateStar5": "Excellent",
-  "rateGood": "What was good?",
-  "rateOnTime": "On time",
-  "rateCleanVan": "Clean van",
-  "rateSafeDriving": "Safe driving",
-  "rateHelpfulDriver": "Helpful driver",
-  "rateMore": "Tell others more (optional)",
-  "ratePublic": "Everybody can read this with your first name. You cannot change it later.",
-  "rateSend": "Send rating",
-  "rateThis": "Rate this trip",
-  "rateThanks": "Thank you for your rating.",
-  "rateOver": "This trip can no longer be rated.",
-  "rateNotYet": "You can rate the trip when it is finished.",
-  "rateOf5": "{stars} of 5 stars",
-  "@rateOf5": {
+  "vanRateTitle": "How was your trip?",
+  "vanRateStars": "Stars",
+  "vanRateStar1": "Very bad",
+  "vanRateStar2": "Bad",
+  "vanRateStar3": "OK",
+  "vanRateStar4": "Good",
+  "vanRateStar5": "Excellent",
+  "vanRateGood": "What was good?",
+  "vanRateOnTime": "On time",
+  "vanRateCleanVan": "Clean van",
+  "vanRateSafeDriving": "Safe driving",
+  "vanRateHelpfulDriver": "Helpful driver",
+  "vanRateMore": "Tell others more (optional)",
+  "vanRatePublic": "Everybody can read this with your first name. You cannot change it later.",
+  "vanRateSend": "Send rating",
+  "vanRateThis": "Rate this trip",
+  "vanRateThanks": "Thank you for your rating.",
+  "vanRateOver": "This trip can no longer be rated.",
+  "vanRateNotYet": "You can rate the trip when it is finished.",
+  "vanRateOf5": "{stars} of 5 stars",
+  "@vanRateOf5": {
     "placeholders": {
       "stars": {
         "type": "String"
       }
     }
   },
-  "rateNew": "{company}, new owner",
-  "@rateNew": {
+  "vanRateNew": "{company}, new owner",
+  "@vanRateNew": {
     "placeholders": {
       "company": {
         "type": "String"
       }
     }
   },
-  "rateTrips": "Rating {average}, from {count} trips",
-  "@rateTrips": {
+  "vanRateTrips": "Rating {average}, from {count} trips",
+  "@vanRateTrips": {
     "placeholders": {
       "average": {
         "type": "String"
@@ -1110,17 +1110,17 @@
       }
     }
   },
-  "rateTrip": "Rating {average}, from 1 trip",
-  "@rateTrip": {
+  "vanRateTrip": "Rating {average}, from 1 trip",
+  "@vanRateTrip": {
     "placeholders": {
       "average": {
         "type": "String"
       }
     }
   },
-  "rateSay": "What passengers say",
-  "rateNone": "Nobody has rated this company yet.",
-  "rateSomebody": "A passenger",
+  "vanRateSay": "What passengers say",
+  "vanRateNone": "Nobody has rated this company yet.",
+  "vanRateSomebody": "A passenger",
   "fileOpen": "Open full size",
   "fileFailed": "The file cannot be shown.",
   "ownDashboard": "Dashboard",
@@ -2522,5 +2522,83 @@
   "safeBlocked": "People you blocked",
   "safeAllow": "Allow again",
   "safeTeam": "Your report goes to our team.",
-  "safeShare": "Share my trip"
+  "safeShare": "Share my trip",
+  "rateTitle": "How was your ride?",
+  "rateStars": "{stars} of 5 stars",
+  "@rateStars": {
+    "placeholders": {
+      "stars": {
+        "type": "String"
+      }
+    }
+  },
+  "rate1": "Very bad",
+  "rate2": "Bad",
+  "rate3": "OK",
+  "rate4": "Good",
+  "rate5": "Excellent",
+  "rateChoose": "Choose 1 to 5 stars",
+  "rateMore": "Tell others more, if you like",
+  "rateBoth": "The other person also rates you. You both see the reviews after both are written, or after 7 days.",
+  "rateInstead": "Report a problem instead",
+  "rateSend": "Send review",
+  "rateRide": "Rate this ride",
+  "rateUntil": "You can rate until {time}.",
+  "@rateUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rateMine": "Your review",
+  "rateTheirs": "What the other person wrote",
+  "rateTheirsNone": "There is no review from the other person that you can see.",
+  "rateOver": "This trip cannot be rated now. It is possible for 7 days after the trip.",
+  "rateWritten": "You have already rated this trip.",
+  "rateReviews": "Reviews",
+  "rateFrom": "{average} (reviews: {count})",
+  "@rateFrom": {
+    "placeholders": {
+      "average": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rateRating": "Rating",
+  "rateNone": "No reviews yet",
+  "rateTurn": "Your turn",
+  "rateWho": "Rate {name}",
+  "@rateWho": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rateYours": "Your rating",
+  "profileSee": "See the owner and the reviews",
+  "profileFinished": "Trips finished",
+  "profileCancelled": "Cancelled by owner",
+  "profileAnswers": "Usually answers in",
+  "profileMinutes": "{count} min",
+  "@profileMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "profileHours": "{count} h",
+  "@profileHours": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "profileBack": "Back to the car"
 }

@@ -19,4 +19,9 @@ class AuditNaming {
     AuditNames carBookingAuditNames(JdbcClient jdbc) {
         return new AuditNames(jdbc, Set.of("CAR_BOOKING"), "cs_bookings r", "r.reference", "r.reference ILIKE :text");
     }
+
+    @Bean
+    AuditNames carReviewAuditNames(JdbcClient jdbc) {
+        return new AuditNames(jdbc, Set.of("CAR_REVIEW"), "cs_reviews r JOIN cs_bookings b ON b.id = r.booking_id", "b.reference", "b.reference ILIKE :text");
+    }
 }

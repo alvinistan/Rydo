@@ -27,6 +27,7 @@ const types: Record<string, MessageKey> = {
   CAR_TRIP: "auditTypeCarTrip",
   CAR_TRIP_PLAN: "auditTypeCarTripPlan",
   CAR_BOOKING: "auditTypeCarBooking",
+  CAR_REVIEW: "auditTypeCarReview",
   CAR_SHARING: "auditTypeCarSharing",
   CS_APPROVAL: "auditTypeCsApproval",
   EMERGENCY_CONTACT: "auditTypeEmergencyContact",

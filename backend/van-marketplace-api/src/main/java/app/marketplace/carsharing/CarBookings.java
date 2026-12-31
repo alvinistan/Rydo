@@ -102,6 +102,7 @@ class CarBookings implements CarBookingPayments {
     private final Places places;
     private final CarRefunds refunds;
     private final CarMoney money;
+    private final CarReviews reviews;
     private final Idempotency idempotency;
     private final StatusHistory history;
     private final SecretBox secrets;
@@ -111,7 +112,7 @@ class CarBookings implements CarBookingPayments {
 
     CarBookings(
             JdbcClient jdbc, CarTripRepository trips, CarTripSearch search, Pricing pricing, BusinessRules rules, Owners owners, Drivers drivers,
-            TripVehicles vehicles, Places places, CarRefunds refunds, CarMoney money, Idempotency idempotency, StatusHistory history, SecretBox secrets, ApplicationEventPublisher events,
+            TripVehicles vehicles, Places places, CarRefunds refunds, CarMoney money, CarReviews reviews, Idempotency idempotency, StatusHistory history, SecretBox secrets, ApplicationEventPublisher events,
             PlatformTransactionManager transactions) {
         this.jdbc = jdbc;
         this.trips = trips;
@@ -124,6 +125,7 @@ class CarBookings implements CarBookingPayments {
         this.places = places;
         this.refunds = refunds;
         this.money = money;
+        this.reviews = reviews;
         this.idempotency = idempotency;
         this.history = history;
         this.secrets = secrets;
@@ -563,6 +565,7 @@ class CarBookings implements CarBookingPayments {
         var cars = vehicles.byId(found.values().stream().map(Trip::vehicleId).collect(Collectors.toSet()));
         var hosts = drivers.byId(found.values().stream().map(Trip::driverId).collect(Collectors.toSet()));
         var names = places.byId(found.values().stream().flatMap(t -> Stream.of(t.originId(), t.destinationId())).collect(Collectors.toSet()));
+        var toRate = reviews.toRate(ids);
         return rows.stream().map(row -> {
             var trip = found.get(row.tripId());
             var car = cars.get(trip.vehicleId());
@@ -575,7 +578,7 @@ class CarBookings implements CarBookingPayments {
                     stop(stops.get(trip.id()), row.dropoffStopId()),
                     people.get(row.id()).stream().map(p -> new PassengerView(p.seatNo(), p.label(), p.fullName(), p.phone())).toList(), row.seatPrice(),
                     row.fareAmount(), row.passengerFee(), row.total(), row.status() == Status.PENDING_PAYMENT ? row.holdExpiresAt() : null,
-                    terms.freeUntilHours(), terms.lateRefundPercent(), tickets.get(row.id()), cancellation(row, trip), row.createdAt());
+                    terms.freeUntilHours(), terms.lateRefundPercent(), tickets.get(row.id()), cancellation(row, trip), row.createdAt(), toRate.get(row.id()));
         }).toList();
     }
 

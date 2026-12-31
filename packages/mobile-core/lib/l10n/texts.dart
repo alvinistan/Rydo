@@ -3528,161 +3528,161 @@ abstract class Texts {
   /// **'{amount} went back after a complaint'**
   String earnComplaints(String amount);
 
-  /// No description provided for @rateTitle.
+  /// No description provided for @vanRateTitle.
   ///
   /// In en, this message translates to:
   /// **'How was your trip?'**
-  String get rateTitle;
+  String get vanRateTitle;
 
-  /// No description provided for @rateStars.
+  /// No description provided for @vanRateStars.
   ///
   /// In en, this message translates to:
   /// **'Stars'**
-  String get rateStars;
+  String get vanRateStars;
 
-  /// No description provided for @rateStar1.
+  /// No description provided for @vanRateStar1.
   ///
   /// In en, this message translates to:
   /// **'Very bad'**
-  String get rateStar1;
+  String get vanRateStar1;
 
-  /// No description provided for @rateStar2.
+  /// No description provided for @vanRateStar2.
   ///
   /// In en, this message translates to:
   /// **'Bad'**
-  String get rateStar2;
+  String get vanRateStar2;
 
-  /// No description provided for @rateStar3.
+  /// No description provided for @vanRateStar3.
   ///
   /// In en, this message translates to:
   /// **'OK'**
-  String get rateStar3;
+  String get vanRateStar3;
 
-  /// No description provided for @rateStar4.
+  /// No description provided for @vanRateStar4.
   ///
   /// In en, this message translates to:
   /// **'Good'**
-  String get rateStar4;
+  String get vanRateStar4;
 
-  /// No description provided for @rateStar5.
+  /// No description provided for @vanRateStar5.
   ///
   /// In en, this message translates to:
   /// **'Excellent'**
-  String get rateStar5;
+  String get vanRateStar5;
 
-  /// No description provided for @rateGood.
+  /// No description provided for @vanRateGood.
   ///
   /// In en, this message translates to:
   /// **'What was good?'**
-  String get rateGood;
+  String get vanRateGood;
 
-  /// No description provided for @rateOnTime.
+  /// No description provided for @vanRateOnTime.
   ///
   /// In en, this message translates to:
   /// **'On time'**
-  String get rateOnTime;
+  String get vanRateOnTime;
 
-  /// No description provided for @rateCleanVan.
+  /// No description provided for @vanRateCleanVan.
   ///
   /// In en, this message translates to:
   /// **'Clean van'**
-  String get rateCleanVan;
+  String get vanRateCleanVan;
 
-  /// No description provided for @rateSafeDriving.
+  /// No description provided for @vanRateSafeDriving.
   ///
   /// In en, this message translates to:
   /// **'Safe driving'**
-  String get rateSafeDriving;
+  String get vanRateSafeDriving;
 
-  /// No description provided for @rateHelpfulDriver.
+  /// No description provided for @vanRateHelpfulDriver.
   ///
   /// In en, this message translates to:
   /// **'Helpful driver'**
-  String get rateHelpfulDriver;
+  String get vanRateHelpfulDriver;
 
-  /// No description provided for @rateMore.
+  /// No description provided for @vanRateMore.
   ///
   /// In en, this message translates to:
   /// **'Tell others more (optional)'**
-  String get rateMore;
+  String get vanRateMore;
 
-  /// No description provided for @ratePublic.
+  /// No description provided for @vanRatePublic.
   ///
   /// In en, this message translates to:
   /// **'Everybody can read this with your first name. You cannot change it later.'**
-  String get ratePublic;
+  String get vanRatePublic;
 
-  /// No description provided for @rateSend.
+  /// No description provided for @vanRateSend.
   ///
   /// In en, this message translates to:
   /// **'Send rating'**
-  String get rateSend;
+  String get vanRateSend;
 
-  /// No description provided for @rateThis.
+  /// No description provided for @vanRateThis.
   ///
   /// In en, this message translates to:
   /// **'Rate this trip'**
-  String get rateThis;
+  String get vanRateThis;
 
-  /// No description provided for @rateThanks.
+  /// No description provided for @vanRateThanks.
   ///
   /// In en, this message translates to:
   /// **'Thank you for your rating.'**
-  String get rateThanks;
+  String get vanRateThanks;
 
-  /// No description provided for @rateOver.
+  /// No description provided for @vanRateOver.
   ///
   /// In en, this message translates to:
   /// **'This trip can no longer be rated.'**
-  String get rateOver;
+  String get vanRateOver;
 
-  /// No description provided for @rateNotYet.
+  /// No description provided for @vanRateNotYet.
   ///
   /// In en, this message translates to:
   /// **'You can rate the trip when it is finished.'**
-  String get rateNotYet;
+  String get vanRateNotYet;
 
-  /// No description provided for @rateOf5.
+  /// No description provided for @vanRateOf5.
   ///
   /// In en, this message translates to:
   /// **'{stars} of 5 stars'**
-  String rateOf5(String stars);
+  String vanRateOf5(String stars);
 
-  /// No description provided for @rateNew.
+  /// No description provided for @vanRateNew.
   ///
   /// In en, this message translates to:
   /// **'{company}, new owner'**
-  String rateNew(String company);
+  String vanRateNew(String company);
 
-  /// No description provided for @rateTrips.
+  /// No description provided for @vanRateTrips.
   ///
   /// In en, this message translates to:
   /// **'Rating {average}, from {count} trips'**
-  String rateTrips(String average, String count);
+  String vanRateTrips(String average, String count);
 
-  /// No description provided for @rateTrip.
+  /// No description provided for @vanRateTrip.
   ///
   /// In en, this message translates to:
   /// **'Rating {average}, from 1 trip'**
-  String rateTrip(String average);
+  String vanRateTrip(String average);
 
-  /// No description provided for @rateSay.
+  /// No description provided for @vanRateSay.
   ///
   /// In en, this message translates to:
   /// **'What passengers say'**
-  String get rateSay;
+  String get vanRateSay;
 
-  /// No description provided for @rateNone.
+  /// No description provided for @vanRateNone.
   ///
   /// In en, this message translates to:
   /// **'Nobody has rated this company yet.'**
-  String get rateNone;
+  String get vanRateNone;
 
-  /// No description provided for @rateSomebody.
+  /// No description provided for @vanRateSomebody.
   ///
   /// In en, this message translates to:
   /// **'A passenger'**
-  String get rateSomebody;
+  String get vanRateSomebody;
 
   /// No description provided for @fileOpen.
   ///
@@ -8021,6 +8021,204 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Share my trip'**
   String get safeShare;
+
+  /// No description provided for @rateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How was your ride?'**
+  String get rateTitle;
+
+  /// No description provided for @rateStars.
+  ///
+  /// In en, this message translates to:
+  /// **'{stars} of 5 stars'**
+  String rateStars(String stars);
+
+  /// No description provided for @rate1.
+  ///
+  /// In en, this message translates to:
+  /// **'Very bad'**
+  String get rate1;
+
+  /// No description provided for @rate2.
+  ///
+  /// In en, this message translates to:
+  /// **'Bad'**
+  String get rate2;
+
+  /// No description provided for @rate3.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get rate3;
+
+  /// No description provided for @rate4.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get rate4;
+
+  /// No description provided for @rate5.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent'**
+  String get rate5;
+
+  /// No description provided for @rateChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose 1 to 5 stars'**
+  String get rateChoose;
+
+  /// No description provided for @rateMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell others more, if you like'**
+  String get rateMore;
+
+  /// No description provided for @rateBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'The other person also rates you. You both see the reviews after both are written, or after 7 days.'**
+  String get rateBoth;
+
+  /// No description provided for @rateInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem instead'**
+  String get rateInstead;
+
+  /// No description provided for @rateSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send review'**
+  String get rateSend;
+
+  /// No description provided for @rateRide.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate this ride'**
+  String get rateRide;
+
+  /// No description provided for @rateUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'You can rate until {time}.'**
+  String rateUntil(String time);
+
+  /// No description provided for @rateMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Your review'**
+  String get rateMine;
+
+  /// No description provided for @rateTheirs.
+  ///
+  /// In en, this message translates to:
+  /// **'What the other person wrote'**
+  String get rateTheirs;
+
+  /// No description provided for @rateTheirsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no review from the other person that you can see.'**
+  String get rateTheirsNone;
+
+  /// No description provided for @rateOver.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip cannot be rated now. It is possible for 7 days after the trip.'**
+  String get rateOver;
+
+  /// No description provided for @rateWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already rated this trip.'**
+  String get rateWritten;
+
+  /// No description provided for @rateReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews'**
+  String get rateReviews;
+
+  /// No description provided for @rateFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{average} (reviews: {count})'**
+  String rateFrom(String average, String count);
+
+  /// No description provided for @rateRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get rateRating;
+
+  /// No description provided for @rateNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews yet'**
+  String get rateNone;
+
+  /// No description provided for @rateTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn'**
+  String get rateTurn;
+
+  /// No description provided for @rateWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate {name}'**
+  String rateWho(String name);
+
+  /// No description provided for @rateYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rating'**
+  String get rateYours;
+
+  /// No description provided for @profileSee.
+  ///
+  /// In en, this message translates to:
+  /// **'See the owner and the reviews'**
+  String get profileSee;
+
+  /// No description provided for @profileFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips finished'**
+  String get profileFinished;
+
+  /// No description provided for @profileCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled by owner'**
+  String get profileCancelled;
+
+  /// No description provided for @profileAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Usually answers in'**
+  String get profileAnswers;
+
+  /// No description provided for @profileMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String profileMinutes(String count);
+
+  /// No description provided for @profileHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h'**
+  String profileHours(String count);
+
+  /// No description provided for @profileBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the car'**
+  String get profileBack;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

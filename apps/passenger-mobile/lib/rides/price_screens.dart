@@ -7,6 +7,7 @@ import '../share/parts.dart' show Entry;
 import 'data.dart';
 import 'draft.dart' show amount, earnings;
 import 'parts.dart';
+import 'review_screens.dart' show RatingLine;
 import 'words.dart';
 
 String offersPath(bool owner) => owner ? '/share/offers' : '/car-offers';
@@ -99,6 +100,7 @@ class PriceOffersScreen extends ConsumerWidget {
               ),
               Text(journeyText(context, offer.from, offer.to)),
               Note('${format.dayTime(offer.departsAt)} · ${texts.offerSeats('${offer.seats}')}'),
+              if (offer.passengerRating case final rating?) RatingLine(rating),
               Text(texts.offerEach(format.money(offer.seatPrice)), style: const TextStyle(fontWeight: FontWeight.w600)),
               if (waitsFor(offer, owner: owner))
                 if (_until(context, offer) case final until?) Warning(until),
@@ -394,6 +396,7 @@ class _DetailsState extends ConsumerState<_Details> with Saving {
         Heading(_name(texts, _offer, owner)),
         Text('${journeyText(context, _offer.from, _offer.to)}, ${format.dayTime(_offer.departsAt)}'),
         Note('${_offer.car} · ${texts.offerSeats('${_offer.seats}')}'),
+        if (owner) RatingLine(_offer.passengerRating),
         Align(alignment: AlignmentDirectional.centerStart, child: _State(_offer, owner)),
         if (_until(context, _offer) case final until?) Text(until, style: const TextStyle(fontWeight: FontWeight.w600)),
         for (final step in _offer.steps) _step(texts, format, step),

@@ -46,11 +46,12 @@ class CarTripSearch {
     private final Owners owners;
     private final Drivers drivers;
     private final TripVehicles vehicles;
+    private final CarReviews reviews;
     private final ZoneId zone;
 
     CarTripSearch(
             JdbcClient jdbc, CarTripRepository trips, Approvals approvals, CarOfferTerms terms, Places places, Owners owners, Drivers drivers,
-            TripVehicles vehicles, MarketplaceProperties properties) {
+            TripVehicles vehicles, CarReviews reviews, MarketplaceProperties properties) {
         this.jdbc = jdbc;
         this.trips = trips;
         this.approvals = approvals;
@@ -59,6 +60,7 @@ class CarTripSearch {
         this.owners = owners;
         this.drivers = drivers;
         this.vehicles = vehicles;
+        this.reviews = reviews;
         this.zone = properties.timeZone();
     }
 
@@ -104,6 +106,12 @@ class CarTripSearch {
                 LocalDate.ofInstant(since, zone), terms.of(trip.ownerId()).on(trip).lowestOffer());
     }
 
+    /** Only while the trip can be booked, so that nobody can collect the people of this service. */
+    CarReviewDto.Profile profile(UUID id) {
+        var detail = detail(id);
+        return reviews.profile(trips.find(id).orElseThrow().ownerId(), detail.offer().owner(), detail.ownerSince());
+    }
+
     private boolean isBlocked(UUID ownerId, UUID person) {
         return jdbc.sql("SELECT cs_blocked(user_id, ?) FROM owners WHERE id = ?").params(person, ownerId).query(Boolean.class).single();
     }
@@ -123,6 +131,7 @@ class CarTripSearch {
         var profiles = CheckRecords.owners(jdbc);
         var approvedCars = CheckRecords.cars(jdbc);
         var settings = found.values().stream().map(Trip::ownerId).distinct().collect(Collectors.toMap(id -> id, terms::of));
+        var ratings = reviews.ofOwners(settings.keySet());
         return matches.stream().filter(match -> {
             var trip = found.get(match.tripId());
             // The owner or the car may have been suspended after the trip went on sale.
@@ -135,7 +144,7 @@ class CarTripSearch {
                     t.id(), shortName(people.get(t.driverId()).fullName()), car.title(), car.year(), car.airConditioned(), car.transmission(), car.luggagePieces(),
                     names.get(t.originId()).name(), names.get(t.destinationId()).name(), stop(stops.get(t.id()), match.pickupId()),
                     stop(stops.get(t.id()), match.dropoffId()), t.openSeats(), t.freeSeats(), t.seatPrice(),
-                    settings.get(t.ownerId()).on(t).lowestOffer() != null, t.bags(), t.bagKg(), t.wishes());
+                    settings.get(t.ownerId()).on(t).lowestOffer() != null, t.bags(), t.bagKg(), t.wishes(), ratings.get(t.ownerId()));
         }).toList();
     }
 
@@ -148,10 +157,14 @@ class CarTripSearch {
         var words = fullName.strip().split("\\s+");
         var name = new StringBuilder();
         for (int i = 0; i < words.length - 1; i++) {
-            var letter = java.util.regex.Pattern.compile("^\\X").matcher(words[i]);
-            name.append(letter.find() ? letter.group() : "").append(". ");
+            name.append(firstLetter(words[i])).append(". ");
         }
         return name.append(words[words.length - 1]).toString();
+    }
+
+    static String firstLetter(String word) {
+        var letter = java.util.regex.Pattern.compile("^\\X").matcher(word);
+        return letter.find() ? letter.group() : "";
     }
 
     private void requireOpen() {

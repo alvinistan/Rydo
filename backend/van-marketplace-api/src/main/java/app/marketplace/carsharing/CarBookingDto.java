@@ -63,7 +63,8 @@ final class CarBookingDto {
             @Schema(description = "Service fee of the platform") @NotNull BigDecimal fee, @NotNull BigDecimal total,
             @Schema(description = "Until when the seats are kept for the payment") Instant heldUntil, @NotNull Integer freeCancellationHours,
             @NotNull BigDecimal lateRefundPercent, @Schema(description = "Only for a paid booking") TicketView ticket,
-            @Schema(description = "Only while a paid booking can still be cancelled") Cancellation cancellation, @NotNull Instant createdAt) {}
+            @Schema(description = "Only while a paid booking can still be cancelled") Cancellation cancellation, @NotNull Instant createdAt,
+            @Schema(description = "Until when the passenger can rate the owner. Missing before the trip has ended, and when it is done or too late") Instant rateUntil) {}
 
     @Schema(name = "CarTripPassenger")
     record TripPassenger(

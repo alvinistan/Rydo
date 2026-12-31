@@ -1951,91 +1951,91 @@ class TextsTa extends Texts {
   }
 
   @override
-  String get rateTitle => 'உங்கள் பயணம் எப்படி இருந்தது?';
+  String get vanRateTitle => 'உங்கள் பயணம் எப்படி இருந்தது?';
 
   @override
-  String get rateStars => 'நட்சத்திரங்கள்';
+  String get vanRateStars => 'நட்சத்திரங்கள்';
 
   @override
-  String get rateStar1 => 'மிக மோசம்';
+  String get vanRateStar1 => 'மிக மோசம்';
 
   @override
-  String get rateStar2 => 'மோசம்';
+  String get vanRateStar2 => 'மோசம்';
 
   @override
-  String get rateStar3 => 'பரவாயில்லை';
+  String get vanRateStar3 => 'பரவாயில்லை';
 
   @override
-  String get rateStar4 => 'நன்று';
+  String get vanRateStar4 => 'நன்று';
 
   @override
-  String get rateStar5 => 'மிக நன்று';
+  String get vanRateStar5 => 'மிக நன்று';
 
   @override
-  String get rateGood => 'எது நன்றாக இருந்தது?';
+  String get vanRateGood => 'எது நன்றாக இருந்தது?';
 
   @override
-  String get rateOnTime => 'சரியான நேரம்';
+  String get vanRateOnTime => 'சரியான நேரம்';
 
   @override
-  String get rateCleanVan => 'சுத்தமான வேன்';
+  String get vanRateCleanVan => 'சுத்தமான வேன்';
 
   @override
-  String get rateSafeDriving => 'பாதுகாப்பான ஓட்டம்';
+  String get vanRateSafeDriving => 'பாதுகாப்பான ஓட்டம்';
 
   @override
-  String get rateHelpfulDriver => 'உதவும் ஓட்டுநர்';
+  String get vanRateHelpfulDriver => 'உதவும் ஓட்டுநர்';
 
   @override
-  String get rateMore => 'மற்றவர்களுக்கு மேலும் சொல்லுங்கள் (விருப்பம்)';
+  String get vanRateMore => 'மற்றவர்களுக்கு மேலும் சொல்லுங்கள் (விருப்பம்)';
 
   @override
-  String get ratePublic =>
+  String get vanRatePublic =>
       'இதை உங்கள் முதல் பெயருடன் அனைவரும் படிக்கலாம். பின்னர் மாற்ற முடியாது.';
 
   @override
-  String get rateSend => 'மதிப்பீட்டை அனுப்பு';
+  String get vanRateSend => 'மதிப்பீட்டை அனுப்பு';
 
   @override
-  String get rateThis => 'இந்தப் பயணத்தை மதிப்பிடு';
+  String get vanRateThis => 'இந்தப் பயணத்தை மதிப்பிடு';
 
   @override
-  String get rateThanks => 'உங்கள் மதிப்பீட்டுக்கு நன்றி.';
+  String get vanRateThanks => 'உங்கள் மதிப்பீட்டுக்கு நன்றி.';
 
   @override
-  String get rateOver => 'இந்தப் பயணத்தை இனி மதிப்பிட முடியாது.';
+  String get vanRateOver => 'இந்தப் பயணத்தை இனி மதிப்பிட முடியாது.';
 
   @override
-  String get rateNotYet => 'பயணம் முடிந்ததும் மதிப்பிடலாம்.';
+  String get vanRateNotYet => 'பயணம் முடிந்ததும் மதிப்பிடலாம்.';
 
   @override
-  String rateOf5(String stars) {
+  String vanRateOf5(String stars) {
     return '5 இல் $stars நட்சத்திரங்கள்';
   }
 
   @override
-  String rateNew(String company) {
+  String vanRateNew(String company) {
     return '$company, புதிய உரிமையாளர்';
   }
 
   @override
-  String rateTrips(String average, String count) {
+  String vanRateTrips(String average, String count) {
     return 'மதிப்பீடு $average, $count பயணங்களிலிருந்து';
   }
 
   @override
-  String rateTrip(String average) {
+  String vanRateTrip(String average) {
     return 'மதிப்பீடு $average, 1 பயணத்திலிருந்து';
   }
 
   @override
-  String get rateSay => 'பயணிகள் சொல்வது';
+  String get vanRateSay => 'பயணிகள் சொல்வது';
 
   @override
-  String get rateNone => 'இந்த நிறுவனத்தை இன்னும் யாரும் மதிப்பிடவில்லை.';
+  String get vanRateNone => 'இந்த நிறுவனத்தை இன்னும் யாரும் மதிப்பிடவில்லை.';
 
   @override
-  String get rateSomebody => 'ஒரு பயணி';
+  String get vanRateSomebody => 'ஒரு பயணி';
 
   @override
   String get fileOpen => 'முழு அளவில் திற';
@@ -4519,4 +4519,118 @@ class TextsTa extends Texts {
 
   @override
   String get safeShare => 'என் பயணத்தைப் பகிர்';
+
+  @override
+  String get rateTitle => 'உங்கள் பயணம் எப்படி இருந்தது?';
+
+  @override
+  String rateStars(String stars) {
+    return '5 இல் $stars நட்சத்திரங்கள்';
+  }
+
+  @override
+  String get rate1 => 'மிக மோசம்';
+
+  @override
+  String get rate2 => 'மோசம்';
+
+  @override
+  String get rate3 => 'பரவாயில்லை';
+
+  @override
+  String get rate4 => 'நல்லது';
+
+  @override
+  String get rate5 => 'மிகச் சிறப்பு';
+
+  @override
+  String get rateChoose => '1 முதல் 5 நட்சத்திரங்களைத் தேர்ந்தெடுக்கவும்';
+
+  @override
+  String get rateMore => 'விரும்பினால் மற்றவர்களுக்கு மேலும் சொல்லுங்கள்';
+
+  @override
+  String get rateBoth =>
+      'மற்றவரும் உங்களை மதிப்பிடுவார். இருவரும் எழுதிய பின் அல்லது 7 நாட்களுக்குப் பின் இருவரும் மதிப்புரைகளைப் பார்ப்பீர்கள்.';
+
+  @override
+  String get rateInstead => 'பதிலாக ஒரு சிக்கலைப் புகாரளிக்கவும்';
+
+  @override
+  String get rateSend => 'மதிப்புரையை அனுப்பு';
+
+  @override
+  String get rateRide => 'இந்தப் பயணத்தை மதிப்பிடு';
+
+  @override
+  String rateUntil(String time) {
+    return '$time வரை மதிப்பிடலாம்.';
+  }
+
+  @override
+  String get rateMine => 'உங்கள் மதிப்புரை';
+
+  @override
+  String get rateTheirs => 'மற்றவர் எழுதியது';
+
+  @override
+  String get rateTheirsNone =>
+      'நீங்கள் பார்க்கக்கூடிய மற்றவரின் மதிப்புரை இல்லை.';
+
+  @override
+  String get rateOver =>
+      'இப்போது இந்தப் பயணத்தை மதிப்பிட முடியாது. பயணம் முடிந்து 7 நாட்கள் வரை முடியும்.';
+
+  @override
+  String get rateWritten => 'இந்தப் பயணத்தை ஏற்கெனவே மதிப்பிட்டுள்ளீர்கள்.';
+
+  @override
+  String get rateReviews => 'மதிப்புரைகள்';
+
+  @override
+  String rateFrom(String average, String count) {
+    return '$average (மதிப்புரைகள்: $count)';
+  }
+
+  @override
+  String get rateRating => 'மதிப்பீடு';
+
+  @override
+  String get rateNone => 'இன்னும் மதிப்புரைகள் இல்லை';
+
+  @override
+  String get rateTurn => 'உங்கள் முறை';
+
+  @override
+  String rateWho(String name) {
+    return '$name ஐ மதிப்பிடு';
+  }
+
+  @override
+  String get rateYours => 'உங்கள் மதிப்பீடு';
+
+  @override
+  String get profileSee => 'உரிமையாளரையும் மதிப்புரைகளையும் பார்க்கவும்';
+
+  @override
+  String get profileFinished => 'முடித்த பயணங்கள்';
+
+  @override
+  String get profileCancelled => 'உரிமையாளர் ரத்து செய்தவை';
+
+  @override
+  String get profileAnswers => 'வழக்கமாகப் பதிலளிக்கும் நேரம்';
+
+  @override
+  String profileMinutes(String count) {
+    return '$count நிமி';
+  }
+
+  @override
+  String profileHours(String count) {
+    return '$count மணி';
+  }
+
+  @override
+  String get profileBack => 'காருக்குத் திரும்பு';
 }

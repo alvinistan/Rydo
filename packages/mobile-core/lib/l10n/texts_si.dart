@@ -1925,91 +1925,91 @@ class TextsSi extends Texts {
   }
 
   @override
-  String get rateTitle => 'ඔබේ ගමන කොහොමද?';
+  String get vanRateTitle => 'ඔබේ ගමන කොහොමද?';
 
   @override
-  String get rateStars => 'තරු';
+  String get vanRateStars => 'තරු';
 
   @override
-  String get rateStar1 => 'ඉතා නරකයි';
+  String get vanRateStar1 => 'ඉතා නරකයි';
 
   @override
-  String get rateStar2 => 'නරකයි';
+  String get vanRateStar2 => 'නරකයි';
 
   @override
-  String get rateStar3 => 'සාමාන්‍යයි';
+  String get vanRateStar3 => 'සාමාන්‍යයි';
 
   @override
-  String get rateStar4 => 'හොඳයි';
+  String get vanRateStar4 => 'හොඳයි';
 
   @override
-  String get rateStar5 => 'විශිෂ්ටයි';
+  String get vanRateStar5 => 'විශිෂ්ටයි';
 
   @override
-  String get rateGood => 'හොඳ දේ මොනවාද?';
+  String get vanRateGood => 'හොඳ දේ මොනවාද?';
 
   @override
-  String get rateOnTime => 'වේලාවට';
+  String get vanRateOnTime => 'වේලාවට';
 
   @override
-  String get rateCleanVan => 'පිරිසිදු වෑන් රථය';
+  String get vanRateCleanVan => 'පිරිසිදු වෑන් රථය';
 
   @override
-  String get rateSafeDriving => 'ආරක්ෂිත ධාවනය';
+  String get vanRateSafeDriving => 'ආරක්ෂිත ධාවනය';
 
   @override
-  String get rateHelpfulDriver => 'උදව් කරන රියදුරු';
+  String get vanRateHelpfulDriver => 'උදව් කරන රියදුරු';
 
   @override
-  String get rateMore => 'අනෙක් අයට තව කියන්න (අනිවාර්ය නොවේ)';
+  String get vanRateMore => 'අනෙක් අයට තව කියන්න (අනිවාර්ය නොවේ)';
 
   @override
-  String get ratePublic =>
+  String get vanRatePublic =>
       'මෙය ඔබේ මුල් නම සමඟ ඕනෑම කෙනෙකුට කියවිය හැක. පසුව වෙනස් කළ නොහැක.';
 
   @override
-  String get rateSend => 'ඇගයීම යවන්න';
+  String get vanRateSend => 'ඇගයීම යවන්න';
 
   @override
-  String get rateThis => 'මෙම ගමන අගයන්න';
+  String get vanRateThis => 'මෙම ගමන අගයන්න';
 
   @override
-  String get rateThanks => 'ඔබේ ඇගයීමට ස්තුතියි.';
+  String get vanRateThanks => 'ඔබේ ඇගයීමට ස්තුතියි.';
 
   @override
-  String get rateOver => 'මෙම ගමන තවදුරටත් ඇගයිය නොහැක.';
+  String get vanRateOver => 'මෙම ගමන තවදුරටත් ඇගයිය නොහැක.';
 
   @override
-  String get rateNotYet => 'ගමන අවසන් වූ පසු ඇගයිය හැක.';
+  String get vanRateNotYet => 'ගමන අවසන් වූ පසු ඇගයිය හැක.';
 
   @override
-  String rateOf5(String stars) {
+  String vanRateOf5(String stars) {
     return 'තරු 5න් $stars';
   }
 
   @override
-  String rateNew(String company) {
+  String vanRateNew(String company) {
     return '$company, නව හිමිකරු';
   }
 
   @override
-  String rateTrips(String average, String count) {
+  String vanRateTrips(String average, String count) {
     return 'ඇගයීම $average, ගමන් $countකින්';
   }
 
   @override
-  String rateTrip(String average) {
+  String vanRateTrip(String average) {
     return 'ඇගයීම $average, ගමන් 1කින්';
   }
 
   @override
-  String get rateSay => 'මගීන් කියන දේ';
+  String get vanRateSay => 'මගීන් කියන දේ';
 
   @override
-  String get rateNone => 'තවම කිසිවෙකු මෙම සමාගම අගයා නැත.';
+  String get vanRateNone => 'තවම කිසිවෙකු මෙම සමාගම අගයා නැත.';
 
   @override
-  String get rateSomebody => 'මගියෙක්';
+  String get vanRateSomebody => 'මගියෙක්';
 
   @override
   String get fileOpen => 'සම්පූර්ණ ප්‍රමාණයෙන් විවෘත කරන්න';
@@ -4431,4 +4431,117 @@ class TextsSi extends Texts {
 
   @override
   String get safeShare => 'මගේ ගමන බෙදාගන්න';
+
+  @override
+  String get rateTitle => 'ඔබේ ගමන කොහොමද?';
+
+  @override
+  String rateStars(String stars) {
+    return 'තරු 5න් $stars';
+  }
+
+  @override
+  String get rate1 => 'ඉතා නරකයි';
+
+  @override
+  String get rate2 => 'නරකයි';
+
+  @override
+  String get rate3 => 'සාමාන්‍යයි';
+
+  @override
+  String get rate4 => 'හොඳයි';
+
+  @override
+  String get rate5 => 'විශිෂ්ටයි';
+
+  @override
+  String get rateChoose => 'තරු 1 සිට 5 දක්වා තෝරන්න';
+
+  @override
+  String get rateMore => 'කැමති නම් අනෙක් අයට තවත් කියන්න';
+
+  @override
+  String get rateBoth =>
+      'අනෙක් කෙනාත් ඔබව අගයනවා. දෙදෙනාම ලියූ පසු හෝ දින 7කට පසු දෙදෙනාටම සමාලෝචන පෙනෙනවා.';
+
+  @override
+  String get rateInstead => 'ඒ වෙනුවට ගැටලුවක් වාර්තා කරන්න';
+
+  @override
+  String get rateSend => 'සමාලෝචනය යවන්න';
+
+  @override
+  String get rateRide => 'මෙම ගමන අගයන්න';
+
+  @override
+  String rateUntil(String time) {
+    return '$time දක්වා අගයන්න පුළුවන්.';
+  }
+
+  @override
+  String get rateMine => 'ඔබේ සමාලෝචනය';
+
+  @override
+  String get rateTheirs => 'අනෙක් කෙනා ලියූ දේ';
+
+  @override
+  String get rateTheirsNone => 'ඔබට පෙනෙන අනෙක් කෙනාගේ සමාලෝචනයක් නැහැ.';
+
+  @override
+  String get rateOver =>
+      'දැන් මෙම ගමන අගයන්න බැහැ. ගමනෙන් පසු දින 7ක් දක්වා පුළුවන්.';
+
+  @override
+  String get rateWritten => 'ඔබ දැනටමත් මෙම ගමන අගයා ඇත.';
+
+  @override
+  String get rateReviews => 'සමාලෝචන';
+
+  @override
+  String rateFrom(String average, String count) {
+    return '$average (සමාලෝචන: $count)';
+  }
+
+  @override
+  String get rateRating => 'ඇගයීම';
+
+  @override
+  String get rateNone => 'තවම සමාලෝචන නැහැ';
+
+  @override
+  String get rateTurn => 'ඔබේ වාරය';
+
+  @override
+  String rateWho(String name) {
+    return '$name අගයන්න';
+  }
+
+  @override
+  String get rateYours => 'ඔබේ ඇගයීම';
+
+  @override
+  String get profileSee => 'හිමිකරු සහ සමාලෝචන බලන්න';
+
+  @override
+  String get profileFinished => 'අවසන් කළ ගමන්';
+
+  @override
+  String get profileCancelled => 'හිමිකරු අවලංගු කළ ගමන්';
+
+  @override
+  String get profileAnswers => 'සාමාන්‍යයෙන් පිළිතුරු දෙන කාලය';
+
+  @override
+  String profileMinutes(String count) {
+    return 'මිනිත්තු $count';
+  }
+
+  @override
+  String profileHours(String count) {
+    return 'පැය $count';
+  }
+
+  @override
+  String get profileBack => 'මෝටර් රථය වෙත ආපසු';
 }

@@ -11,10 +11,10 @@ type Review = components["schemas"]["AdminReview"];
 const errors = { FORBIDDEN: "errorAdminOnly", REVIEW_NOT_FOUND: "notFoundTitle" } as const;
 
 const praises = {
-  ON_TIME: "rateOnTime",
-  CLEAN_VAN: "rateCleanVan",
-  SAFE_DRIVING: "rateSafeDriving",
-  HELPFUL_DRIVER: "rateHelpfulDriver",
+  ON_TIME: "vanRateOnTime",
+  CLEAN_VAN: "vanRateCleanVan",
+  SAFE_DRIVING: "vanRateSafeDriving",
+  HELPFUL_DRIVER: "vanRateHelpfulDriver",
 } as const satisfies Record<Review["praise"][number], MessageKey>;
 
 /** Reviews of van trips. An admin can hide one, but never change its text. */
@@ -64,7 +64,7 @@ function Item({ review }: { review: Review }) {
     <Card className="flex flex-col gap-3 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-semibold">{review.company}</span>
-        <span className="font-semibold">{t("rateOf5", { stars: review.rating })}</span>
+        <span className="font-semibold">{t("vanRateOf5", { stars: review.rating })}</span>
       </div>
       {review.praise.length > 0 && (
         <p className="flex flex-wrap gap-2">
@@ -76,7 +76,7 @@ function Item({ review }: { review: Review }) {
         </p>
       )}
       {review.comment && <p className="wrap-anywhere">{review.comment}</p>}
-      <p className="text-sm text-muted">{[review.author || t("rateSomebody"), review.booking, `${name(review.from)} – ${name(review.to)}`, dayTime(review.departsAt)].join(" · ")}</p>
+      <p className="text-sm text-muted">{[review.author || t("vanRateSomebody"), review.booking, `${name(review.from)} – ${name(review.to)}`, dayTime(review.departsAt)].join(" · ")}</p>
       <form
         className="flex flex-wrap items-end gap-3"
         onSubmit={(event) => {

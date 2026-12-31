@@ -1931,91 +1931,91 @@ class TextsEn extends Texts {
   }
 
   @override
-  String get rateTitle => 'How was your trip?';
+  String get vanRateTitle => 'How was your trip?';
 
   @override
-  String get rateStars => 'Stars';
+  String get vanRateStars => 'Stars';
 
   @override
-  String get rateStar1 => 'Very bad';
+  String get vanRateStar1 => 'Very bad';
 
   @override
-  String get rateStar2 => 'Bad';
+  String get vanRateStar2 => 'Bad';
 
   @override
-  String get rateStar3 => 'OK';
+  String get vanRateStar3 => 'OK';
 
   @override
-  String get rateStar4 => 'Good';
+  String get vanRateStar4 => 'Good';
 
   @override
-  String get rateStar5 => 'Excellent';
+  String get vanRateStar5 => 'Excellent';
 
   @override
-  String get rateGood => 'What was good?';
+  String get vanRateGood => 'What was good?';
 
   @override
-  String get rateOnTime => 'On time';
+  String get vanRateOnTime => 'On time';
 
   @override
-  String get rateCleanVan => 'Clean van';
+  String get vanRateCleanVan => 'Clean van';
 
   @override
-  String get rateSafeDriving => 'Safe driving';
+  String get vanRateSafeDriving => 'Safe driving';
 
   @override
-  String get rateHelpfulDriver => 'Helpful driver';
+  String get vanRateHelpfulDriver => 'Helpful driver';
 
   @override
-  String get rateMore => 'Tell others more (optional)';
+  String get vanRateMore => 'Tell others more (optional)';
 
   @override
-  String get ratePublic =>
+  String get vanRatePublic =>
       'Everybody can read this with your first name. You cannot change it later.';
 
   @override
-  String get rateSend => 'Send rating';
+  String get vanRateSend => 'Send rating';
 
   @override
-  String get rateThis => 'Rate this trip';
+  String get vanRateThis => 'Rate this trip';
 
   @override
-  String get rateThanks => 'Thank you for your rating.';
+  String get vanRateThanks => 'Thank you for your rating.';
 
   @override
-  String get rateOver => 'This trip can no longer be rated.';
+  String get vanRateOver => 'This trip can no longer be rated.';
 
   @override
-  String get rateNotYet => 'You can rate the trip when it is finished.';
+  String get vanRateNotYet => 'You can rate the trip when it is finished.';
 
   @override
-  String rateOf5(String stars) {
+  String vanRateOf5(String stars) {
     return '$stars of 5 stars';
   }
 
   @override
-  String rateNew(String company) {
+  String vanRateNew(String company) {
     return '$company, new owner';
   }
 
   @override
-  String rateTrips(String average, String count) {
+  String vanRateTrips(String average, String count) {
     return 'Rating $average, from $count trips';
   }
 
   @override
-  String rateTrip(String average) {
+  String vanRateTrip(String average) {
     return 'Rating $average, from 1 trip';
   }
 
   @override
-  String get rateSay => 'What passengers say';
+  String get vanRateSay => 'What passengers say';
 
   @override
-  String get rateNone => 'Nobody has rated this company yet.';
+  String get vanRateNone => 'Nobody has rated this company yet.';
 
   @override
-  String get rateSomebody => 'A passenger';
+  String get vanRateSomebody => 'A passenger';
 
   @override
   String get fileOpen => 'Open full size';
@@ -4464,4 +4464,118 @@ class TextsEn extends Texts {
 
   @override
   String get safeShare => 'Share my trip';
+
+  @override
+  String get rateTitle => 'How was your ride?';
+
+  @override
+  String rateStars(String stars) {
+    return '$stars of 5 stars';
+  }
+
+  @override
+  String get rate1 => 'Very bad';
+
+  @override
+  String get rate2 => 'Bad';
+
+  @override
+  String get rate3 => 'OK';
+
+  @override
+  String get rate4 => 'Good';
+
+  @override
+  String get rate5 => 'Excellent';
+
+  @override
+  String get rateChoose => 'Choose 1 to 5 stars';
+
+  @override
+  String get rateMore => 'Tell others more, if you like';
+
+  @override
+  String get rateBoth =>
+      'The other person also rates you. You both see the reviews after both are written, or after 7 days.';
+
+  @override
+  String get rateInstead => 'Report a problem instead';
+
+  @override
+  String get rateSend => 'Send review';
+
+  @override
+  String get rateRide => 'Rate this ride';
+
+  @override
+  String rateUntil(String time) {
+    return 'You can rate until $time.';
+  }
+
+  @override
+  String get rateMine => 'Your review';
+
+  @override
+  String get rateTheirs => 'What the other person wrote';
+
+  @override
+  String get rateTheirsNone =>
+      'There is no review from the other person that you can see.';
+
+  @override
+  String get rateOver =>
+      'This trip cannot be rated now. It is possible for 7 days after the trip.';
+
+  @override
+  String get rateWritten => 'You have already rated this trip.';
+
+  @override
+  String get rateReviews => 'Reviews';
+
+  @override
+  String rateFrom(String average, String count) {
+    return '$average (reviews: $count)';
+  }
+
+  @override
+  String get rateRating => 'Rating';
+
+  @override
+  String get rateNone => 'No reviews yet';
+
+  @override
+  String get rateTurn => 'Your turn';
+
+  @override
+  String rateWho(String name) {
+    return 'Rate $name';
+  }
+
+  @override
+  String get rateYours => 'Your rating';
+
+  @override
+  String get profileSee => 'See the owner and the reviews';
+
+  @override
+  String get profileFinished => 'Trips finished';
+
+  @override
+  String get profileCancelled => 'Cancelled by owner';
+
+  @override
+  String get profileAnswers => 'Usually answers in';
+
+  @override
+  String profileMinutes(String count) {
+    return '$count min';
+  }
+
+  @override
+  String profileHours(String count) {
+    return '$count h';
+  }
+
+  @override
+  String get profileBack => 'Back to the car';
 }

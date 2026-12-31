@@ -945,9 +945,9 @@ void main() {
         await open(tester, language: language, location: path);
         expect(tester.takeException(), isNull, reason: '$language $path');
       }
-      await tap(tester, find.byTooltip(texts.rateStar5));
-      await tap(tester, button(texts.rateSend));
-      expect(find.text(texts.rateThanks), findsOneWidget);
+      await tap(tester, find.byTooltip(texts.vanRateStar5));
+      await tap(tester, button(texts.vanRateSend));
+      expect(find.text(texts.vanRateThanks), findsOneWidget);
       expect(tester.takeException(), isNull, reason: '$language rated');
       backend.hired();
       backend.ticket('EMERGENCY', booking: 'b1');

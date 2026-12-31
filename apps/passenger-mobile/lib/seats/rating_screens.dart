@@ -29,12 +29,12 @@ String _average(BuildContext context, CompanyRating rating) => Format.of(context
 
 /// A company with its rating, for a list.
 String rated(BuildContext context, String company, CompanyRating? rating) => rating == null
-    ? Texts.of(context).rateNew(company)
+    ? Texts.of(context).vanRateNew(company)
     : '$company, ${_average(context, rating)} (${rating.reviews})';
 
 String _ratingText(BuildContext context, CompanyRating rating) => rating.reviews == 1
-    ? Texts.of(context).rateTrip(_average(context, rating))
-    : Texts.of(context).rateTrips(_average(context, rating), '${rating.reviews}');
+    ? Texts.of(context).vanRateTrip(_average(context, rating))
+    : Texts.of(context).vanRateTrips(_average(context, rating), '${rating.reviews}');
 
 /// A company with a way to what passengers say about it.
 class RatedCompany extends StatelessWidget {
@@ -46,7 +46,7 @@ class RatedCompany extends StatelessWidget {
   Widget build(BuildContext context) {
     const muted = TextStyle(color: AppColors.muted);
     final rating = offer.rating;
-    if (rating == null) return Text(Texts.of(context).rateNew(offer.company), style: muted);
+    if (rating == null) return Text(Texts.of(context).vanRateNew(offer.company), style: muted);
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
@@ -58,10 +58,10 @@ class RatedCompany extends StatelessWidget {
 }
 
 String _praiseName(Texts texts, ReviewPraise praise) => switch (praise) {
-  ReviewPraise.onTime => texts.rateOnTime,
-  ReviewPraise.cleanVan => texts.rateCleanVan,
-  ReviewPraise.safeDriving => texts.rateSafeDriving,
-  ReviewPraise.helpfulDriver => texts.rateHelpfulDriver,
+  ReviewPraise.onTime => texts.vanRateOnTime,
+  ReviewPraise.cleanVan => texts.vanRateCleanVan,
+  ReviewPraise.safeDriving => texts.vanRateSafeDriving,
+  ReviewPraise.helpfulDriver => texts.vanRateHelpfulDriver,
 };
 
 class _Stars extends StatelessWidget {
@@ -71,7 +71,7 @@ class _Stars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: Texts.of(context).rateOf5('$count'),
+    label: Texts.of(context).vanRateOf5('$count'),
     child: ExcludeSemantics(
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -107,10 +107,10 @@ class ReviewsScreen extends ConsumerWidget {
     if (loaded.value case final all?) {
       final format = Format.of(context);
       return StepScaffold(
-        title: texts.rateSay,
+        title: texts.vanRateSay,
         children: [
           Heading(all.company),
-          Text(all.rating == null ? texts.rateNone : _ratingText(context, all.rating!)),
+          Text(all.rating == null ? texts.vanRateNone : _ratingText(context, all.rating!)),
           for (final review in all.reviews)
             Panel(
               children: [
@@ -118,7 +118,7 @@ class ReviewsScreen extends ConsumerWidget {
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: 8,
-                  children: [Text(review.author.isEmpty ? texts.rateSomebody : review.author, style: const TextStyle(fontWeight: FontWeight.w600)), _Stars(review.rating)],
+                  children: [Text(review.author.isEmpty ? texts.vanRateSomebody : review.author, style: const TextStyle(fontWeight: FontWeight.w600)), _Stars(review.rating)],
                 ),
                 if (review.praise.isNotEmpty) _Praised(review.praise),
                 if (review.comment case final comment?) Text(comment),
@@ -129,7 +129,7 @@ class ReviewsScreen extends ConsumerWidget {
       );
     }
     return Scaffold(
-      appBar: AppBar(title: Text(texts.rateSay)),
+      appBar: AppBar(title: Text(texts.vanRateSay)),
       body: Center(child: Loaded(loaded, retry: () => ref.invalidate(_reviewsProvider(trip)), builder: (_) => const SizedBox())),
     );
   }
@@ -155,8 +155,8 @@ class _RateScreenState extends ConsumerState<RateScreen> with Saving {
 
   @override
   String explain(Texts texts, Object error) => switch (errorCode(error)) {
-    'TRIP_NOT_FINISHED' => texts.rateNotYet,
-    'TOO_LATE_TO_REVIEW' => texts.rateOver,
+    'TRIP_NOT_FINISHED' => texts.vanRateNotYet,
+    'TOO_LATE_TO_REVIEW' => texts.vanRateOver,
     _ => super.explain(texts, error),
   };
 
@@ -186,7 +186,7 @@ class _RateScreenState extends ConsumerState<RateScreen> with Saving {
     final open = ref.watch(toRateProvider);
     if (open.value case final ids?) return ids.contains(widget.booking.id) ? _form(texts) : _done(texts);
     return Scaffold(
-      appBar: AppBar(title: Text(texts.rateTitle)),
+      appBar: AppBar(title: Text(texts.vanRateTitle)),
       body: Center(child: Loaded(open, retry: () => ref.invalidate(toRateProvider), builder: (_) => const SizedBox())),
     );
   }
@@ -199,10 +199,10 @@ class _RateScreenState extends ConsumerState<RateScreen> with Saving {
   );
 
   Widget _form(Texts texts) {
-    final words = [texts.rateStar1, texts.rateStar2, texts.rateStar3, texts.rateStar4, texts.rateStar5];
+    final words = [texts.vanRateStar1, texts.vanRateStar2, texts.vanRateStar3, texts.vanRateStar4, texts.vanRateStar5];
     return StepScaffold(
-      title: texts.rateTitle,
-      footer: [FilledButton(onPressed: _stars == 0 || busy ? null : _send, child: Text(texts.rateSend))],
+      title: texts.vanRateTitle,
+      footer: [FilledButton(onPressed: _stars == 0 || busy ? null : _send, child: Text(texts.vanRateSend))],
       children: [
         _journey,
         Row(
@@ -224,7 +224,7 @@ class _RateScreenState extends ConsumerState<RateScreen> with Saving {
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
         ),
-        Heading(texts.rateGood),
+        Heading(texts.vanRateGood),
         Wrap(
           spacing: 8,
           runSpacing: 4,
@@ -242,9 +242,9 @@ class _RateScreenState extends ConsumerState<RateScreen> with Saving {
           maxLength: 1000,
           minLines: 4,
           maxLines: 10,
-          decoration: InputDecoration(labelText: texts.rateMore, alignLabelWithHint: true),
+          decoration: InputDecoration(labelText: texts.vanRateMore, alignLabelWithHint: true),
         ),
-        Text(texts.ratePublic, style: const TextStyle(color: AppColors.muted)),
+        Text(texts.vanRatePublic, style: const TextStyle(color: AppColors.muted)),
       ],
     );
   }
@@ -252,16 +252,16 @@ class _RateScreenState extends ConsumerState<RateScreen> with Saving {
   Widget _done(Texts texts) {
     final own = ref.watch(_ownReviewProvider(widget.booking.id));
     return StepScaffold(
-      title: texts.rateTitle,
+      title: texts.vanRateTitle,
       footer: [OutlinedButton(onPressed: () => context.go('/my-trips'), child: Text(texts.mineTitle))],
       children: [
         if (own.hasValue)
           Heading(
             own.value != null
-                ? texts.rateThanks
+                ? texts.vanRateThanks
                 : widget.booking.status == BookingStatus.completed
-                ? texts.rateOver
-                : texts.rateNotYet,
+                ? texts.vanRateOver
+                : texts.vanRateNotYet,
           )
         else
           Loaded(own, retry: () => ref.invalidate(_ownReviewProvider(widget.booking.id)), builder: (_) => const SizedBox()),

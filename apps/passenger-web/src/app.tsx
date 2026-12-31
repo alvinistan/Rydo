@@ -16,7 +16,7 @@ import { PayPage } from "./pay-page";
 import { CancelPage } from "./refunds";
 import { CarCancelPage } from "./rides/car-cancel-page";
 import { EarningsPage } from "./rides/earnings-page";
-import { RatePage, ReviewsPage } from "./ratings";
+import { RatePage as RateVanPage, ReviewsPage } from "./ratings";
 import { ResultsPage } from "./results-page";
 import { TripPage } from "./trip-page";
 import { CarBookingPage } from "./rides/car-booking-page";
@@ -31,6 +31,7 @@ import { PriceOffersPage } from "./rides/price-offers-page";
 import { FollowCarPage, TrackCarPage } from "./rides/car-track-pages";
 import { CarsPage } from "./rides/cars-page";
 import { ReportPage, SafetyPage } from "./rides/safety-pages";
+import { MyReviewsPage, OwnerProfilePage, RatePage } from "./rides/reviews";
 import { MyRidesPage } from "./rides/my-rides-page";
 import { NewRidePage } from "./rides/ride-form";
 import { RidePage } from "./rides/ride-page";
@@ -58,6 +59,8 @@ export function opens({ link, linkId, audience }: Alert): string | undefined {
       return audience === "CAR_OWNER" ? "/share-your-car/offers" : "/car-offers";
     case "CAR_TRIPS":
       return "/share-your-car/trips";
+    case "CAR_REVIEWS":
+      return "/share-your-car/reviews";
     case "EARNINGS":
       return "/share-your-car/payouts";
     case "CAR_REGISTRATION":
@@ -98,7 +101,7 @@ export const passengerApp: WebApp = {
     { path: "/bookings/:id/move/other", element: own(<OtherTripPage />) },
     { path: "/bookings/:id/move/refuse", element: own(<RefusePage />) },
     { path: "/bookings/:id/cancel", element: own(<CancelPage />) },
-    { path: "/bookings/:id/rate", element: own(<RatePage />) },
+    { path: "/bookings/:id/rate", element: own(<RateVanPage />) },
     { path: "/bookings/:id/track", element: own(<TrackPage />) },
     { path: "/help", element: <HelpPage /> },
     { path: "/help/new", element: own(<AskHelpPage />) },
@@ -109,6 +112,7 @@ export const passengerApp: WebApp = {
     { path: "/my-trips", element: own(<MyTripsPage />) },
     { path: "/cars", element: <CarsPage /> },
     { path: "/cars/:id", element: <CarOfferPage /> },
+    { path: "/cars/:id/owner", element: <OwnerProfilePage /> },
     { path: "/cars/:id/book", element: own(<CarCheckoutPage />) },
     { path: "/cars/:id/offer", element: own(<MakeOfferPage />) },
     { path: "/car-offers", element: own(<PriceOffersPage side="passenger" />) },
@@ -120,6 +124,7 @@ export const passengerApp: WebApp = {
     { path: "/car-bookings/:id/track", element: own(<TrackCarPage />) },
     { path: "/car-bookings/:id/safety", element: own(<SafetyPage key="passenger" side="passenger" />) },
     { path: "/car-bookings/:id/report", element: own(<ReportPage key="passenger" side="passenger" />) },
+    { path: "/car-bookings/:id/rate", element: own(<RatePage key="passenger" side="passenger" />) },
     { path: "/car-bookings/:id/cancel", element: own(<CarCancelPage />) },
     { path: "/share-your-car/earnings", element: own(<EarningsPage />) },
     { path: "/share-your-car/payouts", element: own(<PayoutsPage />) },
@@ -130,6 +135,8 @@ export const passengerApp: WebApp = {
     { path: "/share-your-car/trips/:id", element: own(<RidePage />) },
     { path: "/share-your-car/trips/:id/safety", element: own(<SafetyPage key="owner" side="owner" />) },
     { path: "/share-your-car/trips/:trip/report/:id", element: own(<ReportPage key="owner" side="owner" />) },
+    { path: "/share-your-car/reviews", element: own(<MyReviewsPage />) },
+    { path: "/share-your-car/reviews/:id", element: own(<RatePage key="owner" side="owner" />) },
     { path: "/share-your-car/weekly/:id", element: own(<WeeklyPage />) },
     { path: "/share-your-car", element: <SharePage /> },
     { path: "/share-your-car/about", element: own(<AboutPage />) },

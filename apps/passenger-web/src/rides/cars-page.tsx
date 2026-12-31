@@ -8,6 +8,7 @@ import { RouteLine } from "../route-line";
 import { readSearch, writeSearch } from "../search";
 import { SearchForm, usePlace } from "../search-form";
 import { Tick } from "./ride-form";
+import { RatingText } from "./reviews";
 import { carName, fitsOffer, type Offer, type OfferFilters, rideErrors, wishes } from "./rides";
 import { useCarSharingOpen } from "./use-rides";
 
@@ -112,7 +113,9 @@ function OfferCard({ offer, asked }: { offer: Offer; asked: string }) {
       </div>
       <div className="flex min-w-0 flex-[1_1_11rem] flex-col items-start gap-1">
         <span className="font-semibold">{carName(offer)}</span>
-        <span className="text-sm text-muted">{offer.owner}</span>
+        <span className="text-sm">
+          {offer.owner} · <RatingText rating={offer.rating} />
+        </span>
         <span className="text-sm">{[t(offer.airConditioned ? "findAc" : "findNoAc"), ...offer.wishes.map((wish) => t(wishes[wish]))].join(" · ")}</span>
         <Pill tone="good">{t("findVerified")}</Pill>
       </div>
