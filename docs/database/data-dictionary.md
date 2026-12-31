@@ -1715,7 +1715,7 @@ END)`
 
 ### cs_locations
 
-GPS points of shared trips in progress only. Deleted after the configured retention period.
+GPS points of shared trips on the road only. Deleted when they are older than the server setting TRACKING_KEEP_DAYS.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
@@ -1723,22 +1723,20 @@ GPS points of shared trips in progress only. Deleted after the configured retent
 | recorded_at | timestamp with time zone | no |  | PK |  |
 | geo | geography(Point,4326) | no |  |  |  |
 | accuracy_m | real | yes |  |  |  |
-| speed_mps | real | yes |  |  |  |
-| heading_deg | real | yes |  |  |  |
 
 - Check: `CHECK ((accuracy_m >= (0)::double precision))`
 
 ### cs_share_links
 
-Links with which family and friends follow a trip. Only the hash of the token is stored.
+A link with which family and friends see the car of one booking, without a login. It ends with the trip, or when the passenger stops it.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
 | booking_id | uuid | no |  | FK cs_bookings |  |
-| token_hash | text | no |  |  |  |
-| revoked_at | timestamp with time zone | yes |  |  |  |
+| token_hash | text | no |  |  | Only a fingerprint, so that a copy of the database opens no link. |
 | created_at | timestamp with time zone | no | `now()` |  |  |
+| revoked_at | timestamp with time zone | yes |  |  |  |
 
 - Unique: `UNIQUE (token_hash)`
 

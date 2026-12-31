@@ -4119,4 +4119,71 @@ class TextsTa extends Texts {
   @override
   String get rideCamera =>
       'கேமராவைப் பயன்படுத்த முடியவில்லை. தொலைபேசி அமைப்புகளில் அனுமதியுங்கள், அல்லது பயணியைப் பெயரால் குறியுங்கள்.';
+
+  @override
+  String get rideTrackShow => 'காரைப் பின்தொடரவும்';
+
+  @override
+  String get rideTrackTitle => 'உங்கள் கார் வந்துகொண்டிருக்கிறது';
+
+  @override
+  String get rideTrackWaiting =>
+      'பயணம் இன்னும் தொடங்கவில்லை. உரிமையாளர் தொடங்கியதும் கார் இங்கே தெரியும்.';
+
+  @override
+  String get rideTrackNoPlace =>
+      'பயணம் தொடங்கிவிட்டது. காரின் இருப்பிடத்திற்காகக் காத்திருக்கிறோம்.';
+
+  @override
+  String rideTrackLeft(String km) {
+    return 'இன்னும் சுமார் $km கி.மீ.';
+  }
+
+  @override
+  String get rideTrackOnly =>
+      'இந்தப் பயணம் நடக்கும்போது மட்டுமே காரைப் பார்க்கலாம். நேரம் ஒரு மதிப்பீடு, கோடு சரியான சாலை அல்ல.';
+
+  @override
+  String get rideShareHelp =>
+      'இணைப்பு உள்ளவர்கள் பயணம் முடியும் வரை காரையும் வழியையும் உங்கள் முதல் பெயரையும் பார்ப்பார்கள். உங்கள் தொலைபேசி, கட்டணம் தெரியாது.';
+
+  @override
+  String rideFollowTitle(String name, String place) {
+    return '$name $place நோக்கிப் பயணிக்கிறார்';
+  }
+
+  @override
+  String get rideFollowOnly =>
+      'பயணம் முடிந்ததும் அல்லது இணைப்பு நிறுத்தப்பட்டதும் இந்தப் பக்கம் மூடப்படும். நேரம் ஒரு மதிப்பீடு, கோடு சரியான சாலை அல்ல.';
+
+  @override
+  String get rideNextStop => 'அடுத்த நிறுத்தம்';
+
+  @override
+  String get rideKmLeft => 'மீதமுள்ள தூரம்';
+
+  @override
+  String rideKm(String km) {
+    return 'சுமார் $km கி.மீ.';
+  }
+
+  @override
+  String get rideArrives => 'வந்து சேரும் நேரம், சுமார்';
+
+  @override
+  String get rideOnlyDuring =>
+      'இந்தப் பயணத்தின் தொடக்கம் முதல் முடிவு வரை மட்டுமே உங்கள் இருப்பிடம் பகிரப்படும்.';
+
+  @override
+  String get rideSeen => 'பயணிகள் உங்களைப் பார்க்கலாம்';
+
+  @override
+  String get rideUnseen =>
+      'உங்கள் பயணிகளால் இன்னும் காரைப் பார்க்க முடியாது. பயணத்தின்போது Android செயலி உங்கள் இருப்பிடத்தை அனுப்பும்.';
+
+  @override
+  String get rideGpsWhy => 'கார் எங்கே என்று உங்கள் பயணிகள் பார்ப்பார்கள்.';
+
+  @override
+  String get rideGpsOff => 'உங்கள் பயணிகளால் காரைப் பார்க்க முடியாது.';
 }

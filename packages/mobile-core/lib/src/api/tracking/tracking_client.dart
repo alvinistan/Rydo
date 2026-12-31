@@ -4,9 +4,15 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
-import 'models/location_answer.dart' as models show LocationAnswer;
-import 'models/location_input.dart' as models show LocationInput;
-import 'models/shared_trip_input.dart' as models show SharedTripInput;
+import '../car_sharing_tracking/models/location_answer.dart'
+    as models
+    show LocationAnswer;
+import '../car_sharing_tracking/models/location_input.dart'
+    as models
+    show LocationInput;
+import '../car_sharing_tracking/models/shared_trip_input.dart'
+    as models
+    show SharedTripInput;
 import 'models/tracking.dart' as models show Tracking;
 import 'models/trip_share.dart' as models show TripShare;
 

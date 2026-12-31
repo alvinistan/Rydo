@@ -7301,6 +7301,114 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'The camera cannot be used. Allow it in the settings of the phone, or mark the passenger by name.'**
   String get rideCamera;
+
+  /// No description provided for @rideTrackShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the car'**
+  String get rideTrackShow;
+
+  /// No description provided for @rideTrackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your car is on the way'**
+  String get rideTrackTitle;
+
+  /// No description provided for @rideTrackWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'The trip has not started yet. The car appears here when the owner starts it.'**
+  String get rideTrackWaiting;
+
+  /// No description provided for @rideTrackNoPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'The trip has started. We are waiting for the location of the car.'**
+  String get rideTrackNoPlace;
+
+  /// No description provided for @rideTrackLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'About {km} km left'**
+  String rideTrackLeft(String km);
+
+  /// No description provided for @rideTrackOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'You can see the car only while this trip is running. The time is an estimate, and the line is not the exact road.'**
+  String get rideTrackOnly;
+
+  /// No description provided for @rideShareHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Anybody with the link sees the car, its route and your first name until the trip ends. They do not see your phone or payment.'**
+  String get rideShareHelp;
+
+  /// No description provided for @rideFollowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is on the way to {place}'**
+  String rideFollowTitle(String name, String place);
+
+  /// No description provided for @rideFollowOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This page closes when the trip ends or when the link is stopped. The time is an estimate, and the line is not the exact road.'**
+  String get rideFollowOnly;
+
+  /// No description provided for @rideNextStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Next stop'**
+  String get rideNextStop;
+
+  /// No description provided for @rideKmLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance left'**
+  String get rideKmLeft;
+
+  /// No description provided for @rideKm.
+  ///
+  /// In en, this message translates to:
+  /// **'About {km} km'**
+  String rideKm(String km);
+
+  /// No description provided for @rideArrives.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrives about'**
+  String get rideArrives;
+
+  /// No description provided for @rideOnlyDuring.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place is shared only from start to finish of this trip.'**
+  String get rideOnlyDuring;
+
+  /// No description provided for @rideSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Passengers can see you'**
+  String get rideSeen;
+
+  /// No description provided for @rideUnseen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your passengers cannot see the car yet. The Android app sends your place during the trip.'**
+  String get rideUnseen;
+
+  /// No description provided for @rideGpsWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your passengers see where the car is.'**
+  String get rideGpsWhy;
+
+  /// No description provided for @rideGpsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Your passengers cannot see the car.'**
+  String get rideGpsOff;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

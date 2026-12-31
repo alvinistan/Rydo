@@ -4034,4 +4034,71 @@ class TextsSi extends Texts {
   @override
   String get rideCamera =>
       'කැමරාව භාවිත කළ නොහැක. දුරකථනයේ සැකසුම් තුළ එයට අවසර දෙන්න, නැතහොත් මගියා නමින් සලකුණු කරන්න.';
+
+  @override
+  String get rideTrackShow => 'මෝටර් රථය බලන්න';
+
+  @override
+  String get rideTrackTitle => 'ඔබේ මෝටර් රථය එමින් සිටී';
+
+  @override
+  String get rideTrackWaiting =>
+      'ගමන තවම ආරම්භ වී නැත. හිමිකරු ආරම්භ කළ විට මෝටර් රථය මෙහි පෙනේ.';
+
+  @override
+  String get rideTrackNoPlace =>
+      'ගමන ආරම්භ වී ඇත. මෝටර් රථයේ ස්ථානය එනතුරු බලා සිටිමු.';
+
+  @override
+  String rideTrackLeft(String km) {
+    return 'තව කි.මී. $kmක් පමණ';
+  }
+
+  @override
+  String get rideTrackOnly =>
+      'මෝටර් රථය පෙනෙන්නේ මෙම ගමන සිදුවන අතරතුර පමණි. වේලාව ඇස්තමේන්තුවකි, රේඛාව නියම මාර්ගය නොවේ.';
+
+  @override
+  String get rideShareHelp =>
+      'සබැඳිය ඇති ඕනෑම කෙනෙකුට ගමන අවසන් වන තුරු මෝටර් රථය, මාර්ගය සහ ඔබේ මුල් නම පෙනේ. ඔබේ දුරකථනය හෝ ගෙවීම නොපෙනේ.';
+
+  @override
+  String rideFollowTitle(String name, String place) {
+    return '$name $place වෙත ගමන් කරමින් සිටී';
+  }
+
+  @override
+  String get rideFollowOnly =>
+      'ගමන අවසන් වූ විට හෝ සබැඳිය නැවැත්වූ විට මෙම පිටුව වැසේ. වේලාව ඇස්තමේන්තුවකි, රේඛාව නියම මාර්ගය නොවේ.';
+
+  @override
+  String get rideNextStop => 'ඊළඟ නැවතුම';
+
+  @override
+  String get rideKmLeft => 'ඉතිරි දුර';
+
+  @override
+  String rideKm(String km) {
+    return 'කි.මී. $kmක් පමණ';
+  }
+
+  @override
+  String get rideArrives => 'ළඟා වන වේලාව, ආසන්නව';
+
+  @override
+  String get rideOnlyDuring =>
+      'ඔබේ ස්ථානය බෙදාගන්නේ මෙම ගමනේ ආරම්භයේ සිට අවසානය දක්වා පමණි.';
+
+  @override
+  String get rideSeen => 'මගීන්ට ඔබව පෙනේ';
+
+  @override
+  String get rideUnseen =>
+      'ඔබේ මගීන්ට තවම මෝටර් රථය නොපෙනේ. ගමන අතරතුර Android යෙදුම ඔබේ ස්ථානය යවයි.';
+
+  @override
+  String get rideGpsWhy => 'මෝටර් රථය කොහේදැයි ඔබේ මගීන්ට පෙනේ.';
+
+  @override
+  String get rideGpsOff => 'ඔබේ මගීන්ට මෝටර් රථය නොපෙනේ.';
 }

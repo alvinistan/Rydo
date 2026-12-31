@@ -1,3 +1,4 @@
+import type { components } from "@marketplace/api-client";
 import { Button, Card, MessagePage } from "@marketplace/design-system";
 import { api, Failure, hasCode, Waiting } from "@marketplace/web-core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -17,7 +18,7 @@ export function TrackPage() {
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
       <h1 className="text-3xl font-bold">{t(data.now.state === "ON_THE_ROAD" ? "trackTitle" : "trackShow")}</h1>
       <LiveTrip trip={data} />
-      {data.now.state !== "ENDED" && <Share booking={id} />}
+      {data.now.state !== "ENDED" && <Share booking={id} help={t("shareTripHelp")} calls={vanShare(id)} />}
       <Button variant="outline" asChild>
         <Link to={`/bookings/${id}`}>{t("mineDetails")}</Link>
       </Button>
@@ -25,17 +26,34 @@ export function TrackPage() {
   );
 }
 
-function Share({ booking }: { booking: string }) {
+type Link = components["schemas"]["TripShare"] | undefined;
+
+/** How the link of a booking is read, made and stopped. */
+export interface ShareCalls {
+  read: (signal: AbortSignal) => Promise<Link>;
+  start: () => Promise<Link>;
+  stop: () => Promise<unknown>;
+}
+
+function vanShare(booking: string): ShareCalls {
+  const path = { params: { path: { id: booking } } };
+  return {
+    read: async (signal) => (await api.GET("/api/v1/bookings/{id}/share", { ...path, signal })).data,
+    start: async () => (await api.POST("/api/v1/bookings/{id}/share", path)).data,
+    stop: () => api.DELETE("/api/v1/bookings/{id}/share", path),
+  };
+}
+
+export function Share({ booking, help, calls }: { booking: string; help: string; calls: ShareCalls }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
-  const path = { params: { path: { id: booking } } };
   const key = ["share", booking];
-  const { data } = useQuery({ queryKey: key, queryFn: async ({ signal }) => (await api.GET("/api/v1/bookings/{id}/share", { ...path, signal })).data });
+  const { data } = useQuery({ queryKey: key, queryFn: ({ signal }) => calls.read(signal) });
   const client = useQueryClient();
   const change = useMutation({
     mutationFn: async (open: boolean) => {
-      const answer = open ? (await api.POST("/api/v1/bookings/{id}/share", path)).data : undefined;
-      if (!open) await api.DELETE("/api/v1/bookings/{id}/share", path);
+      const answer = open ? await calls.start() : undefined;
+      if (!open) await calls.stop();
       client.setQueryData(key, answer ?? {});
     },
     onError: () => client.invalidateQueries({ queryKey: key }),
@@ -44,7 +62,7 @@ function Share({ booking }: { booking: string }) {
   return (
     <Card className="flex flex-col items-start gap-3">
       <h2 className="text-xl font-bold">{t("shareFamily")}</h2>
-      <p className="text-muted">{t("shareTripHelp")}</p>
+      <p className="text-muted">{help}</p>
       {link ? (
         <div className="flex flex-wrap gap-3">
           <Button onClick={() => void navigator.clipboard.writeText(link).then(() => setCopied(true))}>{t(copied ? "shareTripCopied" : "shareTripCopy")}</Button>
