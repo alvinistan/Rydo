@@ -1889,7 +1889,7 @@ A link with which family and friends see the van of one booking, without a login
 
 ### reviews
 
-One review per completed booking.
+One review per completed booking. Only an admin can hide one, and nobody can change or delete it.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
@@ -1897,13 +1897,17 @@ One review per completed booking.
 | booking_id | uuid | no |  | FK bookings |  |
 | owner_id | uuid | no |  | FK owners |  |
 | rating | smallint | no |  |  |  |
+| praise | text[] | no | `'{}'::text[]` |  |  |
 | comment | text | yes |  |  |  |
 | status | text | no | `'PUBLISHED'::text` |  |  |
 | moderated_by | uuid | yes |  | FK users |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
 - Unique: `UNIQUE (booking_id)`
+- Check: `CHECK (((length(comment) >= 1) AND (length(comment) <= 1000)))`
 - Check: `CHECK (((rating >= 1) AND (rating <= 5)))`
+- Check: `CHECK (((status = 'PUBLISHED'::text) OR (moderated_by IS NOT NULL)))`
+- Check: `CHECK ((praise <@ ARRAY['ON_TIME'::text, 'CLEAN_VAN'::text, 'SAFE_DRIVING'::text, 'HELPFUL_DRIVER'::text]))`
 - Check: `CHECK ((status = ANY (ARRAY['PUBLISHED'::text, 'HIDDEN'::text])))`
 
 ## support

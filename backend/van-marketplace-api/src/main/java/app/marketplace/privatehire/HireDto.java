@@ -1,6 +1,7 @@
 package app.marketplace.privatehire;
 
 import app.marketplace.locations.Places;
+import app.marketplace.owners.CompanyRatings;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -52,6 +53,7 @@ final class HireDto {
             @NotNull UUID id, @NotNull QuoteStatus status, @NotNull String company, @NotNull String vehicle, @NotNull Integer seats,
             @NotNull Boolean airConditioned, @NotNull BigDecimal price, @NotNull Boolean fuelIncluded, @NotNull Boolean tollsIncluded,
             @NotNull Boolean parkingIncluded, @NotNull Integer waitingHoursIncluded, BigDecimal extraHourPrice,
+            @Schema(description = "Empty when nobody has rated the company yet") CompanyRatings.Rating rating,
             @Schema(description = "Only for the passenger who has accepted this price") UUID bookingId) {}
 
     @Schema(name = "HireRequest")

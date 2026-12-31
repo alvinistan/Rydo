@@ -7,6 +7,7 @@ import app.marketplace.common.error.ApiException;
 import app.marketplace.drivers.Drivers;
 import app.marketplace.inventory.Seats;
 import app.marketplace.locations.Places;
+import app.marketplace.owners.CompanyRatings;
 import app.marketplace.owners.Owners;
 import app.marketplace.pricing.Pricing;
 import app.marketplace.trips.TripDto.Mode;
@@ -44,6 +45,7 @@ class TripSearch {
     private final TripRepository trips;
     private final Places places;
     private final Owners owners;
+    private final CompanyRatings ratings;
     private final Drivers drivers;
     private final TripVehicles vehicles;
     private final Seats seats;
@@ -51,12 +53,13 @@ class TripSearch {
     private final ZoneId zone;
 
     TripSearch(
-            JdbcClient jdbc, TripRepository trips, Places places, Owners owners, Drivers drivers, TripVehicles vehicles, Seats seats, Pricing pricing,
+            JdbcClient jdbc, TripRepository trips, Places places, Owners owners, CompanyRatings ratings, Drivers drivers, TripVehicles vehicles, Seats seats, Pricing pricing,
             MarketplaceProperties properties) {
         this.jdbc = jdbc;
         this.trips = trips;
         this.places = places;
         this.owners = owners;
+        this.ratings = ratings;
         this.drivers = drivers;
         this.vehicles = vehicles;
         this.seats = seats;
@@ -117,6 +120,7 @@ class TripSearch {
         var assignments = trips.assignments(ids);
         var people = drivers.byId(assignments.values().stream().map(TripRepository.Assignment::driverId).collect(Collectors.toSet()));
         var companies = owners.verifiedNames(found.values().stream().map(Trip::ownerId).collect(Collectors.toSet()));
+        var rated = ratings.of(companies.keySet());
         var vans = vehicles.byId(found.values().stream().map(Trip::vehicleId).collect(Collectors.toSet()));
         var names = places.byId(found.values().stream().flatMap(t -> List.of(t.originId(), t.destinationId()).stream()).collect(Collectors.toSet()));
         // Many trips of one company share their terms.
@@ -138,7 +142,8 @@ class TripSearch {
                     van.luggageNote(), van.features(), names.get(t.originId()).name(), names.get(t.destinationId()).name(),
                     stop(stops.get(t.id()), match.pickupId()), stop(stops.get(t.id()), match.dropoffId()), count.total(), count.free(),
                     mode == Mode.PRIVATE_ONLY ? null : t.seatPrice(),
-                    mode == Mode.SEAT_ONLY || !count.untouched() ? null : t.wholeVehiclePrice(), term.freeUntilHours(), term.lateRefundPercent());
+                    mode == Mode.SEAT_ONLY || !count.untouched() ? null : t.wholeVehiclePrice(), term.freeUntilHours(), term.lateRefundPercent(),
+                    rated.get(t.ownerId()));
         }).toList();
     }
 

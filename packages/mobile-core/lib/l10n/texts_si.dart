@@ -1925,6 +1925,93 @@ class TextsSi extends Texts {
   }
 
   @override
+  String get vanRateTitle => 'ඔබේ ගමන කොහොමද?';
+
+  @override
+  String get vanRateStars => 'තරු';
+
+  @override
+  String get vanRateStar1 => 'ඉතා නරකයි';
+
+  @override
+  String get vanRateStar2 => 'නරකයි';
+
+  @override
+  String get vanRateStar3 => 'සාමාන්‍යයි';
+
+  @override
+  String get vanRateStar4 => 'හොඳයි';
+
+  @override
+  String get vanRateStar5 => 'විශිෂ්ටයි';
+
+  @override
+  String get vanRateGood => 'හොඳ දේ මොනවාද?';
+
+  @override
+  String get vanRateOnTime => 'වේලාවට';
+
+  @override
+  String get vanRateCleanVan => 'පිරිසිදු වෑන් රථය';
+
+  @override
+  String get vanRateSafeDriving => 'ආරක්ෂිත ධාවනය';
+
+  @override
+  String get vanRateHelpfulDriver => 'උදව් කරන රියදුරු';
+
+  @override
+  String get vanRateMore => 'අනෙක් අයට තව කියන්න (අනිවාර්ය නොවේ)';
+
+  @override
+  String get vanRatePublic =>
+      'මෙය ඔබේ මුල් නම සමඟ ඕනෑම කෙනෙකුට කියවිය හැක. පසුව වෙනස් කළ නොහැක.';
+
+  @override
+  String get vanRateSend => 'ඇගයීම යවන්න';
+
+  @override
+  String get vanRateThis => 'මෙම ගමන අගයන්න';
+
+  @override
+  String get vanRateThanks => 'ඔබේ ඇගයීමට ස්තුතියි.';
+
+  @override
+  String get vanRateOver => 'මෙම ගමන තවදුරටත් ඇගයිය නොහැක.';
+
+  @override
+  String get vanRateNotYet => 'ගමන අවසන් වූ පසු ඇගයිය හැක.';
+
+  @override
+  String vanRateOf5(String stars) {
+    return 'තරු 5න් $stars';
+  }
+
+  @override
+  String vanRateNew(String company) {
+    return '$company, නව හිමිකරු';
+  }
+
+  @override
+  String vanRateTrips(String average, String count) {
+    return 'ඇගයීම $average, ගමන් $countකින්';
+  }
+
+  @override
+  String vanRateTrip(String average) {
+    return 'ඇගයීම $average, ගමන් 1කින්';
+  }
+
+  @override
+  String get vanRateSay => 'මගීන් කියන දේ';
+
+  @override
+  String get vanRateNone => 'තවම කිසිවෙකු මෙම සමාගම අගයා නැත.';
+
+  @override
+  String get vanRateSomebody => 'මගියෙක්';
+
+  @override
   String get fileOpen => 'සම්පූර්ණ ප්‍රමාණයෙන් විවෘත කරන්න';
 
   @override

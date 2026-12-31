@@ -616,5 +616,14 @@
   "adminCarReviewReason": "ඇයි සඟවන්නේ? කණ්ඩායමට පමණක් පෙනේ.",
   "auditTypeCarReview": "මෝටර් රථ සමාලෝචනය",
   "auditDidHide": "සැඟෙව්වා",
-  "auditDidShow": "නැවත පෙන්නුවා"
+  "auditDidShow": "නැවත පෙන්නුවා",
+  "adminReviews": "සමාලෝචන",
+  "reviewsHelp": "සමාලෝචනයක් අපහාසාත්මක, අසත්‍ය හෝ කෙනෙකුගේ පෞද්ගලික දේ කියන්නේ නම් පමණක් සඟවන්න. සැඟවූ එකක් ඇගයීමට එකතු නොවේ. එහි පෙළ තබා ගනී.",
+  "reviewsShown": "පෙන්වන",
+  "reviewsHidden": "සැඟවූ",
+  "reviewsNone": "මෙහි සමාලෝචන නැත.",
+  "reviewsHide": "සඟවන්න",
+  "reviewsShow": "නැවත පෙන්වන්න",
+  "reviewsReason": "හේතුව",
+  "auditTypeReview": "සමාලෝචනය"
 }

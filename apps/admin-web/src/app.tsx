@@ -1,7 +1,7 @@
 import type { WebApp } from "@marketplace/web-core";
 import { AuditPage } from "./audit/page";
 import { ApprovalsPage } from "./car-sharing/approvals-page";
-import { ReviewsPage } from "./car-sharing/reviews-page";
+import { ReviewsPage as CarReviewsPage } from "./car-sharing/reviews-page";
 import { CataloguePage } from "./catalogue/catalogue-page";
 import { BankAccountPage } from "./checks/bank-account-page";
 import { CarOwnerPage } from "./checks/car-owner-page";
@@ -20,6 +20,7 @@ import { PayoutsPage } from "./payouts-page";
 import { PlacesPage } from "./places/places-page";
 import { DifferencesPage } from "./differences-page";
 import { RefundsPage } from "./refunds-page";
+import { ReviewsPage } from "./reviews-page";
 import { RulesHistoryPage } from "./rules/history-page";
 import { RulesPage } from "./rules/rules-page";
 import { StaffLogin } from "./staff-login";
@@ -37,6 +38,7 @@ export const adminApp: WebApp = {
     { to: "/drivers", label: "adminDrivers" },
     { to: "/vehicles", label: "adminVehicles" },
     { to: "/bank-accounts", label: "adminBankAccounts" },
+    { to: "/reviews", label: "adminReviews" },
     { to: "/transfers", label: "adminMoves" },
     { to: "/price-differences", label: "adminDifferences" },
     { to: "/refunds", label: "adminRefunds" },
@@ -67,6 +69,7 @@ export const adminApp: WebApp = {
     { path: "/car-owners/:id", element: <CarOwnerPage /> },
     { path: "/shared-cars", element: <ListPage kind="shared-cars" /> },
     { path: "/shared-cars/:id", element: <SharedCarPage /> },
+    { path: "/reviews", element: <ReviewsPage /> },
     { path: "/transfers", element: <MovesPage /> },
     { path: "/transfers/:id", element: <MovePage /> },
     { path: "/price-differences", element: <DifferencesPage /> },
@@ -81,7 +84,7 @@ export const adminApp: WebApp = {
     { path: "/business-rules", element: <RulesPage /> },
     { path: "/business-rules/history", element: <RulesHistoryPage /> },
     { path: "/audit-log", element: <AuditPage /> },
-    { path: "/car-sharing/reviews", element: <ReviewsPage /> },
+    { path: "/car-sharing/reviews", element: <CarReviewsPage /> },
     { path: "/car-sharing/approvals", element: <ApprovalsPage /> },
   ],
 };

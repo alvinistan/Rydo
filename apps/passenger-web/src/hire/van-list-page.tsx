@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 import type { Offer } from "../api";
+import { useRated } from "../ratings";
 import { RouteLine } from "../route-line";
 import { readSearch, writeSearch } from "../search";
 import { SearchForm, usePlace } from "../search-form";
@@ -69,6 +70,7 @@ function Vans({ asked }: { asked: string }) {
 function VanCard({ offer, asked }: { offer: Offer; asked: string }) {
   const { t } = useTranslation();
   const money = useMoney();
+  const rated = useRated();
   return (
     <Link to={`/full-van/${offer.id}?${asked}&on=${offer.pickup.id}&off=${offer.dropoff.id}`} className="flex flex-wrap gap-x-6 gap-y-4 rounded-2xl border border-line bg-surface p-5 hover:border-blue">
       <div className="min-w-0 flex-[2_1_15rem]">
@@ -76,7 +78,7 @@ function VanCard({ offer, asked }: { offer: Offer; asked: string }) {
       </div>
       <div className="flex min-w-0 flex-[1_1_11rem] flex-col items-start gap-1">
         <span className="font-semibold">{offer.vehicle}</span>
-        <span className="text-sm text-muted">{offer.company}</span>
+        <span className="text-sm text-muted">{rated(offer.company, offer.rating)}</span>
         <span className="text-sm">{[t(offer.airConditioned ? "findAc" : "findNoAc"), t("tripSeatCount", { count: offer.seats })].join(" · ")}</span>
         <Pill tone="good">{t("findVerified")}</Pill>
       </div>

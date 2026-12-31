@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { bookingErrors, type HireRequest, type Quote, useHireRequest } from "../api";
+import { useRated } from "../ratings";
 import { RouteLine } from "../route-line";
 
 /** The prices of the owners for one request, the cheapest first. */
@@ -60,6 +61,7 @@ function Quotes({ request }: { request: HireRequest }) {
 function QuoteCard({ request, quote, locked }: { request: HireRequest; quote: Quote; locked: boolean }) {
   const { t } = useTranslation();
   const money = useMoney();
+  const rated = useRated();
   const items = [
     [t("hireFuel"), quote.fuelIncluded],
     [t("hireTolls"), quote.tollsIncluded],
@@ -71,7 +73,7 @@ function QuoteCard({ request, quote, locked }: { request: HireRequest; quote: Qu
     <Card className="flex flex-col gap-3 p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex flex-col">
-          <span className="font-semibold">{quote.company}</span>
+          <span className="font-semibold">{rated(quote.company, quote.rating)}</span>
           <span className="text-sm text-muted">{[quote.vehicle, t("tripSeatCount", { count: quote.seats }), t(quote.airConditioned ? "findAc" : "findNoAc")].join(" · ")}</span>
         </div>
         <span className="text-xl font-bold">{money(quote.price)}</span>

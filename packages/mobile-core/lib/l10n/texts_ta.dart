@@ -1951,6 +1951,93 @@ class TextsTa extends Texts {
   }
 
   @override
+  String get vanRateTitle => 'உங்கள் பயணம் எப்படி இருந்தது?';
+
+  @override
+  String get vanRateStars => 'நட்சத்திரங்கள்';
+
+  @override
+  String get vanRateStar1 => 'மிக மோசம்';
+
+  @override
+  String get vanRateStar2 => 'மோசம்';
+
+  @override
+  String get vanRateStar3 => 'பரவாயில்லை';
+
+  @override
+  String get vanRateStar4 => 'நன்று';
+
+  @override
+  String get vanRateStar5 => 'மிக நன்று';
+
+  @override
+  String get vanRateGood => 'எது நன்றாக இருந்தது?';
+
+  @override
+  String get vanRateOnTime => 'சரியான நேரம்';
+
+  @override
+  String get vanRateCleanVan => 'சுத்தமான வேன்';
+
+  @override
+  String get vanRateSafeDriving => 'பாதுகாப்பான ஓட்டம்';
+
+  @override
+  String get vanRateHelpfulDriver => 'உதவும் ஓட்டுநர்';
+
+  @override
+  String get vanRateMore => 'மற்றவர்களுக்கு மேலும் சொல்லுங்கள் (விருப்பம்)';
+
+  @override
+  String get vanRatePublic =>
+      'இதை உங்கள் முதல் பெயருடன் அனைவரும் படிக்கலாம். பின்னர் மாற்ற முடியாது.';
+
+  @override
+  String get vanRateSend => 'மதிப்பீட்டை அனுப்பு';
+
+  @override
+  String get vanRateThis => 'இந்தப் பயணத்தை மதிப்பிடு';
+
+  @override
+  String get vanRateThanks => 'உங்கள் மதிப்பீட்டுக்கு நன்றி.';
+
+  @override
+  String get vanRateOver => 'இந்தப் பயணத்தை இனி மதிப்பிட முடியாது.';
+
+  @override
+  String get vanRateNotYet => 'பயணம் முடிந்ததும் மதிப்பிடலாம்.';
+
+  @override
+  String vanRateOf5(String stars) {
+    return '5 இல் $stars நட்சத்திரங்கள்';
+  }
+
+  @override
+  String vanRateNew(String company) {
+    return '$company, புதிய உரிமையாளர்';
+  }
+
+  @override
+  String vanRateTrips(String average, String count) {
+    return 'மதிப்பீடு $average, $count பயணங்களிலிருந்து';
+  }
+
+  @override
+  String vanRateTrip(String average) {
+    return 'மதிப்பீடு $average, 1 பயணத்திலிருந்து';
+  }
+
+  @override
+  String get vanRateSay => 'பயணிகள் சொல்வது';
+
+  @override
+  String get vanRateNone => 'இந்த நிறுவனத்தை இன்னும் யாரும் மதிப்பிடவில்லை.';
+
+  @override
+  String get vanRateSomebody => 'ஒரு பயணி';
+
+  @override
   String get fileOpen => 'முழு அளவில் திற';
 
   @override

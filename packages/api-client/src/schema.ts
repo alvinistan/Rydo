@@ -1028,6 +1028,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The newest 200 reviews of van trips */
+        get: operations["listReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reviews/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hide a review, or show it again. Its text never changes */
+        post: operations["decideReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/routes": {
         parameters: {
             query?: never;
@@ -1476,6 +1510,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bookings/to-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Own bookings that can be rated now */
+        get: operations["listBookingsToReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bookings/{id}": {
         parameters: {
             query?: never;
@@ -1624,6 +1675,24 @@ export interface paths {
         get: operations["listBookingRefunds"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The review of an own booking */
+        get: operations["getOwnReview"];
+        put?: never;
+        /** Rate a finished trip, once and within 30 days */
+        post: operations["reviewTrip"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3972,6 +4041,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trips/{id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What passengers say about the company of a trip that is on sale */
+        get: operations["listCompanyReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/trips/{id}/start": {
         parameters: {
             query?: never;
@@ -4391,6 +4477,24 @@ export interface components {
             /** @enum {string} */
             status: "REQUESTED" | "APPROVED" | "SENT" | "SUCCEEDED" | "FAILED" | "REJECTED";
             test: boolean;
+        };
+        AdminReview: {
+            /** Format: date-time */
+            at: string;
+            author: string;
+            booking: string;
+            comment?: string;
+            company: string;
+            /** Format: date-time */
+            departsAt: string;
+            from: components["schemas"]["PlaceName"];
+            hidden: boolean;
+            /** Format: uuid */
+            id: string;
+            praise: components["schemas"]["ReviewPraise"][];
+            /** Format: int32 */
+            rating: number;
+            to: components["schemas"]["PlaceName"];
         };
         AdminRoute: {
             destination: string;
@@ -5620,6 +5724,18 @@ export interface components {
             /** @enum {string} */
             type: "INDIVIDUAL" | "BUSINESS";
         };
+        CompanyRating: {
+            /** @description From 1 to 5, with one decimal */
+            average: number;
+            /** Format: int32 */
+            reviews: number;
+        };
+        CompanyReviews: {
+            company: string;
+            rating?: components["schemas"]["CompanyRating"];
+            /** @description The newest 50 */
+            reviews: components["schemas"]["Review"][];
+        };
         CompanyShare: {
             company: string;
             earns: number;
@@ -6077,6 +6193,8 @@ export interface components {
             id: string;
             parkingIncluded: boolean;
             price: number;
+            /** @description Empty when nobody has rated the company yet */
+            rating?: components["schemas"]["CompanyRating"];
             /** Format: int32 */
             seats: number;
             /**
@@ -6461,6 +6579,14 @@ export interface components {
             /** Format: uuid */
             tripId: string;
         };
+        OwnReview: {
+            /** Format: date-time */
+            at: string;
+            comment?: string;
+            praise: components["schemas"]["ReviewPraise"][];
+            /** Format: int32 */
+            rating: number;
+        };
         Payment: {
             amount: number;
             /** Format: uuid */
@@ -6688,6 +6814,28 @@ export interface components {
             /** @description The number of the bank or the payment company */
             reference: string;
         };
+        /** @description Without the family name of the passenger */
+        Review: {
+            /** Format: date-time */
+            at: string;
+            author: string;
+            comment?: string;
+            praise: components["schemas"]["ReviewPraise"][];
+            /** Format: int32 */
+            rating: number;
+        };
+        ReviewDecision: {
+            hidden: boolean;
+            reason: string;
+        };
+        ReviewInput: {
+            comment?: string;
+            praise: components["schemas"]["ReviewPraise"][];
+            /** Format: int32 */
+            rating: number;
+        };
+        /** @enum {string} */
+        ReviewPraise: "ON_TIME" | "CLEAN_VAN" | "SAFE_DRIVING" | "HELPFUL_DRIVER";
         RoadTravel: {
             /** Format: int32 */
             distanceKm: number;
@@ -7141,6 +7289,8 @@ export interface components {
             pickup: components["schemas"]["TripStop"];
             /** @enum {string} */
             product: "RETURN_TRIP" | "SCHEDULED" | "PRIVATE_HIRE";
+            /** @description Empty when nobody has rated the company yet */
+            rating?: components["schemas"]["CompanyRating"];
             roofType?: string;
             /** @description Empty when single seats are not for sale */
             seatPrice?: number;
@@ -9057,6 +9207,54 @@ export interface operations {
             };
         };
     };
+    listReviews: {
+        parameters: {
+            query?: {
+                hidden?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminReview"][];
+                };
+            };
+        };
+    };
+    decideReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminReview"];
+                };
+            };
+        };
+    };
     listAdminRoutes: {
         parameters: {
             query?: never;
@@ -9751,6 +9949,26 @@ export interface operations {
             };
         };
     };
+    listBookingsToReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+        };
+    };
     getBooking: {
         parameters: {
             query?: never;
@@ -9979,6 +10197,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Refund"][];
+                };
+            };
+        };
+    };
+    getOwnReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnReview"];
+                };
+            };
+        };
+    };
+    reviewTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnReview"];
                 };
             };
         };
@@ -13770,6 +14036,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Trip"];
+                };
+            };
+        };
+    };
+    listCompanyReviews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyReviews"];
                 };
             };
         };

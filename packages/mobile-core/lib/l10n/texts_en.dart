@@ -1931,6 +1931,93 @@ class TextsEn extends Texts {
   }
 
   @override
+  String get vanRateTitle => 'How was your trip?';
+
+  @override
+  String get vanRateStars => 'Stars';
+
+  @override
+  String get vanRateStar1 => 'Very bad';
+
+  @override
+  String get vanRateStar2 => 'Bad';
+
+  @override
+  String get vanRateStar3 => 'OK';
+
+  @override
+  String get vanRateStar4 => 'Good';
+
+  @override
+  String get vanRateStar5 => 'Excellent';
+
+  @override
+  String get vanRateGood => 'What was good?';
+
+  @override
+  String get vanRateOnTime => 'On time';
+
+  @override
+  String get vanRateCleanVan => 'Clean van';
+
+  @override
+  String get vanRateSafeDriving => 'Safe driving';
+
+  @override
+  String get vanRateHelpfulDriver => 'Helpful driver';
+
+  @override
+  String get vanRateMore => 'Tell others more (optional)';
+
+  @override
+  String get vanRatePublic =>
+      'Everybody can read this with your first name. You cannot change it later.';
+
+  @override
+  String get vanRateSend => 'Send rating';
+
+  @override
+  String get vanRateThis => 'Rate this trip';
+
+  @override
+  String get vanRateThanks => 'Thank you for your rating.';
+
+  @override
+  String get vanRateOver => 'This trip can no longer be rated.';
+
+  @override
+  String get vanRateNotYet => 'You can rate the trip when it is finished.';
+
+  @override
+  String vanRateOf5(String stars) {
+    return '$stars of 5 stars';
+  }
+
+  @override
+  String vanRateNew(String company) {
+    return '$company, new owner';
+  }
+
+  @override
+  String vanRateTrips(String average, String count) {
+    return 'Rating $average, from $count trips';
+  }
+
+  @override
+  String vanRateTrip(String average) {
+    return 'Rating $average, from 1 trip';
+  }
+
+  @override
+  String get vanRateSay => 'What passengers say';
+
+  @override
+  String get vanRateNone => 'Nobody has rated this company yet.';
+
+  @override
+  String get vanRateSomebody => 'A passenger';
+
+  @override
   String get fileOpen => 'Open full size';
 
   @override

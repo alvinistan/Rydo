@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
 import '../seats/data.dart';
+import '../seats/rating_screens.dart';
 
 /// Shows one own request once it is loaded.
 class RequestLoader extends ConsumerWidget {
@@ -98,7 +99,7 @@ class _QuotesScreenState extends ConsumerState<QuotesScreen> with Saving {
     final paid = widget.request.status == HireRequestStatus.accepted;
     return Panel(
       children: [
-        Line(quote.company, format.money(quote.price), big: true),
+        Line(rated(context, quote.company, quote.rating), format.money(quote.price), big: true),
         Text(
           [quote.vehicle, texts.tripSeatCount('${quote.seats}'), quote.airConditioned ? texts.findAc : texts.findNoAc].join(' · '),
           style: const TextStyle(color: AppColors.muted),
