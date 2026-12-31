@@ -75,6 +75,11 @@ marketplace:
     token-secret: ${TOKEN_SECRET:}
     # Encrypts the authenticator secrets of staff, at least 32 characters. Staff cannot log in without it.
     data-key: ${DATA_KEY:}
+  limits:
+    # Requests in one minute, counted by each server. An address can stand for thousands of phones, so its limit is high and
+    # counts only people who are not logged in.
+    person-per-minute: ${LIMIT_PERSON:300}
+    address-per-minute: ${LIMIT_ADDRESS:3000}
   files:
     # Private papers, encrypted with DATA_KEY. PENDING: a private S3 bucket replaces this folder on AWS.
     directory: ${FILES_DIRECTORY:/tmp/marketplace-files}

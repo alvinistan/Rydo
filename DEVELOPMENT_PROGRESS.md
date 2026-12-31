@@ -2,7 +2,7 @@
 
 Updated after each finished phase. A feature counts as completed only when its screens, its API and its database tables work together and are tested. The 14 phases are those of the [development analysis report](https://claude.ai/artifact/DTcD1hBautMsQopTidvHBb), which the project owner approved on 30 December 2026. The numbers in brackets are the phases of the main plan.
 
-**Last update:** 31 December 2026, after the driver app for owners who drive.
+**Last update:** 31 December 2026, after the load, security and restore tests.
 
 | Phase | Status | Works today | Still missing |
 |---|---|---|---|
@@ -18,8 +18,8 @@ Updated after each finished phase. A feature counts as completed only when its s
 | 10 Admin panel | Partly | Dashboard of what waits: checks, refunds, late payments, payouts and trips with few bookings. The money of a trip and the payments of a booking, companies, drivers, vans, bank accounts, vehicle catalogue, places and routes, business rules, Car Sharing approvals, car owners and registered cars, help requests and emergencies, deciding a complaint with a refund, the audit log with search and download, the ratings of van trips | A page comes with each feature |
 | 11 Maps, tracking, safety (7, 13, 14) | Partly | The driver app shares the location during a trip and at no other time. The passenger sees the van live on a drawn map of the island with the expected arrival, on the website and in the Android app, and can send family a link that ends with the trip. Shared cars have the same, and there the passenger app shares the location of the car owner. The driver opens directions to a stop in the maps app. Passengers, car owners, companies and drivers see their notifications in three languages, with reminders before a trip and before a paper ends. Passengers and drivers have an emergency button and can ask for help, and the team answers in the admin website. In shared cars the emergency button also tells a person whom the traveller has named, and people can report or block each other | An alarm that rings for the team, a test on a real phone, **a map provider** for exact roads, **a Firebase account** for notifications on a locked phone |
 | 12 Screens and languages (15) | Partly | Login, account, company registration, vans, drivers, admin checks, the driver's papers, trips and passenger list in three languages, the logo | Most of the 190 approved screens, a language check by native speakers |
-| 13 Testing (16) | Partly | Tests for everything built | Load, security and restore tests, real phones |
-| 14 Production deployment (17, 18) | Checks only | Automatic checks on GitHub | AWS, domain, monitoring, backups |
+| 13 Testing (16) | Partly | Tests for everything built. Load, security and restore tests, and a test for each of the 17 required situations | Real phones, accessibility, a test by an outside security company |
+| 14 Production deployment (17, 18) | Checks only | Automatic checks on GitHub | AWS, domain, monitoring, daily backups (the scripts are tested) |
 
 ## Car Sharing
 
@@ -88,4 +88,5 @@ The Car Sharing work keeps this section up to date.
 | 31 Dec 2026 | Ratings and reviews for shared cars, page of the car owner | [PR 37](https://github.com/alvinistan/rydo/pull/37), merged as 61ab08a | V36: 1 new, 1 new view, 1 new column in `cs_trips` | Backend 391, web 90, browser 44, Android code 69, database rules 120 for Car Sharing |
 | 31 Dec 2026 | Ratings of van trips: passengers rate the company, everybody reads it, an admin can hide one | [PR 38](https://github.com/alvinistan/rydo/pull/38), merged as 8e325c0 | V37: 1 new, `reviews` | Backend 394, web 90, browser 45, Android code 71, database rules 154 for vans and 120 for Car Sharing |
 | 31 Dec 2026 | Admin: the money of one trip after moves, the online payments of one booking, late payments, and what needs attention on the dashboard | [PR 39](https://github.com/alvinistan/rydo/pull/39), merged as 4beb700 | No new table | Backend 396, web 92, browser 45, Android code 71 |
-| 31 Dec 2026 | The driver app for an owner who drives: registering, selling a trip, answering hire requests, moving passengers | See the pull request that adds this line | None | Android code 76 |
+| 31 Dec 2026 | The driver app for an owner who drives: registering, selling a trip, answering hire requests, moving passengers | [PR 41](https://github.com/alvinistan/rydo/pull/41), merged as 206a76d | None | Android code 76 |
+| 31 Dec 2026 | Load, security and restore tests, a limit on requests, faster searches | See the pull request that adds this line | V39: eight indexes, no new table | Backend 400, browser 45, database rules 154 for vans and 120 for Car Sharing. [Report](docs/planning/phase-16-report.md) |

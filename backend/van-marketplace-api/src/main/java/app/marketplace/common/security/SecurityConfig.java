@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.time.Duration;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -14,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -95,7 +97,11 @@ class SecurityConfig {
     };
 
     @Bean
-    SecurityFilterChain api(HttpSecurity http, JsonMapper json, AccountStatus accounts) throws Exception {
+    SecurityFilterChain api(
+            HttpSecurity http, JsonMapper json, AccountStatus accounts, @Value("${marketplace.limits.person-per-minute}") int person,
+            @Value("${marketplace.limits.address-per-minute}") int address) throws Exception {
+        var limit = new RequestLimit(person, address, response -> write(
+                json, response, HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_ATTEMPTS", "Too many requests. Please wait a minute and try again."));
         return http.authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.GET, PUBLIC_GET).permitAll()
                         .requestMatchers(HttpMethod.POST, PUBLIC_POST).permitAll()
@@ -106,6 +112,7 @@ class SecurityConfig {
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(AccessTokens.roles(accounts)))
                         .authenticationEntryPoint((request, response, e) -> write(
                                 json, response, HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", "Please log in.")))
+                .addFilterAfter(limit, BearerTokenAuthenticationFilter.class)
                 // Access tokens travel in a header. Only refresh and logout read a cookie; it is SameSite=Strict, and
                 // both also need the X-App header, which other websites cannot send.
                 .csrf(csrf -> csrf.disable())

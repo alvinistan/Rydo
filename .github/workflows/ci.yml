@@ -49,6 +49,17 @@ jobs:
           name: backend
           path: backend/van-marketplace-api/target/*.jar
           retention-days: 3
+      - name: Look for libraries with known security problems
+        # The websites are also checked with pnpm audit.
+        env:
+          VERSION: v2.8.1
+          SHA256: 57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f
+        run: |
+          curl -sSfLo /tmp/osv-scanner "https://github.com/google/osv-scanner/releases/download/$VERSION/osv-scanner_linux_amd64"
+          echo "$SHA256  /tmp/osv-scanner" | sha256sum --check
+          chmod +x /tmp/osv-scanner
+          /tmp/osv-scanner scan source --no-ignore --experimental-plugins java/archive -r backend/van-marketplace-api/target
+          /tmp/osv-scanner scan source -L pubspec.lock -L pnpm-lock.yaml
       - name: Check the database design and its documents
         env:
           PGHOST: localhost
@@ -99,6 +110,15 @@ jobs:
         env:
           DATABASE_URL: jdbc:postgresql://localhost:5432/marketplace_test
         run: pnpm test:e2e
+      - name: Save the database that the tests filled, restore it and compare
+        # In the image of the database, because its tools must be at least as new as the server.
+        run: |
+          run() { docker run --rm --network host -e PGPASSWORD=marketplace "$@"; }
+          run postgis/postgis:17-3.5 createdb -h localhost -U marketplace -T template0 restored
+          run -v "$PWD/infrastructure/scripts:/scripts:ro" -v /tmp/marketplace-e2e-files:/papers:ro -e FILES_DIRECTORY=/papers \
+            -e DATABASE_URL=postgresql://marketplace:marketplace@localhost/marketplace_test \
+            -e RESTORE_URL=postgresql://marketplace:marketplace@localhost/restored \
+            postgis/postgis:17-3.5 /scripts/test-restore.sh
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
