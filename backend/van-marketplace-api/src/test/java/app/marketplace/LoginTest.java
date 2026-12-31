@@ -60,7 +60,7 @@ class LoginTest {
     @BeforeEach
     void newPerson() {
         var random = ThreadLocalRandom.current();
-        phone = "+947" + random.nextInt(10_000_000, 99_999_999);
+        phone = CompanySteps.newPhone();
         address = "10.%d.%d.%d".formatted(random.nextInt(256), random.nextInt(256), random.nextInt(256));
     }
 
@@ -127,7 +127,7 @@ class LoginTest {
         requestCode().andExpect(status().isAccepted());
         requestCode().andExpect(status().isTooManyRequests()).andExpect(jsonPath("$.code").value("TOO_MANY_ATTEMPTS"));
         for (int i = 0; i < 198; i++) {
-            phone = "+947" + ThreadLocalRandom.current().nextInt(10_000_000, 99_999_999);
+            phone = CompanySteps.newPhone();
             requestCode().andExpect(status().isAccepted());
         }
         phone = "+94770000009";

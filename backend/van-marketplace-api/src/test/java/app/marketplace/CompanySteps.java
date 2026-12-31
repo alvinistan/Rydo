@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,6 +42,8 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 abstract class CompanySteps {
 
     static final Map<String, String> SENT = new ConcurrentHashMap<>();
+    /** Never the same number twice in one run, and another start each time, because the database may still hold the last run. */
+    private static final AtomicInteger NUMBERS = new AtomicInteger(ThreadLocalRandom.current().nextInt(10_000_000, 90_000_000));
     static final LocalDate TODAY = LocalDate.now(ZoneId.of("Asia/Colombo"));
     static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3};
 
@@ -80,8 +83,12 @@ abstract class CompanySteps {
             {"type": "BUSINESS", "fullName": "Sivan Kumar", "businessName": "Nila Travels", "businessRegistrationNumber": "PV 0000",
              "identityNumber": "199012345678", "address": "1 Temple Road", "town": "Jaffna"}""";
 
+    static String newPhone() {
+        return "+947" + NUMBERS.incrementAndGet();
+    }
+
     Person person(String role) {
-        var phone = "+947" + ThreadLocalRandom.current().nextInt(10_000_000, 99_999_999);
+        var phone = newPhone();
         var id = jdbc.sql("INSERT INTO users (full_name, phone, locale) VALUES ('Test Person', ?, 'en') RETURNING id").param(phone).query(UUID.class).single();
         jdbc.sql("INSERT INTO user_roles (user_id, role_code) VALUES (?, ?)").params(id, role).update();
         return new Person(id, phone, tokens.issue(id, List.of(role)));
@@ -132,7 +139,7 @@ abstract class CompanySteps {
 
     /** Another number for every company, as in real life. An admin sees when two companies use the same account. */
     static String accountNumber() {
-        return java.util.concurrent.ThreadLocalRandom.current().nextInt(200_000, 1_000_000) + "7890";
+        return ThreadLocalRandom.current().nextInt(200_000, 1_000_000) + "7890";
     }
 
     ResultActions bank(Person person, String number) throws Exception {
@@ -153,7 +160,7 @@ abstract class CompanySteps {
 
     ResultActions join(Person driver) throws Exception {
         return as(driver, put("/api/v1/driver/profile")
-                .content("{\"fullName\": \"R. Nathan\", \"licenceNumber\": \"B%d\"}".formatted(ThreadLocalRandom.current().nextInt(1_000_000, 99_999_999))));
+                .content("{\"fullName\": \"R. Nathan\", \"licenceNumber\": \"B%d\"}".formatted(NUMBERS.incrementAndGet())));
     }
 
     void driverPapers(Person driver) throws Exception {
@@ -182,8 +189,9 @@ abstract class CompanySteps {
     }
 
     static String number() {
-        var random = ThreadLocalRandom.current();
-        return "%c%c%c-%04d".formatted(random.nextInt('A', 'Z' + 1), random.nextInt('A', 'O'), random.nextInt('A', 'Z' + 1), random.nextInt(10_000));
+        var number = NUMBERS.incrementAndGet();
+        var letters = number / 10_000;
+        return "%c%c%c-%04d".formatted('A' + letters / 26 / 26 % 26, 'A' + letters / 26 % 26, 'A' + letters % 26, number % 10_000);
     }
 
     String vehicleInput(String number, int seats, boolean ac) {
