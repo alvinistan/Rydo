@@ -151,6 +151,17 @@ These rules fill gaps in the requirements. They were chosen while building and a
 | K6 | A passenger who paid online and does not come gets nothing back, and the company earns the seat |
 | K7 | A passenger who wanted to pay the driver and does not come pays nothing. The company earns nothing and owes no commission. The company can still record this after the trip |
 
+## Live tracking
+
+| Rule | |
+|---|---|
+| L1 | The phone of the driver sends its place only while the trip is on the road. The database refuses every other point, also points from before the start |
+| L2 | A trip can also start without the location. The passengers then see that the trip is running, but not the van |
+| L3 | Only passengers with a confirmed booking see the van, and only their own. The company, the admin and other passengers have no page for it |
+| L4 | A passenger can make one link for family and friends. It shows the van, the route, the driver's name and the number plate, and nothing about the passenger. It ends with the trip or when the passenger stops it |
+| L5 | The arrival time is the timetable plus how late the van is at the nearest point of its way. Nobody is told to come earlier than the timetable |
+| L6 | Points are deleted after 30 days, a setting of the server |
+
 
 The transfer deadline and the refusal policy are the rules in force at the moment of the transfer. The payout rule is the one in force when the payout is prepared.
 

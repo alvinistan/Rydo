@@ -2,7 +2,7 @@
 
 Updated after each finished phase. A feature counts as completed only when its screens, its API and its database tables work together and are tested. The 14 phases are those of the [development analysis report](https://claude.ai/artifact/DTcD1hBautMsQopTidvHBb), which the project owner approved on 30 December 2026. The numbers in brackets are the phases of the main plan.
 
-**Last update:** 31 December 2026, after ticket scanning.
+**Last update:** 31 December 2026, after live tracking of vans.
 
 | Phase | Status | Works today | Still missing |
 |---|---|---|---|
@@ -16,7 +16,7 @@ Updated after each finished phase. A feature counts as completed only when its s
 | 8 Car Sharing trips and prices | Partly | Approvals, opening, price rules. On the website and in the Android app: owners publish one-way, return and weekly trips with their own seat price, and visitors search and open them. Passengers book seats, pay in test mode and get one QR ticket; the owner sees who comes. Passengers offer a lower price, the owner accepts, refuses or answers with another price, and the agreed price is booked and paid. Paid seats can be cancelled with a refund, and the owner sees the earnings | Starting and finishing a trip, payouts, a test on a real phone |
 | 9 Payments and finance (12) | Partly | Settings for commission, refunds, cash and payouts. A payment record for each booking and a test payment that is refused on a production server. Commission, company earnings and price differences are written down for every booking and always add up. Refunds with their steps for the passenger and the admin, in test mode. A trip is started and finished by its driver or by the company, and then the price difference is given out under the policy or by an admin. A passenger can pay the driver in cash where an admin allows it: the driver or the company records what was taken, the passenger gets a receipt, and the commission comes from the next payout. An admin records the money that arrives from the payment company. On the payout day each company gets a statement, its trips are paid only when they are finished and the money has arrived, and an admin gives the list of transfers to the bank and records its answer. Companies see their earnings on their website, and owners who drive also in the driver app | Extra charges in the payouts, correcting a wrong cash record, passengers with cash who do not come, a bank list in the layout of the real bank, **a payment gateway** |
 | 10 Admin panel | Partly | Dashboard of waiting checks, companies, drivers, vans, bank accounts, vehicle catalogue, places and routes, business rules, Car Sharing approvals, car owners and registered cars | A page comes with each feature |
-| 11 Maps, tracking, safety (7, 13, 14) | Not started | | Everything, **a map provider** |
+| 11 Maps, tracking, safety (7, 13, 14) | Partly | The driver app shares the location during a trip and at no other time. The passenger sees the van live on a drawn map of the island with the expected arrival, on the website and in the Android app, and can send family a link that ends with the trip. The driver opens directions to a stop in the maps app | Notifications in the apps, the emergency button, reporting a problem, tracking of shared cars, a test on a real phone, **a map provider** for exact roads |
 | 12 Screens and languages (15) | Partly | Login, account, company registration, vans, drivers, admin checks, the driver's papers, trips and passenger list in three languages, the logo | Most of the 190 approved screens, a language check by native speakers |
 | 13 Testing (16) | Partly | Tests for everything built | Load, security and restore tests, real phones |
 | 14 Production deployment (17, 18) | Checks only | Automatic checks on GitHub | AWS, domain, monitoring, backups |
@@ -42,7 +42,7 @@ The Car Sharing work keeps this section up to date.
 |---|---|---|
 | SMS | **Pending.** No company is connected | Login codes cannot be sent. On development machines they go to a file; a real server refuses that setting |
 | Payment gateway | **Pending.** None is chosen | Only a test payment, marked as a test on the page. A production server refuses to start with it, so nobody can pay for real |
-| Maps | **Pending.** None is chosen | No maps. Distances are estimates until an admin enters the real ones |
+| Maps | **Pending.** None is chosen | The live map is a drawing of the island with straight lines between the stops, as in the approved screens. Distances are estimates until an admin enters the real ones, and the arrival time comes from the timetable |
 
 ## Milestones
 
@@ -69,4 +69,5 @@ The Car Sharing work keeps this section up to date.
 | 31 Dec 2026 | Payouts to companies: money received, statements, lists for the bank, earnings pages | [PR 23](https://github.com/alvinistan/rydo/pull/23), merged as 27e8aa8 | V24: 5 new, 2 new columns in `payments`, 1 in `commissions` | Backend 302, web 84, browser 33, Android code 46, database rules 137 for vans and 98 for Car Sharing |
 | 31 Dec 2026 | Cash to the driver, recorded in the driver app or by the company | [PR 26](https://github.com/alvinistan/rydo/pull/26), merged as 0e35c99 | V25: 2 new, 1 new view | Backend 312, web 84, browser 34, Android code 48, database rules 141 for vans and 98 for Car Sharing |
 | 31 Dec 2026 | Cancelling paid seats in shared cars, refunds and owner earnings | [PR 25](https://github.com/alvinistan/rydo/pull/25) | V26: 1 new, 1 new account in `ledger_entries` | Backend 319, web 84, browser 35, Android code 50, database rules 98 for Car Sharing |
-| 31 Dec 2026 | Ticket scanning in the driver app, passengers who did not come | See the pull request that adds this line | V27: 1 new | Backend 326, web 84, browser 35, Android code 51, database rules 147 for vans and 98 for Car Sharing. [Report](docs/planning/phase-13-report.md) |
+| 31 Dec 2026 | Ticket scanning in the driver app, passengers who did not come | [PR 27](https://github.com/alvinistan/rydo/pull/27), merged as 734a5d0 | V27: 1 new | Backend 326, web 84, browser 35, Android code 51, database rules 147 for vans and 98 for Car Sharing. [Report](docs/planning/phase-13-report.md) |
+| 31 Dec 2026 | Live tracking of vans, sharing a trip with family | See the pull request that adds this line | V29: 2 new | Backend 334, web 85, browser 36, Android code 54, database rules 149 for vans and 98 for Car Sharing. [Report](docs/planning/phase-14-tracking-report.md) |
