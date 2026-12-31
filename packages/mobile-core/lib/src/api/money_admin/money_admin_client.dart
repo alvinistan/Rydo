@@ -5,6 +5,7 @@ import 'dart:convert' as convert;
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
 import 'models/booking_money.dart' as models show BookingMoney;
+import 'models/booking_payment.dart' as models show BookingPayment;
 import 'models/deposit.dart' as models show Deposit;
 import 'models/deposit_input.dart' as models show DepositInput;
 import 'models/price_difference.dart' as models show PriceDifference;
@@ -12,6 +13,7 @@ import 'models/price_difference_decision.dart'
     as models
     show PriceDifferenceDecision;
 import 'models/reconciliation.dart' as models show Reconciliation;
+import 'models/trip_money.dart' as models show TripMoney;
 
 class MoneyAdminClient {
   MoneyAdminClient(this._transport);
@@ -45,6 +47,40 @@ class MoneyAdminClient {
       cancelToken: cancelToken,
     );
     return models.BookingMoney.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Every online payment of one booking, the oldest first
+  Future<List<models.BookingPayment>> listBookingPayments({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String reference,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(reference))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/bookings/" + Uri.encodeComponent(reference) + "/payments",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map(
+          (item) =>
+              models.BookingPayment.fromJson(item as Map<String, Object?>),
+        )
+        .toList();
   }
 
   /// Payments that have not reached the bank, and the deposits of the payment company
@@ -176,5 +212,34 @@ class MoneyAdminClient {
     return models.PriceDifference.fromJson(
       response.data as Map<String, Object?>,
     );
+  }
+
+  /// What each company and the platform get from a trip, also after passengers were moved
+  Future<models.TripMoney> getTripMoney({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/trips/" + Uri.encodeComponent(id) + "/money",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.TripMoney.fromJson(response.data as Map<String, Object?>);
   }
 }

@@ -1,6 +1,7 @@
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { loginAsAdmin, loginWithSms, query } from "./people";
 import { day, shot, tripOnSale } from "./trip-on-sale";
+import { expectToFitAPhone } from "./registration";
 
 const PASSENGER = "http://localhost:5173";
 const OWNER = "http://localhost:5174";
@@ -44,7 +45,7 @@ test("passengers of a trip with few bookings move to another van and answer", as
   // The admin sees the money of the trip
   const admin = await visitor(browser);
   await loginAsAdmin(admin);
-  await admin.getByRole("link", { name: "Trips with few bookings" }).click();
+  await admin.getByRole("link", { name: "Trips with few bookings", exact: true }).click();
   await admin.getByRole("link", { name: nila.company }).click();
   await admin.getByRole("radio", { name: jana.company }).check();
   await expect(admin.getByText("LKR 2,400")).toBeVisible();
@@ -105,6 +106,13 @@ test("passengers of a trip with few bookings move to another van and answer", as
   await admin.goto(`${ADMIN}/transfers/${nila.id}`);
   await expect(admin.getByText("Who gets the money", { exact: false })).toHaveCount(2);
   await shot(admin, "admin-moved");
+  await admin.getByRole("link", { name: "Money of this trip" }).click();
+  await expect(admin.getByText("The amounts match")).toBeVisible();
+  await expect(admin.getByRole("row", { name: new RegExp(jana.company) })).toContainText("LKR 4,000");
+  await expect(admin.getByRole("row", { name: new RegExp(sitha.company) })).toContainText("LKR 4,320");
+  await expect(admin.getByRole("row", { name: new RegExp(nila.company) })).toContainText("LKR 9,600LKR 960LKR -8,640LKR 0LKR 0Nothing to pay");
+  await shot(admin, "admin-trip-money");
+  await expectToFitAPhone(admin, ADMIN, ["/", `/trips/${nila.id}/money`]);
   expect(query(`SELECT status FROM trips WHERE id = '${nila.id}'`)).toBe("CANCELLED");
   expect(query(`SELECT string_agg(state, ',' ORDER BY seat_no) FROM trip_seats WHERE trip_id = '${jana.id}' AND state <> 'AVAILABLE'`)).toBe("BOOKED");
 
@@ -113,7 +121,7 @@ test("passengers of a trip with few bookings move to another van and answer", as
   await loginWithSms(janaOwner, OWNER, janaPhone);
   await janaOwner.goto(`${OWNER}/trips/${jana.id}`);
   await expect(janaOwner.getByRole("button", { name: "Start this trip" })).toBeDisabled();
-  await admin.getByRole("link", { name: "Price differences" }).click();
+  await admin.getByRole("navigation").getByRole("link", { name: "Price differences" }).click();
   const difference = admin.getByRole("row", { name: query(`SELECT reference FROM bookings WHERE trip_id = '${jana.id}' AND status = 'CONFIRMED'`) });
   await expect(difference).toContainText("After the trip");
   query(`UPDATE trips SET departs_at = now(), arrives_at = now() + interval '8 hours', occupied = tstzrange(now(), now() + interval '9 hours') WHERE id = '${jana.id}'`);

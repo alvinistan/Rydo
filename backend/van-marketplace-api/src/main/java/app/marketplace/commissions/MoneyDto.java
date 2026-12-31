@@ -36,6 +36,23 @@ final class MoneyDto {
             @NotNull String reference, @NotNull UUID bookingId, @NotNull BigDecimal customer, @NotNull BigDecimal commission, @NotNull BigDecimal held,
             @NotNull BigDecimal platformDifference, @NotNull List<Share> companies, @NotNull List<Line> lines) {}
 
+    @Schema(name = "CompanyPayoutState", description = "WAITS: in no payout statement yet")
+    enum CompanyPayout { NOTHING, WAITS, IN_STATEMENT }
+
+    @Schema(name = "CompanyOfTrip")
+    record CompanyOfTrip(
+            @NotNull String company, @NotNull BigDecimal customers, @NotNull BigDecimal commission,
+            @Schema(description = "Earned with passengers who came from another company, less what left with passengers who were moved away") @NotNull BigDecimal moved,
+            @Schema(description = "Passengers paid this to the driver, so the company has it already") @NotNull BigDecimal cash,
+            @Schema(description = "Below zero when the company owes something") @NotNull BigDecimal toBank, @NotNull CompanyPayout state) {}
+
+    @Schema(name = "TripMoney", description = "A trip with the trips that its passengers were moved to or came from. The parts add up to what the passengers paid")
+    record OfTrip(
+            @NotNull Instant departsAt, @NotNull Places.Name from, @NotNull Places.Name to, @Schema(description = "Bookings that were moved") @NotNull Integer moved,
+            @NotNull BigDecimal customers, @NotNull BigDecimal commission,
+            @Schema(description = "Price differences for the platform, less what it paid for complaints") @NotNull BigDecimal differences,
+            @Schema(description = "Price differences that belong to nobody yet") @NotNull BigDecimal held, @NotNull List<CompanyOfTrip> companies) {}
+
     @Schema(name = "CompanyBookingState")
     enum CompanyBookingState { CONFIRMED, COMPLETED, CANCELLED, NO_SHOW, MOVED_AWAY }
 
