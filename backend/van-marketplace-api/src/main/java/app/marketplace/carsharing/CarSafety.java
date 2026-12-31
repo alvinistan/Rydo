@@ -12,7 +12,9 @@ import app.marketplace.users.Account;
 import app.marketplace.users.Accounts;
 import app.marketplace.vehicles.TripVehicles;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -89,8 +91,14 @@ public class CarSafety {
         var car = vehicles.byId(List.of(trip.vehicleId())).get(trip.vehicleId());
         var owner = owner(trip);
         return new Ride(
-                tripId, trip.status().name(), names.get(trip.originId()).name(), names.get(trip.destinationId()).name(), trip.departsAt(), owner.fullName(), owner.phone(),
+                tripId, trip.status().name(), names.get(trip.originId()).name(), names.get(trip.destinationId()).name(), trip.departsAt(), owners.find(trip.ownerId()).orElseThrow().displayName(), owner.phone(),
                 car.title(), car.registrationNumber(), drivers.find(trip.driverId()).orElseThrow().fullName());
+    }
+
+    /** Also of car owners, who often have a name only in their registration. People without any name are not in the answer. */
+    @Transactional(readOnly = true)
+    public Map<UUID, String> names(Collection<UUID> ids) {
+        return people.names(ids);
     }
 
     private Account owner(Trip trip) {

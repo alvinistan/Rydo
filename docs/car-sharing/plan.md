@@ -74,7 +74,7 @@ Tested with `verify_car_sharing.py`: 98 checks, including 50 simultaneous attemp
 | Price | It never changes after booking. To change it, cancel and book again. This is stricter than the requirement, which allows a change when both sides agree |
 | Money | One commission per booking, on the seat prices, at the rate of the day it was booked. The service fee of the passenger goes to the platform. A refund gives back its part |
 | Privacy | Positions are stored only during the trip. A family link shows nothing before the start or after the end |
-| Reviews | Only people who travelled together, once each |
+| Reviews | Only people who travelled together, once each, within 7 days after the trip. Nobody sees a review before both have written or the 7 days are over. What was written never changes, and the team can hide it |
 
 ### Settings in the admin dashboard
 
@@ -107,7 +107,7 @@ Written when their base tables exist. They take the next free number at the mome
 | Offers | Offers and their steps, `offer_id` in bookings. Built as `V23` | After bookings |
 | Money | Money lines: commission and earnings of each booking, an account for service fees in the ledger. Built as `V26` | 12 |
 | Payouts | `settlement_id` in the money lines, `service` in `payout_files`. Statements and transfers are the shared tables. Built as `V31` | 12 |
-| Travel | Positions and family links, built as `V33`. Blocks, and shared cars in the help requests of the team, built as `V34`. Reviews | After bookings |
+| Travel | Positions and family links, built as `V33`. Blocks, and shared cars in the help requests of the team, built as `V34`. Reviews, built as `V36` | After bookings |
 
 Changes to shared tables only add: two columns, wider lists of allowed values, and one new table. All 132 van rules pass with Car Sharing installed. Existing trips must be copied into the calendar once, if any exist when it is added.
 
@@ -119,10 +119,13 @@ All under `/api/v1/car-sharing`, for admins under `/api/v1/admin/car-sharing`. O
 
 | Who | Endpoints |
 |---|---|
-| Everyone | `GET /status` (built: is Car Sharing open), `GET /trips` (built: search), `GET /trips/{id}` (built), `GET /owners/{id}`, `POST /shared-trip` (built: follow a car with a link) |
+| Everyone | `GET /status` (built: is Car Sharing open), `GET /trips` (built: search), `GET /trips/{id}` (built), `GET /trips/{id}/owner` (built: the owner with the reviews, only while the trip is on sale), `POST /shared-trip` (built: follow a car with a link) |
 | Passenger | `POST /trips/{id}/offers`, `GET /offers`, `GET /offers/{id}`, `POST /offers/{id}/counter`, `/accept`, `/refuse`, `/withdraw` (built) |
 | Owner | `GET /owner/offers`, `GET /owner/offers/{id}`, `POST /owner/offers/{id}/counter`, `/accept`, `/refuse` (built) |
-| Passenger | `GET` and `POST /bookings`, `GET /bookings/{id}`, `POST /bookings/{id}/cancel`, `GET /bookings/{id}/refunds`, `GET /bookings/{id}/tracking`, `GET`, `POST` and `DELETE /bookings/{id}/share` (built), `/review`. Paying uses the shared `POST /api/v1/payments/initialize` with `service: CAR_SHARING` (built) |
+| Passenger | `GET` and `POST /bookings`, `GET /bookings/{id}`, `POST /bookings/{id}/cancel`, `GET /bookings/{id}/refunds`, `GET /bookings/{id}/tracking`, `GET`, `POST` and `DELETE /bookings/{id}/share` (built). Paying uses the shared `POST /api/v1/payments/initialize` with `service: CAR_SHARING` (built) |
+| Passenger and owner | `GET` and `POST /bookings/{id}/review` (built) |
+| Owner | `GET /owner/reviews` (built) |
+| Admin | `GET /reviews`, `POST /reviews/{id}/hide` and `/show` (built) |
 | Passenger and owner | `GET` and `PUT /emergency-contact`, `POST /bookings/{id}/block`, `GET /blocks`, `DELETE /blocks/{personId}` (built). Reports and emergencies use the shared `POST /api/v1/help` and `/help/emergency`, with `carBookingId` or `carTripId` (built) |
 | Owner | `GET /owner`, `POST /owner/submit`, `PUT /emergency-contact`, `POST /cars/{vehicleId}/submit` (built). The person, licence, bank account and car use the endpoints of companies, drivers and vehicles |
 | Owner | `GET` and `POST /owner/trips`, `GET` and `PUT /owner/trips/{id}`, `POST /owner/trips/{id}/publish`, `/unpublish`, `/cancel`, `PUT /owner/trips/{id}/price`, `/seats`, `/passengers`, `GET /owner/trip-choices` (built) |
@@ -145,11 +148,19 @@ Live positions reach passengers over the shared WebSocket.
 | 5 Negotiation and prices | Offers, answers, history | Passenger and owner | **Done**, website and Android app |
 | 6 Payment and payouts | Real payments, refunds, earnings, statements | All | Cancelling, refunds, commission, earnings and payouts are **done** in test mode. Real payments need a payment company |
 | 7 Maps and tracking | Live position, family link, SOS | Passenger and owner | Starting, checking tickets, finishing, live position, family link and emergency button are **done**, website and Android app |
-| 8 Dashboards | Earnings, reviews, history | Passenger and owner | After phases 5 to 7 |
+| 8 Dashboards | Earnings, reviews, history | Passenger and owner | Earnings, reviews and the owner page are **done**, website and Android app. An owner dashboard on one page is open |
 | 9 Admin | Everything in section 12 of the requirements | Admin | Grows with each phase, completed here |
 | 10 Testing, security, deployment | Load, security, all scenarios | All | With main phases 16 and 17 |
 
 Each phase ends with working APIs, stored data, connected screens in three languages and automated tests. The passenger screens go into the existing passenger apps, and the owner screens into the owner web app and the driver app.
+
+### Reviews (V36)
+
+- The 7 days are one time for both: until then people write, and from then on everybody sees what was written. So nobody can answer a bad review with another one. The number stands in the approved screen, so it is not a setting.
+- Passengers rate the owner, not the driver, also when somebody else drives. A passenger who did not come and an owner cannot rate each other.
+- The rating is the average of all reviews that can be seen, with one decimal. Hidden reviews do not count.
+- Passengers see the rating of the owner in the search, and the owner sees the rating of a passenger who offers a price. Texts about passengers are seen only by that passenger and the team.
+- Reviews show a first name and one letter, such as "Meena R."
 
 ### Left out of phase 4 on purpose
 
@@ -158,7 +169,7 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 ### Left out of phase 3 on purpose
 
 - Passengers cannot ask for another pickup place yet. The longest detour is stored, but nothing uses it.
-- No photos of the owner and the car, no owner page with reviews, no overview of the cheapest price of each day.
+- No photos of the owner and the car, no overview of the cheapest price of each day.
 - A list of trips for admins comes with phase 9.
 
 ### How price offers work

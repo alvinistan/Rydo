@@ -192,7 +192,7 @@ public class Help {
         cars.emergencyPhone().ifPresent(phone -> {
             var person = accounts.find(CurrentUser.id()).orElseThrow();
             var link = subject.carBookingId() == null || subject.side() == Side.CAR_OWNER ? Optional.<String>empty() : cars.followLink(subject.carBookingId());
-            events.publishEvent(new FamilyAlarmed(phone, person.locale(), person.fullName(), person.phone(), cars.ride(subject.carTripId()), link.orElse(null)));
+            events.publishEvent(new FamilyAlarmed(phone, person.locale(), cars.names(List.of(person.id())).get(person.id()), person.phone(), cars.ride(subject.carTripId()), link.orElse(null)));
         });
     }
 
@@ -212,7 +212,7 @@ public class Help {
                 ORDER BY status = 'CLOSED', topic <> 'EMERGENCY', CASE WHEN status = 'CLOSED' THEN NULL ELSE updated_at END, updated_at DESC LIMIT :most
                 """).param("statuses", statuses.stream().map(Enum::name).toList()).param("most", MOST_SHOWN).query(Row.class).list();
         var said = messages(rows);
-        var names = accounts.names(rows.stream().map(Row::openedBy).collect(Collectors.toSet()));
+        var names = cars.names(rows.stream().map(Row::openedBy).collect(Collectors.toSet()));
         return rows.stream().map(row -> new CaseRow(
                 row.id(), row.reference(), row.side(), row.topic(), row.status(), row.createdAt(), row.updatedAt(), row.csTripId() != null, names.get(row.openedBy()),
                 said.getOrDefault(row.id(), List.of()).stream().filter(one -> !one.internal()).reduce((a, b) -> b).map(Said::body).orElse(null))).toList();
@@ -225,7 +225,7 @@ public class Help {
         var names = accounts.names(said.stream().map(Said::authorId).collect(Collectors.toSet()));
         var person = accounts.find(row.openedBy()).orElseThrow();
         return new Case(
-                id, row.reference(), row.side(), row.topic(), row.status(), row.createdAt(), person.fullName(), person.phone(),
+                id, row.reference(), row.side(), row.topic(), row.status(), row.createdAt(), cars.names(List.of(person.id())).get(person.id()), person.phone(),
                 row.csBookingId() != null ? cars.referenceOf(row.csBookingId()) : row.bookingId() != null ? bookings.referenceOf(row.bookingId()) : null,
                 row.csTripId() != null, about(row), row.csTripId() != null ? sharedTrip(row.csTripId()) : row.tripId() != null ? vanTrip(row.tripId()) : null,
                 said.stream().map(one -> new Note(names.getOrDefault(one.authorId(), ""), one.staff(), one.internal(), one.body(), one.createdAt())).toList());
@@ -237,7 +237,7 @@ public class Help {
         }
         var person = accounts.find(row.aboutUserId()).orElseThrow();
         return new HelpDto.About(
-                person.fullName() == null ? "" : person.fullName(), person.phone(),
+                cars.names(List.of(person.id())).getOrDefault(person.id(), ""), person.phone(),
                 jdbc.sql("SELECT count(*) FROM support_tickets WHERE about_user_id = ?").param(row.aboutUserId()).query(Integer.class).single());
     }
 

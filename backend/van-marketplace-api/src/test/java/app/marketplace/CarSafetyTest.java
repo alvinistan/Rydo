@@ -35,7 +35,8 @@ class CarSafetyTest extends CarBookingSteps {
         ask(passenger, "{\"topic\":\"RUDE\",\"text\":\"x\"}").andExpect(jsonPath("$.code").value("TOPIC_NOT_POSSIBLE"));
         ask(passenger, "{\"topic\":\"RUDE\",\"carBookingId\":\"%s\"}".formatted(id)).andExpect(status().isCreated());
         var report = id(report(passenger, "MORE_MONEY").andExpect(status().isCreated()).andExpect(jsonPath("$.side").value("PASSENGER")).andExpect(jsonPath("$.carBookingId").value(id)));
-        as(admin, get("/api/v1/admin/help/" + report)).andExpect(jsonPath("$.carSharing").value(true)).andExpect(jsonPath("$.about.phone").value(owner.phone()))
+        as(admin, get("/api/v1/admin/help/" + report)).andExpect(jsonPath("$.carSharing").value(true)).andExpect(jsonPath("$.about.phone").value(owner.phone())).andExpect(jsonPath("$.about.name").isNotEmpty())
+                .andExpect(jsonPath("$.trip.company").isNotEmpty())
                 .andExpect(jsonPath("$.about.reports").value(2)).andExpect(jsonPath("$.trip.id").value(trip)).andExpect(jsonPath("$.phone").value(passenger.phone()));
         as(owner, get("/api/v1/help/" + report)).andExpect(status().isNotFound());
         as(owner, get("/api/v1/help?side=PASSENGER")).andExpect(jsonPath("$.length()").value(0));
