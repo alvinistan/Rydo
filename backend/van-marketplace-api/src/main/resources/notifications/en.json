@@ -189,5 +189,35 @@
   },
   "SUBJECT_OWN_PAPERS": {
     "title": "Your driving papers"
+  },
+  "HELP_ANSWERED": {
+    "title": "We have answered you",
+    "text": "We have answered your message %s: %s"
+  },
+  "DRIVER_EMERGENCY": {
+    "title": "EMERGENCY reported by your driver",
+    "text": "Emergency on %s, %s, van %s. Call your driver %s now."
+  },
+  "DRIVER_PROBLEM": {
+    "title": "Your driver reports a problem",
+    "text": "%1$s, %2$s, van %3$s, driver %4$s: %5$s.%6$s"
+  },
+  "PROBLEM_EMERGENCY": {
+    "title": "Emergency"
+  },
+  "PROBLEM_BREAKDOWN": {
+    "title": "the van broke down"
+  },
+  "PROBLEM_LATE": {
+    "title": "will be late"
+  },
+  "PROBLEM_ROAD_CLOSED": {
+    "title": "the road is closed"
+  },
+  "PROBLEM_CANNOT_DRIVE": {
+    "title": "cannot drive this trip"
+  },
+  "PROBLEM_OTHER": {
+    "title": "another problem"
   }
 }

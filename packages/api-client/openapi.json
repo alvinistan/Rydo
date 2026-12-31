@@ -16,6 +16,12 @@
           "drivers" : {
             "$ref" : "#/components/schemas/WaitingChecks"
           },
+          "emergencies" : {
+            "$ref" : "#/components/schemas/WaitingChecks"
+          },
+          "help" : {
+            "$ref" : "#/components/schemas/WaitingChecks"
+          },
           "sharedCars" : {
             "$ref" : "#/components/schemas/WaitingChecks"
           },
@@ -23,7 +29,7 @@
             "$ref" : "#/components/schemas/WaitingChecks"
           }
         },
-        "required" : [ "bankAccounts", "carOwners", "companies", "drivers", "sharedCars", "vehicles" ],
+        "required" : [ "bankAccounts", "carOwners", "companies", "drivers", "emergencies", "help", "sharedCars", "vehicles" ],
         "type" : "object"
       },
       "AdminPayout" : {
@@ -3238,6 +3244,19 @@
         "required" : [ "phone" ],
         "type" : "object"
       },
+      "EmergencyInput" : {
+        "properties" : {
+          "bookingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "tripId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "ExpectedEarning" : {
         "properties" : {
           "expectedOn" : {
@@ -3250,6 +3269,284 @@
           }
         },
         "required" : [ "expectedOn", "trip" ],
+        "type" : "object"
+      },
+      "HelpAnswerInput" : {
+        "properties" : {
+          "internal" : {
+            "description" : "A note that only the team sees",
+            "type" : "boolean"
+          },
+          "text" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "internal", "text" ],
+        "type" : "object"
+      },
+      "HelpCase" : {
+        "description" : "A ticket as the team sees it",
+        "properties" : {
+          "bookingReference" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "messages" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HelpNote"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "side" : {
+            "$ref" : "#/components/schemas/HelpSide"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/HelpStatus"
+          },
+          "topic" : {
+            "$ref" : "#/components/schemas/HelpTopic"
+          },
+          "trip" : {
+            "$ref" : "#/components/schemas/HelpTrip"
+          }
+        },
+        "required" : [ "createdAt", "id", "messages", "reference", "side", "status", "topic" ],
+        "type" : "object"
+      },
+      "HelpCaseRow" : {
+        "properties" : {
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "side" : {
+            "$ref" : "#/components/schemas/HelpSide"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/HelpStatus"
+          },
+          "text" : {
+            "type" : "string"
+          },
+          "topic" : {
+            "$ref" : "#/components/schemas/HelpTopic"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "createdAt", "id", "reference", "side", "status", "topic", "updatedAt" ],
+        "type" : "object"
+      },
+      "HelpInput" : {
+        "description" : "From a passenger with or without a booking, or from the driver of a trip",
+        "properties" : {
+          "bookingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "text" : {
+            "description" : "A driver can leave it out",
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "topic" : {
+            "$ref" : "#/components/schemas/HelpTopic"
+          },
+          "tripId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "topic" ],
+        "type" : "object"
+      },
+      "HelpMessage" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "staff" : {
+            "type" : "boolean"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "at", "staff", "text" ],
+        "type" : "object"
+      },
+      "HelpMessageInput" : {
+        "properties" : {
+          "text" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "text" ],
+        "type" : "object"
+      },
+      "HelpNote" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "author" : {
+            "type" : "string"
+          },
+          "internal" : {
+            "type" : "boolean"
+          },
+          "staff" : {
+            "type" : "boolean"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "at", "author", "internal", "staff", "text" ],
+        "type" : "object"
+      },
+      "HelpSide" : {
+        "enum" : [ "PASSENGER", "DRIVER" ],
+        "type" : "string"
+      },
+      "HelpStatus" : {
+        "description" : "OPEN waits for the team, ANSWERED for the person",
+        "enum" : [ "OPEN", "ANSWERED", "CLOSED" ],
+        "type" : "string"
+      },
+      "HelpTicket" : {
+        "properties" : {
+          "bookingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "messages" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HelpMessage"
+            },
+            "type" : "array"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "side" : {
+            "$ref" : "#/components/schemas/HelpSide"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/HelpStatus"
+          },
+          "topic" : {
+            "$ref" : "#/components/schemas/HelpTopic"
+          },
+          "tripId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "createdAt", "id", "messages", "reference", "side", "status", "topic" ],
+        "type" : "object"
+      },
+      "HelpTopic" : {
+        "enum" : [ "EMERGENCY", "BOOKING", "PAYMENT", "DRIVER_OR_VAN", "LOST_ITEM", "OTHER", "BREAKDOWN", "LATE", "ROAD_CLOSED", "CANNOT_DRIVE" ],
+        "type" : "string"
+      },
+      "HelpTrip" : {
+        "properties" : {
+          "company" : {
+            "type" : "string"
+          },
+          "companyPhone" : {
+            "type" : "string"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "driver" : {
+            "type" : "string"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "registrationNumber" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "vehicle" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "company", "departsAt", "from", "id", "registrationNumber", "status", "to", "vehicle" ],
+        "type" : "object"
+      },
+      "HelpVanPlace" : {
+        "description" : "Where the van was last. Each look is written to the audit log",
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "latitude" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "longitude" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
         "type" : "object"
       },
       "HireAcceptance" : {
@@ -4151,7 +4448,7 @@
         "type" : "string"
       },
       "NotificationLink" : {
-        "enum" : [ "BOOKING", "HIRE_REQUEST", "CAR_BOOKINGS", "CAR_OFFERS", "CAR_TRIPS", "CAR_REGISTRATION", "TRIP", "HIRE_LEADS", "EARNINGS", "COMPANY", "BANK_ACCOUNT", "DRIVER", "VEHICLE", "DRIVER_TRIP", "DRIVER_PAPERS" ],
+        "enum" : [ "BOOKING", "HIRE_REQUEST", "CAR_BOOKINGS", "CAR_OFFERS", "CAR_TRIPS", "CAR_REGISTRATION", "TRIP", "HIRE_LEADS", "EARNINGS", "COMPANY", "BANK_ACCOUNT", "DRIVER", "VEHICLE", "DRIVER_TRIP", "DRIVER_PAPERS", "HELP" ],
         "type" : "string"
       },
       "NotificationsReadInput" : {
@@ -7799,6 +8096,171 @@
         },
         "summary" : "A paper of a driver",
         "tags" : [ "Drivers" ]
+      }
+    },
+    "/api/v1/admin/help" : {
+      "get" : {
+        "operationId" : "listHelpCases",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : true,
+          "schema" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HelpStatus"
+            },
+            "type" : "array"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/HelpCaseRow"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Emergencies first, then who has waited longest",
+        "tags" : [ "Help" ]
+      }
+    },
+    "/api/v1/admin/help/{id}" : {
+      "get" : {
+        "operationId" : "getHelpCase",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HelpCase"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One conversation with the trip and the notes of the team",
+        "tags" : [ "Help" ]
+      }
+    },
+    "/api/v1/admin/help/{id}/close" : {
+      "post" : {
+        "operationId" : "closeHelp",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HelpMessageInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HelpCase"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Close it with a note of what was done",
+        "tags" : [ "Help" ]
+      }
+    },
+    "/api/v1/admin/help/{id}/messages" : {
+      "post" : {
+        "operationId" : "answerHelp",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HelpAnswerInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HelpCase"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Answer, or write a note for the team",
+        "tags" : [ "Help" ]
+      }
+    },
+    "/api/v1/admin/help/{id}/van-place" : {
+      "post" : {
+        "operationId" : "seeVanPlace",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HelpVanPlace"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Where the van was last, only in an open emergency. Each look is written to the audit log",
+        "tags" : [ "Help" ]
       }
     },
     "/api/v1/admin/owners" : {
@@ -12007,6 +12469,158 @@
         },
         "summary" : "The driver is there on these days after all",
         "tags" : [ "Drivers" ]
+      }
+    },
+    "/api/v1/help" : {
+      "get" : {
+        "operationId" : "listHelp",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "side",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/HelpSide"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/HelpTicket"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What the person asked, the newest first",
+        "tags" : [ "Help" ]
+      },
+      "post" : {
+        "operationId" : "askForHelp",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HelpInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HelpTicket"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Ask the team, or report a problem on a trip",
+        "tags" : [ "Help" ]
+      }
+    },
+    "/api/v1/help/emergency" : {
+      "post" : {
+        "operationId" : "reportEmergency",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EmergencyInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HelpTicket"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Alert the team. Pressed again, it is the same emergency",
+        "tags" : [ "Help" ]
+      }
+    },
+    "/api/v1/help/{id}" : {
+      "get" : {
+        "operationId" : "getHelp",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HelpTicket"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One own conversation",
+        "tags" : [ "Help" ]
+      }
+    },
+    "/api/v1/help/{id}/messages" : {
+      "post" : {
+        "operationId" : "writeHelpMessage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HelpMessageInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HelpTicket"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Write again in an own conversation",
+        "tags" : [ "Help" ]
       }
     },
     "/api/v1/me" : {

@@ -31,6 +31,8 @@ import app.marketplace.privatehire.HireAsked;
 import app.marketplace.privatehire.HirePriced;
 import app.marketplace.refunds.RefundPaid;
 import app.marketplace.settlements.PayoutPaid;
+import app.marketplace.support.DriverNeedsHelp;
+import app.marketplace.support.HelpAnswered;
 import app.marketplace.trips.TripDriverChanged;
 import app.marketplace.trips.TripSales;
 import app.marketplace.users.Accounts;
@@ -240,6 +242,22 @@ class Announcements {
 
     private static String code(CheckOutcome outcome) {
         return "CHECK_" + outcome;
+    }
+
+    // ---- help
+
+    @EventListener
+    void on(HelpAnswered event) {
+        person(event.userId(), event.driver() ? DRIVER : PASSENGER, "HELP_ANSWERED", Link.HELP, event.ticketId(), false, language -> new Object[] {event.reference(), event.text()});
+    }
+
+    @EventListener
+    void on(DriverNeedsHelp event) {
+        var urgent = event.topic() == DriverNeedsHelp.Topic.EMERGENCY;
+        var trip = event.trip();
+        owner(trip.ownerId(), urgent ? "DRIVER_EMERGENCY" : "DRIVER_PROBLEM", Link.TRIP, trip.id(), true, language -> new Object[] {
+            trip.route(language), at(trip.departsAt()), trip.registrationNumber(), trip.driver(), texts.word(language, "PROBLEM_" + event.topic()),
+            event.text() == null ? "" : " " + event.text()});
     }
 
     // ---- shared cars
