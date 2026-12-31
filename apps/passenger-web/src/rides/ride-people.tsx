@@ -52,6 +52,15 @@ export function People({ ride }: { ride: Ride }) {
                     {t("rideUndo")}
                   </button>
                 )}
+                {(ride.status === "PUBLISHED" || ride.status === "IN_PROGRESS") && (
+                  <Link
+                    to={`/share-your-car/messages/${person.bookingId}`}
+                    aria-label={`${t("msgPassenger")}, ${person.fullName}`}
+                    className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline"
+                  >
+                    {t("msgPassenger")}
+                  </Link>
+                )}
                 <Link
                   to={`/share-your-car/trips/${ride.id}/report/${person.bookingId}`}
                   aria-label={`${t("safeReport")}, ${person.fullName}`}

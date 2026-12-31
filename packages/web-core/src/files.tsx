@@ -110,6 +110,12 @@ function useFile(load: Load, name: string) {
   return { file, failed };
 }
 
+/** A photo inside a page. Until it is there, and where there is none, the page shows the children. */
+export function Picture({ id, load, alt, className, children }: { id: string; load: Load; alt: string; className?: string; children?: ReactNode }) {
+  const { file } = useFile(load, id);
+  return file ? <img src={file.url} alt={alt} className={className} /> : children;
+}
+
 /** @param id changes when another file must be loaded */
 export function PrivateFile({ id, load, alt, className }: { id: string; load: Load; alt: string; className?: string }) {
   const { t } = useTranslation();

@@ -58,6 +58,26 @@ test("a car owner is paid after the trip, apart from the vans", async ({ page: o
   await admin.getByRole("link", { name: "Payouts to car owners" }).click();
   await expect(admin.locator(`a[href="/payouts/${statement}"]`)).toBeVisible();
   await shot(admin, "admin-car-payouts");
+
+  // Somebody reported the owner, so an admin holds the money for a while
+  await admin.goto(`${ADMIN}/car-owners/${id}`);
+  await admin.getByLabel("Why? Only admins read this").fill("Safety report");
+  await admin.getByRole("button", { name: "Put payouts on hold" }).click();
+  await expect(admin.getByText(/On hold since/)).toBeVisible();
+  await shot(admin, "admin-payout-hold");
+  await expectToFitAPhone(admin, ADMIN, [`/car-owners/${id}`]);
+  await owner.goto(`${SITE}/share-your-car/payouts`);
+  await expect(owner.getByText(/^Your payouts are on hold since/)).toBeVisible();
+  await expect(owner.getByText("Safety report")).toHaveCount(0);
+  await shot(owner, "car-owner-on-hold");
+  await admin.goto(`${ADMIN}/car-sharing/payouts`);
+  await expect(admin.getByText("On hold: LKR 4,050")).toBeVisible();
+  await shot(admin, "admin-payouts-on-hold");
+  await expect(admin.getByRole("button", { name: "Make the list for the bank" })).toHaveCount(0);
+  await admin.getByRole("link", { name: "Payouts of this owner" }).click();
+  await admin.getByRole("button", { name: "Let payouts go on" }).click();
+  await expect(admin.getByRole("button", { name: "Put payouts on hold" })).toBeVisible();
+  await admin.goto(`${ADMIN}/car-sharing/payouts`);
   await admin.getByRole("button", { name: "Make the list for the bank" }).click();
   const list = admin.getByRole("listitem").filter({ has: admin.getByRole("button", { name: "The bank has paid all" }) }).first();
   await list.getByLabel("Number from the bank").fill("BANK-77");
@@ -66,7 +86,7 @@ test("a car owner is paid after the trip, apart from the vans", async ({ page: o
   await admin.goto(`${ADMIN}/payouts/${statement}`);
   await expect(admin.getByRole("columnheader", { name: "Car", exact: true })).toBeVisible();
 
-  await owner.getByRole("link", { name: "See all payouts" }).click();
+  await owner.goto(`${SITE}/share-your-car/payouts`);
   await expect(owner.getByText("In your bank")).toBeVisible();
   await shot(owner, "car-owner-payouts");
   await owner.getByRole("link", { name: /^Payout on/ }).click();

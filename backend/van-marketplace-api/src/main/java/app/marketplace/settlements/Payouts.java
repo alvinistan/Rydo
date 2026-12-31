@@ -58,19 +58,24 @@ class Payouts {
     record Row(
             UUID id, UUID ownerId, PayoutService service, LocalDate payoutOn, BigDecimal customerAmount, BigDecimal commissionAmount, BigDecimal transferredAmount,
             BigDecimal cashAmount, BigDecimal carriedAmount, BigDecimal netAmount, String status, Instant paidAt, UUID transferId, String transferStatus, String reference,
-            String failureReason, UUID fileId, String bankCode, String accountLast4) {
+            String failureReason, UUID fileId, String bankCode, String accountLast4, String heldBecause) {
 
         State state() {
             return switch (status) {
                 case "DRAFT" -> State.TO_APPROVE;
                 case "CARRIED" -> State.NEXT_TIME;
                 case "PAID" -> State.PAID;
-                default -> transferStatus == null ? State.NO_ACCOUNT : switch (transferStatus) {
+                default -> isHeld() ? State.ON_HOLD : transferStatus == null ? State.NO_ACCOUNT : switch (transferStatus) {
                     case "CREATED" -> State.READY;
                     case "RETURNED" -> State.RETURNED;
                     default -> State.SENT;
                 };
             };
+        }
+
+        /** What the bank has cannot be held any more. */
+        private boolean isHeld() {
+            return heldBecause != null && !"SENT".equals(transferStatus) && !"PAID".equals(transferStatus);
         }
 
         View view() {
@@ -83,9 +88,10 @@ class Payouts {
     private static final String SELECT = """
             SELECT s.id, s.owner_id, s.service, s.payout_on, s.customer_amount, s.commission_amount, s.transferred_amount, s.cash_amount, s.carried_amount,
               s.net_amount, s.status, s.paid_at,
-              p.id AS transfer_id, p.status AS transfer_status, p.reference, p.failure_reason, p.file_id, a.bank_code, a.account_last4
+              p.id AS transfer_id, p.status AS transfer_status, p.reference, p.failure_reason, p.file_id, a.bank_code, a.account_last4, h.reason AS held_because
             FROM settlements s LEFT JOIN LATERAL (SELECT * FROM payouts WHERE settlement_id = s.id ORDER BY status = 'RETURNED', created_at DESC LIMIT 1) p ON true
               LEFT JOIN owner_bank_accounts a ON a.id = p.bank_account_id
+              LEFT JOIN payout_holds h ON h.owner_id = s.owner_id AND h.service = s.service AND h.released_at IS NULL
             WHERE s.status <> 'CANCELLED'\s""";
 
     private static final String OPEN_BALANCE = """
@@ -210,12 +216,30 @@ class Payouts {
     /** Prepares the bank transfer, or leaves the statement waiting when the owner has no approved account. */
     private boolean transfer(Row row) {
         var account = accounts.approved(row.ownerId());
-        if (!row.status().equals("APPROVED") || account.isEmpty() || (row.transferId() != null && row.state() != State.RETURNED)) {
+        if (!row.status().equals("APPROVED") || account.isEmpty() || (row.transferId() != null && !"RETURNED".equals(row.transferStatus()))
+                || isHeld(row.service(), row.ownerId())) {
             return false;
         }
         jdbc.sql("INSERT INTO payouts (settlement_id, owner_id, bank_account_id, amount, channel, reference) VALUES (?, ?, ?, ?, 'BANK_FILE', ?)")
                 .params(row.id(), row.ownerId(), account.get().id(), row.netAmount(), reference()).update();
         return true;
+    }
+
+    /** Asks after a hold that is being placed right now has finished. */
+    boolean isHeld(PayoutService service, UUID ownerId) {
+        jdbc.sql("SELECT 1 FROM owners WHERE id = ? FOR SHARE").param(ownerId).query(Integer.class).single();
+        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM payout_holds WHERE owner_id = ? AND service = ? AND released_at IS NULL)").params(ownerId, service.name())
+                .query(Boolean.class).single();
+    }
+
+    /** After a hold. What the bank had sent back still waits for an admin. */
+    void goOn(PayoutService service, UUID ownerId) {
+        for (var id : jdbc.sql("""
+                SELECT id FROM settlements s WHERE owner_id = ? AND service = ? AND status = 'APPROVED'
+                  AND NOT EXISTS (SELECT 1 FROM payouts WHERE settlement_id = s.id) ORDER BY id
+                """).params(ownerId, service.name()).query(UUID.class).list()) {
+            transfer(lock(id));
+        }
     }
 
     // ---- for admins
@@ -284,9 +308,11 @@ class Payouts {
         var carried = openBalance(service, owner.id()).map(Balance::amount).orElse(BigDecimal.ZERO);
         var ready = waiting.stream().filter(trip -> trip.state() == Earnings.State.READY).map(Earnings.OfTrip::net).reduce(BigDecimal.ZERO, BigDecimal::add);
         var account = accounts.approved(owner.id());
+        var heldSince = jdbc.sql("SELECT placed_at FROM payout_holds WHERE owner_id = ? AND service = ? AND released_at IS NULL").params(owner.id(), service.name())
+                .query(Instant.class).optional().orElse(null);
         return new Overview(
                 next, ready.add(carried), carried, number(rule, "minimumAmount"), account.map(PayoutAccounts.Account::bank).orElse(null),
-                account.map(PayoutAccounts.Account::endsWith).orElse(null),
+                account.map(PayoutAccounts.Account::endsWith).orElse(null), heldSince,
                 waiting.stream().map(trip -> new Expected(trip, switch (trip.state()) {
                     case READY -> next;
                     case CASH_OPEN, MONEY_ON_THE_WAY -> PayoutDays.next(rule.value(), next.isAfter(today) ? next : today.plusDays(1));
@@ -329,7 +355,7 @@ class Payouts {
     }
 
     private static AdminView adminView(Row row, String company) {
-        return new AdminView(row.view(), row.ownerId(), company, row.transferId(), row.fileId(), row.failureReason());
+        return new AdminView(row.view(), row.ownerId(), company, row.transferId(), row.fileId(), row.failureReason(), row.heldBecause());
     }
 
     private String reference() {

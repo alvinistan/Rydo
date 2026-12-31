@@ -2646,6 +2646,18 @@ abstract class Texts {
   /// **'Returned by the bank'**
   String get payReturned;
 
+  /// No description provided for @payOnHold.
+  ///
+  /// In en, this message translates to:
+  /// **'On hold'**
+  String get payOnHold;
+
+  /// No description provided for @payHeldNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payouts are on hold since {day}. We are checking something first and will contact you. Your earnings are safe.'**
+  String payHeldNote(String day);
+
   /// No description provided for @payNextTime.
   ///
   /// In en, this message translates to:
@@ -7494,6 +7506,12 @@ abstract class Texts {
   /// **'{free} of {count} seats left'**
   String rideSeatsLeft(String free, String count);
 
+  /// No description provided for @rideOwnerPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of {name}'**
+  String rideOwnerPhoto(String name);
+
   /// No description provided for @rideInCar.
   ///
   /// In en, this message translates to:
@@ -8357,6 +8375,54 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Off sale'**
   String get rideOffSalePill;
+
+  /// No description provided for @msgOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact the owner'**
+  String get msgOwner;
+
+  /// No description provided for @msgPassenger.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact the passenger'**
+  String get msgPassenger;
+
+  /// No description provided for @msgCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {phone}'**
+  String msgCall(String phone);
+
+  /// No description provided for @msgHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You see each other\'s phone number only after booking, and only until the trip is finished.'**
+  String get msgHelp;
+
+  /// No description provided for @msgNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet'**
+  String get msgNone;
+
+  /// No description provided for @msgText.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get msgText;
+
+  /// No description provided for @errorMsgClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot write to each other any more.'**
+  String get errorMsgClosed;
+
+  /// No description provided for @errorMsgMany.
+  ///
+  /// In en, this message translates to:
+  /// **'You have written very many messages. Please call.'**
+  String get errorMsgMany;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

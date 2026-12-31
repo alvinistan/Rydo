@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Link, Navigate, useParams } from "react-router";
 import { Refunds } from "../refunds";
 import { RouteLine } from "../route-line";
+import { BookedCarPhoto, OwnerFace } from "./photos";
 import type { CarBooking } from "./rides";
 import { useCarBooking, useSeatsText } from "./use-rides";
 
@@ -27,8 +28,12 @@ export function CarBookingPage() {
       </div>
       <Card className="flex flex-col gap-4">
         <RouteLine on={booking.pickup} off={booking.dropoff} />
+        {booking.ownerPhone && <BookedCarPhoto booking={id} car={booking.car} />}
         <p className="font-semibold">{booking.car}</p>
-        {booking.registrationNumber && <p>{t("rideBookedCar", { plate: booking.registrationNumber, owner: booking.owner })}</p>}
+        <div className="flex items-center gap-4">
+          {booking.ownerPhone && <OwnerFace name={booking.owner} booking={id} />}
+          {booking.registrationNumber && <p>{t("rideBookedCar", { plate: booking.registrationNumber, owner: booking.owner })}</p>}
+        </div>
         {booking.ownerPhone && (
           <a href={`tel:${booking.ownerPhone}`} className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
             {t("rideCallOwner", { phone: booking.ownerPhone })}
@@ -57,6 +62,11 @@ export function CarBookingPage() {
       {booking.status === "CONFIRMED" && (
         <Button asChild>
           <Link to={`/car-bookings/${id}/track`}>{t("rideTrackShow")}</Link>
+        </Button>
+      )}
+      {booking.status === "CONFIRMED" && (
+        <Button variant="outline" asChild>
+          <Link to={`/car-bookings/${id}/messages`}>{t("msgOwner")}</Link>
         </Button>
       )}
       {booking.status === "COMPLETED" && (

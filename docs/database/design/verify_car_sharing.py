@@ -539,6 +539,19 @@ with connect() as c:
 FILE = "INSERT INTO payout_files(service,transfer_count,total_amount,created_by) VALUES (%s,1,5850,%s) RETURNING id"
 SEND = "UPDATE payouts SET status='SENT',file_id=%s WHERE id=%s"
 refused("Y8 not in a list of the vans", "holds one service", lambda c: c.execute(SEND, (one(c, FILE, "VAN", admin), po)))
+HOLD = "INSERT INTO payout_holds(owner_id,service,reason,placed_by) VALUES (%s,%s,'Safety report',%s) RETURNING id"
+RELEASE = "UPDATE payout_holds SET released_by=%s,released_at=now() WHERE id=%s"
+refused("Z1 nothing leaves while the owner is on hold", "on hold", lambda c: (c.execute(HOLD, (q.id, "CAR_SHARING", admin)), c.execute(SEND, (one(c, FILE, "CAR_SHARING", admin), po))))
+refused("Z2 one hold at a time", "one_open_payout_hold", lambda c: [c.execute(HOLD, (q.id, "CAR_SHARING", admin)) for _ in range(2)])
+refused("Z3 a hold stays on record", "kept on record", lambda c: c.execute("DELETE FROM payout_holds WHERE id=%s", (one(c, HOLD, q.id, "CAR_SHARING", admin),)))
+with connect() as c:
+    c.execute(HOLD, (q.id, "VAN", admin))
+    check("Z4 a hold of the vans does not stop the cars", c.execute(SEND, (one(c, FILE, "CAR_SHARING", admin), po)).rowcount == 1)
+    c.rollback()
+with connect() as c:
+    c.execute(RELEASE, (admin, one(c, HOLD, q.id, "CAR_SHARING", admin)))
+    check("Z5 it goes on after the release", c.execute(SEND, (one(c, FILE, "CAR_SHARING", admin), po)).rowcount == 1)
+    c.rollback()
 with connect() as c: check("Y9 in the list of the car owners", c.execute(SEND, (one(c, FILE, "CAR_SHARING", admin), po)).rowcount == 1)
 
 print(f"\n{total - failures} passed, {failures} failed")

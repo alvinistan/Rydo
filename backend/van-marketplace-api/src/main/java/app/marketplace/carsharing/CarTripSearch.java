@@ -78,6 +78,7 @@ class CarTripSearch {
                 CROSS JOIN LATERAL (SELECT * FROM cs_trip_stops s WHERE s.trip_id = t.id AND s.allows_dropoff AND s.location_id IN (:to)
                                       AND s.stop_no > p.stop_no ORDER BY s.stop_no DESC LIMIT 1) d
                 WHERE t.status = 'PUBLISHED' AND t.departs_at > now() AND t.departs_at < :end AND t.arrives_at > :start
+                  AND t.id IN (SELECT s.trip_id FROM cs_trip_stops s WHERE s.allows_pickup AND s.location_id IN (:from) AND s.planned_at >= :start AND s.planned_at < :end)
                   AND p.planned_at >= :start AND p.planned_at < :end AND cs_open(t.departs_at)
                   AND NOT EXISTS (SELECT 1 FROM cs_withdrawn_trips w WHERE w.trip_id = t.id)
                   AND NOT EXISTS (SELECT 1 FROM owners o WHERE o.id = t.owner_id AND cs_blocked(o.user_id, :me::uuid))

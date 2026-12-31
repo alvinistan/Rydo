@@ -3,7 +3,7 @@ export 'src/account_screen.dart' show meProvider;
 export 'src/alerts.dart' show Alerts, AlertsIcon;
 export 'src/api/marketplace_api.dart';
 export 'src/app.dart' show MobileApp, MobileAppRoot, startMobileApp;
-export 'src/backend.dart' show apiProvider, configProvider;
+export 'src/backend.dart' show apiProvider, configProvider, pictureProvider;
 export 'src/bank.dart' show BankAccounts;
 export 'src/charges.dart';
 export 'src/dio.dart' show dioProvider;

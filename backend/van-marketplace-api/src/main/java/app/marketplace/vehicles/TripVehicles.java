@@ -8,6 +8,7 @@ import java.time.ZoneOffset;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -78,6 +79,11 @@ public class TripVehicles {
                 .params(vehicleId, OffsetDateTime.ofInstant(at, ZoneOffset.UTC))
                 .query((row, n) -> Map.entry(row.getObject(1, UUID.class), row.getString(2))).list().stream()
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
+    /** The key of one photo, for {@code Pictures}. */
+    public Optional<String> photo(UUID vehicleId, VehicleDto.PhotoView view) {
+        return jdbc.sql("SELECT storage_key FROM vehicle_images WHERE vehicle_id = ? AND view_type = ?").params(vehicleId, view.name()).query(String.class).optional();
     }
 
     private List<TripVehicle> load(String where, Object value) {

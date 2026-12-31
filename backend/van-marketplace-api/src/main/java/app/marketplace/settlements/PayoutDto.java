@@ -18,8 +18,8 @@ final class PayoutDto {
     @Schema(name = "PayoutService", description = "VAN: Seat Reservation and Full Van Hire. Car owners have their own statements, rule and bank lists")
     enum PayoutService { VAN, CAR_SHARING }
 
-    @Schema(name = "PayoutState", description = "NEXT_TIME: too small or less than nothing, so it moves to the next statement. NO_ACCOUNT: waits for an approved bank account")
-    enum State { TO_APPROVE, NO_ACCOUNT, READY, SENT, PAID, RETURNED, NEXT_TIME }
+    @Schema(name = "PayoutState", description = "NEXT_TIME: too small or less than nothing, so it moves to the next statement. NO_ACCOUNT: waits for an approved bank account. ON_HOLD: an admin looks at something first")
+    enum State { TO_APPROVE, NO_ACCOUNT, READY, SENT, PAID, RETURNED, NEXT_TIME, ON_HOLD }
 
     @Schema(name = "Payout", description = "One statement: what passengers paid, what was taken off and what goes to the bank")
     record View(
@@ -41,12 +41,22 @@ final class PayoutDto {
             @NotNull LocalDate nextPayoutOn, @Schema(description = "What the next payout would be now") @NotNull BigDecimal nextAmount,
             @NotNull BigDecimal broughtForward, @Schema(description = "Smaller amounts wait for the next payout") @NotNull BigDecimal smallestPayout,
             @Schema(description = "Empty while no bank account is approved") String bank, String accountEndsWith,
+            @Schema(description = "No money is sent since then, because an admin looks at something first. Usually empty") Instant heldSince,
             @NotNull List<Expected> waiting, @NotNull List<View> payouts) {}
 
     @Schema(name = "AdminPayout")
     record AdminView(
             @NotNull View payout, @NotNull UUID companyId, @NotNull String company, UUID transferId, UUID fileId,
-            @Schema(description = "Why the bank sent the money back") String returnedBecause) {}
+            @Schema(description = "Why the bank sent the money back") String returnedBecause,
+            @Schema(description = "Why an admin holds the payouts of this owner. Never shown to the owner") String heldBecause) {}
+
+    @Schema(name = "PayoutHold")
+    record Hold(
+            @NotNull UUID id, @NotNull String reason, @NotNull Instant placedAt, @NotNull String placedBy, @Schema(description = "Empty while it lasts") Instant releasedAt,
+            String releasedBy) {}
+
+    @Schema(name = "PayoutHoldInput")
+    record HoldInput(@Schema(description = "Only admins read it") @NotBlank @Size(min = 3, max = 300) String reason) {}
 
     @Schema(name = "PayoutFile", description = "A list of transfers for the bank")
     record FileView(

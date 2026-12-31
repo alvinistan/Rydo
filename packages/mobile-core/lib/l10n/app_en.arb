@@ -799,6 +799,15 @@
   "paySent": "Sent to the bank",
   "payDone": "In your bank",
   "payReturned": "Returned by the bank",
+  "payOnHold": "On hold",
+  "payHeldNote": "Your payouts are on hold since {day}. We are checking something first and will contact you. Your earnings are safe.",
+  "@payHeldNote": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "payNextTime": "Moves to the next payout",
   "payNothing": "Nothing to pay",
   "errorPayoutNone": "This payout does not exist.",
@@ -2340,6 +2349,14 @@
       }
     }
   },
+  "rideOwnerPhoto": "Photo of {name}",
+  "@rideOwnerPhoto": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "rideInCar": "In the car",
   "rideSince": "Shares since {date}",
   "@rideSince": {
@@ -2647,5 +2664,20 @@
   "profileBack": "Back to the car",
   "rideOffSale": "We took this trip off sale. Passengers who have booked keep their seats.",
   "rideStopped": "We cancelled this trip. Passengers get everything back.",
-  "rideOffSalePill": "Off sale"
+  "rideOffSalePill": "Off sale",
+  "msgOwner": "Contact the owner",
+  "msgPassenger": "Contact the passenger",
+  "msgCall": "Call {phone}",
+  "@msgCall": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "msgHelp": "You see each other's phone number only after booking, and only until the trip is finished.",
+  "msgNone": "No messages yet",
+  "msgText": "Message",
+  "errorMsgClosed": "You cannot write to each other any more.",
+  "errorMsgMany": "You have written very many messages. Please call."
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,12 +9,29 @@ import 'dio.dart';
 import 'session.dart';
 
 /// The API as the person who is logged in, if anyone is.
-final apiProvider = Provider<MarketplaceApi>((ref) {
+final apiProvider = Provider<MarketplaceApi>((ref) => MarketplaceApi(ref.watch(_apiDio)));
+
+final _apiDio = Provider<Dio>((ref) {
   final plain = ref.watch(dioProvider);
   final dio = Dio(plain.options)..httpClientAdapter = plain.httpClientAdapter;
   dio.interceptors.add(SessionInterceptor(ref, dio));
-  return MarketplaceApi(dio);
+  return dio;
 });
+
+/// A picture at an address of the API, or null where there is none. The generated API reads files as text.
+final pictureProvider = FutureProvider.autoDispose.family<Uint8List?, String>((ref, path) async {
+  final cancel = CancelToken();
+  ref.onDispose(cancel.cancel);
+  try {
+    final answer = await ref.watch(_apiDio).get<List<int>>(path, options: Options(responseType: ResponseType.bytes), cancelToken: cancel);
+    return switch (answer.data) {
+      final data? when data.isNotEmpty => Uint8List.fromList(data),
+      _ => null,
+    };
+  } on DioException {
+    return null;
+  }
+}, retry: (_, _) => null);
 
 final configProvider = FutureProvider<PublicConfig>((ref) => ref.watch(apiProvider).configuration.getConfig());
 

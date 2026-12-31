@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-101 tables, grouped by owning module. Only the owning module writes to a table.
+103 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -1372,6 +1372,25 @@ Days for which the payout run is complete. A day that was missed is made up for.
 
 - Check: `CHECK ((service = ANY (ARRAY['VAN'::text, 'CAR_SHARING'::text])))`
 
+### payout_holds
+
+While one is open, no transfer of this owner and service is prepared or goes into a list for the bank.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| owner_id | uuid | no |  | FK owners |  |
+| service | text | no |  |  |  |
+| reason | text | no |  |  | Only for admins. The owner reads that the payout waits, and not why. |
+| placed_by | uuid | no |  | FK users |  |
+| placed_at | timestamp with time zone | no | `now()` |  |  |
+| released_by | uuid | yes |  | FK users |  |
+| released_at | timestamp with time zone | yes |  |  |  |
+
+- Check: `CHECK (((length(btrim(reason)) >= 3) AND (length(btrim(reason)) <= 300)))`
+- Check: `CHECK (((released_by IS NULL) = (released_at IS NULL)))`
+- Check: `CHECK ((service = ANY (ARRAY['VAN'::text, 'CAR_SHARING'::text])))`
+
 ## carsharing
 
 ### cs_approvals
@@ -1807,6 +1826,20 @@ The team has stopped new bookings and price offers for these trips. Passengers w
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
 - Check: `CHECK (((length(reason) >= 1) AND (length(reason) <= 200)))`
+
+### cs_messages
+
+Messages between the passenger and the owner of one paid booking. Append-only.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | bigint | no |  | PK |  |
+| booking_id | uuid | no |  | FK cs_bookings |  |
+| sender_id | uuid | no |  | FK users |  |
+| text | text | no |  |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK (((length(btrim(text)) > 0) AND (length(text) <= 500)))`
 
 ### cs_status_history
 

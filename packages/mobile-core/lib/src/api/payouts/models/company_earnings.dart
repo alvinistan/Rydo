@@ -11,6 +11,9 @@ class CompanyEarnings {
     this.bank,
     required this.broughtForward,
 
+    /// No money is sent since then, because an admin looks at something first. Usually empty
+    this.heldSince,
+
     /// What the next payout would be now
     required this.nextAmount,
     required this.nextPayoutOn,
@@ -29,6 +32,9 @@ class CompanyEarnings {
             : null,
         bank: json.containsKey("bank") ? json["bank"] as String : null,
         broughtForward: json["broughtForward"] as num,
+        heldSince: json.containsKey("heldSince")
+            ? DateTime.parse(json["heldSince"] as String).toUtc()
+            : null,
         nextAmount: json["nextAmount"] as num,
         nextPayoutOn: json["nextPayoutOn"] as String,
         payouts: (json["payouts"] as List<Object?>)
@@ -53,6 +59,9 @@ class CompanyEarnings {
 
   final num broughtForward;
 
+  /// No money is sent since then, because an admin looks at something first. Usually empty
+  final DateTime? heldSince;
+
   /// What the next payout would be now
   final num nextAmount;
 
@@ -69,6 +78,7 @@ class CompanyEarnings {
     "accountEndsWith",
     "bank",
     "broughtForward",
+    "heldSince",
     "nextAmount",
     "nextPayoutOn",
     "payouts",
@@ -84,6 +94,8 @@ class CompanyEarnings {
     if (this.accountEndsWith != null) "accountEndsWith": this.accountEndsWith,
     if (this.bank != null) "bank": this.bank,
     "broughtForward": this.broughtForward,
+    if (this.heldSince != null)
+      "heldSince": this.heldSince?.toUtc().toIso8601String(),
     "nextAmount": this.nextAmount,
     "nextPayoutOn": this.nextPayoutOn,
     "payouts": this.payouts.map((item) => item.toJson()).toList(),

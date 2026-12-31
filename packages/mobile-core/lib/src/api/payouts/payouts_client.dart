@@ -15,12 +15,121 @@ import 'models/payout_board.dart' as models show PayoutBoard;
 import 'models/payout_confirmation.dart' as models show PayoutConfirmation;
 import 'models/payout_detail.dart' as models show PayoutDetail;
 import 'models/payout_file.dart' as models show PayoutFile;
+import 'models/payout_hold.dart' as models show PayoutHold;
+import 'models/payout_hold_input.dart' as models show PayoutHoldInput;
 import 'models/payout_return.dart' as models show PayoutReturn;
 
 class PayoutsClient {
   PayoutsClient(this._transport);
 
   final Dio _transport;
+
+  /// When and why the payouts of a car owner were on hold, the newest first
+  Future<List<models.PayoutHold>> listCarPayoutHolds({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/car-sharing/owners/" +
+          Uri.encodeComponent(id) +
+          "/payout-holds",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map((item) => models.PayoutHold.fromJson(item as Map<String, Object?>))
+        .toList();
+  }
+
+  /// Send no money to a car owner while a report is looked at
+  Future<List<models.PayoutHold>> holdCarPayouts({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required models.PayoutHoldInput body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 201),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/car-sharing/owners/" +
+          Uri.encodeComponent(id) +
+          "/payout-holds",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map((item) => models.PayoutHold.fromJson(item as Map<String, Object?>))
+        .toList();
+  }
+
+  /// Let the payouts of a car owner go on
+  Future<List<models.PayoutHold>> releaseCarPayouts({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/car-sharing/owners/" +
+          Uri.encodeComponent(id) +
+          "/payout-holds/release",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map((item) => models.PayoutHold.fromJson(item as Map<String, Object?>))
+        .toList();
+  }
 
   /// Put all transfers of one service that are ready into one list for the bank
   Future<models.PayoutFile> createPayoutFile({

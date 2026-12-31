@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams, useSearchParams } from "react-router";
 import { Closed } from "./cars-page";
+import { OwnerFace } from "./photos";
 import { answerTime } from "./rides";
 
 type Rating = components["schemas"]["CarRating"];
@@ -272,10 +273,13 @@ export function OwnerProfilePage() {
   const time = data.answerMinutes === undefined ? undefined : answerTime(data.answerMinutes);
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
-      <h1 className="text-2xl font-bold">
-        {data.name}
-        <span className="block text-base font-normal text-muted">{t("rideSince", { date: day(data.since) })}</span>
-      </h1>
+      <div className="flex items-center gap-4">
+        <OwnerFace name={data.name} trip={id} />
+        <h1 className="text-2xl font-bold">
+          {data.name}
+          <span className="block text-base font-normal text-muted">{t("rideSince", { date: day(data.since) })}</span>
+        </h1>
+      </div>
       <Panel title={t("shareCarOwner")}>
         <Facts
           rows={[

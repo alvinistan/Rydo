@@ -107,7 +107,7 @@ Written when their base tables exist. They take the next free number at the mome
 | Offers | Offers and their steps, `offer_id` in bookings. Built as `V23` | After bookings |
 | Money | Money lines: commission and earnings of each booking, an account for service fees in the ledger. Built as `V26` | 12 |
 | Payouts | `settlement_id` in the money lines, `service` in `payout_files`. Statements and transfers are the shared tables. Built as `V31` | 12 |
-| Travel | Positions and family links, built as `V33`. Blocks, and shared cars in the help requests of the team, built as `V34`. Reviews, built as `V36`. Trips that the team stops, built as `V38` | After bookings |
+| Travel | Positions and family links, built as `V33`. Blocks, and shared cars in the help requests of the team, built as `V34`. Reviews, built as `V36`. Trips that the team stops, built as `V38`. Messages, built as `V42` | After bookings |
 
 Changes to shared tables only add: two columns, wider lists of allowed values, and one new table. All 132 van rules pass with Car Sharing installed. Existing trips must be copied into the calendar once, if any exist when it is added.
 
@@ -119,7 +119,8 @@ All under `/api/v1/car-sharing`, for admins under `/api/v1/admin/car-sharing`. O
 
 | Who | Endpoints |
 |---|---|
-| Everyone | `GET /status` (built: is Car Sharing open), `GET /trips` (built: search), `GET /trips/{id}` (built), `GET /trips/{id}/owner` (built: the owner with the reviews, only while the trip is on sale), `POST /shared-trip` (built: follow a car with a link) |
+| Everyone | `GET /status` (built: is Car Sharing open), `GET /trips` (built: search), `GET /trips/{id}` (built), `GET /trips/{id}/owner` (built: the owner with the reviews, only while the trip is on sale), `GET /trips/{id}/photos/{view}` (built: the car without its plate), `POST /shared-trip` (built: follow a car with a link) |
+| Passenger | `GET /trips/{id}/owner-photo`, `GET /bookings/{id}/photos/{photo}` (built) |
 | Passenger | `POST /trips/{id}/offers`, `GET /offers`, `GET /offers/{id}`, `POST /offers/{id}/counter`, `/accept`, `/refuse`, `/withdraw` (built) |
 | Owner | `GET /owner/offers`, `GET /owner/offers/{id}`, `POST /owner/offers/{id}/counter`, `/accept`, `/refuse` (built) |
 | Passenger | `GET` and `POST /bookings`, `GET /bookings/{id}`, `POST /bookings/{id}/cancel`, `GET /bookings/{id}/refunds`, `GET /bookings/{id}/tracking`, `GET`, `POST` and `DELETE /bookings/{id}/share` (built). Paying uses the shared `POST /api/v1/payments/initialize` with `service: CAR_SHARING` (built) |
@@ -163,6 +164,14 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 - Passengers see the rating of the owner in the search, and the owner sees the rating of a passenger who offers a price. Texts about passengers are seen only by that passenger and the team.
 - Reviews show a first name and one letter, such as "Meena R."
 
+### Contact between passenger and owner (`V42`)
+
+- After payment the two can call and write to each other, until the trip is over or the seats are given back. Before the payment there is nobody to write to; a price offer can carry a short message.
+- The phone number is shown for the same time as on the ticket. Messages stay readable for both, and nothing can be changed or deleted.
+- When one blocks the other, nobody can write any more. The page then says the same as after the trip, so that a blocked person is not told.
+- Each message makes a notification in the app. No text message is sent. The page looks for new messages every 5 seconds.
+- Admins do not see the messages, because the approved pages do not show them. They stay in the database.
+
 ### Lists for the team (V38)
 
 - An admin can take one trip off sale or cancel it, always with a reason that the owner reads. For a weekly trip this works for each day. To stop all trips of an owner, reject the owner or the car.
@@ -174,12 +183,12 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 
 ### Left out of phase 4 on purpose
 
-- The owner and the passenger see each other's phone number after payment. There is no chat.
+- The owner and the passenger see each other's phone number after payment. Messages came later, see below.
 
 ### Left out of phase 3 on purpose
 
 - Passengers cannot ask for another pickup place yet. The longest detour is stored, but nothing uses it.
-- No photos of the owner and the car, no overview of the cheapest price of each day.
+- No overview of the cheapest price of each day.
 
 ### How price offers work
 
@@ -214,7 +223,8 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 - Payout days, smallest amount and approval by an admin are set for car owners on the business rules page. Without an own rule, the general one applies: every Friday, automatically.
 - The car owner gets a notification in the app when the bank has confirmed the money.
 - Vans and cars never share a statement or a list for the bank, also when one person has both. The admin has a page for each.
-- Holding back a payout because of a report, as drawn, is not built yet.
+- An admin can hold the payouts of one owner, for example after a safety report (`V41`). Statements are still made, but no transfer is prepared, and one that is ready stays out of the list for the bank. What the bank already has cannot be held. The database refuses it too.
+- The owner is told that the payouts wait and that we will get in touch, but not the reason, because it could lead to the person who reported something. The reason is only for admins. Each hold stays on record.
 
 ### Following a car live (`V33`)
 
@@ -225,6 +235,14 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 - Vans and cars have their own tables, addresses and links. They share the code for the live connection, the timetable and the drawn map.
 - The app remembers the trip on the road in the phone, so it goes on after it was closed. The website shows the owner what the passengers see, but only the app sends the place.
 
+### Photos
+
+- They are the photos of the registration, so an owner sends nothing twice.
+- Everybody sees both sides and the inside of a car on sale. The front and the back show the number plate, so only a passenger who has paid sees the front, until the trip is over.
+- People who are logged in see the face of the owner, and others the initials. The photo must have been approved.
+- Passengers get a small copy that is drawn anew. It is turned upright and holds nothing of what the camera wrote into the file, such as the place.
+- One photo loads at a time, because many people pay for each megabyte.
+
 ### Safety (`V34`)
 
 - The first tap on the emergency button shows the numbers of the police and the ambulance. Calling, or the button below, alerts the team. Pressed again, it is the same emergency.
@@ -232,4 +250,4 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 - A traveller can name one emergency contact. This person gets an SMS with the car and the phone number of the traveller. If a passenger pressed the button, it also has a link to follow the car, which is made for this if there is none. SMS is pending until a provider is set up.
 - After a paid booking the passenger can report the owner, and the owner the passenger. Only the team sees who reported somebody. It also sees how many reports there are about that person.
 - People who blocked each other do not find, book or negotiate trips together. It works in both directions and nobody is told. Paid seats stay booked, and a block can be taken back.
-- Not built yet: suspending somebody from the page of a report, and holding back a payout.
+- Not built yet: suspending somebody from the page of a report.

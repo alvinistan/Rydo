@@ -728,6 +728,8 @@ erDiagram
   vehicles |o--o{ cs_check_history : "vehicle_id, owner_id"
   users ||--o{ cs_emergency_contacts : "user_id"
   cs_trips ||--o{ cs_locations : "trip_id"
+  cs_bookings ||--o{ cs_messages : "booking_id"
+  users ||--o{ cs_messages : "sender_id"
   users ||--o{ cs_model_requests : "user_id"
   cs_bookings ||--o{ cs_money_lines : "booking_id"
   owners ||--o{ cs_money_lines : "owner_id"
@@ -819,6 +821,13 @@ erDiagram
     timestamptz recorded_at PK
     geography_Point geo
     real accuracy_m
+  }
+  cs_messages {
+    bigint id PK
+    uuid booking_id FK
+    uuid sender_id FK
+    text text
+    timestamptz created_at
   }
   cs_model_requests {
     uuid id PK
@@ -1011,6 +1020,7 @@ erDiagram
   bookings |o--o{ payments : "booking_id"
   cs_bookings |o--o{ payments : "cs_booking_id"
   gateway_deposits |o--o{ payments : "gateway_deposit_id"
+  owners ||--o{ payout_holds : "owner_id"
   owner_bank_accounts ||--o{ payouts : "bank_account_id, owner_id"
   payout_files |o--o{ payouts : "file_id"
   settlements ||--o{ payouts : "settlement_id, owner_id"
@@ -1110,6 +1120,16 @@ erDiagram
     uuid created_by FK
     timestamptz created_at
     text service
+  }
+  payout_holds {
+    uuid id PK
+    uuid owner_id FK
+    text service
+    text reason
+    uuid placed_by FK
+    timestamptz placed_at
+    uuid released_by FK
+    timestamptz released_at
   }
   payout_runs {
     text service PK
