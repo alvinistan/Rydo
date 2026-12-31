@@ -891,10 +891,23 @@ refused("D9 percentages must add up to 100", errors.CheckViolation,
         ("INSERT INTO business_rules(rule_key,owner_id,value,effective) VALUES ('TRANSFER_DIFFERENCE',%s,'{\"method\":\"SHARE\",\"platformPercent\":60,\"firstCompanyPercent\":60}',tstzrange(now(),NULL))", own[z]))
 
 print("Tickets and tracking")
-t = engine_trip; b = engine_booking
+door, _, _ = published(300, "SEAT_ONLY", 11, 4800); b, _ = paid_booking(door, [1]); away, _ = paid_booking(door, [2])
 ticket = one(root, "INSERT INTO tickets(reference,booking_id,token_hash) VALUES ('K1',%s,'h') RETURNING id", b); root.commit()
+BOARD = "UPDATE tickets SET status='BOARDED',boarded_at=now() WHERE id=%s"
+MISSED = "UPDATE bookings SET status='NO_SHOW' WHERE id=%s"
+refused("K1 nobody boards before the trip starts", errors.CheckViolation, (BOARD, ticket))
+refused("K4 nobody is missing before the trip starts", errors.CheckViolation, (MISSED, away))
+root.execute("UPDATE trips SET status='IN_PROGRESS',actual_started_at=now() WHERE id=%s", (door,)); root.commit()
 r = race(20, lambda c, i: c.execute("UPDATE tickets SET status='BOARDED',boarded_at=now() WHERE id=%s AND status='ISSUED'", (ticket,)).rowcount)
 check("14 20 simultaneous scans of one ticket: one boards", r.count(1) == 1)
+refused("K4 who is on board did come", errors.CheckViolation, (MISSED, b))
+root.execute(MISSED, (away,)); root.execute("UPDATE bookings SET status='CONFIRMED' WHERE id=%s", (away,)); root.execute(MISSED, (away,)); root.commit()
+root.execute("UPDATE bookings SET status='COMPLETED' WHERE id=%s", (b,))
+root.execute("UPDATE trips SET status='COMPLETED',actual_completed_at=now() WHERE id=%s", (door,)); root.commit()
+refused("K4 after the trip this stays as it is", errors.CheckViolation, ("UPDATE bookings SET status='CONFIRMED' WHERE id=%s", away))
+refused("K4 after the trip a paid seat cannot become missing", errors.CheckViolation, (MISSED, b))
+refused("K3 a boarding cannot be taken back after the trip", errors.CheckViolation, ("UPDATE tickets SET status='ISSUED',boarded_at=NULL WHERE id=%s", ticket))
+t = engine_trip; b = engine_booking
 a = one(root, "SELECT id FROM trip_assignments WHERE trip_id=%s", t); root.commit()
 POINT = ("INSERT INTO driver_locations(assignment_id,recorded_at,geo) VALUES (%s,clock_timestamp(),ST_MakePoint(80,9)::geography)", a)
 refused("15 no tracking before the trip starts", errors.CheckViolation, POINT)

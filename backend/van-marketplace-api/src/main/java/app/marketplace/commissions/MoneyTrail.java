@@ -4,6 +4,7 @@ import app.marketplace.bookings.BookingCancelled;
 import app.marketplace.bookings.BookingConfirmed;
 import app.marketplace.bookings.BookingMoved;
 import app.marketplace.bookings.BookingsFinished;
+import app.marketplace.bookings.CashDropped;
 import app.marketplace.bookings.LastMoves;
 import app.marketplace.businessrules.BusinessRules;
 import app.marketplace.commissions.MoneyDto.Entry;
@@ -58,6 +59,8 @@ class MoneyTrail {
 
     /** @param cash what the company of the booking collects itself */
     record Sums(BigDecimal customer, BigDecimal commission, BigDecimal held, BigDecimal platform, BigDecimal cash) {}
+
+    private record Given(UUID ownerId, UUID moveId, UUID ruleId, BigDecimal transferred, BigDecimal platform) {}
 
     private record Row(
             UUID id, Instant createdAt, Entry entry, UUID ownerId, BigDecimal customerAmount, BigDecimal commissionAmount, BigDecimal providerNet,
@@ -120,6 +123,26 @@ class MoneyTrail {
         write(event.bookingId(), event.commissionRuleId(), "Booking cancelled", List.of(new NewLine(
                 event.ownerId(), Entry.REFUND, null, back.negate(), commission.subtract(sums.commission()), lessHeld.negate(), lessHeld, NOTHING,
                 sums.cash().negate())));
+    }
+
+    /** Nobody pays for this trip, so everything goes back to nothing, also a difference that was already given out. */
+    @EventListener
+    void on(CashDropped event) {
+        var sums = sums(event.bookingId());
+        var shares = jdbc.sql("""
+                SELECT owner_id, booking_transfer_id AS move_id, rule_id, sum(transferred_amount) AS transferred, sum(platform_amount) AS platform
+                FROM commissions WHERE booking_id = ? AND entry = 'DIFFERENCE_SHARE' GROUP BY 1, 2, 3
+                """).param(event.bookingId()).query(Given.class).list();
+        var lines = new ArrayList<NewLine>();
+        var given = NOTHING;
+        for (var share : shares) {
+            given = given.add(share.transferred()).add(share.platform());
+            lines.add(new NewLine(
+                    share.ownerId(), Entry.DIFFERENCE_SHARE, share.moveId(), NOTHING, NOTHING, share.transferred().negate(), NOTHING, share.platform().negate()));
+        }
+        lines.add(new NewLine(
+                event.ownerId(), Entry.REFUND, null, event.fare().negate(), sums.commission().negate(), sums.held().add(given), sums.held().negate(), NOTHING, sums.cash().negate()));
+        write(event.bookingId(), event.commissionRuleId(), shares.isEmpty() ? null : shares.getFirst().ruleId(), "Passenger did not come", lines);
     }
 
     /** The trip is over, so what was held can go to whoever the policy names. */

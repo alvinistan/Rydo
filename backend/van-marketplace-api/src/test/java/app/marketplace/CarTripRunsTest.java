@@ -3,6 +3,7 @@ package app.marketplace;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -28,7 +29,7 @@ class CarTripRunsTest extends CarBookingSteps {
 
         departs("30 minutes");
         check(ticket(passenger, first)).andExpect(status().isOk()).andExpect(jsonPath("$[0].presence").value("ON_BOARD")).andExpect(jsonPath("$[1].presence").value("ON_BOARD"))
-                .andExpect(jsonPath("$[2].presence").value("EXPECTED"));
+                .andExpect(jsonPath("$", hasSize(2)));
         check(ticket(passenger, first)).andExpect(jsonPath("$.code").value("TICKET_USED"));
         check("C1.nothing").andExpect(jsonPath("$.code").value("TICKET_WRONG"));
         run("start").andExpect(status().isOk()).andExpect(jsonPath("$.status").value("IN_PROGRESS")).andExpect(jsonPath("$.startedAt").exists());
@@ -58,6 +59,9 @@ class CarTripRunsTest extends CarBookingSteps {
         departs("30 minutes");
         board(owner, id).andExpect(status().isOk()).andExpect(jsonPath("$[0].presence").value("ON_BOARD"));
         board(owner, id).andExpect(jsonPath("$.code").value("TICKET_USED"));
+        as(passenger, delete(MINE + "/" + trip + "/bookings/" + id + "/board")).andExpect(status().isNotFound());
+        as(owner, delete(MINE + "/" + trip + "/bookings/" + id + "/board")).andExpect(status().isOk()).andExpect(jsonPath("$[0].presence").value("EXPECTED"));
+        board(owner, id).andExpect(status().isOk());
         board(owner, held(person("PASSENGER"), 2)).andExpect(jsonPath("$.code").value("TICKET_CANCELLED"));
     }
 
@@ -116,17 +120,13 @@ class CarTripRunsTest extends CarBookingSteps {
         refused("UPDATE cs_trips SET status = 'COMPLETED', completed_at = now() WHERE id = ?::uuid", trip, "still open");
         board(owner, id).andExpect(status().isOk());
         finish().andExpect(status().isOk());
-        refused("UPDATE cs_tickets SET status = 'BOARDED', boarded_at = now() WHERE booking_id = ?::uuid AND status = 'ISSUED'", id, null);
+        refused("UPDATE cs_tickets SET status = 'ISSUED', boarded_at = NULL WHERE booking_id = ?::uuid", id, "not valid for a trip now");
     }
 
     // ---- steps
 
     private void refused(String change, String id, String why) {
-        if (why == null) {
-            assertThat(jdbc.sql(change).param(id).update()).isZero();
-        } else {
-            assertThatThrownBy(() -> jdbc.sql(change).param(id).update()).hasMessageContaining(why);
-        }
+        assertThatThrownBy(() -> jdbc.sql(change).param(id).update()).hasMessageContaining(why);
     }
 
     /** Moves the trip, as if time had passed. */

@@ -1936,7 +1936,8 @@ export interface paths {
         put?: never;
         /** The passengers of this booking have got on, without scanning their ticket */
         post: operations["boardCarPassengers"];
-        delete?: never;
+        /** Take back a boarding by mistake */
+        delete: operations["unboardCarPassengers"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2070,7 +2071,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Check a scanned ticket. Its passengers have got on. From one hour before departure */
+        /** Check a scanned ticket. Answers with its passengers, who have got on. From one hour before departure */
         post: operations["checkCarTicket"];
         delete?: never;
         options?: never;
@@ -2300,6 +2301,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/driver/trips/{id}/boarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who is on board of an own trip of the driver */
+        get: operations["getDriverBoarding"];
+        put?: never;
+        /** Check a ticket at the door. A good one boards once, and every check is kept */
+        post: operations["boardTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/driver/trips/{id}/boarding/{ticket}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Take back a boarding by mistake, until the trip ends */
+        delete: operations["undoBoarding"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/driver/trips/{id}/cash": {
         parameters: {
             query?: never;
@@ -2329,6 +2365,23 @@ export interface paths {
         put?: never;
         /** Finish the trip. The company can then be paid for it */
         post: operations["completeDriverTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/driver/trips/{id}/missed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Nobody of this booking came. A ticket that is scanned later takes it back */
+        post: operations["markDriverMissed"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3111,6 +3164,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trips/{id}/boarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who is on board of a trip of the own company */
+        get: operations["getTripBoarding"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/trips/{id}/cancel": {
         parameters: {
             query?: never;
@@ -3157,6 +3227,23 @@ export interface paths {
         put?: never;
         /** Finish a trip instead of its driver. The company can then be paid for it */
         post: operations["completeTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/{id}/missed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Nobody of this booking came. After the trip only for a passenger who wanted to pay the driver */
+        post: operations["markTripMissed"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3688,6 +3775,42 @@ export interface components {
             /** Format: date-time */
             sentAt: string;
             status: string;
+        };
+        Boarding: {
+            /** @description Whether passengers can board now */
+            open: boolean;
+            seats: components["schemas"]["BoardingSeat"][];
+        };
+        BoardingAnswer: {
+            boarding: components["schemas"]["Boarding"];
+            /** @enum {string} */
+            result: "BOARDED" | "ALREADY_BOARDED" | "WRONG_TRIP" | "CANCELLED" | "UNKNOWN" | "UNDONE";
+            /** @description Only for a ticket of this trip */
+            seat?: components["schemas"]["BoardingSeat"];
+        };
+        BoardingInput: {
+            /**
+             * @description The camera, the number typed in, or a tap in the list
+             * @enum {string}
+             */
+            method: "SCAN" | "NUMBER" | "LIST";
+            /** @description The text of the QR code, or the number of the ticket */
+            ticket: string;
+        };
+        BoardingSeat: {
+            /**
+             * Format: date-time
+             * @description Empty until this ticket boards
+             */
+            boardedAt?: string;
+            booking: string;
+            /** @description The passenger pays the driver */
+            cash: boolean;
+            /** @description The driver or the company recorded that nobody came */
+            missed: boolean;
+            /** @description Empty for a whole van */
+            seat?: string;
+            ticket: string;
         };
         Booking: {
             /** Format: date-time */
@@ -5012,6 +5135,9 @@ export interface components {
             fullName: string;
             locale: string;
         };
+        MissedInput: {
+            booking: string;
+        };
         /** @description Cash of a finished trip that nobody has recorded */
         MissingCash: {
             booking: string;
@@ -5850,6 +5976,8 @@ export interface components {
             /** @description The price of this seat or van. Empty for a passenger who was moved here from another trip */
             fare?: number;
             fullName: string;
+            /** @description Nobody of this booking came */
+            missed: boolean;
             /**
              * @description The answer of a passenger who was moved here
              * @enum {string}
@@ -9170,6 +9298,29 @@ export interface operations {
             };
         };
     };
+    unboardCarPassengers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                booking: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTripPassenger"][];
+                };
+            };
+        };
+    };
     cancelCarTrip: {
         parameters: {
             query?: never;
@@ -9681,6 +9832,77 @@ export interface operations {
             };
         };
     };
+    getDriverBoarding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Boarding"];
+                };
+            };
+        };
+    };
+    boardTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BoardingInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BoardingAnswer"];
+                };
+            };
+        };
+    };
+    undoBoarding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                ticket: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Boarding"];
+                };
+            };
+        };
+    };
     getDriverTripCash: {
         parameters: {
             query?: never;
@@ -9747,6 +9969,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DriverTrip"];
+                };
+            };
+        };
+    };
+    markDriverMissed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MissedInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Boarding"];
                 };
             };
         };
@@ -11026,6 +11274,28 @@ export interface operations {
             };
         };
     };
+    getTripBoarding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Boarding"];
+                };
+            };
+        };
+    };
     cancelTrip: {
         parameters: {
             query?: never;
@@ -11118,6 +11388,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Trip"];
+                };
+            };
+        };
+    };
+    markTripMissed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MissedInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Boarding"];
                 };
             };
         };

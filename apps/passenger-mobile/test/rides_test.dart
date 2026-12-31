@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show CheckboxListTile, FilterChip, TextField, TimeOfDay;
 import 'package:mobile_core/mobile_core.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:passenger_mobile/main.dart';
 import 'package:passenger_mobile/rides/draft.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -221,6 +222,14 @@ class FakeBackend implements HttpClientAdapter {
       case ('POST', '/car-sharing/owner/trips/r1/bookings/b1/board'):
         presence = 'ON_BOARD';
         return (200, <Object?>[]);
+      case ('DELETE', '/car-sharing/owner/trips/r1/bookings/b1/board'):
+        presence = 'EXPECTED';
+        return (200, <Object?>[]);
+      case ('POST', '/car-sharing/owner/trips/r1/tickets'):
+        if (input['code'] != 'qr-text') return (404, {'code': 'TICKET_WRONG'});
+        if (presence == 'ON_BOARD') return (409, {'code': 'TICKET_USED'});
+        presence = 'ON_BOARD';
+        return _answer(RequestOptions(method: 'GET', path: '/api/v1/car-sharing/owner/trips/r1/passengers'));
       case ('GET', '/car-sharing/owner/earnings'):
         return (200, {
           'coming': 8100, 'earned': 2025,
@@ -731,7 +740,27 @@ void main() {
     leaves(const Duration(minutes: 30));
     await open(tester, '/share/trips/r1');
     await tap(tester, find.text('Priya Kumar has got on').first);
-    expect(find.text('In the car'), findsWidgets);
+    expect(find.text('On board'), findsWidgets);
+    await tap(tester, find.text('Not on board after all').first);
+    expect(find.text('On board'), findsNothing);
+
+    await tap(tester, find.text('Scan ticket'));
+    Future<void> see(String code) async {
+      tester.widget<MobileScanner>(find.byType(MobileScanner)).onDetect!(BarcodeCapture(barcodes: [Barcode(rawValue: code)]));
+      await tester.pumpAndSettle();
+    }
+
+    await see('something else');
+    expect(find.text('This is not a ticket for this trip.'), findsOneWidget);
+    await tap(tester, find.text('Scan again'));
+    await see('qr-text');
+    expect(find.text('Seat 1: Priya Kumar'), findsOneWidget);
+    expect(find.text('Seat 2: Priya Kumar'), findsOneWidget);
+    await tap(tester, find.text('Scan the next ticket'));
+    await see('qr-text');
+    expect(find.text('This ticket has already been checked.'), findsOneWidget);
+    await tap(tester, find.text('Back to the list'));
+    expect(find.text('On board'), findsWidgets);
     await tap(tester, find.text('Start this trip'));
     await tap(tester, find.text('Yes'));
     expect(find.text('Who did not come?'), findsNothing);
@@ -797,6 +826,8 @@ void main() {
         await open(tester, '/share/trips/r1', language: language);
         expect(tester.takeException(), isNull, reason: '$language $status');
       }
+      await open(tester, '/share/trips/r1/scan', language: language);
+      expect(tester.takeException(), isNull, reason: '$language scan');
       ride
         ..clear()
         ..addAll(before);

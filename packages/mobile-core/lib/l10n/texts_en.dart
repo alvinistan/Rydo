@@ -1568,6 +1568,99 @@ class TextsEn extends Texts {
   String get earnCashOpen => 'Cash not recorded yet';
 
   @override
+  String get boardAboard => 'On board';
+
+  @override
+  String get boardWaiting => 'Waiting';
+
+  @override
+  String get boardMissed => 'Did not come';
+
+  @override
+  String boardCount(String count, String total) {
+    return '$count of $total on board';
+  }
+
+  @override
+  String get boardScan => 'Scan ticket';
+
+  @override
+  String get boardHold => 'Hold the passenger’s code inside the frame';
+
+  @override
+  String get boardType => 'Type the ticket number instead';
+
+  @override
+  String get boardNumber => 'Ticket number';
+
+  @override
+  String get boardCheck => 'Check the ticket';
+
+  @override
+  String get boardCamera =>
+      'The camera cannot be used. Allow it in the settings of the phone, or type the number.';
+
+  @override
+  String get boardLater => 'You can check tickets once the trip has started.';
+
+  @override
+  String boardOff(String place) {
+    return 'Gets off at $place.';
+  }
+
+  @override
+  String get boardPaid => 'Fare paid online.';
+
+  @override
+  String get boardCash => 'Pays you in cash.';
+
+  @override
+  String get boardNext => 'Scan the next ticket';
+
+  @override
+  String get boardBack => 'Back to the list';
+
+  @override
+  String get boardNo => 'Do not board';
+
+  @override
+  String boardUsed(String time) {
+    return 'This ticket was already used at $time. Ask the passenger to open their own ticket.';
+  }
+
+  @override
+  String get boardOther => 'This ticket is for another trip.';
+
+  @override
+  String get boardEnded =>
+      'This ticket is no longer valid. Ask the passenger to open the ticket in the app again.';
+
+  @override
+  String get boardUnknown => 'This is not one of our tickets.';
+
+  @override
+  String get boardAgain => 'Scan again';
+
+  @override
+  String get boardSomeone => 'A passenger did not come';
+
+  @override
+  String get boardWho => 'Who did not come?';
+
+  @override
+  String get boardMissedHelp =>
+      'The passenger gets a message. Who has paid gets nothing back. Who wanted to pay in cash pays nothing, and the company earns nothing for it.';
+
+  @override
+  String get boardNoneLeft => 'Everybody is on board.';
+
+  @override
+  String get errorOnBoard => 'Somebody of this booking is already on board.';
+
+  @override
+  String get errorCashTaken => 'Cash was already taken from this passenger.';
+
+  @override
   String get fileOpen => 'Open full size';
 
   @override
@@ -3012,6 +3105,9 @@ class TextsEn extends Texts {
       'If the commission is more than the card money, the rest is taken from your next payout.';
 
   @override
+  String get boardMissedYes => 'Yes, this passenger did not come';
+
+  @override
   String get shareCar => 'Share your car';
 
   @override
@@ -3797,16 +3893,7 @@ class TextsEn extends Texts {
   }
 
   @override
-  String get rideOnBoard => 'In the car';
-
-  @override
   String get rideTravelled => 'Travelled';
-
-  @override
-  String get rideAbsent => 'Did not come';
-
-  @override
-  String get rideAbsentAsk => 'Who did not come?';
 
   @override
   String get rideAbsentHelp =>
@@ -3834,4 +3921,11 @@ class TextsEn extends Texts {
   @override
   String get errorBoarding =>
       'Tickets can be checked from one hour before departure until the trip is finished.';
+
+  @override
+  String get rideUndo => 'Not on board after all';
+
+  @override
+  String get rideCamera =>
+      'The camera cannot be used. Allow it in the settings of the phone, or mark the passenger by name.';
 }

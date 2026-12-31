@@ -46,6 +46,12 @@ class _RidePeopleState extends ConsumerState<RidePeople> with Saving {
           children: [
             Text(texts.rideSold('${ride.bookedSeats}', '${ride.seats}'), style: const TextStyle(fontWeight: FontWeight.w600)),
             if (ride.heldSeats > 0) Note(texts.ridePaying('${ride.heldSeats}')),
+            if (running)
+              FilledButton.icon(
+                onPressed: () => context.push('/share/trips/${ride.id}/scan'),
+                icon: const Icon(Icons.qr_code_scanner),
+                label: Text(texts.boardScan),
+              ),
             Loaded(
               people,
               retry: () => ref.invalidate(provider),
@@ -84,15 +90,20 @@ class _RidePeopleState extends ConsumerState<RidePeople> with Saving {
         Line('${texts.seatOne(person.seat)}, ${person.booking}', person.fullName),
         if (person.phone case final phone?) SelectableText(phone),
         Note('${stop(person.pickup)} → ${stop(person.dropoff)}'),
+        if (running && person.presence == CarTripPassengerPresence.onBoard)
+          TextButton(
+            onPressed: busy ? null : () => run(() => ref.read(apiProvider).carSharingBookings.unboardCarPassengers(id: widget.ride.id, booking: person.bookingId)),
+            child: Text(texts.rideUndo, textAlign: TextAlign.center),
+          ),
         switch (person.presence) {
           CarTripPassengerPresence.expected when running => OutlinedButton(
             onPressed: busy ? null : () => run(() => ref.read(apiProvider).carSharingBookings.boardCarPassengers(id: widget.ride.id, booking: person.bookingId)),
             child: Text(texts.rideBoardWho(person.fullName), textAlign: TextAlign.center),
           ),
           CarTripPassengerPresence.expected => const SizedBox.shrink(),
-          CarTripPassengerPresence.onBoard => _state(texts.rideOnBoard, AppColors.greenText),
+          CarTripPassengerPresence.onBoard => _state(texts.boardAboard, AppColors.greenText),
           CarTripPassengerPresence.travelled => _state(texts.rideTravelled, AppColors.muted),
-          CarTripPassengerPresence.absent => _state(texts.rideAbsent, AppColors.danger),
+          CarTripPassengerPresence.absent => _state(texts.boardMissed, AppColors.danger),
         },
       ],
     );
@@ -127,7 +138,7 @@ class _RidePeopleState extends ConsumerState<RidePeople> with Saving {
       title: texts.rideRun,
       children: [
         if (missing.isNotEmpty) ...[
-          Text(texts.rideAbsentAsk, style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text(texts.boardWho, style: const TextStyle(fontWeight: FontWeight.w600)),
           Note(texts.rideAbsentHelp),
         ],
         for (final MapEntry(key: booking, value: names) in missing.entries)

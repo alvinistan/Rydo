@@ -865,6 +865,58 @@
   "errorCashMuch": "That is more than this passenger still has to pay.",
   "earnCash": "Cash you already have",
   "earnCashOpen": "Cash not recorded yet",
+  "boardAboard": "On board",
+  "boardWaiting": "Waiting",
+  "boardMissed": "Did not come",
+  "boardCount": "{count} of {total} on board",
+  "@boardCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "boardScan": "Scan ticket",
+  "boardHold": "Hold the passenger’s code inside the frame",
+  "boardType": "Type the ticket number instead",
+  "boardNumber": "Ticket number",
+  "boardCheck": "Check the ticket",
+  "boardCamera": "The camera cannot be used. Allow it in the settings of the phone, or type the number.",
+  "boardLater": "You can check tickets once the trip has started.",
+  "boardOff": "Gets off at {place}.",
+  "@boardOff": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "boardPaid": "Fare paid online.",
+  "boardCash": "Pays you in cash.",
+  "boardNext": "Scan the next ticket",
+  "boardBack": "Back to the list",
+  "boardNo": "Do not board",
+  "boardUsed": "This ticket was already used at {time}. Ask the passenger to open their own ticket.",
+  "@boardUsed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "boardOther": "This ticket is for another trip.",
+  "boardEnded": "This ticket is no longer valid. Ask the passenger to open the ticket in the app again.",
+  "boardUnknown": "This is not one of our tickets.",
+  "boardAgain": "Scan again",
+  "boardSomeone": "A passenger did not come",
+  "boardWho": "Who did not come?",
+  "boardMissedHelp": "The passenger gets a message. Who has paid gets nothing back. Who wanted to pay in cash pays nothing, and the company earns nothing for it.",
+  "boardNoneLeft": "Everybody is on board.",
+  "errorOnBoard": "Somebody of this booking is already on board.",
+  "errorCashTaken": "Cash was already taken from this passenger.",
   "fileOpen": "Open full size",
   "fileFailed": "The file cannot be shown.",
   "ownDashboard": "Dashboard",
@@ -1696,6 +1748,7 @@
   "cashRecord": "Record cash",
   "cashRecordHelp": "Your driver records cash in the driver app. Record it here only if that was not possible.",
   "cashShort": "If the commission is more than the card money, the rest is taken from your next payout.",
+  "boardMissedYes": "Yes, this passenger did not come",
   "shareCar": "Share your car",
   "shareTitle": "Going that way anyway? Share your car.",
   "shareNeeds": "What you need",
@@ -2161,10 +2214,7 @@
       }
     }
   },
-  "rideOnBoard": "In the car",
   "rideTravelled": "Travelled",
-  "rideAbsent": "Did not come",
-  "rideAbsentAsk": "Who did not come?",
   "rideAbsentHelp": "Mark nobody if everybody came. Whoever did not come gets no money back.",
   "rideStartSure": "Start the trip now? Nobody can book or cancel after that.",
   "rideDone": "Trip finished",
@@ -2172,5 +2222,7 @@
   "errorTicketUsed": "This ticket has already been checked.",
   "errorTicketWrong": "This is not a ticket for this trip.",
   "errorTicketCancelled": "This booking was cancelled.",
-  "errorBoarding": "Tickets can be checked from one hour before departure until the trip is finished."
+  "errorBoarding": "Tickets can be checked from one hour before departure until the trip is finished.",
+  "rideUndo": "Not on board after all",
+  "rideCamera": "The camera cannot be used. Allow it in the settings of the phone, or mark the passenger by name."
 }

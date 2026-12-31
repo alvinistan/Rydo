@@ -28,7 +28,11 @@ test("an owner marks who gets on, starts and finishes the trip", async ({ page: 
   departs("30 minutes");
   await owner.reload();
   await owner.getByRole("button", { name: "Priya Selvan has got on" }).first().click();
-  await expect(owner.getByText("In the car")).toBeVisible();
+  await expect(owner.getByText("On board", { exact: true })).toBeVisible();
+  await owner.getByRole("button", { name: "Not on board after all" }).click();
+  await expect(owner.getByText("On board", { exact: true })).toHaveCount(0);
+  await owner.getByRole("button", { name: "Priya Selvan has got on" }).first().click();
+  await expect(owner.getByText("On board", { exact: true })).toBeVisible();
   await owner.getByRole("button", { name: "Start this trip" }).click();
   await owner.getByRole("button", { name: "Yes" }).click();
   await expect(owner.getByText("On the road", { exact: true })).toBeVisible();

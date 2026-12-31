@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
+import 'boarding.dart';
 import 'cash.dart';
 import 'earnings.dart';
 import 'papers_card.dart';
@@ -21,6 +22,8 @@ final app = MobileApp(
     GoRoute(path: '/earnings/:id', builder: (_, state) => PayoutScreen(state.pathParameters['id']!)),
     GoRoute(path: '/trips/:id', builder: (_, state) => TripScreen(state.pathParameters['id']!)),
     GoRoute(path: '/trips/:id/passengers', builder: (_, state) => PassengersScreen(state.pathParameters['id']!)),
+    GoRoute(path: '/trips/:id/scan', builder: (_, state) => ScanScreen(state.pathParameters['id']!)),
+    GoRoute(path: '/trips/:id/missed', builder: (_, state) => MissedScreen(state.pathParameters['id']!)),
     GoRoute(path: '/trips/:id/cash', builder: (_, state) => CashScreen(state.pathParameters['id']!)),
     GoRoute(
       path: '/trips/:id/cash/:booking',

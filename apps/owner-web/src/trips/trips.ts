@@ -45,6 +45,8 @@ export const driverProblems = {
 } as const satisfies Record<NonNullable<DriverChoice["problem"]>, MessageKey>;
 
 export const tripErrors = {
+  ALREADY_ON_BOARD: "errorOnBoard",
+  CASH_WAS_TAKEN: "errorCashTaken",
   VEHICLE_BUSY: "errorTripVanBusy",
   DRIVER_BUSY: "errorTripDriverBusy",
   DRIVER_CANNOT_DRIVE: "errorTripDriver",

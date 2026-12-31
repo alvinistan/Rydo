@@ -213,6 +213,48 @@ class CarSharingBookingsClient {
         .toList();
   }
 
+  /// Take back a boarding by mistake
+  Future<List<models.CarTripPassenger>> unboardCarPassengers({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required String booking,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(booking))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/car-sharing/owner/trips/" +
+          Uri.encodeComponent(id) +
+          "/bookings/" +
+          Uri.encodeComponent(booking) +
+          "/board",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map(
+          (item) =>
+              models.CarTripPassenger.fromJson(item as Map<String, Object?>),
+        )
+        .toList();
+  }
+
   /// Who has paid for a seat on my trip
   Future<List<models.CarTripPassenger>> listCarTripPassengers({
     Map<String, Object?> extra = const {
@@ -249,7 +291,7 @@ class CarSharingBookingsClient {
         .toList();
   }
 
-  /// Check a scanned ticket. Its passengers have got on. From one hour before departure
+  /// Check a scanned ticket. Answers with its passengers, who have got on. From one hour before departure
   Future<List<models.CarTripPassenger>> checkCarTicket({
     Map<String, Object?> extra = const {
       "openapi.servers": [

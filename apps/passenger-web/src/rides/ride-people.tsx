@@ -12,9 +12,9 @@ import { useRidePeople } from "./use-rides";
 type Person = components["schemas"]["CarTripPassenger"];
 
 const presence = {
-  ON_BOARD: { text: "rideOnBoard", tone: "good" },
+  ON_BOARD: { text: "boardAboard", tone: "good" },
   TRAVELLED: { text: "rideTravelled", tone: "plain" },
-  ABSENT: { text: "rideAbsent", tone: "bad" },
+  ABSENT: { text: "boardMissed", tone: "bad" },
 } as const satisfies Partial<Record<Person["presence"], { text: MessageKey; tone: string }>>;
 
 /** Who has paid for a seat. On the day of the trip the owner marks who gets on, starts and finishes. */
@@ -23,12 +23,14 @@ export function People({ ride }: { ride: Ride }) {
   const { data, error, refetch } = useRidePeople(ride.id);
   const running = isRunning(ride, new Date());
   const board = useChange((booking: string) => api.POST("/api/v1/car-sharing/owner/trips/{id}/bookings/{booking}/board", { params: { path: { id: ride.id, booking } } }));
+  const undo = useChange((booking: string) => api.DELETE("/api/v1/car-sharing/owner/trips/{id}/bookings/{booking}/board", { params: { path: { id: ride.id, booking } } }));
+  const busy = board.isPending || undo.isPending;
   return (
     <>
       <Panel title={t("ridePeople")}>
         <p className="font-semibold">{t("rideSold", { booked: ride.bookedSeats, count: ride.seats })}</p>
         {ride.heldSeats > 0 && <p className="text-muted">{t("ridePaying", { count: ride.heldSeats })}</p>}
-        <Failure error={board.error} own={rideErrors} />
+        <Failure error={board.error ?? undo.error} own={rideErrors} />
         {data ? (
           <ul className="flex flex-col">
             {data.map((person) => (
@@ -38,11 +40,16 @@ export function People({ ride }: { ride: Ride }) {
                     variant="outline"
                     className="self-start"
                     aria-label={t("rideBoardWho", { name: person.fullName })}
-                    disabled={board.isPending}
+                    disabled={busy}
                     onClick={() => board.mutate(person.bookingId)}
                   >
                     {t("rideBoard")}
                   </Button>
+                )}
+                {running && person.presence === "ON_BOARD" && (
+                  <button type="button" className="min-h-11 self-start font-semibold text-blue-dark underline" disabled={busy} onClick={() => undo.mutate(person.bookingId)}>
+                    {t("rideUndo")}
+                  </button>
                 )}
               </PersonRow>
             ))}
@@ -114,7 +121,7 @@ function Run({ ride, people }: { ride: Ride; people: Person[] }) {
     <Panel title={t("rideRun")}>
       {missing.length > 0 && (
         <fieldset className="flex flex-col gap-2">
-          <legend className="font-semibold">{t("rideAbsentAsk")}</legend>
+          <legend className="font-semibold">{t("boardWho")}</legend>
           <p className="text-muted">{t("rideAbsentHelp")}</p>
           {missing.map((booking) => (
             <Tick

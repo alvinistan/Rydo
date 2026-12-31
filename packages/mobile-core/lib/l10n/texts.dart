@@ -2874,6 +2874,174 @@ abstract class Texts {
   /// **'Cash not recorded yet'**
   String get earnCashOpen;
 
+  /// No description provided for @boardAboard.
+  ///
+  /// In en, this message translates to:
+  /// **'On board'**
+  String get boardAboard;
+
+  /// No description provided for @boardWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get boardWaiting;
+
+  /// No description provided for @boardMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not come'**
+  String get boardMissed;
+
+  /// No description provided for @boardCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} on board'**
+  String boardCount(String count, String total);
+
+  /// No description provided for @boardScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan ticket'**
+  String get boardScan;
+
+  /// No description provided for @boardHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the passenger’s code inside the frame'**
+  String get boardHold;
+
+  /// No description provided for @boardType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the ticket number instead'**
+  String get boardType;
+
+  /// No description provided for @boardNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket number'**
+  String get boardNumber;
+
+  /// No description provided for @boardCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the ticket'**
+  String get boardCheck;
+
+  /// No description provided for @boardCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera cannot be used. Allow it in the settings of the phone, or type the number.'**
+  String get boardCamera;
+
+  /// No description provided for @boardLater.
+  ///
+  /// In en, this message translates to:
+  /// **'You can check tickets once the trip has started.'**
+  String get boardLater;
+
+  /// No description provided for @boardOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Gets off at {place}.'**
+  String boardOff(String place);
+
+  /// No description provided for @boardPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Fare paid online.'**
+  String get boardPaid;
+
+  /// No description provided for @boardCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Pays you in cash.'**
+  String get boardCash;
+
+  /// No description provided for @boardNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the next ticket'**
+  String get boardNext;
+
+  /// No description provided for @boardBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the list'**
+  String get boardBack;
+
+  /// No description provided for @boardNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not board'**
+  String get boardNo;
+
+  /// No description provided for @boardUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This ticket was already used at {time}. Ask the passenger to open their own ticket.'**
+  String boardUsed(String time);
+
+  /// No description provided for @boardOther.
+  ///
+  /// In en, this message translates to:
+  /// **'This ticket is for another trip.'**
+  String get boardOther;
+
+  /// No description provided for @boardEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'This ticket is no longer valid. Ask the passenger to open the ticket in the app again.'**
+  String get boardEnded;
+
+  /// No description provided for @boardUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not one of our tickets.'**
+  String get boardUnknown;
+
+  /// No description provided for @boardAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan again'**
+  String get boardAgain;
+
+  /// No description provided for @boardSomeone.
+  ///
+  /// In en, this message translates to:
+  /// **'A passenger did not come'**
+  String get boardSomeone;
+
+  /// No description provided for @boardWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Who did not come?'**
+  String get boardWho;
+
+  /// No description provided for @boardMissedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The passenger gets a message. Who has paid gets nothing back. Who wanted to pay in cash pays nothing, and the company earns nothing for it.'**
+  String get boardMissedHelp;
+
+  /// No description provided for @boardNoneLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Everybody is on board.'**
+  String get boardNoneLeft;
+
+  /// No description provided for @errorOnBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Somebody of this booking is already on board.'**
+  String get errorOnBoard;
+
+  /// No description provided for @errorCashTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash was already taken from this passenger.'**
+  String get errorCashTaken;
+
   /// No description provided for @fileOpen.
   ///
   /// In en, this message translates to:
@@ -5448,6 +5616,12 @@ abstract class Texts {
   /// **'If the commission is more than the card money, the rest is taken from your next payout.'**
   String get cashShort;
 
+  /// No description provided for @boardMissedYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, this passenger did not come'**
+  String get boardMissedYes;
+
   /// No description provided for @shareCar.
   ///
   /// In en, this message translates to:
@@ -6822,29 +6996,11 @@ abstract class Texts {
   /// **'{name} has got on'**
   String rideBoardWho(String name);
 
-  /// No description provided for @rideOnBoard.
-  ///
-  /// In en, this message translates to:
-  /// **'In the car'**
-  String get rideOnBoard;
-
   /// No description provided for @rideTravelled.
   ///
   /// In en, this message translates to:
   /// **'Travelled'**
   String get rideTravelled;
-
-  /// No description provided for @rideAbsent.
-  ///
-  /// In en, this message translates to:
-  /// **'Did not come'**
-  String get rideAbsent;
-
-  /// No description provided for @rideAbsentAsk.
-  ///
-  /// In en, this message translates to:
-  /// **'Who did not come?'**
-  String get rideAbsentAsk;
 
   /// No description provided for @rideAbsentHelp.
   ///
@@ -6893,6 +7049,18 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Tickets can be checked from one hour before departure until the trip is finished.'**
   String get errorBoarding;
+
+  /// No description provided for @rideUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on board after all'**
+  String get rideUndo;
+
+  /// No description provided for @rideCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera cannot be used. Allow it in the settings of the phone, or mark the passenger by name.'**
+  String get rideCamera;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

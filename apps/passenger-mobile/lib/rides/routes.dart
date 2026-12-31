@@ -11,6 +11,7 @@ import 'offer_screens.dart';
 import 'price_screens.dart';
 import 'refund_screens.dart';
 import 'ride_screen.dart';
+import 'scan_screen.dart';
 import 'weekly_screen.dart';
 
 GoRoute _own(String path, Widget Function(String id) screen) => GoRoute(
@@ -39,6 +40,7 @@ final rideRoutes = [
   // Before the one with an id.
   _own('/share/trips/new', (_) => const RideFormScreen()),
   _own('/share/trips/:id', RideScreen.new),
+  _own('/share/trips/:id/scan', ScanTicketScreen.new),
   _own('/share/offers', (_) => const PriceOffersScreen(owner: true)),
   _own('/share/offers/:id', (id) => PriceOfferScreen(id, owner: true)),
   _own('/share/earnings', (_) => const EarningsScreen()),

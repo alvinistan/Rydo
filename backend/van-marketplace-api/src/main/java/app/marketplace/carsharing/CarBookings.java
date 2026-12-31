@@ -343,7 +343,19 @@ class CarBookings implements CarBookingPayments {
             throw new ApiException(HttpStatus.CONFLICT, "TICKET_USED", "This ticket has already been checked.");
         }
         jdbc.sql("UPDATE cs_tickets SET status = 'BOARDED', boarded_at = now() WHERE id = ?").param(ticket.id()).update();
-        return passengers(trip.id());
+        return ofBooking(trip, bookingId);
+    }
+
+    /** Takes back a boarding by mistake, until the trip is finished. */
+    List<TripPassenger> unboard(UUID tripId, UUID bookingId) {
+        var trip = boarding(tripId);
+        find(bookingId, " FOR UPDATE OF b").filter(found -> found.tripId().equals(trip.id())).orElseThrow(CarBookings::notFound);
+        jdbc.sql("UPDATE cs_tickets SET status = 'ISSUED', boarded_at = NULL WHERE booking_id = ? AND status = 'BOARDED'").param(bookingId).update();
+        return ofBooking(trip, bookingId);
+    }
+
+    private List<TripPassenger> ofBooking(Trip trip, UUID bookingId) {
+        return passengers(trip.id()).stream().filter(person -> person.bookingId().equals(bookingId)).toList();
     }
 
     private Trip boarding(UUID tripId) {

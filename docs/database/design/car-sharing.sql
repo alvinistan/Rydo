@@ -658,13 +658,13 @@ ALTER TABLE cs_trips ADD CONSTRAINT cs_trip_times_follow_status CHECK (
 
 CREATE FUNCTION cs_check_boarding() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-  IF OLD.status <> 'ISSUED' OR NOT EXISTS (SELECT 1 FROM cs_bookings b JOIN cs_trips t ON t.id = b.trip_id
+  IF (OLD.status, NEW.status) NOT IN (('ISSUED','BOARDED'),('BOARDED','ISSUED')) OR NOT EXISTS (SELECT 1 FROM cs_bookings b JOIN cs_trips t ON t.id = b.trip_id
       WHERE b.id = NEW.booking_id AND b.status = 'CONFIRMED' AND t.status IN ('PUBLISHED','IN_PROGRESS')) THEN
     RAISE EXCEPTION 'this ticket is not valid for a trip now' USING ERRCODE = 'check_violation';
   END IF;
   RETURN NEW;
 END $$;
-CREATE TRIGGER cs_boarding_allowed BEFORE UPDATE ON cs_tickets FOR EACH ROW WHEN (NEW.status = 'BOARDED' AND OLD.status <> 'BOARDED')
+CREATE TRIGGER cs_boarding_allowed BEFORE UPDATE ON cs_tickets FOR EACH ROW WHEN (NEW.status <> OLD.status AND 'BOARDED' IN (OLD.status, NEW.status))
   EXECUTE FUNCTION cs_check_boarding();
 
 -- Whoever has got on has travelled.

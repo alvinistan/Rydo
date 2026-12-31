@@ -228,10 +228,7 @@
   "rideRunHelp": "Mark who gets on. Then start the trip. You are paid only for a trip that you have finished.",
   "rideBoard": "Has got on",
   "rideBoardWho": "{name} has got on",
-  "rideOnBoard": "In the car",
   "rideTravelled": "Travelled",
-  "rideAbsent": "Did not come",
-  "rideAbsentAsk": "Who did not come?",
   "rideAbsentHelp": "Mark nobody if everybody came. Whoever did not come gets no money back.",
   "rideStartSure": "Start the trip now? Nobody can book or cancel after that.",
   "rideDone": "Trip finished",
@@ -239,5 +236,7 @@
   "errorTicketUsed": "This ticket has already been checked.",
   "errorTicketWrong": "This is not a ticket for this trip.",
   "errorTicketCancelled": "This booking was cancelled.",
-  "errorBoarding": "Tickets can be checked from one hour before departure until the trip is finished."
+  "errorBoarding": "Tickets can be checked from one hour before departure until the trip is finished.",
+  "rideUndo": "Not on board after all",
+  "rideCamera": "The camera cannot be used. Allow it in the settings of the phone, or mark the passenger by name."
 }

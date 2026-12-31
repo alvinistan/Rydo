@@ -13,6 +13,7 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -68,7 +69,7 @@ class CarBookingController {
     }
 
     @PostMapping("/owner/trips/{id}/tickets")
-    @Operation(operationId = "checkCarTicket", summary = "Check a scanned ticket. Its passengers have got on. From one hour before departure")
+    @Operation(operationId = "checkCarTicket", summary = "Check a scanned ticket. Answers with its passengers, who have got on. From one hour before departure")
     List<TripPassenger> checkTicket(@PathVariable UUID id, @Valid @RequestBody TicketInput input) {
         return bookings.checkTicket(id, input.code());
     }
@@ -77,6 +78,12 @@ class CarBookingController {
     @Operation(operationId = "boardCarPassengers", summary = "The passengers of this booking have got on, without scanning their ticket")
     List<TripPassenger> board(@PathVariable UUID id, @PathVariable UUID booking) {
         return bookings.board(id, booking);
+    }
+
+    @DeleteMapping("/owner/trips/{id}/bookings/{booking}/board")
+    @Operation(operationId = "unboardCarPassengers", summary = "Take back a boarding by mistake")
+    List<TripPassenger> unboard(@PathVariable UUID id, @PathVariable UUID booking) {
+        return bookings.unboard(id, booking);
     }
 
     @GetMapping("/owner/earnings")

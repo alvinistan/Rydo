@@ -126,7 +126,7 @@ All under `/api/v1/car-sharing`, for admins under `/api/v1/admin/car-sharing`. O
 | Owner | `GET /owner`, `POST /owner/submit`, `PUT /emergency-contact`, `POST /cars/{vehicleId}/submit` (built). The person, licence, bank account and car use the endpoints of companies, drivers and vehicles |
 | Owner | `GET` and `POST /owner/trips`, `GET` and `PUT /owner/trips/{id}`, `POST /owner/trips/{id}/publish`, `/unpublish`, `/cancel`, `PUT /owner/trips/{id}/price`, `/seats`, `/passengers`, `GET /owner/trip-choices` (built) |
 | Owner | `GET` and `POST /owner/plans`, `GET` and `PUT /owner/plans/{id}`, `POST /owner/plans/{id}/end` (built) |
-| Owner | `POST /owner/trips/{id}/start`, `/complete`, `/positions`, `/scan`, `/owner/payouts` |
+| Owner | `POST /owner/trips/{id}/start`, `/complete`, `/tickets`, `/bookings/{booking}/board` (built), `/positions`, `/owner/payouts` |
 | Owner | `GET /owner/earnings` (built) |
 | Admin | `/opening`, `/approvals` and `/approvals/{id}/end`, `/owners` and `/cars` with `/{id}` and `/{id}/decision` (built), `/trips`, `/bookings`, `/offers`, `/reports`, `/sos` |
 | Admin | Prices and commission use the shared business rules page (built). Refunds and payouts use the shared admin endpoints with the service as a filter |
@@ -143,7 +143,7 @@ Live positions reach passengers over the shared WebSocket.
 | 4 Seats and booking | Seat hold, booking, tickets, expiry | Passenger and owner | **Done** with a test payment, website and Android app |
 | 5 Negotiation and prices | Offers, answers, history | Passenger and owner | **Done**, website and Android app |
 | 6 Payment and payouts | Real payments, refunds, earnings, statements | All | Cancelling, refunds, commission and earnings are **done** in test mode. Payouts follow the payouts of the vans. Real payments need a payment company |
-| 7 Maps and tracking | Live position, family link, SOS | Passenger and owner | After main phase 14 |
+| 7 Maps and tracking | Live position, family link, SOS | Passenger and owner | Starting, checking tickets and finishing are **done**. The rest after main phase 14 |
 | 8 Dashboards | Earnings, reviews, history | Passenger and owner | After phases 5 to 7 |
 | 9 Admin | Everything in section 12 of the requirements | Admin | Grows with each phase, completed here |
 | 10 Testing, security, deployment | Load, security, all scenarios | All | With main phases 16 and 17 |
@@ -152,14 +152,13 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 
 ### Left out of phase 4 on purpose
 
-- Tickets are issued but not scanned yet. That comes with starting a trip (phase 7).
 - The owner and the passenger see each other's phone number after payment. There is no chat, and nobody can block another person yet.
 
 ### Left out of phase 3 on purpose
 
 - Passengers cannot ask for another pickup place yet. The longest detour is stored, but nothing uses it.
 - No photos of the owner and the car, no owner page with reviews, no overview of the cheapest price of each day.
-- Starting and finishing a trip comes with tracking (phase 7), a list of trips for admins with phase 9.
+- A list of trips for admins comes with phase 9.
 
 ### How price offers work
 
@@ -177,4 +176,13 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 - When the owner cancels a trip, everybody gets everything back. The owner has to confirm this when seats are paid.
 - The commission applies only to the part of the fare that the passenger does not get back.
 - The seats are on sale again at once. The other side gets an SMS, once a provider is set up.
-- Earnings are shown for each trip. They are paid out only after the trip, which needs starting and finishing a trip (phase 7).
+- Earnings are shown for each trip. They can be paid out only after the owner has finished the trip.
+
+### The day of the trip (`V28`)
+
+- Tickets can be checked from one hour before departure until the trip is finished, with the camera in the Android app or by name. One ticket is for all seats of a booking. A mistake can be taken back.
+- The owner starts the trip from one hour before departure, when somebody has paid. From then on nobody can book or cancel, and whoever is still paying gets the money back.
+- The owner finishes it after the departure and says who did not come. They get nothing back, the same as after a departure. Everybody else counts as having travelled, also without a checked ticket.
+- Passengers get an SMS when the car starts and when the trip is finished, once a provider is set up.
+- `CarTripCompleted` is published when a trip is finished. The payouts to car owners will start from it.
+- A trip that the owner forgot to finish stays at the top of the list with a reminder.

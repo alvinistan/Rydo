@@ -1562,6 +1562,99 @@ class TextsSi extends Texts {
   String get earnCashOpen => 'මුදල් තවම සටහන් කර නැත';
 
   @override
+  String get boardAboard => 'නැගී ඇත';
+
+  @override
+  String get boardWaiting => 'බලා සිටී';
+
+  @override
+  String get boardMissed => 'පැමිණියේ නැත';
+
+  @override
+  String boardCount(String count, String total) {
+    return '$total දෙනෙකුගෙන් $count දෙනෙක් නැගී ඇත';
+  }
+
+  @override
+  String get boardScan => 'ටිකට් පත ස්කෑන් කරන්න';
+
+  @override
+  String get boardHold => 'මගියාගේ කේතය රාමුව තුළ තබන්න';
+
+  @override
+  String get boardType => 'ඒ වෙනුවට ටිකට් අංකය ටයිප් කරන්න';
+
+  @override
+  String get boardNumber => 'ටිකට් අංකය';
+
+  @override
+  String get boardCheck => 'ටිකට් පත පරීක්ෂා කරන්න';
+
+  @override
+  String get boardCamera =>
+      'කැමරාව භාවිත කළ නොහැක. දුරකථනයේ සැකසීම් තුළ එයට අවසර දෙන්න, නැත්නම් අංකය ටයිප් කරන්න.';
+
+  @override
+  String get boardLater => 'ගමන ආරම්භ වූ පසු ටිකට් පරීක්ෂා කළ හැක.';
+
+  @override
+  String boardOff(String place) {
+    return '$place හිදී බසී.';
+  }
+
+  @override
+  String get boardPaid => 'ගාස්තුව අන්තර්ජාලයෙන් ගෙවා ඇත.';
+
+  @override
+  String get boardCash => 'ඔබට මුදලින් ගෙවයි.';
+
+  @override
+  String get boardNext => 'ඊළඟ ටිකට් පත ස්කෑන් කරන්න';
+
+  @override
+  String get boardBack => 'ලැයිස්තුවට ආපසු';
+
+  @override
+  String get boardNo => 'නග්ගන්න එපා';
+
+  @override
+  String boardUsed(String time) {
+    return 'මෙම ටිකට් පත $time ට දැනටමත් භාවිත කර ඇත. මගියාගේම ටිකට් පත විවෘත කරන ලෙස කියන්න.';
+  }
+
+  @override
+  String get boardOther => 'මෙම ටිකට් පත වෙනත් ගමනකටයි.';
+
+  @override
+  String get boardEnded =>
+      'මෙම ටිකට් පත තවදුරටත් වලංගු නැත. යෙදුමේ ටිකට් පත නැවත විවෘත කරන ලෙස මගියාට කියන්න.';
+
+  @override
+  String get boardUnknown => 'මෙය අපගේ ටිකට් පතක් නොවේ.';
+
+  @override
+  String get boardAgain => 'නැවත ස්කෑන් කරන්න';
+
+  @override
+  String get boardSomeone => 'මගියෙක් පැමිණියේ නැත';
+
+  @override
+  String get boardWho => 'පැමිණියේ නැත්තේ කවුද?';
+
+  @override
+  String get boardMissedHelp =>
+      'මගියාට පණිවිඩයක් ලැබේ. ගෙවූ අයට කිසිවක් ආපසු නොලැබේ. මුදලින් ගෙවීමට සිටි අය කිසිවක් නොගෙවයි, සමාගමට ආදායමක්ද නැත.';
+
+  @override
+  String get boardNoneLeft => 'සියලුදෙනා නැගී ඇත.';
+
+  @override
+  String get errorOnBoard => 'මෙම වෙන්කිරීමේ කෙනෙක් දැනටමත් නැගී ඇත.';
+
+  @override
+  String get errorCashTaken => 'මෙම මගියාගෙන් දැනටමත් මුදල් ගෙන ඇත.';
+
+  @override
   String get fileOpen => 'සම්පූර්ණ ප්‍රමාණයෙන් විවෘත කරන්න';
 
   @override
@@ -2987,6 +3080,9 @@ class TextsSi extends Texts {
       'කොමිස් මුදල කාඩ් මුදලට වඩා වැඩි නම්, ඉතිරිය ඔබේ ඊළඟ ගෙවීමෙන් අඩු කෙරේ.';
 
   @override
+  String get boardMissedYes => 'ඔව්, මෙම මගියා පැමිණියේ නැත';
+
+  @override
   String get shareCar => 'ඔබේ කාරය බෙදාගන්න';
 
   @override
@@ -3764,16 +3860,7 @@ class TextsSi extends Texts {
   }
 
   @override
-  String get rideOnBoard => 'කාරයේ සිටී';
-
-  @override
   String get rideTravelled => 'ගමන් කළා';
-
-  @override
-  String get rideAbsent => 'ආවේ නැත';
-
-  @override
-  String get rideAbsentAsk => 'කවුද ආවේ නැත්තේ?';
 
   @override
   String get rideAbsentHelp =>
@@ -3801,4 +3888,11 @@ class TextsSi extends Texts {
   @override
   String get errorBoarding =>
       'පිටවීමට පැයකට පෙර සිට ගමන අවසන් වන තුරු ටිකට් පත් පරීක්ෂා කළ හැක.';
+
+  @override
+  String get rideUndo => 'නැග්ගේ නැත ලෙස වෙනස් කරන්න';
+
+  @override
+  String get rideCamera =>
+      'කැමරාව භාවිත කළ නොහැක. දුරකථනයේ සැකසුම් තුළ එයට අවසර දෙන්න, නැතහොත් මගියා නමින් සලකුණු කරන්න.';
 }

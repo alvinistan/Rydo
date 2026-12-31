@@ -63,9 +63,12 @@ function Record({ trip, open }: { trip: string; open: components["schemas"]["Cas
   // A request that is sent again after a lost answer keeps its id, so that the cash counts once.
   const [id, setId] = useState(() => crypto.randomUUID());
   const save = useChange((body: CashInput) => api.POST("/api/v1/trips/{id}/cash", { params: { path: { id: trip } }, body }));
+  const missed = useChange((of: string) => api.POST("/api/v1/trips/{id}/missed", { params: { path: { id: trip } }, body: { booking: of } }));
+  const [sure, setSure] = useState(false);
   const received = amount(sum);
   const change = (set: (text: string) => void) => (event: { target: { value: string } }) => {
     set(event.target.value);
+    setSure(false);
     setId(crypto.randomUUID());
   };
   const submit = (event: SyntheticEvent) => {
@@ -100,10 +103,23 @@ function Record({ trip, open }: { trip: string; open: components["schemas"]["Cas
         </Field>
         <Field label={t("cashField")} inputMode="decimal" value={sum} onChange={change(setSum)} error={checked && !received ? t("errorAmount") : undefined} />
       </div>
-      <Failure error={save.error} own={tripErrors} />
-      <Button type="submit" className="self-start" disabled={save.isPending}>
-        {t("cashRecord")}
-      </Button>
+      <Failure error={save.error ?? missed.error} own={tripErrors} />
+      {sure && <p>{t("boardMissedHelp")}</p>}
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" disabled={save.isPending || missed.isPending}>
+          {t("cashRecord")}
+        </Button>
+        {!open.find((one) => one.booking === booking)?.collected && (
+          <Button
+            type="button"
+            variant={sure ? "primary" : "outline"}
+            disabled={save.isPending || missed.isPending}
+            onClick={() => (sure ? missed.mutate(booking) : setSure(true))}
+          >
+            {t(sure ? "boardMissedYes" : "boardMissed")}
+          </Button>
+        )}
+      </div>
     </form>
   );
 }
