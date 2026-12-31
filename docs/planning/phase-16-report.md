@@ -56,7 +56,7 @@ Automatic daily backups come with AWS. **DATA_KEY must be kept apart from the ba
 Known and not solved:
 
 - Somebody who knows the email address of an admin can block the login of that admin for 15 minutes by trying wrong passwords. On AWS the admin website should also be behind a list of allowed people
-- Somebody with many addresses can make the server send many login codes, which cost money. Cloudflare must limit this before the start, and the SMS account needs a daily limit
+- Somebody with many addresses can make the server send many login codes, which cost money. The server stops at `LOGIN_CODES_PER_DAY` (3,000), but then nobody else gets a code either, so Cloudflare must limit such requests before the start
 - The rules for the browser (Content-Security-Policy and others) come with the web server on AWS
 - This was a review by Claude. A test by an outside security company before the public start is still advisable
 
