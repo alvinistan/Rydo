@@ -10,6 +10,7 @@ import 'people_screen.dart';
 import 'refund_screens.dart';
 import 'results_screen.dart';
 import 'search.dart';
+import 'track_screen.dart';
 import 'trip_screens.dart';
 
 typedef _TripStep = Widget Function(TripOfferDetail trip, Map<String, String> query);
@@ -48,6 +49,7 @@ final seatRoutes = [
   _booking('/move/refuse', RefuseScreen.new),
   _booking('/pay', PayScreen.new),
   _booking('/tickets', TicketsScreen.new),
+  _booking('/track', TrackScreen.new),
   GoRoute(
     path: '/my-trips',
     builder: (context, _) => MembersOnly(title: Texts.of(context).mineTitle, child: const MyTripsScreen()),

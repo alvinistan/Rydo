@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -5,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:driver_mobile/location.dart';
 import 'package:driver_mobile/main.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:material_ui/material_ui.dart' show FilledButton, OutlinedButton, TextField;
@@ -30,8 +32,8 @@ class FakeBackend implements HttpClientAdapter {
     'vehicle': {'id': 'v1', 'registrationNumber': 'PE-0000', 'title': 'Toyota Hiace'}, 'from': colombo, 'to': jaffna, 'departsAt': departs,
     'arrivesAt': arrives, 'startsFrom': DateTime.now().toUtc().add(startsIn).toIso8601String(),
     'stops': [
-      {'id': 's1', 'place': colombo, 'kind': 'PICKUP', 'at': departs},
-      {'id': 's2', 'place': jaffna, 'kind': 'DROPOFF', 'at': arrives},
+      {'id': 's1', 'place': colombo, 'latitude': 6.93, 'longitude': 79.86, 'kind': 'PICKUP', 'at': departs},
+      {'id': 's2', 'place': jaffna, 'latitude': 9.66, 'longitude': 80.01, 'kind': 'DROPOFF', 'at': arrives},
     ],
   });
   bool ownsCompany = false;
@@ -48,6 +50,8 @@ class FakeBackend implements HttpClientAdapter {
     'waiting': [{'trip': earning, 'expectedOn': '2027-01-15'}], 'payouts': [payout],
   };
   int uploads = 0;
+  bool offline = false;
+  final places = <Map<String, Object?>>[];
   bool paysCash = false;
   bool answerLost = false;
   final boarded = <String>{};
@@ -137,6 +141,11 @@ class FakeBackend implements HttpClientAdapter {
       case ('POST', '/api/v1/driver/trips/t1/complete'):
         trips.single['status'] = 'COMPLETED';
         return (200, trips.single);
+      case ('POST', '/api/v1/driver/trips/t1/location'):
+        if (offline) throw DioException.connectionError(requestOptions: options, reason: 'offline');
+        if (trips.single['status'] != 'IN_PROGRESS') return (409, {'code': 'TRIP_NOT_STARTED'});
+        places.addAll(((jsonDecode(options.data as String) as Map<String, Object?>)['points']! as List).cast());
+        return (200, {'nextInSeconds': 0});
       case ('GET', '/api/v1/driver/trips/t1/boarding'):
         return (200, boarding);
       case ('POST', '/api/v1/driver/trips/t1/boarding'):
@@ -201,7 +210,25 @@ class FakeCamera extends ImagePickerPlatform {
   }
 }
 
+class FakeGps implements Gps {
+  bool granted = true;
+  bool grants = true;
+  StreamController<Fix>? sky;
+
+  bool get watched => sky?.hasListener ?? false;
+
+  @override
+  Future<bool> allowed() async => granted;
+
+  @override
+  Future<bool> ask() async => granted = grants;
+
+  @override
+  Stream<Fix> fixes(Texts texts) => (sky = StreamController()).stream;
+}
+
 void main() {
+  late FakeGps gps;
   late FakeBackend backend;
   late FakeCamera camera;
 
@@ -217,6 +244,7 @@ void main() {
         overrides: [
           preferencesProvider.overrideWithValue(preferences),
           sessionStoreProvider.overrideWithValue(LoggedIn()),
+          gpsProvider.overrideWithValue(gps),
           dioProvider.overrideWithValue(Dio(BaseOptions(baseUrl: 'http://test'))..httpClientAdapter = backend),
         ],
         child: MobileAppRoot(app, initialLocation: location),
@@ -227,6 +255,7 @@ void main() {
 
   setUp(() {
     backend = FakeBackend();
+    gps = FakeGps();
     ImagePickerPlatform.instance = camera = FakeCamera();
   });
 
@@ -352,6 +381,80 @@ void main() {
     await tap(tester, find.text('Yes, finish the trip'));
     expect(find.text('Trip complete'), findsWidgets);
     expect(find.text('Finish this trip'), findsNothing);
+  });
+
+  testWidgets('shares the location only during the trip', (tester) async {
+    backend
+      ..driver.addAll({'joined': true, 'verificationStatus': 'VERIFIED'})
+      ..addTrip(startsIn: const Duration(minutes: -30));
+    backend.trips.single['acknowledged'] = true;
+    gps.granted = false;
+    await open(tester, location: '/trips/t1');
+    await tap(tester, find.text('Start this trip'));
+    expect(find.text('Never on between trips'), findsOneWidget);
+    expect(gps.watched, isFalse);
+    await tap(tester, find.text('Allow and start the trip'));
+    expect(backend.trips.single['status'], 'IN_PROGRESS');
+    expect(find.text('Sharing your location'), findsOneWidget);
+    expect(gps.watched, isTrue);
+
+    Future<void> drive(double latitude) async {
+      gps.sky!.add((latitude: latitude, longitude: 80.1, accuracy: 9));
+      await tester.pumpAndSettle();
+    }
+
+    await drive(7.0);
+    expect(backend.places.single, containsPair('latitude', 7.0));
+    expect(tester.widget<RouteMap>(find.byType(RouteMap)).at!.latitude, 7.0);
+
+    // Without a connection the points wait in the phone.
+    backend.offline = true;
+    await drive(7.1);
+    await drive(7.2);
+    expect(backend.places, hasLength(1));
+    backend.offline = false;
+    await tester.pump(const Duration(seconds: 12));
+    await drive(7.3);
+    expect(backend.places.map((point) => point['latitude']), [7.0, 7.1, 7.2, 7.3]);
+    expect(backend.places[1]['ageMs'], greaterThanOrEqualTo(12000));
+    expect(backend.places.last['ageMs'], lessThan(1000));
+
+    await tap(tester, find.text('Finish this trip'));
+    await tap(tester, find.text('Yes, finish the trip'));
+    expect(gps.watched, isFalse);
+    expect(find.text('Sharing your location'), findsNothing);
+  });
+
+  testWidgets('a trip also runs without the location, and goes on after the app was closed', (tester) async {
+    backend
+      ..driver.addAll({'joined': true, 'verificationStatus': 'VERIFIED'})
+      ..addTrip(startsIn: const Duration(minutes: -30));
+    backend.trips.single['acknowledged'] = true;
+    gps
+      ..granted = false
+      ..grants = false;
+    for (final locale in Texts.supportedLocales) {
+      await open(tester, location: '/trips/t1/gps', language: locale.languageCode);
+      expect(tester.takeException(), isNull, reason: locale.languageCode);
+    }
+    await open(tester, location: '/trips/t1');
+    await tap(tester, find.text('Start this trip'));
+    await tap(tester, find.text('Start without the location'));
+    expect(find.text('Your passengers cannot see the van.'), findsOneWidget);
+    await tap(tester, find.text('Turn on the location'));
+    expect(gps.watched, isFalse);
+    gps.grants = true;
+    await tap(tester, find.text('Turn on the location'));
+    expect(gps.watched, isTrue);
+
+    await open(tester);
+    expect(gps.watched, isTrue);
+    // The company finished the trip, and the phone does not know it yet.
+    backend.trips.single['status'] = 'COMPLETED';
+    gps.sky!.add((latitude: 7.0, longitude: 80.1, accuracy: 9));
+    await tester.pumpAndSettle();
+    expect(gps.watched, isFalse);
+    expect(backend.places, isEmpty);
   });
 
   testWidgets('checks tickets at the door and says who did not come', (tester) async {

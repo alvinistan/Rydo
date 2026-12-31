@@ -1785,9 +1785,6 @@ class TextsTa extends Texts {
   String get gpsTurnOn => 'இருப்பிடத்தை இயக்கு';
 
   @override
-  String get goNextStop => 'அடுத்த நிறுத்தம்';
-
-  @override
   String get goDirections => 'வரைபடத்தில் வழியைத் திற';
 
   @override

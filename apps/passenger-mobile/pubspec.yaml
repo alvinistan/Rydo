@@ -16,6 +16,7 @@ dependencies:
   qr_flutter: ^4.1.0
   mobile_core:
     path: ../../packages/mobile-core
+  share_plus: ^13.3.1
 
 dev_dependencies:
   dio: ^5.12.0
@@ -24,6 +25,7 @@ dev_dependencies:
   image_picker_platform_interface: ^2.11.2
   shared_preferences: ^2.5.6
   shared_preferences_platform_interface: ^2.4.2
+  web_socket_channel: ^3.0.3
 
 flutter:
   uses-material-design: true

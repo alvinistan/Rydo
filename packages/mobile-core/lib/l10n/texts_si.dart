@@ -1762,9 +1762,6 @@ class TextsSi extends Texts {
   String get gpsTurnOn => 'ස්ථානය සක්‍රිය කරන්න';
 
   @override
-  String get goNextStop => 'ඊළඟ නැවතුම';
-
-  @override
   String get goDirections => 'සිතියමේ මාර්ගය විවෘත කරන්න';
 
   @override

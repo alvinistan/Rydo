@@ -3228,12 +3228,6 @@ abstract class Texts {
   /// **'Turn on the location'**
   String get gpsTurnOn;
 
-  /// No description provided for @goNextStop.
-  ///
-  /// In en, this message translates to:
-  /// **'Next stop'**
-  String get goNextStop;
-
   /// No description provided for @goDirections.
   ///
   /// In en, this message translates to:

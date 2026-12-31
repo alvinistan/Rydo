@@ -1768,9 +1768,6 @@ class TextsEn extends Texts {
   String get gpsTurnOn => 'Turn on the location';
 
   @override
-  String get goNextStop => 'Next stop';
-
-  @override
   String get goDirections => 'Open directions in maps';
 
   @override
