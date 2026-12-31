@@ -4132,6 +4132,11 @@ class TextsSi extends Texts {
   }
 
   @override
+  String rideOwnerPhoto(String name) {
+    return '$name ගේ ඡායාරූපය';
+  }
+
+  @override
   String get rideInCar => 'කාරය තුළ';
 
   @override

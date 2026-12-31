@@ -4158,6 +4158,11 @@ class TextsEn extends Texts {
   }
 
   @override
+  String rideOwnerPhoto(String name) {
+    return 'Photo of $name';
+  }
+
+  @override
   String get rideInCar => 'In the car';
 
   @override

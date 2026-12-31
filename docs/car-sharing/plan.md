@@ -119,7 +119,8 @@ All under `/api/v1/car-sharing`, for admins under `/api/v1/admin/car-sharing`. O
 
 | Who | Endpoints |
 |---|---|
-| Everyone | `GET /status` (built: is Car Sharing open), `GET /trips` (built: search), `GET /trips/{id}` (built), `GET /trips/{id}/owner` (built: the owner with the reviews, only while the trip is on sale), `POST /shared-trip` (built: follow a car with a link) |
+| Everyone | `GET /status` (built: is Car Sharing open), `GET /trips` (built: search), `GET /trips/{id}` (built), `GET /trips/{id}/owner` (built: the owner with the reviews, only while the trip is on sale), `GET /trips/{id}/photos/{view}` (built: the car without its plate), `POST /shared-trip` (built: follow a car with a link) |
+| Passenger | `GET /trips/{id}/owner-photo`, `GET /bookings/{id}/photos/{photo}` (built) |
 | Passenger | `POST /trips/{id}/offers`, `GET /offers`, `GET /offers/{id}`, `POST /offers/{id}/counter`, `/accept`, `/refuse`, `/withdraw` (built) |
 | Owner | `GET /owner/offers`, `GET /owner/offers/{id}`, `POST /owner/offers/{id}/counter`, `/accept`, `/refuse` (built) |
 | Passenger | `GET` and `POST /bookings`, `GET /bookings/{id}`, `POST /bookings/{id}/cancel`, `GET /bookings/{id}/refunds`, `GET /bookings/{id}/tracking`, `GET`, `POST` and `DELETE /bookings/{id}/share` (built). Paying uses the shared `POST /api/v1/payments/initialize` with `service: CAR_SHARING` (built) |
@@ -187,7 +188,7 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 ### Left out of phase 3 on purpose
 
 - Passengers cannot ask for another pickup place yet. The longest detour is stored, but nothing uses it.
-- No photos of the owner and the car, no overview of the cheapest price of each day.
+- No overview of the cheapest price of each day.
 
 ### How price offers work
 
@@ -234,6 +235,14 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 - Vans and cars have their own tables, addresses and links. They share the code for the live connection, the timetable and the drawn map.
 - The app remembers the trip on the road in the phone, so it goes on after it was closed. The website shows the owner what the passengers see, but only the app sends the place.
 
+### Photos
+
+- They are the photos of the registration, so an owner sends nothing twice.
+- Everybody sees both sides and the inside of a car on sale. The front and the back show the number plate, so only a passenger who has paid sees the front, until the trip is over.
+- People who are logged in see the face of the owner, and others the initials. The photo must have been approved.
+- Passengers get a small copy that is drawn anew. It is turned upright and holds nothing of what the camera wrote into the file, such as the place.
+- One photo loads at a time, because many people pay for each megabyte.
+
 ### Safety (`V34`)
 
 - The first tap on the emergency button shows the numbers of the police and the ambulance. Calling, or the button below, alerts the team. Pressed again, it is the same emergency.
@@ -241,4 +250,4 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 - A traveller can name one emergency contact. This person gets an SMS with the car and the phone number of the traveller. If a passenger pressed the button, it also has a link to follow the car, which is made for this if there is none. SMS is pending until a provider is set up.
 - After a paid booking the passenger can report the owner, and the owner the passenger. Only the team sees who reported somebody. It also sees how many reports there are about that person.
 - People who blocked each other do not find, book or negotiate trips together. It works in both directions and nobody is told. Paid seats stay booked, and a block can be taken back.
-- Not built yet: suspending somebody from the page of a report, and holding back a payout.
+- Not built yet: suspending somebody from the page of a report.

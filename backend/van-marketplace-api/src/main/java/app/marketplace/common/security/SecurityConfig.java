@@ -41,6 +41,7 @@ class SecurityConfig {
         "/api/v1/car-sharing/trips/*",
         "/api/v1/trips/*/reviews",
         "/api/v1/car-sharing/trips/*/owner",
+        "/api/v1/car-sharing/trips/*/photos/*",
         // Asks for a ticket as its first message.
         "/api/v1/live",
         "/actuator/health",
@@ -79,6 +80,7 @@ class SecurityConfig {
         "/api/v1/car-sharing/offers",
         "/api/v1/car-sharing/offers/**",
         "/api/v1/car-sharing/trips/*/offers",
+        "/api/v1/car-sharing/trips/*/owner-photo",
     };
 
     private static final String[] PUBLIC_POST = {

@@ -7,6 +7,7 @@ import 'package:mobile_core/mobile_core.dart';
 import 'data.dart';
 import 'offer_screens.dart' show CarSharingClosed;
 import 'parts.dart';
+import 'photos.dart';
 import 'words.dart';
 
 /// Every review hangs on this, because one that is written opens another.
@@ -310,7 +311,13 @@ class OwnerProfileScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 16,
             children: [
-              Heading(owner.name),
+              Row(
+                spacing: 12,
+                children: [
+                  OwnerFace.ofTrip(trip, owner.name),
+                  Expanded(child: Heading(owner.name)),
+                ],
+              ),
               Note(texts.rideSince(MaterialLocalizations.of(context).formatMediumDate(DateTime.parse(owner.since)))),
               Panel(
                 children: [

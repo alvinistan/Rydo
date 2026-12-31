@@ -7506,6 +7506,12 @@ abstract class Texts {
   /// **'{free} of {count} seats left'**
   String rideSeatsLeft(String free, String count);
 
+  /// No description provided for @rideOwnerPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of {name}'**
+  String rideOwnerPhoto(String name);
+
   /// No description provided for @rideInCar.
   ///
   /// In en, this message translates to:

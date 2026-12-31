@@ -167,6 +167,7 @@
   "rideClosedHelp": "You cannot book a car yet.",
   "rideVanInstead": "Book a van seat instead",
   "rideSeatsLeft": "{free} of {count} seats left",
+  "rideOwnerPhoto": "Photo of {name}",
   "rideInCar": "In the car",
   "rideSince": "Shares since {date}",
   "rideCheckedByUs": "Checked by us",

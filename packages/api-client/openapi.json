@@ -12727,6 +12727,43 @@
         "tags" : [ "Car Sharing messages" ]
       }
     },
+    "/api/v1/car-sharing/bookings/{id}/photos/{photo}" : {
+      "get" : {
+        "operationId" : "openCarBookingPhoto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "photo",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "CAR", "OWNER" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The front of the car or the face of the owner, for the passenger until the trip is over",
+        "tags" : [ "Car Sharing photos" ]
+      }
+    },
     "/api/v1/car-sharing/bookings/{id}/refunds" : {
       "get" : {
         "operationId" : "listCarBookingRefunds",
@@ -14441,6 +14478,72 @@
         },
         "summary" : "The owner of a trip on sale, with the reviews of passengers",
         "tags" : [ "Car Sharing reviews" ]
+      }
+    },
+    "/api/v1/car-sharing/trips/{id}/owner-photo" : {
+      "get" : {
+        "operationId" : "openCarOwnerPhoto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The face of the owner of a trip on sale. For people who are logged in",
+        "tags" : [ "Car Sharing photos" ]
+      }
+    },
+    "/api/v1/car-sharing/trips/{id}/photos/{view}" : {
+      "get" : {
+        "operationId" : "openCarPhoto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "view",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "LEFT", "RIGHT", "INSIDE_FRONT", "INSIDE_SEATS" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A photo of the car of a trip on sale, without the number plate",
+        "tags" : [ "Car Sharing photos" ]
       }
     },
     "/api/v1/config" : {

@@ -46,7 +46,7 @@ export { changeLanguage, i18n, startI18n } from "./i18n";
 export { errorText } from "./errors";
 export { Field } from "./field";
 export { useDates, useMoney } from "./dates";
-export { FileButton, fileBody, PrivateFile, saveFile, tableFile, toJpeg } from "./files";
+export { FileButton, fileBody, Picture, PrivateFile, saveFile, tableFile, toJpeg } from "./files";
 export { HomePage } from "./pages";
 export { CheckPill, paperNames, PaperPill, PaperRow } from "./papers";
 export { type Place, PlaceField, usePlaceName } from "./place-field";

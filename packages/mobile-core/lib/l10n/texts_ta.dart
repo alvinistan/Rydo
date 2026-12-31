@@ -4208,6 +4208,11 @@ class TextsTa extends Texts {
   }
 
   @override
+  String rideOwnerPhoto(String name) {
+    return '$name அவர்களின் படம்';
+  }
+
+  @override
   String get rideInCar => 'காரில்';
 
   @override

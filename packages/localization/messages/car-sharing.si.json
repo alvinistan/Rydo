@@ -167,6 +167,7 @@
   "rideClosedHelp": "ඔබට තවම කාරයක් වෙන් කළ නොහැක.",
   "rideVanInstead": "ඒ වෙනුවට වෑන් ආසනයක් වෙන් කරන්න",
   "rideSeatsLeft": "ආසන {count} න් {free} ක් ඉතිරියි",
+  "rideOwnerPhoto": "{name} ගේ ඡායාරූපය",
   "rideInCar": "කාරය තුළ",
   "rideSince": "{date} සිට බෙදාගනී",
   "rideCheckedByUs": "අප පරීක්ෂා කළ දේ",

@@ -9,6 +9,7 @@ import '../seats/search.dart';
 import 'booking_screens.dart';
 import 'data.dart';
 import 'parts.dart';
+import 'photos.dart';
 import 'review_screens.dart' show RatingLine;
 import 'words.dart';
 
@@ -227,12 +228,7 @@ class CarOfferScreen extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 16,
       children: [
-        const ExcludeSemantics(
-          child: DecoratedBox(
-            decoration: BoxDecoration(color: AppColors.navy, borderRadius: BorderRadius.all(Radius.circular(16))),
-            child: SizedBox(height: 120, child: Icon(Icons.directions_car, size: 88, color: Colors.white)),
-          ),
-        ),
+        CarPhotos(offer.id, carName(offer)),
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -273,7 +269,13 @@ class CarOfferScreen extends ConsumerWidget {
         Panel(
           title: texts.shareCarOwner,
           children: [
-            Text(offer.owner, style: const TextStyle(fontWeight: FontWeight.w600)),
+            Row(
+              spacing: 12,
+              children: [
+                OwnerFace.ofTrip(offer.id, offer.owner),
+                Expanded(child: Text(offer.owner, style: const TextStyle(fontWeight: FontWeight.w600))),
+              ],
+            ),
             RatingLine(offer.rating),
             Note(texts.rideSince(MaterialLocalizations.of(context).formatMediumDate(DateTime.parse(detail.ownerSince)))),
             Fact(texts.rideCheckedByUs, texts.rideCheckedList),

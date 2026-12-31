@@ -2349,6 +2349,14 @@
       }
     }
   },
+  "rideOwnerPhoto": "Photo of {name}",
+  "@rideOwnerPhoto": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "rideInCar": "In the car",
   "rideSince": "Shares since {date}",
   "@rideSince": {

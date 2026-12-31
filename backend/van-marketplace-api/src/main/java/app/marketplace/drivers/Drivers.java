@@ -70,6 +70,14 @@ public class Drivers {
                 .collect(Collectors.toMap(Driver::id, driver -> driver));
     }
 
+    /** The key of the newest photo that was approved, for {@code Pictures}. */
+    public Optional<String> photo(UUID id) {
+        return jdbc.sql("""
+                SELECT storage_key FROM driver_documents WHERE driver_id = ? AND document_type = 'PHOTO' AND status = 'ACCEPTED'
+                ORDER BY created_at DESC, id LIMIT 1
+                """).param(id).query(String.class).optional();
+    }
+
     /** Drivers of a company who have a day off in this period. */
     public Set<UUID> away(UUID ownerId, OffsetDateTime from, OffsetDateTime until) {
         return Set.copyOf(jdbc.sql("""

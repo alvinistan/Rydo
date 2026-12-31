@@ -271,3 +271,10 @@ export const fitsOffer = (offer: Offer, filters: OfferFilters) =>
   (!filters.ac || offer.airConditioned) && (!filters.negotiable || offer.negotiable) && (!filters.noSmoking || offer.wishes.includes("NO_SMOKING"));
 
 export const carName = (offer: Offer) => (offer.year ? `${offer.car}, ${offer.year}` : offer.car);
+
+/** "K. Aravinthan" gives KA. Letters of Tamil and Sinhala keep their vowel signs. */
+export const initials = (name: string) => {
+  const letters = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+  const words = name.split(/\s+/).filter(Boolean);
+  return [words[0], words.length > 1 ? words.at(-1) : undefined].map((word) => (word ? [...letters.segment(word)][0]?.segment : "")).join("");
+};

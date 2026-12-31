@@ -167,6 +167,7 @@
   "rideClosedHelp": "நீங்கள் இன்னும் காரை முன்பதிவு செய்ய முடியாது.",
   "rideVanInstead": "பதிலாக வேன் இருக்கையை முன்பதிவு செய்யுங்கள்",
   "rideSeatsLeft": "{count} இல் {free} இருக்கைகள் உள்ளன",
+  "rideOwnerPhoto": "{name} அவர்களின் படம்",
   "rideInCar": "காரில்",
   "rideSince": "{date} முதல் பகிர்கிறார்",
   "rideCheckedByUs": "நாங்கள் சரிபார்த்தவை",

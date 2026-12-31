@@ -42,6 +42,9 @@ class FakeBackend implements HttpClientAdapter {
   Json? booking;
   final messages = <Json>[];
 
+  /// The photos that the app has asked for.
+  final photos = <String>[];
+
   /// The payouts of the owner are on hold.
   bool held = false;
 
@@ -162,6 +165,10 @@ class FakeBackend implements HttpClientAdapter {
   @override
   Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? body, Future<void>? cancel) async {
     await body?.drain<void>();
+    if (options.path.contains('photo')) {
+      photos.add(options.path.replaceFirst('/api/v1/car-sharing/', ''));
+      return ResponseBody.fromBytes(base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='), 200);
+    }
     final (status, answer) = _answer(options);
     return ResponseBody.fromString(jsonEncode(answer), status, headers: {
       Headers.contentTypeHeader: [Headers.jsonContentType],
@@ -1134,6 +1141,26 @@ void main() {
     await open(tester, '/share/reviews');
     expect(find.text('4.0 (reviews: 1)'), findsOneWidget);
     expect(find.text('Your turn'), findsNothing);
+  });
+
+  testWidgets('photos show the car to everybody, and its plate and the owner to somebody who has paid', (tester) async {
+    onSale();
+    await open(tester, '/cars/r1');
+    expect(backend.photos, contains('trips/r1/photos/LEFT'));
+    expect(find.bySemanticsLabel('Toyota Prius, 2016: Left side'), findsOneWidget);
+    await tap(tester, find.text('Inside, seats'));
+    expect(backend.photos.last, 'trips/r1/photos/INSIDE_SEATS');
+    expect(find.bySemanticsLabel('Toyota Prius, 2016: Inside, seats'), findsOneWidget);
+    expect(backend.photos.where((path) => path.contains('FRONT')), isEmpty);
+    expect(backend.photos, contains('trips/r1/owner-photo'));
+
+    backend._answer(RequestOptions(
+      method: 'POST', path: '/api/v1/car-sharing/bookings',
+      data: jsonEncode({'pickupStopId': 'r1-a', 'dropoffStopId': 'r1-z', 'passengers': [{'seatNo': 1, 'fullName': 'Priya Kumar', 'phone': '+94771234567'}]}),
+    ));
+    backend.booking!.addAll({'status': 'CONFIRMED', 'registrationNumber': 'CAB-1234', 'ownerPhone': '+94770000001', 'ticket': {'qr': 'qr-text', 'status': 'ISSUED'}});
+    await open(tester, '/car-bookings/b1');
+    expect(backend.photos, containsAll(['bookings/b1/photos/CAR', 'bookings/b1/photos/OWNER']));
   });
 
   testWidgets('a passenger reads about the owner before booking', (tester) async {
