@@ -6,6 +6,7 @@ import 'boarding.dart';
 import 'cash.dart';
 import 'earnings.dart';
 import 'gps_screen.dart';
+import 'help.dart';
 import 'papers_card.dart';
 import 'papers_screen.dart';
 import 'trip_screen.dart';
@@ -25,6 +26,7 @@ final app = MobileApp(
       NotificationLink.driverTrip => '/trips/${alert.linkId}',
       NotificationLink.driverPapers => '/papers',
       NotificationLink.earnings => '/earnings',
+      NotificationLink.help => '/help/${alert.linkId}',
       _ => null,
     },
   ),
@@ -33,6 +35,12 @@ final app = MobileApp(
     GoRoute(path: '/earnings', builder: (_, _) => const EarningsScreen()),
     GoRoute(path: '/earnings/:id', builder: (_, state) => PayoutScreen(state.pathParameters['id']!)),
     GoRoute(path: '/trips/:id', builder: (_, state) => TripScreen(state.pathParameters['id']!)),
+    GoRoute(path: '/trips/:id/help', builder: (_, state) => DriverHelpScreen(state.pathParameters['id']!)),
+    GoRoute(
+      path: '/trips/:id/help/:topic',
+      builder: (_, state) => ReportProblemScreen.named(state.pathParameters['id']!, state.pathParameters['topic']!),
+    ),
+    GoRoute(path: '/help/:id', builder: (_, state) => HelpTicketScreen(state.pathParameters['id']!)),
     GoRoute(path: '/trips/:id/gps', builder: (_, state) => GpsScreen(state.pathParameters['id']!)),
     GoRoute(path: '/trips/:id/passengers', builder: (_, state) => PassengersScreen(state.pathParameters['id']!)),
     GoRoute(path: '/trips/:id/scan', builder: (_, state) => ScanScreen(state.pathParameters['id']!)),

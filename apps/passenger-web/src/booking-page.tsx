@@ -57,6 +57,9 @@ export function BookingPage() {
       <Refunds booking={id} />
       <Tickets id={id} names={new Map(booking.passengers.map((person) => [person.seatNo, person]))} />
       <Button variant="outline" asChild>
+        <Link to={`/help?booking=${id}`}>{t("helpGet")}</Link>
+      </Button>
+      <Button variant="outline" asChild>
         <Link to="/my-trips">{t("mineTitle")}</Link>
       </Button>
       {booking.cancellation && (

@@ -14,7 +14,7 @@ import 'theme.dart';
 
 /// What differs between the passenger and the driver app.
 class MobileApp {
-  const MobileApp({required this.name, required this.welcome, this.routes = const [], this.member, this.home, this.alerts});
+  const MobileApp({required this.name, required this.welcome, this.routes = const [], this.member, this.home, this.alerts, this.help});
 
   final String Function(Texts) name;
   final String Function(Texts) welcome;
@@ -27,6 +27,9 @@ class MobileApp {
   final Widget? home;
 
   final Alerts? alerts;
+
+  /// Where the account page leads for help.
+  final String? help;
 }
 
 Future<void> startMobileApp(MobileApp app) async {
@@ -62,7 +65,7 @@ class _MobileAppRootState extends ConsumerState<MobileAppRoot> {
         builder: (_, _) => widget.app.home ?? HomeScreen(widget.app),
         routes: [
           GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
-          GoRoute(path: '/account', builder: (_, _) => const AccountScreen()),
+          GoRoute(path: '/account', builder: (_, _) => AccountScreen(help: widget.app.help)),
           if (widget.app.alerts case final alerts?) GoRoute(path: '/alerts', builder: (_, _) => AlertsScreen(alerts)),
           ...widget.app.routes,
         ],

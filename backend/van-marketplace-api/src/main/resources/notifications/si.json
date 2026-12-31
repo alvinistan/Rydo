@@ -189,5 +189,35 @@
   },
   "SUBJECT_OWN_PAPERS": {
     "title": "ඔබේ රියදුරු ලේඛන"
+  },
+  "HELP_ANSWERED": {
+    "title": "අපි ඔබට පිළිතුරු දුන්නා",
+    "text": "ඔබේ පණිවිඩය %s සඳහා අපේ පිළිතුර: %s"
+  },
+  "DRIVER_EMERGENCY": {
+    "title": "ඔබේ රියදුරු හදිසි අවස්ථාවක් දැනුම් දුන්නා",
+    "text": "හදිසි අවස්ථාව: %s, %s, වෑන් %s. ඔබේ රියදුරු %s දැන්ම අමතන්න."
+  },
+  "DRIVER_PROBLEM": {
+    "title": "ඔබේ රියදුරු ගැටලුවක් දැනුම් දෙයි",
+    "text": "%1$s, %2$s, වෑන් %3$s, රියදුරු %4$s: %5$s.%6$s"
+  },
+  "PROBLEM_EMERGENCY": {
+    "title": "හදිසි අවස්ථාව"
+  },
+  "PROBLEM_BREAKDOWN": {
+    "title": "වෑන් එක කැඩුණා"
+  },
+  "PROBLEM_LATE": {
+    "title": "ප්‍රමාද වේ"
+  },
+  "PROBLEM_ROAD_CLOSED": {
+    "title": "පාර වසා ඇත"
+  },
+  "PROBLEM_CANNOT_DRIVE": {
+    "title": "මේ ගමන පැදවිය නොහැක"
+  },
+  "PROBLEM_OTHER": {
+    "title": "වෙනත් ගැටලුවක්"
   }
 }

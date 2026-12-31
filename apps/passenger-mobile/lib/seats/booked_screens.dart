@@ -251,6 +251,8 @@ class MyTripsScreen extends ConsumerWidget {
           if (booking.status == BookingStatus.confirmed || booking.status == BookingStatus.completed)
             OutlinedButton(onPressed: () => context.push('/bookings/${booking.id}/tickets'), child: Text(texts.ticketShow)),
           if (booking.status == BookingStatus.confirmed) FollowButton(booking),
+          if (booking.status == BookingStatus.confirmed || booking.status == BookingStatus.completed)
+            TextButton(onPressed: () => context.push('/help?booking=${booking.id}'), child: Text(texts.helpGet)),
           if (booking.status == BookingStatus.confirmed || booking.status == BookingStatus.cancelled)
             TextButton(onPressed: () => context.push('/bookings/${booking.id}'), child: Text(texts.mineDetails)),
         ],

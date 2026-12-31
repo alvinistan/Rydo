@@ -157,7 +157,7 @@ These rules fill gaps in the requirements. They were chosen while building and a
 |---|---|
 | L1 | The phone of the driver sends its place only while the trip is on the road. The database refuses every other point, also points from before the start |
 | L2 | A trip can also start without the location. The passengers then see that the trip is running, but not the van |
-| L3 | Only passengers with a confirmed booking see the van, and only their own. The company, the admin and other passengers have no page for it |
+| L3 | Only passengers with a confirmed booking see the van, and only their own. The company, the admin and other passengers have no page for it. The one exception is an open emergency, see N5 |
 | L4 | A passenger can make one link for family and friends. It shows the van, the route, the driver's name and the number plate, and nothing about the passenger. It ends with the trip or when the passenger stops it |
 | L5 | The arrival time is the timetable plus how late the van is at the nearest point of its way. Nobody is told to come earlier than the timetable |
 | L6 | Points are deleted after 30 days, a setting of the server |
@@ -173,6 +173,16 @@ These rules fill gaps in the requirements. They were chosen while building and a
 | M5 | A company and its drivers are told 30 and 7 days before a paper ends |
 | M6 | Notifications are deleted after 180 days, a setting of the server. Opening the page marks them as seen |
 
+### Help and emergencies
+
+| Rule | |
+|---|---|
+| N1 | The emergency button first shows the numbers of the police (119) and the ambulance (1990), so that nobody calls by accident. Calling also alerts the team and never waits for it. The numbers are there without logging in |
+| N2 | A person has one open emergency at a time. Pressing the button again brings the same one back to the top |
+| N3 | A driver reports a problem on a trip with one tap. The company gets a notification and a text message, and the team sees it |
+| N4 | What a passenger writes is read by the team only, because it may be about the company |
+| N5 | The team sees the last place of the van only while an emergency on that trip is open. Every look is written to the audit log |
+| N6 | Every message is kept as it was written. Closing needs a note about what was done, which only the team sees |
 
 The transfer deadline and the refusal policy are the rules in force at the moment of the transfer. The payout rule is the one in force when the payout is prepared.
 

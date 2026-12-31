@@ -57,6 +57,7 @@ test("a passenger follows the van and shares the trip with family", async ({ bro
   await shot(family, "track-family");
   await expectToFitAPhone(family, PASSENGER, [new URL(link).pathname + new URL(link).hash]);
   await shot(family, "track-family-last");
+  await expectToFitAPhone(passenger, PASSENGER, [new URL(passenger.url()).pathname]);
 
   // The link ends when the passenger stops it, and the page of the family notices by itself
   await passenger.getByRole("button", { name: "Stop sharing" }).click();

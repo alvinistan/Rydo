@@ -15,7 +15,8 @@ enum NotificationLink {
   driver("DRIVER"),
   vehicle("VEHICLE"),
   driverTrip("DRIVER_TRIP"),
-  driverPapers("DRIVER_PAPERS");
+  driverPapers("DRIVER_PAPERS"),
+  help("HELP");
 
   const NotificationLink(this.value);
 

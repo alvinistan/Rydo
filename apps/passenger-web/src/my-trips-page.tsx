@@ -1,10 +1,9 @@
 import { Button, Card, Pill, type PillTone } from "@marketplace/design-system";
 import type { MessageKey } from "@marketplace/localization";
-import { api, Waiting } from "@marketplace/web-core";
-import { useQuery } from "@tanstack/react-query";
+import { Waiting } from "@marketplace/web-core";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import type { Booking } from "./api";
+import { type Booking, useBookings } from "./api";
 import { HireRequests } from "./hire/hire-requests";
 import { RouteLine } from "./route-line";
 
@@ -19,10 +18,7 @@ export const states = {
 
 export function MyTripsPage() {
   const { t } = useTranslation();
-  const { data, error, isFetching, refetch } = useQuery({
-    queryKey: ["bookings"],
-    queryFn: async ({ signal }) => (await api.GET("/api/v1/bookings", { signal })).data ?? [],
-  });
+  const { data, error, isFetching, refetch } = useBookings();
   if (!data) return <Waiting error={isFetching ? undefined : error} retry={refetch} />;
   const coming = data
     .filter((booking) => (booking.status === "CONFIRMED" && new Date(booking.arrivesAt) > new Date()) || isPayable(booking))

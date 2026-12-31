@@ -1,4 +1,5 @@
 import type { WebApp } from "@marketplace/web-core";
+import { AuditPage } from "./audit/page";
 import { ApprovalsPage } from "./car-sharing/approvals-page";
 import { CataloguePage } from "./catalogue/catalogue-page";
 import { BankAccountPage } from "./checks/bank-account-page";
@@ -9,6 +10,7 @@ import { DriverPage } from "./checks/driver-page";
 import { ListPage } from "./checks/list-page";
 import { SharedCarPage } from "./checks/shared-car-page";
 import { VehiclePage } from "./checks/vehicle-page";
+import { HelpCasePage, HelpCasesPage } from "./help/pages";
 import { MovePage, MovesPage } from "./moves-page";
 import { MoneyPage } from "./money-page";
 import { DepositsPage } from "./deposits-page";
@@ -29,6 +31,7 @@ export const adminApp: WebApp = {
   gate: <StaffLogin />,
   home: <DashboardPage />,
   navigation: [
+    { to: "/help", label: "adminHelp" },
     { to: "/companies", label: "adminCompanies" },
     { to: "/drivers", label: "adminDrivers" },
     { to: "/vehicles", label: "adminVehicles" },
@@ -45,8 +48,11 @@ export const adminApp: WebApp = {
     { to: "/shared-cars", label: "adminSharedCars" },
     { to: "/car-sharing/payouts", label: "ruleOwnerPayout" },
     { to: "/car-sharing/approvals", label: "adminCarSharingApprovals" },
+    { to: "/audit-log", label: "adminAudit" },
   ],
   routes: [
+    { path: "/help", element: <HelpCasesPage /> },
+    { path: "/help/:id", element: <HelpCasePage /> },
     { path: "/companies", element: <ListPage kind="companies" /> },
     { path: "/companies/:id", element: <CompanyPage /> },
     { path: "/drivers", element: <ListPage kind="drivers" /> },
@@ -72,6 +78,7 @@ export const adminApp: WebApp = {
     { path: "/places", element: <PlacesPage /> },
     { path: "/business-rules", element: <RulesPage /> },
     { path: "/business-rules/history", element: <RulesHistoryPage /> },
+    { path: "/audit-log", element: <AuditPage /> },
     { path: "/car-sharing/approvals", element: <ApprovalsPage /> },
   ],
 };

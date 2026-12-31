@@ -11,6 +11,11 @@ public interface AuditRecorder {
 
     void record(Entry entry);
 
+    /** @param reason the words of the person who decided, or null */
+    static Map<String, ?> decided(String status, String reason) {
+        return reason == null || reason.isBlank() ? Map.of("status", status) : Map.of("status", status, "reason", reason.strip());
+    }
+
     /**
      * @param actorId who acted, or null for the system
      * @param before  relevant values before the change, or null

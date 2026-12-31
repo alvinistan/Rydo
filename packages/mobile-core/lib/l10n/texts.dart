@@ -3282,6 +3282,240 @@ abstract class Texts {
   /// **'Alerts'**
   String get alertsShort;
 
+  /// No description provided for @helpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get helpTitle;
+
+  /// No description provided for @helpEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency'**
+  String get helpEmergency;
+
+  /// No description provided for @helpEmergencyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Call the police or an ambulance, and alert our team'**
+  String get helpEmergencyHelp;
+
+  /// No description provided for @helpPolice.
+  ///
+  /// In en, this message translates to:
+  /// **'Call the police, 119'**
+  String get helpPolice;
+
+  /// No description provided for @helpAmbulance.
+  ///
+  /// In en, this message translates to:
+  /// **'Call an ambulance, 1990'**
+  String get helpAmbulance;
+
+  /// No description provided for @helpAlertOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert our team without a call'**
+  String get helpAlertOnly;
+
+  /// No description provided for @helpCallFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'In danger, always call first. Our team cannot replace the police or an ambulance.'**
+  String get helpCallFirst;
+
+  /// No description provided for @helpAlerted.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team has your alert.'**
+  String get helpAlerted;
+
+  /// No description provided for @helpAlertFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team did not get your alert. Please call.'**
+  String get helpAlertFailed;
+
+  /// No description provided for @helpAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it about?'**
+  String get helpAbout;
+
+  /// No description provided for @helpWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write to us'**
+  String get helpWrite;
+
+  /// No description provided for @helpYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your messages'**
+  String get helpYours;
+
+  /// No description provided for @helpWhichTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Which trip?'**
+  String get helpWhichTrip;
+
+  /// No description provided for @helpNoTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'None of my trips'**
+  String get helpNoTrip;
+
+  /// No description provided for @helpText.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened?'**
+  String get helpText;
+
+  /// No description provided for @helpSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get helpSend;
+
+  /// No description provided for @helpAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Write again'**
+  String get helpAnswer;
+
+  /// No description provided for @helpTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team'**
+  String get helpTeam;
+
+  /// No description provided for @helpYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get helpYou;
+
+  /// No description provided for @helpWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'We will answer'**
+  String get helpWaiting;
+
+  /// No description provided for @helpAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered'**
+  String get helpAnswered;
+
+  /// No description provided for @helpClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get helpClosed;
+
+  /// No description provided for @helpClosedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation is closed. Write a new message if you need more help.'**
+  String get helpClosedHelp;
+
+  /// No description provided for @helpProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem'**
+  String get helpProblem;
+
+  /// No description provided for @helpProblemHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your company and our team are told at once.'**
+  String get helpProblemHelp;
+
+  /// No description provided for @helpMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Add something, if you can'**
+  String get helpMore;
+
+  /// No description provided for @helpGet.
+  ///
+  /// In en, this message translates to:
+  /// **'Get help'**
+  String get helpGet;
+
+  /// No description provided for @topicEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency'**
+  String get topicEmergency;
+
+  /// No description provided for @topicBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'My booking'**
+  String get topicBooking;
+
+  /// No description provided for @topicPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'A payment or refund'**
+  String get topicPayment;
+
+  /// No description provided for @topicDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'A driver or vehicle'**
+  String get topicDriver;
+
+  /// No description provided for @topicLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Something I left in the van'**
+  String get topicLost;
+
+  /// No description provided for @topicOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get topicOther;
+
+  /// No description provided for @topicBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Van broke down'**
+  String get topicBreakdown;
+
+  /// No description provided for @topicLate.
+  ///
+  /// In en, this message translates to:
+  /// **'We will be late'**
+  String get topicLate;
+
+  /// No description provided for @topicMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger did not come'**
+  String get topicMissed;
+
+  /// No description provided for @topicRoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Road is closed'**
+  String get topicRoad;
+
+  /// No description provided for @topicCannotDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'I can’t drive this trip'**
+  String get topicCannotDrive;
+
+  /// No description provided for @errorTooManyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait until we have answered your other messages.'**
+  String get errorTooManyOpen;
+
   /// No description provided for @fileOpen.
   ///
   /// In en, this message translates to:
