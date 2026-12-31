@@ -33,6 +33,11 @@ export function BookingPage() {
           </Button>
         </Card>
       )}
+      {booking.status === "CONFIRMED" && (
+        <Button asChild>
+          <Link to={`/bookings/${id}/track`}>{t("trackShow")}</Link>
+        </Button>
+      )}
       <Card className="flex flex-col gap-4">
         <RouteLine on={booking.pickup} off={booking.dropoff} />
         <p className="font-semibold">

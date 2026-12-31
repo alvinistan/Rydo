@@ -66,7 +66,10 @@ class TripRepository {
                 """).param("ids", tripIds).query(Row.class).list();
         var names = places.byId(rows.stream().map(Row::locationId).collect(Collectors.toSet()));
         return rows.stream().collect(Collectors.groupingBy(Row::tripId, Collectors.mapping(
-                r -> new StopView(r.id, names.get(r.locationId).name(), r.pickup ? StopKind.PICKUP : StopKind.DROPOFF, r.at), Collectors.toList())));
+                r -> {
+                    var place = names.get(r.locationId);
+                    return new StopView(r.id, place.name(), place.latitude(), place.longitude(), r.pickup ? StopKind.PICKUP : StopKind.DROPOFF, r.at);
+                }, Collectors.toList())));
     }
 
     /** The drivers that trips have now or had when they ended. */

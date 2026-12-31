@@ -149,9 +149,9 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 
 ## Phase 14: GPS and notifications
 
-- [ ] Foreground location during trips only
-- [ ] Live map over WebSocket
-- [ ] Retention job
+- [x] Foreground location during trips only
+- [x] Live map over WebSocket
+- [x] Retention job
 - [ ] In-app, push, email and SMS in three languages
 - [ ] Messages to transferred customers, then transfers are switched on
 - [ ] Scenario 15

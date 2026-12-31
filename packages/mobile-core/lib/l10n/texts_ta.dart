@@ -1678,6 +1678,116 @@ class TextsTa extends Texts {
   String get errorCashTaken => 'இந்தப் பயணியிடம் ஏற்கனவே பணம் பெறப்பட்டுள்ளது.';
 
   @override
+  String get trackShow => 'வேனைப் பின்தொடரவும்';
+
+  @override
+  String get trackTitle => 'உங்கள் வேன் வந்துகொண்டிருக்கிறது';
+
+  @override
+  String get trackWaiting =>
+      'பயணம் இன்னும் தொடங்கவில்லை. ஓட்டுநர் தொடங்கியதும் வேன் இங்கே தெரியும்.';
+
+  @override
+  String get trackNoPlace =>
+      'பயணம் தொடங்கிவிட்டது. வேனின் இருப்பிடத்திற்காகக் காத்திருக்கிறோம்.';
+
+  @override
+  String get trackEnded => 'இந்தப் பயணம் முடிந்துவிட்டது.';
+
+  @override
+  String trackSeconds(String seconds) {
+    return '$seconds வினாடிகளுக்கு முன் புதுப்பிக்கப்பட்டது';
+  }
+
+  @override
+  String trackMinutes(String minutes) {
+    return '$minutes நிமிடங்களுக்கு முன் புதுப்பிக்கப்பட்டது';
+  }
+
+  @override
+  String trackArrives(String place) {
+    return '$place வந்து சேரும் நேரம்';
+  }
+
+  @override
+  String trackLate(String minutes) {
+    return '$minutes நிமிடம் தாமதம்';
+  }
+
+  @override
+  String get trackOnTime => 'சரியான நேரத்தில்';
+
+  @override
+  String get trackEstimate =>
+      'கால அட்டவணையும் வேன் இருக்கும் இடமும் கொண்டு கணித்த நேரம். கோடு சரியான சாலை அல்ல.';
+
+  @override
+  String trackMap(String from, String to) {
+    return '$from முதல் $to வரையான வழியின் வரைபடம்';
+  }
+
+  @override
+  String get shareFamily => 'என் பயணத்தைக் குடும்பத்துடன் பகிர்';
+
+  @override
+  String get shareTripHelp =>
+      'இணைப்பு உள்ளவர்கள் பயணம் முடியும் வரை வேனையும் வழியையும் பார்ப்பார்கள். உங்கள் பெயர், தொலைபேசி, கட்டணம் தெரியாது.';
+
+  @override
+  String get shareTripStart => 'இணைப்பை உருவாக்கு';
+
+  @override
+  String get shareTripSend => 'இணைப்பை அனுப்பு';
+
+  @override
+  String get shareTripCopy => 'இணைப்பை நகலெடு';
+
+  @override
+  String get shareTripCopied => 'நகலெடுக்கப்பட்டது';
+
+  @override
+  String get shareTripStop => 'பகிர்வதை நிறுத்து';
+
+  @override
+  String get followGone => 'இந்த இணைப்பு இனி வேலை செய்யாது.';
+
+  @override
+  String get followTitle => 'உங்களுடன் பகிரப்பட்ட பயணம்';
+
+  @override
+  String get gpsTitle => 'இந்தப் பயணத்தின்போது உங்கள் இருப்பிடத்தைப் பகிரவும்';
+
+  @override
+  String get gpsWhy => 'வேன் எங்கே என்று உங்கள் பயணிகள் பார்ப்பார்கள்.';
+
+  @override
+  String get gpsStarts => 'நீங்கள் பயணத்தைத் தொடங்கும்போது தொடங்கும்';
+
+  @override
+  String get gpsStops => 'நீங்கள் பயணத்தை முடிக்கும்போது நிற்கும்';
+
+  @override
+  String get gpsNever => 'பயணங்களுக்கு இடையில் ஒருபோதும் இயங்காது';
+
+  @override
+  String get gpsAllow => 'அனுமதித்து பயணத்தைத் தொடங்கு';
+
+  @override
+  String get gpsWithout => 'இருப்பிடம் இல்லாமல் தொடங்கு';
+
+  @override
+  String get gpsOn => 'உங்கள் இருப்பிடம் பகிரப்படுகிறது';
+
+  @override
+  String get gpsOff => 'உங்கள் பயணிகளால் வேனைப் பார்க்க முடியாது.';
+
+  @override
+  String get gpsTurnOn => 'இருப்பிடத்தை இயக்கு';
+
+  @override
+  String get goDirections => 'வரைபடத்தில் வழியைத் திற';
+
+  @override
   String get fileOpen => 'முழு அளவில் திற';
 
   @override

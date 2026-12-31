@@ -1885,19 +1885,31 @@ Every ticket that was checked at the door, also the refused ones. Append-only.
 
 ### driver_locations
 
-GPS points of active trips only. Partitioned by month so that the retention policy is a cheap partition drop. The latest point is also in Redis.
+GPS points of trips on the road only. Deleted when they are older than the server setting TRACKING_KEEP_DAYS.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
-| assignment_id | uuid | no |  | PK; FK trip_assignments |  |
+| trip_id | uuid | no |  | PK; FK trips |  |
 | recorded_at | timestamp with time zone | no |  | PK |  |
+| assignment_id | uuid | no |  | FK trip_assignments |  |
 | geo | geography(Point,4326) | no |  |  |  |
 | accuracy_m | real | yes |  |  |  |
-| speed_mps | real | yes |  |  |  |
-| heading_deg | real | yes |  |  |  |
-| received_at | timestamp with time zone | no | `now()` |  |  |
 
 - Check: `CHECK ((accuracy_m >= (0)::double precision))`
+
+### trip_shares
+
+A link with which family and friends see the van of one booking, without a login. It ends with the trip, or when the passenger stops it.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| booking_id | uuid | no |  | FK bookings |  |
+| token_hash | text | no |  |  | Only a fingerprint, so that a copy of the database opens no link. |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+| revoked_at | timestamp with time zone | yes |  |  |  |
+
+- Unique: `UNIQUE (token_hash)`
 
 ## reviews
 

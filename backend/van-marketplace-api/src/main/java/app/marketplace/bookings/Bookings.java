@@ -552,6 +552,16 @@ public class Bookings {
         return new HiredVan(row.id(), row.reference(), row.passengerId(), row.fareAmount(), trips.summaries(List.of(row.tripId())).get(row.tripId()));
     }
 
+    /** Where somebody travels. */
+    public record Ride(UUID bookingId, UUID tripId, UUID dropoffStopId) {}
+
+    /** Only of bookings that are confirmed, or whose trip has ended. */
+    @Transactional(readOnly = true)
+    public Map<UUID, Ride> rides(Collection<UUID> ids) {
+        return ids.isEmpty() ? Map.of() : jdbc.sql("SELECT id AS booking_id, trip_id, dropoff_stop_id FROM bookings WHERE id IN (:ids) AND status IN ('CONFIRMED','COMPLETED')").param("ids", ids)
+                .query(Ride.class).list().stream().collect(Collectors.toMap(Ride::bookingId, ride -> ride));
+    }
+
     /** True if the booking belongs to the person who is logged in. */
     @Transactional(readOnly = true)
     public boolean isOwn(UUID bookingId) {

@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
+import 'location.dart';
+
 /// Null when this person does not drive for a company.
 final driverTripsProvider = FutureProvider.autoDispose<List<DriverTrip>>((ref) async {
   ref.watch(sessionProvider.select((session) => session.value));
@@ -55,6 +57,8 @@ class TripList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = Texts.of(context);
+    // Goes on with a trip that was on the road when the app was closed.
+    ref.watch(sharingProvider);
     return Loaded(
       ref.watch(driverTripsProvider),
       retry: () => ref.invalidate(driverTripsProvider),

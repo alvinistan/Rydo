@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -9,10 +10,12 @@ import 'package:material_ui/material_ui.dart' show Checkbox, FilledButton, TextF
 import 'package:mobile_core/mobile_core.dart';
 import 'package:passenger_mobile/main.dart';
 import 'package:passenger_mobile/seats/search.dart';
+import 'package:passenger_mobile/seats/track_screen.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 
 typedef Json = Map<String, Object?>;
 
@@ -34,6 +37,10 @@ class FakeBackend implements HttpClientAdapter {
   Json? accepted;
   bool refuseOnce = false;
   bool seatsSold = true;
+
+  Json now = {'state': 'WAITING'};
+  bool shared = false;
+  int looked = 0;
 
   Json? request;
   Json? charge;
@@ -99,8 +106,8 @@ class FakeBackend implements HttpClientAdapter {
     'lateRefundPercent': 50, 'passengers': [{'fullName': 'Priya Test', 'phone': '+94771234567'}],
   };
 
-  Json get _on => {'id': 's1', 'kind': 'PICKUP', 'at': leaves.toIso8601String(), 'place': colombo};
-  Json get _off => {'id': 's2', 'kind': 'DROPOFF', 'at': leaves.add(const Duration(hours: 8)).toIso8601String(), 'place': jaffna};
+  Json get _on => {'id': 's1', 'latitude': 6.93, 'longitude': 79.86, 'kind': 'PICKUP', 'at': leaves.toIso8601String(), 'place': colombo};
+  Json get _off => {'id': 's2', 'latitude': 9.66, 'longitude': 80.01, 'kind': 'DROPOFF', 'at': leaves.add(const Duration(hours: 8)).toIso8601String(), 'place': jaffna};
 
   Json _offer(String id, {String product = 'RETURN_TRIP', bool ac = true, int price = 4800}) => {
     'id': id, 'product': product, 'vehicle': 'Toyota Hiace $id', 'brand': 'Toyota', 'categoryId': 'k1', 'company': 'Nila Travels',
@@ -246,6 +253,19 @@ class FakeBackend implements HttpClientAdapter {
         if (paid && accepted?['chargeId'] != null) charge!['status'] = 'PAID';
         if (paid) booking!.addAll({'status': 'CONFIRMED', 'registrationNumber': 'PY-1234', 'driver': 'S. Kumar'});
         return (200, {'id': 'y1', 'bookingId': 'b1', 'service': 'VAN', 'amount': 9600, 'status': paid ? 'SUCCESS' : 'FAILED', 'test': true});
+      case ('GET', '/bookings/b1/tracking'):
+        looked++;
+        return (200, {
+          'from': colombo, 'to': jaffna, 'dropoff': jaffna, 'departsAt': leaves.toIso8601String(), 'company': 'Nila Travels', 'vehicle': 'Toyota Hiace',
+          'registrationNumber': 'PY-1234', 'driver': 'S. Kumar', 'now': now, 'ticket': 'ticket $looked',
+          'stops': [
+            {'place': colombo, 'latitude': 6.93, 'longitude': 79.86, 'at': leaves.toIso8601String()},
+            {'place': jaffna, 'latitude': 9.66, 'longitude': 80.01, 'at': leaves.add(const Duration(hours: 8)).toIso8601String()},
+          ],
+        });
+      case (final method, '/bookings/b1/share'):
+        if (method != 'GET') shared = method == 'POST';
+        return (200, {if (shared) 'link': 'https://test/follow#secret'});
       case ('GET', '/bookings/b1/tickets'):
         if (booking!['type'] == 'WHOLE_VEHICLE') return (200, [{'reference': 'TK-VAN', 'qr': 'secret', 'status': 'ISSUED'}]);
         return (200, [
@@ -257,6 +277,29 @@ class FakeBackend implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) {}
+}
+
+class FakeSocket implements WebSocketChannel, WebSocketSink {
+  final server = StreamController<Object?>();
+  final sent = <Object?>[];
+
+  @override
+  Stream<Object?> get stream => server.stream;
+
+  @override
+  WebSocketSink get sink => this;
+
+  @override
+  Future<void> get ready async {}
+
+  @override
+  void add(Object? message) => sent.add(message);
+
+  @override
+  Future<void> close([int? closeCode, String? closeReason]) async => unawaited(server.close());
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class MemoryStore implements SessionStore {
@@ -277,6 +320,9 @@ class MemoryStore implements SessionStore {
 void main() {
   late FakeBackend backend;
 
+  final sockets = <FakeSocket>[];
+  String? texted;
+
   Future<void> open(WidgetTester tester, {String? location, String language = 'en', bool loggedIn = true}) async {
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
     final preferences = await SharedPreferencesWithCache.create(cacheOptions: const SharedPreferencesWithCacheOptions());
@@ -289,6 +335,12 @@ void main() {
           preferencesProvider.overrideWithValue(preferences),
           dioProvider.overrideWithValue(dio),
           sessionStoreProvider.overrideWithValue(MemoryStore(loggedIn ? 'refresh' : null)),
+          liveSocketProvider.overrideWithValue((address) {
+            expect('$address', 'ws://test/api/v1/live');
+            sockets.add(FakeSocket());
+            return sockets.last;
+          }),
+          sendTextProvider.overrideWithValue((text) async => texted = text),
         ],
         child: MobileAppRoot(app, initialLocation: location),
       ),
@@ -583,6 +635,58 @@ void main() {
     await open(tester, location: '/bookings/b1/cancel');
     expect(find.textContaining('You pay nothing'), findsOneWidget);
     expect(find.text('You get back'), findsNothing);
+    await close(tester);
+  });
+
+  testWidgets('a passenger follows the van live and sends the link to family', (tester) async {
+    backend.hired();
+    sockets.clear();
+    await open(tester, location: '/bookings/b1');
+    await tap(tester, find.text('Follow the van'));
+    expect(find.textContaining('The trip has not started yet.'), findsOneWidget);
+    expect(sockets.single.sent, ['ticket 1']);
+
+    Json road(double latitude, int late) => {
+      'state': 'ON_THE_ROAD', 'lateMinutes': late, 'arrivesAt': backend.leaves.add(Duration(hours: 8, minutes: late)).toIso8601String(),
+      'position': {'latitude': latitude, 'longitude': 80.1, 'accuracyM': 8, 'at': DateTime.now().toUtc().toIso8601String()},
+    };
+    sockets.last.server.add(jsonEncode(road(7.5, 5)));
+    await tester.pumpAndSettle();
+    expect(find.text('Your van is on the way'), findsOneWidget);
+    expect(find.text('5 min late'), findsOneWidget);
+    expect(find.textContaining('seconds ago'), findsOneWidget);
+    MapPlace? van() => tester.widget<RouteMap>(find.byType(RouteMap)).at;
+    expect(van()!.latitude, 7.5);
+
+    // A broken connection comes back by itself, and the map stays.
+    backend.now = road(8.5, 0);
+    await sockets.last.server.close();
+    await tester.pump(const Duration(seconds: 1));
+    expect(van()!.latitude, 7.5);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(van()!.latitude, 8.5);
+    expect(find.text('On time'), findsOneWidget);
+    expect(sockets.last.sent, ['ticket 2']);
+
+    await tap(tester, find.text('Send the link'));
+    expect(texted, 'https://test/follow#secret');
+    await tap(tester, find.text('Stop sharing'));
+    expect(backend.shared, isFalse);
+    expect(find.text('Stop sharing'), findsNothing);
+
+    for (final locale in Texts.supportedLocales) {
+      await open(tester, location: '/bookings/b1/track', language: locale.languageCode);
+      expect(find.byType(RouteMap), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: locale.languageCode);
+    }
+
+    sockets.last.server.add(jsonEncode({'state': 'ENDED'}));
+    await tester.pumpAndSettle();
+    expect(find.byType(RouteMap), findsNothing);
+    final asked = backend.looked;
+    await tester.pump(const Duration(seconds: 30));
+    expect(backend.looked, asked);
     await close(tester);
   });
 

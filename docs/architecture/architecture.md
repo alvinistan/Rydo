@@ -143,7 +143,9 @@ The browser's return from the payment page never changes a payment. Every moveme
 - Login cookies are SameSite=Strict, and the endpoints that read them need the header `X-App`, so other websites cannot use them.
 - Documents go to a private S3 bucket. Links are signed, short-lived and audited. File type is checked from content, not from the name.
 - QR codes hold a random token. The database stores only its hash.
-- GPS points are accepted only while the driver's assignment is on a trip, and are deleted after the configured retention period.
+- GPS points are accepted only while the driver's assignment is on a trip, and are deleted after the configured retention period (`TRACKING_KEEP_DAYS`).
+- Live pages open a WebSocket at `/api/v1/live` and send a ticket that is valid for one minute, because browsers cannot send the login with it. Each server reads the present state for its own viewers from the database every two seconds. Several servers need no connection to each other, and whoever may not look any more is disconnected at the next reading.
+- A link for family carries its secret behind the `#`, so it never reaches a web server log. The database keeps only its fingerprint.
 - Logs mask phone numbers, tokens and identity numbers.
 
 ## Environments
