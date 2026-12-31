@@ -15,7 +15,7 @@ public class Ledger {
 
     public enum Account {
         PROVIDER_CLEARING, CUSTOMER_PREPAYMENT, OWNER_PAYABLE, PLATFORM_COMMISSION, PLATFORM_DIFFERENCE, DIFFERENCE_HELD, PASSENGER_REFUNDS,
-        SERVICE_FEES
+        GATEWAY_FEES, BANK, SERVICE_FEES
     }
 
     /** @param amount what the platform has or is owed is positive, what it owes or has earned is negative */
@@ -45,6 +45,12 @@ public class Ledger {
         record Of(UUID bookingId, UUID csBookingId) {}
         var of = jdbc.sql("SELECT booking_id, cs_booking_id FROM payments WHERE id = ?").param(paymentId).query(Of.class).single();
         write(of.bookingId(), of.csBookingId(), description, entries);
+    }
+
+    /** Money that belongs to many bookings at once: a deposit of the payment company or a transfer to a company. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void postBank(String description, List<Entry> entries) {
+        write(null, null, description, entries);
     }
 
     private void write(UUID bookingId, UUID csBookingId, String description, List<Entry> entries) {

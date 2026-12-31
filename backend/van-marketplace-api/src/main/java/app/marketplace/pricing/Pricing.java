@@ -46,6 +46,11 @@ public class Pricing {
         return amount.multiply(commission(commissionRuleId).percent()).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
     }
 
+    /** Whether passengers of this company may pay the driver. Only an admin can allow it. */
+    public boolean cashAllowed(UUID ownerId, String productType) {
+        return Boolean.TRUE.equals(rules.current("CASH_PAYMENT", ownerId, productType).value().get("enabled"));
+    }
+
     private static BigDecimal number(BusinessRules.Rule rule, String field) {
         return new BigDecimal(String.valueOf(rule.value().get(field)));
     }

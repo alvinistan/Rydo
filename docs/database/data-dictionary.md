@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-101 tables, grouped by owning module. Only the owning module writes to a table.
+103 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -1114,7 +1114,7 @@ Online payment attempts. Status changes only from a validated provider message o
 | currency | character(3) | no | `'LKR'::bpchar` |  |  |
 | status | text | no | `'INITIATED'::text` |  |  |
 | gateway_deposit_id | uuid | yes |  | FK gateway_deposits |  |
-| gateway_fee | numeric(12,2) | yes |  |  | Paid by the platform out of its commission. It never reduces what the owner earns. |
+| gateway_fee | numeric(12,2) | yes |  |  | Its part of the fee of the deposit. The platform pays it out of its commission. It never reduces what the owner earns. |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 | updated_at | timestamp with time zone | no | `now()` |  |  |
 | cs_booking_id | uuid | yes |  | FK cs_bookings | Set instead of booking_id when the payment is for Car Sharing. |
@@ -1281,6 +1281,7 @@ The payout statement of one owner for one period. Its amounts are frozen once it
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
 | owner_id | uuid | no |  | FK owners |  |
+| service | text | no | `'VAN'::text` |  | The two services have their own payout rules and their own statements. |
 | period | daterange | no |  |  |  |
 | customer_amount | numeric(12,2) | no | `0` |  |  |
 | commission_amount | numeric(12,2) | no | `0` |  |  |
@@ -1296,13 +1297,14 @@ The payout statement of one owner for one period. Its amounts are frozen once it
 | paid_at | timestamp with time zone | yes |  |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
-- Overlap rule: `EXCLUDE USING gist (owner_id WITH =, period WITH &&) WHERE ((status <> 'CANCELLED'::text))`
+- Overlap rule: `EXCLUDE USING gist (owner_id WITH =, service WITH =, period WITH &&) WHERE ((status <> 'CANCELLED'::text))`
 - Unique: `UNIQUE (carried_from_id)`
 - Unique: `UNIQUE (id, owner_id)`
 - Check: `CHECK (((carried_from_id IS NULL) = (carried_amount = (0)::numeric)))`
 - Check: `CHECK (((status <> ALL (ARRAY['APPROVED'::text, 'PAID'::text])) OR (net_amount > (0)::numeric)))`
 - Check: `CHECK (((status = 'PAID'::text) = (paid_at IS NOT NULL)))`
 - Check: `CHECK ((NOT isempty(period)))`
+- Check: `CHECK ((service = ANY (ARRAY['VAN'::text, 'CAR_SHARING'::text])))`
 - Check: `CHECK ((status = ANY (ARRAY['DRAFT'::text, 'APPROVED'::text, 'PAID'::text, 'CARRIED'::text, 'CANCELLED'::text])))`
 
 ### payouts
@@ -1323,12 +1325,40 @@ Bank transfers to owners. A transfer that the bank returns stays on record, and 
 | failure_reason | text | yes |  |  |  |
 | sent_at | timestamp with time zone | yes |  |  |  |
 | finished_at | timestamp with time zone | yes |  |  |  |
+| file_id | uuid | yes |  | FK payout_files |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
 - Unique: `UNIQUE (reference)`
 - Check: `CHECK (((status <> 'RETURNED'::text) OR (failure_reason IS NOT NULL)))`
 - Check: `CHECK ((amount > (0)::numeric))`
 - Check: `CHECK ((status = ANY (ARRAY['CREATED'::text, 'SENT'::text, 'PAID'::text, 'RETURNED'::text])))`
+
+### payout_files
+
+Lists of bank transfers that an admin gives to the bank. Each transfer is in one file, so it cannot be sent twice.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| transfer_count | integer | no |  |  |  |
+| total_amount | numeric(12,2) | no |  |  |  |
+| created_by | uuid | no |  | FK users |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK ((total_amount > (0)::numeric))`
+- Check: `CHECK ((transfer_count > 0))`
+
+### payout_runs
+
+Days for which the payout run is complete. A day that was missed is made up for.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| service | text | no |  | PK |  |
+| run_on | date | no |  | PK |  |
+| finished_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK ((service = ANY (ARRAY['VAN'::text, 'CAR_SHARING'::text])))`
 
 ## carsharing
 

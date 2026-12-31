@@ -333,7 +333,7 @@ class Transfers {
         if (!open.terms().mayRefuse()) {
             throw conflict("ANSWER_NOT_POSSIBLE", "This move cannot be refused.");
         }
-        payBack(open.move(), open.booking(), Moves.refund(open.terms(), open.booking().fareAmount()), CurrentUser.id());
+        payBack(open.move(), open.booking(), Moves.refund(open.terms(), open.move()), CurrentUser.id());
         return bookings.get(bookingId);
     }
 
@@ -355,7 +355,7 @@ class Transfers {
                 var booking = lock(one.bookingId());
                 var move = moves.latest(List.of(one.bookingId())).get(one.bookingId());
                 if (move.id().equals(one.moveId()) && move.response() == null && move.bookingStatus().equals("CONFIRMED")) {
-                    payBack(move, booking, Moves.refund(moves.terms(move.refusalRuleId()), booking.fareAmount()), null);
+                    payBack(move, booking, Moves.refund(moves.terms(move.refusalRuleId()), move), null);
                 }
             });
         }

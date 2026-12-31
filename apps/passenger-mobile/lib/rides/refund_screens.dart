@@ -99,7 +99,7 @@ class EarningsScreen extends ConsumerWidget {
     final texts = Texts.of(context);
     final format = Format.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(texts.earnTitle)),
+      appBar: AppBar(title: Text(texts.rideEarnTitle)),
       body: SafeArea(
         child: Loaded(
           ref.watch(carEarningsProvider),
@@ -112,18 +112,18 @@ class EarningsScreen extends ConsumerWidget {
               children: [
                 Panel(
                   children: [
-                    Line(texts.earnComing, format.money(earnings.coming), big: true),
-                    Line(texts.earnDone, format.money(earnings.earned), big: true),
+                    Line(texts.rideEarnComing, format.money(earnings.coming), big: true),
+                    Line(texts.rideEarnDone, format.money(earnings.earned), big: true),
                   ],
                 ),
                 const SizedBox(height: 12),
-                Warning(texts.earnPayoutsLater),
+                Warning(texts.rideEarnPayoutsLater),
                 const SizedBox(height: 24),
-                Heading(texts.earnTrips),
-                if (earnings.trips.isEmpty) Note(texts.earnNone),
+                Heading(texts.rideEarnTrips),
+                if (earnings.trips.isEmpty) Note(texts.rideEarnNone),
                 for (final trip in earnings.trips) Padding(padding: const EdgeInsets.only(top: 12), child: _trip(context, texts, format, trip)),
                 const SizedBox(height: 16),
-                Note(texts.earnApart),
+                Note(texts.rideEarnApart),
               ],
             ),
           ),
@@ -137,7 +137,7 @@ class EarningsScreen extends ConsumerWidget {
       Line(format.dayTime(trip.departsAt), format.money(trip.earns), big: true),
       Text(journeyText(context, trip.from, trip.to)),
       if (trip.status == CarTripEarningsStatus.cancelled || trip.status == CarTripEarningsStatus.completed) RidePill(trip.status.value),
-      Note(texts.earnLine('${trip.seats}', format.money(trip.fares), format.money(trip.commission))),
+      Note(texts.rideEarnLine('${trip.seats}', format.money(trip.fares), format.money(trip.commission))),
       OutlinedButton(onPressed: () => context.push('/share/trips/${trip.tripId}'), child: Text(texts.tripDetailsTitle)),
     ],
   );

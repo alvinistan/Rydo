@@ -1328,6 +1328,240 @@ class TextsSi extends Texts {
   String get errorGoChanged => 'මෙම ගමන වෙනස් වී ඇත. නැවත බලන්න.';
 
   @override
+  String get earnTitle => 'ආදායම සහ ගෙවීම්';
+
+  @override
+  String earnNext(String day) {
+    return 'ඊළඟ ගෙවීම, $day';
+  }
+
+  @override
+  String earnTo(String bank, String digits) {
+    return '$bank, අග $digits';
+  }
+
+  @override
+  String get earnNoBank =>
+      'ඔබේ බැංකු ගිණුම අනුමත කළ පසු පමණක් මුදල් යැවිය හැක.';
+
+  @override
+  String get earnWaiting => 'තවම ගෙවා නැති';
+
+  @override
+  String get earnWaitingHelp =>
+      'ගමන අවසන් වී ගෙවීම් සමාගම අපට මුදල් එවූ පසු එය ගෙවීමට එක් වේ. මේ සඳහා දින 2ක් ගත විය හැක.';
+
+  @override
+  String get earnNoneWaiting => 'බලා සිටින ආදායමක් නැත.';
+
+  @override
+  String get earnEarlier => 'ගෙවීම්';
+
+  @override
+  String get earnNone => 'තවම ගෙවීම් නැත.';
+
+  @override
+  String get earnTrip => 'ගමන';
+
+  @override
+  String get earnVan => 'වෑන්';
+
+  @override
+  String get earnPaid => 'මගීන් ගෙවූ මුදල';
+
+  @override
+  String get earnCommission => 'කොමිස්';
+
+  @override
+  String get earnMoved => 'මාරු කළ මගීන්';
+
+  @override
+  String get earnBefore => 'ඉදිරියට ගෙනා මුදල';
+
+  @override
+  String get earnYouGet => 'ඔබට ලැබෙන';
+
+  @override
+  String get earnExpected => 'අපේක්ෂිත දිනය';
+
+  @override
+  String get earnDay => 'ගෙවීම් දිනය';
+
+  @override
+  String get earnAmount => 'මුදල';
+
+  @override
+  String get earnReference => 'යොමු අංකය';
+
+  @override
+  String get earnState => 'තත්ත්වය';
+
+  @override
+  String get earnStatement => 'ඔබේ ප්‍රකාශය';
+
+  @override
+  String get earnOpen => 'ප්‍රකාශය';
+
+  @override
+  String earnOf(String day) {
+    return '$day ගෙවීම';
+  }
+
+  @override
+  String get earnTrips => 'මෙම ගෙවීමේ ගමන්';
+
+  @override
+  String get earnTripOpen => 'ගමන අවසන් නැත';
+
+  @override
+  String get earnOnWay => 'කාඩ් මුදල් එමින් පවතී';
+
+  @override
+  String get earnReady => 'සූදානම්';
+
+  @override
+  String get payToApprove => 'අනුමැතිය බලාපොරොත්තුවෙන්';
+
+  @override
+  String get payNoAccount => 'බැංකු ගිණුමක් බලාපොරොත්තුවෙන්';
+
+  @override
+  String get paySent => 'බැංකුවට යවා ඇත';
+
+  @override
+  String get payDone => 'ඔබේ බැංකුවේ';
+
+  @override
+  String get payReturned => 'බැංකුව ආපසු එවා ඇත';
+
+  @override
+  String get payNextTime => 'ඊළඟ ගෙවීමට යයි';
+
+  @override
+  String get payNothing => 'ගෙවීමට කිසිවක් නැත';
+
+  @override
+  String get errorPayoutNone => 'මෙම ගෙවීම නොපවතී.';
+
+  @override
+  String get earnLeaves => 'පිටත්වීම';
+
+  @override
+  String get cashHow => 'ඔබ ගෙවීමට කැමති කෙසේද?';
+
+  @override
+  String get cashOnline => 'දැන් අන්තර්ජාලයෙන් ගෙවන්න';
+
+  @override
+  String get cashDriver => 'රියදුරුට මුදලින්';
+
+  @override
+  String cashWhen(String amount) {
+    return 'නගින විට $amount ගෙවන්න';
+  }
+
+  @override
+  String get cashSame => 'කාඩ්පතට සහ මුදලට මිල එකම වේ.';
+
+  @override
+  String get cashBook => 'මගේ ආසන වෙන් කරන්න';
+
+  @override
+  String get cashBookVan => 'මෙම වෑන් රථය වෙන් කරන්න';
+
+  @override
+  String get cashTick => 'වෙන් කිරීමට ඉහත කොටුව සලකුණු කරන්න';
+
+  @override
+  String cashBring(String amount) {
+    return '$amount මුදලින් රැගෙන එන්න';
+  }
+
+  @override
+  String get cashPaid => 'රියදුරුට ගෙවූ මුදල';
+
+  @override
+  String get cashLeft => 'තව ගෙවීමට ඇති මුදල';
+
+  @override
+  String cashReceipt(String reference) {
+    return 'රිසිට්පත $reference';
+  }
+
+  @override
+  String get cashFare => 'ගාස්තුව';
+
+  @override
+  String get cashNothing =>
+      'ඔබ තවම රියදුරුට ගෙවා නැති නිසා ඔබ කිසිවක් ගෙවිය යුතු නැත.';
+
+  @override
+  String get cashCancel => 'වෙන්කිරීම අවලංගු කරන්න';
+
+  @override
+  String get cashSure => 'මෙම ගමන අවලංගු කරන්නද?';
+
+  @override
+  String get cashRefuse => 'එපා, මගේ ගමන අවලංගු කරන්න';
+
+  @override
+  String get cashNoTrip =>
+      'කිසිදු ගමනක් මට ගැළපෙන්නේ නැත, වෙන්කිරීම අවලංගු කරන්න';
+
+  @override
+  String get cashSilent => 'ඔබ පිළිතුරු නොදුන්නොත්, ඔබේ වෙන්කිරීම අවලංගු වේ.';
+
+  @override
+  String get errorCashOff =>
+      'මෙම ගමනට තවදුරටත් මුදලින් ගෙවිය නොහැක. අන්තර්ජාලයෙන් ගෙවන්න.';
+
+  @override
+  String get errorCashMany =>
+      'ඔබට දැනටමත් මුදලින් ගෙවන වෙන්කිරීම් 3ක් ඇත. මෙය අන්තර්ජාලයෙන් ගෙවන්න.';
+
+  @override
+  String get cashTitle => 'මගීන්ගෙන් මුදල්';
+
+  @override
+  String get cashFrom => 'මගියාගෙන් මුදල්';
+
+  @override
+  String get cashDue => 'එකතු කළ යුතු මුදල';
+
+  @override
+  String get cashField => 'ඔබට ලැබුණු මුදල, LKR';
+
+  @override
+  String get cashNow => 'දැන් ලැබුණු මුදල';
+
+  @override
+  String get cashDone => 'එකතු කළ මුදල';
+
+  @override
+  String get cashOpen => 'තව එකතු කළ යුතු මුදල';
+
+  @override
+  String get cashHelp =>
+      'මගියාට SMS මගින් රිසිට්පතක් ලැබේ. මෙම මුදල ඔබ ළඟ ඇති බව සමාගමට පෙනේ. එහි කොමිස් මුදල සමාගමේ ඊළඟ ගෙවීමෙන් අඩු කෙරේ.';
+
+  @override
+  String cashGot(String amount) {
+    return 'මට $amount ලැබුණා';
+  }
+
+  @override
+  String get cashLater => 'ගමන ආරම්භ වූ පසු මුදල් සටහන් කළ හැක.';
+
+  @override
+  String get errorCashMuch => 'මෙය මෙම මගියා තව ගෙවිය යුතු මුදලට වඩා වැඩිය.';
+
+  @override
+  String get earnCash => 'දැනටමත් ඔබ ළඟ ඇති මුදල්';
+
+  @override
+  String get earnCashOpen => 'මුදල් තවම සටහන් කර නැත';
+
+  @override
   String get fileOpen => 'සම්පූර්ණ ප්‍රමාණයෙන් විවෘත කරන්න';
 
   @override
@@ -2723,6 +2957,36 @@ class TextsSi extends Texts {
   String get tripNotFinished => 'තවම අවසන් කර නැත';
 
   @override
+  String get earnDownload => 'වාර්තාව බාගන්න';
+
+  @override
+  String get earnBankLink => 'මගේ බැංකු ගිණුමට යන්න';
+
+  @override
+  String get earnBankChange => 'ගිණුම වෙනස් කරන්න';
+
+  @override
+  String get earnReturnedHelp =>
+      'බැංකුව මෙම මුදල ආපසු එවා ඇත. ඔබේ බැංකු ගිණුම පරීක්ෂා කරන්න. ඉන්පසු අපි නැවත යවමු.';
+
+  @override
+  String get cashPill => 'මුදලින් ගෙවයි';
+
+  @override
+  String get cashTaken => 'ලබාගත් අය';
+
+  @override
+  String get cashRecord => 'මුදල් සටහන් කරන්න';
+
+  @override
+  String get cashRecordHelp =>
+      'ඔබේ රියදුරු රියදුරු යෙදුමේ මුදල් සටහන් කරයි. එය කළ නොහැකි වූ විට පමණක් මෙහි සටහන් කරන්න.';
+
+  @override
+  String get cashShort =>
+      'කොමිස් මුදල කාඩ් මුදලට වඩා වැඩි නම්, ඉතිරිය ඔබේ ඊළඟ ගෙවීමෙන් අඩු කෙරේ.';
+
+  @override
   String get shareCar => 'ඔබේ කාරය බෙදාගන්න';
 
   @override
@@ -3457,30 +3721,30 @@ class TextsSi extends Texts {
   String get rideRefundShow => 'මුදල් ආපසු ගෙවීම බලන්න';
 
   @override
-  String get earnTitle => 'මගේ කාරයෙන් ලැබෙන ආදායම';
+  String get rideEarnTitle => 'මගේ කාරයෙන් ලැබෙන ආදායම';
 
   @override
-  String get earnComing => 'ඉදිරි ගමන්';
+  String get rideEarnComing => 'ඉදිරි ගමන්';
 
   @override
-  String get earnDone => 'අවසන් වූ ගමන්';
+  String get rideEarnDone => 'අවසන් වූ ගමන්';
 
   @override
-  String get earnTrips => 'ගමන්';
+  String get rideEarnTrips => 'ගමන්';
 
   @override
-  String get earnNone => 'තවම කිසිවෙකු ආසනයකට ගෙවා නැත.';
+  String get rideEarnNone => 'තවම කිසිවෙකු ආසනයකට ගෙවා නැත.';
 
   @override
-  String earnLine(String seats, String fares, String commission) {
+  String rideEarnLine(String seats, String fares, String commission) {
     return 'ගෙවූ ආසන: $seats. $fares, කොමිස් $commission අඩු කර';
   }
 
   @override
-  String get earnApart =>
+  String get rideEarnApart =>
       'කාර් බෙදාගැනීමේ මුදල් වෑන් වෙන්කිරීම් වලින් වෙන්ව තබා ඇත.';
 
   @override
-  String get earnPayoutsLater =>
+  String get rideEarnPayoutsLater =>
       'ඔබේ බැංකුවට ගෙවීම තවම ආරම්භ වී නැත. එතෙක් ඔබේ ආදායම මෙහි සටහන් වේ.';
 }

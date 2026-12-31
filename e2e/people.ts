@@ -18,6 +18,8 @@ export const backendSettings = {
   SMS_PROVIDER: "file",
   PAYMENT_PROVIDER: "sandbox",
   TRANSFERS_ENABLED: "true",
+  PAYOUT_HOUR: "0",
+  PAYOUT_CHECK: "PT2S",
   SMS_FILE,
   FILES_DIRECTORY: join(tmpdir(), "marketplace-e2e-files"),
 };

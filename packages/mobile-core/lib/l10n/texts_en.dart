@@ -1334,6 +1334,240 @@ class TextsEn extends Texts {
   String get errorGoChanged => 'This trip has changed. Please look again.';
 
   @override
+  String get earnTitle => 'Earnings and payouts';
+
+  @override
+  String earnNext(String day) {
+    return 'Next payout, $day';
+  }
+
+  @override
+  String earnTo(String bank, String digits) {
+    return 'To $bank, ending $digits';
+  }
+
+  @override
+  String get earnNoBank =>
+      'We can pay you only after your bank account is approved.';
+
+  @override
+  String get earnWaiting => 'Not paid out yet';
+
+  @override
+  String get earnWaitingHelp =>
+      'A trip joins a payout when it is finished and the payment company has paid us. That can take 2 days.';
+
+  @override
+  String get earnNoneWaiting => 'No earnings are waiting.';
+
+  @override
+  String get earnEarlier => 'Payouts';
+
+  @override
+  String get earnNone => 'No payouts yet.';
+
+  @override
+  String get earnTrip => 'Trip';
+
+  @override
+  String get earnVan => 'Van';
+
+  @override
+  String get earnPaid => 'Passengers paid';
+
+  @override
+  String get earnCommission => 'Commission';
+
+  @override
+  String get earnMoved => 'Moved passengers';
+
+  @override
+  String get earnBefore => 'Brought forward';
+
+  @override
+  String get earnYouGet => 'You get';
+
+  @override
+  String get earnExpected => 'Expected';
+
+  @override
+  String get earnDay => 'Payout day';
+
+  @override
+  String get earnAmount => 'Amount';
+
+  @override
+  String get earnReference => 'Reference';
+
+  @override
+  String get earnState => 'State';
+
+  @override
+  String get earnStatement => 'Your statement';
+
+  @override
+  String get earnOpen => 'Statement';
+
+  @override
+  String earnOf(String day) {
+    return 'Payout on $day';
+  }
+
+  @override
+  String get earnTrips => 'Trips in this payout';
+
+  @override
+  String get earnTripOpen => 'Trip not finished';
+
+  @override
+  String get earnOnWay => 'Card money on its way';
+
+  @override
+  String get earnReady => 'Ready';
+
+  @override
+  String get payToApprove => 'Waits for approval';
+
+  @override
+  String get payNoAccount => 'Waits for a bank account';
+
+  @override
+  String get paySent => 'Sent to the bank';
+
+  @override
+  String get payDone => 'In your bank';
+
+  @override
+  String get payReturned => 'Returned by the bank';
+
+  @override
+  String get payNextTime => 'Moves to the next payout';
+
+  @override
+  String get payNothing => 'Nothing to pay';
+
+  @override
+  String get errorPayoutNone => 'This payout does not exist.';
+
+  @override
+  String get earnLeaves => 'Departure';
+
+  @override
+  String get cashHow => 'How do you want to pay?';
+
+  @override
+  String get cashOnline => 'Pay online now';
+
+  @override
+  String get cashDriver => 'Cash to the driver';
+
+  @override
+  String cashWhen(String amount) {
+    return 'Pay $amount when you board';
+  }
+
+  @override
+  String get cashSame => 'The price is the same for card and cash.';
+
+  @override
+  String get cashBook => 'Book my seats';
+
+  @override
+  String get cashBookVan => 'Book this van';
+
+  @override
+  String get cashTick => 'Tick the box above to book';
+
+  @override
+  String cashBring(String amount) {
+    return 'Bring $amount in cash';
+  }
+
+  @override
+  String get cashPaid => 'Paid to the driver';
+
+  @override
+  String get cashLeft => 'Still to pay';
+
+  @override
+  String cashReceipt(String reference) {
+    return 'Receipt $reference';
+  }
+
+  @override
+  String get cashFare => 'Fare';
+
+  @override
+  String get cashNothing =>
+      'You pay nothing, because you have not paid the driver yet.';
+
+  @override
+  String get cashCancel => 'Cancel the booking';
+
+  @override
+  String get cashSure => 'Cancel this trip?';
+
+  @override
+  String get cashRefuse => 'No, cancel my trip';
+
+  @override
+  String get cashNoTrip => 'No trip suits me, cancel my booking';
+
+  @override
+  String get cashSilent => 'If you do not answer, your booking is cancelled.';
+
+  @override
+  String get errorCashOff =>
+      'Cash is not possible for this trip any more. Please pay online.';
+
+  @override
+  String get errorCashMany =>
+      'You already have 3 open bookings with cash. Please pay online for this one.';
+
+  @override
+  String get cashTitle => 'Cash from passengers';
+
+  @override
+  String get cashFrom => 'Cash from passenger';
+
+  @override
+  String get cashDue => 'To collect';
+
+  @override
+  String get cashField => 'Amount you received, LKR';
+
+  @override
+  String get cashNow => 'Received now';
+
+  @override
+  String get cashDone => 'Collected';
+
+  @override
+  String get cashOpen => 'Still to collect';
+
+  @override
+  String get cashHelp =>
+      'The passenger gets a receipt by SMS. The company sees that you hold this money. Its commission is taken from the company\'s next payout.';
+
+  @override
+  String cashGot(String amount) {
+    return 'I received $amount';
+  }
+
+  @override
+  String get cashLater => 'You can record cash when the trip has started.';
+
+  @override
+  String get errorCashMuch =>
+      'That is more than this passenger still has to pay.';
+
+  @override
+  String get earnCash => 'Cash you already have';
+
+  @override
+  String get earnCashOpen => 'Cash not recorded yet';
+
+  @override
   String get fileOpen => 'Open full size';
 
   @override
@@ -2748,6 +2982,36 @@ class TextsEn extends Texts {
   String get tripNotFinished => 'Not finished yet';
 
   @override
+  String get earnDownload => 'Download report';
+
+  @override
+  String get earnBankLink => 'Go to my bank account';
+
+  @override
+  String get earnBankChange => 'Change account';
+
+  @override
+  String get earnReturnedHelp =>
+      'The bank sent this money back. Please check your bank account. We send it again after that.';
+
+  @override
+  String get cashPill => 'Pays cash';
+
+  @override
+  String get cashTaken => 'Taken by';
+
+  @override
+  String get cashRecord => 'Record cash';
+
+  @override
+  String get cashRecordHelp =>
+      'Your driver records cash in the driver app. Record it here only if that was not possible.';
+
+  @override
+  String get cashShort =>
+      'If the commission is more than the card money, the rest is taken from your next payout.';
+
+  @override
   String get shareCar => 'Share your car';
 
   @override
@@ -3490,29 +3754,30 @@ class TextsEn extends Texts {
   String get rideRefundShow => 'See the refund';
 
   @override
-  String get earnTitle => 'Earnings with my car';
+  String get rideEarnTitle => 'Earnings with my car';
 
   @override
-  String get earnComing => 'Trips still to come';
+  String get rideEarnComing => 'Trips still to come';
 
   @override
-  String get earnDone => 'Trips that are over';
+  String get rideEarnDone => 'Trips that are over';
 
   @override
-  String get earnTrips => 'Trips';
+  String get rideEarnTrips => 'Trips';
 
   @override
-  String get earnNone => 'Nobody has paid for a seat yet.';
+  String get rideEarnNone => 'Nobody has paid for a seat yet.';
 
   @override
-  String earnLine(String seats, String fares, String commission) {
+  String rideEarnLine(String seats, String fares, String commission) {
     return 'Paid seats: $seats. $fares, less $commission commission';
   }
 
   @override
-  String get earnApart => 'Car Sharing money is kept apart from van bookings.';
+  String get rideEarnApart =>
+      'Car Sharing money is kept apart from van bookings.';
 
   @override
-  String get earnPayoutsLater =>
+  String get rideEarnPayoutsLater =>
       'Payouts to your bank are not open yet. Your earnings are written down here until then.';
 }

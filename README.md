@@ -2,7 +2,7 @@
 
 A marketplace for return-trip seats, daily van services and private van hire in Sri Lanka. "Rydo" is the repository's working name only. The public brand, logo and domain are configuration.
 
-**Status:** Registration, Seat Reservation, Full Van Hire, moving passengers, cancelling and refunds work in test mode. Payouts, maps and Car Sharing bookings are not built yet, and no payment or SMS company is connected. [Development progress](DEVELOPMENT_PROGRESS.md) has the state of every part.
+**Status:** Registration, Seat Reservation, Full Van Hire, moving passengers, cancelling, refunds, cash to the driver and payouts to companies work in test mode. Maps are not built yet, and no payment or SMS company is connected. [Development progress](DEVELOPMENT_PROGRESS.md) has the state of every part.
 
 | Read this | For |
 |---|---|
@@ -35,7 +35,7 @@ cd backend/van-marketplace-api
 APP_ENV=development API_DOCS_ENABLED=true mvn spring-boot:run
 ```
 
-Without `APP_ENV` the server counts as production and refuses to start with development settings. The API documentation is at http://localhost:8080/api/v1/docs/ui. Access tokens need `TOKEN_SECRET`, at least 32 characters; without it they stop working at each restart. Settings and their defaults are in `src/main/resources/application.yml`. Papers and photos are stored encrypted with `DATA_KEY` in the folder `FILES_DIRECTORY`; a production server refuses to start without that folder or with one under `/tmp`.
+Without `APP_ENV` the server counts as production and refuses to start with development settings. The API documentation is at http://localhost:8080/api/v1/docs/ui. Access tokens need `TOKEN_SECRET`, at least 32 characters; without it they stop working at each restart. Settings and their defaults are in `src/main/resources/application.yml`. Papers and photos are stored encrypted with `DATA_KEY` in the folder `FILES_DIRECTORY`; a production server refuses to start without that folder or with one under `/tmp`. Payouts run on the payout day from noon in Sri Lanka; `PAYOUT_HOUR` changes the hour.
 
 To log in on a development machine, start the backend like this. SMS messages are then written to `/tmp/marketplace-sms.log` and not sent. The admin website asks for the email and password below, and shows a code to set up an authenticator app.
 

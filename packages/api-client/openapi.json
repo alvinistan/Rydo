@@ -26,6 +26,34 @@
         "required" : [ "bankAccounts", "carOwners", "companies", "drivers", "sharedCars", "vehicles" ],
         "type" : "object"
       },
+      "AdminPayout" : {
+        "properties" : {
+          "company" : {
+            "type" : "string"
+          },
+          "companyId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "fileId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "payout" : {
+            "$ref" : "#/components/schemas/Payout"
+          },
+          "returnedBecause" : {
+            "description" : "Why the bank sent the money back",
+            "type" : "string"
+          },
+          "transferId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "company", "companyId", "payout" ],
+        "type" : "object"
+      },
       "AdminPlace" : {
         "properties" : {
           "active" : {
@@ -364,6 +392,10 @@
             "$ref" : "#/components/schemas/BookingCancellation",
             "description" : "Only while a paid booking can still be cancelled"
           },
+          "cashPossible" : {
+            "description" : "Whether this booking can still be confirmed without paying online, because the passenger pays the driver",
+            "type" : "boolean"
+          },
           "company" : {
             "type" : "string"
           },
@@ -418,6 +450,11 @@
             },
             "type" : "array"
           },
+          "paymentMethod" : {
+            "description" : "CASH: the passenger pays the driver on the trip",
+            "enum" : [ "ONLINE", "CASH" ],
+            "type" : "string"
+          },
           "pickup" : {
             "$ref" : "#/components/schemas/BookingStop"
           },
@@ -454,11 +491,11 @@
             "type" : "string"
           }
         },
-        "required" : [ "arrivesAt", "company", "createdAt", "departsAt", "dropoff", "fare", "freeCancellationHours", "from", "id", "lateRefundPercent", "passengerCount", "passengers", "pickup", "product", "reference", "status", "to", "tripId", "type", "vehicle" ],
+        "required" : [ "arrivesAt", "cashPossible", "company", "createdAt", "departsAt", "dropoff", "fare", "freeCancellationHours", "from", "id", "lateRefundPercent", "passengerCount", "passengers", "paymentMethod", "pickup", "product", "reference", "status", "to", "tripId", "type", "vehicle" ],
         "type" : "object"
       },
       "BookingCancellation" : {
-        "description" : "What a passenger who cancels now gets back",
+        "description" : "What a passenger who cancels now gets back. Nothing to pay and nothing back when the driver was to be paid",
         "properties" : {
           "fee" : {
             "type" : "number"
@@ -481,6 +518,28 @@
             "type" : "number"
           }
         },
+        "type" : "object"
+      },
+      "BookingCash" : {
+        "description" : "What the passenger pays the driver",
+        "properties" : {
+          "collected" : {
+            "type" : "number"
+          },
+          "due" : {
+            "type" : "number"
+          },
+          "outstanding" : {
+            "type" : "number"
+          },
+          "receipts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CashReceipt"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "collected", "due", "outstanding", "receipts" ],
         "type" : "object"
       },
       "BookingMoney" : {
@@ -2022,6 +2081,103 @@
         "required" : [ "at", "dropoff", "id", "pickup", "place" ],
         "type" : "object"
       },
+      "CashAgreement" : {
+        "properties" : {
+          "transferNotice" : {
+            "description" : "For seats: the version of the notice that the van may change, which the passenger accepted",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CashInput" : {
+        "properties" : {
+          "amount" : {
+            "exclusiveMinimum" : 0,
+            "type" : "number"
+          },
+          "booking" : {
+            "description" : "The reference of the booking",
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "id" : {
+            "description" : "Chosen by the app, so that a request that is sent twice counts once",
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "booking", "id" ],
+        "type" : "object"
+      },
+      "CashPassenger" : {
+        "properties" : {
+          "booking" : {
+            "type" : "string"
+          },
+          "collected" : {
+            "type" : "number"
+          },
+          "due" : {
+            "type" : "number"
+          },
+          "fullName" : {
+            "type" : "string"
+          },
+          "outstanding" : {
+            "type" : "number"
+          },
+          "seats" : {
+            "description" : "Empty for a whole van",
+            "type" : "string"
+          },
+          "taken" : {
+            "description" : "Who took the cash, one entry for each time",
+            "items" : {
+              "$ref" : "#/components/schemas/CashTaken"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "booking", "collected", "due", "fullName", "outstanding", "seats", "taken" ],
+        "type" : "object"
+      },
+      "CashReceipt" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "reference" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "at", "reference" ],
+        "type" : "object"
+      },
+      "CashTaken" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "by" : {
+            "description" : "Empty when this person has given no name",
+            "type" : "string"
+          },
+          "reference" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "at", "reference" ],
+        "type" : "object"
+      },
       "Charge" : {
         "properties" : {
           "amount" : {
@@ -2257,6 +2413,46 @@
         "required" : [ "decision" ],
         "type" : "object"
       },
+      "CompanyEarnings" : {
+        "properties" : {
+          "accountEndsWith" : {
+            "type" : "string"
+          },
+          "bank" : {
+            "description" : "Empty while no bank account is approved",
+            "type" : "string"
+          },
+          "broughtForward" : {
+            "type" : "number"
+          },
+          "nextAmount" : {
+            "description" : "What the next payout would be now",
+            "type" : "number"
+          },
+          "nextPayoutOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "payouts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Payout"
+            },
+            "type" : "array"
+          },
+          "smallestPayout" : {
+            "description" : "Smaller amounts wait for the next payout",
+            "type" : "number"
+          },
+          "waiting" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExpectedEarning"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "broughtForward", "nextAmount", "nextPayoutOn", "payouts", "smallestPayout", "waiting" ],
+        "type" : "object"
+      },
       "CompanyInput" : {
         "properties" : {
           "address" : {
@@ -2385,6 +2581,79 @@
           }
         },
         "required" : [ "displayName", "id", "phone", "status", "type" ],
+        "type" : "object"
+      },
+      "Deposit" : {
+        "properties" : {
+          "arrived" : {
+            "type" : "number"
+          },
+          "fee" : {
+            "type" : "number"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "payments" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "paymentsTotal" : {
+            "type" : "number"
+          },
+          "receivedOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "refunds" : {
+            "type" : "number"
+          },
+          "test" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "arrived", "fee", "id", "payments", "paymentsTotal", "receivedOn", "reference", "refunds", "test" ],
+        "type" : "object"
+      },
+      "DepositInput" : {
+        "properties" : {
+          "arrived" : {
+            "type" : "number"
+          },
+          "fee" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "paymentIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "maxItems" : 1000,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "receivedOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "reference" : {
+            "description" : "The number of the deposit on the bank statement",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "refunds" : {
+            "description" : "Refunds that the payment company took off",
+            "minimum" : 0,
+            "type" : "number"
+          }
+        },
+        "required" : [ "arrived", "fee", "paymentIds", "receivedOn", "reference", "refunds" ],
         "type" : "object"
       },
       "Document" : {
@@ -2842,6 +3111,20 @@
         "required" : [ "phone" ],
         "type" : "object"
       },
+      "ExpectedEarning" : {
+        "properties" : {
+          "expectedOn" : {
+            "description" : "The payout day that is likely",
+            "format" : "date",
+            "type" : "string"
+          },
+          "trip" : {
+            "$ref" : "#/components/schemas/TripEarning"
+          }
+        },
+        "required" : [ "expectedOn", "trip" ],
+        "type" : "object"
+      },
       "HireAcceptance" : {
         "properties" : {
           "fullName" : {
@@ -3259,6 +3542,33 @@
           }
         },
         "required" : [ "fullName", "locale" ],
+        "type" : "object"
+      },
+      "MissingCash" : {
+        "description" : "Cash of a finished trip that nobody has recorded",
+        "properties" : {
+          "booking" : {
+            "type" : "string"
+          },
+          "company" : {
+            "type" : "string"
+          },
+          "companyId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "due" : {
+            "type" : "number"
+          },
+          "outstanding" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "booking", "company", "companyId", "departsAt", "due", "outstanding" ],
         "type" : "object"
       },
       "ModelRequest" : {
@@ -3717,6 +4027,148 @@
         "required" : [ "bookingId" ],
         "type" : "object"
       },
+      "Payout" : {
+        "description" : "One statement: what passengers paid, what was taken off and what goes to the bank",
+        "properties" : {
+          "accountEndsWith" : {
+            "description" : "Last four digits of the account",
+            "type" : "string"
+          },
+          "amount" : {
+            "type" : "number"
+          },
+          "bank" : {
+            "type" : "string"
+          },
+          "broughtForward" : {
+            "description" : "From the statement before. Below zero when the company owed something",
+            "type" : "number"
+          },
+          "cash" : {
+            "description" : "Passengers paid this to the drivers, so the company has it already",
+            "type" : "number"
+          },
+          "commission" : {
+            "type" : "number"
+          },
+          "customers" : {
+            "type" : "number"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "moved" : {
+            "description" : "Earned with passengers who came from another company, less what left with passengers who were moved away",
+            "type" : "number"
+          },
+          "paidAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "payoutOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "reference" : {
+            "description" : "The number on the bank statement",
+            "type" : "string"
+          },
+          "state" : {
+            "description" : "NEXT_TIME: too small or less than nothing, so it moves to the next statement. NO_ACCOUNT: waits for an approved bank account",
+            "enum" : [ "TO_APPROVE", "NO_ACCOUNT", "READY", "SENT", "PAID", "RETURNED", "NEXT_TIME" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "broughtForward", "cash", "commission", "customers", "id", "moved", "payoutOn", "state" ],
+        "type" : "object"
+      },
+      "PayoutBoard" : {
+        "properties" : {
+          "files" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PayoutFile"
+            },
+            "type" : "array"
+          },
+          "payouts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AdminPayout"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "files", "payouts" ],
+        "type" : "object"
+      },
+      "PayoutConfirmation" : {
+        "properties" : {
+          "bankReference" : {
+            "description" : "The number of the bank",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "bankReference" ],
+        "type" : "object"
+      },
+      "PayoutDetail" : {
+        "properties" : {
+          "payout" : {
+            "$ref" : "#/components/schemas/Payout"
+          },
+          "trips" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TripEarning"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "payout", "trips" ],
+        "type" : "object"
+      },
+      "PayoutFile" : {
+        "description" : "A list of transfers for the bank",
+        "properties" : {
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "paid" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "returned" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "transfers" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "createdAt", "id", "paid", "returned", "total", "transfers" ],
+        "type" : "object"
+      },
+      "PayoutReturn" : {
+        "properties" : {
+          "reason" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ],
+        "type" : "object"
+      },
       "Place" : {
         "properties" : {
           "areaEn" : {
@@ -3950,6 +4402,24 @@
           }
         },
         "required" : [ "brandName", "currency", "languages", "timeZone" ],
+        "type" : "object"
+      },
+      "Reconciliation" : {
+        "properties" : {
+          "deposits" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Deposit"
+            },
+            "type" : "array"
+          },
+          "waiting" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WaitingPayment"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "deposits", "waiting" ],
         "type" : "object"
       },
       "RefreshRequest" : {
@@ -4657,6 +5127,32 @@
         "required" : [ "reason" ],
         "type" : "object"
       },
+      "TripCash" : {
+        "description" : "Cash of one trip",
+        "properties" : {
+          "collected" : {
+            "type" : "number"
+          },
+          "due" : {
+            "type" : "number"
+          },
+          "mayCollect" : {
+            "description" : "False before the trip has started",
+            "type" : "boolean"
+          },
+          "outstanding" : {
+            "type" : "number"
+          },
+          "passengers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CashPassenger"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "collected", "due", "mayCollect", "outstanding", "passengers" ],
+        "type" : "object"
+      },
       "TripDriver" : {
         "properties" : {
           "acknowledged" : {
@@ -4720,6 +5216,64 @@
           }
         },
         "required" : [ "driverId", "reason" ],
+        "type" : "object"
+      },
+      "TripEarning" : {
+        "properties" : {
+          "arrivesAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "bookings" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "cash" : {
+            "description" : "Passengers paid this to the driver, so the company has it already",
+            "type" : "number"
+          },
+          "commission" : {
+            "type" : "number"
+          },
+          "customers" : {
+            "type" : "number"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "moved" : {
+            "description" : "Earned with passengers who came from another company, less what left with passengers who were moved away",
+            "type" : "number"
+          },
+          "movedHere" : {
+            "description" : "Passengers who came from another company",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "net" : {
+            "description" : "What the platform pays. Below zero when the company owes something",
+            "type" : "number"
+          },
+          "registrationNumber" : {
+            "type" : "string"
+          },
+          "state" : {
+            "enum" : [ "TRIP_NOT_FINISHED", "CASH_OPEN", "MONEY_ON_THE_WAY", "READY" ],
+            "type" : "string"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "tripId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "arrivesAt", "bookings", "cash", "commission", "customers", "departsAt", "from", "moved", "movedHere", "net", "registrationNumber", "state", "to", "tripId" ],
         "type" : "object"
       },
       "TripInput" : {
@@ -4897,6 +5451,10 @@
           "booking" : {
             "type" : "string"
           },
+          "cash" : {
+            "description" : "The passenger pays the driver",
+            "type" : "boolean"
+          },
           "companyGets" : {
             "description" : "What the company gets, after the commission",
             "type" : "number"
@@ -4905,7 +5463,7 @@
             "$ref" : "#/components/schemas/BookingStop"
           },
           "fare" : {
-            "description" : "What was paid for this seat or van. Empty for a passenger who was moved here from another trip",
+            "description" : "The price of this seat or van. Empty for a passenger who was moved here from another trip",
             "type" : "number"
           },
           "fullName" : {
@@ -4931,7 +5489,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "booking", "companyGets", "dropoff", "fullName", "people", "pickup" ],
+        "required" : [ "booking", "cash", "companyGets", "dropoff", "fullName", "people", "pickup" ],
         "type" : "object"
       },
       "TripSeat" : {
@@ -5896,6 +6454,38 @@
         },
         "required" : [ "count" ],
         "type" : "object"
+      },
+      "WaitingPayment" : {
+        "description" : "A payment that has not reached the bank account of the platform",
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "booking" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "paidAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "reference" : {
+            "description" : "The number of the payment company",
+            "type" : "string"
+          },
+          "refunded" : {
+            "description" : "Money goes or went back to the passenger",
+            "type" : "boolean"
+          },
+          "test" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "amount", "booking", "id", "paidAt", "refunded", "test" ],
+        "type" : "object"
       }
     }
   },
@@ -6587,6 +7177,28 @@
         "tags" : [ "Car Sharing, admin" ]
       }
     },
+    "/api/v1/admin/cash" : {
+      "get" : {
+        "operationId" : "listMissingCash",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/MissingCash"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cash of finished trips that nobody has recorded",
+        "tags" : [ "Cash" ]
+      }
+    },
     "/api/v1/admin/dashboard" : {
       "get" : {
         "operationId" : "getAdminDashboard",
@@ -6604,6 +7216,52 @@
         },
         "summary" : "How many checks wait, and since when",
         "tags" : [ "Dashboard, admin" ]
+      }
+    },
+    "/api/v1/admin/deposits" : {
+      "get" : {
+        "operationId" : "getReconciliation",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Reconciliation"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Payments that have not reached the bank, and the deposits of the payment company",
+        "tags" : [ "Money, admin" ]
+      },
+      "post" : {
+        "operationId" : "recordDeposit",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DepositInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Deposit"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Record a deposit of the payment company with its payments",
+        "tags" : [ "Money, admin" ]
       }
     },
     "/api/v1/admin/drivers" : {
@@ -6862,6 +7520,271 @@
         },
         "summary" : "A paper of a company",
         "tags" : [ "Companies, admin" ]
+      }
+    },
+    "/api/v1/admin/payout-files" : {
+      "post" : {
+        "operationId" : "createPayoutFile",
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PayoutFile"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Put all transfers that are ready into one list for the bank",
+        "tags" : [ "Payouts" ]
+      }
+    },
+    "/api/v1/admin/payout-files/{id}" : {
+      "get" : {
+        "operationId" : "openPayoutFile",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The list for the bank, with whole account numbers",
+        "tags" : [ "Payouts" ]
+      }
+    },
+    "/api/v1/admin/payout-files/{id}/paid" : {
+      "post" : {
+        "operationId" : "confirmPayoutFile",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PayoutConfirmation"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PayoutFile"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The bank confirmed all transfers of a list that did not come back",
+        "tags" : [ "Payouts" ]
+      }
+    },
+    "/api/v1/admin/payout-transfers/{id}/paid" : {
+      "post" : {
+        "operationId" : "confirmPayoutTransfer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PayoutConfirmation"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminPayout"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The bank confirmed one transfer",
+        "tags" : [ "Payouts" ]
+      }
+    },
+    "/api/v1/admin/payout-transfers/{id}/returned" : {
+      "post" : {
+        "operationId" : "returnPayoutTransfer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PayoutReturn"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminPayout"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The bank sent the money back",
+        "tags" : [ "Payouts" ]
+      }
+    },
+    "/api/v1/admin/payouts" : {
+      "get" : {
+        "operationId" : "listPayouts",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PayoutBoard"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Payout statements, the open ones first, and the lists for the bank",
+        "tags" : [ "Payouts" ]
+      }
+    },
+    "/api/v1/admin/payouts/{id}" : {
+      "get" : {
+        "operationId" : "getPayout",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PayoutDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One statement with its trips",
+        "tags" : [ "Payouts" ]
+      }
+    },
+    "/api/v1/admin/payouts/{id}/approve" : {
+      "post" : {
+        "operationId" : "approvePayout",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminPayout"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Approve a statement, when the rules say that an admin must",
+        "tags" : [ "Payouts" ]
+      }
+    },
+    "/api/v1/admin/payouts/{id}/send-again" : {
+      "post" : {
+        "operationId" : "sendPayoutAgain",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminPayout"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Prepare a new transfer after the bank sent the money back",
+        "tags" : [ "Payouts" ]
       }
     },
     "/api/v1/admin/places" : {
@@ -8112,6 +9035,70 @@
         },
         "summary" : "Give up a booking. A paid one is refunded by its terms",
         "tags" : [ "Bookings" ]
+      }
+    },
+    "/api/v1/bookings/{id}/cash" : {
+      "get" : {
+        "operationId" : "getBookingCash",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookingCash"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What is due for an own booking in cash, and the receipts",
+        "tags" : [ "Cash" ]
+      },
+      "post" : {
+        "operationId" : "payDriver",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CashAgreement"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookingCash"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Confirm an own booking that is paid to the driver, where an admin allows it",
+        "tags" : [ "Cash" ]
       }
     },
     "/api/v1/bookings/{id}/move/accept" : {
@@ -9830,6 +10817,70 @@
         "tags" : [ "Trips of a driver" ]
       }
     },
+    "/api/v1/driver/trips/{id}/cash" : {
+      "get" : {
+        "operationId" : "getDriverTripCash",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TripCash"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cash to collect on an own trip of the driver",
+        "tags" : [ "Cash" ]
+      },
+      "post" : {
+        "operationId" : "collectDriverCash",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CashInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TripCash"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The driver took cash from a passenger",
+        "tags" : [ "Cash" ]
+      }
+    },
     "/api/v1/driver/trips/{id}/complete" : {
       "post" : {
         "operationId" : "completeDriverTrip",
@@ -10328,6 +11379,53 @@
         },
         "summary" : "One of my own papers",
         "tags" : [ "My company" ]
+      }
+    },
+    "/api/v1/owner/earnings" : {
+      "get" : {
+        "operationId" : "getEarnings",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CompanyEarnings"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The next payout of my company, what waits for a later one, and earlier payouts",
+        "tags" : [ "Payouts" ]
+      }
+    },
+    "/api/v1/owner/earnings/{id}" : {
+      "get" : {
+        "operationId" : "getMyPayout",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PayoutDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One statement of my company with its trips",
+        "tags" : [ "Payouts" ]
       }
     },
     "/api/v1/owner/stops" : {
@@ -11501,6 +12599,70 @@
         },
         "summary" : "Cancel a trip. Passengers get the whole price back",
         "tags" : [ "Trips" ]
+      }
+    },
+    "/api/v1/trips/{id}/cash" : {
+      "get" : {
+        "operationId" : "getTripCash",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TripCash"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cash of a trip of the own company, and who has it",
+        "tags" : [ "Cash" ]
+      },
+      "post" : {
+        "operationId" : "collectTripCash",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CashInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TripCash"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The company records cash that its driver took",
+        "tags" : [ "Cash" ]
       }
     },
     "/api/v1/trips/{id}/complete" : {

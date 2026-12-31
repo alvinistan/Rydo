@@ -5,7 +5,6 @@ import 'package:mobile_core/mobile_core.dart';
 
 import '../share/parts.dart';
 import 'data.dart';
-import 'parts.dart';
 
 /// Loads the person, so that the first seat is filled in already.
 class PeopleScreen extends ConsumerWidget {

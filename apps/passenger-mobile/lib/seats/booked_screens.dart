@@ -59,9 +59,10 @@ class BookedScreen extends StatelessWidget {
             if ((booking.registrationNumber, booking.driver) case (final plate?, final driver?)) Text(texts.bookedVan(plate, driver)),
             if (booking.type == BookingType.wholeVehicle) Line(texts.hireVan, texts.hirePeople('${booking.passengerCount}')),
             Line(texts.payTotal, Format.of(context).money(booking.fare), big: true),
-            CancelTerms(booking.freeCancellationHours, booking.lateRefundPercent),
+            if (booking.paymentMethod != BookingPaymentMethod.cash) CancelTerms(booking.freeCancellationHours, booking.lateRefundPercent),
           ],
         ),
+        if (booking.paymentMethod == BookingPaymentMethod.cash) _Cash(booking.id),
         if (booking.type == BookingType.wholeVehicle) Extras(booking.id),
         Refunds(booking.id),
         if (booking.cancellation != null)
@@ -71,6 +72,36 @@ class BookedScreen extends StatelessWidget {
             child: Text(texts.cancelLink),
           ),
       ],
+    );
+  }
+}
+
+/// What the passenger still pays in the van, and a receipt for each time the driver took money.
+class _Cash extends ConsumerWidget {
+  const _Cash(this.booking);
+
+  final String booking;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Texts.of(context);
+    final format = Format.of(context);
+    return Loaded(
+      ref.watch(cashProvider(booking)),
+      retry: () => ref.invalidate(cashProvider(booking)),
+      builder: (cash) => Panel(
+        title: cash.outstanding > 0 ? texts.cashBring(format.money(cash.outstanding)) : texts.cashPaid,
+        children: [
+          Line(texts.cashFare, format.money(cash.due)),
+          Line(texts.cashPaid, format.money(cash.collected)),
+          Line(texts.cashLeft, format.money(cash.outstanding), big: true),
+          for (final receipt in cash.receipts)
+            Text(
+              '${texts.cashReceipt(receipt.reference)}: ${format.money(receipt.amount)}, ${format.dayTime(receipt.at)}',
+              style: const TextStyle(color: AppColors.muted),
+            ),
+        ],
+      ),
     );
   }
 }

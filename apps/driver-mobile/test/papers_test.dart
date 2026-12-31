@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:driver_mobile/main.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
-import 'package:material_ui/material_ui.dart' show FilledButton, TextField;
+import 'package:material_ui/material_ui.dart' show FilledButton, OutlinedButton, TextField;
 import 'package:mobile_core/mobile_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -33,7 +33,36 @@ class FakeBackend implements HttpClientAdapter {
       {'id': 's2', 'place': jaffna, 'kind': 'DROPOFF', 'at': arrives},
     ],
   });
+  bool ownsCompany = false;
+  late final Map<String, Object?> earning = {
+    'tripId': 't1', 'from': colombo, 'to': jaffna, 'departsAt': departs, 'arrivesAt': arrives, 'registrationNumber': 'PE-0000', 'bookings': 9,
+    'movedHere': 2, 'customers': 36000, 'commission': 3600, 'moved': 8000, 'cash': 0, 'net': 40400, 'state': 'MONEY_ON_THE_WAY',
+  };
+  static const payout = {
+    'id': 'p1', 'payoutOn': '2027-01-08', 'customers': 36000, 'commission': 3600, 'moved': 8000, 'cash': 4500, 'broughtForward': 4100, 'amount': 40000,
+    'state': 'PAID', 'bank': 'Test Bank', 'accountEndsWith': '4821', 'reference': 'B-77',
+  };
+  late final Map<String, Object?> earnings = {
+    'nextPayoutOn': '2027-01-15', 'nextAmount': 4320, 'broughtForward': 0, 'smallestPayout': 0, 'bank': 'Test Bank', 'accountEndsWith': '4821',
+    'waiting': [{'trip': earning, 'expectedOn': '2027-01-15'}], 'payouts': [payout],
+  };
   int uploads = 0;
+  bool paysCash = false;
+  bool answerLost = false;
+  final cashKeys = <String>[];
+  num collected = 0;
+
+  Map<String, Object?> get cash => {
+    'due': paysCash ? 9000 : 0, 'collected': collected, 'outstanding': paysCash ? 9000 - collected : 0,
+    'mayCollect': trips.single['status'] == 'IN_PROGRESS',
+    'passengers': [
+      if (paysCash)
+        {
+          'booking': 'BK-TEST1', 'fullName': 'Priya S.', 'seats': 'A1, A2', 'due': 9000, 'collected': collected, 'outstanding': 9000 - collected,
+          'taken': [if (collected > 0) {'reference': 'RC-TEST', 'amount': collected, 'at': departs}],
+        },
+    ],
+  };
   final Map<String, Object?> driver = {
     'id': 'd1', 'company': 'Test Travels', 'joined': false, 'fullName': 'R. Nathan', 'phone': '+94771234567',
     'verificationStatus': 'DRAFT', 'state': 'AVAILABLE', 'leave': <Object?>[], 'documents': <Object?>[],
@@ -97,6 +126,22 @@ class FakeBackend implements HttpClientAdapter {
       case ('POST', '/api/v1/driver/trips/t1/complete'):
         trips.single['status'] = 'COMPLETED';
         return (200, trips.single);
+      case ('GET', '/api/v1/driver/trips/t1/cash'):
+        return (200, cash);
+      case ('POST', '/api/v1/driver/trips/t1/cash'):
+        final input = jsonDecode(options.data as String) as Map<String, Object?>;
+        final known = cashKeys.contains(input['id']);
+        cashKeys.add(input['id']! as String);
+        if (!known) collected += input['amount']! as num;
+        if (answerLost) {
+          answerLost = false;
+          throw DioException.connectionError(requestOptions: options, reason: 'lost');
+        }
+        return (200, cash);
+      case ('GET', '/api/v1/owner/earnings'):
+        return ownsCompany ? (200, earnings) : (404, {'code': 'NO_COMPANY'});
+      case ('GET', '/api/v1/owner/earnings/p1'):
+        return (200, {'payout': payout, 'trips': [earning]});
       case (_, '/api/v1/config'):
         return (200, {'brandName': 'Test Brand', 'languages': ['en', 'ta', 'si'], 'currency': 'LKR', 'timeZone': 'Asia/Colombo'});
     }
@@ -206,6 +251,30 @@ void main() {
     await tester.scrollUntilVisible(find.text('Being checked'), -200, scrollable: find.byType(Scrollable).first);
   });
 
+  testWidgets('shows money only to a driver who owns the company', (tester) async {
+    await open(tester);
+    expect(find.text('Earnings and payouts'), findsNothing);
+
+    backend.ownsCompany = true;
+    await open(tester);
+    await tap(tester, find.widgetWithText(OutlinedButton, 'Earnings and payouts'));
+    expect(find.text('LKR 4,320'), findsOneWidget);
+    expect(find.text('To Test Bank, ending 4821'), findsOneWidget);
+    expect(find.text('LKR 40,400'), findsOneWidget);
+    expect(find.textContaining('Card money on its way'), findsOneWidget);
+    await tap(tester, find.text('In your bank'));
+    expect(find.text('LKR 40,000'), findsOneWidget);
+    expect(find.text('B-77'), findsOneWidget);
+    expect(find.text('Cash you already have'), findsOneWidget);
+
+    for (final locale in Texts.supportedLocales) {
+      for (final path in ['/', '/earnings', '/earnings/p1']) {
+        await open(tester, location: path, language: locale.languageCode);
+        expect(tester.takeException(), isNull, reason: '$path ${locale.languageCode}');
+      }
+    }
+  });
+
   testWidgets('shows what must be corrected, in every language on a small phone', (tester) async {
     backend.driver.addAll({
       'joined': true, 'licenceNumber': 'B0000000', 'verificationStatus': 'MORE_INFO', 'message': 'The photo is dark.',
@@ -255,6 +324,45 @@ void main() {
     await tap(tester, find.text('Yes, finish the trip'));
     expect(find.text('Trip complete'), findsWidgets);
     expect(find.text('Finish this trip'), findsNothing);
+  });
+
+  testWidgets('takes cash from a passenger once, even when the answer is lost', (tester) async {
+    backend
+      ..driver.addAll({'joined': true, 'verificationStatus': 'VERIFIED'})
+      ..addTrip(startsIn: const Duration(minutes: -30));
+    await open(tester, location: '/trips/t1');
+    expect(find.text('Cash from passengers'), findsNothing);
+    backend.paysCash = true;
+    await open(tester, location: '/trips/t1/cash');
+    expect(find.text('You can record cash when the trip has started.'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Cash from passenger'), findsNothing);
+
+    backend.trips.single['status'] = 'IN_PROGRESS';
+    await open(tester, location: '/trips/t1');
+    await tap(tester, find.text('Cash from passengers'));
+    await tap(tester, find.widgetWithText(FilledButton, 'Cash from passenger'));
+    await tester.enterText(find.byType(TextField), '9,001');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('more than this passenger'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '4,000');
+    await tester.pumpAndSettle();
+    backend.answerLost = true;
+    await tap(tester, find.widgetWithText(FilledButton, 'I received LKR 4,000'));
+    expect(backend.collected, 4000);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await tap(tester, find.widgetWithText(FilledButton, 'I received LKR 4,000'));
+    expect(backend.cashKeys.toSet(), hasLength(1));
+    expect(backend.collected, 4000);
+    expect(find.textContaining('Receipt RC-TEST: LKR 4,000'), findsOneWidget);
+    expect(find.text('LKR 5,000'), findsWidgets);
+
+    for (final locale in Texts.supportedLocales) {
+      for (final path in ['/trips/t1', '/trips/t1/cash', '/trips/t1/cash/BK-TEST1']) {
+        await open(tester, location: path, language: locale.languageCode);
+        expect(tester.takeException(), isNull, reason: '$path ${locale.languageCode}');
+      }
+    }
   });
 
   testWidgets('says from when a trip can start, in every language on a small phone', (tester) async {

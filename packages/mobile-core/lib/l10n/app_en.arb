@@ -742,6 +742,129 @@
   "errorGoNobody": "Nobody has booked this trip, so it cannot be started.",
   "errorGoBlocked": "The van or the driver is still on another trip, or may not drive any more.",
   "errorGoChanged": "This trip has changed. Please look again.",
+  "earnTitle": "Earnings and payouts",
+  "earnNext": "Next payout, {day}",
+  "@earnNext": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "earnTo": "To {bank}, ending {digits}",
+  "@earnTo": {
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      },
+      "digits": {
+        "type": "String"
+      }
+    }
+  },
+  "earnNoBank": "We can pay you only after your bank account is approved.",
+  "earnWaiting": "Not paid out yet",
+  "earnWaitingHelp": "A trip joins a payout when it is finished and the payment company has paid us. That can take 2 days.",
+  "earnNoneWaiting": "No earnings are waiting.",
+  "earnEarlier": "Payouts",
+  "earnNone": "No payouts yet.",
+  "earnTrip": "Trip",
+  "earnVan": "Van",
+  "earnPaid": "Passengers paid",
+  "earnCommission": "Commission",
+  "earnMoved": "Moved passengers",
+  "earnBefore": "Brought forward",
+  "earnYouGet": "You get",
+  "earnExpected": "Expected",
+  "earnDay": "Payout day",
+  "earnAmount": "Amount",
+  "earnReference": "Reference",
+  "earnState": "State",
+  "earnStatement": "Your statement",
+  "earnOpen": "Statement",
+  "earnOf": "Payout on {day}",
+  "@earnOf": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "earnTrips": "Trips in this payout",
+  "earnTripOpen": "Trip not finished",
+  "earnOnWay": "Card money on its way",
+  "earnReady": "Ready",
+  "payToApprove": "Waits for approval",
+  "payNoAccount": "Waits for a bank account",
+  "paySent": "Sent to the bank",
+  "payDone": "In your bank",
+  "payReturned": "Returned by the bank",
+  "payNextTime": "Moves to the next payout",
+  "payNothing": "Nothing to pay",
+  "errorPayoutNone": "This payout does not exist.",
+  "earnLeaves": "Departure",
+  "cashHow": "How do you want to pay?",
+  "cashOnline": "Pay online now",
+  "cashDriver": "Cash to the driver",
+  "cashWhen": "Pay {amount} when you board",
+  "@cashWhen": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashSame": "The price is the same for card and cash.",
+  "cashBook": "Book my seats",
+  "cashBookVan": "Book this van",
+  "cashTick": "Tick the box above to book",
+  "cashBring": "Bring {amount} in cash",
+  "@cashBring": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashPaid": "Paid to the driver",
+  "cashLeft": "Still to pay",
+  "cashReceipt": "Receipt {reference}",
+  "@cashReceipt": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "cashFare": "Fare",
+  "cashNothing": "You pay nothing, because you have not paid the driver yet.",
+  "cashCancel": "Cancel the booking",
+  "cashSure": "Cancel this trip?",
+  "cashRefuse": "No, cancel my trip",
+  "cashNoTrip": "No trip suits me, cancel my booking",
+  "cashSilent": "If you do not answer, your booking is cancelled.",
+  "errorCashOff": "Cash is not possible for this trip any more. Please pay online.",
+  "errorCashMany": "You already have 3 open bookings with cash. Please pay online for this one.",
+  "cashTitle": "Cash from passengers",
+  "cashFrom": "Cash from passenger",
+  "cashDue": "To collect",
+  "cashField": "Amount you received, LKR",
+  "cashNow": "Received now",
+  "cashDone": "Collected",
+  "cashOpen": "Still to collect",
+  "cashHelp": "The passenger gets a receipt by SMS. The company sees that you hold this money. Its commission is taken from the company's next payout.",
+  "cashGot": "I received {amount}",
+  "@cashGot": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashLater": "You can record cash when the trip has started.",
+  "errorCashMuch": "That is more than this passenger still has to pay.",
+  "earnCash": "Cash you already have",
+  "earnCashOpen": "Cash not recorded yet",
   "fileOpen": "Open full size",
   "fileFailed": "The file cannot be shown.",
   "ownDashboard": "Dashboard",
@@ -1564,6 +1687,15 @@
   "tripStarted": "Started",
   "tripEnded": "Finished",
   "tripNotFinished": "Not finished yet",
+  "earnDownload": "Download report",
+  "earnBankLink": "Go to my bank account",
+  "earnBankChange": "Change account",
+  "earnReturnedHelp": "The bank sent this money back. Please check your bank account. We send it again after that.",
+  "cashPill": "Pays cash",
+  "cashTaken": "Taken by",
+  "cashRecord": "Record cash",
+  "cashRecordHelp": "Your driver records cash in the driver app. Record it here only if that was not possible.",
+  "cashShort": "If the commission is more than the card money, the rest is taken from your next payout.",
   "shareCar": "Share your car",
   "shareTitle": "Going that way anyway? Share your car.",
   "shareNeeds": "What you need",
@@ -1997,13 +2129,13 @@
   "errorOfferOwn": "You cannot make an offer for your own car.",
   "refundOwner": "The owner cancelled the trip",
   "rideRefundShow": "See the refund",
-  "earnTitle": "Earnings with my car",
-  "earnComing": "Trips still to come",
-  "earnDone": "Trips that are over",
-  "earnTrips": "Trips",
-  "earnNone": "Nobody has paid for a seat yet.",
-  "earnLine": "Paid seats: {seats}. {fares}, less {commission} commission",
-  "@earnLine": {
+  "rideEarnTitle": "Earnings with my car",
+  "rideEarnComing": "Trips still to come",
+  "rideEarnDone": "Trips that are over",
+  "rideEarnTrips": "Trips",
+  "rideEarnNone": "Nobody has paid for a seat yet.",
+  "rideEarnLine": "Paid seats: {seats}. {fares}, less {commission} commission",
+  "@rideEarnLine": {
     "placeholders": {
       "seats": {
         "type": "String"
@@ -2016,6 +2148,6 @@
       }
     }
   },
-  "earnApart": "Car Sharing money is kept apart from van bookings.",
-  "earnPayoutsLater": "Payouts to your bank are not open yet. Your earnings are written down here until then."
+  "rideEarnApart": "Car Sharing money is kept apart from van bookings.",
+  "rideEarnPayoutsLater": "Payouts to your bank are not open yet. Your earnings are written down here until then."
 }

@@ -1350,6 +1350,241 @@ class TextsTa extends Texts {
   String get errorGoChanged => 'இந்தப் பயணம் மாறிவிட்டது. மீண்டும் பாருங்கள்.';
 
   @override
+  String get earnTitle => 'வருமானமும் கொடுப்பனவுகளும்';
+
+  @override
+  String earnNext(String day) {
+    return 'அடுத்த கொடுப்பனவு, $day';
+  }
+
+  @override
+  String earnTo(String bank, String digits) {
+    return '$bank, முடிவு $digits';
+  }
+
+  @override
+  String get earnNoBank =>
+      'உங்கள் வங்கிக் கணக்கு அங்கீகரிக்கப்பட்ட பின்னரே பணம் அனுப்ப முடியும்.';
+
+  @override
+  String get earnWaiting => 'இன்னும் அனுப்பப்படாதவை';
+
+  @override
+  String get earnWaitingHelp =>
+      'பயணம் முடிந்து, கட்டண நிறுவனம் எங்களுக்குப் பணம் அனுப்பியதும் அது கொடுப்பனவில் சேரும். இதற்கு 2 நாட்கள் ஆகலாம்.';
+
+  @override
+  String get earnNoneWaiting => 'காத்திருக்கும் வருமானம் இல்லை.';
+
+  @override
+  String get earnEarlier => 'கொடுப்பனவுகள்';
+
+  @override
+  String get earnNone => 'இதுவரை கொடுப்பனவுகள் இல்லை.';
+
+  @override
+  String get earnTrip => 'பயணம்';
+
+  @override
+  String get earnVan => 'வேன்';
+
+  @override
+  String get earnPaid => 'பயணிகள் செலுத்தியது';
+
+  @override
+  String get earnCommission => 'தரகுக் கட்டணம்';
+
+  @override
+  String get earnMoved => 'மாற்றப்பட்ட பயணிகள்';
+
+  @override
+  String get earnBefore => 'முன்பிருந்து கொண்டுவரப்பட்டது';
+
+  @override
+  String get earnYouGet => 'உங்களுக்கு';
+
+  @override
+  String get earnExpected => 'எதிர்பார்க்கும் நாள்';
+
+  @override
+  String get earnDay => 'கொடுப்பனவு நாள்';
+
+  @override
+  String get earnAmount => 'தொகை';
+
+  @override
+  String get earnReference => 'குறிப்பு எண்';
+
+  @override
+  String get earnState => 'நிலை';
+
+  @override
+  String get earnStatement => 'உங்கள் கணக்கு அறிக்கை';
+
+  @override
+  String get earnOpen => 'அறிக்கை';
+
+  @override
+  String earnOf(String day) {
+    return '$day கொடுப்பனவு';
+  }
+
+  @override
+  String get earnTrips => 'இந்தக் கொடுப்பனவில் உள்ள பயணங்கள்';
+
+  @override
+  String get earnTripOpen => 'பயணம் முடியவில்லை';
+
+  @override
+  String get earnOnWay => 'அட்டைப் பணம் வந்துகொண்டிருக்கிறது';
+
+  @override
+  String get earnReady => 'தயார்';
+
+  @override
+  String get payToApprove => 'அங்கீகாரத்திற்குக் காத்திருக்கிறது';
+
+  @override
+  String get payNoAccount => 'வங்கிக் கணக்கிற்குக் காத்திருக்கிறது';
+
+  @override
+  String get paySent => 'வங்கிக்கு அனுப்பப்பட்டது';
+
+  @override
+  String get payDone => 'உங்கள் வங்கியில்';
+
+  @override
+  String get payReturned => 'வங்கி திருப்பி அனுப்பியது';
+
+  @override
+  String get payNextTime => 'அடுத்த கொடுப்பனவிற்குச் செல்கிறது';
+
+  @override
+  String get payNothing => 'செலுத்த எதுவும் இல்லை';
+
+  @override
+  String get errorPayoutNone => 'இந்தக் கொடுப்பனவு இல்லை.';
+
+  @override
+  String get earnLeaves => 'புறப்பாடு';
+
+  @override
+  String get cashHow => 'எப்படிச் செலுத்த விரும்புகிறீர்கள்?';
+
+  @override
+  String get cashOnline => 'இப்போதே ஆன்லைனில் செலுத்து';
+
+  @override
+  String get cashDriver => 'ஓட்டுநரிடம் பணமாக';
+
+  @override
+  String cashWhen(String amount) {
+    return 'ஏறும்போது $amount செலுத்தவும்';
+  }
+
+  @override
+  String get cashSame => 'அட்டைக்கும் பணத்திற்கும் ஒரே விலை.';
+
+  @override
+  String get cashBook => 'என் இருக்கைகளை முன்பதிவு செய்';
+
+  @override
+  String get cashBookVan => 'இந்த வேனை முன்பதிவு செய்';
+
+  @override
+  String get cashTick => 'முன்பதிவு செய்ய மேலுள்ள பெட்டியில் குறியிடவும்';
+
+  @override
+  String cashBring(String amount) {
+    return '$amount பணமாகக் கொண்டு வாருங்கள்';
+  }
+
+  @override
+  String get cashPaid => 'ஓட்டுநரிடம் செலுத்தியது';
+
+  @override
+  String get cashLeft => 'இன்னும் செலுத்த வேண்டியது';
+
+  @override
+  String cashReceipt(String reference) {
+    return 'ரசீது $reference';
+  }
+
+  @override
+  String get cashFare => 'கட்டணம்';
+
+  @override
+  String get cashNothing =>
+      'நீங்கள் எதுவும் செலுத்த வேண்டியதில்லை. ஓட்டுநரிடம் இன்னும் செலுத்தவில்லை.';
+
+  @override
+  String get cashCancel => 'முன்பதிவை ரத்து செய்';
+
+  @override
+  String get cashSure => 'இந்தப் பயணத்தை ரத்து செய்யவா?';
+
+  @override
+  String get cashRefuse => 'வேண்டாம், என் பயணத்தை ரத்து செய்';
+
+  @override
+  String get cashNoTrip => 'எந்தப் பயணமும் பொருந்தவில்லை, முன்பதிவை ரத்து செய்';
+
+  @override
+  String get cashSilent =>
+      'நீங்கள் பதிலளிக்காவிட்டால், உங்கள் முன்பதிவு ரத்து செய்யப்படும்.';
+
+  @override
+  String get errorCashOff =>
+      'இந்தப் பயணத்திற்கு இனி பணமாகச் செலுத்த முடியாது. ஆன்லைனில் செலுத்தவும்.';
+
+  @override
+  String get errorCashMany =>
+      'உங்களிடம் ஏற்கனவே பணமாகச் செலுத்தும் 3 முன்பதிவுகள் உள்ளன. இதற்கு ஆன்லைனில் செலுத்தவும்.';
+
+  @override
+  String get cashTitle => 'பயணிகளிடமிருந்து பணம்';
+
+  @override
+  String get cashFrom => 'பயணியிடமிருந்து பணம்';
+
+  @override
+  String get cashDue => 'பெற வேண்டியது';
+
+  @override
+  String get cashField => 'நீங்கள் பெற்ற தொகை, LKR';
+
+  @override
+  String get cashNow => 'இப்போது பெற்றது';
+
+  @override
+  String get cashDone => 'பெற்றது';
+
+  @override
+  String get cashOpen => 'இன்னும் பெற வேண்டியது';
+
+  @override
+  String get cashHelp =>
+      'பயணிக்கு SMS மூலம் ரசீது கிடைக்கும். இந்தப் பணம் உங்களிடம் இருப்பதை நிறுவனம் பார்க்கும். இதற்கான தரகுக் கட்டணம் நிறுவனத்தின் அடுத்த கொடுப்பனவிலிருந்து எடுக்கப்படும்.';
+
+  @override
+  String cashGot(String amount) {
+    return '$amount பெற்றுக்கொண்டேன்';
+  }
+
+  @override
+  String get cashLater => 'பயணம் தொடங்கிய பின் பணத்தைப் பதிவு செய்யலாம்.';
+
+  @override
+  String get errorCashMuch =>
+      'இந்தப் பயணி இன்னும் செலுத்த வேண்டியதை விட இது அதிகம்.';
+
+  @override
+  String get earnCash => 'ஏற்கனவே உங்களிடம் உள்ள பணம்';
+
+  @override
+  String get earnCashOpen => 'பணம் இன்னும் பதிவு செய்யப்படவில்லை';
+
+  @override
   String get fileOpen => 'முழு அளவில் திற';
 
   @override
@@ -2779,6 +3014,36 @@ class TextsTa extends Texts {
   String get tripNotFinished => 'இன்னும் முடிக்கவில்லை';
 
   @override
+  String get earnDownload => 'அறிக்கையைப் பதிவிறக்கு';
+
+  @override
+  String get earnBankLink => 'எனது வங்கிக் கணக்கிற்குச் செல்';
+
+  @override
+  String get earnBankChange => 'கணக்கை மாற்று';
+
+  @override
+  String get earnReturnedHelp =>
+      'வங்கி இந்தப் பணத்தைத் திருப்பி அனுப்பியது. உங்கள் வங்கிக் கணக்கைச் சரிபார்க்கவும். பின்னர் மீண்டும் அனுப்புவோம்.';
+
+  @override
+  String get cashPill => 'பணமாகச் செலுத்துகிறார்';
+
+  @override
+  String get cashTaken => 'பெற்றவர்';
+
+  @override
+  String get cashRecord => 'பணத்தைப் பதிவு செய்';
+
+  @override
+  String get cashRecordHelp =>
+      'உங்கள் ஓட்டுநர் ஓட்டுநர் செயலியில் பணத்தைப் பதிவு செய்கிறார். அது முடியாதபோது மட்டும் இங்கே பதிவு செய்யவும்.';
+
+  @override
+  String get cashShort =>
+      'தரகுக் கட்டணம் அட்டைப் பணத்தை விட அதிகமானால், மீதி அடுத்த கொடுப்பனவிலிருந்து எடுக்கப்படும்.';
+
+  @override
   String get shareCar => 'உங்கள் காரைப் பகிருங்கள்';
 
   @override
@@ -3539,30 +3804,30 @@ class TextsTa extends Texts {
   String get rideRefundShow => 'பணம் திரும்பும் நிலையைப் பார்க்கவும்';
 
   @override
-  String get earnTitle => 'என் காரின் வருமானம்';
+  String get rideEarnTitle => 'என் காரின் வருமானம்';
 
   @override
-  String get earnComing => 'வரவுள்ள பயணங்கள்';
+  String get rideEarnComing => 'வரவுள்ள பயணங்கள்';
 
   @override
-  String get earnDone => 'முடிந்த பயணங்கள்';
+  String get rideEarnDone => 'முடிந்த பயணங்கள்';
 
   @override
-  String get earnTrips => 'பயணங்கள்';
+  String get rideEarnTrips => 'பயணங்கள்';
 
   @override
-  String get earnNone => 'இன்னும் யாரும் இருக்கைக்குப் பணம் செலுத்தவில்லை.';
+  String get rideEarnNone => 'இன்னும் யாரும் இருக்கைக்குப் பணம் செலுத்தவில்லை.';
 
   @override
-  String earnLine(String seats, String fares, String commission) {
+  String rideEarnLine(String seats, String fares, String commission) {
     return 'பணம் செலுத்திய இருக்கைகள்: $seats. $fares, தரகு $commission கழித்து';
   }
 
   @override
-  String get earnApart =>
+  String get rideEarnApart =>
       'கார் பகிர்வுப் பணம் வேன் முன்பதிவுகளிலிருந்து தனியாக வைக்கப்படுகிறது.';
 
   @override
-  String get earnPayoutsLater =>
+  String get rideEarnPayoutsLater =>
       'உங்கள் வங்கிக்குப் பணம் அனுப்புவது இன்னும் தொடங்கவில்லை. அதுவரை உங்கள் வருமானம் இங்கே பதிவு செய்யப்படும்.';
 }

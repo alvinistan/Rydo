@@ -27,6 +27,7 @@ export function TripPassengers({ trip }: { trip: string }) {
             person.seat ?? t("hirePeople", { count: person.people }),
             <span key="name" className="flex flex-wrap items-center gap-2">
               {person.fullName}
+              {person.cash && <Pill tone="plain">{t("cashPill")}</Pill>}
               {person.moved && <Pill tone="plain">{t("moveMovedHere")}</Pill>}
               {person.moved === "WAITING" && person.answerBy && <AnswerPill answer={person.moved} until={person.answerBy} />}
             </span>,

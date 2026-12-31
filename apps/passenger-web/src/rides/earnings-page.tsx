@@ -15,18 +15,18 @@ export function EarningsPage() {
   if (!data) return <Waiting error={error} retry={refetch} own={rideErrors} />;
   return (
     <div className="flex max-w-3xl flex-col gap-5">
-      <h1 className="text-2xl font-bold">{t("earnTitle")}</h1>
+      <h1 className="text-2xl font-bold">{t("rideEarnTitle")}</h1>
       <Card>
         <Facts
           rows={[
-            [t("earnComing"), money(data.coming)],
-            [t("earnDone"), money(data.earned)],
+            [t("rideEarnComing"), money(data.coming)],
+            [t("rideEarnDone"), money(data.earned)],
           ]}
         />
       </Card>
-      <p className="rounded-2xl bg-orange/10 p-4 text-orange-text">{t("earnPayoutsLater")}</p>
-      <h2 className="text-xl font-bold">{t("earnTrips")}</h2>
-      {data.trips.length === 0 && <p className="text-muted">{t("earnNone")}</p>}
+      <p className="rounded-2xl bg-orange/10 p-4 text-orange-text">{t("rideEarnPayoutsLater")}</p>
+      <h2 className="text-xl font-bold">{t("rideEarnTrips")}</h2>
+      {data.trips.length === 0 && <p className="text-muted">{t("rideEarnNone")}</p>}
       {data.trips.map((trip) => (
         <Link key={trip.tripId} to={`/share-your-car/trips/${trip.tripId}`}>
           <Card className="flex flex-col gap-1.5 p-4 hover:border-blue">
@@ -39,11 +39,11 @@ export function EarningsPage() {
               {trip.status === "CANCELLED" && <Pill tone="bad">{t("tripCancelled")}</Pill>}
               {trip.status === "COMPLETED" && <Pill tone="plain">{t("tripFinished")}</Pill>}
             </span>
-            <span className="text-muted">{t("earnLine", { seats: trip.seats, fares: money(trip.fares), commission: money(trip.commission) })}</span>
+            <span className="text-muted">{t("rideEarnLine", { seats: trip.seats, fares: money(trip.fares), commission: money(trip.commission) })}</span>
           </Card>
         </Link>
       ))}
-      <p className="text-sm text-muted">{t("earnApart")}</p>
+      <p className="text-sm text-muted">{t("rideEarnApart")}</p>
       <Link to="/share-your-car/trips" className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
         {t("rideMine")}
       </Link>

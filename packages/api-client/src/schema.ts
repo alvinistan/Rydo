@@ -380,6 +380,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/cash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cash of finished trips that nobody has recorded */
+        get: operations["listMissingCash"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/dashboard": {
         parameters: {
             query?: never;
@@ -391,6 +408,24 @@ export interface paths {
         get: operations["getAdminDashboard"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/deposits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payments that have not reached the bank, and the deposits of the payment company */
+        get: operations["getReconciliation"];
+        put?: never;
+        /** Record a deposit of the payment company with its payments */
+        post: operations["recordDeposit"];
         delete?: never;
         options?: never;
         head?: never;
@@ -527,6 +562,159 @@ export interface paths {
         get: operations["openCheckedCompanyDocument"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payout-files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Put all transfers that are ready into one list for the bank */
+        post: operations["createPayoutFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payout-files/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The list for the bank, with whole account numbers */
+        get: operations["openPayoutFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payout-files/{id}/paid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The bank confirmed all transfers of a list that did not come back */
+        post: operations["confirmPayoutFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payout-transfers/{id}/paid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The bank confirmed one transfer */
+        post: operations["confirmPayoutTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payout-transfers/{id}/returned": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The bank sent the money back */
+        post: operations["returnPayoutTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payout statements, the open ones first, and the lists for the bank */
+        get: operations["listPayouts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payouts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One statement with its trips */
+        get: operations["getPayout"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payouts/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a statement, when the rules say that an admin must */
+        post: operations["approvePayout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payouts/{id}/send-again": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prepare a new transfer after the bank sent the money back */
+        post: operations["sendPayoutAgain"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1146,6 +1334,24 @@ export interface paths {
         put?: never;
         /** Give up a booking. A paid one is refunded by its terms */
         post: operations["cancelBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/cash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What is due for an own booking in cash, and the receipts */
+        get: operations["getBookingCash"];
+        put?: never;
+        /** Confirm an own booking that is paid to the driver, where an admin allows it */
+        post: operations["payDriver"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2026,6 +2232,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/driver/trips/{id}/cash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cash to collect on an own trip of the driver */
+        get: operations["getDriverTripCash"];
+        put?: never;
+        /** The driver took cash from a passenger */
+        post: operations["collectDriverCash"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/driver/trips/{id}/complete": {
         parameters: {
             query?: never;
@@ -2244,6 +2468,40 @@ export interface paths {
         };
         /** One of my own papers */
         get: operations["openCompanyDocument"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The next payout of my company, what waits for a later one, and earlier payouts */
+        get: operations["getEarnings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/earnings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One statement of my company with its trips */
+        get: operations["getMyPayout"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2802,6 +3060,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trips/{id}/cash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cash of a trip of the own company, and who has it */
+        get: operations["getTripCash"];
+        put?: never;
+        /** The company records cash that its driver took */
+        post: operations["collectTripCash"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/trips/{id}/complete": {
         parameters: {
             query?: never;
@@ -3211,6 +3487,18 @@ export interface components {
             sharedCars: components["schemas"]["WaitingChecks"];
             vehicles: components["schemas"]["WaitingChecks"];
         };
+        AdminPayout: {
+            company: string;
+            /** Format: uuid */
+            companyId: string;
+            /** Format: uuid */
+            fileId?: string;
+            payout: components["schemas"]["Payout"];
+            /** @description Why the bank sent the money back */
+            returnedBecause?: string;
+            /** Format: uuid */
+            transferId?: string;
+        };
         AdminPlace: {
             active: boolean;
             aliases: string;
@@ -3338,6 +3626,8 @@ export interface components {
             arrivesAt: string;
             /** @description Only while a paid booking can still be cancelled */
             cancellation?: components["schemas"]["BookingCancellation"];
+            /** @description Whether this booking can still be confirmed without paying online, because the passenger pays the driver */
+            cashPossible: boolean;
             company: string;
             /** Format: date-time */
             createdAt: string;
@@ -3363,6 +3653,11 @@ export interface components {
             /** Format: int32 */
             passengerCount: number;
             passengers: components["schemas"]["BookingPassenger"][];
+            /**
+             * @description CASH: the passenger pays the driver on the trip
+             * @enum {string}
+             */
+            paymentMethod: "ONLINE" | "CASH";
             pickup: components["schemas"]["BookingStop"];
             product: string;
             reference: string;
@@ -3379,7 +3674,7 @@ export interface components {
             type: "SEAT" | "WHOLE_VEHICLE";
             vehicle: string;
         };
-        /** @description What a passenger who cancels now gets back */
+        /** @description What a passenger who cancels now gets back. Nothing to pay and nothing back when the driver was to be paid */
         BookingCancellation: {
             fee: number;
             /** Format: date-time */
@@ -3389,6 +3684,13 @@ export interface components {
         BookingCancellationInput: {
             /** @description For a paid booking: the refund that the passenger was shown */
             refund?: number;
+        };
+        /** @description What the passenger pays the driver */
+        BookingCash: {
+            collected: number;
+            due: number;
+            outstanding: number;
+            receipts: components["schemas"]["CashReceipt"][];
         };
         /** @description Where the money of a booking went. The parts always add up to what the passenger paid */
         BookingMoney: {
@@ -4057,6 +4359,45 @@ export interface components {
             pickup: boolean;
             place: components["schemas"]["PlaceName"];
         };
+        CashAgreement: {
+            /** @description For seats: the version of the notice that the van may change, which the passenger accepted */
+            transferNotice?: string;
+        };
+        CashInput: {
+            amount: number;
+            /** @description The reference of the booking */
+            booking: string;
+            /**
+             * Format: uuid
+             * @description Chosen by the app, so that a request that is sent twice counts once
+             */
+            id: string;
+        };
+        CashPassenger: {
+            booking: string;
+            collected: number;
+            due: number;
+            fullName: string;
+            outstanding: number;
+            /** @description Empty for a whole van */
+            seats: string;
+            /** @description Who took the cash, one entry for each time */
+            taken: components["schemas"]["CashTaken"][];
+        };
+        CashReceipt: {
+            amount: number;
+            /** Format: date-time */
+            at: string;
+            reference: string;
+        };
+        CashTaken: {
+            amount: number;
+            /** Format: date-time */
+            at: string;
+            /** @description Empty when this person has given no name */
+            by?: string;
+            reference: string;
+        };
         Charge: {
             amount: number;
             /** Format: uuid */
@@ -4140,6 +4481,20 @@ export interface components {
             /** @description Papers that must be sent again */
             refusedDocuments?: string[];
         };
+        CompanyEarnings: {
+            accountEndsWith?: string;
+            /** @description Empty while no bank account is approved */
+            bank?: string;
+            broughtForward: number;
+            /** @description What the next payout would be now */
+            nextAmount: number;
+            /** Format: date */
+            nextPayoutOn: string;
+            payouts: components["schemas"]["Payout"][];
+            /** @description Smaller amounts wait for the next payout */
+            smallestPayout: number;
+            waiting: components["schemas"]["ExpectedEarning"][];
+        };
         CompanyInput: {
             /** @description Needed unless carSharingOnly */
             address?: string;
@@ -4188,6 +4543,31 @@ export interface components {
             submittedAt?: string;
             town?: string;
             type: string;
+        };
+        Deposit: {
+            arrived: number;
+            fee: number;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            payments: number;
+            paymentsTotal: number;
+            /** Format: date */
+            receivedOn: string;
+            reference: string;
+            refunds: number;
+            test: boolean;
+        };
+        DepositInput: {
+            arrived: number;
+            fee: number;
+            paymentIds: string[];
+            /** Format: date */
+            receivedOn: string;
+            /** @description The number of the deposit on the bank statement */
+            reference: string;
+            /** @description Refunds that the payment company took off */
+            refunds: number;
         };
         Document: {
             contentType: string;
@@ -4367,6 +4747,14 @@ export interface components {
             /** @example +94771234567 */
             phone: string;
         };
+        ExpectedEarning: {
+            /**
+             * Format: date
+             * @description The payout day that is likely
+             */
+            expectedOn: string;
+            trip: components["schemas"]["TripEarning"];
+        };
         HireAcceptance: {
             /** @description The person whom the driver can call */
             fullName: string;
@@ -4536,6 +4924,17 @@ export interface components {
         MeInput: {
             fullName: string;
             locale: string;
+        };
+        /** @description Cash of a finished trip that nobody has recorded */
+        MissingCash: {
+            booking: string;
+            company: string;
+            /** Format: uuid */
+            companyId: string;
+            /** Format: date-time */
+            departsAt: string;
+            due: number;
+            outstanding: number;
         };
         ModelRequest: {
             /** Format: uuid */
@@ -4751,6 +5150,63 @@ export interface components {
             /** @description The version of the notice that the van may change, which the passenger accepted. Needed for seats, not for a whole van */
             transferNotice?: string;
         };
+        /** @description One statement: what passengers paid, what was taken off and what goes to the bank */
+        Payout: {
+            /** @description Last four digits of the account */
+            accountEndsWith?: string;
+            amount: number;
+            bank?: string;
+            /** @description From the statement before. Below zero when the company owed something */
+            broughtForward: number;
+            /** @description Passengers paid this to the drivers, so the company has it already */
+            cash: number;
+            commission: number;
+            customers: number;
+            /** Format: uuid */
+            id: string;
+            /** @description Earned with passengers who came from another company, less what left with passengers who were moved away */
+            moved: number;
+            /** Format: date-time */
+            paidAt?: string;
+            /** Format: date */
+            payoutOn: string;
+            /** @description The number on the bank statement */
+            reference?: string;
+            /**
+             * @description NEXT_TIME: too small or less than nothing, so it moves to the next statement. NO_ACCOUNT: waits for an approved bank account
+             * @enum {string}
+             */
+            state: "TO_APPROVE" | "NO_ACCOUNT" | "READY" | "SENT" | "PAID" | "RETURNED" | "NEXT_TIME";
+        };
+        PayoutBoard: {
+            files: components["schemas"]["PayoutFile"][];
+            payouts: components["schemas"]["AdminPayout"][];
+        };
+        PayoutConfirmation: {
+            /** @description The number of the bank */
+            bankReference: string;
+        };
+        PayoutDetail: {
+            payout: components["schemas"]["Payout"];
+            trips: components["schemas"]["TripEarning"][];
+        };
+        /** @description A list of transfers for the bank */
+        PayoutFile: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            paid: number;
+            /** Format: int32 */
+            returned: number;
+            total: number;
+            /** Format: int32 */
+            transfers: number;
+        };
+        PayoutReturn: {
+            reason: string;
+        };
         Place: {
             areaEn: string;
             areaSi?: string;
@@ -4844,6 +5300,10 @@ export interface components {
             supportEmail?: string;
             /** @example Asia/Colombo */
             timeZone: string;
+        };
+        Reconciliation: {
+            deposits: components["schemas"]["Deposit"][];
+            waiting: components["schemas"]["WaitingPayment"][];
         };
         /** @description Only mobile apps send it */
         RefreshRequest: {
@@ -5164,6 +5624,15 @@ export interface components {
             /** @description Must be true for a trip with passengers. They all get the whole price back */
             refundPassengers?: boolean;
         };
+        /** @description Cash of one trip */
+        TripCash: {
+            collected: number;
+            due: number;
+            /** @description False before the trip has started */
+            mayCollect: boolean;
+            outstanding: number;
+            passengers: components["schemas"]["CashPassenger"][];
+        };
         TripDriver: {
             acknowledged: boolean;
             fullName: string;
@@ -5188,6 +5657,34 @@ export interface components {
             /** Format: uuid */
             driverId: string;
             reason: string;
+        };
+        TripEarning: {
+            /** Format: date-time */
+            arrivesAt: string;
+            /** Format: int32 */
+            bookings: number;
+            /** @description Passengers paid this to the driver, so the company has it already */
+            cash: number;
+            commission: number;
+            customers: number;
+            /** Format: date-time */
+            departsAt: string;
+            from: components["schemas"]["PlaceName"];
+            /** @description Earned with passengers who came from another company, less what left with passengers who were moved away */
+            moved: number;
+            /**
+             * Format: int32
+             * @description Passengers who came from another company
+             */
+            movedHere: number;
+            /** @description What the platform pays. Below zero when the company owes something */
+            net: number;
+            registrationNumber: string;
+            /** @enum {string} */
+            state: "TRIP_NOT_FINISHED" | "CASH_OPEN" | "MONEY_ON_THE_WAY" | "READY";
+            to: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            tripId: string;
         };
         TripInput: {
             /** @description Passengers of other companies may be moved to this trip */
@@ -5258,10 +5755,12 @@ export interface components {
              */
             answerBy?: string;
             booking: string;
+            /** @description The passenger pays the driver */
+            cash: boolean;
             /** @description What the company gets, after the commission */
             companyGets: number;
             dropoff: components["schemas"]["BookingStop"];
-            /** @description What was paid for this seat or van. Empty for a passenger who was moved here from another trip */
+            /** @description The price of this seat or van. Empty for a passenger who was moved here from another trip */
             fare?: number;
             fullName: string;
             /**
@@ -5642,6 +6141,20 @@ export interface components {
             count: number;
             /** Format: date-time */
             oldest?: string;
+        };
+        /** @description A payment that has not reached the bank account of the platform */
+        WaitingPayment: {
+            amount: number;
+            booking: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            paidAt: string;
+            /** @description The number of the payment company */
+            reference?: string;
+            /** @description Money goes or went back to the passenger */
+            refunded: boolean;
+            test: boolean;
         };
     };
     responses: never;
@@ -6194,6 +6707,26 @@ export interface operations {
             };
         };
     };
+    listMissingCash: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissingCash"][];
+                };
+            };
+        };
+    };
     getAdminDashboard: {
         parameters: {
             query?: never;
@@ -6210,6 +6743,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminDashboard"];
+                };
+            };
+        };
+    };
+    getReconciliation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reconciliation"];
+                };
+            };
+        };
+    };
+    recordDeposit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepositInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Deposit"];
                 };
             };
         };
@@ -6394,6 +6971,212 @@ export interface operations {
                 };
                 content: {
                     "application/json": string;
+                };
+            };
+        };
+    };
+    createPayoutFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutFile"];
+                };
+            };
+        };
+    };
+    openPayoutFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    confirmPayoutFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayoutConfirmation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutFile"];
+                };
+            };
+        };
+    };
+    confirmPayoutTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayoutConfirmation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPayout"];
+                };
+            };
+        };
+    };
+    returnPayoutTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayoutReturn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPayout"];
+                };
+            };
+        };
+    };
+    listPayouts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutBoard"];
+                };
+            };
+        };
+    };
+    getPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutDetail"];
+                };
+            };
+        };
+    };
+    approvePayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPayout"];
+                };
+            };
+        };
+    };
+    sendPayoutAgain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPayout"];
                 };
             };
         };
@@ -7342,6 +8125,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Booking"];
+                };
+            };
+        };
+    };
+    getBookingCash: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingCash"];
+                };
+            };
+        };
+    };
+    payDriver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashAgreement"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingCash"];
                 };
             };
         };
@@ -8666,6 +9497,54 @@ export interface operations {
             };
         };
     };
+    getDriverTripCash: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripCash"];
+                };
+            };
+        };
+    };
+    collectDriverCash: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripCash"];
+                };
+            };
+        };
+    };
     completeDriverTrip: {
         parameters: {
             query?: never;
@@ -9070,6 +9949,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": string;
+                };
+            };
+        };
+    };
+    getEarnings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyEarnings"];
+                };
+            };
+        };
+    };
+    getMyPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutDetail"];
                 };
             };
         };
@@ -9943,6 +10864,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Trip"];
+                };
+            };
+        };
+    };
+    getTripCash: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripCash"];
+                };
+            };
+        };
+    };
+    collectTripCash: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripCash"];
                 };
             };
         };

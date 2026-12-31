@@ -216,12 +216,12 @@
   "errorOfferOwn": "You cannot make an offer for your own car.",
   "refundOwner": "The owner cancelled the trip",
   "rideRefundShow": "See the refund",
-  "earnTitle": "Earnings with my car",
-  "earnComing": "Trips still to come",
-  "earnDone": "Trips that are over",
-  "earnTrips": "Trips",
-  "earnNone": "Nobody has paid for a seat yet.",
-  "earnLine": "Paid seats: {seats}. {fares}, less {commission} commission",
-  "earnApart": "Car Sharing money is kept apart from van bookings.",
-  "earnPayoutsLater": "Payouts to your bank are not open yet. Your earnings are written down here until then."
+  "rideEarnTitle": "Earnings with my car",
+  "rideEarnComing": "Trips still to come",
+  "rideEarnDone": "Trips that are over",
+  "rideEarnTrips": "Trips",
+  "rideEarnNone": "Nobody has paid for a seat yet.",
+  "rideEarnLine": "Paid seats: {seats}. {fares}, less {commission} commission",
+  "rideEarnApart": "Car Sharing money is kept apart from van bookings.",
+  "rideEarnPayoutsLater": "Payouts to your bank are not open yet. Your earnings are written down here until then."
 }

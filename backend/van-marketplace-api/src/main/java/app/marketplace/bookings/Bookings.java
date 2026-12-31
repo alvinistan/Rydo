@@ -32,6 +32,7 @@ import java.util.Collection;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -59,6 +60,7 @@ public class Bookings {
     static final String TRANSFER_NOTICE = "2026-12";
 
     private static final int MOST_UNPAID = 3;
+    private static final int MOST_CASH = 3;
     private static final String LETTERS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 
     /** What has to be paid, and until when the seats are kept. */
@@ -68,13 +70,18 @@ public class Bookings {
 
     private record Row(
             UUID id, String reference, UUID tripId, UUID passengerId, UUID pickupStopId, UUID dropoffStopId, BigDecimal fareAmount,
-            UUID commissionRuleId, UUID cancellationRuleId, BookingDto.Type type, Integer passengerCount, Status status, Instant createdAt, Instant heldUntil) {}
+            UUID commissionRuleId, UUID cancellationRuleId, BookingDto.Type type, Integer passengerCount, BookingDto.PaymentMethod paymentMethod, Status status, Instant createdAt, Instant heldUntil) {
+
+        boolean cash() {
+            return paymentMethod == BookingDto.PaymentMethod.CASH;
+        }
+    }
 
     private record Person(UUID bookingId, UUID id, String fullName, String phone, Integer seatNo, String label, BigDecimal seatFare) {}
 
     private static final String SELECT = """
             SELECT b.id, b.reference, b.trip_id, b.passenger_id, b.pickup_stop_id, b.dropoff_stop_id, b.fare_amount, b.commission_rule_id, b.cancellation_rule_id, b.booking_type AS type,
-                   b.passenger_count::int AS passenger_count, b.status,
+                   b.passenger_count::int AS passenger_count, b.payment_method, b.status,
                    b.created_at, (SELECT max(h.expires_at) FROM seat_holds h WHERE h.booking_id = b.id AND h.status = 'ACTIVE') AS held_until
             FROM bookings b\s""";
 
@@ -265,7 +272,7 @@ public class Bookings {
         for (var id : open) {
             var row = lock(id);
             if (row.status() == Status.CONFIRMED) {
-                endPaid(row, trip, row.fareAmount(), CurrentUser.id(), BookingCancelled.Reason.TRIP_CANCELLED);
+                endPaid(row, trip, row.cash() ? BigDecimal.ZERO : row.fareAmount(), CurrentUser.id(), BookingCancelled.Reason.TRIP_CANCELLED);
             } else if (row.status() == Status.PENDING_PAYMENT) {
                 end(row, Status.CANCELLED, CurrentUser.id());
             }
@@ -292,6 +299,9 @@ public class Bookings {
         }
         var terms = pricing.cancellation(row.cancellationRuleId());
         var freeUntil = trip.departsAt().minus(Duration.ofHours(terms.freeUntilHours()));
+        if (row.cash()) {
+            return new Cancellation(BigDecimal.ZERO, BigDecimal.ZERO, freeUntil);
+        }
         var refund = !Instant.now().isAfter(freeUntil) ? row.fareAmount()
                 : row.fareAmount().multiply(terms.lateRefundPercent()).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
         return new Cancellation(refund, row.fareAmount().subtract(refund), freeUntil);
@@ -306,7 +316,7 @@ public class Bookings {
     private void cancelled(Row row, TripSales.Summary trip, BigDecimal refund, UUID actor, BookingCancelled.Reason reason) {
         jdbc.sql("UPDATE bookings SET status = 'CANCELLED', cancelled_at = now(), updated_at = now() WHERE id = ?").param(row.id()).update();
         history.record(StatusHistory.Kind.BOOKING, row.id(), Status.CONFIRMED.name(), Status.CANCELLED.name(), actor, reason.name());
-        events.publishEvent(new BookingCancelled(row.id(), row.reference(), row.passengerId(), trip, row.fareAmount(), refund, row.commissionRuleId(), reason));
+        events.publishEvent(new BookingCancelled(row.id(), row.reference(), row.passengerId(), trip, row.fareAmount(), refund, row.cash(), row.commissionRuleId(), reason));
     }
 
     /** For the driver of the trip. Phone numbers disappear when the trip is over. */
@@ -345,7 +355,7 @@ public class Bookings {
                     var gets = arrival == null ? paid.subtract(pricing.share(paid, row.commissionRuleId())) : arrival.divide(seatCount, 2, RoundingMode.HALF_UP);
                     return Map.entry(person.seatNo() == null ? 0 : person.seatNo(), new TripPassenger(
                             row.reference(), person.label(), row.passengerCount() == null ? 1 : row.passengerCount(), person.fullName(), person.phone(),
-                            stop(trip, row.pickupStopId()), stop(trip, row.dropoffStopId()), arrival == null ? paid : null, gets,
+                            stop(trip, row.pickupStopId()), stop(trip, row.dropoffStopId()), arrival == null ? paid : null, row.cash(), gets,
                             move == null ? null : move.answer(), move == null ? null : move.answerBy()));
                 }))
                 .sorted(Map.Entry.comparingByKey()).map(Map.Entry::getValue).toList();
@@ -374,6 +384,35 @@ public class Bookings {
         return new Due(row.id(), row.fareAmount(), row.heldUntil());
     }
 
+    /**
+     * Confirms the booking of the person who is logged in without a payment, because that person pays the driver.
+     *
+     * @return the cash that is due, or nothing when the booking was confirmed for cash before
+     */
+    public Optional<Due> confirmForCash(UUID bookingId, String transferNotice) {
+        var user = CurrentUser.id();
+        // One request after the other, so that the limit holds.
+        jdbc.sql("SELECT 1 FROM users WHERE id = ? FOR NO KEY UPDATE").param(user).query(Integer.class).single();
+        var row = lockWithTrip(own(bookingId));
+        if (row.cash() && row.status() == Status.CONFIRMED) {
+            return Optional.empty();
+        }
+        var due = due(bookingId, transferNotice);
+        var trip = trips.summaries(List.of(row.tripId())).get(row.tripId());
+        if (!pricing.cashAllowed(trip.ownerId(), trip.product())) {
+            throw new ApiException(HttpStatus.CONFLICT, "CASH_NOT_ALLOWED", "This trip can only be paid online.");
+        }
+        var open = jdbc.sql("SELECT count(*) FROM bookings WHERE passenger_id = ? AND payment_method = 'CASH' AND status = 'CONFIRMED'").param(user).query(Integer.class).single();
+        if (open >= MOST_CASH) {
+            throw new ApiException(HttpStatus.CONFLICT, "TOO_MANY_CASH", "You already have " + MOST_CASH + " bookings to pay in cash. Pay this one online.");
+        }
+        jdbc.sql("UPDATE bookings SET payment_method = 'CASH', updated_at = now() WHERE id = ?").param(bookingId).update();
+        if (confirm(bookingId) != Confirmation.CONFIRMED) {
+            throw new ApiException(HttpStatus.CONFLICT, "BOOKING_NOT_PAYABLE", "The seats are no longer held for this booking.");
+        }
+        return Optional.of(due);
+    }
+
     /** The booking of the person who is logged in for a van that was reserved for one group. */
     @Transactional(readOnly = true)
     public Optional<UUID> ownOnTrip(UUID tripId) {
@@ -383,7 +422,33 @@ public class Bookings {
                 """).params(tripId, CurrentUser.id()).query(UUID.class).optional();
     }
 
-    /** A whole van that somebody has paid for. */
+    /** A booking that is paid to the driver. */
+    public record CashPassenger(UUID bookingId, String reference, UUID passengerUserId, String fullName, String seats) {}
+
+    public record CashTrip(UUID ownerId, String company, boolean started, List<CashPassenger> passengers) {}
+
+    /**
+     * Who pays the driver on this trip.
+     *
+     * @param driver whether the person who is logged in must be the driver of the trip, and not its company
+     */
+    @Transactional(readOnly = true)
+    public CashTrip cashOnTrip(UUID tripId, boolean driver) {
+        var trip = trips.summaries(List.of(tripId)).get(tripId);
+        if (trip == null || !(driver ? trips.drives(tripId, CurrentUser.id()) : trip.ownerId().equals(owners.current().id()))) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "TRIP_NOT_FOUND", "There is no such trip.");
+        }
+        var rows = jdbc.sql(SELECT + "WHERE b.trip_id = ? AND b.payment_method = 'CASH' AND b.status IN ('CONFIRMED','COMPLETED') ORDER BY b.created_at").param(tripId)
+                .query(Row.class).list();
+        var people = people(rows.stream().map(Row::id).toList());
+        return new CashTrip(trip.ownerId(), trip.company(), trip.status().equals("IN_PROGRESS") || trip.status().equals("COMPLETED"), rows.stream().map(row -> {
+            var group = people.get(row.id());
+            return new CashPassenger(row.id(), row.reference(), row.passengerId(), group.getFirst().fullName(),
+                    group.stream().map(Person::label).filter(Objects::nonNull).collect(Collectors.joining(", ")));
+        }).toList());
+    }
+
+    /** A whole van that somebody has booked. */
     public record HiredVan(UUID bookingId, String reference, UUID passengerUserId, BigDecimal fare, TripSales.Summary trip) {}
 
     /** The group that hired the whole van of this trip. */
@@ -431,12 +496,12 @@ public class Bookings {
             return Confirmation.NOT_POSSIBLE;
         }
         jdbc.sql("UPDATE bookings SET status = 'CONFIRMED', confirmed_at = now(), updated_at = now() WHERE id = ?").param(bookingId).update();
-        history.record(StatusHistory.Kind.BOOKING, bookingId, row.status().name(), Status.CONFIRMED.name(), null, "Paid");
+        history.record(StatusHistory.Kind.BOOKING, bookingId, row.status().name(), Status.CONFIRMED.name(), null, row.cash() ? "Pays the driver" : "Paid");
         var trip = trips.summaries(List.of(tripId)).get(tripId);
         events.publishEvent(new BookingConfirmed(
                 bookingId, row.reference(), row.passengerId(), trip, stop(trip, row.pickupStopId()).at(),
                 people.stream().map(person -> new BookingConfirmed.Traveller(person.id(), person.seatNo(), person.label())).toList(),
-                row.fareAmount(), row.commissionRuleId()));
+                row.fareAmount(), row.cash(), row.commissionRuleId()));
         return Confirmation.CONFIRMED;
     }
 
@@ -515,7 +580,8 @@ public class Bookings {
                     sold ? trip.registrationNumber() : null, sold ? trip.driver() : null, trip.from(), trip.to(), trip.departsAt(), trip.arrivesAt(),
                     stop(trip, row.pickupStopId()), stop(trip, row.dropoffStopId()),
                     travellers.stream().map(p -> new PassengerView(p.seatNo(), p.label(), p.fullName(), p.phone())).toList(),
-                    row.passengerCount() == null ? travellers.size() : row.passengerCount(), seatPrice(row, travellers), row.fareAmount(), row.status() == Status.PENDING_PAYMENT ? row.heldUntil() : null,
+                    row.passengerCount() == null ? travellers.size() : row.passengerCount(), seatPrice(row, travellers), row.fareAmount(), row.paymentMethod(),
+                    row.status() == Status.PENDING_PAYMENT && pricing.cashAllowed(trip.ownerId(), trip.product()), row.status() == Status.PENDING_PAYMENT ? row.heldUntil() : null,
                     terms.freeUntilHours(), terms.lateRefundPercent(), cancellation(row, trip), row.createdAt(), moved.get(row.id()));
         }).toList();
     }

@@ -49,8 +49,9 @@ export function CancelPage() {
   });
   if (!booking) return <Waiting error={isFetching ? undefined : error} retry={refetch} />;
   const terms = booking.cancellation;
+  const cash = booking.paymentMethod === "CASH";
   if (!terms) return <Navigate to={`/bookings/${id}`} replace />;
-  return <CancelQuestion booking={booking} terms={terms} error={cancel.error} busy={cancel.isPending} back={`/bookings/${id}`} onSure={() => cancel.mutate(terms.refund)} />;
+  return <CancelQuestion booking={booking} terms={terms} cash={cash} error={cancel.error} busy={cancel.isPending} back={`/bookings/${id}`} onSure={() => cancel.mutate(terms.refund)} />;
 }
 
 type Ending = Pick<Booking, "reference" | "pickup" | "dropoff">;
@@ -59,6 +60,7 @@ type Ending = Pick<Booking, "reference" | "pickup" | "dropoff">;
 export function CancelQuestion({
   booking,
   terms,
+  cash = false,
   error,
   busy,
   back,
@@ -66,6 +68,7 @@ export function CancelQuestion({
 }: {
   booking: Ending;
   terms: NonNullable<Booking["cancellation"]>;
+  cash?: boolean;
   error: Error | null;
   busy: boolean;
   back: string;
@@ -81,23 +84,27 @@ export function CancelQuestion({
         <RouteLine on={booking.pickup} off={booking.dropoff} />
         <p className="text-muted">{t("bookedReference", { reference: booking.reference })}</p>
       </Card>
-      <Card className="flex flex-col gap-4">
-        <Facts
-          rows={[
-            [t("movedPaid"), money(terms.refund + terms.fee)],
-            [t("movedFee"), money(terms.fee)],
-            [t("movedBack"), money(terms.refund)],
-          ]}
-        />
-        <p className="text-sm text-muted">
-          {t(terms.fee === 0 ? "cancelFree" : "cancelLate", { time: dayTime(terms.freeUntil) })} {terms.refund > 0 && t("cancelBackTo")}
-        </p>
-      </Card>
+      {cash ? (
+        <Card>{t("cashNothing")}</Card>
+      ) : (
+        <Card className="flex flex-col gap-4">
+          <Facts
+            rows={[
+              [t("movedPaid"), money(terms.refund + terms.fee)],
+              [t("movedFee"), money(terms.fee)],
+              [t("movedBack"), money(terms.refund)],
+            ]}
+          />
+          <p className="text-sm text-muted">
+            {t(terms.fee === 0 ? "cancelFree" : "cancelLate", { time: dayTime(terms.freeUntil) })} {terms.refund > 0 && t("cancelBackTo")}
+          </p>
+        </Card>
+      )}
       <p className="text-muted">{t("cancelGone")}</p>
       <Failure error={error} own={errors} />
       <div className="flex flex-wrap gap-3">
         <Button className="bg-danger hover:bg-danger/90" disabled={busy} onClick={onSure}>
-          {terms.refund > 0 ? t("cancelDo", { amount: money(terms.refund) }) : t("cancelDoNone")}
+          {cash ? t("cashCancel") : terms.refund > 0 ? t("cancelDo", { amount: money(terms.refund) }) : t("cancelDoNone")}
         </Button>
         <Button variant="outline" asChild>
           <Link to={back}>{t("cancelKeep")}</Link>

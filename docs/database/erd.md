@@ -1028,6 +1028,7 @@ erDiagram
   cs_bookings |o--o{ payments : "cs_booking_id"
   gateway_deposits |o--o{ payments : "gateway_deposit_id"
   owner_bank_accounts ||--o{ payouts : "bank_account_id, owner_id"
+  payout_files |o--o{ payouts : "file_id"
   settlements ||--o{ payouts : "settlement_id, owner_id"
   payments ||--o{ refunds : "payment_id"
   business_rules ||--o{ settlements : "payout_rule_id"
@@ -1118,6 +1119,18 @@ erDiagram
     timestamptz updated_at
     uuid cs_booking_id FK
   }
+  payout_files {
+    uuid id PK
+    integer transfer_count
+    numeric total_amount
+    uuid created_by FK
+    timestamptz created_at
+  }
+  payout_runs {
+    text service PK
+    date run_on PK
+    timestamptz finished_at
+  }
   payouts {
     uuid id PK
     uuid settlement_id FK
@@ -1131,6 +1144,7 @@ erDiagram
     text failure_reason
     timestamptz sent_at
     timestamptz finished_at
+    uuid file_id FK
     timestamptz created_at
   }
   refunds {
@@ -1150,6 +1164,7 @@ erDiagram
   settlements {
     uuid id PK
     uuid owner_id FK
+    text service
     daterange period
     numeric customer_amount
     numeric commission_amount

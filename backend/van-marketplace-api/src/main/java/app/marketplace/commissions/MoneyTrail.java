@@ -45,14 +45,19 @@ class MoneyTrail {
 
     /** The columns of a line without its rule. */
     private record NewLine(
-            UUID ownerId, Entry entry, UUID moveId, BigDecimal customer, BigDecimal commission, BigDecimal transferred, BigDecimal held, BigDecimal platform) {
+            UUID ownerId, Entry entry, UUID moveId, BigDecimal customer, BigDecimal commission, BigDecimal transferred, BigDecimal held, BigDecimal platform, BigDecimal cash) {
+
+        NewLine(UUID ownerId, Entry entry, UUID moveId, BigDecimal customer, BigDecimal commission, BigDecimal transferred, BigDecimal held, BigDecimal platform) {
+            this(ownerId, entry, moveId, customer, commission, transferred, held, platform, NOTHING);
+        }
 
         BigDecimal net() {
             return ownerId == null ? NOTHING : customer.subtract(commission).add(transferred);
         }
     }
 
-    record Sums(BigDecimal customer, BigDecimal commission, BigDecimal held, BigDecimal platform) {}
+    /** @param cash what the company of the booking collects itself */
+    record Sums(BigDecimal customer, BigDecimal commission, BigDecimal held, BigDecimal platform, BigDecimal cash) {}
 
     private record Row(
             UUID id, Instant createdAt, Entry entry, UUID ownerId, BigDecimal customerAmount, BigDecimal commissionAmount, BigDecimal providerNet,
@@ -75,7 +80,8 @@ class MoneyTrail {
     @EventListener
     void on(BookingConfirmed event) {
         write(event.bookingId(), event.commissionRuleId(), "Booking confirmed", List.of(new NewLine(
-                event.ownerId(), Entry.BOOKING, null, event.fare(), commission(event.fare(), event.commissionRuleId()), NOTHING, NOTHING, NOTHING)));
+                event.ownerId(), Entry.BOOKING, null, event.fare(), commission(event.fare(), event.commissionRuleId()), NOTHING, NOTHING, NOTHING,
+                event.cash() ? event.fare() : NOTHING)));
     }
 
     /** The earnings go with the passenger. The commission stays as it is, and what is left over is held. */
@@ -84,10 +90,11 @@ class MoneyTrail {
         var money = event.money();
         var before = jdbc.sql("SELECT coalesce(sum(provider_net), 0) FROM commissions WHERE booking_id = ? AND owner_id = ?")
                 .params(event.bookingId(), money.fromOwnerId()).query(BigDecimal.class).single();
+        var sums = sums(event.bookingId());
         var lines = new ArrayList<>(List.of(
-                new NewLine(money.fromOwnerId(), Entry.TRANSFER_OUT, money.moveId(), NOTHING, NOTHING, before.negate(), NOTHING, NOTHING),
-                new NewLine(event.ownerId(), Entry.TRANSFER_IN, money.moveId(), NOTHING, NOTHING, money.receives(), NOTHING, NOTHING)));
-        var change = money.difference().subtract(sums(event.bookingId()).held());
+                new NewLine(money.fromOwnerId(), Entry.TRANSFER_OUT, money.moveId(), NOTHING, NOTHING, before.negate(), NOTHING, NOTHING, sums.cash().negate()),
+                new NewLine(event.ownerId(), Entry.TRANSFER_IN, money.moveId(), NOTHING, NOTHING, money.receives(), NOTHING, NOTHING, sums.cash())));
+        var change = money.difference().subtract(sums.held());
         if (change.signum() != 0) {
             lines.add(new NewLine(null, Entry.DIFFERENCE, money.moveId(), NOTHING, NOTHING, NOTHING, change, NOTHING));
         }
@@ -97,11 +104,13 @@ class MoneyTrail {
     /** The commission applies only to what the passenger does not get back. Company and difference shrink in the same proportion. */
     @EventListener
     void on(BookingCancelled event) {
-        if (event.refund().signum() == 0) {
+        // Without the trip there is no cash either, so nobody earns anything.
+        var back = event.cash() ? event.fare() : event.refund();
+        if (back.signum() == 0) {
             return;
         }
         var sums = sums(event.bookingId());
-        var kept = event.fare().subtract(event.refund());
+        var kept = event.fare().subtract(back);
         var commission = commission(kept, event.commissionRuleId());
         var rest = kept.subtract(commission);
         var restBefore = sums.customer().subtract(sums.commission());
@@ -109,7 +118,8 @@ class MoneyTrail {
                 rest.multiply(restBefore.subtract(sums.held())).divide(restBefore, 2, RoundingMode.HALF_UP));
         var lessHeld = held.subtract(sums.held());
         write(event.bookingId(), event.commissionRuleId(), "Booking cancelled", List.of(new NewLine(
-                event.ownerId(), Entry.REFUND, null, event.refund().negate(), commission.subtract(sums.commission()), lessHeld.negate(), lessHeld, NOTHING)));
+                event.ownerId(), Entry.REFUND, null, back.negate(), commission.subtract(sums.commission()), lessHeld.negate(), lessHeld, NOTHING,
+                sums.cash().negate())));
     }
 
     /** The trip is over, so what was held can go to whoever the policy names. */
@@ -147,12 +157,12 @@ class MoneyTrail {
     /** What is still held of each of these bookings. */
     @Transactional(readOnly = true)
     Map<UUID, Sums> sums(Collection<UUID> bookings) {
-        record Of(UUID bookingId, BigDecimal customer, BigDecimal commission, BigDecimal held, BigDecimal platform) {}
+        record Of(UUID bookingId, BigDecimal customer, BigDecimal commission, BigDecimal held, BigDecimal platform, BigDecimal cash) {}
         return bookings.isEmpty() ? Map.of() : jdbc.sql("""
                 SELECT booking_id, sum(customer_amount) AS customer, sum(commission_amount) AS commission, sum(held_amount) AS held,
-                  sum(platform_amount) AS platform FROM commissions WHERE booking_id IN (:ids) GROUP BY 1
+                  sum(platform_amount) AS platform, sum(cash_amount) AS cash FROM commissions WHERE booking_id IN (:ids) GROUP BY 1
                 """).param("ids", bookings).query(Of.class).list().stream()
-                .collect(Collectors.toMap(Of::bookingId, of -> new Sums(of.customer(), of.commission(), of.held(), of.platform())));
+                .collect(Collectors.toMap(Of::bookingId, of -> new Sums(of.customer(), of.commission(), of.held(), of.platform(), of.cash())));
     }
 
     @Transactional(readOnly = true)
@@ -184,11 +194,11 @@ class MoneyTrail {
         for (var line : lines) {
             jdbc.sql("""
                     INSERT INTO commissions (booking_id, owner_id, entry, booking_transfer_id, rule_id, customer_amount, commission_amount, transferred_amount,
-                      held_amount, platform_amount, provider_net)
-                    VALUES (:booking, :owner, :entry, :move, :rule, :customer, :commission, :transferred, :held, :platform, :net)
+                      held_amount, platform_amount, provider_net, cash_amount)
+                    VALUES (:booking, :owner, :entry, :move, :rule, :customer, :commission, :transferred, :held, :platform, :net, :cash)
                     """).param("booking", booking).param("owner", line.ownerId(), Types.OTHER).param("entry", line.entry().name())
                     .param("move", line.moveId(), Types.OTHER).param("rule", line.entry() == Entry.DIFFERENCE_SHARE ? policy : rule).param("customer", line.customer()).param("commission", line.commission())
-                    .param("transferred", line.transferred()).param("held", line.held()).param("platform", line.platform()).param("net", line.net()).update();
+                    .param("transferred", line.transferred()).param("held", line.held()).param("platform", line.platform()).param("net", line.net()).param("cash", line.cash()).update();
             entries.add(new Ledger.Entry(Ledger.Account.CUSTOMER_PREPAYMENT, null, line.customer()));
             entries.add(new Ledger.Entry(Ledger.Account.PLATFORM_COMMISSION, null, line.commission().negate()));
             entries.add(new Ledger.Entry(Ledger.Account.OWNER_PAYABLE, line.ownerId(), line.net().negate()));
@@ -201,7 +211,7 @@ class MoneyTrail {
     private Sums sums(UUID booking) {
         return jdbc.sql("""
                 SELECT coalesce(sum(customer_amount), 0) AS customer, coalesce(sum(commission_amount), 0) AS commission, coalesce(sum(held_amount), 0) AS held,
-                  coalesce(sum(platform_amount), 0) AS platform
+                  coalesce(sum(platform_amount), 0) AS platform, coalesce(sum(cash_amount), 0) AS cash
                 FROM commissions WHERE booking_id = ?
                 """).param(booking).query(Sums.class).single();
     }

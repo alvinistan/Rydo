@@ -13,6 +13,7 @@ import 'exports.dart'
         CarSharingOwnerClient,
         CarSharingPriceOffersClient,
         CarSharingTripsClient,
+        CashClient,
         CompaniesAdminClient,
         ConfigurationClient,
         DailyServicesClient,
@@ -26,6 +27,7 @@ import 'exports.dart'
         MyAccountClient,
         MyCompanyClient,
         PaymentsClient,
+        PayoutsClient,
         PlacesClient,
         PlacesAdminClient,
         RefundsClient,
@@ -69,6 +71,7 @@ final class MarketplaceApi {
       clients.CarSharingPriceOffersClient(_client);
   late final clients.CarSharingTripsClient carSharingTrips =
       clients.CarSharingTripsClient(_client);
+  late final clients.CashClient cash = clients.CashClient(_client);
   late final clients.CompaniesAdminClient companiesAdmin =
       clients.CompaniesAdminClient(_client);
   late final clients.ConfigurationClient configuration =
@@ -96,6 +99,7 @@ final class MarketplaceApi {
     _client,
   );
   late final clients.PaymentsClient payments = clients.PaymentsClient(_client);
+  late final clients.PayoutsClient payouts = clients.PayoutsClient(_client);
   late final clients.PlacesClient places = clients.PlacesClient(_client);
   late final clients.PlacesAdminClient placesAdmin = clients.PlacesAdminClient(
     _client,

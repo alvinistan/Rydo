@@ -26,14 +26,14 @@ class Moves {
     record Row(
             UUID id, UUID bookingId, UUID fromTripId, UUID toTripId, UUID refusalRuleId, UUID differenceRuleId, Instant createdAt, String response,
             BigDecimal refundAmount, BigDecimal customerAmount, BigDecimal providerAmount, BigDecimal differenceAmount, int seatCount, UUID nowOnTripId,
-            String bookingStatus) {}
+            String bookingStatus, boolean cash) {}
 
     /** Every seat that a booking has had. */
     record Seat(UUID bookingId, UUID tripId, String label, boolean released) {}
 
     private static final String SELECT = """
             SELECT m.id, m.booking_id, m.from_trip_id, m.to_trip_id, t.refusal_rule_id, now.difference_rule_id, m.created_at, r.response, r.refund_amount,
-                   m.customer_amount, now.provider_amount, now.difference_amount, m.seat_count::int AS seat_count, b.trip_id AS now_on_trip_id, b.status AS booking_status
+                   m.customer_amount, now.provider_amount, now.difference_amount, m.seat_count::int AS seat_count, b.trip_id AS now_on_trip_id, b.status AS booking_status, b.payment_method = 'CASH' AS cash
             FROM booking_transfers m JOIN trip_transfers t ON t.id = m.transfer_id JOIN bookings b ON b.id = m.booking_id
             CROSS JOIN LATERAL (
                 SELECT l.provider_amount, l.difference_amount, lt.difference_rule_id FROM booking_transfers l JOIN trip_transfers lt ON lt.id = l.transfer_id
@@ -83,7 +83,7 @@ class Moves {
                     from.company(), from.departsAt(),
                     seats.stream().filter(seat -> seat.bookingId().equals(row.bookingId()) && seat.tripId().equals(row.fromTripId())).map(Seat::label).toList(),
                     row.createdAt(), answer(row, until), until, terms.mayRefuse(), terms.mayChooseOther(),
-                    row.refundAmount() == null ? refund(terms, row.customerAmount()) : row.refundAmount(), terms.withoutAnswer());
+                    row.refundAmount() == null ? refund(terms, row) : row.refundAmount(), terms.withoutAnswer());
         }));
     }
 
@@ -113,8 +113,9 @@ class Moves {
         return departsAt.minus(Duration.ofSeconds(hours.multiply(BigDecimal.valueOf(3600)).longValue()));
     }
 
-    static BigDecimal refund(Terms terms, BigDecimal fare) {
-        return fare.multiply(terms.refundPercent()).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+    /** Who wanted to pay the driver has paid nothing yet. */
+    static BigDecimal refund(Terms terms, Row move) {
+        return move.cash() ? BigDecimal.ZERO : move.customerAmount().multiply(terms.refundPercent()).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
     }
 
     static Answer answer(Row row, Instant until) {
