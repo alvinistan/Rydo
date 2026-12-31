@@ -12,7 +12,9 @@ import 'session.dart';
 final meProvider = FutureProvider.autoDispose<Me>((ref) => ref.watch(apiProvider).myAccount.getMe(), retry: (_, _) => null);
 
 class AccountScreen extends ConsumerWidget {
-  const AccountScreen({super.key});
+  const AccountScreen({super.key, this.help});
+
+  final String? help;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -25,7 +27,7 @@ class AccountScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(texts.account)),
       body: SafeArea(
         child: switch (ref.watch(meProvider)) {
-          AsyncData(:final value) => _AccountForm(value),
+          AsyncData(:final value) => _AccountForm(value, help),
           AsyncError(:final error) => Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
@@ -47,7 +49,9 @@ class AccountScreen extends ConsumerWidget {
 }
 
 class _AccountForm extends ConsumerStatefulWidget {
-  const _AccountForm(this.me);
+  const _AccountForm(this.me, this.help);
+
+  final String? help;
 
   final Me me;
 
@@ -118,6 +122,10 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
         const SizedBox(height: 24),
         FilledButton(onPressed: _busy ? null : _save, child: Text(texts.save)),
         const SizedBox(height: 12),
+        if (widget.help case final help?) ...[
+          OutlinedButton(onPressed: () => context.push(help), child: Text(texts.helpTitle)),
+          const SizedBox(height: 12),
+        ],
         OutlinedButton(
           onPressed: _busy ? null : () => _run(ref.read(sessionProvider.notifier).logOut),
           child: Text(texts.signOut),

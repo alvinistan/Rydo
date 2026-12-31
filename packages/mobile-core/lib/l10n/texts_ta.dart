@@ -1819,6 +1819,129 @@ class TextsTa extends Texts {
   String get alertsShort => 'அறிவிப்பு';
 
   @override
+  String get helpTitle => 'உதவி';
+
+  @override
+  String get helpEmergency => 'அவசரநிலை';
+
+  @override
+  String get helpEmergencyHelp =>
+      'காவல்துறை அல்லது ஆம்புலன்ஸை அழைத்து, எங்கள் குழுவுக்கும் தெரிவிக்கவும்';
+
+  @override
+  String get helpPolice => 'காவல்துறையை அழைக்கவும், 119';
+
+  @override
+  String get helpAmbulance => 'ஆம்புலன்ஸை அழைக்கவும், 1990';
+
+  @override
+  String get helpAlertOnly => 'அழைக்காமல் எங்கள் குழுவுக்குத் தெரிவிக்கவும்';
+
+  @override
+  String get helpCallFirst =>
+      'ஆபத்தில் இருந்தால் முதலில் அழைக்கவும். எங்கள் குழு காவல்துறைக்கோ ஆம்புலன்ஸுக்கோ மாற்றாகாது.';
+
+  @override
+  String get helpAlerted => 'எங்கள் குழுவுக்கு உங்கள் எச்சரிக்கை கிடைத்தது.';
+
+  @override
+  String get helpAlertFailed =>
+      'எங்கள் குழுவுக்கு உங்கள் எச்சரிக்கை கிடைக்கவில்லை. தயவுசெய்து அழைக்கவும்.';
+
+  @override
+  String get helpAbout => 'எதைப் பற்றியது?';
+
+  @override
+  String get helpWrite => 'எங்களுக்கு எழுதுங்கள்';
+
+  @override
+  String get helpYours => 'உங்கள் செய்திகள்';
+
+  @override
+  String get helpWhichTrip => 'எந்தப் பயணம்?';
+
+  @override
+  String get helpNoTrip => 'என் பயணங்களில் எதுவுமில்லை';
+
+  @override
+  String get helpText => 'என்ன நடந்தது?';
+
+  @override
+  String get helpSend => 'அனுப்பு';
+
+  @override
+  String get helpAnswer => 'மீண்டும் எழுதுங்கள்';
+
+  @override
+  String get helpTeam => 'எங்கள் குழு';
+
+  @override
+  String get helpYou => 'நீங்கள்';
+
+  @override
+  String get helpWaiting => 'பதிலளிப்போம்';
+
+  @override
+  String get helpAnswered => 'பதிலளிக்கப்பட்டது';
+
+  @override
+  String get helpClosed => 'முடிந்தது';
+
+  @override
+  String get helpClosedHelp =>
+      'இந்த உரையாடல் முடிந்தது. மேலும் உதவி தேவைப்பட்டால் புதிய செய்தி எழுதுங்கள்.';
+
+  @override
+  String get helpProblem => 'ஒரு சிக்கலைத் தெரிவிக்கவும்';
+
+  @override
+  String get helpProblemHelp =>
+      'உங்கள் நிறுவனத்துக்கும் எங்கள் குழுவுக்கும் உடனே தெரிவிக்கப்படும்.';
+
+  @override
+  String get helpMore => 'முடிந்தால் ஏதாவது சேர்க்கவும்';
+
+  @override
+  String get helpGet => 'உதவி பெறு';
+
+  @override
+  String get topicEmergency => 'அவசரநிலை';
+
+  @override
+  String get topicBooking => 'என் முன்பதிவு';
+
+  @override
+  String get topicPayment => 'பணம் செலுத்துதல் அல்லது பணம் திரும்பப் பெறுதல்';
+
+  @override
+  String get topicDriver => 'ஓட்டுநர் அல்லது வாகனம்';
+
+  @override
+  String get topicLost => 'வேனில் விட்ட பொருள்';
+
+  @override
+  String get topicOther => 'வேறு ஏதாவது';
+
+  @override
+  String get topicBreakdown => 'வேன் பழுதடைந்தது';
+
+  @override
+  String get topicLate => 'நாங்கள் தாமதமாவோம்';
+
+  @override
+  String get topicMissed => 'பயணி வரவில்லை';
+
+  @override
+  String get topicRoad => 'சாலை மூடப்பட்டுள்ளது';
+
+  @override
+  String get topicCannotDrive => 'இந்தப் பயணத்தை என்னால் ஓட்ட முடியாது';
+
+  @override
+  String get errorTooManyOpen =>
+      'உங்கள் மற்ற செய்திகளுக்கு நாங்கள் பதிலளிக்கும் வரை காத்திருக்கவும்.';
+
+  @override
   String get fileOpen => 'முழு அளவில் திற';
 
   @override

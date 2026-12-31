@@ -500,6 +500,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/help": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Emergencies first, then who has waited longest */
+        get: operations["listHelpCases"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/help/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One conversation with the trip and the notes of the team */
+        get: operations["getHelpCase"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/help/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close it with a note of what was done */
+        post: operations["closeHelp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/help/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer, or write a note for the team */
+        post: operations["answerHelp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/help/{id}/van-place": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Where the van was last, only in an open emergency. Each look is written to the audit log */
+        post: operations["seeVanPlace"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/owners": {
         parameters: {
             query?: never;
@@ -2545,6 +2630,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/help": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the person asked, the newest first */
+        get: operations["listHelp"];
+        put?: never;
+        /** Ask the team, or report a problem on a trip */
+        post: operations["askForHelp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/help/emergency": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Alert the team. Pressed again, it is the same emergency */
+        post: operations["reportEmergency"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/help/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One own conversation */
+        get: operations["getHelp"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/help/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write again in an own conversation */
+        post: operations["writeHelpMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -3760,6 +3914,8 @@ export interface components {
             carOwners: components["schemas"]["WaitingChecks"];
             companies: components["schemas"]["WaitingChecks"];
             drivers: components["schemas"]["WaitingChecks"];
+            emergencies: components["schemas"]["WaitingChecks"];
+            help: components["schemas"]["WaitingChecks"];
             sharedCars: components["schemas"]["WaitingChecks"];
             vehicles: components["schemas"]["WaitingChecks"];
         };
@@ -5078,6 +5234,12 @@ export interface components {
             /** @example +94771234567 */
             phone: string;
         };
+        EmergencyInput: {
+            /** Format: uuid */
+            bookingId?: string;
+            /** Format: uuid */
+            tripId?: string;
+        };
         ExpectedEarning: {
             /**
              * Format: date
@@ -5085,6 +5247,115 @@ export interface components {
              */
             expectedOn: string;
             trip: components["schemas"]["TripEarning"];
+        };
+        HelpAnswerInput: {
+            /** @description A note that only the team sees */
+            internal: boolean;
+            text: string;
+        };
+        /** @description A ticket as the team sees it */
+        HelpCase: {
+            bookingReference?: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            messages: components["schemas"]["HelpNote"][];
+            name?: string;
+            phone?: string;
+            reference: string;
+            side: components["schemas"]["HelpSide"];
+            status: components["schemas"]["HelpStatus"];
+            topic: components["schemas"]["HelpTopic"];
+            trip?: components["schemas"]["HelpTrip"];
+        };
+        HelpCaseRow: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            name?: string;
+            reference: string;
+            side: components["schemas"]["HelpSide"];
+            status: components["schemas"]["HelpStatus"];
+            text?: string;
+            topic: components["schemas"]["HelpTopic"];
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @description From a passenger with or without a booking, or from the driver of a trip */
+        HelpInput: {
+            /** Format: uuid */
+            bookingId?: string;
+            /** @description A driver can leave it out */
+            text?: string;
+            topic: components["schemas"]["HelpTopic"];
+            /** Format: uuid */
+            tripId?: string;
+        };
+        HelpMessage: {
+            /** Format: date-time */
+            at: string;
+            staff: boolean;
+            text: string;
+        };
+        HelpMessageInput: {
+            text: string;
+        };
+        HelpNote: {
+            /** Format: date-time */
+            at: string;
+            author: string;
+            internal: boolean;
+            staff: boolean;
+            text: string;
+        };
+        /** @enum {string} */
+        HelpSide: "PASSENGER" | "DRIVER";
+        /**
+         * @description OPEN waits for the team, ANSWERED for the person
+         * @enum {string}
+         */
+        HelpStatus: "OPEN" | "ANSWERED" | "CLOSED";
+        HelpTicket: {
+            /** Format: uuid */
+            bookingId?: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            messages: components["schemas"]["HelpMessage"][];
+            reference: string;
+            side: components["schemas"]["HelpSide"];
+            status: components["schemas"]["HelpStatus"];
+            topic: components["schemas"]["HelpTopic"];
+            /** Format: uuid */
+            tripId?: string;
+        };
+        /** @enum {string} */
+        HelpTopic: "EMERGENCY" | "BOOKING" | "PAYMENT" | "DRIVER_OR_VAN" | "LOST_ITEM" | "OTHER" | "BREAKDOWN" | "LATE" | "ROAD_CLOSED" | "CANNOT_DRIVE";
+        HelpTrip: {
+            company: string;
+            companyPhone?: string;
+            /** Format: date-time */
+            departsAt: string;
+            driver?: string;
+            from: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            id: string;
+            registrationNumber: string;
+            status: string;
+            to: components["schemas"]["PlaceName"];
+            vehicle: string;
+        };
+        /** @description Where the van was last. Each look is written to the audit log */
+        HelpVanPlace: {
+            /** Format: date-time */
+            at?: string;
+            /** Format: double */
+            latitude?: number;
+            /** Format: double */
+            longitude?: number;
         };
         HireAcceptance: {
             /** @description The person whom the driver can call */
@@ -5470,7 +5741,7 @@ export interface components {
         /** @enum {string} */
         NotificationAudience: "PASSENGER" | "COMPANY" | "DRIVER" | "CAR_OWNER";
         /** @enum {string} */
-        NotificationLink: "BOOKING" | "HIRE_REQUEST" | "CAR_BOOKINGS" | "CAR_OFFERS" | "CAR_TRIPS" | "CAR_REGISTRATION" | "TRIP" | "HIRE_LEADS" | "EARNINGS" | "COMPANY" | "BANK_ACCOUNT" | "DRIVER" | "VEHICLE" | "DRIVER_TRIP" | "DRIVER_PAPERS";
+        NotificationLink: "BOOKING" | "HIRE_REQUEST" | "CAR_BOOKINGS" | "CAR_OFFERS" | "CAR_TRIPS" | "CAR_REGISTRATION" | "TRIP" | "HIRE_LEADS" | "EARNINGS" | "COMPANY" | "BANK_ACCOUNT" | "DRIVER" | "VEHICLE" | "DRIVER_TRIP" | "DRIVER_PAPERS" | "HELP";
         NotificationsReadInput: {
             audiences: components["schemas"]["NotificationAudience"][];
             /**
@@ -7332,6 +7603,124 @@ export interface operations {
                 };
                 content: {
                     "application/json": string;
+                };
+            };
+        };
+    };
+    listHelpCases: {
+        parameters: {
+            query: {
+                status: components["schemas"]["HelpStatus"][];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpCaseRow"][];
+                };
+            };
+        };
+    };
+    getHelpCase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpCase"];
+                };
+            };
+        };
+    };
+    closeHelp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HelpMessageInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpCase"];
+                };
+            };
+        };
+    };
+    answerHelp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HelpAnswerInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpCase"];
+                };
+            };
+        };
+    };
+    seeVanPlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpVanPlace"];
                 };
             };
         };
@@ -10525,6 +10914,124 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Driver"];
+                };
+            };
+        };
+    };
+    listHelp: {
+        parameters: {
+            query: {
+                side: components["schemas"]["HelpSide"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpTicket"][];
+                };
+            };
+        };
+    };
+    askForHelp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HelpInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpTicket"];
+                };
+            };
+        };
+    };
+    reportEmergency: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmergencyInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpTicket"];
+                };
+            };
+        };
+    };
+    getHelp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpTicket"];
+                };
+            };
+        };
+    };
+    writeHelpMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HelpMessageInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpTicket"];
                 };
             };
         };

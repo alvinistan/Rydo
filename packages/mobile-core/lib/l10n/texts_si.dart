@@ -1795,6 +1795,128 @@ class TextsSi extends Texts {
   String get alertsShort => 'දැනුම්දීම්';
 
   @override
+  String get helpTitle => 'උදව්';
+
+  @override
+  String get helpEmergency => 'හදිසි අවස්ථාව';
+
+  @override
+  String get helpEmergencyHelp =>
+      'පොලීසියට හෝ ගිලන් රථයට අමතා අපේ කණ්ඩායමටත් දන්වන්න';
+
+  @override
+  String get helpPolice => 'පොලීසියට අමතන්න, 119';
+
+  @override
+  String get helpAmbulance => 'ගිලන් රථයක් අමතන්න, 1990';
+
+  @override
+  String get helpAlertOnly => 'ඇමතුමක් නොගෙන අපේ කණ්ඩායමට දන්වන්න';
+
+  @override
+  String get helpCallFirst =>
+      'අනතුරකදී සැමවිටම පළමුව අමතන්න. අපේ කණ්ඩායම පොලීසියට හෝ ගිලන් රථයට ආදේශකයක් නොවේ.';
+
+  @override
+  String get helpAlerted => 'ඔබේ දැනුම්දීම අපේ කණ්ඩායමට ලැබුණා.';
+
+  @override
+  String get helpAlertFailed =>
+      'ඔබේ දැනුම්දීම අපේ කණ්ඩායමට ලැබුණේ නැත. කරුණාකර අමතන්න.';
+
+  @override
+  String get helpAbout => 'ඒ කුමක් ගැනද?';
+
+  @override
+  String get helpWrite => 'අපට ලියන්න';
+
+  @override
+  String get helpYours => 'ඔබේ පණිවිඩ';
+
+  @override
+  String get helpWhichTrip => 'කුමන ගමනද?';
+
+  @override
+  String get helpNoTrip => 'මගේ ගමන් කිසිවක් නොවේ';
+
+  @override
+  String get helpText => 'සිදු වූයේ කුමක්ද?';
+
+  @override
+  String get helpSend => 'යවන්න';
+
+  @override
+  String get helpAnswer => 'නැවත ලියන්න';
+
+  @override
+  String get helpTeam => 'අපේ කණ්ඩායම';
+
+  @override
+  String get helpYou => 'ඔබ';
+
+  @override
+  String get helpWaiting => 'අපි පිළිතුරු දෙන්නෙමු';
+
+  @override
+  String get helpAnswered => 'පිළිතුරු දුන්නා';
+
+  @override
+  String get helpClosed => 'අවසන්';
+
+  @override
+  String get helpClosedHelp =>
+      'මේ සංවාදය අවසන්. තවත් උදව් අවශ්‍ය නම් අලුත් පණිවිඩයක් ලියන්න.';
+
+  @override
+  String get helpProblem => 'ගැටලුවක් දැනුම් දෙන්න';
+
+  @override
+  String get helpProblemHelp => 'ඔබේ සමාගමට සහ අපේ කණ්ඩායමට වහාම දන්වනු ලැබේ.';
+
+  @override
+  String get helpMore => 'හැකි නම් යමක් එක් කරන්න';
+
+  @override
+  String get helpGet => 'උදව් ලබා ගන්න';
+
+  @override
+  String get topicEmergency => 'හදිසි අවස්ථාව';
+
+  @override
+  String get topicBooking => 'මගේ වෙන්කිරීම';
+
+  @override
+  String get topicPayment => 'ගෙවීමක් හෝ මුදල් ආපසු ගැනීමක්';
+
+  @override
+  String get topicDriver => 'රියදුරෙක් හෝ වාහනයක්';
+
+  @override
+  String get topicLost => 'වෑන් එකේ අමතක වූ දෙයක්';
+
+  @override
+  String get topicOther => 'වෙනත් දෙයක්';
+
+  @override
+  String get topicBreakdown => 'වෑන් එක කැඩුණා';
+
+  @override
+  String get topicLate => 'අපි ප්‍රමාද වෙනවා';
+
+  @override
+  String get topicMissed => 'මගියා ආවේ නැත';
+
+  @override
+  String get topicRoad => 'පාර වසා ඇත';
+
+  @override
+  String get topicCannotDrive => 'මට මේ ගමන පැදවිය නොහැක';
+
+  @override
+  String get errorTooManyOpen =>
+      'අපි ඔබේ අනෙක් පණිවිඩවලට පිළිතුරු දෙන තෙක් රැඳී සිටින්න.';
+
+  @override
   String get fileOpen => 'සම්පූර්ණ ප්‍රමාණයෙන් විවෘත කරන්න';
 
   @override

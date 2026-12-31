@@ -64,6 +64,19 @@ class FakeBackend implements HttpClientAdapter {
     };
   }
 
+  final List<Json> tickets = [];
+  bool helpDown = false;
+
+  Json ticket(String topic, {String side = 'PASSENGER', String? booking, String? trip, String? text, String status = 'OPEN'}) {
+    final ticket = <String, Object?>{
+      'id': 'h${tickets.length + 1}', 'reference': 'HP-TEST${tickets.length + 1}', 'side': side, 'topic': topic, 'status': status, 'bookingId': ?booking,
+      'tripId': ?trip, 'createdAt': DateTime.now().toUtc().toIso8601String(),
+      'messages': [if (text != null) {'staff': false, 'text': text, 'at': DateTime.now().toUtc().toIso8601String()}],
+    };
+    tickets.add(ticket);
+    return ticket;
+  }
+
   final List<Json> refunds = [];
   final List<Json> alerts = [];
   String? alertsLanguage;
@@ -286,6 +299,18 @@ class FakeBackend implements HttpClientAdapter {
       case (final method, '/bookings/b1/share'):
         if (method != 'GET') shared = method == 'POST';
         return (200, {if (shared) 'link': 'https://test/follow#secret'});
+      case ('GET', '/help'):
+        return (200, tickets);
+      case ('POST', '/help'):
+        return (201, ticket(input['topic']! as String, booking: input['bookingId'] as String?, text: input['text'] as String?));
+      case ('POST', '/help/emergency'):
+        if (helpDown) return (500, {'code': 'INTERNAL_ERROR'});
+        return (200, ticket('EMERGENCY', booking: input['bookingId'] as String?));
+      case ('GET', '/help/h1'):
+        return (200, tickets.first);
+      case ('POST', '/help/h1/messages'):
+        (tickets.first['messages']! as List).add({'staff': false, 'text': input['text'], 'at': DateTime.now().toUtc().toIso8601String()});
+        return (200, tickets.first..['status'] = 'OPEN');
       case ('GET', '/bookings/b1/tickets'):
         if (booking!['type'] == 'WHOLE_VEHICLE') return (200, [{'reference': 'TK-VAN', 'qr': 'secret', 'status': 'ISSUED'}]);
         return (200, [
@@ -342,6 +367,7 @@ void main() {
 
   final sockets = <FakeSocket>[];
   String? texted;
+  final called = <String>[];
 
   Future<void> open(WidgetTester tester, {String? location, String language = 'en', bool loggedIn = true}) async {
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
@@ -361,6 +387,7 @@ void main() {
             return sockets.last;
           }),
           sendTextProvider.overrideWithValue((text) async => texted = text),
+          callProvider.overrideWithValue((number) async => called.add(number)),
         ],
         child: MobileAppRoot(app, initialLocation: location),
       ),
@@ -756,6 +783,74 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('an emergency shows the numbers first, and a call also alerts the team', (tester) async {
+    called.clear();
+    backend.hired();
+    await open(tester, location: '/my-trips');
+    await tap(tester, find.text('Get help'));
+    await tap(tester, find.text('Emergency'));
+    expect(called, isEmpty);
+    expect(backend.tickets, isEmpty);
+    await tap(tester, button('Call the police, 119'));
+    expect(called, ['119']);
+    expect((backend.tickets.single['topic'], backend.tickets.single['bookingId']), ('EMERGENCY', 'b1'));
+    expect(find.text('Our team has your alert.'), findsOneWidget);
+    expect(find.text('Alert our team without a call'), findsNothing);
+    await close(tester);
+  });
+
+  testWidgets('the call does not wait for a team that cannot be reached', (tester) async {
+    called.clear();
+    backend.helpDown = true;
+    await open(tester, location: '/help');
+    await tap(tester, find.text('Emergency'));
+    await tester.tap(button('Call an ambulance, 1990'));
+    await tester.pump();
+    expect(called, ['1990']);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.text('Our team did not get your alert. Please call.'), findsOneWidget);
+    backend.helpDown = false;
+    await tap(tester, find.text('Alert our team without a call'));
+    expect(find.text('Our team has your alert.'), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('the numbers are there without logging in', (tester) async {
+    called.clear();
+    await open(tester, location: '/help', loggedIn: false);
+    await tap(tester, find.text('Emergency'));
+    await tap(tester, button('Call the police, 119'));
+    expect(called, ['119']);
+    expect(backend.tickets, isEmpty);
+    expect(find.text('Sign in or register'), findsOneWidget);
+  });
+
+  testWidgets('a passenger asks for help about a trip and reads the answer', (tester) async {
+    backend.hired();
+    await open(tester, location: '/help?booking=b1');
+    await tap(tester, find.text('Something I left in the van'));
+    expect(tester.widget<FilledButton>(button('Send')).onPressed, isNull);
+    await tester.enterText(find.byType(TextField).last, 'My blue bag');
+    await tester.pumpAndSettle();
+    await tap(tester, button('Send'));
+    expect((backend.tickets.single['topic'], backend.tickets.single['bookingId']), ('LOST_ITEM', 'b1'));
+    expect(find.text('My blue bag'), findsOneWidget);
+    (backend.tickets.single['messages']! as List).add({'staff': true, 'text': 'The driver has it.', 'at': DateTime.now().toUtc().toIso8601String()});
+    backend.tickets.single['status'] = 'ANSWERED';
+    await open(tester, location: '/help');
+    await tap(tester, find.text('The driver has it.'));
+    expect(find.text('My blue bag'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'Thank you');
+    await tester.pumpAndSettle();
+    await tap(tester, button('Send'));
+    expect(find.text('Thank you'), findsOneWidget);
+    backend.tickets.single['status'] = 'CLOSED';
+    await open(tester, location: '/help/h1');
+    expect(find.byType(TextField), findsNothing);
+  });
+
   testWidgets('every screen fits a small phone in every language', (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
@@ -789,6 +884,15 @@ void main() {
         await open(tester, language: language, location: path);
         expect(tester.takeException(), isNull, reason: '$language $path');
       }
+      backend.ticket('EMERGENCY', booking: 'b1');
+      backend.ticket('DRIVER_OR_VAN', text: 'A long story about the driver and the van that does not fit into one line');
+      for (final path in ['/help?booking=b1', '/help/new?topic=BOOKING&booking=b1', '/help/h1']) {
+        await open(tester, language: language, location: path);
+        expect(tester.takeException(), isNull, reason: '$language $path');
+      }
+      await open(tester, language: language, location: '/help');
+      await tap(tester, find.text(texts.helpEmergency).first);
+      expect(tester.takeException(), isNull, reason: '$language emergency');
       backend.moved();
       for (final path in ['/my-trips', '/bookings/b1/move', '/bookings/b1/move/other', '/bookings/b1/move/refuse']) {
         await open(tester, language: language, location: path);

@@ -2,6 +2,7 @@ import { type Alert, Private, type WebApp } from "@marketplace/web-core";
 import type { ReactElement } from "react";
 import { BookingPage } from "./booking-page";
 import { CheckoutPage } from "./checkout-page";
+import { AskHelpPage, HelpPage, HelpTicketPage } from "./help/pages";
 import { AskPage } from "./hire/ask-page";
 import { AcceptPage, VanCheckoutPage } from "./hire/contact-page";
 import { ExtraPage } from "./hire/extras";
@@ -55,6 +56,8 @@ export function opens({ link, linkId, audience }: Alert): string | undefined {
       return "/share-your-car/trips";
     case "CAR_REGISTRATION":
       return "/share-your-car";
+    case "HELP":
+      return `/help/${linkId}`;
     default:
       return undefined;
   }
@@ -70,6 +73,7 @@ export const passengerApp: WebApp = {
     { to: "/trips", label: "goSeats" },
     { to: "/full-van", label: "goVan" },
     { to: "/my-trips", label: "mineTitle" },
+    { to: "/help", label: "helpTitle" },
   ],
   routes: [
     { path: "/trips", element: <ResultsPage /> },
@@ -88,6 +92,9 @@ export const passengerApp: WebApp = {
     { path: "/bookings/:id/move/refuse", element: own(<RefusePage />) },
     { path: "/bookings/:id/cancel", element: own(<CancelPage />) },
     { path: "/bookings/:id/track", element: own(<TrackPage />) },
+    { path: "/help", element: <HelpPage /> },
+    { path: "/help/new", element: own(<AskHelpPage />) },
+    { path: "/help/:id", element: own(<HelpTicketPage />) },
     { path: "/follow", element: <FollowPage /> },
     { path: "/bookings/:id", element: own(<BookingPage />) },
     { path: "/my-trips", element: own(<MyTripsPage />) },

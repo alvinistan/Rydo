@@ -1802,6 +1802,127 @@ class TextsEn extends Texts {
   String get alertsShort => 'Alerts';
 
   @override
+  String get helpTitle => 'Help';
+
+  @override
+  String get helpEmergency => 'Emergency';
+
+  @override
+  String get helpEmergencyHelp =>
+      'Call the police or an ambulance, and alert our team';
+
+  @override
+  String get helpPolice => 'Call the police, 119';
+
+  @override
+  String get helpAmbulance => 'Call an ambulance, 1990';
+
+  @override
+  String get helpAlertOnly => 'Alert our team without a call';
+
+  @override
+  String get helpCallFirst =>
+      'In danger, always call first. Our team cannot replace the police or an ambulance.';
+
+  @override
+  String get helpAlerted => 'Our team has your alert.';
+
+  @override
+  String get helpAlertFailed => 'Our team did not get your alert. Please call.';
+
+  @override
+  String get helpAbout => 'What is it about?';
+
+  @override
+  String get helpWrite => 'Write to us';
+
+  @override
+  String get helpYours => 'Your messages';
+
+  @override
+  String get helpWhichTrip => 'Which trip?';
+
+  @override
+  String get helpNoTrip => 'None of my trips';
+
+  @override
+  String get helpText => 'What happened?';
+
+  @override
+  String get helpSend => 'Send';
+
+  @override
+  String get helpAnswer => 'Write again';
+
+  @override
+  String get helpTeam => 'Our team';
+
+  @override
+  String get helpYou => 'You';
+
+  @override
+  String get helpWaiting => 'We will answer';
+
+  @override
+  String get helpAnswered => 'Answered';
+
+  @override
+  String get helpClosed => 'Closed';
+
+  @override
+  String get helpClosedHelp =>
+      'This conversation is closed. Write a new message if you need more help.';
+
+  @override
+  String get helpProblem => 'Report a problem';
+
+  @override
+  String get helpProblemHelp => 'Your company and our team are told at once.';
+
+  @override
+  String get helpMore => 'Add something, if you can';
+
+  @override
+  String get helpGet => 'Get help';
+
+  @override
+  String get topicEmergency => 'Emergency';
+
+  @override
+  String get topicBooking => 'My booking';
+
+  @override
+  String get topicPayment => 'A payment or refund';
+
+  @override
+  String get topicDriver => 'A driver or vehicle';
+
+  @override
+  String get topicLost => 'Something I left in the van';
+
+  @override
+  String get topicOther => 'Something else';
+
+  @override
+  String get topicBreakdown => 'Van broke down';
+
+  @override
+  String get topicLate => 'We will be late';
+
+  @override
+  String get topicMissed => 'Passenger did not come';
+
+  @override
+  String get topicRoad => 'Road is closed';
+
+  @override
+  String get topicCannotDrive => 'I can’t drive this trip';
+
+  @override
+  String get errorTooManyOpen =>
+      'Please wait until we have answered your other messages.';
+
+  @override
   String get fileOpen => 'Open full size';
 
   @override

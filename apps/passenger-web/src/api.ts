@@ -73,6 +73,9 @@ export function chosenStops({ offer, stops }: Detail, params: URLSearchParams) {
   return { on: find("PICKUP", params.get("on")) ?? offer.pickup, off: find("DROPOFF", params.get("off")) ?? offer.dropoff };
 }
 
+export const useBookings = () =>
+  useQuery({ queryKey: ["bookings"], queryFn: async ({ signal }) => (await api.GET("/api/v1/bookings", { signal })).data ?? [] });
+
 export function useBooking(id: string) {
   return useQuery({
     queryKey: ["booking", id],

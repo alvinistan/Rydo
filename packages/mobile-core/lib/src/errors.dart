@@ -50,6 +50,8 @@ String errorText(Texts texts, Object error) {
     'TOO_EARLY_TO_FINISH' => texts.errorGoFinishEarly,
     'TRIP_HAS_NO_PASSENGERS' => texts.errorGoNobody,
     'TRIP_CANNOT_START' => texts.errorGoBlocked,
+    'TOO_MANY_OPEN' => texts.errorTooManyOpen,
+    'HELP_CLOSED' => texts.helpClosedHelp,
     'TRIP_STATUS_WRONG' || 'TRIP_NOT_FOUND' => texts.errorGoChanged,
     _ => texts.errorBody,
   };

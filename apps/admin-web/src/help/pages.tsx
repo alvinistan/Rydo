@@ -1,0 +1,242 @@
+import { Button, Card, cn, Facts, Panel, Pill } from "@marketplace/design-system";
+import { api, Failure, Field, useDates, usePlaceName, Waiting } from "@marketplace/web-core";
+import { useMutation } from "@tanstack/react-query";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link, useParams } from "react-router";
+import { errors, type HelpCase, type HelpCaseRow, states, topics, useCase, useCaseChange, useCases } from "./api";
+
+const WAITING: HelpCase["status"][] = ["OPEN", "ANSWERED"];
+const ALL: HelpCase["status"][] = [...WAITING, "CLOSED"];
+
+/** On the dashboard, before everything else. */
+export function EmergencyBanner() {
+  const { t } = useTranslation();
+  const { dayTime } = useDates();
+  const { data } = useCases(WAITING);
+  return (
+    <ul aria-live="assertive" className="flex flex-col gap-3 empty:hidden">
+      {data
+        ?.filter((one) => one.topic === "EMERGENCY")
+        .map((one) => (
+          <li key={one.id}>
+            <Link to={`/help/${one.id}`} className="flex min-h-14 flex-col rounded-2xl bg-danger p-4 text-white">
+              <span className="text-lg font-bold">{t("caseNow")}</span>
+              <span>{[one.name, dayTime(one.updatedAt)].filter(Boolean).join(", ")}</span>
+            </Link>
+          </li>
+        ))}
+    </ul>
+  );
+}
+
+export function HelpCasesPage() {
+  const { t } = useTranslation();
+  const [all, setAll] = useState(false);
+  const { data, error, refetch } = useCases(all ? ALL : WAITING);
+  if (!data) return <Waiting error={error} retry={refetch} own={errors} />;
+  return (
+    <div className="flex max-w-5xl flex-col gap-5">
+      <h1 className="text-2xl font-bold">{t("adminHelp")}</h1>
+      <label className="flex min-h-11 items-center gap-3">
+        <input type="checkbox" className="size-5" checked={all} onChange={(event) => setAll(event.target.checked)} />
+        {t("caseAll")}
+      </label>
+      {data.length === 0 ? (
+        <p className="text-muted">{t("caseNone")}</p>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {data.map((one) => (
+            <li key={one.id}>
+              <Row one={one} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function Row({ one }: { one: HelpCaseRow }) {
+  const { t } = useTranslation();
+  const { dayTime } = useDates();
+  const [state, tone] = states[one.status];
+  const urgent = one.topic === "EMERGENCY" && one.status !== "CLOSED";
+  return (
+    <Link to={`/help/${one.id}`} className={cn("flex flex-col gap-2 rounded-2xl border bg-surface p-4 hover:bg-canvas", urgent ? "border-2 border-danger" : "border-line")}>
+      <span className="flex flex-wrap items-center justify-between gap-2">
+        <span className={cn("font-semibold", urgent && "text-danger")}>{t(topics[one.topic])}</span>
+        <Pill tone={urgent ? "bad" : tone}>{t(state)}</Pill>
+      </span>
+      {one.text && <span className="line-clamp-2 break-words">{one.text}</span>}
+      <span className="text-sm text-muted">{[t(one.side === "DRIVER" ? "caseDriver" : "casePassenger"), one.name, one.reference, dayTime(one.updatedAt)].filter(Boolean).join(" · ")}</span>
+    </Link>
+  );
+}
+
+export function HelpCasePage() {
+  const { t } = useTranslation();
+  const { id = "" } = useParams();
+  const { data: one, error, refetch } = useCase(id);
+  if (!one) return <Waiting error={error} retry={refetch} own={errors} />;
+  const [state, tone] = states[one.status];
+  const urgent = one.topic === "EMERGENCY" && one.status !== "CLOSED";
+  return (
+    <div className="flex max-w-5xl flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className={cn("text-2xl font-bold", urgent && "text-danger")}>{t(topics[one.topic])}</h1>
+        <Pill tone={urgent ? "bad" : tone}>{t(state)}</Pill>
+      </div>
+      <div className="grid items-start gap-5 lg:grid-cols-[3fr_2fr]">
+        <div className="flex min-w-0 flex-col gap-5">
+          <Conversation one={one} />
+          {one.status !== "CLOSED" && <Answer id={id} />}
+        </div>
+        <div className="flex min-w-0 flex-col gap-5">
+          <Who one={one} />
+          {urgent && one.trip && <VanPlace id={id} />}
+          {one.status !== "CLOSED" && <Close id={id} />}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Conversation({ one }: { one: HelpCase }) {
+  const { t } = useTranslation();
+  const { dayTime } = useDates();
+  if (one.messages.length === 0) return null;
+  return (
+    <ol className="flex flex-col gap-3">
+      {one.messages.map((message) => (
+        <li key={message.at} className={cn("flex flex-col gap-1 rounded-2xl border border-line p-4", message.internal ? "bg-orange/10" : message.staff ? "bg-blue/5" : "bg-surface")}>
+          <span className="text-sm text-muted">
+            {[message.author || t(message.staff ? "helpTeam" : one.side === "DRIVER" ? "caseDriver" : "casePassenger"), dayTime(message.at), message.internal && t("caseNote")].filter(Boolean).join(" · ")}
+          </span>
+          <span className="whitespace-pre-wrap break-words">{message.text}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Who({ one }: { one: HelpCase }) {
+  const { t } = useTranslation();
+  const { dayTime } = useDates();
+  const { name } = usePlaceName();
+  const { trip } = one;
+  return (
+    <Panel title={t(one.side === "DRIVER" ? "caseDriver" : "casePassenger")}>
+      <p className="font-semibold">{one.name}</p>
+      {one.phone && (
+        <Button asChild>
+          <a href={`tel:${one.phone}`}>{t("caseCall", { name: one.phone })}</a>
+        </Button>
+      )}
+      {one.bookingReference && (
+        <Link to={`/bookings/${one.bookingReference}/money`} className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
+          {one.bookingReference}
+        </Link>
+      )}
+      {trip && (
+        <>
+          <Facts
+            rows={[
+              [t("caseTrip"), `${name(trip.from)} – ${name(trip.to)}, ${dayTime(trip.departsAt)}`],
+              [t("adminVehicles"), `${trip.vehicle}, ${trip.registrationNumber}`],
+              [t("caseDriver"), trip.driver],
+              [t("adminCompanies"), trip.company],
+            ]}
+          />
+          {trip.companyPhone && (
+            <Button asChild variant="outline">
+              <a href={`tel:${trip.companyPhone}`}>{`${t("caseCallCompany")}, ${trip.companyPhone}`}</a>
+            </Button>
+          )}
+        </>
+      )}
+    </Panel>
+  );
+}
+
+function VanPlace({ id }: { id: string }) {
+  const { t } = useTranslation();
+  const { dayTime } = useDates();
+  const look = useMutation({ mutationFn: () => api.POST("/api/v1/admin/help/{id}/van-place", { params: { path: { id } } }) });
+  const place = look.data?.data;
+  return (
+    <Card className="flex flex-col items-start gap-3">
+      <Button variant="outline" disabled={look.isPending} onClick={() => look.mutate()}>
+        {t("casePlace")}
+      </Button>
+      <p className="text-sm text-muted">{t("casePlaceHelp")}</p>
+      <Failure error={look.error} own={errors} />
+      {place &&
+        (place.at ? (
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${place.latitude},${place.longitude}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-11 items-center font-semibold text-blue-dark underline"
+          >
+            {`${t("casePlaceAt", { time: dayTime(place.at) })}: ${place.latitude?.toFixed(5)}, ${place.longitude?.toFixed(5)}`}
+          </a>
+        ) : (
+          <p>{t("casePlaceNone")}</p>
+        ))}
+    </Card>
+  );
+}
+
+const area = "min-h-28 w-full rounded-xl border border-line bg-surface p-3";
+
+function Answer({ id }: { id: string }) {
+  const { t } = useTranslation();
+  const [text, setText] = useState("");
+  const [internal, setInternal] = useState(false);
+  const send = useCaseChange(id, () => api.POST("/api/v1/admin/help/{id}/messages", { params: { path: { id } }, body: { text: text.trim(), internal } }));
+  return (
+    <Card>
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          send.mutate(undefined, { onSuccess: () => setText("") });
+        }}
+      >
+        <Field label={t("caseReply")}>{(props) => <textarea {...props} className={area} maxLength={2000} value={text} onChange={(event) => setText(event.target.value)} />}</Field>
+        <label className="flex min-h-11 items-center gap-3">
+          <input type="checkbox" className="size-5" checked={internal} onChange={(event) => setInternal(event.target.checked)} />
+          {t("caseNote")}
+        </label>
+        <Failure error={send.error} own={errors} />
+        <Button type="submit" className="self-start" disabled={!text.trim() || send.isPending}>
+          {t(internal ? "caseSaveNote" : "helpSend")}
+        </Button>
+      </form>
+    </Card>
+  );
+}
+
+function Close({ id }: { id: string }) {
+  const { t } = useTranslation();
+  const [note, setNote] = useState("");
+  const close = useCaseChange(id, () => api.POST("/api/v1/admin/help/{id}/close", { params: { path: { id } }, body: { text: note.trim() } }));
+  return (
+    <Card>
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          close.mutate(undefined);
+        }}
+      >
+        <Field label={t("caseCloseWhat")}>{(props) => <textarea {...props} className={area} maxLength={2000} value={note} onChange={(event) => setNote(event.target.value)} />}</Field>
+        <Failure error={close.error} own={errors} />
+        <Button type="submit" variant="outline" className="self-start" disabled={!note.trim() || close.isPending}>
+          {t("caseClose")}
+        </Button>
+      </form>
+    </Card>
+  );
+}
