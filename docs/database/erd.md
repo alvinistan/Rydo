@@ -1220,20 +1220,20 @@ erDiagram
     uuid id PK
     uuid ticket_id FK
     uuid author_id FK
-    text body
+    boolean staff
     boolean internal
+    text body
     timestamptz created_at
   }
   support_tickets {
     uuid id PK
     text reference
     uuid opened_by FK
+    text side
+    text topic
     uuid booking_id FK
     uuid trip_id FK
-    text kind
-    text subject
     text status
-    uuid assigned_to FK
     timestamptz created_at
     timestamptz updated_at
   }
