@@ -42,6 +42,9 @@ class FakeBackend implements HttpClientAdapter {
   Json? booking;
   final messages = <Json>[];
 
+  /// The other place that a passenger asked for.
+  Json? asked;
+
   /// The photos that the app has asked for.
   final photos = <String>[];
 
@@ -235,12 +238,20 @@ class FakeBackend implements HttpClientAdapter {
         return (200, [for (final ride in rides.values) if (ride['status'] == 'PUBLISHED') _offer(ride)]);
       case ('GET', '/car-sharing/trips/r1'):
         if (!open) return (409, {'code': 'CAR_SHARING_CLOSED'});
-        return (200, {'offer': _offer(rides['r1']!), 'stops': rides['r1']!['stops'], 'features': <Object?>[], 'ownerSince': '2026-12-30', 'lowestOffer': 3150, 'seats': [
+        return (200, {'offer': _offer(rides['r1']!), 'stops': rides['r1']!['stops'], 'features': <Object?>[], 'ownerSince': '2026-12-30', 'lowestOffer': 3150, 'detourKm': 5, 'seats': [
           for (final no in [1, 2, 3, 4]) {'seatNo': no, 'label': '$no', 'offered': no < 4, 'free': no < 4 && !taken.contains(no)},
         ]});
       case ('POST', '/car-sharing/trips/r1/offers'):
         expect(input['seats'], 2);
         return (201, _move('OFFER', 'SENT', byPassenger: true, price: input['seatPrice']! as int, message: input['message']));
+      case ('GET', '/car-sharing/trips/r1/place-requests' || '/car-sharing/owner/trips/r1/place-requests'):
+        return (200, [?asked]);
+      case ('POST', '/car-sharing/trips/r1/place-requests'):
+        asked = {'id': 'q1', 'place': places[input['placeId']], 'pickup': input['pickup'], 'status': 'SENT', 'extraKm': 3, 'extraMinutes': 8, 'askedAt': '2027-01-01T01:30:00Z', 'name': 'Priya Kumar'};
+        return (201, [asked]);
+      case ('POST', '/car-sharing/owner/trips/r1/place-requests/q1/accept'):
+        asked!.addAll({'status': 'ACCEPTED', 'stopId': 'r1-a'});
+        return (200, [asked]);
       case ('GET', '/car-sharing/offers' || '/car-sharing/owner/offers'):
         return (200, [?offer]);
       case ('GET', '/car-sharing/offers/o1' || '/car-sharing/owner/offers/o1'):
@@ -1163,6 +1174,27 @@ void main() {
     expect(backend.photos, containsAll(['bookings/b1/photos/CAR', 'bookings/b1/photos/OWNER']));
   });
 
+  testWidgets('a passenger asks for another place and the owner agrees', (tester) async {
+    onSale();
+    await open(tester, '/cars/r1');
+    await tap(tester, find.text('Ask for another place'));
+    expect(find.textContaining('at most 5 km longer'), findsOneWidget);
+    await place(tester, 'Another place', 'Vavuniya');
+    await tap(tester, find.text('Ask the owner'));
+    expect(find.text('Waiting for an answer'), findsOneWidget);
+
+    await open(tester, '/share/trips/r1');
+    expect(find.text('Priya Kumar wants to get on here'), findsOneWidget);
+    expect(find.text('About 3 km and 8 minutes more'), findsOneWidget);
+    await tap(tester, find.text('Yes'));
+    expect(find.text('Priya Kumar wants to get on here'), findsNothing);
+
+    await open(tester, '/cars/r1/place');
+    expect(find.text('The car stops there'), findsOneWidget);
+    await tap(tester, find.text('Book with this place'));
+    expect(find.text('Trip details'), findsOneWidget);
+  });
+
   testWidgets('a passenger reads about the owner before booking', (tester) async {
     onSale();
     await open(tester, '/cars/r1');
@@ -1193,13 +1225,14 @@ void main() {
     backend._giveBack(4525, 'TRIP_CANCELLED');
     backend.booking!.addAll({'cancellation': {'refund': 4525, 'fee': 4525, 'freeUntil': '2027-01-04T01:30:00Z'}, 'registrationNumber': 'CAB-1234', 'ownerPhone': '+94770000001', 'ticket': {'qr': 'qr-text', 'status': 'ISSUED'}});
     backend.blocked = true;
+    backend.asked = {'id': 'q1', 'place': vavuniya, 'pickup': true, 'status': 'SENT', 'extraKm': 3, 'extraMinutes': 8, 'askedAt': '2027-01-01T01:30:00Z', 'name': 'Priya Kumar'};
     for (final language in ['en', 'ta', 'si']) {
       final texts = lookupTexts(Locale(language));
       for (final path in ['/share/trips', '/share/trips/new', '/share/trips/r1', '/share/weekly/w1', '/cars?from=p1&to=p2', '/cars/r1', '/cars/r1/book?seats=1,2']) {
         await open(tester, path, language: language);
         expect(tester.takeException(), isNull, reason: '$language $path');
       }
-      for (final (status, path) in [('PENDING_PAYMENT', '/car-bookings/b1/pay'), ('CONFIRMED', '/car-bookings/b1'), ('CONFIRMED', '/my-car-rides'), ('CONFIRMED', '/car-bookings/b1/cancel'), ('CONFIRMED', '/car-bookings/b1/safety'), ('CONFIRMED', '/car-bookings/b1/report'), ('CONFIRMED', '/car-bookings/b1/messages'), ('CONFIRMED', '/share/messages/b1'), ('CONFIRMED', '/share/trips/r1/safety'), ('CANCELLED', '/car-bookings/b1'), ('CANCELLED', '/my-car-rides'), ('COMPLETED', '/car-bookings/b1/rate'), ('CONFIRMED', '/share/reviews'), ('CONFIRMED', '/cars/r1/owner'), ('CONFIRMED', '/share/earnings'), ('CONFIRMED', '/share/payouts'), ('CONFIRMED', '/share/payouts/p1')]) {
+      for (final (status, path) in [('PENDING_PAYMENT', '/car-bookings/b1/pay'), ('CONFIRMED', '/car-bookings/b1'), ('CONFIRMED', '/my-car-rides'), ('CONFIRMED', '/car-bookings/b1/cancel'), ('CONFIRMED', '/car-bookings/b1/safety'), ('CONFIRMED', '/car-bookings/b1/report'), ('CONFIRMED', '/car-bookings/b1/messages'), ('CONFIRMED', '/share/messages/b1'), ('CONFIRMED', '/share/trips/r1/safety'), ('CANCELLED', '/car-bookings/b1'), ('CANCELLED', '/my-car-rides'), ('COMPLETED', '/car-bookings/b1/rate'), ('CONFIRMED', '/share/reviews'), ('CONFIRMED', '/cars/r1/owner'), ('CONFIRMED', '/cars/r1/place'), ('CONFIRMED', '/share/earnings'), ('CONFIRMED', '/share/payouts'), ('CONFIRMED', '/share/payouts/p1')]) {
         backend.booking!['status'] = status;
         await open(tester, path, language: language);
         expect(tester.takeException(), isNull, reason: '$language $path');

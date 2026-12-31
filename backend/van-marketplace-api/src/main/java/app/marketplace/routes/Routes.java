@@ -58,6 +58,14 @@ public class Routes {
         return travel(originId, destinationId).distanceKm();
     }
 
+    /** By estimate, also where a real distance is saved, so that several of them can be compared and added. */
+    @Transactional(readOnly = true)
+    public int estimatedMetres(UUID originId, UUID destinationId) {
+        // Also a place that only one company uses.
+        var both = places.byId(List.of(originId, destinationId));
+        return roads.between(both.get(originId), both.get(destinationId)).metres();
+    }
+
     /** The same answer without saving anything, because anybody may ask. */
     @Transactional(readOnly = true)
     TravelView travel(UUID originId, UUID destinationId) {

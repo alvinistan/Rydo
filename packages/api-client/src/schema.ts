@@ -2683,6 +2683,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/car-sharing/owner/trips/{id}/place-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What passengers asked for on my trip */
+        get: operations["listCarPlaceRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/trips/{id}/place-requests/{asked}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add the place to my trip */
+        post: operations["acceptCarPlace"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/trips/{id}/place-requests/{asked}/refuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Say no to the place */
+        post: operations["refuseCarPlace"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/car-sharing/owner/trips/{id}/price": {
         parameters: {
             query?: never;
@@ -2745,6 +2796,23 @@ export interface paths {
         put?: never;
         /** Start the trip, from one hour before departure. Ends booking and cancelling */
         post: operations["startCarTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/trips/{id}/stops": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a stop to my trip while it is on sale */
+        post: operations["addCarStop"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2932,6 +3000,24 @@ export interface paths {
         get: operations["openCarPhoto"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/trips/{id}/place-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The places that I asked the owner of this trip for */
+        get: operations["listMyCarPlaceRequests"];
+        put?: never;
+        /** Ask the owner to stop at another place, within the longest detour */
+        post: operations["askForCarPlace"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5411,6 +5497,11 @@ export interface components {
             year?: number;
         };
         CarOfferDetail: {
+            /**
+             * Format: int32
+             * @description How much longer the way may get for another place
+             */
+            detourKm: number;
             features: components["schemas"]["CarFeature"][];
             /** @description The lowest price that a passenger may offer for a seat. Missing when the price is fixed */
             lowestOffer?: number;
@@ -5516,6 +5607,29 @@ export interface components {
             /** Format: date-time */
             until: string;
         };
+        /** @description A passenger asks the owner to stop at another place */
+        CarPlaceRequest: {
+            /** Format: date-time */
+            askedAt: string;
+            /** Format: int32 */
+            extraKm: number;
+            /** Format: int32 */
+            extraMinutes: number;
+            /** Format: uuid */
+            id: string;
+            /** @description Who asks. Only for the owner */
+            name?: string;
+            pickup: boolean;
+            place: components["schemas"]["PlaceName"];
+            status: components["schemas"]["CarPlaceRequestStatus"];
+            /**
+             * Format: uuid
+             * @description The stop of the trip, after the owner has agreed
+             */
+            stopId?: string;
+        };
+        /** @enum {string} */
+        CarPlaceRequestStatus: "SENT" | "ACCEPTED" | "REFUSED";
         CarPriceAcceptance: {
             /** @description The price for a seat that the person saw. Refused when it is not the last one */
             seatPrice: number;
@@ -6968,6 +7082,18 @@ export interface components {
             /** @description Empty after a refusal */
             seats: string;
         };
+        NewCarPlaceRequest: {
+            /** @description To get on there, or else to get off */
+            pickup: boolean;
+            /** Format: uuid */
+            placeId: string;
+        };
+        NewCarStop: {
+            dropoff: boolean;
+            pickup: boolean;
+            /** Format: uuid */
+            placeId: string;
+        };
         NewCarTrip: {
             /** Format: date-time */
             departsAt: string;
@@ -7005,7 +7131,7 @@ export interface components {
         /** @enum {string} */
         NotificationAudience: "PASSENGER" | "COMPANY" | "DRIVER" | "CAR_OWNER";
         /** @enum {string} */
-        NotificationLink: "BOOKING" | "HIRE_REQUEST" | "CAR_BOOKINGS" | "CAR_OFFERS" | "CAR_TRIPS" | "CAR_REVIEWS" | "CAR_MESSAGES" | "CAR_REGISTRATION" | "TRIP" | "HIRE_LEADS" | "EARNINGS" | "COMPANY" | "BANK_ACCOUNT" | "DRIVER" | "VEHICLE" | "DRIVER_TRIP" | "DRIVER_PAPERS" | "HELP";
+        NotificationLink: "BOOKING" | "HIRE_REQUEST" | "CAR_BOOKINGS" | "CAR_OFFERS" | "CAR_TRIPS" | "CAR_TRIP" | "CAR_REVIEWS" | "CAR_MESSAGES" | "CAR_REGISTRATION" | "TRIP" | "HIRE_LEADS" | "EARNINGS" | "COMPANY" | "BANK_ACCOUNT" | "DRIVER" | "VEHICLE" | "DRIVER_TRIP" | "DRIVER_PAPERS" | "HELP";
         NotificationsReadInput: {
             audiences: components["schemas"]["NotificationAudience"][];
             /**
@@ -12377,6 +12503,74 @@ export interface operations {
             };
         };
     };
+    listCarPlaceRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarPlaceRequest"][];
+                };
+            };
+        };
+    };
+    acceptCarPlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                asked: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarPlaceRequest"][];
+                };
+            };
+        };
+    };
+    refuseCarPlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                asked: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarPlaceRequest"][];
+                };
+            };
+        };
+    };
     changeCarTripPrice: {
         parameters: {
             query?: never;
@@ -12461,6 +12655,32 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTrip"];
+                };
+            };
+        };
+    };
+    addCarStop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewCarStop"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -12723,6 +12943,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": string;
+                };
+            };
+        };
+    };
+    listMyCarPlaceRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarPlaceRequest"][];
+                };
+            };
+        };
+    };
+    askForCarPlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewCarPlaceRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarPlaceRequest"][];
                 };
             };
         };

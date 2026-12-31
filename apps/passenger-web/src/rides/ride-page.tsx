@@ -8,6 +8,7 @@ import { OnTheWay } from "./car-track-pages";
 import { RidePill } from "./my-rides-page";
 import { RideEditor, Tick } from "./ride-form";
 import { People } from "./ride-people";
+import { RidePlaces } from "./places";
 import { problems, type Ride, rideErrors, whole, wishes } from "./rides";
 import { Sure } from "./sure";
 import { useRide } from "./use-rides";
@@ -109,6 +110,7 @@ function Details({ ride }: { ride: Ride }) {
       )}
       {(draft || onSale) && (
         <>
+          {onSale && <RidePlaces ride={ride} />}
           <Seats ride={ride} />
           <Price ride={ride} />
           <Panel title={t("rideEdit")}>

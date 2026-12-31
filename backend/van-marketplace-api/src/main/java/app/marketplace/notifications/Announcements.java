@@ -14,6 +14,7 @@ import app.marketplace.carsharing.CarBookingCancelled;
 import app.marketplace.carsharing.CarBookingConfirmed;
 import app.marketplace.carsharing.CarOfferMoved;
 import app.marketplace.carsharing.CarMessageSent;
+import app.marketplace.carsharing.CarPlaceMoved;
 import app.marketplace.carsharing.CarReviewed;
 import app.marketplace.carsharing.CarTripMoved;
 import app.marketplace.carsharing.CarTripWithdrawn;
@@ -344,6 +345,14 @@ class Announcements {
     void on(CarMessageSent event) {
         person(event.receiverUserId(), event.toOwner() ? CAR_OWNER : PASSENGER, "CAR_MESSAGE", Link.CAR_MESSAGES, event.bookingId(), false,
                 language -> new Object[] {event.from(), event.text()});
+    }
+
+    @EventListener
+    void on(CarPlaceMoved event) {
+        boolean toOwner = event.accepted() == null;
+        var code = toOwner ? "CAR_PLACE_ASKED" : event.accepted() ? "CAR_PLACE_ADDED" : "CAR_PLACE_REFUSED";
+        person(event.receiverUserId(), toOwner ? CAR_OWNER : PASSENGER, code, Link.CAR_TRIP, event.tripId(), false,
+                language -> new Object[] {event.route(language), event.place(language), event.extraKm(), event.extraMinutes()});
     }
 
     @EventListener

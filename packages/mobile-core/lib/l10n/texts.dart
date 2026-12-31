@@ -8423,6 +8423,132 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'You have written very many messages. Please call.'**
   String get errorMsgMany;
+
+  /// No description provided for @askPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Another place'**
+  String get askPlace;
+
+  /// No description provided for @askPlaceLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for another place'**
+  String get askPlaceLink;
+
+  /// No description provided for @askPlaceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the owner to stop at another place before you book. The way may get at most {km} km longer.'**
+  String askPlaceHelp(String km);
+
+  /// No description provided for @askPlaceOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Get on there'**
+  String get askPlaceOn;
+
+  /// No description provided for @askPlaceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Get off there'**
+  String get askPlaceOff;
+
+  /// No description provided for @askPlaceSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the owner'**
+  String get askPlaceSend;
+
+  /// No description provided for @askPlaceSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for an answer'**
+  String get askPlaceSent;
+
+  /// No description provided for @askPlaceYes.
+  ///
+  /// In en, this message translates to:
+  /// **'The car stops there'**
+  String get askPlaceYes;
+
+  /// No description provided for @askPlaceNo.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner said no'**
+  String get askPlaceNo;
+
+  /// No description provided for @askPlaceMore.
+  ///
+  /// In en, this message translates to:
+  /// **'About {km} km and {minutes} minutes more'**
+  String askPlaceMore(String km, String minutes);
+
+  /// No description provided for @askPlaceUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Book with this place'**
+  String get askPlaceUse;
+
+  /// No description provided for @askPlaceOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Passengers ask for another place'**
+  String get askPlaceOwner;
+
+  /// No description provided for @askPlaceWhoOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to get on here'**
+  String askPlaceWhoOn(String name);
+
+  /// No description provided for @askPlaceWhoOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to get off here'**
+  String askPlaceWhoOff(String name);
+
+  /// No description provided for @askPlaceAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a place'**
+  String get askPlaceAdd;
+
+  /// No description provided for @askPlaceTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'The times of the other stops stay as they are.'**
+  String get askPlaceTimes;
+
+  /// No description provided for @errorPlaceFar.
+  ///
+  /// In en, this message translates to:
+  /// **'This place is too far from the way of the car.'**
+  String get errorPlaceFar;
+
+  /// No description provided for @errorPlaceThere.
+  ///
+  /// In en, this message translates to:
+  /// **'The car already stops there.'**
+  String get errorPlaceThere;
+
+  /// No description provided for @errorPlaceAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already asked for this place.'**
+  String get errorPlaceAsked;
+
+  /// No description provided for @errorPlaceMany.
+  ///
+  /// In en, this message translates to:
+  /// **'You can ask for three places on one trip.'**
+  String get errorPlaceMany;
+
+  /// No description provided for @errorPlaceAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'This request has an answer already.'**
+  String get errorPlaceAnswered;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

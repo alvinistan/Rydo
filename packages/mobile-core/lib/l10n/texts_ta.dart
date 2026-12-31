@@ -4755,4 +4755,76 @@ class TextsTa extends Texts {
   @override
   String get errorMsgMany =>
       'நீங்கள் மிக அதிகமான செய்திகளை எழுதியுள்ளீர்கள். தயவுசெய்து அழைக்கவும்.';
+
+  @override
+  String get askPlace => 'வேறு இடம்';
+
+  @override
+  String get askPlaceLink => 'வேறு இடத்தைக் கேளுங்கள்';
+
+  @override
+  String askPlaceHelp(String km) {
+    return 'முன்பதிவு செய்வதற்கு முன், வேறு இடத்தில் நிறுத்தும்படி உரிமையாளரிடம் கேளுங்கள். வழி அதிகபட்சம் $km கி.மீ நீளலாம்.';
+  }
+
+  @override
+  String get askPlaceOn => 'அங்கே ஏறுவேன்';
+
+  @override
+  String get askPlaceOff => 'அங்கே இறங்குவேன்';
+
+  @override
+  String get askPlaceSend => 'உரிமையாளரிடம் கேள்';
+
+  @override
+  String get askPlaceSent => 'பதிலுக்காகக் காத்திருக்கிறது';
+
+  @override
+  String get askPlaceYes => 'கார் அங்கே நிற்கும்';
+
+  @override
+  String get askPlaceNo => 'உரிமையாளர் மறுத்தார்';
+
+  @override
+  String askPlaceMore(String km, String minutes) {
+    return 'சுமார் $km கி.மீ, $minutes நிமிடம் அதிகம்';
+  }
+
+  @override
+  String get askPlaceUse => 'இந்த இடத்துடன் முன்பதிவு செய்';
+
+  @override
+  String get askPlaceOwner => 'பயணிகள் வேறு இடத்தைக் கேட்கிறார்கள்';
+
+  @override
+  String askPlaceWhoOn(String name) {
+    return '$name இங்கே ஏற விரும்புகிறார்';
+  }
+
+  @override
+  String askPlaceWhoOff(String name) {
+    return '$name இங்கே இறங்க விரும்புகிறார்';
+  }
+
+  @override
+  String get askPlaceAdd => 'இடத்தைச் சேர்';
+
+  @override
+  String get askPlaceTimes => 'மற்ற நிறுத்தங்களின் நேரங்கள் மாறாது.';
+
+  @override
+  String get errorPlaceFar =>
+      'இந்த இடம் காரின் வழியிலிருந்து அதிக தூரத்தில் உள்ளது.';
+
+  @override
+  String get errorPlaceThere => 'கார் ஏற்கனவே அங்கே நிற்கும்.';
+
+  @override
+  String get errorPlaceAsked => 'இந்த இடத்தை ஏற்கனவே கேட்டுவிட்டீர்கள்.';
+
+  @override
+  String get errorPlaceMany => 'ஒரு பயணத்துக்கு மூன்று இடங்களைக் கேட்கலாம்.';
+
+  @override
+  String get errorPlaceAnswered => 'இந்தக் கோரிக்கைக்கு ஏற்கனவே பதில் உள்ளது.';
 }

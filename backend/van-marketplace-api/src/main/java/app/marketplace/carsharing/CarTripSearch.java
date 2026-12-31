@@ -105,7 +105,7 @@ class CarTripSearch {
         return new OfferDetail(
                 offer, stops, trips.seats(id).stream().map(seat -> new SeatView(seat.seatNo(), seat.label(), seat.free(), !seat.blocked())).toList(),
                 vehicles.featureValues(trip.vehicleId()).entrySet().stream().map(value -> new FeatureView(value.getKey(), value.getValue())).toList(),
-                LocalDate.ofInstant(since, zone), terms.of(trip.ownerId()).on(trip).lowestOffer());
+                LocalDate.ofInstant(since, zone), terms.of(trip.ownerId()).on(trip).lowestOffer(), trip.detourKm());
     }
 
     /** Only while the trip can be booked, so that nobody can collect the people of this service. */

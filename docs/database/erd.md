@@ -739,6 +739,9 @@ erDiagram
   cs_trips ||--o{ cs_offers : "trip_id"
   users ||--o{ cs_offers : "passenger_id"
   owners ||--o{ cs_owner_profiles : "owner_id"
+  cs_trips ||--o{ cs_place_requests : "trip_id"
+  locations ||--o{ cs_place_requests : "location_id"
+  users ||--o{ cs_place_requests : "passenger_id"
   cs_bookings ||--o{ cs_reviews : "booking_id"
   cs_bookings ||--o{ cs_share_links : "booking_id"
   cs_bookings ||--o{ cs_tickets : "booking_id"
@@ -884,6 +887,18 @@ erDiagram
     uuid decided_by FK
     timestamptz decided_at
     timestamptz submitted_at
+  }
+  cs_place_requests {
+    uuid id PK
+    uuid trip_id FK
+    uuid passenger_id FK
+    uuid location_id FK
+    boolean pickup
+    integer extra_m
+    integer extra_minutes
+    text status
+    timestamptz created_at
+    timestamptz answered_at
   }
   cs_reviews {
     uuid id
