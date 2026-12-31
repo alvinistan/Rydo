@@ -334,6 +334,27 @@ class FullVanHireTest extends CompanySteps {
         extra(stranger, trip, 100).andExpect(jsonPath("$.code").value("NO_HIRE"));
     }
 
+    @Test
+    void theDriverAsksForAnExtraChargeOnTheRoad() throws Exception {
+        var trip = seatTrip("PRIVATE_ONLY");
+        var booking = read(bookVan(passenger, trip, 8), "$.id");
+        paid(passenger, booking);
+        var path = "/api/v1/driver/trips/" + trip + "/additional-charges";
+        var input = "{\"type\": \"WAITING\", \"note\": \"Waited 1 hour\", \"amount\": 1500}";
+        as(driverPerson, post(path).content(input)).andExpect(jsonPath("$.code").value("TRIP_STATUS_WRONG"));
+        jdbc.sql("UPDATE trips SET status = 'IN_PROGRESS', actual_started_at = now() WHERE id = ?::uuid").param(trip).update();
+        as(passenger, post(path).content(input)).andExpect(jsonPath("$.code").value("TRIP_NOT_FOUND"));
+        as(owner, get(path)).andExpect(jsonPath("$.code").value("TRIP_NOT_FOUND"));
+
+        var charge = read(as(driverPerson, post(path).content(input)).andExpect(status().isCreated()), "$.id");
+        assertThat(told(passenger, "PASSENGER")).endsWith("CHARGE_ASKED");
+        as(owner, get("/api/v1/trips/" + trip + "/additional-charges")).andExpect(jsonPath("$[0].id").value(charge));
+        as(passenger, post("/api/v1/additional-charges/" + charge + "/approve")).andExpect(jsonPath("$.status").value("APPROVED"));
+        as(driverPerson, get(path)).andExpect(jsonPath("$", hasSize(1))).andExpect(jsonPath("$[0].status").value("APPROVED"));
+        assertThat(told(driverPerson, "DRIVER")).endsWith("CHARGE_APPROVED");
+        assertThat(told(owner, "COMPANY")).endsWith("CHARGE_APPROVED");
+    }
+
     // ---- steps
 
     private ResultActions extra(Person person, String trip, int amount) throws Exception {

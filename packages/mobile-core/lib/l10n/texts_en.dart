@@ -3400,6 +3400,41 @@ class TextsEn extends Texts {
   String get askedBooking => 'Booking';
 
   @override
+  String get bookingsTitle => 'Bookings';
+
+  @override
+  String get bookingsEvery => 'Every booking and its money';
+
+  @override
+  String get bookingsNone => 'You have no bookings yet.';
+
+  @override
+  String get bookingsHelp =>
+      'The passenger pays us. We keep the commission and send the rest to your bank after the trip. With cash, your driver has the fare and we take the commission off your next payout.';
+
+  @override
+  String get bookingsWho => 'Passenger';
+
+  @override
+  String bookingsSeats(String name, String count) {
+    return '$name, seats: $count';
+  }
+
+  @override
+  String bookingsVan(String name) {
+    return '$name, full van';
+  }
+
+  @override
+  String get bookingsAway => 'Moved to another company';
+
+  @override
+  String get bookingsCash => 'Cash';
+
+  @override
+  String get bookingsMore => 'Show older bookings';
+
+  @override
   String get shareCar => 'Share your car';
 
   @override

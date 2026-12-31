@@ -1,5 +1,6 @@
 package app.marketplace.privatehire;
 
+import app.marketplace.privatehire.ChargeDto.DriverInput;
 import app.marketplace.privatehire.ChargeDto.Input;
 import app.marketplace.privatehire.ChargeDto.View;
 import io.swagger.v3.oas.annotations.Operation;
@@ -16,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** The company asks, the passenger decides. */
+/** The company or its driver asks, the passenger decides. */
 @RestController
 @RequestMapping("/api/v1")
 @Tag(name = "Extra charges")
@@ -63,5 +64,18 @@ class ChargeController {
     @Operation(operationId = "withdrawCharge", summary = "The company takes back a charge that is not paid")
     View withdraw(@PathVariable UUID id) {
         return charges.withdraw(id);
+    }
+
+    @GetMapping("/driver/trips/{id}/additional-charges")
+    @Operation(operationId = "listDriverCharges", summary = "Extra charges of an own trip of the driver, the newest first")
+    List<View> ofDriver(@PathVariable UUID id) {
+        return charges.ofDriver(id);
+    }
+
+    @PostMapping("/driver/trips/{id}/additional-charges")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(operationId = "askForDriverCharge", summary = "The driver asks the group that hired the van for an extra charge, while the trip is on the road")
+    View askAsDriver(@PathVariable UUID id, @Valid @RequestBody DriverInput input) {
+        return charges.askAsDriver(id, input);
     }
 }

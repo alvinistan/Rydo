@@ -76,6 +76,8 @@ class FakeBackend implements HttpClientAdapter {
     ],
   };
   final cashKeys = <String>[];
+  bool hired = false;
+  final charges = <Map<String, Object?>>[];
   num collected = 0;
 
   Map<String, Object?> get cash => {
@@ -134,9 +136,9 @@ class FakeBackend implements HttpClientAdapter {
         return (200, trips);
       case ('GET', '/api/v1/driver/trips/t1/passengers'):
         return (200, [
-          for (final (seat, name) in [('A1', 'Priya S.'), ('A2', 'Kamal P.')])
+          for (final (seat, name) in hired ? [(null, 'Priya S.')] : [('A1', 'Priya S.'), ('A2', 'Kamal P.')])
             {
-              'booking': 'BK-TEST1', 'seat': seat, 'people': 1, 'fullName': name, 'phone': '+94775550142',
+              'booking': 'BK-TEST1', 'seat': ?seat, 'people': hired ? 8 : 1, 'fullName': name, 'phone': '+94775550142',
               'pickup': {'place': colombo, 'at': departs}, 'dropoff': {'place': jaffna, 'at': arrives},
             },
         ]);
@@ -195,6 +197,12 @@ class FakeBackend implements HttpClientAdapter {
           throw DioException.connectionError(requestOptions: options, reason: 'lost');
         }
         return (200, cash);
+      case ('GET', '/api/v1/driver/trips/t1/additional-charges'):
+        return (200, charges);
+      case ('POST', '/api/v1/driver/trips/t1/additional-charges'):
+        final input = jsonDecode(options.data as String) as Map<String, Object?>;
+        charges.add({...input, 'id': 'x1', 'bookingId': 'b1', 'status': 'PENDING_APPROVAL', 'createdAt': departs});
+        return (201, charges.last);
       case ('GET', '/api/v1/owner/earnings'):
         return ownsCompany ? (200, earnings) : (404, {'code': 'NO_COMPANY'});
       case ('GET', '/api/v1/owner/earnings/p1'):
@@ -585,6 +593,34 @@ void main() {
         await open(tester, location: path, language: locale.languageCode);
         expect(tester.takeException(), isNull, reason: '$path ${locale.languageCode}');
       }
+    }
+  });
+
+  testWidgets('the driver of a hired van asks for an extra charge', (tester) async {
+    backend
+      ..driver.addAll({'joined': true, 'verificationStatus': 'VERIFIED'})
+      ..addTrip(startsIn: Duration.zero);
+    backend.trips.single.addAll({'acknowledged': true, 'status': 'IN_PROGRESS'});
+    await open(tester, location: '/trips/t1');
+    expect(find.text('Extra charge'), findsNothing, reason: 'seats are sold one by one');
+    backend.hired = true;
+    await open(tester, location: '/trips/t1');
+    await tap(tester, find.text('Extra charge'));
+    await tap(tester, find.text('Extra stop'));
+    final send = find.widgetWithText(FilledButton, 'Send to the passenger');
+    await tester.enterText(find.widgetWithText(TextField, 'Amount, LKR'), '1,500');
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(send).onPressed, isNull, reason: 'the note is missing');
+    await tester.enterText(find.widgetWithText(TextField, 'Short note for the passenger'), 'One more stop');
+    await tester.pumpAndSettle();
+    await tap(tester, send);
+    expect((backend.charges.single['type'], backend.charges.single['amount'], backend.charges.single['note']), ('EXTRA_STOP', 1500, 'One more stop'));
+    expect(tester.widget<FilledButton>(send).onPressed, isNull, reason: 'a second tap sends nothing');
+    await tester.scrollUntilVisible(find.text('Waiting for the passenger'), -200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('LKR 1,500'), findsOneWidget);
+    for (final locale in Texts.supportedLocales) {
+      await open(tester, location: '/trips/t1/extra-charge', language: locale.languageCode);
+      expect(tester.takeException(), isNull, reason: locale.languageCode);
     }
   });
 

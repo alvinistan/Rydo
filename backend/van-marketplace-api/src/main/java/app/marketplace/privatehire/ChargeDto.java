@@ -25,6 +25,11 @@ final class ChargeDto {
             @NotNull UUID tripId, @NotNull Type type, @Schema(description = "What the passenger reads") @NotBlank @Size(max = 200) String note,
             @NotNull @DecimalMin("1") @Digits(integer = 8, fraction = 2) BigDecimal amount) {}
 
+    @Schema(name = "DriverChargeInput")
+    record DriverInput(
+            @NotNull Type type, @Schema(description = "What the passenger reads") @NotBlank @Size(max = 200) String note,
+            @NotNull @DecimalMin("1") @Digits(integer = 8, fraction = 2) BigDecimal amount) {}
+
     @Schema(name = "Charge")
     record View(
             @NotNull UUID id, @NotNull UUID bookingId, @NotNull Type type, @NotNull String note, @NotNull BigDecimal amount, @NotNull Status status,

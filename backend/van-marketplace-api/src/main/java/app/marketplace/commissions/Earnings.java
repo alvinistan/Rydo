@@ -40,14 +40,16 @@ public class Earnings {
             BigDecimal customers, BigDecimal complaints, BigDecimal commission, BigDecimal moved, BigDecimal cash, BigDecimal net, String state) {}
 
     /** A passenger may have been moved, so a line counts for the trip of the company that it belongs to. */
+    static final String TRIP_OF_COMPANY = """
+            SELECT x.* FROM trips x WHERE x.id IN (SELECT b.trip_id UNION SELECT b.original_trip_id UNION SELECT from_trip_id FROM booking_transfers WHERE booking_id = b.id)
+            ORDER BY x.owner_id = c.owner_id DESC, x.id = b.trip_id DESC, x.id = b.original_trip_id DESC LIMIT 1""";
+
     private static final String BY_TRIP = """
             SELECT t.id AS trip_id, t.departs_at, t.arrives_at, t.origin_id, t.destination_id, v.registration_number, count(DISTINCT c.booking_id) AS bookings,
               count(DISTINCT c.booking_id) FILTER (WHERE c.entry = 'TRANSFER_IN') AS moved_here, sum(c.customer_amount) AS customers,
               coalesce(-sum(c.customer_amount) FILTER (WHERE c.entry = 'COMPLAINT'), 0) AS complaints,
               sum(c.commission_amount) AS commission, sum(c.transferred_amount) AS moved, sum(c.cash_amount) AS cash, sum(c.provider_net - c.cash_amount) AS net, %s AS state
-            FROM commissions c JOIN bookings b ON b.id = c.booking_id CROSS JOIN LATERAL (
-                SELECT x.* FROM trips x WHERE x.id IN (SELECT b.trip_id UNION SELECT b.original_trip_id UNION SELECT from_trip_id FROM booking_transfers WHERE booking_id = b.id)
-                ORDER BY x.owner_id = c.owner_id DESC, x.id = b.trip_id DESC, x.id = b.original_trip_id DESC LIMIT 1) t
+            FROM commissions c JOIN bookings b ON b.id = c.booking_id CROSS JOIN LATERAL (%s) t
               JOIN vehicles v ON v.id = t.vehicle_id
             WHERE %s GROUP BY t.id, t.departs_at, t.arrives_at, t.origin_id, t.destination_id, v.registration_number, state ORDER BY t.departs_at, t.id, state
             """;
@@ -85,12 +87,12 @@ public class Earnings {
     }
 
     public List<OfTrip> ofStatement(UUID settlementId) {
-        return views(jdbc.sql(BY_TRIP.formatted("'READY'", "c.settlement_id = ?")).param(settlementId).query(Row.class).list());
+        return views(jdbc.sql(BY_TRIP.formatted("'READY'", TRIP_OF_COMPANY, "c.settlement_id = ?")).param(settlementId).query(Row.class).list());
     }
 
     /** What will be in later statements. */
     public List<OfTrip> waiting(UUID ownerId, BigDecimal hoursAfterTrip) {
-        return views(jdbc.sql(BY_TRIP.formatted("earning_state(b.id, :hours, now())", "c.settlement_id IS NULL AND c.owner_id = :owner"))
+        return views(jdbc.sql(BY_TRIP.formatted("earning_state(b.id, :hours, now())", TRIP_OF_COMPANY, "c.settlement_id IS NULL AND c.owner_id = :owner"))
                 .param("owner", ownerId).param("hours", hoursAfterTrip).query(Row.class).list().stream()
                 .filter(row -> row.net().signum() != 0 || row.customers().signum() != 0).toList());
     }
