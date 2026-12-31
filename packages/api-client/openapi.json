@@ -1684,6 +1684,74 @@
         "required" : [ "detourKm", "fromId", "minutes", "negotiable", "seatPrice", "seats", "stops", "toId", "vehicleId", "wishes" ],
         "type" : "object"
       },
+      "CarMessage" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "mine" : {
+            "description" : "Written by whoever is asking",
+            "type" : "boolean"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "at", "id", "mine", "text" ],
+        "type" : "object"
+      },
+      "CarMessageInput" : {
+        "properties" : {
+          "text" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "text" ],
+        "type" : "object"
+      },
+      "CarMessages" : {
+        "description" : "What the passenger and the owner of one booking wrote to each other",
+        "properties" : {
+          "booking" : {
+            "type" : "string"
+          },
+          "bookingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "messages" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CarMessage"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "description" : "The name of the other person",
+            "type" : "string"
+          },
+          "open" : {
+            "description" : "False when nobody can write any more",
+            "type" : "boolean"
+          },
+          "phone" : {
+            "description" : "Of the other person. Empty when the trip is over",
+            "type" : "string"
+          },
+          "tripId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "booking", "bookingId", "messages", "name", "open", "tripId" ],
+        "type" : "object"
+      },
       "CarOffer" : {
         "properties" : {
           "airConditioned" : {
@@ -5557,7 +5625,7 @@
         "type" : "string"
       },
       "NotificationLink" : {
-        "enum" : [ "BOOKING", "HIRE_REQUEST", "CAR_BOOKINGS", "CAR_OFFERS", "CAR_TRIPS", "CAR_REVIEWS", "CAR_REGISTRATION", "TRIP", "HIRE_LEADS", "EARNINGS", "COMPANY", "BANK_ACCOUNT", "DRIVER", "VEHICLE", "DRIVER_TRIP", "DRIVER_PAPERS", "HELP" ],
+        "enum" : [ "BOOKING", "HIRE_REQUEST", "CAR_BOOKINGS", "CAR_OFFERS", "CAR_TRIPS", "CAR_REVIEWS", "CAR_MESSAGES", "CAR_REGISTRATION", "TRIP", "HIRE_LEADS", "EARNINGS", "COMPANY", "BANK_ACCOUNT", "DRIVER", "VEHICLE", "DRIVER_TRIP", "DRIVER_PAPERS", "HELP" ],
         "type" : "string"
       },
       "NotificationsReadInput" : {
@@ -12593,6 +12661,70 @@
         },
         "summary" : "Give up seats. A paid booking is refunded by its terms",
         "tags" : [ "Car Sharing, bookings" ]
+      }
+    },
+    "/api/v1/car-sharing/bookings/{id}/messages" : {
+      "get" : {
+        "operationId" : "getCarMessages",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarMessages"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "How to reach the other person of a paid booking. For both of them",
+        "tags" : [ "Car Sharing messages" ]
+      },
+      "post" : {
+        "operationId" : "sendCarMessage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CarMessageInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarMessages"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Write to the other person, until the trip is over",
+        "tags" : [ "Car Sharing messages" ]
       }
     },
     "/api/v1/car-sharing/bookings/{id}/refunds" : {

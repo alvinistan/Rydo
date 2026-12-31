@@ -40,6 +40,7 @@ class FakeBackend implements HttpClientAdapter {
   final rides = <String, Json>{};
   final plans = <String, Json>{};
   Json? booking;
+  final messages = <Json>[];
 
   /// The payouts of the owner are on hold.
   bool held = false;
@@ -343,6 +344,11 @@ class FakeBackend implements HttpClientAdapter {
         return (200, _ticket(help.last));
       case ('GET', '/help/t1'):
         return (200, _ticket(help.last));
+      case (final method, '/car-sharing/bookings/b1/messages'):
+        if (method == 'POST') messages.add({'id': messages.length + 1, 'mine': true, 'text': input['text'], 'at': '2027-01-04T01:00:00Z'});
+        return (200, {
+          'bookingId': 'b1', 'booking': 'CS-TEST123', 'tripId': 'r1', 'name': 'K. Aravinthan', 'open': messages.length < 3, 'phone': '+94770000001', 'messages': messages,
+        });
       case (final method, '/car-sharing/bookings/b1/share'):
         if (method != 'GET') shared = method == 'POST';
         return (200, {if (shared) 'link': 'https://test/follow-car#secret'});
@@ -918,6 +924,25 @@ void main() {
     expect(backend.refundPassengers, true);
   });
 
+  testWidgets('a passenger writes to the owner until the trip is over', (tester) async {
+    paid();
+    backend.messages.add({'id': 1, 'mine': false, 'text': 'Two minutes', 'at': '2027-01-04T01:00:00Z'});
+    await open(tester, '/car-bookings/b1');
+    await tap(tester, find.text('Contact the owner'));
+    expect(find.text('Two minutes'), findsOneWidget);
+    expect(find.text('Call +94770000001'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), ' We are at the bus stop ');
+    await tester.pump();
+    await tap(tester, find.text('Send'));
+    expect(find.text('We are at the bus stop'), findsOneWidget);
+    backend.messages.add({'id': 3, 'mine': false, 'text': 'I see you', 'at': '2027-01-04T01:01:00Z'});
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+    expect(find.text('I see you'), findsOneWidget);
+    expect(find.text('Send'), findsNothing);
+    expect(find.text('You cannot write to each other any more.'), findsOneWidget);
+  });
+
   testWidgets('an owner reads that the payouts are on hold', (tester) async {
     backend.held = true;
     await open(tester, '/share/payouts');
@@ -1147,7 +1172,7 @@ void main() {
         await open(tester, path, language: language);
         expect(tester.takeException(), isNull, reason: '$language $path');
       }
-      for (final (status, path) in [('PENDING_PAYMENT', '/car-bookings/b1/pay'), ('CONFIRMED', '/car-bookings/b1'), ('CONFIRMED', '/my-car-rides'), ('CONFIRMED', '/car-bookings/b1/cancel'), ('CONFIRMED', '/car-bookings/b1/safety'), ('CONFIRMED', '/car-bookings/b1/report'), ('CONFIRMED', '/share/trips/r1/safety'), ('CANCELLED', '/car-bookings/b1'), ('CANCELLED', '/my-car-rides'), ('COMPLETED', '/car-bookings/b1/rate'), ('CONFIRMED', '/share/reviews'), ('CONFIRMED', '/cars/r1/owner'), ('CONFIRMED', '/share/earnings'), ('CONFIRMED', '/share/payouts'), ('CONFIRMED', '/share/payouts/p1')]) {
+      for (final (status, path) in [('PENDING_PAYMENT', '/car-bookings/b1/pay'), ('CONFIRMED', '/car-bookings/b1'), ('CONFIRMED', '/my-car-rides'), ('CONFIRMED', '/car-bookings/b1/cancel'), ('CONFIRMED', '/car-bookings/b1/safety'), ('CONFIRMED', '/car-bookings/b1/report'), ('CONFIRMED', '/car-bookings/b1/messages'), ('CONFIRMED', '/share/messages/b1'), ('CONFIRMED', '/share/trips/r1/safety'), ('CANCELLED', '/car-bookings/b1'), ('CANCELLED', '/my-car-rides'), ('COMPLETED', '/car-bookings/b1/rate'), ('CONFIRMED', '/share/reviews'), ('CONFIRMED', '/cars/r1/owner'), ('CONFIRMED', '/share/earnings'), ('CONFIRMED', '/share/payouts'), ('CONFIRMED', '/share/payouts/p1')]) {
         backend.booking!['status'] = status;
         await open(tester, path, language: language);
         expect(tester.takeException(), isNull, reason: '$language $path');

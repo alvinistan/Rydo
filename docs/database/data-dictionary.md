@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-102 tables, grouped by owning module. Only the owning module writes to a table.
+103 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -1826,6 +1826,20 @@ The team has stopped new bookings and price offers for these trips. Passengers w
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
 - Check: `CHECK (((length(reason) >= 1) AND (length(reason) <= 200)))`
+
+### cs_messages
+
+Messages between the passenger and the owner of one paid booking. Append-only.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | bigint | no |  | PK |  |
+| booking_id | uuid | no |  | FK cs_bookings |  |
+| sender_id | uuid | no |  | FK users |  |
+| text | text | no |  |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK (((length(btrim(text)) > 0) AND (length(text) <= 500)))`
 
 ### cs_status_history
 

@@ -107,7 +107,7 @@ Written when their base tables exist. They take the next free number at the mome
 | Offers | Offers and their steps, `offer_id` in bookings. Built as `V23` | After bookings |
 | Money | Money lines: commission and earnings of each booking, an account for service fees in the ledger. Built as `V26` | 12 |
 | Payouts | `settlement_id` in the money lines, `service` in `payout_files`. Statements and transfers are the shared tables. Built as `V31` | 12 |
-| Travel | Positions and family links, built as `V33`. Blocks, and shared cars in the help requests of the team, built as `V34`. Reviews, built as `V36`. Trips that the team stops, built as `V38` | After bookings |
+| Travel | Positions and family links, built as `V33`. Blocks, and shared cars in the help requests of the team, built as `V34`. Reviews, built as `V36`. Trips that the team stops, built as `V38`. Messages, built as `V42` | After bookings |
 
 Changes to shared tables only add: two columns, wider lists of allowed values, and one new table. All 132 van rules pass with Car Sharing installed. Existing trips must be copied into the calendar once, if any exist when it is added.
 
@@ -163,6 +163,14 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 - Passengers see the rating of the owner in the search, and the owner sees the rating of a passenger who offers a price. Texts about passengers are seen only by that passenger and the team.
 - Reviews show a first name and one letter, such as "Meena R."
 
+### Contact between passenger and owner (`V42`)
+
+- After payment the two can call and write to each other, until the trip is over or the seats are given back. Before the payment there is nobody to write to; a price offer can carry a short message.
+- The phone number is shown for the same time as on the ticket. Messages stay readable for both, and nothing can be changed or deleted.
+- When one blocks the other, nobody can write any more. The page then says the same as after the trip, so that a blocked person is not told.
+- Each message makes a notification in the app. No text message is sent. The page looks for new messages every 5 seconds.
+- Admins do not see the messages, because the approved pages do not show them. They stay in the database.
+
 ### Lists for the team (V38)
 
 - An admin can take one trip off sale or cancel it, always with a reason that the owner reads. For a weekly trip this works for each day. To stop all trips of an owner, reject the owner or the car.
@@ -174,7 +182,7 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 
 ### Left out of phase 4 on purpose
 
-- The owner and the passenger see each other's phone number after payment. There is no chat.
+- The owner and the passenger see each other's phone number after payment. Messages came later, see below.
 
 ### Left out of phase 3 on purpose
 

@@ -279,5 +279,9 @@
   "OWN_CAR_TRIP_CANCELLED": {
     "title": "We cancelled your trip",
     "text": "We cancelled your trip %s, %s. Passengers get everything back. Reason: %s"
+  },
+  "CAR_MESSAGE": {
+    "title": "Message from %s",
+    "text": "%2$s"
   }
 }

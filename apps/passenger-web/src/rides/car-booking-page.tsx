@@ -59,6 +59,11 @@ export function CarBookingPage() {
           <Link to={`/car-bookings/${id}/track`}>{t("rideTrackShow")}</Link>
         </Button>
       )}
+      {booking.status === "CONFIRMED" && (
+        <Button variant="outline" asChild>
+          <Link to={`/car-bookings/${id}/messages`}>{t("msgOwner")}</Link>
+        </Button>
+      )}
       {booking.status === "COMPLETED" && (
         <Button variant={booking.rateUntil ? "primary" : "outline"} asChild>
           <Link to={`/car-bookings/${id}/rate`}>{t(booking.rateUntil ? "rateRide" : "rateReviews")}</Link>

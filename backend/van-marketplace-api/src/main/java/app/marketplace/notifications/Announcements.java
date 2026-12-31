@@ -13,6 +13,7 @@ import app.marketplace.bookings.BookingNews;
 import app.marketplace.carsharing.CarBookingCancelled;
 import app.marketplace.carsharing.CarBookingConfirmed;
 import app.marketplace.carsharing.CarOfferMoved;
+import app.marketplace.carsharing.CarMessageSent;
 import app.marketplace.carsharing.CarReviewed;
 import app.marketplace.carsharing.CarTripMoved;
 import app.marketplace.carsharing.CarTripWithdrawn;
@@ -337,6 +338,12 @@ class Announcements {
     void on(CarTripWithdrawn event) {
         person(event.ownerUserId(), CAR_OWNER, "OWN_CAR_TRIP_" + event.decision(), Link.CAR_TRIPS, null, true,
                 language -> new Object[] {event.route(language), at(event.departsAt()), event.reason()});
+    }
+
+    @EventListener
+    void on(CarMessageSent event) {
+        person(event.receiverUserId(), event.toOwner() ? CAR_OWNER : PASSENGER, "CAR_MESSAGE", Link.CAR_MESSAGES, event.bookingId(), false,
+                language -> new Object[] {event.from(), event.text()});
     }
 
     @EventListener

@@ -583,7 +583,7 @@ class CarBookings implements CarBookingPayments {
     }
 
     /** Before and during the trip. After it, nobody sees the phone number of the other any more. */
-    private static boolean underWay(Trip trip) {
+    static boolean underWay(Trip trip) {
         return (trip.status() == CarTripDto.Status.PUBLISHED || trip.status() == CarTripDto.Status.IN_PROGRESS)
                 && trip.arrivesAt().plus(AFTER_ARRIVAL).isAfter(Instant.now());
     }

@@ -529,6 +529,8 @@ class CarBookedScreen extends StatelessWidget {
             icon: const Icon(Icons.location_on_outlined),
             label: Text(texts.rideTrackShow, textAlign: TextAlign.center),
           ),
+        if (booking.status == CarBookingStatus.confirmed)
+          OutlinedButton(onPressed: () => context.push('/car-bookings/${booking.id}/messages'), child: Text(texts.msgOwner, textAlign: TextAlign.center)),
         if (booking.status == CarBookingStatus.completed)
           FilledButton(
             onPressed: () => context.push('/car-bookings/${booking.id}/rate'),

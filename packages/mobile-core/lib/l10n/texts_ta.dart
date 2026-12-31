@@ -4722,4 +4722,32 @@ class TextsTa extends Texts {
 
   @override
   String get rideOffSalePill => 'விற்பனையில் இல்லை';
+
+  @override
+  String get msgOwner => 'உரிமையாளரைத் தொடர்புகொள்ளவும்';
+
+  @override
+  String get msgPassenger => 'பயணியைத் தொடர்புகொள்ளவும்';
+
+  @override
+  String msgCall(String phone) {
+    return '$phone ஐ அழைக்கவும்';
+  }
+
+  @override
+  String get msgHelp =>
+      'முன்பதிவு செய்த பிறகும் பயணம் முடியும் வரையும் மட்டுமே ஒருவர் மற்றவரின் தொலைபேசி எண்ணைப் பார்க்க முடியும்.';
+
+  @override
+  String get msgNone => 'இன்னும் செய்திகள் இல்லை';
+
+  @override
+  String get msgText => 'செய்தி';
+
+  @override
+  String get errorMsgClosed => 'இனி நீங்கள் ஒருவருக்கொருவர் எழுத முடியாது.';
+
+  @override
+  String get errorMsgMany =>
+      'நீங்கள் மிக அதிகமான செய்திகளை எழுதியுள்ளீர்கள். தயவுசெய்து அழைக்கவும்.';
 }

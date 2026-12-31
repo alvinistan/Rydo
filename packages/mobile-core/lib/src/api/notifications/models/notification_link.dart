@@ -7,6 +7,7 @@ enum NotificationLink {
   carOffers("CAR_OFFERS"),
   carTrips("CAR_TRIPS"),
   carReviews("CAR_REVIEWS"),
+  carMessages("CAR_MESSAGES"),
   carRegistration("CAR_REGISTRATION"),
   trip("TRIP"),
   hireLeads("HIRE_LEADS"),

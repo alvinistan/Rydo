@@ -2043,6 +2043,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/car-sharing/bookings/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How to reach the other person of a paid booking. For both of them */
+        get: operations["getCarMessages"];
+        put?: never;
+        /** Write to the other person, until the trip is over */
+        post: operations["sendCarMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/car-sharing/bookings/{id}/refunds": {
         parameters: {
             query?: never;
@@ -5284,6 +5302,33 @@ export interface components {
             vehicleId: string;
             wishes: ("NO_SMOKING" | "PETS_WELCOME" | "QUIET" | "WOMEN_ONLY")[];
         };
+        CarMessage: {
+            /** Format: date-time */
+            at: string;
+            /** Format: int64 */
+            id: number;
+            /** @description Written by whoever is asking */
+            mine: boolean;
+            text: string;
+        };
+        CarMessageInput: {
+            text: string;
+        };
+        /** @description What the passenger and the owner of one booking wrote to each other */
+        CarMessages: {
+            booking: string;
+            /** Format: uuid */
+            bookingId: string;
+            messages: components["schemas"]["CarMessage"][];
+            /** @description The name of the other person */
+            name: string;
+            /** @description False when nobody can write any more */
+            open: boolean;
+            /** @description Of the other person. Empty when the trip is over */
+            phone?: string;
+            /** Format: uuid */
+            tripId: string;
+        };
         CarOffer: {
             airConditioned: boolean;
             /** Format: int32 */
@@ -6909,7 +6954,7 @@ export interface components {
         /** @enum {string} */
         NotificationAudience: "PASSENGER" | "COMPANY" | "DRIVER" | "CAR_OWNER";
         /** @enum {string} */
-        NotificationLink: "BOOKING" | "HIRE_REQUEST" | "CAR_BOOKINGS" | "CAR_OFFERS" | "CAR_TRIPS" | "CAR_REVIEWS" | "CAR_REGISTRATION" | "TRIP" | "HIRE_LEADS" | "EARNINGS" | "COMPANY" | "BANK_ACCOUNT" | "DRIVER" | "VEHICLE" | "DRIVER_TRIP" | "DRIVER_PAPERS" | "HELP";
+        NotificationLink: "BOOKING" | "HIRE_REQUEST" | "CAR_BOOKINGS" | "CAR_OFFERS" | "CAR_TRIPS" | "CAR_REVIEWS" | "CAR_MESSAGES" | "CAR_REGISTRATION" | "TRIP" | "HIRE_LEADS" | "EARNINGS" | "COMPANY" | "BANK_ACCOUNT" | "DRIVER" | "VEHICLE" | "DRIVER_TRIP" | "DRIVER_PAPERS" | "HELP";
         NotificationsReadInput: {
             audiences: components["schemas"]["NotificationAudience"][];
             /**
@@ -11191,6 +11236,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CarBooking"];
+                };
+            };
+        };
+    };
+    getCarMessages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarMessages"];
+                };
+            };
+        };
+    };
+    sendCarMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarMessageInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarMessages"];
                 };
             };
         };

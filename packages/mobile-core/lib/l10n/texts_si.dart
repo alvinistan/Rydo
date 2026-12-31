@@ -4632,4 +4632,32 @@ class TextsSi extends Texts {
 
   @override
   String get rideOffSalePill => 'විකිණීම නවතා ඇත';
+
+  @override
+  String get msgOwner => 'හිමිකරු සම්බන්ධ කර ගන්න';
+
+  @override
+  String get msgPassenger => 'මගියා සම්බන්ධ කර ගන්න';
+
+  @override
+  String msgCall(String phone) {
+    return '$phone අමතන්න';
+  }
+
+  @override
+  String get msgHelp =>
+      'ඔබ දෙදෙනාට එකිනෙකාගේ දුරකථන අංකය පෙනෙන්නේ වෙන්කිරීමෙන් පසු ගමන අවසන් වන තුරු පමණි.';
+
+  @override
+  String get msgNone => 'තවම පණිවිඩ නැත';
+
+  @override
+  String get msgText => 'පණිවිඩය';
+
+  @override
+  String get errorMsgClosed => 'ඔබට තවදුරටත් එකිනෙකාට ලිවිය නොහැක.';
+
+  @override
+  String get errorMsgMany =>
+      'ඔබ පණිවිඩ ඉතා බොහෝ ගණනක් ලියා ඇත. කරුණාකර අමතන්න.';
 }

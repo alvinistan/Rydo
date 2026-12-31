@@ -728,6 +728,8 @@ erDiagram
   vehicles |o--o{ cs_check_history : "vehicle_id, owner_id"
   users ||--o{ cs_emergency_contacts : "user_id"
   cs_trips ||--o{ cs_locations : "trip_id"
+  cs_bookings ||--o{ cs_messages : "booking_id"
+  users ||--o{ cs_messages : "sender_id"
   users ||--o{ cs_model_requests : "user_id"
   cs_bookings ||--o{ cs_money_lines : "booking_id"
   owners ||--o{ cs_money_lines : "owner_id"
@@ -819,6 +821,13 @@ erDiagram
     timestamptz recorded_at PK
     geography_Point geo
     real accuracy_m
+  }
+  cs_messages {
+    bigint id PK
+    uuid booking_id FK
+    uuid sender_id FK
+    text text
+    timestamptz created_at
   }
   cs_model_requests {
     uuid id PK

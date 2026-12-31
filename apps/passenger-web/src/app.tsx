@@ -14,6 +14,7 @@ import { MovedPage, OtherTripPage, RefusePage } from "./move-pages";
 import { MyTripsPage } from "./my-trips-page";
 import { PayPage } from "./pay-page";
 import { CancelPage } from "./refunds";
+import { ContactPage } from "./rides/contact-page";
 import { CarCancelPage } from "./rides/car-cancel-page";
 import { EarningsPage } from "./rides/earnings-page";
 import { RatePage as RateVanPage, ReviewsPage } from "./ratings";
@@ -61,6 +62,8 @@ export function opens({ link, linkId, audience }: Alert): string | undefined {
       return "/share-your-car/trips";
     case "CAR_REVIEWS":
       return "/share-your-car/reviews";
+    case "CAR_MESSAGES":
+      return audience === "CAR_OWNER" ? `/share-your-car/messages/${linkId}` : `/car-bookings/${linkId}/messages`;
     case "EARNINGS":
       return "/share-your-car/payouts";
     case "CAR_REGISTRATION":
@@ -124,6 +127,7 @@ export const passengerApp: WebApp = {
     { path: "/car-bookings/:id/track", element: own(<TrackCarPage />) },
     { path: "/car-bookings/:id/safety", element: own(<SafetyPage key="passenger" side="passenger" />) },
     { path: "/car-bookings/:id/report", element: own(<ReportPage key="passenger" side="passenger" />) },
+    { path: "/car-bookings/:id/messages", element: own(<ContactPage key="passenger" side="passenger" />) },
     { path: "/car-bookings/:id/rate", element: own(<RatePage key="passenger" side="passenger" />) },
     { path: "/car-bookings/:id/cancel", element: own(<CarCancelPage />) },
     { path: "/share-your-car/earnings", element: own(<EarningsPage />) },
@@ -135,6 +139,7 @@ export const passengerApp: WebApp = {
     { path: "/share-your-car/trips/:id", element: own(<RidePage />) },
     { path: "/share-your-car/trips/:id/safety", element: own(<SafetyPage key="owner" side="owner" />) },
     { path: "/share-your-car/trips/:trip/report/:id", element: own(<ReportPage key="owner" side="owner" />) },
+    { path: "/share-your-car/messages/:id", element: own(<ContactPage key="owner" side="owner" />) },
     { path: "/share-your-car/reviews", element: own(<MyReviewsPage />) },
     { path: "/share-your-car/reviews/:id", element: own(<RatePage key="owner" side="owner" />) },
     { path: "/share-your-car/weekly/:id", element: own(<WeeklyPage />) },
