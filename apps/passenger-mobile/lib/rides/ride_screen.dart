@@ -98,8 +98,13 @@ class _DetailsState extends ConsumerState<_Details> with Saving {
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 8,
-          children: [Note(format.dayTime(ride.departsAt)), RidePill(ride.status.value, weekly: weekly)],
+          children: [Note(format.dayTime(ride.departsAt)), RidePill(ride.status.value, weekly: weekly, offSale: ride.withdrawnReason != null)],
         ),
+        if (ride.withdrawnReason case final reason?)
+          Panel(
+            title: ride.status == CarTripStatus.cancelled ? texts.tripCancelled : texts.rideOffSalePill,
+            children: [Text(ride.status == CarTripStatus.cancelled ? texts.rideStopped : texts.rideOffSale), Warning(reason)],
+          ),
         if (draft)
           Panel(
             title: texts.tripDraft,

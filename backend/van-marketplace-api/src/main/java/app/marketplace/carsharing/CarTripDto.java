@@ -79,7 +79,7 @@ final class CarTripDto {
             @NotNull Integer detourKm, Integer bags, Integer bagKg, @NotNull List<Wish> wishes, @NotNull BigDecimal commissionPercent,
             @Schema(description = "The weekly trip it belongs to") UUID planId, @Schema(description = "The outward trip, when this is the way back") UUID returnOfId,
             @Schema(description = "Only for drafts") Problem problem, @Schema(description = "The owner can start it from this moment") @NotNull Instant startsFrom,
-            Instant startedAt, Instant completedAt) {}
+            Instant startedAt, Instant completedAt, @Schema(description = "Why the team took it off sale or cancelled it") String withdrawnReason) {}
 
     /** @param absent bookings whose passengers did not come. Everybody else has travelled */
     @Schema(name = "CarTripEnd")

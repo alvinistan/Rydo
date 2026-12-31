@@ -95,7 +95,7 @@ class _RideCard extends StatelessWidget {
     return _Row(
       path: '/share/trips/${ride.id}',
       title: Format.of(context).dayTime(ride.departsAt),
-      pill: RidePill(ride.status.value, weekly: ride.planId != null, finished: finished),
+      pill: RidePill(ride.status.value, weekly: ride.planId != null, finished: finished, offSale: ride.withdrawnReason != null),
       route: journeyText(context, ride.from, ride.to),
       children: [
         Note('${ride.vehicle}, ${texts.rideSold('${ride.bookedSeats}', '${ride.seats}')}'),

@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { bookingPath } from "../booking-path";
 
 type Review = components["schemas"]["AdminCarReview"];
 
@@ -74,9 +75,10 @@ function ReviewCard({ review }: { review: Review }) {
       {review.comment && <p className="wrap-anywhere whitespace-pre-line">{review.comment}</p>}
       {review.hiddenReason && <p className="wrap-anywhere text-danger">{review.hiddenReason}</p>}
       <p className="flex flex-wrap items-center gap-x-4 text-sm text-muted">
-        <span>
-          {review.booking} · {dayTime(review.at)}
-        </span>
+        <Link to={bookingPath(review.booking)} className="inline-flex min-h-11 items-center text-blue-dark underline">
+          {review.booking}
+        </Link>
+        <span>{dayTime(review.at)}</span>
         <Link to={`/car-owners/${review.ownerId}`} className="inline-flex min-h-11 items-center text-blue-dark underline">
           {t("shareCarOwner")}
         </Link>

@@ -88,9 +88,9 @@ All of them run through the real API on a real PostgreSQL. The booking journeys 
 
 | Check | Result |
 |---|---|
-| Backend on PostgreSQL and Redis | 400 passed |
-| Browser tests with the real backend and database | 45 passed |
-| Database design rules | 154 passed for vans, 120 for Car Sharing |
+| Backend on PostgreSQL and Redis | 405 passed |
+| Browser tests with the real backend and database | 46 passed on GitHub |
+| Database design rules | 154 passed for vans, 124 for Car Sharing |
 
 The code of the websites and apps has not changed since the last pull request.
 

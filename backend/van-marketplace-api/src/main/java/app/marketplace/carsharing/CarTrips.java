@@ -150,7 +150,7 @@ class CarTrips {
         if (trip.bookedSeats() > 0 && !refundPassengers) {
             throw new ApiException(HttpStatus.CONFLICT, "TRIP_HAS_PASSENGERS", "Somebody has paid for a seat on this trip.");
         }
-        bookings.endAll(trip);
+        bookings.endAll(trip, CarBookingCancelled.By.OWNER);
         writer.move(trip, Status.CANCELLED);
         offers.endAll(id);
         log(id, "CANCEL");
@@ -186,6 +186,46 @@ class CarTrips {
         log(id, "COMPLETE");
         events.publishEvent(new CarTripCompleted(id));
         return get(id);
+    }
+
+    // ---- for the team
+
+    /** Nobody can book or offer a price any more. Whoever has booked keeps the seats. */
+    void hide(UUID id, String reason) {
+        var trip = trips.lock(id).orElseThrow(CarTrips::notFound);
+        require(changeable(trip) && trip.status() == Status.PUBLISHED && trip.withdrawnReason() == null);
+        withdraw(trip, reason);
+        decided(trip, CarTripWithdrawn.Decision.OFF_SALE, "HIDE", reason);
+    }
+
+    void show(UUID id) {
+        var trip = trips.lock(id).orElseThrow(CarTrips::notFound);
+        require(changeable(trip) && trip.withdrawnReason() != null);
+        jdbc.sql("DELETE FROM cs_withdrawn_trips WHERE trip_id = ?").param(id).update();
+        decided(trip, CarTripWithdrawn.Decision.ON_SALE, "SHOW", null);
+    }
+
+    /** Also after the departure, for a trip that never started. Everybody gets everything back, and it does not count against the owner. */
+    void stop(UUID id, String reason) {
+        var trip = trips.lock(id).orElseThrow(CarTrips::notFound);
+        require(trip.status() == Status.PUBLISHED);
+        bookings.endAll(trip, CarBookingCancelled.By.TEAM);
+        writer.move(trip, Status.CANCELLED, false);
+        offers.endAll(id);
+        withdraw(trip, reason);
+        decided(trip, CarTripWithdrawn.Decision.CANCELLED, "CANCEL", reason);
+    }
+
+    private void withdraw(Trip trip, String reason) {
+        jdbc.sql("INSERT INTO cs_withdrawn_trips (trip_id, reason) VALUES (?, ?) ON CONFLICT (trip_id) DO UPDATE SET reason = EXCLUDED.reason").params(trip.id(), reason).update();
+    }
+
+    private void decided(Trip trip, CarTripWithdrawn.Decision decision, String action, String reason) {
+        audit.record(new AuditRecorder.Entry(
+                CurrentUser.id(), "ADMIN", action, "CAR_TRIP", trip.id(), Map.of("status", trip.status().name()), AuditRecorder.decided(decision.name(), reason)));
+        var names = places.byId(List.of(trip.originId(), trip.destinationId()));
+        events.publishEvent(new CarTripWithdrawn(
+                owners.find(trip.ownerId()).orElseThrow().userId(), names.get(trip.originId()).name(), names.get(trip.destinationId()).name(), trip.departsAt(), decision, reason));
     }
 
     static Instant startsFrom(Trip trip) {
@@ -255,7 +295,7 @@ class CarTrips {
                     t.id(), t.reference(), t.status(), names.get(t.originId()).name(), names.get(t.destinationId()).name(), t.departsAt(), t.arrivesAt(),
                     stops.get(t.id()), car.id(), car.title(), car.registrationNumber(), t.openSeats(), t.sharedSeats(), t.bookedSeats(), t.heldSeats(), t.seatPrice(), t.negotiable(),
                     t.detourKm(), t.bags(), t.bagKg(), t.wishes(), commission, t.planId(), t.returnOfId(),
-                    t.status() == Status.DRAFT ? writer.problem(t) : null, startsFrom(t), t.startedAt(), t.completedAt());
+                    t.status() == Status.DRAFT ? writer.problem(t) : null, startsFrom(t), t.startedAt(), t.completedAt(), t.withdrawnReason());
         }).toList();
     }
 

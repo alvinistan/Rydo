@@ -11,12 +11,15 @@ String journeyText(BuildContext context, PlaceName from, PlaceName to) {
 }
 
 class RidePill extends StatelessWidget {
-  const RidePill(this.status, {super.key, this.weekly = false, this.finished = false});
+  const RidePill(this.status, {super.key, this.weekly = false, this.finished = false, this.offSale = false});
 
   /// Such as "DRAFT". Null for a day of a weekly trip that has no trip.
   final String? status;
   final bool weekly;
   final bool finished;
+
+  /// The team has stopped new bookings.
+  final bool offSale;
 
   @override
   Widget build(BuildContext context) {
@@ -27,6 +30,7 @@ class RidePill extends StatelessWidget {
       'CANCELLED' => Pill(weekly ? texts.rideSkipped : texts.tripCancelled, AppColors.danger),
       'IN_PROGRESS' => Pill(texts.tripOnRoad, AppColors.greenText),
       'COMPLETED' => Pill(texts.tripFinished, AppColors.muted),
+      'PUBLISHED' when offSale => Pill(texts.rideOffSalePill, AppColors.danger),
       'PUBLISHED' => Pill(texts.ridePublished, AppColors.greenText),
       _ => Pill(texts.tripNotOnSale, AppColors.orangeText),
     };

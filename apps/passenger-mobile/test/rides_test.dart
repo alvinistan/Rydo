@@ -665,6 +665,16 @@ void main() {
     'bagKg': 20, 'wishes': ['NO_SMOKING'], 'stops': [{'placeId': 'p3', 'minutes': 270, 'pickup': true, 'dropoff': true}],
   }, DateTime.now().add(const Duration(days: 2)), status: 'PUBLISHED');
 
+  testWidgets('an owner reads why the team took a trip off sale', (tester) async {
+    onSale();
+    backend.rides['r1']!['withdrawnReason'] = 'The price is wrong';
+    await open(tester, '/share/trips');
+    expect(find.text('Off sale'), findsOneWidget);
+    await tap(tester, find.text('Colombo to Jaffna'));
+    expect(find.text('We took this trip off sale. Passengers who have booked keep their seats.'), findsOneWidget);
+    expect(find.text('The price is wrong'), findsOneWidget);
+  });
+
   testWidgets('a passenger finds a car and sees what matters', (tester) async {
     onSale();
     await open(tester, '/');
@@ -880,7 +890,7 @@ void main() {
     backend.refunds.clear();
     backend._giveBack(9050, 'TRIP_CANCELLED');
     await open(tester, '/car-bookings/b1');
-    expect(find.text('The owner cancelled the trip'), findsOneWidget);
+    expect(find.text('The trip was cancelled'), findsOneWidget);
   });
 
   testWidgets('an owner sees the earnings, and is warned before paid seats are cancelled', (tester) async {

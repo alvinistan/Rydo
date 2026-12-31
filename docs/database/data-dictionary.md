@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-100 tables, grouped by owning module. Only the owning module writes to a table.
+101 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -1795,6 +1795,18 @@ After a finished trip the passenger rates the owner and the owner rates the pass
 - Check: `CHECK (((length(hidden_reason) >= 1) AND (length(hidden_reason) <= 500)))`
 - Check: `CHECK (((rating >= 1) AND (rating <= 5)))`
 - Check: `CHECK ((about = ANY (ARRAY['OWNER'::text, 'PASSENGER'::text])))`
+
+### cs_withdrawn_trips
+
+The team has stopped new bookings and price offers for these trips. Passengers who have booked keep their seats, unless the trip is cancelled too.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| trip_id | uuid | no |  | PK; FK cs_trips |  |
+| reason | text | no |  |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK (((length(reason) >= 1) AND (length(reason) <= 200)))`
 
 ### cs_status_history
 

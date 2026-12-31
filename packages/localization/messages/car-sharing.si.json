@@ -214,7 +214,7 @@
   "errorOfferCount": "මිල එකඟ වූයේ වෙනත් ආසන ගණනකටයි.",
   "errorOfferChanged": "යෝජනාව වෙනස් වී ඇත. අවසන් මිල නැවත බලන්න.",
   "errorOfferOwn": "ඔබේම කාරයට යෝජනාවක් කළ නොහැක.",
-  "refundOwner": "හිමිකරු ගමන අවලංගු කළා",
+  "refundOwner": "ගමන අවලංගු කළා",
   "rideRefundShow": "මුදල් ආපසු ගෙවීම බලන්න",
   "rideEarnTitle": "මගේ කාරයෙන් ලැබෙන ආදායම",
   "rideEarnComing": "ඉදිරි ගමන්",
@@ -307,5 +307,8 @@
   "profileAnswers": "සාමාන්‍යයෙන් පිළිතුරු දෙන කාලය",
   "profileMinutes": "මිනිත්තු {count}",
   "profileHours": "පැය {count}",
-  "profileBack": "මෝටර් රථය වෙත ආපසු"
+  "profileBack": "මෝටර් රථය වෙත ආපසු",
+  "rideOffSale": "අපි මෙම ගමන විකිණීම නැවැත්තුවා. වෙන් කළ මගීන්ගේ ආසන එලෙසම පවතී.",
+  "rideStopped": "අපි මෙම ගමන අවලංගු කළා. මගීන්ට ගෙවූ සියල්ල ආපසු ලැබේ.",
+  "rideOffSalePill": "විකිණීම නවතා ඇත"
 }
