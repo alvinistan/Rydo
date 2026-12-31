@@ -120,7 +120,7 @@ export function OnTheWay({ ride }: { ride: string }) {
   );
   if (data?.now.state === "ENDED") return null;
   return (
-    <Panel title={t("goOnRoad")}>
+    <Panel title={t("rideTrackShow")}>
       {data ? (
         <>
           <CarMap trip={data} />

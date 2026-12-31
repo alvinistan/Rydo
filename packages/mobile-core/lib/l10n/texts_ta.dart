@@ -4124,7 +4124,7 @@ class TextsTa extends Texts {
   String get rideTrackShow => 'காரைப் பின்தொடரவும்';
 
   @override
-  String get rideTrackTitle => 'உங்கள் கார் வந்துகொண்டிருக்கிறது';
+  String get rideTrackTitle => 'உங்கள் கார் வருகிறது';
 
   @override
   String get rideTrackWaiting =>
