@@ -13,6 +13,7 @@ import 'payout_screens.dart';
 import 'price_screens.dart';
 import 'refund_screens.dart';
 import 'ride_screen.dart';
+import 'safety_screens.dart';
 import 'scan_screen.dart';
 import 'weekly_screen.dart';
 
@@ -37,6 +38,8 @@ final rideRoutes = [
   _booked('/car-bookings/:id', (id, _) => CarBookingLoader(id, CarBookedScreen.new)),
   _booked('/car-bookings/:id/cancel', (id, _) => CarBookingLoader(id, CarCancelScreen.new)),
   _booked('/car-bookings/:id/track', (id, _) => CarTrackScreen(id)),
+  _booked('/car-bookings/:id/safety', (id, _) => SafetyScreen(booking: id)),
+  _booked('/car-bookings/:id/report', (id, _) => ReportScreen(id, owner: false)),
   _booked('/car-bookings/:id/pay', (id, _) => CarBookingLoader(id, CarPayScreen.new)),
   _booked('/my-car-rides', (_, _) => const CarRidesScreen()),
   _own('/share/trips', (_) => const MyRidesScreen()),
@@ -44,6 +47,8 @@ final rideRoutes = [
   _own('/share/trips/new', (_) => const RideFormScreen()),
   _own('/share/trips/:id', RideScreen.new),
   _own('/share/trips/:id/start', StartRideScreen.new),
+  _own('/share/trips/:id/safety', (id) => SafetyScreen(trip: id)),
+  _own('/share/report/:id', (id) => ReportScreen(id, owner: true)),
   _own('/share/trips/:id/scan', ScanTicketScreen.new),
   _own('/share/offers', (_) => const PriceOffersScreen(owner: true)),
   _own('/share/offers/:id', (id) => PriceOfferScreen(id, owner: true)),

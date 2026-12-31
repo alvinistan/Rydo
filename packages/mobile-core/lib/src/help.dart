@@ -37,6 +37,10 @@ String helpTopicName(Texts texts, HelpTopic topic) => switch (topic) {
   HelpTopic.late2 => texts.topicLate,
   HelpTopic.roadClosed => texts.topicRoad,
   HelpTopic.cannotDrive => texts.topicCannotDrive,
+  HelpTopic.unsafeDriving => texts.safeUnsafe,
+  HelpTopic.rude => texts.safeRude,
+  HelpTopic.differentCar => texts.safeCar,
+  HelpTopic.moreMoney => texts.safeMoney,
 };
 
 (String, Color) _state(Texts texts, HelpStatus status) => switch (status) {
@@ -47,10 +51,14 @@ String helpTopicName(Texts texts, HelpTopic topic) => switch (topic) {
 
 /// The first tap shows the numbers, so that nobody calls the police by accident. Calling also alerts the team, and never waits for it.
 class Emergency extends ConsumerStatefulWidget {
-  const Emergency({super.key, this.booking, this.trip});
+  const Emergency({super.key, this.booking, this.trip, this.carBooking, this.carTrip});
 
   final String? booking;
   final String? trip;
+
+  /// The same for a shared car.
+  final String? carBooking;
+  final String? carTrip;
 
   @override
   ConsumerState<Emergency> createState() => _EmergencyState();
@@ -70,7 +78,7 @@ class _EmergencyState extends ConsumerState<Emergency> {
     for (var i = 0; i < 3 && !alerted; i++) {
       try {
         if (i > 0) await Future<void>.delayed(const Duration(seconds: 2));
-        await help.reportEmergency(body: EmergencyInput(bookingId: widget.booking, tripId: widget.trip));
+        await help.reportEmergency(body: EmergencyInput(bookingId: widget.booking, tripId: widget.trip, carBookingId: widget.carBooking, carTripId: widget.carTrip));
         alerted = true;
       } catch (_) {}
     }

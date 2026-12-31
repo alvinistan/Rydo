@@ -75,6 +75,15 @@ class FakeBackend implements HttpClientAdapter {
     };
   }
 
+  String? contact;
+  bool blocked = false;
+  final List<Json> help = [];
+
+  static Json _ticket(Json asked) => {
+    'id': 't1', 'reference': 'HP-1', 'side': 'PASSENGER', 'topic': asked['topic'] ?? 'EMERGENCY', 'status': 'OPEN', 'carBookingId': 'b1', 'createdAt': '2027-01-04T01:30:00Z',
+    'messages': [if (asked['text'] case final text?) {'staff': false, 'text': text, 'at': '2027-01-04T01:30:00Z'}],
+  };
+
   /// How the server refuses the next booking.
   String? refusal;
 
@@ -271,6 +280,24 @@ class FakeBackend implements HttpClientAdapter {
         return _answer(RequestOptions(method: 'GET', path: '/api/v1/car-sharing/owner/trips/r1/passengers'));
       case ('GET', '/car-sharing/bookings/b1/tracking' || '/car-sharing/owner/trips/r1/tracking'):
         return (200, _tracking());
+      case ('GET', '/car-sharing/emergency-contact'):
+        return (200, {'phone': ?contact});
+      case ('PUT', '/car-sharing/emergency-contact'):
+        contact = (jsonDecode(options.data as String) as Json)['phone']! as String;
+        return (200, {'status': 'DRAFT', 'emergencyPhone': contact, 'cars': <Json>[]});
+      case ('GET', '/car-sharing/blocks'):
+        return (200, [if (blocked) {'id': 'u9', 'name': 'R. Nathan'}]);
+      case ('POST', '/car-sharing/bookings/b1/block'):
+        blocked = true;
+        return (204, null);
+      case ('DELETE', '/car-sharing/blocks/u9'):
+        blocked = false;
+        return (204, null);
+      case ('POST', '/help' || '/help/emergency'):
+        help.add(jsonDecode(options.data as String) as Json);
+        return (200, _ticket(help.last));
+      case ('GET', '/help/t1'):
+        return (200, _ticket(help.last));
       case (final method, '/car-sharing/bookings/b1/share'):
         if (method != 'GET') shared = method == 'POST';
         return (200, {if (shared) 'link': 'https://test/follow-car#secret'});
@@ -914,6 +941,43 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a passenger names a contact, raises an emergency, and reports and blocks the owner', (tester) async {
+    paid();
+    await open(tester, '/car-bookings/b1/safety');
+    expect(find.text('Nobody yet. Add somebody you trust.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '077 111 2233');
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Save'));
+    expect(backend.contact, '+94771112233');
+    await tap(tester, find.text('Emergency').first);
+    await tap(tester, find.text('Alert our team without a call'));
+    expect(backend.help.single, {'carBookingId': 'b1'});
+    expect(find.text('Our team has your alert.'), findsOneWidget);
+
+    await tap(tester, find.text('Report or block'));
+    await tap(tester, find.text('Unsafe driving'));
+    await tap(tester, find.text('Send report'));
+    expect(backend.help.last, {'topic': 'UNSAFE_DRIVING', 'carBookingId': 'b1'});
+    expect(backend.blocked, isTrue);
+    expect(find.text('Unsafe driving'), findsOneWidget);
+
+    await open(tester, '/car-bookings/b1/safety');
+    await tap(tester, find.text('Allow again'));
+    expect(backend.blocked, isFalse);
+
+    // The owner chooses from less, and has an emergency for the whole trip.
+    leaves(const Duration(minutes: 30));
+    await open(tester, '/share/trips/r1');
+    await tap(tester, find.text('Report or block').first);
+    expect(find.text('Unsafe driving'), findsNothing);
+    await tap(tester, find.text('Only block'));
+    expect(backend.blocked, isTrue);
+    await open(tester, '/share/trips/r1/safety');
+    await tap(tester, find.text('Emergency').first);
+    await tap(tester, find.text('Alert our team without a call'));
+    expect(backend.help.last, {'carTripId': 'r1'});
+  });
+
   testWidgets('an owner marks who gets on, starts and finishes', (tester) async {
     paid();
     await open(tester, '/share/trips/r1');
@@ -979,13 +1043,14 @@ void main() {
     ));
     backend._giveBack(4525, 'TRIP_CANCELLED');
     backend.booking!.addAll({'cancellation': {'refund': 4525, 'fee': 4525, 'freeUntil': '2027-01-04T01:30:00Z'}, 'registrationNumber': 'CAB-1234', 'ownerPhone': '+94770000001', 'ticket': {'qr': 'qr-text', 'status': 'ISSUED'}});
+    backend.blocked = true;
     for (final language in ['en', 'ta', 'si']) {
       final texts = lookupTexts(Locale(language));
       for (final path in ['/share/trips', '/share/trips/new', '/share/trips/r1', '/share/weekly/w1', '/cars?from=p1&to=p2', '/cars/r1', '/cars/r1/book?seats=1,2']) {
         await open(tester, path, language: language);
         expect(tester.takeException(), isNull, reason: '$language $path');
       }
-      for (final (status, path) in [('PENDING_PAYMENT', '/car-bookings/b1/pay'), ('CONFIRMED', '/car-bookings/b1'), ('CONFIRMED', '/my-car-rides'), ('CONFIRMED', '/car-bookings/b1/cancel'), ('CANCELLED', '/car-bookings/b1'), ('CANCELLED', '/my-car-rides'), ('CONFIRMED', '/share/earnings'), ('CONFIRMED', '/share/payouts'), ('CONFIRMED', '/share/payouts/p1')]) {
+      for (final (status, path) in [('PENDING_PAYMENT', '/car-bookings/b1/pay'), ('CONFIRMED', '/car-bookings/b1'), ('CONFIRMED', '/my-car-rides'), ('CONFIRMED', '/car-bookings/b1/cancel'), ('CONFIRMED', '/car-bookings/b1/safety'), ('CONFIRMED', '/car-bookings/b1/report'), ('CONFIRMED', '/share/trips/r1/safety'), ('CANCELLED', '/car-bookings/b1'), ('CANCELLED', '/my-car-rides'), ('CONFIRMED', '/share/earnings'), ('CONFIRMED', '/share/payouts'), ('CONFIRMED', '/share/payouts/p1')]) {
         backend.booking!['status'] = status;
         await open(tester, path, language: language);
         expect(tester.takeException(), isNull, reason: '$language $path');

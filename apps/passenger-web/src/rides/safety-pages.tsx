@@ -67,7 +67,7 @@ function Contact() {
           }}
         >
           {!data.phone && <p>{t("safeContactNone")}</p>}
-          <Field label={t("shareEmergency")}>
+          <Field label={t("phoneNumber")}>
             {(props) => (
               <input
                 {...props}

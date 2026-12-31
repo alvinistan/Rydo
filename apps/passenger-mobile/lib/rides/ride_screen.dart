@@ -110,6 +110,8 @@ class _DetailsState extends ConsumerState<_Details> with Saving {
             ],
           ),
         if (ride.status == CarTripStatus.inProgress) OnTheRoad(ride.id),
+        if (ride.status == CarTripStatus.inProgress || ride.bookedSeats > 0)
+          OutlinedButton(onPressed: () => context.push('/share/trips/${ride.id}/safety'), child: Text(texts.safeTitle)),
         Panel(
           title: texts.tripDetailsTitle,
           children: [

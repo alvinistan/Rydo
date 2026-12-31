@@ -411,6 +411,11 @@ with connect() as c: c.execute("INSERT INTO cs_blocks VALUES (%s,%s)", (q.user, 
 refused("S16 a blocked person cannot book", "cannot book this trip", lambda c: book(c, w, blocked, [1]))
 refused("S17 nor send an offer", "takes no offer", lambda c: offer(c, w, blocked, 4000))
 
+refused("S18 a report about a person names the person", "support_tickets_report_check", lambda c: c.execute(
+    "INSERT INTO support_tickets(reference,opened_by,side,topic) VALUES ('HP-1',%s,'PASSENGER','RUDE')", (blocked,)))
+refused("S19 a request is about a van or a shared car, not both", "support_tickets_one_service", lambda c: c.execute(
+    "INSERT INTO support_tickets(reference,opened_by,side,topic,cs_trip_id,trip_id) VALUES ('HP-2',%s,'CAR_OWNER','EMERGENCY',%s,gen_random_uuid())", (q.user, w)))
+
 print("Money")
 with connect() as c: b = pay(c, book(c, w, people[3], [1]))
 LINE = "SELECT sum(customer_amount),sum(commission_amount),sum(owner_amount) FROM cs_money_lines WHERE booking_id=%s"

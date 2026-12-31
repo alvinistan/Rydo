@@ -105,6 +105,10 @@ class _RidePeopleState extends ConsumerState<RidePeople> with Saving {
           CarTripPassengerPresence.travelled => _state(texts.rideTravelled, AppColors.muted),
           CarTripPassengerPresence.absent => _state(texts.boardMissed, AppColors.danger),
         },
+        TextButton(
+          onPressed: () => context.push('/share/report/${person.bookingId}'),
+          child: Text(texts.safeReport, semanticsLabel: '${texts.safeReport}, ${person.fullName}', textAlign: TextAlign.center),
+        ),
       ],
     );
   }
