@@ -50,7 +50,7 @@ class FakeBackend implements HttpClientAdapter {
   bool ownsCompany = false;
   late final Map<String, Object?> earning = {
     'tripId': 't1', 'from': colombo, 'to': jaffna, 'departsAt': departs, 'arrivesAt': arrives, 'registrationNumber': 'PE-0000', 'bookings': 9,
-    'movedHere': 2, 'customers': 36000, 'commission': 3600, 'moved': 8000, 'cash': 0, 'net': 40400, 'state': 'MONEY_ON_THE_WAY',
+    'movedHere': 2, 'complaints': 0, 'customers': 36000, 'commission': 3600, 'moved': 8000, 'cash': 0, 'net': 40400, 'state': 'MONEY_ON_THE_WAY',
   };
   static const payout = {
     'id': 'p1', 'service': 'VAN', 'payoutOn': '2027-01-08', 'customers': 36000, 'commission': 3600, 'moved': 8000, 'cash': 4500, 'broughtForward': 4100, 'amount': 40000,

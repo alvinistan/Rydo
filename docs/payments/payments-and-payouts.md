@@ -78,6 +78,10 @@ sequenceDiagram
 | P13 | A seat booking stores which version of the transfer notice the customer accepted |
 | P14 | Every payout setting must be filled in. Nothing falls back to a number in the code |
 | P15 | Every movement is written twice in the ledger, and each transaction adds up to zero |
+| P16 | An admin can send money back after a complaint, once the trip is over. When the company pays, the whole amount is taken off its next payouts, and the commission stays as it was |
+| P17 | When the platform pays, the company keeps its earnings |
+| P18 | Together with earlier refunds never more goes back than the passenger paid for the seats or the van. Extra charges are not part of it |
+| P19 | What a passenger paid the driver in cash cannot be sent back from the admin page. The company gives it back |
 
 A Thursday trip that was paid for on Wednesday can miss the Friday payout, because its money may still be with the gateway. It is then paid the following Friday. The owner sees the expected date.
 

@@ -187,6 +187,23 @@ class PayoutsTest extends TravelSteps {
     }
 
     @Test
+    void aComplaintAfterThePayoutIsTakenOffTheNextOne() throws Exception {
+        var id = finished(owner, 4800);
+        rule(owner, 0, true);
+        run();
+        yesterday();
+        var ticket = read(as(priya, post("/api/v1/help").content("{\"topic\": \"DRIVER_OR_VAN\", \"bookingId\": \"%s\", \"text\": \"Three hours late\"}".formatted(id))), "$.id");
+        as(admin, post("/api/v1/admin/help/" + ticket + "/refund").content("{\"amount\": 4000, \"payer\": \"COMPANY\"}")).andExpect(status().isOk());
+        run("Refunds.send");
+        earnings(owner).andExpect(jsonPath("$.nextAmount").value(-4000.0)).andExpect(jsonPath("$.waiting[0].trip.complaints").value(4000.0))
+                .andExpect(jsonPath("$.waiting[0].trip.net").value(-4000.0));
+        run();
+        earnings(owner).andExpect(jsonPath("$.payouts[0].state").value("NEXT_TIME")).andExpect(jsonPath("$.payouts[0].amount").value(-4000.0))
+                .andExpect(jsonPath("$.payouts[1].amount").value(4320.0)).andExpect(jsonPath("$.nextAmount").value(-4000.0));
+        assertThat(payable()).isEqualTo(-320);
+    }
+
+    @Test
     void aDepositMustAddUp() throws Exception {
         var id = paid(priya, trip(owner, LATER, 4800, true, "Colombo", "Jaffna"), false, 3);
         var payment = payment(id);

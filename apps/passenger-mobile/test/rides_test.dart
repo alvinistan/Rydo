@@ -26,7 +26,7 @@ const places = {'p1': colombo, 'p2': jaffna, 'p3': vavuniya};
 
 Map<String, Object?> _earning(String state) => {
   'tripId': 'r1', 'departsAt': '2027-01-04T01:30:00Z', 'arrivesAt': '2027-01-04T09:30:00Z', 'from': colombo, 'to': jaffna, 'registrationNumber': 'CAB-1234',
-  'bookings': 1, 'movedHere': 0, 'customers': 9000, 'commission': 900, 'moved': 0, 'cash': 0, 'net': 8100, 'state': state,
+  'bookings': 1, 'movedHere': 0, 'complaints': 0, 'customers': 9000, 'commission': 900, 'moved': 0, 'cash': 0, 'net': 8100, 'state': state,
 };
 
 const _payout = {

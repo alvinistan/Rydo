@@ -7,12 +7,16 @@ import app.marketplace.common.audit.AuditRecorder;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.common.security.CurrentUser;
 import app.marketplace.owners.Owners;
+import app.marketplace.refunds.Complaints;
 import app.marketplace.support.HelpDto.Case;
 import app.marketplace.support.HelpDto.CaseRow;
+import app.marketplace.support.HelpDto.CompanyCase;
+import app.marketplace.support.HelpDto.Complaint;
 import app.marketplace.support.HelpDto.EmergencyInput;
 import app.marketplace.support.HelpDto.Input;
 import app.marketplace.support.HelpDto.Message;
 import app.marketplace.support.HelpDto.Note;
+import app.marketplace.support.HelpDto.Reader;
 import app.marketplace.support.HelpDto.Side;
 import app.marketplace.support.HelpDto.Status;
 import app.marketplace.support.HelpDto.Ticket;
@@ -22,6 +26,7 @@ import app.marketplace.tracking.LastPlaces;
 import app.marketplace.trips.TripSales;
 import app.marketplace.users.Account;
 import app.marketplace.users.Accounts;
+import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.sql.Types;
 import java.time.Instant;
@@ -56,12 +61,18 @@ public class Help {
 
     private record Row(
             UUID id, String reference, UUID openedBy, Side side, Topic topic, UUID bookingId, UUID tripId, UUID csBookingId, UUID csTripId, UUID aboutUserId,
-            Status status, Instant createdAt, Instant updatedAt) {}
+            Status status, UUID refundId, Complaints.Payer refundPayer, Instant createdAt, Instant updatedAt) {}
 
     /** What it is about. At most one service. */
     private record Subject(Side side, UUID bookingId, UUID tripId, UUID carBookingId, UUID carTripId, UUID about) {}
 
-    private record Said(UUID ticketId, UUID authorId, boolean staff, boolean internal, String body, Instant createdAt) {}
+    private record Said(UUID ticketId, UUID authorId, boolean staff, boolean internal, boolean company, String body, Instant createdAt) {
+
+        /** Neither notes of the team nor what the company answered. */
+        boolean forPerson() {
+            return !internal && (staff || !company);
+        }
+    }
 
     private final JdbcClient jdbc;
     private final Accounts accounts;
@@ -69,13 +80,14 @@ public class Help {
     private final TripSales trips;
     private final Bookings bookings;
     private final LastPlaces lastPlaces;
+    private final Complaints complaints;
     private final CarSafety cars;
     private final AuditRecorder audit;
     private final ApplicationEventPublisher events;
     private final SecureRandom random = new SecureRandom();
 
     Help(
-            JdbcClient jdbc, Accounts accounts, Owners owners, TripSales trips, Bookings bookings, LastPlaces lastPlaces, CarSafety cars,
+            JdbcClient jdbc, Accounts accounts, Owners owners, TripSales trips, Bookings bookings, LastPlaces lastPlaces, Complaints complaints, CarSafety cars,
             AuditRecorder audit, ApplicationEventPublisher events) {
         this.jdbc = jdbc;
         this.accounts = accounts;
@@ -83,6 +95,7 @@ public class Help {
         this.trips = trips;
         this.bookings = bookings;
         this.lastPlaces = lastPlaces;
+        this.complaints = complaints;
         this.cars = cars;
         this.audit = audit;
         this.events = events;
@@ -215,7 +228,7 @@ public class Help {
         var names = accounts.names(rows.stream().map(Row::openedBy).collect(Collectors.toSet()));
         return rows.stream().map(row -> new CaseRow(
                 row.id(), row.reference(), row.side(), row.topic(), row.status(), row.createdAt(), row.updatedAt(), row.csTripId() != null, names.get(row.openedBy()),
-                said.getOrDefault(row.id(), List.of()).stream().filter(one -> !one.internal()).reduce((a, b) -> b).map(Said::body).orElse(null))).toList();
+                said.getOrDefault(row.id(), List.of()).stream().filter(Said::forPerson).reduce((a, b) -> b).map(Said::body).orElse(null))).toList();
     }
 
     @Transactional(readOnly = true)
@@ -227,8 +240,8 @@ public class Help {
         return new Case(
                 id, row.reference(), row.side(), row.topic(), row.status(), row.createdAt(), person.fullName(), person.phone(),
                 row.csBookingId() != null ? cars.referenceOf(row.csBookingId()) : row.bookingId() != null ? bookings.referenceOf(row.bookingId()) : null,
-                row.csTripId() != null, about(row), row.csTripId() != null ? sharedTrip(row.csTripId()) : row.tripId() != null ? vanTrip(row.tripId()) : null,
-                said.stream().map(one -> new Note(names.getOrDefault(one.authorId(), ""), one.staff(), one.internal(), one.body(), one.createdAt())).toList());
+                row.csTripId() != null, about(row), row.csTripId() != null ? sharedTrip(row.csTripId()) : row.tripId() != null ? vanTrip(row.tripId()) : null, complaint(row),
+                said.stream().map(one -> new Note(names.getOrDefault(one.authorId(), ""), one.staff(), one.internal(), one.company(), one.body(), one.createdAt())).toList());
     }
 
     private HelpDto.About about(Row row) {
@@ -255,11 +268,29 @@ public class Help {
                 id, ride.status(), ride.from(), ride.to(), ride.departsAt(), ride.owner(), ride.ownerPhone(), ride.car(), ride.registrationNumber(), ride.driver());
     }
 
-    Case answer(UUID id, String text, boolean internal) {
+    private Complaint complaint(Row row) {
+        if (row.bookingId() == null) {
+            return null;
+        }
+        var possible = complaints.possible(row.bookingId());
+        return new Complaint(
+                possible.state(), possible.paid(), possible.back(), possible.left(), row.refundId() == null ? null : complaints.amount(row.refundId()),
+                row.refundPayer());
+    }
+
+    Case answer(UUID id, String text, Reader to) {
         var row = find(id, " FOR UPDATE").orElseThrow(Help::notFound);
         requireOpen(row);
-        say(id, true, internal, text.strip());
-        if (!internal) {
+        var both = to == Reader.BOTH;
+        if (both && row.bookingId() == null) {
+            throw new ApiException(HttpStatus.CONFLICT, "NO_COMPANY_TO_ASK", "This conversation is not about a booking.");
+        }
+        say(id, true, to == Reader.TEAM, both, text.strip());
+        if (both) {
+            var trip = trips.summaries(List.of(row.tripId())).get(row.tripId());
+            events.publishEvent(new CompanyAsked(id, bookings.referenceOf(row.bookingId()), trip.ownerId(), text.strip()));
+        }
+        if (to != Reader.TEAM) {
             move(id, Status.ANSWERED);
             events.publishEvent(new HelpAnswered(id, row.reference(), row.openedBy(), HelpAnswered.Side.valueOf(row.side().name()), text.strip()));
         }
@@ -275,6 +306,47 @@ public class Help {
         record("CLOSE", row, Map.of("status", Status.CLOSED.name()));
         return one(id);
     }
+
+    /** Sends money back after a complaint and closes it. */
+    Case refund(UUID id, BigDecimal amount, Complaints.Payer payer) {
+        var row = find(id, " FOR UPDATE").orElseThrow(Help::notFound);
+        requireOpen(row);
+        if (row.bookingId() == null) {
+            throw new ApiException(HttpStatus.CONFLICT, "NO_COMPANY_TO_ASK", "This conversation is not about a booking.");
+        }
+        var refund = complaints.refund(row.bookingId(), amount, payer);
+        jdbc.sql("UPDATE support_tickets SET status = 'CLOSED', refund_id = ?, refund_payer = ?, updated_at = now() WHERE id = ?").params(refund, payer.name(), id).update();
+        record("COMPLAINT_REFUND", row, Map.of("status", Status.CLOSED.name(), "amount", amount, "payer", payer.name()));
+        return one(id);
+    }
+
+    // ---- the company of the trip
+
+    @Transactional(readOnly = true)
+    CompanyCase companyCase(UUID id) {
+        var row = mustBeAsked(id, "");
+        var trip = trips.summaries(List.of(row.tripId())).get(row.tripId());
+        return new CompanyCase(
+                id, row.reference(), row.status(), bookings.referenceOf(row.bookingId()), trip.id(), trip.from(), trip.to(), trip.departsAt(), trip.registrationNumber(),
+                messages(List.of(row)).get(id).stream().filter(Said::company).map(one -> new Message(one.staff(), one.body(), one.createdAt())).toList());
+    }
+
+    CompanyCase companyAnswers(UUID id, String text) {
+        requireOpen(mustBeAsked(id, " FOR UPDATE"));
+        say(id, false, false, true, text.strip());
+        move(id, Status.OPEN);
+        return companyCase(id);
+    }
+
+    /** Only once the team wrote to the company. Until then it does not know of the complaint. */
+    private Row mustBeAsked(UUID id, String lock) {
+        var company = owners.current().id();
+        return find(id, lock).filter(row -> row.bookingId() != null && trips.summaries(List.of(row.tripId())).get(row.tripId()).ownerId().equals(company))
+                .filter(row -> jdbc.sql("SELECT EXISTS (SELECT 1 FROM support_messages WHERE ticket_id = ? AND company)").param(id).query(Boolean.class).single())
+                .orElseThrow(Help::notFound);
+    }
+
+    // ---- emergencies
 
     /** Only in an emergency, because a driver is not to be watched without a reason. */
     VanPlace vanPlace(UUID id) {
@@ -310,9 +382,13 @@ public class Help {
     }
 
     private void say(UUID id, boolean staff, boolean internal, String text) {
+        say(id, staff, internal, false, text);
+    }
+
+    private void say(UUID id, boolean staff, boolean internal, boolean company, String text) {
         // The time of the clock, so that two messages of one transaction keep their order.
-        jdbc.sql("INSERT INTO support_messages (ticket_id, author_id, staff, internal, body, created_at) VALUES (?, ?, ?, ?, ?, clock_timestamp())")
-                .params(id, CurrentUser.id(), staff, internal, text).update();
+        jdbc.sql("INSERT INTO support_messages (ticket_id, author_id, staff, internal, company, body, created_at) VALUES (?, ?, ?, ?, ?, ?, clock_timestamp())")
+                .params(id, CurrentUser.id(), staff, internal, company, text).update();
     }
 
     private void move(UUID id, Status status) {
@@ -324,7 +400,7 @@ public class Help {
     }
 
     private Map<UUID, List<Said>> messages(Collection<Row> rows) {
-        return rows.isEmpty() ? Map.of() : jdbc.sql("SELECT ticket_id, author_id, staff, internal, body, created_at FROM support_messages WHERE ticket_id IN (:ids) ORDER BY created_at")
+        return rows.isEmpty() ? Map.of() : jdbc.sql("SELECT ticket_id, author_id, staff, internal, company, body, created_at FROM support_messages WHERE ticket_id IN (:ids) ORDER BY created_at")
                 .param("ids", rows.stream().map(Row::id).toList()).query(Said.class).list().stream().collect(Collectors.groupingBy(Said::ticketId));
     }
 
@@ -333,7 +409,7 @@ public class Help {
         var said = messages(rows);
         return rows.stream().map(row -> new Ticket(
                 row.id(), row.reference(), row.side(), row.topic(), row.status(), row.bookingId(), row.tripId(), row.csBookingId(), row.csTripId(), row.createdAt(),
-                said.getOrDefault(row.id(), List.of()).stream().filter(one -> !one.internal()).map(one -> new Message(one.staff(), one.body(), one.createdAt())).toList()))
+                said.getOrDefault(row.id(), List.of()).stream().filter(Said::forPerson).map(one -> new Message(one.staff(), one.body(), one.createdAt())).toList()))
                 .toList();
     }
 

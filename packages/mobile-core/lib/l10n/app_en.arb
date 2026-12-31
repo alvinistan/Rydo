@@ -1055,6 +1055,15 @@
   "topicRoad": "Road is closed",
   "topicCannotDrive": "I can’t drive this trip",
   "errorTooManyOpen": "Please wait until we have answered your other messages.",
+  "refundComplaint": "Decided after your complaint",
+  "earnComplaints": "{amount} went back after a complaint",
+  "@earnComplaints": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "fileOpen": "Open full size",
   "fileFailed": "The file cannot be shown.",
   "ownDashboard": "Dashboard",
@@ -1887,6 +1896,13 @@
   "cashRecordHelp": "Your driver records cash in the driver app. Record it here only if that was not possible.",
   "cashShort": "If the commission is more than the card money, the rest is taken from your next payout.",
   "boardMissedYes": "Yes, this passenger did not come",
+  "askedTitle": "Question about a complaint",
+  "askedTeam": "Our team",
+  "askedYou": "You",
+  "askedReply": "What happened from your side?",
+  "askedHelp": "Only our team reads this, not the passenger.",
+  "askedClosed": "This is decided. You have a notification if money goes back.",
+  "askedBooking": "Booking",
   "shareCar": "Share your car",
   "shareTitle": "Going that way anyway? Share your car.",
   "shareNeeds": "What you need",

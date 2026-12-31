@@ -1942,6 +1942,15 @@ class TextsTa extends Texts {
       'உங்கள் மற்ற செய்திகளுக்கு நாங்கள் பதிலளிக்கும் வரை காத்திருக்கவும்.';
 
   @override
+  String get refundComplaint =>
+      'உங்கள் முறைப்பாட்டின் பின் முடிவு செய்யப்பட்டது';
+
+  @override
+  String earnComplaints(String amount) {
+    return 'முறைப்பாட்டின் பின் $amount திரும்பச் சென்றது';
+  }
+
+  @override
   String get fileOpen => 'முழு அளவில் திற';
 
   @override
@@ -3402,6 +3411,28 @@ class TextsTa extends Texts {
 
   @override
   String get boardMissedYes => 'ஆம், இந்தப் பயணி வரவில்லை';
+
+  @override
+  String get askedTitle => 'ஒரு முறைப்பாடு பற்றிய கேள்வி';
+
+  @override
+  String get askedTeam => 'எங்கள் குழு';
+
+  @override
+  String get askedYou => 'நீங்கள்';
+
+  @override
+  String get askedReply => 'உங்கள் தரப்பில் என்ன நடந்தது?';
+
+  @override
+  String get askedHelp => 'இதை எங்கள் குழு மட்டுமே படிக்கும், பயணி அல்ல.';
+
+  @override
+  String get askedClosed =>
+      'இது முடிவு செய்யப்பட்டது. பணம் திரும்பச் சென்றால் உங்களுக்கு அறிவிப்பு வரும்.';
+
+  @override
+  String get askedBooking => 'பதிவு';
 
   @override
   String get shareCar => 'உங்கள் காரைப் பகிருங்கள்';

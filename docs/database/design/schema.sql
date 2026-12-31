@@ -1041,7 +1041,7 @@ CREATE TABLE refunds (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   payment_id uuid NOT NULL REFERENCES payments,
   amount numeric(12,2) NOT NULL CHECK (amount > 0),
-  reason text NOT NULL CHECK (reason IN ('PASSENGER_CANCELLED','MOVE_REFUSED','TRIP_CANCELLED','PAID_TWICE','PAID_TOO_LATE','WRONG_AMOUNT')),
+  reason text NOT NULL CHECK (reason IN ('PASSENGER_CANCELLED','MOVE_REFUSED','TRIP_CANCELLED','PAID_TWICE','PAID_TOO_LATE','WRONG_AMOUNT','COMPLAINT')),
   status text NOT NULL DEFAULT 'REQUESTED' CHECK (status IN ('REQUESTED','APPROVED','SENT','SUCCEEDED','FAILED','REJECTED')),
   provider_reference text,
   requested_by uuid REFERENCES users, approved_by uuid REFERENCES users,
@@ -1156,7 +1156,7 @@ CREATE TABLE commissions (
   line_no bigint GENERATED ALWAYS AS IDENTITY,
   booking_id uuid NOT NULL REFERENCES bookings,
   owner_id uuid REFERENCES owners,
-  entry text NOT NULL CHECK (entry IN ('BOOKING','TRANSFER_OUT','TRANSFER_IN','DIFFERENCE','DIFFERENCE_SHARE','REFUND')),
+  entry text NOT NULL CHECK (entry IN ('BOOKING','TRANSFER_OUT','TRANSFER_IN','DIFFERENCE','DIFFERENCE_SHARE','REFUND','COMPLAINT')),
   booking_transfer_id uuid REFERENCES booking_transfers,
   rule_id uuid NOT NULL REFERENCES business_rules,
   customer_amount numeric(12,2) NOT NULL DEFAULT 0,
@@ -1168,15 +1168,17 @@ CREATE TABLE commissions (
   provider_net numeric(12,2) NOT NULL DEFAULT 0,
   settlement_id uuid REFERENCES settlements,
   created_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT line_adds_up CHECK (provider_net = customer_amount - commission_amount + transferred_amount),
-  CONSTRAINT commission_only_with_customer_money CHECK (entry IN ('BOOKING','REFUND') OR (customer_amount = 0 AND commission_amount = 0)),
-  CONSTRAINT line_has_its_transfer CHECK ((entry IN ('BOOKING','REFUND')) OR booking_transfer_id IS NOT NULL),
+  CONSTRAINT line_adds_up CHECK (provider_net = CASE WHEN owner_id IS NULL THEN 0 ELSE customer_amount - commission_amount + transferred_amount END),
+  CONSTRAINT commission_only_with_customer_money CHECK (entry IN ('BOOKING','REFUND') OR (commission_amount = 0 AND (customer_amount = 0 OR entry = 'COMPLAINT'))),
+  CONSTRAINT line_has_its_transfer CHECK ((entry IN ('BOOKING','REFUND','COMPLAINT')) OR booking_transfer_id IS NOT NULL),
   CONSTRAINT line_shape CHECK (CASE entry
     WHEN 'BOOKING' THEN owner_id IS NOT NULL AND transferred_amount = 0 AND held_amount = 0 AND platform_amount = 0
     WHEN 'TRANSFER_OUT' THEN owner_id IS NOT NULL AND transferred_amount <= 0 AND held_amount = 0 AND platform_amount = 0
     WHEN 'TRANSFER_IN' THEN owner_id IS NOT NULL AND transferred_amount >= 0 AND held_amount = 0 AND platform_amount = 0
     WHEN 'DIFFERENCE' THEN owner_id IS NULL AND held_amount <> 0 AND platform_amount = 0
     WHEN 'DIFFERENCE_SHARE' THEN held_amount = 0 AND (owner_id IS NULL) = (platform_amount <> 0)
+    WHEN 'COMPLAINT' THEN customer_amount < 0 AND transferred_amount = 0 AND held_amount = 0 AND cash_amount = 0
+      AND platform_amount = CASE WHEN owner_id IS NULL THEN customer_amount ELSE 0 END
     ELSE owner_id IS NOT NULL AND customer_amount < 0 AND commission_amount <= 0 AND platform_amount = 0 END)
 );
 CREATE UNIQUE INDEX one_commission_per_booking ON commissions (booking_id) WHERE entry = 'BOOKING';
@@ -1194,7 +1196,7 @@ COMMENT ON COLUMN commissions.cash_amount IS 'For cash bookings, what that compa
 CREATE TABLE ledger_entries (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   transaction_id uuid NOT NULL,
-  account text NOT NULL CHECK (account IN ('PROVIDER_CLEARING','CUSTOMER_PREPAYMENT','OWNER_PAYABLE','PLATFORM_COMMISSION','PLATFORM_DIFFERENCE','DIFFERENCE_HELD','GATEWAY_FEES','PASSENGER_REFUNDS','CASH_WITH_OWNER','OWNER_RECEIVABLE','BANK')),
+  account text NOT NULL CHECK (account IN ('PROVIDER_CLEARING','CUSTOMER_PREPAYMENT','OWNER_PAYABLE','PLATFORM_COMMISSION','PLATFORM_DIFFERENCE','DIFFERENCE_HELD','GATEWAY_FEES','PASSENGER_REFUNDS','CASH_WITH_OWNER','OWNER_RECEIVABLE','BANK','COMPLAINT_COSTS')),
   owner_id uuid REFERENCES owners,
   booking_id uuid REFERENCES bookings,
   amount numeric(12,2) NOT NULL CHECK (amount <> 0),
@@ -1283,11 +1285,15 @@ CREATE TABLE support_tickets (
   trip_id uuid REFERENCES trips,
   -- OPEN waits for the team, ANSWERED for the person.
   status text NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN','ANSWERED','CLOSED')),
+  -- What an admin decided to send back after a complaint.
+  refund_id uuid UNIQUE REFERENCES refunds,
+  refund_payer text CHECK (refund_payer IN ('COMPANY','PLATFORM')),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CHECK (booking_id IS NULL OR trip_id IS NOT NULL),
   CHECK (side = 'PASSENGER' OR (trip_id IS NOT NULL AND booking_id IS NULL)),
-  CHECK (side = 'DRIVER' OR topic NOT IN ('BREAKDOWN','LATE','ROAD_CLOSED','CANNOT_DRIVE'))
+  CHECK (side = 'DRIVER' OR topic NOT IN ('BREAKDOWN','LATE','ROAD_CLOSED','CANNOT_DRIVE')),
+  CHECK ((refund_id IS NULL) = (refund_payer IS NULL) AND (refund_id IS NULL OR (booking_id IS NOT NULL AND status = 'CLOSED')))
 );
 CREATE INDEX support_tickets_queue_idx ON support_tickets (status, created_at);
 CREATE INDEX support_tickets_person_idx ON support_tickets (opened_by, created_at DESC);
@@ -1303,9 +1309,12 @@ CREATE TABLE support_messages (
   staff boolean NOT NULL,
   -- A note that only the team sees.
   internal boolean NOT NULL DEFAULT false,
+  -- Written to the company of the trip too, or by it. What the person wrote is never shown to the company.
+  company boolean NOT NULL DEFAULT false,
   body text NOT NULL CHECK (length(body) BETWEEN 1 AND 2000),
   created_at timestamptz NOT NULL DEFAULT now(),
-  CHECK (staff OR NOT internal)
+  CHECK (staff OR NOT internal),
+  CHECK (NOT (company AND internal))
 );
 CREATE INDEX support_messages_ticket_idx ON support_messages (ticket_id, created_at);
 CREATE TRIGGER append_only BEFORE UPDATE OR DELETE ON support_messages FOR EACH ROW EXECUTE FUNCTION forbid_change();
@@ -1755,7 +1764,7 @@ BEGIN
     RAISE EXCEPTION 'the earnings did not move with the customer' USING ERRCODE = 'check_violation';
   END IF;
   SELECT sum(customer_amount), sum(commission_amount), sum(held_amount), sum(platform_amount) INTO paid, fee, held, kept
-    FROM commissions WHERE booking_id = k.id;
+    FROM commissions WHERE booking_id = k.id AND entry <> 'COMPLAINT';
   IF NOT EXISTS (SELECT 1 FROM commissions WHERE booking_id = k.id AND entry = 'BOOKING' AND owner_id = first_company
                  AND customer_amount = k.fare_amount AND commission_amount = round(k.fare_amount * percent / 100, 2))
      OR EXISTS (SELECT 1 FROM commissions WHERE booking_id = k.id AND entry <> 'DIFFERENCE_SHARE' AND rule_id <> k.commission_rule_id)
@@ -1785,10 +1794,16 @@ BEGIN
   END IF;
   IF kept <> (CASE WHEN held = difference THEN 0 ELSE difference - to_first END)
      OR EXISTS (SELECT 1 FROM (SELECT owner_id, sum(provider_net) net, sum(cash_amount) cash FROM commissions
-                               WHERE booking_id = k.id AND owner_id IS NOT NULL GROUP BY 1) o
+                               WHERE booking_id = k.id AND owner_id IS NOT NULL AND entry <> 'COMPLAINT' GROUP BY 1) o
                 WHERE o.net <> (CASE WHEN o.owner_id = now_with THEN earns ELSE 0 END) + (CASE WHEN o.owner_id = first_company THEN to_first ELSE 0 END)
                    OR o.cash <> (CASE WHEN o.owner_id = now_with AND k.payment_method = 'CASH' THEN paid ELSE 0 END)) THEN
     RAISE EXCEPTION 'the money trail does not match the booking' USING ERRCODE = 'check_violation';
+  END IF;
+  -- What went back after a complaint: exactly those refunds, paid by the company that made the trip or by the platform.
+  IF (SELECT COALESCE(-sum(customer_amount), 0) FROM commissions WHERE booking_id = k.id AND entry = 'COMPLAINT')
+       <> (SELECT COALESCE(sum(r.amount), 0) FROM refunds r JOIN payments p ON p.id = r.payment_id WHERE p.booking_id = k.id AND r.reason = 'COMPLAINT')
+     OR EXISTS (SELECT 1 FROM commissions WHERE booking_id = k.id AND entry = 'COMPLAINT' AND owner_id <> now_with) THEN
+    RAISE EXCEPTION 'a complaint does not match its refund' USING ERRCODE = 'check_violation';
   END IF;
   RETURN NULL;
 END $$;

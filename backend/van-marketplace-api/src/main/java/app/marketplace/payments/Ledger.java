@@ -15,7 +15,7 @@ public class Ledger {
 
     public enum Account {
         PROVIDER_CLEARING, CUSTOMER_PREPAYMENT, OWNER_PAYABLE, PLATFORM_COMMISSION, PLATFORM_DIFFERENCE, DIFFERENCE_HELD, PASSENGER_REFUNDS,
-        GATEWAY_FEES, BANK, SERVICE_FEES
+        GATEWAY_FEES, BANK, SERVICE_FEES, COMPLAINT_COSTS
     }
 
     /** @param amount what the platform has or is owed is positive, what it owes or has earned is negative */

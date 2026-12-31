@@ -1923,6 +1923,14 @@ class TextsEn extends Texts {
       'Please wait until we have answered your other messages.';
 
   @override
+  String get refundComplaint => 'Decided after your complaint';
+
+  @override
+  String earnComplaints(String amount) {
+    return '$amount went back after a complaint';
+  }
+
+  @override
   String get fileOpen => 'Open full size';
 
   @override
@@ -3368,6 +3376,28 @@ class TextsEn extends Texts {
 
   @override
   String get boardMissedYes => 'Yes, this passenger did not come';
+
+  @override
+  String get askedTitle => 'Question about a complaint';
+
+  @override
+  String get askedTeam => 'Our team';
+
+  @override
+  String get askedYou => 'You';
+
+  @override
+  String get askedReply => 'What happened from your side?';
+
+  @override
+  String get askedHelp => 'Only our team reads this, not the passenger.';
+
+  @override
+  String get askedClosed =>
+      'This is decided. You have a notification if money goes back.';
+
+  @override
+  String get askedBooking => 'Booking';
 
   @override
   String get shareCar => 'Share your car';

@@ -21,7 +21,7 @@ class MoneyLine {
     required this.held,
     required this.id,
 
-    /// Part of the difference that the platform keeps
+    /// Part of the difference that the platform keeps, or below zero what it paid for a complaint
     required this.platform,
     this.additionalProperties = const {},
   });
@@ -62,7 +62,7 @@ class MoneyLine {
 
   final String id;
 
-  /// Part of the difference that the platform keeps
+  /// Part of the difference that the platform keeps, or below zero what it paid for a complaint
   final num platform;
 
   static const _knownKeys = <String>{
