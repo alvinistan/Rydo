@@ -149,6 +149,53 @@ class CashTest extends TravelSteps {
         assertThat(ledger("PLATFORM_COMMISSION", id) + ledger("PLATFORM_DIFFERENCE", id)).isEqualTo(-800);
     }
 
+    /** The driver says it on the trip. Then the company neither earns nor owes anything, and its payout does not wait. */
+    @Test
+    void whoDoesNotComePaysNothing() throws Exception {
+        var id = cash(priya, trip, 3);
+        var online = paid(person("PASSENGER"), trip, false, 5);
+        leavesIn(id, -1);
+        missed(trip, id, true).andExpect(jsonPath("$.code").value("TRIP_NOT_STARTED"));
+        as(driverOf(trip), post("/api/v1/driver/trips/" + trip + "/start")).andExpect(status().isOk());
+        missed(trip, id, true).andExpect(status().isOk());
+        assertThat(state(id)).isEqualTo("NO_SHOW");
+        take(trip, id, 4800).andExpect(jsonPath("$.code").value("NO_CASH"));
+        assertThatThrownBy(() -> insert(id, 4800)).hasMessageContaining("cash is collected on the trip");
+        // Until the end nothing about the money has changed.
+        assertThat(ledger("OWNER_PAYABLE", id)).isEqualTo(-4320);
+        as(driverOf(trip), post("/api/v1/driver/trips/" + trip + "/complete")).andExpect(status().isOk());
+        assertThat(state(id)).isEqualTo("NO_SHOW");
+        assertNothingEarned(id);
+        daily(owner);
+        as(admin, get("/api/v1/admin/cash")).andExpect(jsonPath("$[?(@.booking == '%s')]".formatted(reference(id)), hasSize(0)));
+        assertThat(jdbc.sql("SELECT earning_state(?::uuid, 0, now())").param(id).query(String.class).single()).isEqualTo("READY");
+        assertThat(state(online)).isEqualTo("COMPLETED");
+    }
+
+    /** The driver forgot it. The company can still say it after the trip, but not for a paid seat and not once cash was taken. */
+    @Test
+    void theCompanyCanSayItAfterTheTrip() throws Exception {
+        var jana = person("PASSENGER");
+        var to = trip(jana, LATER.plusSeconds(600), 4000, true, "Colombo", "Jaffna");
+        var moved = cash(priya, trip, 3);
+        var taken = cash(priya, trip, 4);
+        var online = paid(person("PASSENGER"), trip, false, 5);
+        as(owner, post("/api/v1/trips/" + trip + "/transfers").content("{\"toTripId\": \"%s\"}".formatted(to))).andExpect(status().isOk());
+        finish(moved);
+        assertThat(ledger("PLATFORM_DIFFERENCE", moved)).isEqualTo(-320);
+        take(to, taken, 100).andExpect(status().isOk());
+        missed(to, taken, false, jana).andExpect(jsonPath("$.code").value("CASH_WAS_TAKEN"));
+        missed(to, online, false, jana).andExpect(jsonPath("$.code").value("TRIP_NOT_STARTED"));
+        missed(to, moved, false, owner).andExpect(status().isNotFound());
+        missed(to, moved, true).andExpect(jsonPath("$.code").value("TRIP_NOT_STARTED"));
+        missed(to, moved, false, jana).andExpect(status().isOk());
+        missed(to, moved, false, jana).andExpect(status().isOk());
+        assertNothingEarned(moved);
+        assertThat(ledger("PLATFORM_DIFFERENCE", moved)).isZero();
+        assertThatThrownBy(() -> jdbc.sql("UPDATE bookings SET status = 'CONFIRMED' WHERE id = ?::uuid").param(moved).update()).hasMessageContaining("only during the trip");
+        as(jana, get("/api/v1/trips/" + to + "/passengers")).andExpect(jsonPath("$[?(@.missed == true)].companyGets").value(0));
+    }
+
     @Test
     void whoCancelsPaysNothing() throws Exception {
         var id = cash(priya, trip, 3);
@@ -232,6 +279,14 @@ class CashTest extends TravelSteps {
 
     private ResultActions take(String trip, String id, int amount) throws Exception {
         return as(driverOf(trip), post("/api/v1/driver/trips/" + trip + "/cash").content(body(UUID.randomUUID(), id, String.valueOf(amount))));
+    }
+
+    private ResultActions missed(String trip, String id, boolean driver) throws Exception {
+        return missed(trip, id, driver, driverOf(trip));
+    }
+
+    private ResultActions missed(String trip, String id, boolean driver, Person person) throws Exception {
+        return as(person, post("/api/v1/" + (driver ? "driver/" : "") + "trips/" + trip + "/missed").content("{\"booking\": \"%s\"}".formatted(reference(id))));
     }
 
     private String body(UUID key, String id, String amount) {

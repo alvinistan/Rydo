@@ -289,7 +289,15 @@ public class Bookings {
                 history.record(StatusHistory.Kind.BOOKING, id, Status.CONFIRMED.name(), Status.COMPLETED.name(), CurrentUser.id(), "Trip finished");
             }
         }
+        if (event.driven()) {
+            ids.stream().map(id -> find(id, "").orElseThrow()).filter(row -> row.status() == Status.NO_SHOW && row.cash())
+                    .forEach(row -> dropCash(row, trips.summaries(List.of(row.tripId())).get(row.tripId())));
+        }
         events.publishEvent(new BookingsFinished(ids));
+    }
+
+    private void dropCash(Row row, TripSales.Summary trip) {
+        events.publishEvent(new CashDropped(row.id(), trip.ownerId(), row.fareAmount(), row.commissionRuleId()));
     }
 
     /** What the passenger gets back now, or null when the trip has left. */
@@ -352,10 +360,10 @@ public class Bookings {
                     var move = arrival == null ? null : views.get(row.id());
                     var seatCount = BigDecimal.valueOf(person.seatNo() == null ? 1 : people.get(row.id()).size());
                     var paid = person.seatNo() == null ? row.fareAmount() : person.seatFare();
-                    var gets = arrival == null ? paid.subtract(pricing.share(paid, row.commissionRuleId())) : arrival.divide(seatCount, 2, RoundingMode.HALF_UP);
+                    var gets = row.cash() && row.status() == Status.NO_SHOW ? BigDecimal.ZERO : arrival == null ? paid.subtract(pricing.share(paid, row.commissionRuleId())) : arrival.divide(seatCount, 2, RoundingMode.HALF_UP);
                     return Map.entry(person.seatNo() == null ? 0 : person.seatNo(), new TripPassenger(
                             row.reference(), person.label(), row.passengerCount() == null ? 1 : row.passengerCount(), person.fullName(), person.phone(),
-                            stop(trip, row.pickupStopId()), stop(trip, row.dropoffStopId()), arrival == null ? paid : null, row.cash(), gets,
+                            stop(trip, row.pickupStopId()), stop(trip, row.dropoffStopId()), arrival == null ? paid : null, row.cash(), row.status() == Status.NO_SHOW, gets,
                             move == null ? null : move.answer(), move == null ? null : move.answerBy()));
                 }))
                 .sorted(Map.Entry.comparingByKey()).map(Map.Entry::getValue).toList();
@@ -434,10 +442,7 @@ public class Bookings {
      */
     @Transactional(readOnly = true)
     public CashTrip cashOnTrip(UUID tripId, boolean driver) {
-        var trip = trips.summaries(List.of(tripId)).get(tripId);
-        if (trip == null || !(driver ? trips.drives(tripId, CurrentUser.id()) : trip.ownerId().equals(owners.current().id()))) {
-            throw new ApiException(HttpStatus.NOT_FOUND, "TRIP_NOT_FOUND", "There is no such trip.");
-        }
+        var trip = tripOf(tripId, driver);
         var rows = jdbc.sql(SELECT + "WHERE b.trip_id = ? AND b.payment_method = 'CASH' AND b.status IN ('CONFIRMED','COMPLETED') ORDER BY b.created_at").param(tripId)
                 .query(Row.class).list();
         var people = people(rows.stream().map(Row::id).toList());
@@ -446,6 +451,85 @@ public class Bookings {
             return new CashPassenger(row.id(), row.reference(), row.passengerId(), group.getFirst().fullName(),
                     group.stream().map(Person::label).filter(Objects::nonNull).collect(Collectors.joining(", ")));
         }).toList());
+    }
+
+    /**
+     * A booking at the door of the van.
+     *
+     * @param seats the name of the seat of each passenger. A whole van has none
+     */
+    public record AtTheDoor(UUID bookingId, String reference, boolean cash, boolean missed, Map<UUID, String> seats) {}
+
+    /** @param open whether passengers can board now */
+    public record Door(boolean open, List<AtTheDoor> bookings) {}
+
+    /** @param driver whether the person who is logged in must be the driver of the trip, and not its company */
+    @Transactional(readOnly = true)
+    public Door door(UUID tripId, boolean driver) {
+        var trip = tripOf(tripId, driver);
+        var rows = jdbc.sql(SELECT + "WHERE b.trip_id = ? AND b.status IN ('CONFIRMED','COMPLETED','NO_SHOW') ORDER BY b.created_at").param(tripId).query(Row.class).list();
+        var people = people(rows.stream().map(Row::id).toList());
+        return new Door(trip.status().equals("IN_PROGRESS"), rows.stream().map(row -> new AtTheDoor(
+                row.id(), row.reference(), row.cash(), row.status() == Status.NO_SHOW,
+                people.get(row.id()).stream().filter(person -> person.label() != null).collect(Collectors.toMap(Person::id, Person::label)))).toList());
+    }
+
+    /** Lets this booking wait at the door of an own trip of the driver, and takes back that nobody came. False when it travels elsewhere or not at all. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public boolean comes(UUID tripId, UUID bookingId) {
+        onTheRoad(tripId);
+        var row = lock(bookingId);
+        if (!row.tripId().equals(tripId) || row.status() != Status.CONFIRMED && row.status() != Status.NO_SHOW) {
+            return false;
+        }
+        if (row.status() == Status.NO_SHOW) {
+            change(row, Status.CONFIRMED, "The passenger came after all");
+        }
+        return true;
+    }
+
+    /** Nobody of this booking came. The company can still say so after the trip when the passenger wanted to pay the driver. */
+    public void missed(UUID tripId, String reference, boolean driver) {
+        var trip = tripOf(tripId, driver);
+        var running = trips.onTheRoad(tripId);
+        var row = lock(onTrip(tripId, reference));
+        if (row.status() == Status.NO_SHOW) {
+            return;
+        }
+        var late = !driver && row.cash() && row.status() == Status.COMPLETED;
+        if (!late && !running) {
+            throw new ApiException(HttpStatus.CONFLICT, "TRIP_NOT_STARTED", "This is possible only during the trip.");
+        }
+        events.publishEvent(new BookingMissed(row.id(), row.reference(), row.passengerId(), trip, row.cash()));
+        change(row, Status.NO_SHOW, "The passenger did not come");
+        if (late) {
+            dropCash(row, trip);
+        }
+    }
+
+    private void onTheRoad(UUID tripId) {
+        if (!trips.onTheRoad(tripId)) {
+            throw new ApiException(HttpStatus.CONFLICT, "TRIP_NOT_STARTED", "This is possible only during the trip.");
+        }
+    }
+
+    private UUID onTrip(UUID tripId, String reference) {
+        return jdbc.sql("SELECT id FROM bookings WHERE trip_id = ? AND reference = upper(?) AND status IN ('CONFIRMED','COMPLETED','NO_SHOW')").params(tripId, reference.strip())
+                .query(UUID.class).optional().orElseThrow(Bookings::notFound);
+    }
+
+    private void change(Row row, Status to, String reason) {
+        jdbc.sql("UPDATE bookings SET status = ?, updated_at = now() WHERE id = ?").params(to.name(), row.id()).update();
+        history.record(StatusHistory.Kind.BOOKING, row.id(), row.status().name(), to.name(), CurrentUser.id(), reason);
+    }
+
+    /** The trip, for its driver or its company. */
+    private TripSales.Summary tripOf(UUID tripId, boolean driver) {
+        var trip = trips.summaries(List.of(tripId)).get(tripId);
+        if (trip == null || !(driver ? trips.drives(tripId, CurrentUser.id()) : trip.ownerId().equals(owners.current().id()))) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "TRIP_NOT_FOUND", "There is no such trip.");
+        }
+        return trip;
     }
 
     /** A whole van that somebody has booked. */

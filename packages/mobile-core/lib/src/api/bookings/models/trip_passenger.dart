@@ -20,6 +20,9 @@ class TripPassenger {
     this.fare,
     required this.fullName,
 
+    /// Nobody of this booking came
+    required this.missed,
+
     /// The answer of a passenger who was moved here
     this.moved,
     required this.people,
@@ -41,6 +44,7 @@ class TripPassenger {
     dropoff: BookingStop.fromJson(json["dropoff"] as Map<String, Object?>),
     fare: json.containsKey("fare") ? json["fare"] as num : null,
     fullName: json["fullName"] as String,
+    missed: json["missed"] as bool,
     moved: json.containsKey("moved")
         ? TripPassengerMoved.fromJson(json["moved"])
         : null,
@@ -72,6 +76,9 @@ class TripPassenger {
 
   final String fullName;
 
+  /// Nobody of this booking came
+  final bool missed;
+
   /// The answer of a passenger who was moved here
   final TripPassengerMoved? moved;
 
@@ -92,6 +99,7 @@ class TripPassenger {
     "dropoff",
     "fare",
     "fullName",
+    "missed",
     "moved",
     "people",
     "phone",
@@ -112,6 +120,7 @@ class TripPassenger {
     "dropoff": this.dropoff.toJson(),
     if (this.fare != null) "fare": this.fare,
     "fullName": this.fullName,
+    "missed": this.missed,
     if (this.moved != null) "moved": this.moved?.toJson(),
     "people": this.people,
     if (this.phone != null) "phone": this.phone,

@@ -2,6 +2,7 @@ package app.marketplace.notifications;
 
 import app.marketplace.bookings.BookingCancelled;
 import app.marketplace.bookings.BookingConfirmed;
+import app.marketplace.bookings.BookingMissed;
 import app.marketplace.bookings.BookingMoved;
 import app.marketplace.carsharing.CarBookingConfirmed;
 import app.marketplace.carsharing.CarOfferMoved;
@@ -124,6 +125,11 @@ class CompanyMessages {
             "ta", "%s முன்பதிவு %3$s-க்கு LKR %2$s பணமாகப் பெற்றது. ரசீது %4$s. இன்னும் செலுத்த வேண்டியது: LKR %5$s.",
             "si", "%s වෙන්කිරීම %3$s සඳහා LKR %2$s මුදලින් ලැබුණා. රිසිට්පත %4$s. තව ගෙවිය යුතු: LKR %5$s.");
 
+    private static final Map<String, String> MISSED = Map.of(
+            "en", "%s recorded that you did not come: %s, %s. Booking %s. If that is wrong, tell the driver or the company now.",
+            "ta", "நீங்கள் வரவில்லை என %s பதிவு செய்துள்ளது: %s, %s. முன்பதிவு %s. இது தவறென்றால் ஓட்டுநரிடம் அல்லது நிறுவனத்திடம் உடனே கூறவும்.",
+            "si", "ඔබ නොපැමිණි බව %s සටහන් කළා: %s, %s. වෙන්කිරීම %s. මෙය වැරදි නම් රියදුරුට හෝ සමාගමට දැන්ම කියන්න.");
+
     private static final Map<String, String> CHARGE_ASKED = Map.of(
             "en", "%s asks for LKR %s extra for booking %s. You pay it only if you approve it under My trips.",
             "ta", "முன்பதிவு %3$s க்கு %1$s கூடுதலாக LKR %2$s கேட்கிறது. எனது பயணங்களில் நீங்கள் ஏற்றால் மட்டுமே செலுத்துவீர்கள்.",
@@ -219,6 +225,12 @@ class CompanyMessages {
     void on(CashCollected event) {
         accounts.find(event.passengerUserId()).ifPresent(user -> send(user.phone(), CASH_TAKEN.get(user.locale()).formatted(
                 event.company(), money(event.amount()), event.bookingReference(), event.receipt(), money(event.outstanding()))));
+    }
+
+    @TransactionalEventListener
+    void on(BookingMissed event) {
+        accounts.find(event.passengerUserId()).ifPresent(user -> send(user.phone(), MISSED.get(user.locale()).formatted(
+                event.trip().company(), event.trip().route(user.locale()), DAY_AND_TIME.format(event.trip().departsAt().atZone(zone)), event.reference())));
     }
 
     private static String money(BigDecimal amount) {

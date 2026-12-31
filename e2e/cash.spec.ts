@@ -43,14 +43,40 @@ test("a passenger pays the driver, and the commission comes from the next payout
   await expectToFitAPhone(passenger, PASSENGER, [mine, `${mine}/cancel`]);
   await passenger.goto(PASSENGER + mine);
 
-  // The company records what its driver could not
   const booking = query(`SELECT reference FROM bookings WHERE trip_id = '${trip.id}'`);
+
+  // Somebody else books with cash and will not come
+  const absent = await visitor(browser);
+  await absent.goto(`${PASSENGER}/my-trips`);
+  await expect(absent.getByRole("heading", { name: "What is your mobile number?" })).toBeVisible();
+  await loginWithSms(absent);
+  await absent.goto(`${PASSENGER}/trips/${trip.id}/book?seats=5`);
+  await absent.getByLabel("Full name").fill("Absent Person");
+  await absent.getByRole("button", { name: "Continue to payment" }).click();
+  await absent.getByRole("radio", { name: "Cash to the driver" }).check();
+  await absent.getByRole("checkbox", { name: "I understand that my van may change" }).check();
+  await absent.getByRole("button", { name: "Book my seats" }).click();
+  await expect(absent.getByRole("heading", { name: "Bring LKR 4,800 in cash" })).toBeVisible();
+
+  // The company records what its driver could not
   await owner.goto(`${OWNER}/trips/${trip.id}`);
-  await expect(owner.getByText("Pays cash", { exact: true })).toBeVisible();
+  await expect(owner.getByText("Pays cash", { exact: true })).toHaveCount(2);
   await expect(owner.getByText("You can record cash when the trip has started.")).toBeVisible();
   query(`UPDATE trips SET departs_at = now(), arrives_at = now() + interval '8 hours', occupied = tstzrange(now(), now() + interval '9 hours') WHERE id = '${trip.id}'`);
   await owner.reload();
   await owner.getByRole("button", { name: "Start this trip" }).click();
+  query(`UPDATE tickets SET status = 'BOARDED', boarded_at = now() WHERE booking_id = (SELECT id FROM bookings WHERE reference = '${booking}')`);
+  await owner.reload();
+  await expect(owner.getByRole("row", { name: /Paying Person/ }).first()).toContainText("On board");
+  await owner.getByLabel("Passenger", { exact: true }).selectOption({ label: await owner.getByRole("option", { name: /Absent Person/ }).innerText() });
+  await owner.getByRole("button", { name: "Did not come" }).click();
+  await expect(owner.getByText("The passenger gets a message.", { exact: false })).toBeVisible();
+  await shot(owner, "cash-missed");
+  await owner.getByRole("button", { name: "Yes, this passenger did not come" }).click();
+  await expect(owner.getByRole("row", { name: /Absent Person/ })).toHaveCount(1);
+  await expect(owner.getByRole("row", { name: /Absent Person/ })).toContainText("Did not come");
+  await absent.goto(`${PASSENGER}/my-trips`);
+  await expect(absent.getByText("Did not travel")).toBeVisible();
   const received = owner.getByLabel("Amount you received, LKR");
   await received.fill("5000");
   await owner.getByRole("button", { name: "Record cash" }).click();

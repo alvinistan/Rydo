@@ -15,6 +15,13 @@ export function TripPassengers({ trip }: { trip: string }) {
     refetchInterval: 30_000,
     retry: false,
   });
+  const { data: boarding } = useQuery({
+    queryKey: ["trips", trip, "boarding"],
+    queryFn: async ({ signal }) => (await api.GET("/api/v1/trips/{id}/boarding", { params: { path: { id: trip } }, signal })).data,
+    refetchInterval: 30_000,
+    retry: false,
+  });
+  const aboard = new Set(boarding?.seats.filter((seat) => seat.boardedAt).map((seat) => `${seat.booking} ${seat.seat ?? ""}`));
   if (!data) return <Waiting part error={error} retry={refetch} own={tripErrors} />;
   if (data.length === 0) return null;
   return (
@@ -27,6 +34,8 @@ export function TripPassengers({ trip }: { trip: string }) {
             person.seat ?? t("hirePeople", { count: person.people }),
             <span key="name" className="flex flex-wrap items-center gap-2">
               {person.fullName}
+              {person.missed && <Pill tone="bad">{t("boardMissed")}</Pill>}
+              {aboard.has(`${person.booking} ${person.seat ?? ""}`) && <Pill tone="good">{t("boardAboard")}</Pill>}
               {person.cash && <Pill tone="plain">{t("cashPill")}</Pill>}
               {person.moved && <Pill tone="plain">{t("moveMovedHere")}</Pill>}
               {person.moved === "WAITING" && person.answerBy && <AnswerPill answer={person.moved} until={person.answerBy} />}

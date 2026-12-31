@@ -427,5 +427,6 @@
   "cashTaken": "Taken by",
   "cashRecord": "Record cash",
   "cashRecordHelp": "Your driver records cash in the driver app. Record it here only if that was not possible.",
-  "cashShort": "If the commission is more than the card money, the rest is taken from your next payout."
+  "cashShort": "If the commission is more than the card money, the rest is taken from your next payout.",
+  "boardMissedYes": "Yes, this passenger did not come"
 }

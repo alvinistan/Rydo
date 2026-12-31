@@ -43,6 +43,8 @@ String errorText(Texts texts, Object error) {
     'CASH_NOT_ALLOWED' => texts.errorCashOff,
     'TOO_MANY_CASH' => texts.errorCashMany,
     'TRIP_NOT_STARTED' => texts.cashLater,
+    'ALREADY_ON_BOARD' => texts.errorOnBoard,
+    'CASH_WAS_TAKEN' => texts.errorCashTaken,
     'CASH_TOO_MUCH' => texts.errorCashMuch,
     'TOO_EARLY_TO_START' => texts.errorGoEarly,
     'TOO_EARLY_TO_FINISH' => texts.errorGoFinishEarly,

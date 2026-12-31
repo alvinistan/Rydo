@@ -382,6 +382,85 @@
         "required" : [ "bankName", "company", "id", "lastDigits", "sentAt", "status" ],
         "type" : "object"
       },
+      "Boarding" : {
+        "properties" : {
+          "open" : {
+            "description" : "Whether passengers can board now",
+            "type" : "boolean"
+          },
+          "seats" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BoardingSeat"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "open", "seats" ],
+        "type" : "object"
+      },
+      "BoardingAnswer" : {
+        "properties" : {
+          "boarding" : {
+            "$ref" : "#/components/schemas/Boarding"
+          },
+          "result" : {
+            "enum" : [ "BOARDED", "ALREADY_BOARDED", "WRONG_TRIP", "CANCELLED", "UNKNOWN", "UNDONE" ],
+            "type" : "string"
+          },
+          "seat" : {
+            "$ref" : "#/components/schemas/BoardingSeat",
+            "description" : "Only for a ticket of this trip"
+          }
+        },
+        "required" : [ "boarding", "result" ],
+        "type" : "object"
+      },
+      "BoardingInput" : {
+        "properties" : {
+          "method" : {
+            "description" : "The camera, the number typed in, or a tap in the list",
+            "enum" : [ "SCAN", "NUMBER", "LIST" ],
+            "type" : "string"
+          },
+          "ticket" : {
+            "description" : "The text of the QR code, or the number of the ticket",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "method", "ticket" ],
+        "type" : "object"
+      },
+      "BoardingSeat" : {
+        "properties" : {
+          "boardedAt" : {
+            "description" : "Empty until this ticket boards",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "booking" : {
+            "type" : "string"
+          },
+          "cash" : {
+            "description" : "The passenger pays the driver",
+            "type" : "boolean"
+          },
+          "missed" : {
+            "description" : "The driver or the company recorded that nobody came",
+            "type" : "boolean"
+          },
+          "seat" : {
+            "description" : "Empty for a whole van",
+            "type" : "string"
+          },
+          "ticket" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "booking", "cash", "missed", "ticket" ],
+        "type" : "object"
+      },
       "Booking" : {
         "properties" : {
           "arrivesAt" : {
@@ -3444,6 +3523,17 @@
         "required" : [ "fullName", "locale" ],
         "type" : "object"
       },
+      "MissedInput" : {
+        "properties" : {
+          "booking" : {
+            "maxLength" : 40,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "booking" ],
+        "type" : "object"
+      },
       "MissingCash" : {
         "description" : "Cash of a finished trip that nobody has recorded",
         "properties" : {
@@ -5369,6 +5459,10 @@
           "fullName" : {
             "type" : "string"
           },
+          "missed" : {
+            "description" : "Nobody of this booking came",
+            "type" : "boolean"
+          },
           "moved" : {
             "description" : "The answer of a passenger who was moved here",
             "enum" : [ "WAITING", "ACCEPTED", "OTHER_TRIP", "REFUSED", "NONE" ],
@@ -5389,7 +5483,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "booking", "cash", "companyGets", "dropoff", "fullName", "people", "pickup" ],
+        "required" : [ "booking", "cash", "companyGets", "dropoff", "fullName", "missed", "people", "pickup" ],
         "type" : "object"
       },
       "TripSeat" : {
@@ -10649,6 +10743,105 @@
         "tags" : [ "Trips of a driver" ]
       }
     },
+    "/api/v1/driver/trips/{id}/boarding" : {
+      "get" : {
+        "operationId" : "getDriverBoarding",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Boarding"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Who is on board of an own trip of the driver",
+        "tags" : [ "Tickets" ]
+      },
+      "post" : {
+        "operationId" : "boardTicket",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BoardingInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BoardingAnswer"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Check a ticket at the door. A good one boards once, and every check is kept",
+        "tags" : [ "Tickets" ]
+      }
+    },
+    "/api/v1/driver/trips/{id}/boarding/{ticket}" : {
+      "delete" : {
+        "operationId" : "undoBoarding",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "ticket",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Boarding"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Take back a boarding by mistake, until the trip ends",
+        "tags" : [ "Tickets" ]
+      }
+    },
     "/api/v1/driver/trips/{id}/cash" : {
       "get" : {
         "operationId" : "getDriverTripCash",
@@ -10739,6 +10932,44 @@
         },
         "summary" : "Finish the trip. The company can then be paid for it",
         "tags" : [ "Trips of a driver" ]
+      }
+    },
+    "/api/v1/driver/trips/{id}/missed" : {
+      "post" : {
+        "operationId" : "markDriverMissed",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MissedInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Boarding"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Nobody of this booking came. A ticket that is scanned later takes it back",
+        "tags" : [ "Tickets" ]
       }
     },
     "/api/v1/driver/trips/{id}/passengers" : {
@@ -12395,6 +12626,34 @@
         "tags" : [ "Trips" ]
       }
     },
+    "/api/v1/trips/{id}/boarding" : {
+      "get" : {
+        "operationId" : "getTripBoarding",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Boarding"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Who is on board of a trip of the own company",
+        "tags" : [ "Tickets" ]
+      }
+    },
     "/api/v1/trips/{id}/cancel" : {
       "post" : {
         "operationId" : "cancelTrip",
@@ -12523,6 +12782,44 @@
         },
         "summary" : "Finish a trip instead of its driver. The company can then be paid for it",
         "tags" : [ "Trips" ]
+      }
+    },
+    "/api/v1/trips/{id}/missed" : {
+      "post" : {
+        "operationId" : "markTripMissed",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MissedInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Boarding"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Nobody of this booking came. After the trip only for a passenger who wanted to pay the driver",
+        "tags" : [ "Tickets" ]
       }
     },
     "/api/v1/trips/{id}/offer" : {
