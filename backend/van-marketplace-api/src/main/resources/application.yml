@@ -105,6 +105,10 @@ marketplace:
     # PENDING: no payment gateway is connected. none, or sandbox for tests: nothing is charged, and the passenger
     # decides on a test page whether the payment works. Production refuses to start with it.
     provider: ${PAYMENT_PROVIDER:none}
+  tracking:
+    # How often the phone of a driver sends its place during a trip, and how long the server keeps the points.
+    every-seconds: ${TRACKING_SECONDS:10}
+    keep-days: ${TRACKING_KEEP_DAYS:30}
   scheduled-services:
     # How many days ahead the trips of daily services go on sale.
     days-ahead: ${SERVICE_DAYS_AHEAD:30}
@@ -119,4 +123,6 @@ marketplace:
   languages: [en, ta, si]
   currency: LKR
   time-zone: Asia/Colombo
+  # The passenger website, for links that people send to each other.
+  website: ${WEBSITE_URL:http://localhost:5173}
   allowed-origins: ${ALLOWED_ORIGINS:http://localhost:5173,http://localhost:5174,http://localhost:5175}

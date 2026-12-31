@@ -7,3 +7,5 @@ export { MessagePage } from "./message-page";
 export { Status } from "./status";
 export { Panel } from "./panel";
 export { Pill, type PillTone } from "./pill";
+export { type MapStop, passed, RouteMap } from "./route-map";
+export { project } from "./sri-lanka";

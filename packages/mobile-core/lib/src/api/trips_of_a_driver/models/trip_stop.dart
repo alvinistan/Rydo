@@ -8,6 +8,8 @@ class TripStop {
     required this.at,
     required this.id,
     required this.kind,
+    required this.latitude,
+    required this.longitude,
     required this.place,
     this.additionalProperties = const {},
   });
@@ -16,6 +18,8 @@ class TripStop {
     at: DateTime.parse(json["at"] as String).toUtc(),
     id: json["id"] as String,
     kind: TripStopKind.fromJson(json["kind"]),
+    latitude: json["latitude"] as num,
+    longitude: json["longitude"] as num,
     place: PlaceName.fromJson(json["place"] as Map<String, Object?>),
     additionalProperties: {
       for (final entry in json.entries)
@@ -29,9 +33,20 @@ class TripStop {
 
   final TripStopKind kind;
 
+  final num latitude;
+
+  final num longitude;
+
   final PlaceName place;
 
-  static const _knownKeys = <String>{"at", "id", "kind", "place"};
+  static const _knownKeys = <String>{
+    "at",
+    "id",
+    "kind",
+    "latitude",
+    "longitude",
+    "place",
+  };
 
   final Map<String, Object?> additionalProperties;
 
@@ -41,6 +56,8 @@ class TripStop {
     "at": this.at.toUtc().toIso8601String(),
     "id": this.id,
     "kind": this.kind.toJson(),
+    "latitude": this.latitude,
+    "longitude": this.longitude,
     "place": this.place.toJson(),
   };
 }

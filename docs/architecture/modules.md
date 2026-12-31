@@ -28,7 +28,7 @@ A module may call only the modules in its "May call" column. "Stores ids of" is 
 | `settlements` | Money | Payout statements, bank transfers to owners and reconciliation | settlements, payouts, payout_files, payout_runs | users, owners, payments, refunds, commissions, businessrules, carsharing |  |
 | `carsharing` | Car Sharing | The whole Car Sharing service: approvals, trips, offers, seats, bookings, money lines, tracking, reviews and safety | cs_approvals, cs_openings, cs_owner_profiles, cs_vehicle_approvals, cs_check_history, cs_model_requests, cs_trip_plans, cs_trips, cs_trip_stops, cs_offers, cs_offer_steps, cs_bookings, cs_trip_seats, cs_booking_passengers, cs_tickets, cs_money_lines, cs_locations, cs_share_links, cs_emergency_contacts, cs_sos_alerts, cs_reports, cs_blocks, cs_reviews, cs_status_history | users, owners, drivers, vehicles, vehiclecatalog, businessrules, locations, routes, payments, pricing, refunds |  |
 | `tickets` | Travel | QR tickets and boarding | tickets, ticket_scans | users, bookings, trips |  |
-| `tracking` | Travel | Live location and WebSocket feed | driver_locations | trips |  |
+| `tracking` | Travel | Live location of vans on the road, and links for family and friends | driver_locations, trip_shares | locations, trips, bookings |  |
 | `reviews` | Travel | Ratings and moderation | reviews | users, owners, bookings |  |
 | `support` | Travel | Tickets, disputes, emergencies | support_tickets, support_messages | users, trips, bookings |  |
 | `notifications` | Platform | Templates, delivery, in-app inbox. Uses other modules only for their event types | notifications, notification_templates | users, owners, drivers, vehicleverification, trips, bookings, privatehire, payments, refunds, settlements, carsharing |  |

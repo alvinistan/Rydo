@@ -3505,6 +3505,63 @@
         "required" : [ "airConditioned", "commissionPercent", "drivers", "givesWay", "id", "registrationNumber", "seats", "title" ],
         "type" : "object"
       },
+      "LocationAnswer" : {
+        "properties" : {
+          "nextInSeconds" : {
+            "description" : "When to send the next points",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "nextInSeconds" ],
+        "type" : "object"
+      },
+      "LocationInput" : {
+        "properties" : {
+          "points" : {
+            "description" : "Also the points that could not be sent earlier",
+            "items" : {
+              "$ref" : "#/components/schemas/LocationPoint"
+            },
+            "maxItems" : 200,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "points" ],
+        "type" : "object"
+      },
+      "LocationPoint" : {
+        "description" : "Its age and not its time, because the clock of a phone can be wrong",
+        "properties" : {
+          "accuracyM" : {
+            "description" : "In metres",
+            "format" : "float",
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "ageMs" : {
+            "format" : "int32",
+            "maximum" : 86400000,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "latitude" : {
+            "format" : "double",
+            "maximum" : 90,
+            "minimum" : -90,
+            "type" : "number"
+          },
+          "longitude" : {
+            "format" : "double",
+            "maximum" : 180,
+            "minimum" : -180,
+            "type" : "number"
+          }
+        },
+        "required" : [ "ageMs", "latitude", "longitude" ],
+        "type" : "object"
+      },
       "LoginCodeCheck" : {
         "properties" : {
           "code" : {
@@ -5022,6 +5079,18 @@
         "required" : [ "id", "owner", "registrationNumber", "status", "submittedAt", "title" ],
         "type" : "object"
       },
+      "SharedTripInput" : {
+        "properties" : {
+          "token" : {
+            "description" : "From the link",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "token" ],
+        "type" : "object"
+      },
       "StaffLoginRequest" : {
         "properties" : {
           "code" : {
@@ -5102,6 +5171,117 @@
           }
         },
         "required" : [ "qr", "reference", "status" ],
+        "type" : "object"
+      },
+      "Tracking" : {
+        "properties" : {
+          "company" : {
+            "type" : "string"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "driver" : {
+            "type" : "string"
+          },
+          "dropoff" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "now" : {
+            "$ref" : "#/components/schemas/TrackingNow"
+          },
+          "registrationNumber" : {
+            "type" : "string"
+          },
+          "stops" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TrackingStop"
+            },
+            "type" : "array"
+          },
+          "ticket" : {
+            "description" : "Send this as the first message to /api/v1/live. Valid for one minute",
+            "type" : "string"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "vehicle" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "company", "departsAt", "dropoff", "from", "now", "registrationNumber", "stops", "ticket", "to", "vehicle" ],
+        "type" : "object"
+      },
+      "TrackingNow" : {
+        "description" : "What changes on the road. The live connection sends the same",
+        "properties" : {
+          "arrivesAt" : {
+            "description" : "At the drop-off, by the timetable and how late the van is",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "lateMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "position" : {
+            "$ref" : "#/components/schemas/TrackingPosition",
+            "description" : "Only on the road, after the first point of the driver"
+          },
+          "state" : {
+            "enum" : [ "WAITING", "ON_THE_ROAD", "ENDED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "state" ],
+        "type" : "object"
+      },
+      "TrackingPosition" : {
+        "properties" : {
+          "accuracyM" : {
+            "format" : "float",
+            "type" : "number"
+          },
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "latitude" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "longitude" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "required" : [ "at", "latitude", "longitude" ],
+        "type" : "object"
+      },
+      "TrackingStop" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "latitude" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "longitude" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "place" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          }
+        },
+        "required" : [ "at", "latitude", "longitude", "place" ],
         "type" : "object"
       },
       "Trip" : {
@@ -5614,6 +5794,15 @@
         "required" : [ "column", "label", "ladies", "row", "seatNo", "state" ],
         "type" : "object"
       },
+      "TripShare" : {
+        "properties" : {
+          "link" : {
+            "description" : "Empty when the trip is not shared",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "TripStop" : {
         "properties" : {
           "at" : {
@@ -5628,11 +5817,19 @@
             "enum" : [ "PICKUP", "DROPOFF" ],
             "type" : "string"
           },
+          "latitude" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "longitude" : {
+            "format" : "double",
+            "type" : "number"
+          },
           "place" : {
             "$ref" : "#/components/schemas/PlaceName"
           }
         },
-        "required" : [ "at", "id", "kind", "place" ],
+        "required" : [ "at", "id", "kind", "latitude", "longitude", "place" ],
         "type" : "object"
       },
       "TripStopInput" : {
@@ -9351,6 +9548,79 @@
         "tags" : [ "Refunds" ]
       }
     },
+    "/api/v1/bookings/{id}/share" : {
+      "delete" : {
+        "operationId" : "stopTripShare",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Stop the link at once",
+        "tags" : [ "Tracking" ]
+      },
+      "get" : {
+        "operationId" : "getTripShare",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TripShare"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The link for family and friends, if there is one",
+        "tags" : [ "Tracking" ]
+      },
+      "post" : {
+        "operationId" : "startTripShare",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TripShare"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Make a link with which anybody can follow the van until the trip ends",
+        "tags" : [ "Tracking" ]
+      }
+    },
     "/api/v1/bookings/{id}/tickets" : {
       "get" : {
         "operationId" : "listTickets",
@@ -9380,6 +9650,34 @@
         },
         "summary" : "The tickets of an own booking",
         "tags" : [ "Tickets" ]
+      }
+    },
+    "/api/v1/bookings/{id}/tracking" : {
+      "get" : {
+        "operationId" : "getTracking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Tracking"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Where the van of an own booking is",
+        "tags" : [ "Tracking" ]
       }
     },
     "/api/v1/car-sharing/bookings" : {
@@ -11102,6 +11400,44 @@
         "tags" : [ "Trips of a driver" ]
       }
     },
+    "/api/v1/driver/trips/{id}/location" : {
+      "post" : {
+        "operationId" : "sendLocation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LocationInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LocationAnswer"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Where the van is. Only from the driver, and only while the trip is on the road",
+        "tags" : [ "Tracking" ]
+      }
+    },
     "/api/v1/driver/trips/{id}/missed" : {
       "post" : {
         "operationId" : "markDriverMissed",
@@ -12505,6 +12841,35 @@
         },
         "summary" : "Put the days on sale again",
         "tags" : [ "Daily services" ]
+      }
+    },
+    "/api/v1/tracking/shared" : {
+      "post" : {
+        "operationId" : "getSharedTrip",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SharedTripInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Tracking"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Follow a van with a link, without a login. Says nothing about the passenger",
+        "tags" : [ "Tracking" ]
       }
     },
     "/api/v1/trips" : {

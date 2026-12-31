@@ -917,6 +917,77 @@
   "boardNoneLeft": "Everybody is on board.",
   "errorOnBoard": "Somebody of this booking is already on board.",
   "errorCashTaken": "Cash was already taken from this passenger.",
+  "trackShow": "Follow the van",
+  "trackTitle": "Your van is on the way",
+  "trackWaiting": "The trip has not started yet. The van appears here when the driver starts it.",
+  "trackNoPlace": "The trip has started. We are waiting for the location of the van.",
+  "trackEnded": "This trip has ended.",
+  "trackSeconds": "Updated {seconds} seconds ago",
+  "@trackSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "trackMinutes": "Updated {minutes} minutes ago",
+  "@trackMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "trackArrives": "Arrives in {place}",
+  "@trackArrives": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "trackLate": "{minutes} min late",
+  "@trackLate": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "trackOnTime": "On time",
+  "trackEstimate": "An estimate from the timetable and where the van is now. The line is not the exact road.",
+  "trackMap": "Map of the route from {from} to {to}",
+  "@trackMap": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "shareFamily": "Share my trip with family",
+  "shareTripHelp": "Anybody with the link sees the van and its route until the trip ends. They do not see your name, phone or payment.",
+  "shareTripStart": "Make a link",
+  "shareTripSend": "Send the link",
+  "shareTripCopy": "Copy the link",
+  "shareTripCopied": "Copied",
+  "shareTripStop": "Stop sharing",
+  "followGone": "This link does not work any more.",
+  "followTitle": "A trip somebody shared with you",
+  "gpsTitle": "Share your location during this trip",
+  "gpsWhy": "Your passengers see where the van is.",
+  "gpsStarts": "Starts when you start the trip",
+  "gpsStops": "Stops when you complete the trip",
+  "gpsNever": "Never on between trips",
+  "gpsAllow": "Allow and start the trip",
+  "gpsWithout": "Start without the location",
+  "gpsOn": "Sharing your location",
+  "gpsOff": "Your passengers cannot see the van.",
+  "gpsTurnOn": "Turn on the location",
+  "goNextStop": "Next stop",
+  "goDirections": "Open directions in maps",
   "fileOpen": "Open full size",
   "fileFailed": "The file cannot be shown.",
   "ownDashboard": "Dashboard",

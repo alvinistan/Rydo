@@ -22,8 +22,9 @@ class StartupCheckTest {
                 .withProperty("marketplace.payments.provider", "sandbox")
                 .withProperty("marketplace.files.directory", "/tmp/files")
                 .withProperty("springdoc.api-docs.enabled", "true")
+                .withProperty("marketplace.website", "http://localhost:5173")
                 .withProperty("marketplace.allowed-origins", "http://localhost:5173");
-        assertThat(new StartupCheck(settings).problems()).hasSize(8);
+        assertThat(new StartupCheck(settings).problems()).hasSize(9);
         assertThatThrownBy(() -> new StartupCheck(settings).afterPropertiesSet()).hasMessageContaining("TOKEN_SECRET");
     }
 
@@ -36,6 +37,7 @@ class StartupCheckTest {
                 .withProperty("spring.datasource.password", "a-real-one")
                 .withProperty("marketplace.sms.provider", "none")
                 .withProperty("springdoc.api-docs.enabled", "false")
+                .withProperty("marketplace.website", "https://www.example.lk")
                 .withProperty("marketplace.allowed-origins", "https://www.example.lk");
         assertThat(new StartupCheck(settings).problems()).isEmpty();
     }

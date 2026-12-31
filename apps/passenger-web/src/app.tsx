@@ -36,6 +36,7 @@ import { FeaturesPage } from "./share/features-page";
 import { LicencePage } from "./share/licence-page";
 import { NewCarPage } from "./share/new-car-page";
 import { SharePage } from "./share/share-page";
+import { FollowPage, TrackPage } from "./tracking/pages";
 
 const own = (page: ReactElement) => <Private>{page}</Private>;
 
@@ -65,6 +66,8 @@ export const passengerApp: WebApp = {
     { path: "/bookings/:id/move/other", element: own(<OtherTripPage />) },
     { path: "/bookings/:id/move/refuse", element: own(<RefusePage />) },
     { path: "/bookings/:id/cancel", element: own(<CancelPage />) },
+    { path: "/bookings/:id/track", element: own(<TrackPage />) },
+    { path: "/follow", element: <FollowPage /> },
     { path: "/bookings/:id", element: own(<BookingPage />) },
     { path: "/my-trips", element: own(<MyTripsPage />) },
     { path: "/cars", element: <CarsPage /> },
