@@ -33,4 +33,4 @@ New table: `notifications`. New column: `bookings.reminded_at` (migration V30). 
 | Browser tests with the real backend and database | 37 passed |
 | Website code | 87 passed |
 | Database design rules | 149 passed for vans, 102 for Car Sharing |
-| Android code | 57 passed, analysis clean. Not tried on a real phone |
+| Android code | 58 passed, analysis clean. Not tried on a real phone |
