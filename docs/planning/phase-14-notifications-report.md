@@ -10,7 +10,7 @@
 - **New messages:** prices for a hire request, answers to an extra charge, a started trip, a new driver, refunds sent, payouts, results of every check, and papers that end soon
 - **Reminders:** to the passenger on the day before the trip
 
-New table: `notifications`. New column: `bookings.reminded_at` (migration V31). New API: `/notifications`, `/notifications/unread`, `/notifications/read`.
+New table: `notifications`. New column: `bookings.reminded_at` (migration V30). New API: `/notifications`, `/notifications/unread`, `/notifications/read`.
 
 ## Differences from the design
 
