@@ -26,6 +26,18 @@ class FakeBackend implements HttpClientAdapter {
   late final String departs = DateTime.now().toUtc().add(const Duration(minutes: 30)).toIso8601String();
   late final String arrives = DateTime.now().toUtc().add(const Duration(hours: 8)).toIso8601String();
 
+  final List<Map<String, Object?>> tickets = [];
+  final List<String> called = [];
+
+  Map<String, Object?> _ticket(Map<String, Object?> input) {
+    final now = DateTime.now().toUtc().toIso8601String();
+    tickets.add({
+      'id': 'h1', 'reference': 'HP-TEST1', 'side': 'DRIVER', 'topic': input['topic'] ?? 'EMERGENCY', 'status': 'OPEN', 'tripId': input['tripId'], 'createdAt': now,
+      'messages': [if (input['text'] != null) {'staff': false, 'text': input['text'], 'at': now}],
+    });
+    return tickets.last;
+  }
+
   void addTrip({required Duration startsIn}) => trips.add({
     'id': 't1', 'reference': 'TR-TEST1', 'status': 'PUBLISHED', 'company': 'Test Travels', 'seats': 11, 'bookedSeats': 2, 'acknowledged': false,
     'vehicle': {'id': 'v1', 'registrationNumber': 'PE-0000', 'title': 'Toyota Hiace'}, 'from': colombo, 'to': jaffna, 'departsAt': departs,
@@ -162,6 +174,15 @@ class FakeBackend implements HttpClientAdapter {
       case ('POST', '/api/v1/driver/trips/t1/missed'):
         missed = true;
         return (200, boarding);
+      case ('GET', '/api/v1/help'):
+        expect(options.queryParameters['side'], 'DRIVER');
+        return (200, tickets);
+      case ('GET', '/api/v1/help/h1'):
+        return (200, tickets.last);
+      case ('POST', '/api/v1/help'):
+        return (201, _ticket(jsonDecode(options.data as String) as Map<String, Object?>));
+      case ('POST', '/api/v1/help/emergency'):
+        return (200, _ticket(jsonDecode(options.data as String) as Map<String, Object?>));
       case ('GET', '/api/v1/driver/trips/t1/cash'):
         return (200, cash);
       case ('POST', '/api/v1/driver/trips/t1/cash'):
@@ -244,6 +265,7 @@ void main() {
           preferencesProvider.overrideWithValue(preferences),
           sessionStoreProvider.overrideWithValue(LoggedIn()),
           gpsProvider.overrideWithValue(gps),
+          callProvider.overrideWithValue((number) async => backend.called.add(number)),
           dioProvider.overrideWithValue(Dio(BaseOptions(baseUrl: 'http://test'))..httpClientAdapter = backend),
         ],
         child: MobileAppRoot(app, initialLocation: location),
@@ -566,6 +588,27 @@ void main() {
     }
   });
 
+  testWidgets('a driver reports a problem on the trip and calls for help', (tester) async {
+    backend
+      ..driver.addAll({'joined': true, 'verificationStatus': 'VERIFIED'})
+      ..addTrip(startsIn: Duration.zero);
+    backend.trips.single.addAll({'acknowledged': true, 'status': 'IN_PROGRESS'});
+    await open(tester, location: '/trips/t1');
+    await tap(tester, find.text('Get help'));
+    await tap(tester, find.text('Van broke down'));
+    await tap(tester, find.widgetWithText(FilledButton, 'Send'));
+    expect((backend.tickets.single['topic'], backend.tickets.single['tripId']), ('BREAKDOWN', 't1'));
+    expect(find.text('HP-TEST1'), findsOneWidget);
+
+    await open(tester, location: '/trips/t1/help/OTHER');
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Send')).onPressed, isNull);
+    await open(tester, location: '/trips/t1/help');
+    await tap(tester, find.text('Emergency'));
+    await tap(tester, find.widgetWithText(FilledButton, 'Call an ambulance, 1990'));
+    expect(backend.called, ['1990']);
+    expect((backend.tickets.last['topic'], backend.tickets.last['tripId']), ('EMERGENCY', 't1'));
+  });
+
   testWidgets('says from when a trip can start, in every language on a small phone', (tester) async {
     backend
       ..driver.addAll({'joined': true, 'verificationStatus': 'VERIFIED'})
@@ -579,6 +622,11 @@ void main() {
       expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, texts.goStart)).onPressed, isNull);
       await open(tester, location: '/trips/t1/passengers', language: locale.languageCode);
       expect(find.text('Priya S.'), findsOneWidget);
+      backend._ticket({'topic': 'LATE', 'tripId': 't1'});
+      for (final path in ['/trips/t1/help', '/trips/t1/help/LATE', '/help/h1']) {
+        await open(tester, location: path, language: locale.languageCode);
+        expect(tester.takeException(), isNull, reason: '$path ${locale.languageCode}');
+      }
     }
   });
 }

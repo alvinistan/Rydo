@@ -7,6 +7,7 @@ export 'src/backend.dart' show apiProvider, configProvider;
 export 'src/dio.dart' show dioProvider;
 export 'src/errors.dart';
 export 'src/format.dart';
+export 'src/help.dart';
 export 'src/home_screen.dart' show LanguageMenu;
 export 'src/language.dart' show localeProvider, onTheRoadKey, preferencesProvider;
 export 'src/live.dart';

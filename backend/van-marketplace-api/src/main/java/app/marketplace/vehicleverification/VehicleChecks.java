@@ -127,7 +127,7 @@ class VehicleChecks {
                 INSERT INTO vehicle_verification_history (vehicle_id, from_status, to_status, declared_passenger_seats, document_passenger_seats,
                   verified_passenger_seats, reason, decided_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """).params(id, from, to, after.declaredSeats(), after.documentSeats(), after.verifiedSeats(), input.message(), CurrentUser.id()).update();
-        audit.record(new AuditRecorder.Entry(CurrentUser.id(), "ADMIN", decision.name(), "VEHICLE", id, Map.of("status", from), Map.of("status", to)));
+        audit.record(new AuditRecorder.Entry(CurrentUser.id(), "ADMIN", decision.name(), "VEHICLE", id, Map.of("status", from), AuditRecorder.decided(to, input.message())));
         events.publishEvent(new VehicleChecked(id, before.companyId(), before.registrationNumber(), CheckOutcome.of(decision), input.message()));
         return detail(id);
     }

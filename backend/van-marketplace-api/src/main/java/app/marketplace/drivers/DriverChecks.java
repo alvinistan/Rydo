@@ -137,7 +137,7 @@ public class DriverChecks {
         }
         profiles.history(id, from, to, input.message(), CurrentUser.id());
         audit.record(new AuditRecorder.Entry(
-                CurrentUser.id(), "ADMIN", input.decision().name(), "DRIVER", id, Map.of("status", from), Map.of("status", to)));
+                CurrentUser.id(), "ADMIN", input.decision().name(), "DRIVER", id, Map.of("status", from), AuditRecorder.decided(to, input.message())));
         events.publishEvent(new DriverChecked(id, driver.ownerId(), driver.userId(), driver.fullName(), CheckOutcome.of(input.decision()), input.message()));
         return detail(id);
     }

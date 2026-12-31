@@ -30,8 +30,8 @@ A module may call only the modules in its "May call" column. "Stores ids of" is 
 | `tickets` | Travel | QR tickets and boarding | tickets, ticket_scans | users, bookings, trips |  |
 | `tracking` | Travel | Live location of vans on the road, and links for family and friends | driver_locations, trip_shares | locations, trips, bookings |  |
 | `reviews` | Travel | Ratings and moderation | reviews | users, owners, bookings |  |
-| `support` | Travel | Tickets, disputes, emergencies | support_tickets, support_messages | users, trips, bookings |  |
-| `notifications` | Platform | Templates, delivery, in-app inbox. Uses other modules for their event types, and owners to find the account of a company | notifications | users, owners, drivers, vehicleverification, trips, bookings, privatehire, payments, refunds, settlements, carsharing |  |
+| `support` | Travel | Questions, problems on a trip, emergencies | support_tickets, support_messages | users, owners, locations, trips, bookings, tracking |  |
+| `notifications` | Platform | Templates, delivery, in-app inbox. Uses other modules for their event types, and owners to find the account of a company | notifications | users, owners, drivers, vehicleverification, trips, bookings, privatehire, payments, refunds, settlements, support, carsharing |  |
 | `identity` | Platform | SMS codes, login, second factor of staff, sessions, roles. No other module calls it | roles, user_roles, otp_challenges, refresh_tokens, second_factors, rate_limits | users, notifications |  |
 | `audit` | Platform | Implements the audit interface from common | audit_logs, status_history | common only |  |
 | `admin` | Platform | Dashboard figures, reports, settings. Writes always go through the owning module | system_settings | users, owners, drivers, vehicles, trips, bookings, payments, refunds, settlements, support, audit, businessrules, carsharing |  |

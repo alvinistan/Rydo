@@ -13,6 +13,7 @@ final passengerAlerts = Alerts(
     NotificationLink.carTrips => '/share/trips',
     NotificationLink.earnings => '/share/payouts',
     NotificationLink.carRegistration => '/share',
+    NotificationLink.help => '/help/${alert.linkId}',
     _ => null,
   },
 );
