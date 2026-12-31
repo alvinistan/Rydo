@@ -1,6 +1,7 @@
 import { type Alert, Private, type WebApp } from "@marketplace/web-core";
 import { AskedPage } from "./asked-page";
 import { BankPage } from "./bank-page";
+import { BookingsPage } from "./bookings-page";
 import { DashboardPage } from "./dashboard-page";
 import { DriversPage } from "./drivers-page";
 import { EarningsPage, StatementPage } from "./earnings-page";
@@ -56,6 +57,7 @@ export const ownerApp: WebApp = {
     { to: "/new-return-trip", label: "tripReturnTrips" },
     { to: "/daily-services", label: "serviceTitle" },
     { to: "/full-van-hire", label: "leadTitle" },
+    { to: "/bookings", label: "bookingsTitle" },
     { to: "/earnings", label: "earnTitle" },
     { to: "/alerts", label: "alertsTitle" },
   ],
@@ -71,6 +73,7 @@ export const ownerApp: WebApp = {
     { path: "/trips/:id/move", element: <Private><MovePage /></Private> },
     { path: "/new-return-trip", element: <Private><NewTripPage /></Private> },
     { path: "/full-van-hire", element: <Private><HirePage /></Private> },
+    { path: "/bookings", element: <Private><BookingsPage /></Private> },
     { path: "/earnings", element: <Private><EarningsPage /></Private> },
     { path: "/earnings/:id", element: <Private><StatementPage /></Private> },
     { path: "/complaints/:id", element: <Private><AskedPage /></Private> },

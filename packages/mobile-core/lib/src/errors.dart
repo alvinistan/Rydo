@@ -33,6 +33,7 @@ String errorText(Texts texts, Object error) {
     'TOO_MANY_REQUESTS_OPEN' => texts.errorHireMany,
     'TIMES_WRONG' => texts.errorHireTime,
     'CHARGE_DECIDED' || 'CHARGE_NOT_PAYABLE' || 'CHARGE_NOT_FOUND' => texts.extraGone,
+    'TOO_MANY_CHARGES_OPEN' => texts.errorExtraMany,
     'PAYMENTS_NOT_AVAILABLE' => texts.payNotYet,
     'TRIP_NOT_POSSIBLE' || 'NOT_ENOUGH_SEATS' => texts.errorMoveGone,
     'ANSWER_NOT_POSSIBLE' => texts.errorMoveAnswered,

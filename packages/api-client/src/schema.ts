@@ -2646,6 +2646,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/driver/trips/{id}/additional-charges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Extra charges of an own trip of the driver, the newest first */
+        get: operations["listDriverCharges"];
+        put?: never;
+        /** The driver asks the group that hired the van for an extra charge, while the trip is on the road */
+        post: operations["askForDriverCharge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/driver/trips/{id}/boarding": {
         parameters: {
             query?: never;
@@ -3037,6 +3055,23 @@ export interface paths {
         };
         /** Banks that payouts can go to */
         get: operations["listBanks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every confirmed booking of the own company and its money, the newest first */
+        get: operations["listCompanyBookings"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5269,6 +5304,41 @@ export interface components {
             /** @enum {string} */
             type: "INDIVIDUAL" | "BUSINESS";
         };
+        CompanyBooking: {
+            /** @description Paid to the driver */
+            cash: boolean;
+            /** @description What the platform keeps of the money of this company. Zero for a passenger who came from another company */
+            commission: number;
+            /** Format: date-time */
+            departsAt: string;
+            /** @description After cancellations, moves and complaints */
+            earns: number;
+            /** @description What the passenger agreed to pay */
+            fare: number;
+            from: components["schemas"]["PlaceName"];
+            fullVan: boolean;
+            /** @description One of the travellers, or the contact person of a full van */
+            passenger: string;
+            /** Format: int32 */
+            people: number;
+            reference: string;
+            /** @enum {string} */
+            state: "CONFIRMED" | "COMPLETED" | "CANCELLED" | "NO_SHOW" | "MOVED_AWAY";
+            to: components["schemas"]["PlaceName"];
+            /**
+             * Format: uuid
+             * @description The own trip, also when the passenger was moved away from it
+             */
+            tripId: string;
+        };
+        CompanyBookingPage: {
+            bookings: components["schemas"]["CompanyBooking"][];
+            /**
+             * Format: int64
+             * @description Pass it as before to get older bookings. Missing at the end
+             */
+            next?: number;
+        };
         /** @description What the company sees of a complaint: what the team wrote to it, and its own answers */
         CompanyCase: {
             bookingReference?: string;
@@ -5454,6 +5524,13 @@ export interface components {
             /** @enum {string} */
             state: "AVAILABLE" | "UNAVAILABLE" | "SUSPENDED" | "INACTIVE";
             verificationStatus: string;
+        };
+        DriverChargeInput: {
+            amount: number;
+            /** @description What the passenger reads */
+            note: string;
+            /** @enum {string} */
+            type: "WAITING" | "EXTRA_STOP" | "ROUTE_CHANGE" | "NIGHT" | "TOLL" | "PARKING" | "OTHER";
         };
         DriverCheck: {
             company: string;
@@ -11318,6 +11395,54 @@ export interface operations {
             };
         };
     };
+    listDriverCharges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Charge"][];
+                };
+            };
+        };
+    };
+    askForDriverCharge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DriverChargeInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Charge"];
+                };
+            };
+        };
+    };
     getDriverBoarding: {
         parameters: {
             query?: never;
@@ -12027,6 +12152,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Bank"][];
+                };
+            };
+        };
+    };
+    listCompanyBookings: {
+        parameters: {
+            query?: {
+                before?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyBookingPage"];
                 };
             };
         };

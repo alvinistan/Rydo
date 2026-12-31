@@ -145,6 +145,16 @@ test("a passenger asks for a price, a company answers, and its unsold seat trip 
   await company.goto(`${OWNER}/trips`);
   await expect(company.getByRole("row").filter({ hasText: "Colombo → Jaffna" })).toContainText("Full van");
 
+  await company.goto(`${OWNER}/bookings`);
+  const sold = company.getByRole("row").filter({ hasText: "full van" }).first();
+  await expect(sold).toContainText("Priya Test, full van");
+  await expect(sold).toContainText("LKR 52,000");
+  await expect(sold).toContainText("LKR 5,200");
+  await expect(sold).toContainText("LKR 46,800");
+  await expect(sold).toContainText("Confirmed");
+  await shot(company, "company-bookings");
+  await fitsPhone(company, OWNER, ["/bookings"]);
+
   // An extra charge: the company asks, and it is paid only after the passenger approves it
   const booking = new URL(page.url()).pathname;
   const hired = query(`SELECT trip_id FROM bookings WHERE id = '${booking.split("/").at(-1)}'`);

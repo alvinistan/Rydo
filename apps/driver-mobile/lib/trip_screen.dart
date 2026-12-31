@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'boarding.dart';
 import 'cash.dart';
+import 'charges.dart';
 import 'location.dart';
 import 'trips.dart';
 
@@ -132,6 +133,7 @@ class _TripState extends ConsumerState<_Trip> {
           ),
         ),
         CashCard(trip.id),
+        if (trip.status == DriverTripStatus.inProgress && (passengers.value?.any((one) => one.seat == null) ?? false)) ExtraChargeButton(trip.id),
         OutlinedButton.icon(
           onPressed: () => context.push('/trips/${trip.id}/help'),
           icon: const Icon(Icons.warning_amber),

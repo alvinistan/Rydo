@@ -1,5 +1,6 @@
 package app.marketplace.commissions;
 
+import app.marketplace.locations.Places;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -34,6 +35,22 @@ final class MoneyDto {
     record Trail(
             @NotNull String reference, @NotNull UUID bookingId, @NotNull BigDecimal customer, @NotNull BigDecimal commission, @NotNull BigDecimal held,
             @NotNull BigDecimal platformDifference, @NotNull List<Share> companies, @NotNull List<Line> lines) {}
+
+    @Schema(name = "CompanyBookingState")
+    enum CompanyBookingState { CONFIRMED, COMPLETED, CANCELLED, NO_SHOW, MOVED_AWAY }
+
+    @Schema(name = "CompanyBooking")
+    record CompanyBooking(
+            @NotNull String reference, @Schema(description = "One of the travellers, or the contact person of a full van") @NotNull String passenger, @NotNull Integer people, @NotNull Boolean fullVan,
+            @Schema(description = "The own trip, also when the passenger was moved away from it") @NotNull UUID tripId, @NotNull Instant departsAt,
+            @NotNull Places.Name from, @NotNull Places.Name to, @Schema(description = "What the passenger agreed to pay") @NotNull BigDecimal fare,
+            @Schema(description = "What the platform keeps of the money of this company. Zero for a passenger who came from another company") @NotNull BigDecimal commission,
+            @Schema(description = "After cancellations, moves and complaints") @NotNull BigDecimal earns,
+            @Schema(description = "Paid to the driver") @NotNull Boolean cash, @NotNull CompanyBookingState state) {}
+
+    @Schema(name = "CompanyBookingPage")
+    record CompanyBookingPage(
+            @NotNull List<CompanyBooking> bookings, @Schema(description = "Pass it as before to get older bookings. Missing at the end") Long next) {}
 
     @Schema(name = "PriceDifferenceState")
     enum DifferenceState { NOTHING_LEFT, TRIP_NOT_FINISHED, DECISION_NEEDED, GIVEN_OUT }

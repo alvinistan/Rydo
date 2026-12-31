@@ -4,6 +4,7 @@ import 'package:mobile_core/mobile_core.dart';
 
 import 'boarding.dart';
 import 'cash.dart';
+import 'charges.dart';
 import 'earnings.dart';
 import 'gps_screen.dart';
 import 'help.dart';
@@ -43,6 +44,7 @@ final app = MobileApp(
     GoRoute(path: '/help/:id', builder: (_, state) => HelpTicketScreen(state.pathParameters['id']!)),
     GoRoute(path: '/trips/:id/gps', builder: (_, state) => GpsScreen(state.pathParameters['id']!)),
     GoRoute(path: '/trips/:id/passengers', builder: (_, state) => PassengersScreen(state.pathParameters['id']!)),
+    GoRoute(path: '/trips/:id/extra-charge', builder: (_, state) => ExtraChargeScreen(state.pathParameters['id']!)),
     GoRoute(path: '/trips/:id/scan', builder: (_, state) => ScanScreen(state.pathParameters['id']!)),
     GoRoute(path: '/trips/:id/missed', builder: (_, state) => MissedScreen(state.pathParameters['id']!)),
     GoRoute(path: '/trips/:id/cash', builder: (_, state) => CashScreen(state.pathParameters['id']!)),
