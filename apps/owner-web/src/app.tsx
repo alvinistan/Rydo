@@ -1,4 +1,4 @@
-import { Private, type WebApp } from "@marketplace/web-core";
+import { type Alert, Private, type WebApp } from "@marketplace/web-core";
 import { BankPage } from "./bank-page";
 import { DashboardPage } from "./dashboard-page";
 import { DriversPage } from "./drivers-page";
@@ -14,12 +14,35 @@ import { TripsPage } from "./trips/trips-page";
 import { VehiclePage } from "./vehicle-page";
 import { VehiclesPage } from "./vehicles-page";
 
+/** What a notification opens. */
+export function opens({ link, linkId }: Alert): string | undefined {
+  switch (link) {
+    case "TRIP":
+      return `/trips/${linkId}`;
+    case "HIRE_LEADS":
+      return "/full-van-hire";
+    case "EARNINGS":
+      return "/earnings";
+    case "COMPANY":
+      return "/registration";
+    case "BANK_ACCOUNT":
+      return "/bank-account";
+    case "DRIVER":
+      return "/drivers";
+    case "VEHICLE":
+      return `/vehicles/${linkId}`;
+    default:
+      return undefined;
+  }
+}
+
 export const ownerApp: WebApp = {
   id: "OWNER_WEB",
   name: "appOwner",
   welcome: "ownerWelcome",
   layout: "side",
   home: <DashboardPage />,
+  alerts: { audience: ["COMPANY"], open: opens },
   navigation: [
     { to: "/registration", label: "ownRegistration" },
     { to: "/bank-account", label: "ownBank" },
@@ -31,6 +54,7 @@ export const ownerApp: WebApp = {
     { to: "/daily-services", label: "serviceTitle" },
     { to: "/full-van-hire", label: "leadTitle" },
     { to: "/earnings", label: "earnTitle" },
+    { to: "/alerts", label: "alertsTitle" },
   ],
   routes: [
     { path: "/registration", element: <Private><RegistrationPage /></Private> },

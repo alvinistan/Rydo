@@ -1765,6 +1765,36 @@ class TextsSi extends Texts {
   String get goDirections => 'සිතියමේ මාර්ගය විවෘත කරන්න';
 
   @override
+  String get alertsTitle => 'දැනුම්දීම්';
+
+  @override
+  String alertsNew(String count) {
+    return 'අලුත් $count';
+  }
+
+  @override
+  String get alertsNone => 'තවම දැනුම්දීම් නැත. ඔබේ ගමන් ගැන පුවත් මෙහි පෙනේ.';
+
+  @override
+  String get alertsUnread => 'අලුත්';
+
+  @override
+  String get alertsNow => 'දැන්';
+
+  @override
+  String alertsMinutes(String count) {
+    return 'මිනි $count';
+  }
+
+  @override
+  String alertsHours(String count) {
+    return 'පැය $count';
+  }
+
+  @override
+  String get alertsShort => 'දැනුම්දීම්';
+
+  @override
   String get fileOpen => 'සම්පූර්ණ ප්‍රමාණයෙන් විවෘත කරන්න';
 
   @override

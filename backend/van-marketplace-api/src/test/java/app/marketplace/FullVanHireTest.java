@@ -254,10 +254,16 @@ class FullVanHireTest extends CompanySteps {
         var request = ask(passenger);
         var big = read(send(passenger, body(MORNING).replace("\"passengers\": 8", "\"passengers\": 40")), "$.id");
         var own = ask(owner);
+        assertThat(told(owner, "COMPANY")).as("only the request that fits").filteredOn("HIRE_REQUEST"::equals).hasSize(1);
         as(owner, get("/api/v1/private-hires/leads")).andExpect(jsonPath("$[?(@.id == '%s')]".formatted(request), hasSize(1)))
                 .andExpect(jsonPath("$[?(@.id == '%s')]".formatted(big), hasSize(0))).andExpect(jsonPath("$[?(@.id == '%s')]".formatted(own), hasSize(0)));
         as(owner, post("/api/v1/private-hires/leads/" + request + "/dismiss")).andExpect(status().isNoContent());
         as(owner, get("/api/v1/private-hires/leads")).andExpect(jsonPath("$[?(@.id == '%s')]".formatted(request), hasSize(0)));
+        assertThat(told(passenger, "PASSENGER")).isEmpty();
+        var quote = quoted(request);
+        as(owner, post("/api/v1/private-hires/quotes/" + quote + "/withdraw")).andExpect(status().isOk());
+        assertThat(told(passenger, "PASSENGER")).containsExactly("HIRE_PRICE");
+        assertThat(SENT.get(passenger.phone())).contains("offers LKR", "Colombo");
     }
 
     // ---- extra charges
@@ -272,6 +278,7 @@ class FullVanHireTest extends CompanySteps {
 
         var charge = read(extra(owner, trip, 1500).andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("PENDING_APPROVAL")), "$.id");
         assertThat(SENT.get(passenger.phone())).contains("LKR 1,500 extra");
+        assertThat(told(passenger, "PASSENGER")).containsExactly("VAN_BOOKED", "CHARGE_ASKED");
         payExtra(passenger, booking, charge).andExpect(jsonPath("$.code").value("CHARGE_NOT_PAYABLE"));
         // Only the passenger decides. The company and the driver cannot.
         for (var other : List.of(owner, driverPerson, person("PASSENGER"))) {
@@ -280,6 +287,7 @@ class FullVanHireTest extends CompanySteps {
         }
         as(passenger, post("/api/v1/additional-charges/" + charge + "/approve")).andExpect(jsonPath("$.status").value("APPROVED"));
         as(passenger, post("/api/v1/additional-charges/" + charge + "/reject")).andExpect(jsonPath("$.code").value("CHARGE_DECIDED"));
+        assertThat(told(owner, "COMPANY")).endsWith("VAN_HIRED", "CHARGE_APPROVED");
         payExtra(person("PASSENGER"), booking, charge).andExpect(status().isNotFound());
 
         var payment = read(payExtra(passenger, booking, charge).andExpect(status().isOk()).andExpect(jsonPath("$.amount").value(1500))

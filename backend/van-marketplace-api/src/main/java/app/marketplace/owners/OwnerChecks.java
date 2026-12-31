@@ -1,5 +1,6 @@
 package app.marketplace.owners;
 
+import app.marketplace.common.CheckOutcome;
 import app.marketplace.common.Checks;
 import app.marketplace.common.Checks.Decision;
 import app.marketplace.common.Checks.HistoryEntry;
@@ -22,6 +23,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -74,14 +76,16 @@ public class OwnerChecks {
     private final SecretBox box;
     private final PrivateFiles files;
     private final AuditRecorder audit;
+    private final ApplicationEventPublisher events;
 
-    OwnerChecks(JdbcClient jdbc, Owners owners, OwnerRegistration registration, SecretBox box, PrivateFiles files, AuditRecorder audit) {
+    OwnerChecks(JdbcClient jdbc, Owners owners, OwnerRegistration registration, SecretBox box, PrivateFiles files, AuditRecorder audit, ApplicationEventPublisher events) {
         this.jdbc = jdbc;
         this.owners = owners;
         this.registration = registration;
         this.box = box;
         this.files = files;
         this.audit = audit;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -167,6 +171,7 @@ public class OwnerChecks {
         jdbc.sql("UPDATE owners SET verification_status = ?, updated_at = now() WHERE id = ?").params(to, id).update();
         registration.history(id, from, to, input.message(), CurrentUser.id());
         audit.record(new AuditRecorder.Entry(CurrentUser.id(), "ADMIN", decision.name(), "OWNER", id, Map.of("status", from), Map.of("status", to)));
+        events.publishEvent(new OwnerChecked(id, CheckOutcome.of(decision), null, input.message()));
         return detail(id);
     }
 
@@ -220,6 +225,9 @@ public class OwnerChecks {
                 .params(input.approved() ? "ACCEPTED" : "REJECTED", id).update();
         audit.record(new AuditRecorder.Entry(
                 CurrentUser.id(), "ADMIN", input.approved() ? Decision.APPROVE.name() : Decision.REJECT.name(), "BANK_ACCOUNT", id, null, null));
+        events.publishEvent(new OwnerChecked(
+                ownerId, input.approved() ? CheckOutcome.APPROVED : CheckOutcome.REJECTED,
+                jdbc.sql("SELECT account_last4 FROM owner_bank_accounts WHERE id = ?").param(id).query(String.class).single(), input.message()));
         return bankAccount(id);
     }
 

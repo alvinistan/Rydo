@@ -44,6 +44,15 @@ public class TripVehicles {
         return ids.isEmpty() ? Map.of() : load("v.id IN (:value)", ids).stream().collect(Collectors.toMap(TripVehicle::id, vehicle -> vehicle));
     }
 
+    /** Who has an approved vehicle with this many seats. */
+    public List<UUID> ownersWith(int seats, boolean airConditioned) {
+        return jdbc.sql("""
+                SELECT DISTINCT v.owner_id FROM vehicles v JOIN vehicle_seat_layouts l ON l.vehicle_id = v.id AND l.is_current
+                WHERE v.verification_status = 'VERIFIED' AND v.operating_status = 'ACTIVE' AND (v.air_conditioned OR NOT ?)
+                  AND (SELECT count(*) FROM vehicle_seats s WHERE s.layout_id = l.id AND NOT s.closed) >= ?
+                """).params(airConditioned, seats).query(UUID.class).list();
+    }
+
     /** Registration, insurance and revenue licence are approved and still valid on this day. */
     public boolean papersValidOn(UUID vehicleId, LocalDate day) {
         return vehicles.documents().valid(vehicleId, day).containsAll(Vehicles.NEEDED);

@@ -6,9 +6,11 @@ import { I18nextProvider } from "react-i18next";
 import { createBrowserRouter, type RouteObject } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { AccountPage } from "./account-page";
+import { type Alerts, AlertsPage } from "./alerts";
 import { i18n, startI18n } from "./i18n";
 import { LoginPage } from "./login-page";
 import { ErrorPage, HomePage, NotFoundPage } from "./pages";
+import { Private } from "./private";
 import { type AppId, startSession } from "./session";
 import { type NavigationItem, Shell } from "./shell";
 
@@ -24,12 +26,13 @@ export interface WebApp {
   home?: ReactElement;
   /** Shown in place of every page until someone logs in. Without it the website is open and has a login page. */
   gate?: ReactElement;
+  alerts?: Alerts;
 }
 
-export function appRoutes({ name, welcome, navigation, layout = "top", routes, gate, home }: WebApp): RouteObject[] {
+export function appRoutes({ name, welcome, navigation, layout = "top", routes, gate, home, alerts }: WebApp): RouteObject[] {
   return [
     {
-      element: <Shell appName={name} layout={layout} gate={gate} navigation={[{ to: "/", label: "home" }, ...navigation]} />,
+      element: <Shell appName={name} layout={layout} gate={gate} alerts={alerts} navigation={[{ to: "/", label: "home" }, ...navigation]} />,
       errorElement: <ErrorPage />,
       children: [
         {
@@ -38,6 +41,7 @@ export function appRoutes({ name, welcome, navigation, layout = "top", routes, g
             { index: true, element: home ?? <HomePage welcome={welcome} /> },
             { path: "/account", element: <AccountPage /> },
             ...(gate ? [] : [{ path: "/login", element: <LoginPage /> }]),
+            ...(alerts ? [{ path: "/alerts", element: <Private><AlertsPage alerts={alerts} /></Private> }] : []),
             ...routes,
             { path: "*", element: <NotFoundPage /> },
           ],

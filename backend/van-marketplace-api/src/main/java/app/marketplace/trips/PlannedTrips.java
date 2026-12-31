@@ -61,7 +61,7 @@ public class PlannedTrips {
     public record Day(LocalDate date, UUID tripId, String status, int seats, int booked, boolean asPlanned, Problem problem) {}
 
     /** A day that got a trip or lost one, for the message to the driver. */
-    public record Change(UUID driverId, boolean assigned, UUID vehicleId, Instant departsAt) {}
+    public record Change(UUID tripId, UUID driverId, boolean assigned, UUID vehicleId, Instant departsAt) {}
 
     /** The day cannot be sold as planned. Whoever asks for the day rolls back what was done for it. */
     public static class DayNotPossible extends RuntimeException {
@@ -120,7 +120,7 @@ public class PlannedTrips {
             }
             try {
                 writer.takeOff(trip, runs ? Status.DRAFT : Status.WITHDRAWN, "PLAN_CHANGED", "Daily service changed", "Daily service changed", actor)
-                        .ifPresent(driver -> changes.add(new Change(driver, false, trip.vehicleId(), trip.departsAt())));
+                        .ifPresent(driver -> changes.add(new Change(trip.id(), driver, false, trip.vehicleId(), trip.departsAt())));
             } catch (ApiException e) {
                 // Somebody started to book in this moment.
                 return List.of();
@@ -144,7 +144,7 @@ public class PlannedTrips {
             writer.change(trip, input(plan, date), actor);
         }
         writer.sell(owner, trips.findForChange(id).orElseThrow(), driver, actor);
-        changes.add(new Change(driver, true, plan.vehicleId(), departs));
+        changes.add(new Change(id, driver, true, plan.vehicleId(), departs));
         return changes;
     }
 
@@ -192,7 +192,7 @@ public class PlannedTrips {
             for (Map.Entry<UUID, List<Change>> entry : group.entrySet()) {
                 var first = entry.getValue().stream().min(Comparator.comparing(Change::departsAt)).orElseThrow();
                 events.publishEvent(new TripDriverChanged(
-                        drivers.find(entry.getKey()).orElseThrow().userId(), first.assigned(), entry.getValue().size(),
+                        drivers.find(entry.getKey()).orElseThrow().userId(), first.assigned(), entry.getValue().size(), first.tripId(),
                         names.get(plan.fromId()).name(), names.get(plan.toId()).name(), first.departsAt(),
                         vehicles.byId(List.of(first.vehicleId())).get(first.vehicleId()).registrationNumber()));
             }

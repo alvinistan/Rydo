@@ -91,6 +91,11 @@ abstract class CompanySteps {
         return mvc.perform(request.header("Authorization", "Bearer " + person.token).contentType(MediaType.APPLICATION_JSON));
     }
 
+    /** What the apps showed this person, the oldest first. */
+    List<String> told(Person person, String audience) {
+        return jdbc.sql("SELECT code FROM notifications WHERE user_id = ? AND audience = ? ORDER BY created_at, id").params(person.id(), audience).query(String.class).list();
+    }
+
     ResultActions upload(Person person, String url, byte[] file) throws Exception {
         return mvc.perform(multipart(url).file(new MockMultipartFile("file", "x.png", "image/png", file)).header("Authorization", "Bearer " + person.token));
     }

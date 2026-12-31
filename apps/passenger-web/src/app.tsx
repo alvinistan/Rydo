@@ -1,4 +1,4 @@
-import { Private, type WebApp } from "@marketplace/web-core";
+import { type Alert, Private, type WebApp } from "@marketplace/web-core";
 import type { ReactElement } from "react";
 import { BookingPage } from "./booking-page";
 import { CheckoutPage } from "./checkout-page";
@@ -40,11 +40,32 @@ import { FollowPage, TrackPage } from "./tracking/pages";
 
 const own = (page: ReactElement) => <Private>{page}</Private>;
 
+/** What a notification opens. */
+export function opens({ link, linkId, audience }: Alert): string | undefined {
+  switch (link) {
+    case "BOOKING":
+      return `/bookings/${linkId}`;
+    case "HIRE_REQUEST":
+      return `/hire/${linkId}`;
+    case "CAR_BOOKINGS":
+      return "/my-car-rides";
+    case "CAR_OFFERS":
+      return audience === "CAR_OWNER" ? "/share-your-car/offers" : "/car-offers";
+    case "CAR_TRIPS":
+      return "/share-your-car/trips";
+    case "CAR_REGISTRATION":
+      return "/share-your-car";
+    default:
+      return undefined;
+  }
+}
+
 export const passengerApp: WebApp = {
   id: "PASSENGER_WEB",
   name: "appPassenger",
   welcome: "passengerWelcome",
   home: <HomePage />,
+  alerts: { audience: ["PASSENGER", "CAR_OWNER"], open: opens },
   navigation: [
     { to: "/trips", label: "goSeats" },
     { to: "/full-van", label: "goVan" },

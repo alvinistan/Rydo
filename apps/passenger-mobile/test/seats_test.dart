@@ -3,11 +3,12 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/widgets.dart' hide Notification;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Checkbox, FilledButton, TextField;
 import 'package:mobile_core/mobile_core.dart';
+import 'package:passenger_mobile/alerts.dart';
 import 'package:passenger_mobile/main.dart';
 import 'package:passenger_mobile/seats/search.dart';
 import 'package:passenger_mobile/seats/track_screen.dart';
@@ -64,6 +65,14 @@ class FakeBackend implements HttpClientAdapter {
   }
 
   final List<Json> refunds = [];
+  final List<Json> alerts = [];
+  String? alertsLanguage;
+  String? readUntil;
+
+  Json alert(String code, {String audience = 'PASSENGER', String? link, String? linkId, bool read = false, Duration ago = Duration.zero}) => {
+    'id': '$code-$audience', 'audience': audience, 'code': code, 'title': 'About $code', 'text': 'Text of $code', 'link': ?link, 'linkId': ?linkId, 'read': read,
+    'createdAt': DateTime.now().subtract(ago).toUtc().toIso8601String(),
+  };
 
   /// The booking is paid to the driver, who has taken some of it.
   Json payCash({int received = 0}) {
@@ -133,6 +142,17 @@ class FakeBackend implements HttpClientAdapter {
         return (202, {'resendAfterSeconds': 60, 'validForSeconds': 300});
       case (_, '/config'):
         return (200, {'brandName': 'Test Brand', 'languages': ['en', 'ta', 'si'], 'currency': 'LKR', 'timeZone': 'Asia/Colombo'});
+      case ('GET', '/notifications/unread'):
+        return (200, {'count': alerts.where((alert) => alert['read'] == false).length});
+      case ('GET', '/notifications'):
+        alertsLanguage = options.queryParameters['language'] as String?;
+        return (200, [for (final alert in alerts) {...alert}]);
+      case ('POST', '/notifications/read'):
+        readUntil = input['until'] as String?;
+        for (final alert in alerts) {
+          alert['read'] = true;
+        }
+        return (204, null);
       case (_, '/me'):
         return (200, {'id': 'u1', 'fullName': 'Priya Test', 'phone': '+94771234567', 'locale': 'en', 'roles': ['PASSENGER']});
       case (_, '/places'):
@@ -383,6 +403,39 @@ void main() {
     expect(Format.there(DateTime.utc(2026, 12, 30, 20)), DateTime(2026, 12, 31, 1, 30));
     expect(Search.read(const {'date': '2020-01-01', 'people': '99'}).day, Format.today());
     expect(Search.read(const {'people': '99'}).people, Search.mostPeople);
+  });
+
+  testWidgets('notifications are counted, listed and seen, and open their booking', (tester) async {
+    backend.moved();
+    final newest = backend.alert('MOVED', link: 'BOOKING', linkId: 'b1', ago: const Duration(minutes: 5));
+    backend.alerts.addAll([
+      newest,
+      backend.alert('SOMETHING_NEW', ago: const Duration(hours: 3)),
+      backend.alert('OFFER_NEW', audience: 'CAR_OWNER', link: 'CAR_OFFERS', read: true, ago: const Duration(days: 3)),
+    ]);
+    await open(tester, language: 'ta');
+    expect(find.bySemanticsLabel(RegExp('2 புதியவை')), findsOneWidget);
+    await tap(tester, find.text('அறிவிப்பு'));
+    expect(backend.alertsLanguage, 'ta');
+    expect(DateTime.parse(backend.readUntil!), DateTime.parse(newest['createdAt']! as String));
+    expect(find.text('5 நிமி'), findsOneWidget);
+    expect(find.text('3 மணி'), findsOneWidget);
+    // They keep their mark while the page is open, but are not counted any more.
+    expect(find.bySemanticsLabel(RegExp('புதியது')), findsNWidgets(2));
+    expect(find.bySemanticsLabel(RegExp('புதியவை')), findsNothing);
+    await tap(tester, find.text('About MOVED'));
+    expect(find.textContaining('Jana Travels'), findsWidgets);
+    await close(tester);
+  });
+
+  test('every notification of a passenger opens a page of the app', () {
+    String? opens(NotificationLink link, [NotificationAudience audience = NotificationAudience.passenger]) =>
+        passengerAlerts.open(Notification(audience: audience, code: 'X', createdAt: DateTime.now(), id: 'n1', link: link, linkId: 'x1', read: false, text: '', title: ''));
+    expect(opens(NotificationLink.booking), '/bookings/x1');
+    expect(opens(NotificationLink.hireRequest), '/hire/x1');
+    expect(opens(NotificationLink.carOffers), '/car-offers');
+    expect(opens(NotificationLink.carOffers, NotificationAudience.carOwner), '/share/offers');
+    expect(opens(NotificationLink.vehicle), isNull);
   });
 
   testWidgets('a passenger finds a van, chooses seats, logs in, pays and gets tickets', (tester) async {
@@ -711,13 +764,14 @@ void main() {
     for (final language in ['en', 'ta', 'si']) {
       backend = FakeBackend();
       await open(tester, language: language, location: '/trips/t1/people?$query');
+      backend.alerts.add(backend.alert('MOVED'));
       final texts = lookupTexts(Locale(language));
       await tester.enterText(find.byType(TextField).at(2), 'Anu Test');
       await tester.enterText(find.byType(TextField).at(3), '0775550187');
       await tap(tester, find.byType(Checkbox));
       await tap(tester, button(texts.whoPay));
       expect(find.text(texts.payTitle), findsOneWidget);
-      for (final path in ['/', '/trips?$query', '/trips/t1?$query', '/trips/t1/seats?$query', '/trips/t1/stops?$query', '/my-trips', '/bookings/b1', '/bookings/b1/tickets']) {
+      for (final path in ['/', '/trips?$query', '/trips/t1?$query', '/trips/t1/seats?$query', '/trips/t1/stops?$query', '/my-trips', '/alerts', '/bookings/b1', '/bookings/b1/tickets']) {
         await open(tester, language: language, location: path);
         expect(tester.takeException(), isNull, reason: '$language $path');
       }

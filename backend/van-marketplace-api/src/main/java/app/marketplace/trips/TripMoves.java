@@ -115,7 +115,7 @@ public class TripMoves {
         writer.closeEmpty(trip, reason, Actor.current()).ifPresent(driver -> {
             var names = places.byId(Set.of(trip.originId(), trip.destinationId()));
             events.publishEvent(new TripDriverChanged(
-                    drivers.find(driver).orElseThrow().userId(), false, 1, names.get(trip.originId()).name(), names.get(trip.destinationId()).name(),
+                    drivers.find(driver).orElseThrow().userId(), false, 1, trip.id(), names.get(trip.originId()).name(), names.get(trip.destinationId()).name(),
                     trip.departsAt(), vehicles.byId(List.of(trip.vehicleId())).get(trip.vehicleId()).registrationNumber()));
         });
     }

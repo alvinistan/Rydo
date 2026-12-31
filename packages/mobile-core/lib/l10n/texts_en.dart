@@ -1771,6 +1771,37 @@ class TextsEn extends Texts {
   String get goDirections => 'Open directions in maps';
 
   @override
+  String get alertsTitle => 'Notifications';
+
+  @override
+  String alertsNew(String count) {
+    return '$count new';
+  }
+
+  @override
+  String get alertsNone =>
+      'No notifications yet. Here you see what happens with your trips.';
+
+  @override
+  String get alertsUnread => 'New';
+
+  @override
+  String get alertsNow => 'Now';
+
+  @override
+  String alertsMinutes(String count) {
+    return '$count min';
+  }
+
+  @override
+  String alertsHours(String count) {
+    return '$count h';
+  }
+
+  @override
+  String get alertsShort => 'Alerts';
+
+  @override
   String get fileOpen => 'Open full size';
 
   @override

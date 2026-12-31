@@ -1,4 +1,4 @@
-/** Templates, delivery, in-app inbox. Uses other modules only for their event types. */
+/** Templates, delivery, in-app inbox. Uses other modules for their event types, and owners to find the account of a company. */
 @ApplicationModule(allowedDependencies = {
     "common",
     "users",

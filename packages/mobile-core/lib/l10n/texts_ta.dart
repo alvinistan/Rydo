@@ -1788,6 +1788,37 @@ class TextsTa extends Texts {
   String get goDirections => 'வரைபடத்தில் வழியைத் திற';
 
   @override
+  String get alertsTitle => 'அறிவிப்புகள்';
+
+  @override
+  String alertsNew(String count) {
+    return '$count புதியவை';
+  }
+
+  @override
+  String get alertsNone =>
+      'இன்னும் அறிவிப்புகள் இல்லை. உங்கள் பயணங்கள் பற்றிய செய்திகள் இங்கே தெரியும்.';
+
+  @override
+  String get alertsUnread => 'புதியது';
+
+  @override
+  String get alertsNow => 'இப்போது';
+
+  @override
+  String alertsMinutes(String count) {
+    return '$count நிமி';
+  }
+
+  @override
+  String alertsHours(String count) {
+    return '$count மணி';
+  }
+
+  @override
+  String get alertsShort => 'அறிவிப்பு';
+
+  @override
   String get fileOpen => 'முழு அளவில் திற';
 
   @override

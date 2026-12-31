@@ -4109,6 +4109,69 @@
         "required" : [ "fromId", "plan", "toId" ],
         "type" : "object"
       },
+      "Notification" : {
+        "properties" : {
+          "audience" : {
+            "$ref" : "#/components/schemas/NotificationAudience"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "link" : {
+            "$ref" : "#/components/schemas/NotificationLink"
+          },
+          "linkId" : {
+            "description" : "Of the thing to open. Empty for a list",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "read" : {
+            "type" : "boolean"
+          },
+          "text" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "audience", "code", "createdAt", "id", "read", "text", "title" ],
+        "type" : "object"
+      },
+      "NotificationAudience" : {
+        "enum" : [ "PASSENGER", "COMPANY", "DRIVER", "CAR_OWNER" ],
+        "type" : "string"
+      },
+      "NotificationLink" : {
+        "enum" : [ "BOOKING", "HIRE_REQUEST", "CAR_BOOKINGS", "CAR_OFFERS", "CAR_TRIPS", "CAR_REGISTRATION", "TRIP", "HIRE_LEADS", "EARNINGS", "COMPANY", "BANK_ACCOUNT", "DRIVER", "VEHICLE", "DRIVER_TRIP", "DRIVER_PAPERS" ],
+        "type" : "string"
+      },
+      "NotificationsReadInput" : {
+        "properties" : {
+          "audiences" : {
+            "items" : {
+              "$ref" : "#/components/schemas/NotificationAudience"
+            },
+            "minItems" : 1,
+            "type" : "array"
+          },
+          "until" : {
+            "description" : "When the newest one on the screen was created",
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "audiences", "until" ],
+        "type" : "object"
+      },
       "OperatingStatusInput" : {
         "properties" : {
           "status" : {
@@ -5946,6 +6009,16 @@
           }
         },
         "required" : [ "id", "registrationNumber", "title" ],
+        "type" : "object"
+      },
+      "UnreadNotifications" : {
+        "properties" : {
+          "count" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "count" ],
         "type" : "object"
       },
       "VanBookingInput" : {
@@ -11980,6 +12053,99 @@
         },
         "summary" : "Change the own name and language",
         "tags" : [ "My account" ]
+      }
+    },
+    "/api/v1/notifications" : {
+      "get" : {
+        "operationId" : "listNotifications",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "audience",
+          "required" : true,
+          "schema" : {
+            "items" : {
+              "$ref" : "#/components/schemas/NotificationAudience"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "language",
+          "required" : true,
+          "schema" : {
+            "pattern" : "en|ta|si",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Notification"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The newest 100, in the language that is asked for",
+        "tags" : [ "Notifications" ]
+      }
+    },
+    "/api/v1/notifications/read" : {
+      "post" : {
+        "operationId" : "readNotifications",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NotificationsReadInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "The person has seen them",
+        "tags" : [ "Notifications" ]
+      }
+    },
+    "/api/v1/notifications/unread" : {
+      "get" : {
+        "operationId" : "countUnreadNotifications",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "audience",
+          "required" : true,
+          "schema" : {
+            "items" : {
+              "$ref" : "#/components/schemas/NotificationAudience"
+            },
+            "type" : "array"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UnreadNotifications"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "How many are new",
+        "tags" : [ "Notifications" ]
       }
     },
     "/api/v1/owner" : {

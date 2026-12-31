@@ -1,3 +1,4 @@
+export type { Alert } from "./alerts";
 export { appRoutes, startWebApp, type WebApp } from "./app";
 export {
   type CarOwner,

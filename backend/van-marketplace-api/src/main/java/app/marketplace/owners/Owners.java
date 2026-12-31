@@ -3,6 +3,7 @@ package app.marketplace.owners;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.common.security.CurrentUser;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -96,6 +97,12 @@ public class Owners {
         }
         return jdbc.sql(SELECT + "id IN (:ids) AND verification_status = 'VERIFIED'").param("ids", ids).query(Owner.class).list().stream()
                 .collect(Collectors.toMap(Owner::id, Owner::displayName));
+    }
+
+    /** The accounts of those of these companies that can offer van trips now. */
+    public List<UUID> usersSellingVanTrips(Collection<UUID> ids) {
+        return ids.isEmpty() ? List.of() : jdbc.sql(SELECT + "id IN (:ids) AND verification_status = 'VERIFIED' AND NOT car_sharing_only").param("ids", ids)
+                .query(Owner.class).list().stream().map(Owner::userId).toList();
     }
 
     /** Nobody checks their own papers. */

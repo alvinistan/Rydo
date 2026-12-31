@@ -78,6 +78,15 @@ test("a passenger finds a van, books two seats, pays and gets tickets", async ({
   expect(query(`SELECT string_agg(seat_no || state, ',' ORDER BY seat_no) FROM trip_seats WHERE trip_id = '${trip.id}' AND state <> 'AVAILABLE'`)).toBe("1BOOKED,2BOOKED");
   const booking = new URL(page.url()).pathname;
 
+  // The company and the passenger are told in their own places
+  await page.getByRole("link", { name: "Notifications, 1 new" }).click();
+  await page.getByRole("link", { name: /BK-/ }).first().click();
+  await expect(page).toHaveURL(`${PASSENGER}${booking}`);
+  await page.goto(`${PASSENGER}/alerts`);
+  await expect(page.getByRole("heading", { name: "Notifications" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Notifications", exact: true })).toBeVisible();
+  await shot(page, "alerts");
+
   // Another booking is held and then given up
   await page.goto(`${PASSENGER}/trips/${trip.id}`);
   await expect(page.getByRole("button", { name: "Seat 2, Booked" })).toBeDisabled();
@@ -94,7 +103,7 @@ test("a passenger finds a van, books two seats, pays and gets tickets", async ({
   // Every page fits a phone in every language
   await page.setViewportSize({ width: 360, height: 740 });
   const places = new URLSearchParams({ from: query("SELECT id FROM locations WHERE name_en = 'Colombo' AND geo IS NOT NULL"), to: query("SELECT id FROM locations WHERE name_en = 'Jaffna' AND geo IS NOT NULL"), date, people: "1" });
-  for (const path of ["/", `/trips?${places}`, `/trips/${trip.id}`, `/trips/${trip.id}/book?seats=1,8`, unpaid, booking, "/my-trips"]) {
+  for (const path of ["/", `/trips?${places}`, `/trips/${trip.id}`, `/trips/${trip.id}/book?seats=1,8`, unpaid, booking, "/my-trips", "/alerts"]) {
     await page.goto(`${PASSENGER}${path}`);
     await expect(page.locator("main h1").first()).toBeVisible();
     await expect(page.getByText("Loading")).toHaveCount(0);

@@ -246,7 +246,9 @@ class TripWriter {
                 WHERE id = :id
                 """).param("to", to.name()).param("id", trip.id()).update();
         record(trip.id(), trip.status(), to, action, reason, actor);
-        if (to == Status.COMPLETED || to == Status.CANCELLED) {
+        if (to == Status.IN_PROGRESS) {
+            events.publishEvent(new TripStarted(trip.id()));
+        } else if (to == Status.COMPLETED || to == Status.CANCELLED) {
             events.publishEvent(new TripEnded(trip.id(), to == Status.COMPLETED));
         }
     }
@@ -255,6 +257,7 @@ class TripWriter {
         jdbc.sql("UPDATE trip_assignments SET status = 'REPLACED', ended_at = now() WHERE id = ?").param(before.id()).update();
         assign(trip, driverId, "REPLACE", before.driverId(), reason, actor);
         log(trip.id(), "REPLACE_DRIVER", Map.of("from", before.driverId().toString(), "to", driverId.toString(), "reason", reason), actor);
+        events.publishEvent(new TripDriverReplaced(trip.id()));
     }
 
     private void assign(Trip trip, UUID driverId, String action, UUID previous, String reason, Actor actor) {

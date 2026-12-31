@@ -29,7 +29,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class TripSales {
 
     /** @param order in the order of travel */
-    public record Stop(UUID id, Places.Name place, boolean pickup, int order, Instant at) {}
+    public record Stop(UUID id, Places.Name place, boolean pickup, int order, Instant at) {
+
+        public String name(String language) {
+            return TripDriverChanged.name(place, language);
+        }
+    }
 
     /** A trip that sells single seats at this moment. */
     public record Sale(UUID tripId, UUID ownerId, String product, BigDecimal seatPrice, Instant departsAt, List<Stop> stops) {}

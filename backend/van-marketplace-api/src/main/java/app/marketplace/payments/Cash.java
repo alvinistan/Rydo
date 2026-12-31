@@ -118,7 +118,7 @@ class Cash {
                 new Ledger.Entry(Ledger.Account.OWNER_PAYABLE, trip.ownerId(), in.amount()),
                 new Ledger.Entry(Ledger.Account.CUSTOMER_PREPAYMENT, null, in.amount().negate())));
         events.publishEvent(new CashCollected(
-                passenger.passengerUserId(), passenger.reference(), trip.company(), in.amount(), receipt, before.outstanding().subtract(in.amount())));
+                passenger.passengerUserId(), passenger.bookingId(), passenger.reference(), trip.company(), in.amount(), receipt, before.outstanding().subtract(in.amount())));
         return view(trip);
     }
 

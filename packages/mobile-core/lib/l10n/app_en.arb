@@ -987,6 +987,35 @@
   "gpsOff": "Your passengers cannot see the van.",
   "gpsTurnOn": "Turn on the location",
   "goDirections": "Open directions in maps",
+  "alertsTitle": "Notifications",
+  "alertsNew": "{count} new",
+  "@alertsNew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "alertsNone": "No notifications yet. Here you see what happens with your trips.",
+  "alertsUnread": "New",
+  "alertsNow": "Now",
+  "alertsMinutes": "{count} min",
+  "@alertsMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "alertsHours": "{count} h",
+  "@alertsHours": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "alertsShort": "Alerts",
   "fileOpen": "Open full size",
   "fileFailed": "The file cannot be shown.",
   "ownDashboard": "Dashboard",

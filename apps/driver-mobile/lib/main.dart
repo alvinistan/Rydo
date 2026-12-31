@@ -17,6 +17,17 @@ final app = MobileApp(
   name: (texts) => texts.appDriver,
   welcome: (texts) => texts.driverWelcome,
   member: const Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [TripList(), SizedBox(height: 24), EarningsCard(), PapersCard()]),
+  alerts: Alerts(
+    // An owner who drives has both in one place.
+    audience: const [NotificationAudience.driver, NotificationAudience.company],
+    // What only the company can do is done on its website.
+    open: (alert) => switch (alert.link) {
+      NotificationLink.driverTrip => '/trips/${alert.linkId}',
+      NotificationLink.driverPapers => '/papers',
+      NotificationLink.earnings => '/earnings',
+      _ => null,
+    },
+  ),
   routes: [
     GoRoute(path: '/papers', builder: (_, _) => const PapersScreen()),
     GoRoute(path: '/earnings', builder: (_, _) => const EarningsScreen()),
