@@ -2168,7 +2168,7 @@
   "errorRidePrice": "The owner has changed the price. Look at the trip again.",
   "errorRideSold": "Passengers have already booked more seats than this.",
   "errorRideKept": "Passengers have asked for this trip, so it stays as it is.",
-  "errorRidePaid": "Passengers have paid for this trip. Please contact support to cancel it.",
+  "errorRidePaid": "Somebody has just paid for a seat. Look at the trip again before you cancel it.",
   "errorOfferRange": "This price is not allowed for this trip. Choose one in the range.",
   "errorOfferExists": "You already have a price offer for this trip. Look under My price offers.",
   "errorOfferMany": "You have made too many offers. You can still book at the asked price.",
@@ -2179,5 +2179,28 @@
   "errorOfferBooked": "You have already booked at this price. Look under My car rides.",
   "errorOfferCount": "The price was agreed for another number of seats.",
   "errorOfferChanged": "The offer has changed. Look at the last price again.",
-  "errorOfferOwn": "You cannot make an offer for your own car."
+  "errorOfferOwn": "You cannot make an offer for your own car.",
+  "refundOwner": "The owner cancelled the trip",
+  "rideRefundShow": "See the refund",
+  "rideEarnTitle": "Earnings with my car",
+  "rideEarnComing": "Trips still to come",
+  "rideEarnDone": "Trips that are over",
+  "rideEarnTrips": "Trips",
+  "rideEarnNone": "Nobody has paid for a seat yet.",
+  "rideEarnLine": "Paid seats: {seats}. {fares}, less {commission} commission",
+  "@rideEarnLine": {
+    "placeholders": {
+      "seats": {
+        "type": "String"
+      },
+      "fares": {
+        "type": "String"
+      },
+      "commission": {
+        "type": "String"
+      }
+    }
+  },
+  "rideEarnApart": "Car Sharing money is kept apart from van bookings.",
+  "rideEarnPayoutsLater": "Payouts to your bank are not open yet. Your earnings are written down here until then."
 }

@@ -104,8 +104,8 @@ Written when their base tables exist. They take the next free number at the mome
 | Registration | Owner profiles, car approvals. Built as `V11` | 5 |
 | Trips | Plans, trips, stops, seats, and their place in the calendar `occupancies`. Built as `V14` | 7 and 8 |
 | Bookings | Bookings, passengers, one ticket for each booking, seats of a booking, `cs_booking_id` in `payments` and `ledger_entries`. Built as `V21` | 9 |
-| Offers | Offers, steps, blocks | After bookings |
-| Money | Money lines: commission and earnings of each booking | 12 |
+| Offers | Offers and their steps, `offer_id` in bookings. Built as `V23`. Blocks follow with safety | After bookings |
+| Money | Money lines: commission and earnings of each booking, an account for service fees in the ledger. Built as `V26` | 12 |
 | Travel | Positions, family links, emergency, reports, reviews | After bookings |
 
 Changes to shared tables only add: two columns, wider lists of allowed values, and one new table. All 132 van rules pass with Car Sharing installed. Existing trips must be copied into the calendar once, if any exist when it is added.
@@ -121,12 +121,13 @@ All under `/api/v1/car-sharing`, for admins under `/api/v1/admin/car-sharing`. O
 | Everyone | `GET /status` (built: is Car Sharing open), `GET /trips` (built: search), `GET /trips/{id}` (built), `GET /owners/{id}`, `GET /follow/{token}` |
 | Passenger | `POST /trips/{id}/offers`, `GET /offers`, `GET /offers/{id}`, `POST /offers/{id}/counter`, `/accept`, `/refuse`, `/withdraw` (built) |
 | Owner | `GET /owner/offers`, `GET /owner/offers/{id}`, `POST /owner/offers/{id}/counter`, `/accept`, `/refuse` (built) |
-| Passenger | `GET` and `POST /bookings`, `GET /bookings/{id}`, `POST /bookings/{id}/cancel` (built, for unpaid bookings), `/share-links`, `/review`. Paying uses the shared `POST /api/v1/payments/initialize` with `service: CAR_SHARING` (built) |
+| Passenger | `GET` and `POST /bookings`, `GET /bookings/{id}`, `POST /bookings/{id}/cancel`, `GET /bookings/{id}/refunds` (built), `/share-links`, `/review`. Paying uses the shared `POST /api/v1/payments/initialize` with `service: CAR_SHARING` (built) |
 | Passenger | `GET` and `PUT /emergency-contact`, `POST /trips/{id}/sos`, `POST /reports`, `PUT` and `DELETE /blocks/{userId}` |
 | Owner | `GET /owner`, `POST /owner/submit`, `PUT /emergency-contact`, `POST /cars/{vehicleId}/submit` (built). The person, licence, bank account and car use the endpoints of companies, drivers and vehicles |
 | Owner | `GET` and `POST /owner/trips`, `GET` and `PUT /owner/trips/{id}`, `POST /owner/trips/{id}/publish`, `/unpublish`, `/cancel`, `PUT /owner/trips/{id}/price`, `/seats`, `/passengers`, `GET /owner/trip-choices` (built) |
 | Owner | `GET` and `POST /owner/plans`, `GET` and `PUT /owner/plans/{id}`, `POST /owner/plans/{id}/end` (built) |
-| Owner | `POST /owner/trips/{id}/start`, `/complete`, `/positions`, `/scan`, `/owner/earnings`, `/owner/payouts` |
+| Owner | `POST /owner/trips/{id}/start`, `/complete`, `/positions`, `/scan`, `/owner/payouts` |
+| Owner | `GET /owner/earnings` (built) |
 | Admin | `/opening`, `/approvals` and `/approvals/{id}/end`, `/owners` and `/cars` with `/{id}` and `/{id}/decision` (built), `/trips`, `/bookings`, `/offers`, `/reports`, `/sos` |
 | Admin | Prices and commission use the shared business rules page (built). Refunds and payouts use the shared admin endpoints with the service as a filter |
 
@@ -141,7 +142,7 @@ Live positions reach passengers over the shared WebSocket.
 | 3 Trips and search | Create, repeat, return trip, search by place and date | Owner and passenger | **Done**, website and Android app |
 | 4 Seats and booking | Seat hold, booking, tickets, expiry | Passenger and owner | **Done** with a test payment, website and Android app |
 | 5 Negotiation and prices | Offers, answers, history | Passenger and owner | **Done**, website and Android app |
-| 6 Payment and payouts | Real payments, refunds, earnings, statements | All | After main phase 12 |
+| 6 Payment and payouts | Real payments, refunds, earnings, statements | All | Cancelling, refunds, commission and earnings are **done** in test mode. Payouts follow the payouts of the vans. Real payments need a payment company |
 | 7 Maps and tracking | Live position, family link, SOS | Passenger and owner | After main phase 14 |
 | 8 Dashboards | Earnings, reviews, history | Passenger and owner | After phases 5 to 7 |
 | 9 Admin | Everything in section 12 of the requirements | Admin | Grows with each phase, completed here |
@@ -151,7 +152,6 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 
 ### Left out of phase 4 on purpose
 
-- A paid booking cannot be cancelled, and an owner cannot cancel a trip with paid seats. Both come with phase 6, together with commission and earnings. Money that arrives after the seats are gone already goes back by itself.
 - Tickets are issued but not scanned yet. That comes with starting a trip (phase 7).
 - The owner and the passenger see each other's phone number after payment. There is no chat, and nobody can block another person yet.
 
@@ -169,3 +169,12 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 - The other side gets an SMS for every step. SMS is pending until a provider is set up.
 - An owner sees "Passenger" instead of a name when the passenger has not given a name yet.
 - Blocking a person and the admin's list of offers are not built yet. They come with phases 8 and 9.
+
+### How cancelling works
+
+- The passenger sees the refund before cancelling. If the free time ends in between, the server refuses and the new amount is shown.
+- Before the free time ends, everything comes back, the service fee too. After that, the percentage of the cancellation rule applies to the whole amount. Nothing can be cancelled after the departure.
+- When the owner cancels a trip, everybody gets everything back. The owner has to confirm this when seats are paid.
+- The commission applies only to the part of the fare that the passenger does not get back.
+- The seats are on sale again at once. The other side gets an SMS, once a provider is set up.
+- Earnings are shown for each trip. They are paid out only after the trip, which needs starting and finishing a trip (phase 7).

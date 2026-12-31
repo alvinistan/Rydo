@@ -1504,8 +1504,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Give up seats that are not paid yet */
+        /** Give up seats. A paid booking is refunded by its terms */
         post: operations["cancelCarBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/bookings/{id}/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Money that comes back from an own booking of a shared car */
+        get: operations["listCarBookingRefunds"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1675,6 +1692,23 @@ export interface paths {
         };
         /** My registration for Car Sharing, also before I start */
         get: operations["getMyCarSharing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What my shared trips bring me after the commission */
+        get: operations["getCarEarnings"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1900,7 +1934,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Cancel a trip, or skip a day of a weekly trip */
+        /** Cancel a trip, or skip a day of a weekly trip. Passengers get everything back */
         post: operations["cancelCarTrip"];
         delete?: never;
         options?: never;
@@ -3883,6 +3917,8 @@ export interface components {
         CarBooking: {
             /** Format: date-time */
             arrivesAt: string;
+            /** @description Only while a paid booking can still be cancelled */
+            cancellation?: components["schemas"]["CarBookingCancellation"];
             car: string;
             /** Format: date-time */
             createdAt: string;
@@ -3920,6 +3956,18 @@ export interface components {
             total: number;
             /** Format: uuid */
             tripId: string;
+        };
+        /** @description What a passenger who cancels now gets back */
+        CarBookingCancellation: {
+            /** @description What the passenger does not get back */
+            fee: number;
+            /** Format: date-time */
+            freeUntil: string;
+            refund: number;
+        };
+        CarBookingCancellationInput: {
+            /** @description For a paid booking: the refund that the passenger was shown */
+            refund?: number;
         };
         CarBookingInput: {
             /** @description Needed only when the owner takes women only */
@@ -3965,6 +4013,14 @@ export interface components {
             message?: string;
             /** @description For one seat */
             seatPrice: number;
+        };
+        /** @description What an owner earns with shared seats, after the commission */
+        CarEarnings: {
+            /** @description Of trips that are not over yet */
+            coming: number;
+            /** @description Of trips that are over */
+            earned: number;
+            trips: components["schemas"]["CarTripEarnings"][];
         };
         CarFeature: {
             /** Format: uuid */
@@ -4320,6 +4376,10 @@ export interface components {
             vehicleId: string;
             wishes: ("NO_SMOKING" | "PETS_WELCOME" | "QUIET" | "WOMEN_ONLY")[];
         };
+        CarTripCancellation: {
+            /** @description Must be true for a trip with paid seats. Everybody gets everything back */
+            refundPassengers?: boolean;
+        };
         CarTripChoices: {
             cars: components["schemas"]["SharedCarChoice"][];
             commissionPercent: number;
@@ -4329,6 +4389,25 @@ export interface components {
             lowestPrice?: number;
             /** Format: int32 */
             mostDetourKm: number;
+        };
+        CarTripEarnings: {
+            commission: number;
+            /** Format: date-time */
+            departsAt: string;
+            earns: number;
+            /** @description What the passengers paid for seats, without what went back */
+            fares: number;
+            from: components["schemas"]["PlaceName"];
+            /**
+             * Format: int32
+             * @description Seats that are booked and paid
+             */
+            seats: number;
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLISHED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+            to: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            tripId: string;
         };
         CarTripInput: {
             /** Format: date-time */
@@ -8438,7 +8517,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CarBookingCancellationInput"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -8447,6 +8530,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CarBooking"];
+                };
+            };
+        };
+    };
+    listCarBookingRefunds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refund"][];
                 };
             };
         };
@@ -8695,6 +8800,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CarOwner"];
+                };
+            };
+        };
+    };
+    getCarEarnings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarEarnings"];
                 };
             };
         };
@@ -9071,7 +9196,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CarTripCancellation"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {

@@ -138,4 +138,35 @@ class RefundsClient {
         .map((item) => models.Refund.fromJson(item as Map<String, Object?>))
         .toList();
   }
+
+  /// Money that comes back from an own booking of a shared car
+  Future<List<models.Refund>> listCarBookingRefunds({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/car-sharing/bookings/" + Uri.encodeComponent(id) + "/refunds",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map((item) => models.Refund.fromJson(item as Map<String, Object?>))
+        .toList();
+  }
 }

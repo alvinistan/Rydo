@@ -52,7 +52,7 @@ export const rideErrors: Record<string, MessageKey> = {
   COMPANY_SUSPENDED: "errorSuspended",
   CAR_TRIP_SEATS_BOOKED: "errorRideSold",
   TRIP_HAS_BOOKINGS: "errorRideKept",
-  REFUNDS_NOT_READY: "errorRidePaid",
+  TRIP_HAS_PASSENGERS: "errorRidePaid",
 };
 
 export const carBookingErrors = {

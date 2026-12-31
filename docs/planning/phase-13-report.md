@@ -25,8 +25,8 @@ The driver app now asks for the camera. Without it, typing the number still work
 
 | Check | Result |
 |---|---|
-| Backend on PostgreSQL and Redis | 319 passed, 7 of them new. One lets 10 scans of the same ticket arrive at once: one boards |
-| Browser tests with the real backend and database | 34 passed. The one for cash now also has a passenger who does not come |
+| Backend on PostgreSQL and Redis | 326 passed, 7 of them for this work. One lets 10 scans of the same ticket arrive at once: one boards |
+| Browser tests with the real backend and database | 35 passed. The one for cash now also has a passenger who does not come |
 | Website code | 84 passed |
 | Database design rules | 147 passed for vans, 98 for Car Sharing |
-| Android code | 49 passed, 1 of them new, analysis clean |
+| Android code | 51 passed, 1 of them new, analysis clean |

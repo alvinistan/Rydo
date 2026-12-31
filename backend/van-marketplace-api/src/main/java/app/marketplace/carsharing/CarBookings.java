@@ -3,6 +3,7 @@ package app.marketplace.carsharing;
 import static app.marketplace.carsharing.CarTripRepository.time;
 
 import app.marketplace.businessrules.BusinessRules;
+import app.marketplace.carsharing.CarBookingDto.Cancellation;
 import app.marketplace.carsharing.CarBookingDto.Input;
 import app.marketplace.carsharing.CarBookingDto.PassengerInput;
 import app.marketplace.carsharing.CarBookingDto.PassengerView;
@@ -24,8 +25,10 @@ import app.marketplace.locations.Places;
 import app.marketplace.owners.Owners;
 import app.marketplace.payments.CarBookingPayments;
 import app.marketplace.pricing.Pricing;
+import app.marketplace.refunds.CarRefunds;
 import app.marketplace.vehicles.TripVehicles;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
@@ -62,7 +65,7 @@ class CarBookings implements CarBookingPayments {
 
     private record Row(
             UUID id, String reference, UUID tripId, UUID passengerId, BigDecimal seatPrice, BigDecimal fareAmount, BigDecimal passengerFee, UUID pickupStopId,
-            UUID dropoffStopId, UUID cancellationRuleId, Status status, Instant holdExpiresAt, Instant createdAt) {
+            UUID dropoffStopId, UUID commissionRuleId, UUID cancellationRuleId, Status status, Instant holdExpiresAt, Instant createdAt) {
 
         boolean paid() {
             return status == Status.CONFIRMED || status == Status.COMPLETED || status == Status.NO_SHOW;
@@ -83,7 +86,7 @@ class CarBookings implements CarBookingPayments {
 
     private static final String SELECT = """
             SELECT b.id, b.reference, b.trip_id, b.passenger_id, b.seat_price, b.fare_amount, b.passenger_fee, b.pickup_stop_id, b.dropoff_stop_id,
-                   b.cancellation_rule_id, b.status, b.hold_expires_at, b.created_at
+                   b.commission_rule_id, b.cancellation_rule_id, b.status, b.hold_expires_at, b.created_at
             FROM cs_bookings b\s""";
 
     private final JdbcClient jdbc;
@@ -95,6 +98,8 @@ class CarBookings implements CarBookingPayments {
     private final Drivers drivers;
     private final TripVehicles vehicles;
     private final Places places;
+    private final CarRefunds refunds;
+    private final CarMoney money;
     private final Idempotency idempotency;
     private final StatusHistory history;
     private final SecretBox secrets;
@@ -104,7 +109,7 @@ class CarBookings implements CarBookingPayments {
 
     CarBookings(
             JdbcClient jdbc, CarTripRepository trips, CarTripSearch search, Pricing pricing, BusinessRules rules, Owners owners, Drivers drivers,
-            TripVehicles vehicles, Places places, Idempotency idempotency, StatusHistory history, SecretBox secrets, ApplicationEventPublisher events,
+            TripVehicles vehicles, Places places, CarRefunds refunds, CarMoney money, Idempotency idempotency, StatusHistory history, SecretBox secrets, ApplicationEventPublisher events,
             PlatformTransactionManager transactions) {
         this.jdbc = jdbc;
         this.trips = trips;
@@ -115,6 +120,8 @@ class CarBookings implements CarBookingPayments {
         this.drivers = drivers;
         this.vehicles = vehicles;
         this.places = places;
+        this.refunds = refunds;
+        this.money = money;
         this.idempotency = idempotency;
         this.history = history;
         this.secrets = secrets;
@@ -232,11 +239,25 @@ class CarBookings implements CarBookingPayments {
         return views(List.of(own(id))).getFirst();
     }
 
-    /** Gives up seats that are not paid yet. Paid bookings need a refund, which comes with the finance phase. */
-    View cancel(UUID id) {
+    /**
+     * Gives up seats. What comes back for paid ones follows the terms they were booked under.
+     *
+     * @param expected the refund that the passenger was shown. The free time may have ended since then
+     */
+    View cancel(UUID id, BigDecimal expected) {
         var row = lockWithTrip(own(id));
         if (row.status() == Status.CONFIRMED) {
-            throw new ApiException(HttpStatus.CONFLICT, "REFUNDS_NOT_READY", "Paid bookings cannot be cancelled here yet. Please contact support.");
+            var trip = trips.find(row.tripId()).orElseThrow();
+            var terms = cancellation(row, trip);
+            if (terms == null) {
+                throw new ApiException(HttpStatus.CONFLICT, "TOO_LATE_TO_CANCEL", "This trip has already left, so it cannot be cancelled.");
+            }
+            if (expected == null || expected.compareTo(terms.refund()) != 0) {
+                throw new ApiException(HttpStatus.CONFLICT, "REFUND_CHANGED", "The refund is LKR " + terms.refund() + " now.");
+            }
+            var percent = percentBack(row, trip);
+            endPaid(row, trip, part(row.fareAmount(), percent), part(row.passengerFee(), percent), CarRefunds.Reason.PASSENGER_CANCELLED);
+            return get(id);
         }
         if (row.status() != Status.PENDING_PAYMENT) {
             throw new ApiException(HttpStatus.CONFLICT, "BOOKING_STATUS_WRONG", "This booking has already ended.");
@@ -245,11 +266,61 @@ class CarBookings implements CarBookingPayments {
         return get(id);
     }
 
-    /** The owner takes the trip away. The caller has locked the trip. */
+    /** The owner takes the trip away, so everybody gets everything back. The caller has locked the trip. */
     @Transactional(propagation = Propagation.MANDATORY)
-    void endUnpaid(UUID tripId) {
-        jdbc.sql(SELECT + "WHERE b.trip_id = ? AND b.status = 'PENDING_PAYMENT' FOR UPDATE OF b").param(tripId).query(Row.class).list()
-                .forEach(row -> end(row, Status.CANCELLED, CurrentUser.id(), "The owner cancelled the trip"));
+    void endAll(Trip trip) {
+        var open = jdbc.sql(SELECT + "WHERE b.trip_id = ? AND b.status IN ('PENDING_PAYMENT','CONFIRMED') ORDER BY b.id FOR UPDATE OF b").param(trip.id())
+                .query(Row.class).list();
+        for (var row : open) {
+            if (row.status() == Status.CONFIRMED) {
+                endPaid(row, trip, row.fareAmount(), row.passengerFee(), CarRefunds.Reason.TRIP_CANCELLED);
+            } else {
+                end(row, Status.CANCELLED, CurrentUser.id(), "The owner cancelled the trip");
+            }
+        }
+    }
+
+    private void endPaid(Row row, Trip trip, BigDecimal fareBack, BigDecimal feeBack, CarRefunds.Reason reason) {
+        end(row, Status.CANCELLED, CurrentUser.id(), reason.name());
+        jdbc.sql("UPDATE cs_tickets SET status = 'CANCELLED' WHERE booking_id = ?").param(row.id()).update();
+        var back = fareBack.add(feeBack);
+        if (back.signum() > 0) {
+            money.refunded(money(row, trip), refunds.send(row.id(), back, reason), fareBack, feeBack);
+        }
+        var names = places.byId(List.of(trip.originId(), trip.destinationId()));
+        events.publishEvent(new CarBookingCancelled(
+                row.reference(), row.passengerId(), owners.find(trip.ownerId()).orElseThrow().userId(), names.get(trip.originId()).name(),
+                names.get(trip.destinationId()).name(), trip.departsAt(), seats(row.id()), back, reason == CarRefunds.Reason.TRIP_CANCELLED));
+    }
+
+    /** What the passenger gets back now, or null when the booking cannot be cancelled any more. */
+    private Cancellation cancellation(Row row, Trip trip) {
+        if (row.status() != Status.CONFIRMED || trip.status() != CarTripDto.Status.PUBLISHED || !trip.departsAt().isAfter(Instant.now())) {
+            return null;
+        }
+        var percent = percentBack(row, trip);
+        var refund = part(row.fareAmount(), percent).add(part(row.passengerFee(), percent));
+        return new Cancellation(refund, row.total().subtract(refund), freeUntil(row, trip));
+    }
+
+    private BigDecimal percentBack(Row row, Trip trip) {
+        return Instant.now().isAfter(freeUntil(row, trip)) ? pricing.cancellation(row.cancellationRuleId()).lateRefundPercent() : BigDecimal.valueOf(100);
+    }
+
+    private Instant freeUntil(Row row, Trip trip) {
+        return trip.departsAt().minus(Duration.ofHours(pricing.cancellation(row.cancellationRuleId()).freeUntilHours()));
+    }
+
+    private static BigDecimal part(BigDecimal amount, BigDecimal percent) {
+        return amount.multiply(percent).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+    }
+
+    private static CarMoney.Booking money(Row row, Trip trip) {
+        return new CarMoney.Booking(row.id(), trip.ownerId(), row.commissionRuleId(), row.fareAmount(), row.passengerFee());
+    }
+
+    private String seats(UUID bookingId) {
+        return people(List.of(bookingId)).get(bookingId).stream().map(Person::label).collect(Collectors.joining(", "));
     }
 
     /** Who has paid for a seat on a trip of the owner who is logged in. */
@@ -295,6 +366,7 @@ class CarBookings implements CarBookingPayments {
         take(bookingId, trip.id());
         jdbc.sql("UPDATE cs_bookings SET status = 'CONFIRMED', confirmed_at = now() WHERE id = ?").param(bookingId).update();
         history.record(StatusHistory.Kind.CAR_BOOKING, bookingId, row.status().name(), Status.CONFIRMED.name(), null, "Paid");
+        money.paid(money(row, trip));
         var ticket = UUID.randomUUID();
         jdbc.sql("INSERT INTO cs_tickets (id, booking_id, token_hash) VALUES (?, ?, ?)").params(ticket, bookingId, secrets.fingerprint(token(ticket))).update();
         var names = places.byId(List.of(trip.originId(), trip.destinationId()));
@@ -302,7 +374,7 @@ class CarBookings implements CarBookingPayments {
                 row.reference(), row.passengerId(), owners.find(trip.ownerId()).orElseThrow().userId(), names.get(trip.originId()).name(),
                 names.get(trip.destinationId()).name(), stop(trips.stops(List.of(trip.id())).get(trip.id()), row.pickupStopId()).at(),
                 vehicles.byId(List.of(trip.vehicleId())).get(trip.vehicleId()).registrationNumber(),
-                people(List.of(bookingId)).get(bookingId).stream().map(Person::label).collect(Collectors.joining(", "))));
+                seats(bookingId)));
         return Confirmation.CONFIRMED;
     }
 
@@ -402,7 +474,7 @@ class CarBookings implements CarBookingPayments {
                     stop(stops.get(trip.id()), row.dropoffStopId()),
                     people.get(row.id()).stream().map(p -> new PassengerView(p.seatNo(), p.label(), p.fullName(), p.phone())).toList(), row.seatPrice(),
                     row.fareAmount(), row.passengerFee(), row.total(), row.status() == Status.PENDING_PAYMENT ? row.holdExpiresAt() : null,
-                    terms.freeUntilHours(), terms.lateRefundPercent(), tickets.get(row.id()), row.createdAt());
+                    terms.freeUntilHours(), terms.lateRefundPercent(), tickets.get(row.id()), cancellation(row, trip), row.createdAt());
         }).toList();
     }
 

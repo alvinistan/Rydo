@@ -80,6 +80,12 @@ final ridePeopleProvider = FutureProvider.autoDispose.family<List<CarTripPasseng
   return ref.watch(apiProvider).carSharingBookings.listCarTripPassengers(id: id);
 }, retry: (_, _) => null);
 
+/// What the shared trips of this owner bring after the commission.
+final carEarningsProvider = FutureProvider.autoDispose<CarEarnings>((ref) {
+  ref.watch(rideChanges);
+  return ref.watch(apiProvider).carSharingBookings.getCarEarnings();
+}, retry: (_, _) => null);
+
 /// Every price offer hangs on this, on both sides.
 final offerChanges = Provider<Object>((ref) {
   ref.watch(sessionProvider.select((session) => session.value));

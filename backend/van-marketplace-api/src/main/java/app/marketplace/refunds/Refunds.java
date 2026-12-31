@@ -99,12 +99,21 @@ class Refunds {
                 event.reason() == MoneyToReturn.Reason.WRONG_AMOUNT ? Status.REQUESTED : Status.APPROVED);
     }
 
-    private void create(UUID payment, BigDecimal amount, Reason reason, Status status) {
+    /** The terms of a booking of Car Sharing decide the amount, so nobody has to approve it. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    UUID ofCar(UUID csBookingId, BigDecimal amount, Reason reason) {
+        var paid = payments.ofCar(csBookingId);
+        payments.willGoBack(paid.id(), reason.name());
+        return create(paid.id(), amount, reason, Status.APPROVED);
+    }
+
+    private UUID create(UUID payment, BigDecimal amount, Reason reason, Status status) {
         var id = jdbc.sql("INSERT INTO refunds (payment_id, amount, reason, status) VALUES (?, ?, ?, ?) RETURNING id")
                 .params(payment, amount, reason.name(), status.name()).query(UUID.class).single();
         history.record(StatusHistory.Kind.REFUND, id, null, status.name(), null, reason.name());
         ledger.postPayment(payment, "Refund " + reason, List.of(
                 new Ledger.Entry(Ledger.Account.CUSTOMER_PREPAYMENT, null, amount), new Ledger.Entry(Ledger.Account.PASSENGER_REFUNDS, null, amount.negate())));
+        return id;
     }
 
     // ---- sending
@@ -197,7 +206,19 @@ class Refunds {
         if (!bookings.isOwn(bookingId)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "BOOKING_NOT_FOUND", "There is no such booking.");
         }
-        return jdbc.sql(FULL + "WHERE p.booking_id = ? ORDER BY r.created_at, r.id").param(bookingId).query(Full.class).list().stream().map(row -> new View(
+        return views("p.booking_id", bookingId);
+    }
+
+    @Transactional(readOnly = true)
+    List<View> ofCarBooking(UUID id) {
+        if (!jdbc.sql("SELECT EXISTS (SELECT 1 FROM cs_bookings WHERE id = ? AND passenger_id = ?)").params(id, CurrentUser.id()).query(Boolean.class).single()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "BOOKING_NOT_FOUND", "There is no such booking.");
+        }
+        return views("p.cs_booking_id", id);
+    }
+
+    private List<View> views(String column, UUID bookingId) {
+        return jdbc.sql(FULL + "WHERE " + column + " = ? ORDER BY r.created_at, r.id").param(bookingId).query(Full.class).list().stream().map(row -> new View(
                 row.id(), row.amount(), row.paid(), row.reason(), row.status(), row.extraCharge(), row.createdAt(), row.sentAt(), row.finishedAt(), row.test())).toList();
     }
 

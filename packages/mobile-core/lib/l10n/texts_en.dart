@@ -3800,7 +3800,7 @@ class TextsEn extends Texts {
 
   @override
   String get errorRidePaid =>
-      'Passengers have paid for this trip. Please contact support to cancel it.';
+      'Somebody has just paid for a seat. Look at the trip again before you cancel it.';
 
   @override
   String get errorOfferRange =>
@@ -3842,4 +3842,38 @@ class TextsEn extends Texts {
 
   @override
   String get errorOfferOwn => 'You cannot make an offer for your own car.';
+
+  @override
+  String get refundOwner => 'The owner cancelled the trip';
+
+  @override
+  String get rideRefundShow => 'See the refund';
+
+  @override
+  String get rideEarnTitle => 'Earnings with my car';
+
+  @override
+  String get rideEarnComing => 'Trips still to come';
+
+  @override
+  String get rideEarnDone => 'Trips that are over';
+
+  @override
+  String get rideEarnTrips => 'Trips';
+
+  @override
+  String get rideEarnNone => 'Nobody has paid for a seat yet.';
+
+  @override
+  String rideEarnLine(String seats, String fares, String commission) {
+    return 'Paid seats: $seats. $fares, less $commission commission';
+  }
+
+  @override
+  String get rideEarnApart =>
+      'Car Sharing money is kept apart from van bookings.';
+
+  @override
+  String get rideEarnPayoutsLater =>
+      'Payouts to your bank are not open yet. Your earnings are written down here until then.';
 }

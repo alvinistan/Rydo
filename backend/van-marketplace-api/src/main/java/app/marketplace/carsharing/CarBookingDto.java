@@ -46,6 +46,13 @@ final class CarBookingDto {
     @Schema(name = "CarTicket", description = "One for all seats of the booking")
     record TicketView(@Schema(description = "The text of the QR code") @NotNull String qr, @NotNull TicketStatus status) {}
 
+    @Schema(name = "CarBookingCancellation", description = "What a passenger who cancels now gets back")
+    record Cancellation(
+            @NotNull BigDecimal refund, @Schema(description = "What the passenger does not get back") @NotNull BigDecimal fee, @NotNull Instant freeUntil) {}
+
+    @Schema(name = "CarBookingCancellationInput")
+    record CancelInput(@Schema(description = "For a paid booking: the refund that the passenger was shown") BigDecimal refund) {}
+
     @Schema(name = "CarBooking")
     record View(
             @NotNull UUID id, @NotNull String reference, @NotNull Status status, @NotNull UUID tripId, @NotNull String car,
@@ -55,7 +62,8 @@ final class CarBookingDto {
             @NotNull List<PassengerView> passengers, @NotNull BigDecimal seatPrice, @NotNull BigDecimal fare,
             @Schema(description = "Service fee of the platform") @NotNull BigDecimal fee, @NotNull BigDecimal total,
             @Schema(description = "Until when the seats are kept for the payment") Instant heldUntil, @NotNull Integer freeCancellationHours,
-            @NotNull BigDecimal lateRefundPercent, @Schema(description = "Only for a paid booking") TicketView ticket, @NotNull Instant createdAt) {}
+            @NotNull BigDecimal lateRefundPercent, @Schema(description = "Only for a paid booking") TicketView ticket,
+            @Schema(description = "Only while a paid booking can still be cancelled") Cancellation cancellation, @NotNull Instant createdAt) {}
 
     @Schema(name = "CarTripPassenger")
     record TripPassenger(

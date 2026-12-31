@@ -6843,7 +6843,7 @@ abstract class Texts {
   /// No description provided for @errorRidePaid.
   ///
   /// In en, this message translates to:
-  /// **'Passengers have paid for this trip. Please contact support to cancel it.'**
+  /// **'Somebody has just paid for a seat. Look at the trip again before you cancel it.'**
   String get errorRidePaid;
 
   /// No description provided for @errorOfferRange.
@@ -6911,6 +6911,66 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'You cannot make an offer for your own car.'**
   String get errorOfferOwn;
+
+  /// No description provided for @refundOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner cancelled the trip'**
+  String get refundOwner;
+
+  /// No description provided for @rideRefundShow.
+  ///
+  /// In en, this message translates to:
+  /// **'See the refund'**
+  String get rideRefundShow;
+
+  /// No description provided for @rideEarnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings with my car'**
+  String get rideEarnTitle;
+
+  /// No description provided for @rideEarnComing.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips still to come'**
+  String get rideEarnComing;
+
+  /// No description provided for @rideEarnDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips that are over'**
+  String get rideEarnDone;
+
+  /// No description provided for @rideEarnTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips'**
+  String get rideEarnTrips;
+
+  /// No description provided for @rideEarnNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has paid for a seat yet.'**
+  String get rideEarnNone;
+
+  /// No description provided for @rideEarnLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid seats: {seats}. {fares}, less {commission} commission'**
+  String rideEarnLine(String seats, String fares, String commission);
+
+  /// No description provided for @rideEarnApart.
+  ///
+  /// In en, this message translates to:
+  /// **'Car Sharing money is kept apart from van bookings.'**
+  String get rideEarnApart;
+
+  /// No description provided for @rideEarnPayoutsLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Payouts to your bank are not open yet. Your earnings are written down here until then.'**
+  String get rideEarnPayoutsLater;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {
