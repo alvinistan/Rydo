@@ -675,6 +675,7 @@ CREATE TABLE trip_stops (
   UNIQUE (trip_id, stop_no), UNIQUE (id, trip_id),
   CHECK (allows_pickup OR allows_dropoff)
 );
+CREATE INDEX trip_stops_pickup_idx ON trip_stops (location_id, planned_at) WHERE allows_pickup;
 COMMENT ON TABLE trip_stops IS 'Pickup and drop-off points of one trip, copied from the route so later route edits do not move sold stops.';
 
 CREATE TABLE trip_assignments (
@@ -694,6 +695,7 @@ CREATE TABLE trip_assignments (
   CONSTRAINT driver_not_double_assigned EXCLUDE USING gist (driver_id WITH =, occupied WITH &&) WHERE (status IN ('ASSIGNED','ACKNOWLEDGED','ON_TRIP'))
 );
 CREATE UNIQUE INDEX trip_one_active_driver ON trip_assignments (trip_id) WHERE status IN ('ASSIGNED','ACKNOWLEDGED','ON_TRIP');
+CREATE INDEX trip_assignments_trip_idx ON trip_assignments (trip_id);
 CREATE UNIQUE INDEX driver_one_trip_in_progress ON trip_assignments (driver_id) WHERE status = 'ON_TRIP';
 COMMENT ON TABLE trip_assignments IS 'The actual driver of each trip. The vehicle is on the trip row.';
 COMMENT ON COLUMN trip_assignments.occupied IS 'Follows trips.occupied through the cascading foreign key, so rescheduling a trip re-checks the driver for overlaps.';
@@ -765,6 +767,7 @@ CREATE TABLE fare_quotes (
 CREATE UNIQUE INDEX one_accepted_quote_per_request ON fare_quotes (request_id) WHERE status = 'ACCEPTED';
 CREATE UNIQUE INDEX one_open_quote_per_company ON fare_quotes (request_id, owner_id) WHERE status IN ('OFFERED','ACCEPTED');
 CREATE INDEX fare_quotes_owner_idx ON fare_quotes (owner_id);
+CREATE INDEX fare_quotes_request_idx ON fare_quotes (request_id);
 COMMENT ON TABLE fare_quotes IS 'Prices of companies. Accepting one creates a PRIVATE_HIRE trip and its whole-vehicle booking, which the passenger then pays.';
 COMMENT ON COLUMN fare_quotes.status IS 'ACCEPTED from the moment the passenger starts to pay. It goes back to OFFERED when the payment does not come.';
 
@@ -838,6 +841,8 @@ CREATE TABLE seat_holds (
 );
 CREATE INDEX seat_holds_expiry_idx ON seat_holds (expires_at) WHERE status = 'ACTIVE';
 CREATE INDEX seat_holds_trip_idx ON seat_holds (trip_id) WHERE status = 'ACTIVE';
+CREATE INDEX seat_holds_booking_idx ON seat_holds (booking_id);
+CREATE INDEX seat_holds_user_idx ON seat_holds (user_id) WHERE status = 'ACTIVE';
 COMMENT ON TABLE seat_holds IS 'Short reservations while a passenger pays. Default length is 8 minutes, from configuration.';
 
 CREATE TABLE trip_seats (
@@ -1145,6 +1150,8 @@ CREATE TABLE payouts (
   FOREIGN KEY (bank_account_id, owner_id) REFERENCES owner_bank_accounts (id, owner_id),
   CHECK (status <> 'RETURNED' OR failure_reason IS NOT NULL)
 );
+CREATE INDEX payouts_settlement_idx ON payouts (settlement_id);
+CREATE INDEX payouts_file_idx ON payouts (file_id) WHERE file_id IS NOT NULL;
 CREATE UNIQUE INDEX one_live_payout_per_settlement ON payouts (settlement_id) WHERE status <> 'RETURNED';
 CREATE INDEX payouts_bank_account_idx ON payouts (bank_account_id);
 COMMENT ON TABLE payouts IS 'Bank transfers to owners. A transfer that the bank returns stays on record, and the next attempt is a new row.';
@@ -1252,6 +1259,7 @@ CREATE TABLE ledger_entries (
   description text NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+CREATE INDEX ledger_entries_booking_idx ON ledger_entries (booking_id) WHERE booking_id IS NOT NULL;
 CREATE INDEX ledger_entries_transaction_idx ON ledger_entries (transaction_id);
 CREATE INDEX ledger_entries_owner_idx ON ledger_entries (owner_id, account);
 COMMENT ON TABLE ledger_entries IS 'Append-only double-entry ledger. Debits are positive, credits negative, and every transaction sums to zero.';

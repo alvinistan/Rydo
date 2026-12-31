@@ -63,7 +63,7 @@ class ApiFoundationTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(username = "00000000-0000-0000-0000-000000000000")
     void loggedInCallersAreRefusedUntilAnEndpointIsOpened() throws Exception {
         mvc.perform(get("/api/v1/unknown"))
                 .andExpect(status().isForbidden())
