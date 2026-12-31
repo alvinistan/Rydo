@@ -2,6 +2,7 @@
 
 import 'place_name.dart';
 
+/// The company of a shared car is its owner
 class HelpTrip {
   const HelpTrip({
     required this.company,

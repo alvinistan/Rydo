@@ -4256,4 +4256,60 @@ class TextsEn extends Texts {
 
   @override
   String get rideGpsOff => 'Your passengers cannot see the car.';
+
+  @override
+  String get safeTitle => 'Safety';
+
+  @override
+  String get safeContactHelp =>
+      'This person gets a text message with a link to your trip when you press the emergency button.';
+
+  @override
+  String get safeContactNone => 'Nobody yet. Add somebody you trust.';
+
+  @override
+  String get safeContactSaved => 'Saved';
+
+  @override
+  String get safeReport => 'Report or block';
+
+  @override
+  String get safeUnsafe => 'Unsafe driving';
+
+  @override
+  String get safeRude => 'Rude or threatening';
+
+  @override
+  String get safeCar => 'Different car or driver';
+
+  @override
+  String get safeMoney => 'Asked for more money';
+
+  @override
+  String get safeBlock =>
+      'Block this person. You will not see each other’s trips.';
+
+  @override
+  String get safeBlockPaid => 'Seats that are paid stay booked.';
+
+  @override
+  String get safeSecret => 'This person does not see who reported them.';
+
+  @override
+  String get safeSend => 'Send report';
+
+  @override
+  String get safeOnlyBlock => 'Only block';
+
+  @override
+  String get safeBlocked => 'People you blocked';
+
+  @override
+  String get safeAllow => 'Allow again';
+
+  @override
+  String get safeTeam => 'Your report goes to our team.';
+
+  @override
+  String get safeShare => 'Share my trip';
 }

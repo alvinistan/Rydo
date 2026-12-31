@@ -32,6 +32,7 @@ import app.marketplace.privatehire.HirePriced;
 import app.marketplace.refunds.RefundPaid;
 import app.marketplace.settlements.PayoutPaid;
 import app.marketplace.support.DriverNeedsHelp;
+import app.marketplace.support.FamilyAlarmed;
 import app.marketplace.support.HelpAnswered;
 import app.marketplace.trips.TripDriverChanged;
 import app.marketplace.trips.TripSales;
@@ -253,7 +254,7 @@ class Announcements {
 
     @EventListener
     void on(HelpAnswered event) {
-        person(event.userId(), event.driver() ? DRIVER : PASSENGER, "HELP_ANSWERED", Link.HELP, event.ticketId(), false, language -> new Object[] {event.reference(), event.text()});
+        person(event.userId(), Audience.valueOf(event.side().name()), "HELP_ANSWERED", Link.HELP, event.ticketId(), false, language -> new Object[] {event.reference(), event.text()});
     }
 
     @EventListener
@@ -263,6 +264,15 @@ class Announcements {
         owner(trip.ownerId(), urgent ? "DRIVER_EMERGENCY" : "DRIVER_PROBLEM", Link.TRIP, trip.id(), true, language -> new Object[] {
             trip.route(language), at(trip.departsAt()), trip.registrationNumber(), trip.driver(), texts.word(language, "PROBLEM_" + event.topic()),
             event.text() == null ? "" : " " + event.text()});
+    }
+
+    /** To somebody without an account, so only as a text message. */
+    @EventListener
+    void on(FamilyAlarmed event) {
+        var name = event.traveller() == null || event.traveller().isBlank() ? event.travellerPhone() : event.traveller();
+        var code = event.link() == null ? "FAMILY_ALARM" : "FAMILY_ALARM_LINK";
+        inbox.sms(event.phone(), texts.of(code, language -> new Object[] {
+            name, event.ride().route(language), event.ride().registrationNumber(), event.travellerPhone(), event.link()}).get(event.locale()).text());
     }
 
     // ---- shared cars

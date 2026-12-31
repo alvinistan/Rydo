@@ -15,7 +15,18 @@ export const topics = {
   OTHER: "topicOther",
 } as const satisfies Partial<Record<Ticket["topic"], MessageKey>>;
 
-export const topicName = (topic: Ticket["topic"]): MessageKey => (topic in topics ? topics[topic as keyof typeof topics] : "topicEmergency");
+/** About the other person of a booking of a shared car. */
+export const reports = {
+  UNSAFE_DRIVING: "safeUnsafe",
+  RUDE: "safeRude",
+  DIFFERENT_CAR: "safeCar",
+  MORE_MONEY: "safeMoney",
+  OTHER: "topicOther",
+} as const satisfies Partial<Record<Ticket["topic"], MessageKey>>;
+
+const names: Partial<Record<Ticket["topic"], MessageKey>> = { ...topics, ...reports };
+
+export const topicName = (topic: Ticket["topic"]): MessageKey => names[topic] ?? "topicEmergency";
 
 export const states = {
   OPEN: ["helpWaiting", "wait"],

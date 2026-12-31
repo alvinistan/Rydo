@@ -4309,4 +4309,61 @@ class TextsTa extends Texts {
 
   @override
   String get rideGpsOff => 'உங்கள் பயணிகளால் காரைப் பார்க்க முடியாது.';
+
+  @override
+  String get safeTitle => 'பாதுகாப்பு';
+
+  @override
+  String get safeContactHelp =>
+      'அவசர பொத்தானை அழுத்தும்போது, உங்கள் பயணத்தின் இணைப்புடன் இவருக்கு SMS செல்லும்.';
+
+  @override
+  String get safeContactNone =>
+      'இன்னும் யாரும் இல்லை. நீங்கள் நம்பும் ஒருவரைச் சேர்க்கவும்.';
+
+  @override
+  String get safeContactSaved => 'சேமிக்கப்பட்டது';
+
+  @override
+  String get safeReport => 'புகார் அல்லது தடை';
+
+  @override
+  String get safeUnsafe => 'ஆபத்தான ஓட்டுதல்';
+
+  @override
+  String get safeRude => 'மரியாதையின்மை அல்லது மிரட்டல்';
+
+  @override
+  String get safeCar => 'வேறு கார் அல்லது ஓட்டுநர்';
+
+  @override
+  String get safeMoney => 'கூடுதல் பணம் கேட்டார்';
+
+  @override
+  String get safeBlock =>
+      'இவரைத் தடுக்கவும். ஒருவர் பயணத்தை மற்றவர் பார்க்க முடியாது.';
+
+  @override
+  String get safeBlockPaid => 'பணம் செலுத்திய இருக்கைகள் அப்படியே இருக்கும்.';
+
+  @override
+  String get safeSecret => 'யார் புகார் செய்தார் என்பதை இவர் பார்க்க முடியாது.';
+
+  @override
+  String get safeSend => 'புகாரை அனுப்பு';
+
+  @override
+  String get safeOnlyBlock => 'தடுக்க மட்டும்';
+
+  @override
+  String get safeBlocked => 'நீங்கள் தடுத்தவர்கள்';
+
+  @override
+  String get safeAllow => 'மீண்டும் அனுமதி';
+
+  @override
+  String get safeTeam => 'உங்கள் புகார் எங்கள் குழுவுக்குச் செல்லும்.';
+
+  @override
+  String get safeShare => 'என் பயணத்தைப் பகிர்';
 }

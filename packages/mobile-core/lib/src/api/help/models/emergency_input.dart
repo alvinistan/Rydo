@@ -3,6 +3,10 @@
 class EmergencyInput {
   const EmergencyInput({
     this.bookingId,
+    this.carBookingId,
+
+    /// From the owner of a shared car
+    this.carTripId,
     this.tripId,
     this.additionalProperties = const {},
   });
@@ -10,6 +14,12 @@ class EmergencyInput {
   factory EmergencyInput.fromJson(Map<String, Object?> json) => EmergencyInput(
     bookingId: json.containsKey("bookingId")
         ? json["bookingId"] as String
+        : null,
+    carBookingId: json.containsKey("carBookingId")
+        ? json["carBookingId"] as String
+        : null,
+    carTripId: json.containsKey("carTripId")
+        ? json["carTripId"] as String
         : null,
     tripId: json.containsKey("tripId") ? json["tripId"] as String : null,
     additionalProperties: {
@@ -20,9 +30,19 @@ class EmergencyInput {
 
   final String? bookingId;
 
+  final String? carBookingId;
+
+  /// From the owner of a shared car
+  final String? carTripId;
+
   final String? tripId;
 
-  static const _knownKeys = <String>{"bookingId", "tripId"};
+  static const _knownKeys = <String>{
+    "bookingId",
+    "carBookingId",
+    "carTripId",
+    "tripId",
+  };
 
   final Map<String, Object?> additionalProperties;
 
@@ -30,6 +50,8 @@ class EmergencyInput {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     if (this.bookingId != null) "bookingId": this.bookingId,
+    if (this.carBookingId != null) "carBookingId": this.carBookingId,
+    if (this.carTripId != null) "carTripId": this.carTripId,
     if (this.tripId != null) "tripId": this.tripId,
   };
 }

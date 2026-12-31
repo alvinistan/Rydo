@@ -54,7 +54,7 @@ class CarOwners {
         var profile = owner.flatMap(o -> profiles.find(o.id()));
         return new OwnerView(
                 profile.map(CheckRecords.Entry::status).orElse(CheckStatus.DRAFT), profile.map(CheckRecords.Entry::message).orElse(null),
-                emergencyPhone(CurrentUser.id()).orElse(null),
+                emergencyPhone(jdbc, CurrentUser.id()).orElse(null),
                 owner.map(o -> cars.ofOwner(o.id())).orElse(List.of()).stream()
                         .map(car -> new CarView(car.id(), car.status(), car.message(), car.maxSharedSeats())).toList());
     }
@@ -71,7 +71,7 @@ class CarOwners {
         var owner = owners.currentForChange();
         var driver = self(drivers, owner);
         if (!SENT.contains(owner.status()) || driver.filter(d -> SENT.contains(d.verificationStatus())).isEmpty()
-                || owners.bankAccount(owner.id()).filter(account -> SENT.contains(account.status())).isEmpty() || emergencyPhone(owner.userId()).isEmpty()) {
+                || owners.bankAccount(owner.id()).filter(account -> SENT.contains(account.status())).isEmpty() || emergencyPhone(jdbc, owner.userId()).isEmpty()) {
             throw invalid("REGISTRATION_INCOMPLETE", "Send your details, licence, bank account and emergency contact first.");
         }
         profiles.submit(owner.id(), owner.id());
@@ -99,7 +99,7 @@ class CarOwners {
                 .findFirst();
     }
 
-    private Optional<String> emergencyPhone(UUID userId) {
+    static Optional<String> emergencyPhone(JdbcClient jdbc, UUID userId) {
         return jdbc.sql("SELECT phone FROM cs_emergency_contacts WHERE user_id = ?").param(userId).query(String.class).optional();
     }
 

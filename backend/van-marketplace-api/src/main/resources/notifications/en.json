@@ -219,5 +219,13 @@
   },
   "PROBLEM_OTHER": {
     "title": "another problem"
+  },
+  "FAMILY_ALARM": {
+    "title": "Emergency",
+    "text": "%1$s pressed the emergency button in a shared car, %2$s, %3$s. Call: %4$s"
+  },
+  "FAMILY_ALARM_LINK": {
+    "title": "Emergency",
+    "text": "%1$s pressed the emergency button in a shared car, %2$s, %3$s. Call: %4$s Follow the car: %5$s"
   }
 }

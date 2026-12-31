@@ -473,5 +473,13 @@
   "caseSaveNote": "குறிப்பைச் சேமி",
   "caseClose": "முடி",
   "caseCloseWhat": "என்ன செய்யப்பட்டது? குழு மட்டுமே பார்க்கும்.",
-  "caseTrip": "பயணம்"
+  "caseTrip": "பயணம்",
+  "caseShared": "பகிர்வு கார்",
+  "caseOwner": "கார் உரிமையாளர்",
+  "caseCallOwner": "உரிமையாளரை அழை",
+  "caseAbout": "யாரைப் பற்றிய புகார்",
+  "caseCallAbout": "இவரை அழை",
+  "caseReports": "இவரைப் பற்றிய புகார்கள்",
+  "caseCarPlace": "கார் இருக்கும் இடத்தைக் காட்டு",
+  "caseCarPlaceNone": "கார் இடத்தை அனுப்பவில்லை."
 }

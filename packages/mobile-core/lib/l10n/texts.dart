@@ -7643,6 +7643,114 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Your passengers cannot see the car.'**
   String get rideGpsOff;
+
+  /// No description provided for @safeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety'**
+  String get safeTitle;
+
+  /// No description provided for @safeContactHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This person gets a text message with a link to your trip when you press the emergency button.'**
+  String get safeContactHelp;
+
+  /// No description provided for @safeContactNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody yet. Add somebody you trust.'**
+  String get safeContactNone;
+
+  /// No description provided for @safeContactSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get safeContactSaved;
+
+  /// No description provided for @safeReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report or block'**
+  String get safeReport;
+
+  /// No description provided for @safeUnsafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsafe driving'**
+  String get safeUnsafe;
+
+  /// No description provided for @safeRude.
+  ///
+  /// In en, this message translates to:
+  /// **'Rude or threatening'**
+  String get safeRude;
+
+  /// No description provided for @safeCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Different car or driver'**
+  String get safeCar;
+
+  /// No description provided for @safeMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked for more money'**
+  String get safeMoney;
+
+  /// No description provided for @safeBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block this person. You will not see each other’s trips.'**
+  String get safeBlock;
+
+  /// No description provided for @safeBlockPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats that are paid stay booked.'**
+  String get safeBlockPaid;
+
+  /// No description provided for @safeSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'This person does not see who reported them.'**
+  String get safeSecret;
+
+  /// No description provided for @safeSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get safeSend;
+
+  /// No description provided for @safeOnlyBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Only block'**
+  String get safeOnlyBlock;
+
+  /// No description provided for @safeBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'People you blocked'**
+  String get safeBlocked;
+
+  /// No description provided for @safeAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow again'**
+  String get safeAllow;
+
+  /// No description provided for @safeTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Your report goes to our team.'**
+  String get safeTeam;
+
+  /// No description provided for @safeShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share my trip'**
+  String get safeShare;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

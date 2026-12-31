@@ -6,6 +6,7 @@ import 'help_topic.dart';
 
 class HelpCaseRow {
   const HelpCaseRow({
+    required this.carSharing,
     required this.createdAt,
     required this.id,
     this.name,
@@ -21,6 +22,7 @@ class HelpCaseRow {
   });
 
   factory HelpCaseRow.fromJson(Map<String, Object?> json) => HelpCaseRow(
+    carSharing: json["carSharing"] as bool,
     createdAt: DateTime.parse(json["createdAt"] as String).toUtc(),
     id: json["id"] as String,
     name: json.containsKey("name") ? json["name"] as String : null,
@@ -35,6 +37,8 @@ class HelpCaseRow {
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     },
   );
+
+  final bool carSharing;
 
   final DateTime createdAt;
 
@@ -56,6 +60,7 @@ class HelpCaseRow {
   final DateTime updatedAt;
 
   static const _knownKeys = <String>{
+    "carSharing",
     "createdAt",
     "id",
     "name",
@@ -72,6 +77,7 @@ class HelpCaseRow {
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
+    "carSharing": this.carSharing,
     "createdAt": this.createdAt.toUtc().toIso8601String(),
     "id": this.id,
     if (this.name != null) "name": this.name,

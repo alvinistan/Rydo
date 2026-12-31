@@ -1,3 +1,4 @@
+import type { components } from "@marketplace/api-client";
 import { Button } from "@marketplace/design-system";
 import { api, useSessionStatus } from "@marketplace/web-core";
 import { useMutation } from "@tanstack/react-query";
@@ -6,12 +7,12 @@ import { useTranslation } from "react-i18next";
 import { useKeep } from "./api";
 
 /** The first tap shows the numbers, so that nobody calls the police by accident. Calling also alerts the team, and never waits for it. */
-export function Emergency({ booking }: { booking: string | undefined }) {
+export function Emergency({ about = {} }: { about?: components["schemas"]["EmergencyInput"] }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const loggedIn = useSessionStatus() === "in";
   const alert = useMutation({
-    mutationFn: () => api.POST("/api/v1/help/emergency", { body: booking ? { bookingId: booking } : {} }),
+    mutationFn: () => api.POST("/api/v1/help/emergency", { body: about }),
     onSuccess: useKeep(),
     retry: 2,
   });

@@ -473,5 +473,13 @@
   "caseSaveNote": "සටහන සුරකින්න",
   "caseClose": "අවසන් කරන්න",
   "caseCloseWhat": "කළේ කුමක්ද? කණ්ඩායමට පමණක් පෙනේ.",
-  "caseTrip": "ගමන"
+  "caseTrip": "ගමන",
+  "caseShared": "හවුල් කාර්",
+  "caseOwner": "කාර් හිමිකරු",
+  "caseCallOwner": "හිමිකරු අමතන්න",
+  "caseAbout": "පැමිණිල්ල ගැන කෙනා",
+  "caseCallAbout": "මේ කෙනා අමතන්න",
+  "caseReports": "මේ කෙනා ගැන පැමිණිලි",
+  "caseCarPlace": "කාර් එක තියෙන තැන පෙන්වන්න",
+  "caseCarPlaceNone": "කාර් එක ස්ථානයක් එවා නැහැ."
 }

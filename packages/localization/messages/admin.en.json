@@ -473,5 +473,13 @@
   "caseSaveNote": "Save the note",
   "caseClose": "Close",
   "caseCloseWhat": "What was done? Only the team sees it.",
-  "caseTrip": "Trip"
+  "caseTrip": "Trip",
+  "caseShared": "Shared car",
+  "caseOwner": "Car owner",
+  "caseCallOwner": "Call the owner",
+  "caseAbout": "Report about",
+  "caseCallAbout": "Call this person",
+  "caseReports": "Reports about this person",
+  "caseCarPlace": "Show where the car is",
+  "caseCarPlaceNone": "The car has not sent a place."
 }

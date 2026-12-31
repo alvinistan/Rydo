@@ -21,6 +21,9 @@ export function TrackCarPage() {
       <LiveCar trip={data} note={t("rideTrackOnly")} />
       {data.now.state !== "ENDED" && <Share booking={`car ${id}`} help={t("rideShareHelp")} calls={carShare(id)} />}
       <Button variant="outline" asChild>
+        <Link to={`/car-bookings/${id}/safety`}>{t("safeTitle")}</Link>
+      </Button>
+      <Button variant="outline" asChild>
         <Link to={`/car-bookings/${id}`}>{t("mineDetails")}</Link>
       </Button>
     </div>

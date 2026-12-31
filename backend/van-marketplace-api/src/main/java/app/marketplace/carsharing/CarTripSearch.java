@@ -12,6 +12,7 @@ import app.marketplace.carsharing.CarTripDto.StopView;
 import app.marketplace.carsharing.CarTripRepository.Trip;
 import app.marketplace.common.config.MarketplaceProperties;
 import app.marketplace.common.error.ApiException;
+import app.marketplace.common.security.CurrentUser;
 import app.marketplace.drivers.Drivers;
 import app.marketplace.locations.Places;
 import app.marketplace.owners.Owners;
@@ -76,9 +77,11 @@ class CarTripSearch {
                                       AND s.stop_no > p.stop_no ORDER BY s.stop_no DESC LIMIT 1) d
                 WHERE t.status = 'PUBLISHED' AND t.departs_at > now() AND t.departs_at < :end AND t.arrives_at > :start
                   AND p.planned_at >= :start AND p.planned_at < :end AND cs_open(t.departs_at)
+                  AND NOT EXISTS (SELECT 1 FROM owners o WHERE o.id = t.owner_id AND cs_blocked(o.user_id, :me::uuid))
                 ORDER BY p.planned_at, t.id LIMIT :most
                 """).param("from", places.around(from)).param("to", places.around(to))
                 .param("start", day.atStartOfDay(zone).toOffsetDateTime()).param("end", day.plusDays(1).atStartOfDay(zone).toOffsetDateTime()).param("most", MOST)
+                .param("me", CurrentUser.ifLoggedIn().orElse(null), java.sql.Types.OTHER)
                 .query(Match.class).list();
         return offers(matches).stream().filter(offer -> offer.freeSeats() >= passengers).toList();
     }
@@ -87,6 +90,10 @@ class CarTripSearch {
         requireOpen();
         var trip = trips.find(id).filter(t -> t.status() == Status.PUBLISHED && t.departsAt().isAfter(Instant.now())
                 && jdbc.sql("SELECT cs_open(?)").param(time(t.departsAt())).query(Boolean.class).single()).orElseThrow(CarTripSearch::notOnSale);
+        // Somebody who is blocked is not told so.
+        if (CurrentUser.ifLoggedIn().filter(me -> isBlocked(trip.ownerId(), me)).isPresent()) {
+            throw notOnSale();
+        }
         var stops = trips.stops(List.of(id)).get(id);
         var offer = offers(List.of(new Match(id, stops.getFirst().id(), stops.getLast().id()))).stream().findFirst().orElseThrow(CarTripSearch::notOnSale);
         var since = jdbc.sql("SELECT created_at FROM cs_check_history WHERE owner_id = ? AND vehicle_id IS NULL AND to_status = 'VERIFIED' ORDER BY id LIMIT 1")
@@ -95,6 +102,10 @@ class CarTripSearch {
                 offer, stops, trips.seats(id).stream().map(seat -> new SeatView(seat.seatNo(), seat.label(), seat.free(), !seat.blocked())).toList(),
                 vehicles.featureValues(trip.vehicleId()).entrySet().stream().map(value -> new FeatureView(value.getKey(), value.getValue())).toList(),
                 LocalDate.ofInstant(since, zone), terms.of(trip.ownerId()).on(trip).lowestOffer());
+    }
+
+    private boolean isBlocked(UUID ownerId, UUID person) {
+        return jdbc.sql("SELECT cs_blocked(user_id, ?) FROM owners WHERE id = ?").params(person, ownerId).query(Boolean.class).single();
     }
 
     private List<Offer> offers(List<Match> matches) {

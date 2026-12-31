@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-102 tables, grouped by owning module. Only the owning module writes to a table.
+100 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -1753,46 +1753,6 @@ Whom to inform in an emergency. Never shown to other travellers.
 
 - Check: `CHECK ((phone ~ '^\+[1-9][0-9]{7,14}$'::text))`
 
-### cs_sos_alerts
-
-Emergency button. An alert works without a position, because a phone may not have one.
-
-| Column | Type | Null | Default | Key | Notes |
-|---|---|---|---|---|---|
-| id | uuid | no | `gen_random_uuid()` | PK |  |
-| trip_id | uuid | no |  | FK cs_trips |  |
-| raised_by | uuid | no |  | FK users |  |
-| geo | geography(Point,4326) | yes |  |  |  |
-| status | text | no | `'OPEN'::text` |  |  |
-| handled_by | uuid | yes |  | FK users |  |
-| handled_note | text | yes |  |  |  |
-| created_at | timestamp with time zone | no | `now()` |  |  |
-
-- Check: `CHECK (((status = 'HANDLED'::text) = ((handled_by IS NOT NULL) AND (handled_note IS NOT NULL))))`
-- Check: `CHECK ((status = ANY (ARRAY['OPEN'::text, 'HANDLED'::text])))`
-
-### cs_reports
-
-Complaints about a person, for the safety team.
-
-| Column | Type | Null | Default | Key | Notes |
-|---|---|---|---|---|---|
-| id | uuid | no | `gen_random_uuid()` | PK |  |
-| trip_id | uuid | yes |  | FK cs_trips |  |
-| reported_by | uuid | no |  | FK users |  |
-| reported_user_id | uuid | no |  | FK users |  |
-| category | text | no |  |  |  |
-| description | text | no |  |  |  |
-| status | text | no | `'OPEN'::text` |  |  |
-| outcome | text | yes |  |  |  |
-| handled_by | uuid | yes |  | FK users |  |
-| created_at | timestamp with time zone | no | `now()` |  |  |
-
-- Check: `CHECK (((status <> 'CLOSED'::text) OR ((outcome IS NOT NULL) AND (handled_by IS NOT NULL))))`
-- Check: `CHECK ((category = ANY (ARRAY['SAFETY'::text, 'HARASSMENT'::text, 'DRIVING'::text, 'VEHICLE'::text, 'MONEY'::text, 'NO_SHOW'::text, 'OTHER'::text])))`
-- Check: `CHECK ((reported_by <> reported_user_id))`
-- Check: `CHECK ((status = ANY (ARRAY['OPEN'::text, 'IN_REVIEW'::text, 'CLOSED'::text])))`
-
 ### cs_blocks
 
 People who do not want to travel together. It works in both directions, and the other person is not told.
@@ -1952,14 +1912,22 @@ What passengers ask, what drivers report on a trip, and emergencies.
 | status | text | no | `'OPEN'::text` |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 | updated_at | timestamp with time zone | no | `now()` |  |  |
+| cs_booking_id | uuid | yes |  | FK cs_bookings |  |
+| cs_trip_id | uuid | yes |  | FK cs_trips |  |
+| about_user_id | uuid | yes |  | FK users |  |
 
 - Unique: `UNIQUE (reference)`
+- Check: `CHECK (((about_user_id IS NULL) OR ((cs_booking_id IS NOT NULL) AND (about_user_id <> opened_by))))`
 - Check: `CHECK (((booking_id IS NULL) OR (trip_id IS NOT NULL)))`
+- Check: `CHECK (((cs_booking_id IS NULL) OR (cs_trip_id IS NOT NULL)))`
+- Check: `CHECK (((cs_trip_id IS NULL) OR ((trip_id IS NULL) AND (side <> 'DRIVER'::text))))`
+- Check: `CHECK (((side <> 'CAR_OWNER'::text) OR (cs_trip_id IS NOT NULL)))`
+- Check: `CHECK (((side <> 'DRIVER'::text) OR ((trip_id IS NOT NULL) AND (booking_id IS NULL))))`
 - Check: `CHECK (((side = 'DRIVER'::text) OR (topic <> ALL (ARRAY['BREAKDOWN'::text, 'LATE'::text, 'ROAD_CLOSED'::text, 'CANNOT_DRIVE'::text]))))`
-- Check: `CHECK (((side = 'PASSENGER'::text) OR ((trip_id IS NOT NULL) AND (booking_id IS NULL))))`
-- Check: `CHECK ((side = ANY (ARRAY['PASSENGER'::text, 'DRIVER'::text])))`
+- Check: `CHECK (((topic <> ALL (ARRAY['UNSAFE_DRIVING'::text, 'RUDE'::text, 'DIFFERENT_CAR'::text, 'MORE_MONEY'::text])) OR (about_user_id IS NOT NULL)))`
+- Check: `CHECK ((side = ANY (ARRAY['PASSENGER'::text, 'DRIVER'::text, 'CAR_OWNER'::text])))`
 - Check: `CHECK ((status = ANY (ARRAY['OPEN'::text, 'ANSWERED'::text, 'CLOSED'::text])))`
-- Check: `CHECK ((topic = ANY (ARRAY['EMERGENCY'::text, 'BOOKING'::text, 'PAYMENT'::text, 'DRIVER_OR_VAN'::text, 'LOST_ITEM'::text, 'OTHER'::text, 'BREAKDOWN'::text, 'LATE'::text, 'ROAD_CLOSED'::text, 'CANNOT_DRIVE'::text])))`
+- Check: `CHECK ((topic = ANY (ARRAY['EMERGENCY'::text, 'BOOKING'::text, 'PAYMENT'::text, 'DRIVER_OR_VAN'::text, 'LOST_ITEM'::text, 'OTHER'::text, 'BREAKDOWN'::text, 'LATE'::text, 'ROAD_CLOSED'::text, 'CANNOT_DRIVE'::text, 'UNSAFE_DRIVING'::text, 'RUDE'::text, 'DIFFERENT_CAR'::text, 'MORE_MONEY'::text])))`
 
 ### support_messages
 

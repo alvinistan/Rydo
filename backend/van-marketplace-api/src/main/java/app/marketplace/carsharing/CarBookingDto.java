@@ -71,6 +71,12 @@ final class CarBookingDto {
             @Schema(description = "Until the trip is over") String phone, @NotNull StopView pickup, @NotNull StopView dropoff, @NotNull BigDecimal seatPrice,
             @NotNull Presence presence) {}
 
+    @Schema(name = "BlockedPerson")
+    record BlockedPerson(@NotNull UUID id, @NotNull String name) {}
+
+    @Schema(name = "EmergencyContact")
+    record EmergencyContact(String phone) {}
+
     @Schema(name = "CarPassengerPresence")
     enum Presence { EXPECTED, ON_BOARD, TRAVELLED, ABSENT }
 

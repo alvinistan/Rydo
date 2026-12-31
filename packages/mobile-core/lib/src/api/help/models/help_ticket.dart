@@ -8,6 +8,8 @@ import 'help_topic.dart';
 class HelpTicket {
   const HelpTicket({
     this.bookingId,
+    this.carBookingId,
+    this.carTripId,
     required this.createdAt,
     required this.id,
     required this.messages,
@@ -24,6 +26,12 @@ class HelpTicket {
   factory HelpTicket.fromJson(Map<String, Object?> json) => HelpTicket(
     bookingId: json.containsKey("bookingId")
         ? json["bookingId"] as String
+        : null,
+    carBookingId: json.containsKey("carBookingId")
+        ? json["carBookingId"] as String
+        : null,
+    carTripId: json.containsKey("carTripId")
+        ? json["carTripId"] as String
         : null,
     createdAt: DateTime.parse(json["createdAt"] as String).toUtc(),
     id: json["id"] as String,
@@ -42,6 +50,10 @@ class HelpTicket {
   );
 
   final String? bookingId;
+
+  final String? carBookingId;
+
+  final String? carTripId;
 
   final DateTime createdAt;
 
@@ -62,6 +74,8 @@ class HelpTicket {
 
   static const _knownKeys = <String>{
     "bookingId",
+    "carBookingId",
+    "carTripId",
     "createdAt",
     "id",
     "messages",
@@ -78,6 +92,8 @@ class HelpTicket {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     if (this.bookingId != null) "bookingId": this.bookingId,
+    if (this.carBookingId != null) "carBookingId": this.carBookingId,
+    if (this.carTripId != null) "carTripId": this.carTripId,
     "createdAt": this.createdAt.toUtc().toIso8601String(),
     "id": this.id,
     "messages": this.messages.map((item) => item.toJson()).toList(),
