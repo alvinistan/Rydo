@@ -5,6 +5,7 @@ import 'package:mobile_core/mobile_core.dart';
 import '../seats/parts.dart' show MembersOnly;
 import '../seats/search.dart';
 import 'booking_screens.dart';
+import 'car_track_screen.dart';
 import 'form_screen.dart';
 import 'my_rides_screen.dart';
 import 'offer_screens.dart';
@@ -35,12 +36,14 @@ final rideRoutes = [
   _booked('/car-offers/:id', (id, _) => PriceOfferScreen(id, owner: false)),
   _booked('/car-bookings/:id', (id, _) => CarBookingLoader(id, CarBookedScreen.new)),
   _booked('/car-bookings/:id/cancel', (id, _) => CarBookingLoader(id, CarCancelScreen.new)),
+  _booked('/car-bookings/:id/track', (id, _) => CarTrackScreen(id)),
   _booked('/car-bookings/:id/pay', (id, _) => CarBookingLoader(id, CarPayScreen.new)),
   _booked('/my-car-rides', (_, _) => const CarRidesScreen()),
   _own('/share/trips', (_) => const MyRidesScreen()),
   // Before the one with an id.
   _own('/share/trips/new', (_) => const RideFormScreen()),
   _own('/share/trips/:id', RideScreen.new),
+  _own('/share/trips/:id/start', StartRideScreen.new),
   _own('/share/trips/:id/scan', ScanTicketScreen.new),
   _own('/share/offers', (_) => const PriceOffersScreen(owner: true)),
   _own('/share/offers/:id', (id) => PriceOfferScreen(id, owner: true)),

@@ -32,7 +32,7 @@ class MobileApp {
 Future<void> startMobileApp(MobileApp app) async {
   WidgetsFlutterBinding.ensureInitialized();
   final preferences = await SharedPreferencesWithCache.create(
-    cacheOptions: const SharedPreferencesWithCacheOptions(allowList: {LocaleNotifier.preferenceKey}),
+    cacheOptions: const SharedPreferencesWithCacheOptions(allowList: {LocaleNotifier.preferenceKey, onTheRoadKey}),
   );
   runApp(
     ProviderScope(

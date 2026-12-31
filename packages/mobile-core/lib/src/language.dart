@@ -8,6 +8,9 @@ import '../l10n/texts.dart';
 /// Each language in its own script, for the language menu.
 const languageNames = {'en': 'English', 'ta': 'தமிழ்', 'si': 'සිංහල'};
 
+/// Where the passenger app keeps the trip that a car owner is driving, to go on with it after the app was closed.
+const onTheRoadKey = 'on-the-road';
+
 final preferencesProvider = Provider<SharedPreferencesWithCache>((ref) => throw UnimplementedError('set in startMobileApp'));
 
 /// The saved choice, then the phone's languages, then English.
