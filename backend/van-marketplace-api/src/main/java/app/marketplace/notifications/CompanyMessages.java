@@ -7,6 +7,7 @@ import app.marketplace.bookings.BookingMoved;
 import app.marketplace.carsharing.CarBookingCancelled;
 import app.marketplace.carsharing.CarBookingConfirmed;
 import app.marketplace.carsharing.CarOfferMoved;
+import app.marketplace.carsharing.CarTripMoved;
 import app.marketplace.common.config.MarketplaceProperties;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.drivers.DriverInvited;
@@ -120,6 +121,14 @@ class CompanyMessages {
             "en", "The car owner cancelled your trip %s, %s. Booking %s: you get LKR %s back, everything you paid.",
             "ta", "கார் உரிமையாளர் உங்கள் பயணத்தை ரத்து செய்துள்ளார்: %s, %s. முன்பதிவு %s: நீங்கள் செலுத்திய முழுத் தொகையான LKR %s திரும்பக் கிடைக்கும்.",
             "si", "කාරයේ හිමිකරු ඔබේ ගමන අවලංගු කළා: %s, %s. වෙන්කිරීම %s: ඔබ ගෙවූ සම්පූර්ණ මුදල වන LKR %s ආපසු ලැබේ.");
+    private static final Map<String, String> CAR_LEFT = Map.of(
+            "en", "Your shared car has started: %s, car %s, booking %s. Have a good trip.",
+            "ta", "உங்கள் பகிர்வு கார் புறப்பட்டுவிட்டது: %s, கார் %s, முன்பதிவு %s. இனிய பயணம்.",
+            "si", "ඔබේ හවුල් කාරය පිටත් වුණා: %s, කාරය %s, වෙන්කිරීම %s. සුබ ගමනක්.");
+    private static final Map<String, String> CAR_ARRIVED = Map.of(
+            "en", "Your trip %s is finished, car %s, booking %s. Thank you for travelling with us.",
+            "ta", "உங்கள் பயணம் %s முடிந்தது, கார் %s, முன்பதிவு %s. எங்களுடன் பயணித்ததற்கு நன்றி.",
+            "si", "ඔබේ ගමන %s අවසන්, කාරය %s, වෙන්කිරීම %s. අප සමඟ ගමන් කළ ඔබට ස්තුතියි.");
     private static final Map<String, String> SEATS_GIVEN_UP = Map.of(
             "en", "A passenger cancelled: %s, %s, seats %s, booking %s. These seats are on sale again.",
             "ta", "ஒரு பயணி ரத்து செய்துள்ளார்: %s, %s, இருக்கைகள் %s, முன்பதிவு %s. இந்த இருக்கைகள் மீண்டும் விற்பனைக்கு உள்ளன.",
@@ -212,6 +221,12 @@ class CompanyMessages {
             accounts.find(event.ownerUserId()).ifPresent(user -> send(user.phone(), SEATS_GIVEN_UP.get(user.locale()).formatted(
                     event.route(user.locale()), departs, event.seats(), event.reference())));
         }
+    }
+
+    @TransactionalEventListener
+    void on(CarTripMoved event) {
+        accounts.find(event.passengerUserId()).ifPresent(user -> send(user.phone(), (event.arrived() ? CAR_ARRIVED : CAR_LEFT).get(user.locale()).formatted(
+                event.route(user.locale()), event.registrationNumber(), event.reference())));
     }
 
     @TransactionalEventListener

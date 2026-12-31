@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { OffersToAnswer } from "./price-offers-page";
-import { groupRides, problems, type Plan, type Ride } from "./rides";
+import { groupRides, isRunning, problems, type Plan, type Ride } from "./rides";
 import { useCarSharingOpen, usePlans, useRides } from "./use-rides";
 
 export function MyRidesPage() {
@@ -97,6 +97,7 @@ function RideCard({ ride, finished = false }: { ride: Ride; finished?: boolean }
     >
       <span className="text-muted">{`${ride.vehicle}, ${t("rideSold", { booked: ride.bookedSeats, count: ride.seats })}`}</span>
       {ride.problem && <span className="text-orange-text">{t(problems[ride.problem])}</span>}
+      {isRunning(ride, new Date()) && new Date(ride.arrivesAt) < new Date() && <span className="text-orange-text">{t("rideToFinish")}</span>}
     </Row>
   );
 }

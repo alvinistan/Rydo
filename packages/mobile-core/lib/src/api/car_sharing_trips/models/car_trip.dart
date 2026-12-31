@@ -15,6 +15,7 @@ class CarTrip {
     /// Paid for
     required this.bookedSeats,
     required this.commissionPercent,
+    this.completedAt,
     required this.departsAt,
     required this.detourKm,
     required this.from,
@@ -41,6 +42,10 @@ class CarTrip {
 
     /// Seats on offer
     required this.seats,
+    this.startedAt,
+
+    /// The owner can start it from this moment
+    required this.startsFrom,
     required this.status,
 
     /// With the start and the end
@@ -58,6 +63,9 @@ class CarTrip {
     bags: json.containsKey("bags") ? json["bags"] as int : null,
     bookedSeats: json["bookedSeats"] as int,
     commissionPercent: json["commissionPercent"] as num,
+    completedAt: json.containsKey("completedAt")
+        ? DateTime.parse(json["completedAt"] as String).toUtc()
+        : null,
     departsAt: DateTime.parse(json["departsAt"] as String).toUtc(),
     detourKm: json["detourKm"] as int,
     from: PlaceName.fromJson(json["from"] as Map<String, Object?>),
@@ -76,6 +84,10 @@ class CarTrip {
         : null,
     seatPrice: json["seatPrice"] as num,
     seats: json["seats"] as int,
+    startedAt: json.containsKey("startedAt")
+        ? DateTime.parse(json["startedAt"] as String).toUtc()
+        : null,
+    startsFrom: DateTime.parse(json["startsFrom"] as String).toUtc(),
     status: CarTripStatus.fromJson(json["status"]),
     stops: (json["stops"] as List<Object?>)
         .map((item) => CarTripStop.fromJson(item as Map<String, Object?>))
@@ -102,6 +114,8 @@ class CarTrip {
   final int bookedSeats;
 
   final num commissionPercent;
+
+  final DateTime? completedAt;
 
   final DateTime departsAt;
 
@@ -137,6 +151,11 @@ class CarTrip {
   /// Seats on offer
   final int seats;
 
+  final DateTime? startedAt;
+
+  /// The owner can start it from this moment
+  final DateTime startsFrom;
+
   final CarTripStatus status;
 
   /// With the start and the end
@@ -156,6 +175,7 @@ class CarTrip {
     "bags",
     "bookedSeats",
     "commissionPercent",
+    "completedAt",
     "departsAt",
     "detourKm",
     "from",
@@ -170,6 +190,8 @@ class CarTrip {
     "returnOfId",
     "seatPrice",
     "seats",
+    "startedAt",
+    "startsFrom",
     "status",
     "stops",
     "to",
@@ -188,6 +210,8 @@ class CarTrip {
     if (this.bags != null) "bags": this.bags,
     "bookedSeats": this.bookedSeats,
     "commissionPercent": this.commissionPercent,
+    if (this.completedAt != null)
+      "completedAt": this.completedAt?.toUtc().toIso8601String(),
     "departsAt": this.departsAt.toUtc().toIso8601String(),
     "detourKm": this.detourKm,
     "from": this.from.toJson(),
@@ -202,6 +226,9 @@ class CarTrip {
     if (this.returnOfId != null) "returnOfId": this.returnOfId,
     "seatPrice": this.seatPrice,
     "seats": this.seats,
+    if (this.startedAt != null)
+      "startedAt": this.startedAt?.toUtc().toIso8601String(),
+    "startsFrom": this.startsFrom.toUtc().toIso8601String(),
     "status": this.status.toJson(),
     "stops": this.stops.map((item) => item.toJson()).toList(),
     "to": this.to.toJson(),

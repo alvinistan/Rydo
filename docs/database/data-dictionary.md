@@ -1533,6 +1533,7 @@ One dated journey of one private car. Locking this row serializes bookings of th
 - Unique: `UNIQUE (plan_id, service_date)`
 - Unique: `UNIQUE (reference)`
 - Unique: `UNIQUE (return_of_id)`
+- Check: `CHECK ((((status <> ALL (ARRAY['IN_PROGRESS'::text, 'COMPLETED'::text])) OR (started_at IS NOT NULL)) AND ((status = 'COMPLETED'::text) = (completed_at IS NOT NULL))))`
 - Check: `CHECK (((origin_id <> destination_id) AND (arrives_at > departs_at)))`
 - Check: `CHECK (((plan_id IS NULL) = (service_date IS NULL)))`
 - Check: `CHECK ((distance_m > 0))`

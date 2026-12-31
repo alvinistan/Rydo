@@ -462,7 +462,14 @@ with connect() as c: check("R3 tracking and the link work during the trip", c.ex
 REVIEW = "INSERT INTO cs_reviews(booking_id,about,author_id,rating) VALUES (%s,%s,%s,5)"
 refused("R4 no review before the trip is finished", "travelled together", lambda c: c.execute(REVIEW, (b, "OWNER", people[3])))
 refused("R5 a booking is not completed before the trip", "trip is not finished", lambda c: c.execute("UPDATE cs_bookings SET status='COMPLETED' WHERE id=%s", (b,)))
-root.execute("UPDATE cs_trips SET status='COMPLETED',completed_at=now() WHERE id=%s", (w,)); root.execute("UPDATE cs_bookings SET status='COMPLETED' WHERE id=%s", (b,)); root.commit()
+BOARD = "UPDATE cs_tickets SET status='BOARDED',boarded_at=now() WHERE booking_id=%s"
+FINISH = "UPDATE cs_trips SET status='COMPLETED',completed_at=now() WHERE id=%s"
+with connect() as c: c.execute("INSERT INTO cs_tickets(booking_id,token_hash) VALUES (%s,'ticket') ON CONFLICT (booking_id) DO NOTHING", (b,)); check("R11 a ticket is checked during the trip", c.execute(BOARD, (b,)).rowcount == 1)
+refused("R12 a finished trip has its times", "cs_trip_times_follow_status", lambda c: c.execute("UPDATE cs_trips SET status='COMPLETED' WHERE id=%s", (w,)))
+refused("R13 a finished trip leaves no booking open", "still open", lambda c: (c.execute(FINISH, (w,)), c.execute("SET CONSTRAINTS ALL IMMEDIATE")))
+refused("R14 whoever got on did come", "has got on", lambda c: (c.execute(FINISH, (w,)), c.execute("UPDATE cs_bookings SET status='NO_SHOW' WHERE id=%s", (b,))))
+root.execute("UPDATE cs_bookings SET status='CANCELLED' WHERE trip_id=%s AND status='PENDING_PAYMENT'", (w,))
+root.execute(FINISH, (w,)); root.execute("UPDATE cs_bookings SET status='COMPLETED' WHERE trip_id=%s AND status='CONFIRMED'", (w,)); root.commit()
 refused("R6 no tracking after the end", "only during an active trip", lambda c: c.execute(POINT, (w,)))
 check("R7 the family link stops at the end", one(root, LIVE) == 0)
 with connect() as c: check("R8 both sides can rate each other", c.execute(REVIEW, (b, "OWNER", people[3])).rowcount + c.execute(REVIEW, (b, "PASSENGER", q.user)).rowcount == 2)

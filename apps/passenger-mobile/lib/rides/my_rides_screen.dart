@@ -99,6 +99,7 @@ class _RideCard extends StatelessWidget {
       children: [
         Note('${ride.vehicle}, ${texts.rideSold('${ride.bookedSeats}', '${ride.seats}')}'),
         if (ride.problem case final problem?) Warning(problemText(texts, problem.value)),
+        if (isRunning(ride, DateTime.now()) && ride.arrivesAt.isBefore(DateTime.now())) Warning(texts.rideToFinish),
       ],
     );
   }

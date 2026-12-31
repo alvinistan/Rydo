@@ -78,7 +78,12 @@ final class CarTripDto {
             @Schema(description = "Somebody is paying for them at this moment") @NotNull Integer heldSeats, @NotNull BigDecimal seatPrice, @NotNull Boolean negotiable,
             @NotNull Integer detourKm, Integer bags, Integer bagKg, @NotNull List<Wish> wishes, @NotNull BigDecimal commissionPercent,
             @Schema(description = "The weekly trip it belongs to") UUID planId, @Schema(description = "The outward trip, when this is the way back") UUID returnOfId,
-            @Schema(description = "Only for drafts") Problem problem) {}
+            @Schema(description = "Only for drafts") Problem problem, @Schema(description = "The owner can start it from this moment") @NotNull Instant startsFrom,
+            Instant startedAt, Instant completedAt) {}
+
+    /** @param absent bookings whose passengers did not come. Everybody else has travelled */
+    @Schema(name = "CarTripEnd")
+    record EndInput(@NotNull @Size(max = 20) Set<@NotNull UUID> absent) {}
 
     @Schema(name = "SharedCarChoice")
     record CarChoice(

@@ -32,7 +32,7 @@ class CarTripRepository {
     record Trip(
             UUID id, String reference, UUID ownerId, UUID vehicleId, UUID driverId, UUID originId, UUID destinationId, UUID planId, LocalDate serviceDate,
             UUID returnOfId, Instant departsAt, Instant arrivesAt, int sharedSeats, int openSeats, int bookedSeats, int heldSeats, BigDecimal seatPrice, boolean negotiable, int detourKm,
-            Integer bags, Integer bagKg, String wishList, Status status) {
+            Integer bags, Integer bagKg, String wishList, Status status, Instant startedAt, Instant completedAt) {
 
         int freeSeats() {
             return openSeats - bookedSeats - heldSeats;
@@ -48,7 +48,7 @@ class CarTripRepository {
 
     static final String SELECT = """
             SELECT t.id, t.reference, t.owner_id, t.vehicle_id, t.driver_id, t.origin_id, t.destination_id, t.plan_id, t.service_date, t.return_of_id,
-                   t.departs_at, t.arrives_at, t.shared_seats, t.seat_price, t.negotiable, t.max_detour_km::int AS detour_km, t.status,
+                   t.departs_at, t.arrives_at, t.shared_seats, t.seat_price, t.negotiable, t.max_detour_km::int AS detour_km, t.status, t.started_at, t.completed_at,
                    t.luggage_per_passenger::int AS bags, t.luggage_kg::int AS bag_kg,
                    (SELECT count(*) FROM cs_trip_seats s WHERE s.trip_id = t.id AND NOT s.blocked) AS open_seats,
                    (SELECT count(*) FROM cs_trip_seats s JOIN cs_bookings b ON b.id = s.booking_id

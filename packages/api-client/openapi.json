@@ -1793,6 +1793,17 @@
         "required" : [ "qr", "status" ],
         "type" : "object"
       },
+      "CarTicketCheck" : {
+        "properties" : {
+          "code" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "code" ],
+        "type" : "object"
+      },
       "CarTrip" : {
         "properties" : {
           "arrivesAt" : {
@@ -1814,6 +1825,10 @@
           },
           "commissionPercent" : {
             "type" : "number"
+          },
+          "completedAt" : {
+            "format" : "date-time",
+            "type" : "string"
           },
           "departsAt" : {
             "format" : "date-time",
@@ -1872,6 +1887,15 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "startedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "startsFrom" : {
+            "description" : "The owner can start it from this moment",
+            "format" : "date-time",
+            "type" : "string"
+          },
           "status" : {
             "enum" : [ "DRAFT", "PUBLISHED", "IN_PROGRESS", "COMPLETED", "CANCELLED" ],
             "type" : "string"
@@ -1901,7 +1925,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "arrivesAt", "bookedSeats", "commissionPercent", "departsAt", "detourKm", "from", "heldSeats", "id", "mostSeats", "negotiable", "reference", "registrationNumber", "seatPrice", "seats", "status", "stops", "to", "vehicle", "vehicleId", "wishes" ],
+        "required" : [ "arrivesAt", "bookedSeats", "commissionPercent", "departsAt", "detourKm", "from", "heldSeats", "id", "mostSeats", "negotiable", "reference", "registrationNumber", "seatPrice", "seats", "startsFrom", "status", "stops", "to", "vehicle", "vehicleId", "wishes" ],
         "type" : "object"
       },
       "CarTripCancellation" : {
@@ -1979,6 +2003,22 @@
         "required" : [ "commission", "departsAt", "earns", "fares", "from", "seats", "status", "to", "tripId" ],
         "type" : "object"
       },
+      "CarTripEnd" : {
+        "properties" : {
+          "absent" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "absent" ],
+        "type" : "object"
+      },
       "CarTripInput" : {
         "properties" : {
           "departsAt" : {
@@ -1997,6 +2037,10 @@
           "booking" : {
             "type" : "string"
           },
+          "bookingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
           "dropoff" : {
             "$ref" : "#/components/schemas/CarBookingStop"
           },
@@ -2010,6 +2054,10 @@
           "pickup" : {
             "$ref" : "#/components/schemas/CarBookingStop"
           },
+          "presence" : {
+            "enum" : [ "EXPECTED", "ON_BOARD", "TRAVELLED", "ABSENT" ],
+            "type" : "string"
+          },
           "seat" : {
             "type" : "string"
           },
@@ -2017,7 +2065,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "booking", "dropoff", "fullName", "pickup", "seat", "seatPrice" ],
+        "required" : [ "booking", "bookingId", "dropoff", "fullName", "pickup", "presence", "seat", "seatPrice" ],
         "type" : "object"
       },
       "CarTripPlan" : {
@@ -10623,6 +10671,82 @@
         "tags" : [ "Car Sharing, trips" ]
       }
     },
+    "/api/v1/car-sharing/owner/trips/{id}/bookings/{booking}/board" : {
+      "delete" : {
+        "operationId" : "unboardCarPassengers",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "booking",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CarTripPassenger"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Take back a boarding by mistake",
+        "tags" : [ "Car Sharing, bookings" ]
+      },
+      "post" : {
+        "operationId" : "boardCarPassengers",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "booking",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CarTripPassenger"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The passengers of this booking have got on, without scanning their ticket",
+        "tags" : [ "Car Sharing, bookings" ]
+      }
+    },
     "/api/v1/car-sharing/owner/trips/{id}/cancel" : {
       "post" : {
         "operationId" : "cancelCarTrip",
@@ -10657,6 +10781,44 @@
           }
         },
         "summary" : "Cancel a trip, or skip a day of a weekly trip. Passengers get everything back",
+        "tags" : [ "Car Sharing, trips" ]
+      }
+    },
+    "/api/v1/car-sharing/owner/trips/{id}/complete" : {
+      "post" : {
+        "operationId" : "completeCarTrip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CarTripEnd"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarTrip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Finish the trip and say who did not come",
         "tags" : [ "Car Sharing, trips" ]
       }
     },
@@ -10793,6 +10955,75 @@
         },
         "summary" : "Offer more or fewer seats",
         "tags" : [ "Car Sharing, trips" ]
+      }
+    },
+    "/api/v1/car-sharing/owner/trips/{id}/start" : {
+      "post" : {
+        "operationId" : "startCarTrip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarTrip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Start the trip, from one hour before departure. Ends booking and cancelling",
+        "tags" : [ "Car Sharing, trips" ]
+      }
+    },
+    "/api/v1/car-sharing/owner/trips/{id}/tickets" : {
+      "post" : {
+        "operationId" : "checkCarTicket",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CarTicketCheck"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CarTripPassenger"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Check a scanned ticket. Answers with its passengers, who have got on. From one hour before departure",
+        "tags" : [ "Car Sharing, bookings" ]
       }
     },
     "/api/v1/car-sharing/owner/trips/{id}/unpublish" : {
