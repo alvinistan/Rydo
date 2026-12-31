@@ -125,6 +125,12 @@ public class TripSales {
         return trips.findForChange(tripId).filter(trip -> trip.status() == TripDto.Status.IN_PROGRESS).isPresent();
     }
 
+    /** The company of a trip that anybody can book now. */
+    public UUID companyOnSale(UUID tripId) {
+        search.detail(tripId);
+        return trips.find(tripId).orElseThrow().ownerId();
+    }
+
     /** Whether this person is the driver of the trip, now or when it ended. */
     public boolean drives(UUID tripId, UUID userId) {
         var assignment = trips.assignments(List.of(tripId)).get(tripId);

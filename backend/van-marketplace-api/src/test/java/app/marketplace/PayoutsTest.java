@@ -42,7 +42,7 @@ class PayoutsTest extends TravelSteps {
         run();
         earnings(owner).andExpect(jsonPath("$.payouts", hasSize(0))).andExpect(jsonPath("$.nextAmount").value(0.0))
                 .andExpect(jsonPath("$.waiting[0].trip.state").value("TRIP_NOT_FINISHED")).andExpect(jsonPath("$.waiting[0].trip.net").value(4320.0));
-        finish(id);
+        drive(id);
         run();
         earnings(owner).andExpect(jsonPath("$.payouts", hasSize(0))).andExpect(jsonPath("$.waiting[0].trip.state").value("MONEY_ON_THE_WAY"));
         deposit(id);
@@ -124,7 +124,7 @@ class PayoutsTest extends TravelSteps {
         jdbc.sql("UPDATE settlements SET status = status WHERE id = ?::uuid").param(small).update();
         yesterday();
         var second = paid(person("PASSENGER"), secondTrip(owner, LATER.plus(3, ChronoUnit.DAYS), 4000), false, 3);
-        finish(second);
+        drive(second);
         deposit(second);
         run();
         var both = payout(owner);
@@ -164,7 +164,7 @@ class PayoutsTest extends TravelSteps {
         as(owner, post("/api/v1/trips/" + from + "/transfers").content("{\"toTripId\": \"%s\"}".formatted(to))).andExpect(status().isOk());
         rule(owner, 0, true);
         rule(jana, 0, true);
-        finish(id);
+        drive(id);
         deposit(id, own);
         run();
         earnings(jana).andExpect(jsonPath("$.payouts[0].customers").value(4000.0)).andExpect(jsonPath("$.payouts[0].commission").value(400.0))
@@ -246,17 +246,9 @@ class PayoutsTest extends TravelSteps {
 
     private String finished(Person company, int price) throws Exception {
         var id = paid(priya, trip(company, LATER, price, true, "Colombo", "Jaffna"), false, 3);
-        finish(id);
+        drive(id);
         deposit(id);
         return id;
-    }
-
-    private void finish(String booking) throws Exception {
-        leavesIn(booking, -1);
-        var trip = jdbc.sql("SELECT trip_id::text FROM bookings WHERE id = ?::uuid").param(booking).query(String.class).single();
-        for (var step : List.of("start", "complete")) {
-            as(driverOf(trip), post("/api/v1/driver/trips/" + trip + "/" + step)).andExpect(status().isOk());
-        }
     }
 
     private void deposit(String... bookings) throws Exception {

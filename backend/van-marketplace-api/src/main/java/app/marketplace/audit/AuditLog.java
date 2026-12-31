@@ -47,7 +47,7 @@ class AuditLog {
         SETTINGS(
                 "BUSINESS_RULE", "LOCATION", "ROUTE", "CAR_SHARING", "CS_APPROVAL", "VEHICLE_BRAND", "VEHICLE_MODEL", "VEHICLE_VARIANT", "VEHICLE_CATEGORY",
                 "VEHICLE_FEATURE"),
-        PEOPLE("USER", "EMERGENCY_CONTACT", "HELP", "AUDIT_LOG");
+        PEOPLE("USER", "EMERGENCY_CONTACT", "HELP", "REVIEW", "AUDIT_LOG");
 
         private final Set<String> types;
 

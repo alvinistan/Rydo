@@ -80,6 +80,15 @@ abstract class TravelSteps extends CompanySteps {
                 """).params(minutes, booking).update();
     }
 
+    /** The trip of this booking leaves, and ends. */
+    void drive(String booking) throws Exception {
+        leavesIn(booking, -1);
+        var trip = jdbc.sql("SELECT trip_id::text FROM bookings WHERE id = ?::uuid").param(booking).query(String.class).single();
+        for (var step : List.of("start", "complete")) {
+            as(driverOf(trip), post("/api/v1/driver/trips/" + trip + "/" + step)).andExpect(status().isOk());
+        }
+    }
+
     /** The login of the person who drives the trip. */
     Person driverOf(String trip) {
         var driver = jdbc.sql("""
