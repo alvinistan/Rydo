@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
-import '../share/parts.dart' show Fact;
 import 'data.dart';
 import 'offer_screens.dart' show CarSharingClosed;
 import 'parts.dart';

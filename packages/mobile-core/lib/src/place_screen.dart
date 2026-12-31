@@ -2,8 +2,13 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile_core/mobile_core.dart';
 
+import '../l10n/texts.dart';
+import 'api/marketplace_api.dart';
+import 'backend.dart';
+import 'format.dart';
+import 'screens.dart';
+import 'theme.dart';
 
 final _placesProvider = FutureProvider.autoDispose.family<List<Place>, String>(
   (ref, words) => ref.watch(apiProvider).places.searchPlaces(q: words),
