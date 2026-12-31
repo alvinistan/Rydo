@@ -2038,6 +2038,76 @@ class TextsTa extends Texts {
   String get vanRateSomebody => 'ஒரு பயணி';
 
   @override
+  String companyStep(String step) {
+    return 'படி $step / 3';
+  }
+
+  @override
+  String get companyNextVan => 'அடுத்து: உங்கள் வேன்';
+
+  @override
+  String get companyNextBank => 'அடுத்து: உங்கள் வங்கிக் கணக்கு';
+
+  @override
+  String get companySee => 'எனது பதிவைப் பார்';
+
+  @override
+  String get companyReady =>
+      'உங்கள் ஆவணங்களும் வேனும் அங்கீகரிக்கப்பட்டதும் பயணங்களை விற்கலாம். வங்கிக் கணக்கு அங்கீகரிக்கப்பட்டதும் பணம் அனுப்பத் தொடங்குவோம்.';
+
+  @override
+  String companyMe(String name) {
+    return '$name (நீங்கள்) இந்த வேனை ஓட்டுகிறார்';
+  }
+
+  @override
+  String get companyIDriveThis => 'இந்த வேனை நான் ஓட்டுகிறேன்';
+
+  @override
+  String get companyOnWebsite =>
+      'கூடுதல் ஓட்டுநர்கள், இருக்கை அமைப்பு, தினசரி சேவைகள் ஆகியவை நிறுவன இணையதளத்தில் உள்ளன.';
+
+  @override
+  String get companySell => 'பயணத்தை விற்கவும்';
+
+  @override
+  String get companyPutOnSale => 'விற்பனைக்கு வை';
+
+  @override
+  String get companyOnSale => 'பயணம் விற்பனைக்கு வந்துள்ளது.';
+
+  @override
+  String get companySeatPays => 'ஒரு இருக்கைக்குப் பயணி செலுத்துவது';
+
+  @override
+  String get companySeatGet => 'ஒரு இருக்கைக்கு உங்களுக்குக் கிடைப்பது';
+
+  @override
+  String get companyVanGet => 'முழு வேனுக்கு உங்களுக்குக் கிடைப்பது';
+
+  @override
+  String get companyNewHire => 'புதிய முழு வேன் கோரிக்கை';
+
+  @override
+  String companyFew(String sold, String count) {
+    return '$count இருக்கைகளில் $sold மட்டுமே விற்கப்பட்டுள்ளன';
+  }
+
+  @override
+  String get companyRunOrMove => 'பயணத்தை இயக்கவும், அல்லது பயணிகளை மாற்றவும்';
+
+  @override
+  String get companyNoMinimum =>
+      'இந்தப் பயணத்தை நீங்கள் இயக்கலாம். குறைந்தபட்ச எண்ணிக்கை இல்லை.';
+
+  @override
+  String get companyMoveSure =>
+      'இந்தப் பயணிகளை இப்போது மாற்றவா? இதைத் திரும்பப் பெற முடியாது.';
+
+  @override
+  String get companyIfNeeded => 'உங்கள் வேனுக்குத் தேவைப்பட்டால்';
+
+  @override
   String get fileOpen => 'முழு அளவில் திற';
 
   @override

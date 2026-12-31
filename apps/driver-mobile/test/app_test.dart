@@ -11,13 +11,15 @@ void main() {
     }
   });
 
-  test('a notification opens what the driver can see, and nothing for work of the company website', () {
+  test('a notification opens its screen, and nothing for what is only on the company website', () {
     String? opens(NotificationLink link) => app.alerts!.open(
       Notification(audience: NotificationAudience.driver, code: 'X', createdAt: DateTime.now(), id: 'n1', link: link, linkId: 'x1', read: false, text: '', title: ''),
     );
     expect(opens(NotificationLink.driverTrip), '/trips/x1');
     expect(opens(NotificationLink.driverPapers), '/papers');
     expect(opens(NotificationLink.earnings), '/earnings');
-    expect(opens(NotificationLink.hireLeads), isNull);
+    expect(opens(NotificationLink.hireLeads), '/company/requests/x1');
+    expect(opens(NotificationLink.vehicle), '/company/vans/x1');
+    expect(opens(NotificationLink.trip), isNull);
   });
 }

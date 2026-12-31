@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
 import '../seats/parts.dart' show ChoiceTile;
-import '../seats/place_screen.dart';
 import '../share/parts.dart';
 import 'data.dart';
 import 'draft.dart';

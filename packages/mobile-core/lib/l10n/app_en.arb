@@ -1121,6 +1121,50 @@
   "vanRateSay": "What passengers say",
   "vanRateNone": "Nobody has rated this company yet.",
   "vanRateSomebody": "A passenger",
+  "companyStep": "Step {step} of 3",
+  "@companyStep": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "companyNextVan": "Next: your van",
+  "companyNextBank": "Next: your bank account",
+  "companySee": "See my registration",
+  "companyReady": "You can sell trips when your papers and van are approved. Payouts start when your bank account is approved.",
+  "companyMe": "{name} (you) drives this van",
+  "@companyMe": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "companyIDriveThis": "I drive this van",
+  "companyOnWebsite": "More drivers, seat layouts and daily services are on the company website.",
+  "companySell": "Sell a trip",
+  "companyPutOnSale": "Put it on sale",
+  "companyOnSale": "The trip is on sale.",
+  "companySeatPays": "Passenger pays for a seat",
+  "companySeatGet": "You get for a seat",
+  "companyVanGet": "You get for the full van",
+  "companyNewHire": "New full van request",
+  "companyFew": "Only {sold} of {count} seats sold",
+  "@companyFew": {
+    "placeholders": {
+      "sold": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "companyRunOrMove": "Run it, or move the passengers",
+  "companyNoMinimum": "You can still run this trip. There is no minimum.",
+  "companyMoveSure": "Move these passengers now? This cannot be taken back.",
+  "companyIfNeeded": "if your van needs it",
   "fileOpen": "Open full size",
   "fileFailed": "The file cannot be shown.",
   "ownDashboard": "Dashboard",

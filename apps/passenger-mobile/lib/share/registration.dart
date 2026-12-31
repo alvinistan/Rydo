@@ -78,29 +78,6 @@ enum Part {
 
 enum Step { company, driver, person, vehicle, car }
 
-extension CarState on Vehicle {
-  bool get complete => !isOpen(verificationStatus.value) || (missingDocuments.isEmpty && photos.length >= SaveVehiclePhotoView.values.length);
-
-  bool get suspended => operatingStatus == VehicleOperatingStatus.suspended;
-
-  bool get open => isOpen(verificationStatus.value) && !suspended;
-
-  /// The saved car as input, so that a screen can change a part and keep the rest.
-  Map<String, Object?> get input => {
-    'variantId': variantId,
-    'registrationNumber': registrationNumber,
-    'manufactureYear': manufactureYear,
-    'passengerSeats': declaredSeats,
-    'airConditioned': airConditioned,
-    'features': features,
-    'luggagePieces': ?luggagePieces,
-    'luggageNote': ?luggageNote,
-    'colour': ?colour,
-    'fuelType': ?fuelType,
-    'transmission': ?transmission,
-  };
-}
-
 /// Null instead of the failure with this code.
 Future<T?> _orNull<T>(Future<T> request, String code) async {
   try {
@@ -129,13 +106,6 @@ final registrationProvider = FutureProvider.autoDispose<Registration>((ref) asyn
     sharing: loaded[2]! as CarOwner,
   );
 }, retry: (_, _) => null);
-
-final banksProvider = FutureProvider.autoDispose<List<Bank>>((ref) => ref.watch(apiProvider).myCompany.listBanks(), retry: (_, _) => null);
-
-final variantsProvider = FutureProvider.autoDispose<List<VehicleVariant>>(
-  (ref) => ref.watch(apiProvider).vehicleCatalogue.listVehicleVariants(),
-  retry: (_, _) => null,
-);
 
 final featuresProvider = FutureProvider.autoDispose<List<VehicleFeature>>(
   (ref) => ref.watch(apiProvider).vehicleCatalogue.listVehicleFeatures(),

@@ -106,6 +106,7 @@ class PaperTile extends StatelessWidget {
     required this.run,
     required this.send,
     this.ends = false,
+    this.optional = false,
   });
 
   final String name;
@@ -116,6 +117,9 @@ class PaperTile extends StatelessWidget {
 
   /// The paper has an end date that must be sent with it.
   final bool ends;
+
+  /// Not everybody needs this paper, so nothing says that it is missing.
+  final bool optional;
   final Future<void> Function(Future<void> Function() work) run;
   final Future<void> Function(FormData file, String? expiresOn) send;
 
@@ -149,7 +153,10 @@ class PaperTile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
       children: [
-        StateRow(Text(name, style: const TextStyle(fontWeight: FontWeight.w600)), StateLabel.paper(texts, paper?.status)),
+        if (paper == null && optional)
+          Text(name, style: const TextStyle(fontWeight: FontWeight.w600))
+        else
+          StateRow(Text(name, style: const TextStyle(fontWeight: FontWeight.w600)), StateLabel.paper(texts, paper?.status)),
         if (paper?.expiresOn case final date?) Text(texts.paperEnds(dayText(context, date))),
         if (canSend)
           OutlinedButton(

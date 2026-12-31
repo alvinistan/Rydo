@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
-import 'parts.dart';
 import 'registration.dart';
 
 /// For owners whose car model is not in the list. An admin adds it.
