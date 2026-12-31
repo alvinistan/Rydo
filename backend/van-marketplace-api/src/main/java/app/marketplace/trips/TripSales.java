@@ -114,6 +114,12 @@ public class TripSales {
         return trips.findForChange(tripId).filter(trip -> trip.status() == TripDto.Status.PUBLISHED && trip.departsAt().isAfter(Instant.now())).isPresent();
     }
 
+    /** Whether the trip has started and not yet ended. It cannot end before this transaction does. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public boolean onTheRoad(UUID tripId) {
+        return trips.findForChange(tripId).filter(trip -> trip.status() == TripDto.Status.IN_PROGRESS).isPresent();
+    }
+
     /** Whether this person is the driver of the trip, now or when it ended. */
     public boolean drives(UUID tripId, UUID userId) {
         var assignment = trips.assignments(List.of(tripId)).get(tripId);

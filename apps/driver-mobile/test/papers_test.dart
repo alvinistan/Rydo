@@ -9,6 +9,7 @@ import 'package:driver_mobile/main.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:material_ui/material_ui.dart' show FilledButton, OutlinedButton, TextField;
 import 'package:mobile_core/mobile_core.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -49,6 +50,16 @@ class FakeBackend implements HttpClientAdapter {
   int uploads = 0;
   bool paysCash = false;
   bool answerLost = false;
+  final boarded = <String>{};
+  bool missed = false;
+
+  Map<String, Object?> get boarding => {
+    'open': trips.single['status'] == 'IN_PROGRESS',
+    'seats': [
+      for (final (ticket, seat) in [('TK-AAAAAAA2', 'A1'), ('TK-AAAAAAA3', 'A2')])
+        {'ticket': ticket, 'booking': 'BK-TEST1', 'seat': seat, 'cash': paysCash, 'missed': missed, if (boarded.contains(ticket)) 'boardedAt': departs},
+    ],
+  };
   final cashKeys = <String>[];
   num collected = 0;
 
@@ -126,6 +137,23 @@ class FakeBackend implements HttpClientAdapter {
       case ('POST', '/api/v1/driver/trips/t1/complete'):
         trips.single['status'] = 'COMPLETED';
         return (200, trips.single);
+      case ('GET', '/api/v1/driver/trips/t1/boarding'):
+        return (200, boarding);
+      case ('POST', '/api/v1/driver/trips/t1/boarding'):
+        final ticket = (jsonDecode(options.data as String) as Map<String, Object?>)['ticket']! as String;
+        final seats = boarding['seats']! as List<Map<String, Object?>>;
+        final known = seats.any((seat) => seat['ticket'] == ticket);
+        final result = !known ? (ticket == 'T1.other' ? 'WRONG_TRIP' : 'UNKNOWN') : boarded.add(ticket) ? 'BOARDED' : 'ALREADY_BOARDED';
+        if (known) missed = false;
+        final now = boarding;
+        final seat = (now['seats']! as List<Map<String, Object?>>).where((one) => one['ticket'] == ticket).firstOrNull;
+        return (200, {'result': result, 'seat': ?seat, 'boarding': now});
+      case ('DELETE', '/api/v1/driver/trips/t1/boarding/TK-AAAAAAA2'):
+        boarded.remove('TK-AAAAAAA2');
+        return (200, boarding);
+      case ('POST', '/api/v1/driver/trips/t1/missed'):
+        missed = true;
+        return (200, boarding);
       case ('GET', '/api/v1/driver/trips/t1/cash'):
         return (200, cash);
       case ('POST', '/api/v1/driver/trips/t1/cash'):
@@ -324,6 +352,77 @@ void main() {
     await tap(tester, find.text('Yes, finish the trip'));
     expect(find.text('Trip complete'), findsWidgets);
     expect(find.text('Finish this trip'), findsNothing);
+  });
+
+  testWidgets('checks tickets at the door and says who did not come', (tester) async {
+    backend
+      ..driver.addAll({'joined': true, 'verificationStatus': 'VERIFIED'})
+      ..addTrip(startsIn: const Duration(minutes: -30));
+    backend.trips.single['acknowledged'] = true;
+    await open(tester, location: '/trips/t1/passengers');
+    expect(find.text('You can check tickets once the trip has started.'), findsOneWidget);
+    expect(find.text('Scan ticket'), findsNothing);
+
+    backend.trips.single['status'] = 'IN_PROGRESS';
+    await open(tester, location: '/trips/t1/passengers');
+    expect(find.text('0 of 2 on board'), findsOneWidget);
+    await tap(tester, find.text('Priya S.'));
+    expect(find.text('1 of 2 on board'), findsOneWidget);
+    await tap(tester, find.text('Priya S.'));
+    expect(find.text('0 of 2 on board'), findsOneWidget);
+
+    await tap(tester, find.text('A passenger did not come'));
+    await tap(tester, find.text('Did not come'));
+    await tap(tester, find.text('Not yet'));
+    expect(backend.missed, isFalse);
+    await tap(tester, find.text('Did not come'));
+    await tap(tester, find.widgetWithText(FilledButton, 'Did not come'));
+    expect(backend.missed, isTrue);
+    expect(find.text('Did not come'), findsNWidgets(2));
+
+    // The camera reads the same code many times.
+    await tap(tester, find.text('Scan ticket'));
+    void see(String code) => tester.widget<MobileScanner>(find.byType(MobileScanner)).onDetect!(BarcodeCapture(barcodes: [Barcode(rawValue: code)]));
+    see('TK-AAAAAAA2');
+    see('TK-AAAAAAA2');
+    await tester.pumpAndSettle();
+    expect(find.text('Seat A1\nPriya S.'), findsOneWidget);
+    expect(find.textContaining('Fare paid online.\nGets off at Jaffna.'), findsOneWidget);
+    await tap(tester, find.text('Scan the next ticket'));
+    see('TK-AAAAAAA2');
+    await tester.pumpAndSettle();
+    expect(find.text('Do not board'), findsOneWidget);
+    expect(find.textContaining('already used at'), findsOneWidget);
+    await tap(tester, find.text('Scan again'));
+    see('T1.other');
+    await tester.pumpAndSettle();
+    expect(find.text('This ticket is for another trip.'), findsOneWidget);
+    await tap(tester, find.text('Scan again'));
+
+    await tap(tester, find.text('Type the ticket number instead'));
+    await tester.enterText(find.byType(TextField), 'TK-AAAAAAA3');
+    await tester.pump();
+    await tap(tester, find.text('Check the ticket'));
+    expect(find.text('Seat A2\nKamal P.'), findsOneWidget);
+    await tap(tester, find.text('Back to the list'));
+    expect(find.text('2 of 2 on board'), findsOneWidget);
+
+    backend.paysCash = true;
+    for (final locale in Texts.supportedLocales) {
+      for (final path in ['passengers', 'scan', 'missed']) {
+        backend.boarded.clear();
+        await open(tester, location: '/trips/t1/$path', language: locale.languageCode);
+        expect(tester.takeException(), isNull, reason: '$path ${locale.languageCode}');
+      }
+      await open(tester, location: '/trips/t1/scan', language: locale.languageCode);
+      for (final code in ['TK-AAAAAAA2', 'TK-AAAAAAA2', 'nonsense']) {
+        see(code);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: '$code ${locale.languageCode}');
+        await tester.tap(find.byType(FilledButton));
+        await tester.pumpAndSettle();
+      }
+    }
   });
 
   testWidgets('takes cash from a passenger once, even when the answer is lost', (tester) async {

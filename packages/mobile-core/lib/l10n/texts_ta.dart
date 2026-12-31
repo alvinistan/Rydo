@@ -1585,6 +1585,99 @@ class TextsTa extends Texts {
   String get earnCashOpen => 'பணம் இன்னும் பதிவு செய்யப்படவில்லை';
 
   @override
+  String get boardAboard => 'ஏறிவிட்டார்';
+
+  @override
+  String get boardWaiting => 'காத்திருக்கிறது';
+
+  @override
+  String get boardMissed => 'வரவில்லை';
+
+  @override
+  String boardCount(String count, String total) {
+    return '$total பேரில் $count பேர் ஏறிவிட்டனர்';
+  }
+
+  @override
+  String get boardScan => 'டிக்கெட்டை ஸ்கேன் செய்';
+
+  @override
+  String get boardHold => 'பயணியின் குறியீட்டைச் சட்டகத்திற்குள் வைக்கவும்';
+
+  @override
+  String get boardType => 'டிக்கெட் எண்ணைத் தட்டச்சு செய்யவும்';
+
+  @override
+  String get boardNumber => 'டிக்கெட் எண்';
+
+  @override
+  String get boardCheck => 'டிக்கெட்டைச் சரிபார்';
+
+  @override
+  String get boardCamera =>
+      'கேமராவைப் பயன்படுத்த முடியவில்லை. தொலைபேசி அமைப்புகளில் அனுமதிக்கவும் அல்லது எண்ணைத் தட்டச்சு செய்யவும்.';
+
+  @override
+  String get boardLater => 'பயணம் தொடங்கியதும் டிக்கெட்டுகளைச் சரிபார்க்கலாம்.';
+
+  @override
+  String boardOff(String place) {
+    return '$place இல் இறங்குவார்.';
+  }
+
+  @override
+  String get boardPaid => 'கட்டணம் ஆன்லைனில் செலுத்தப்பட்டது.';
+
+  @override
+  String get boardCash => 'உங்களுக்குப் பணமாகச் செலுத்துவார்.';
+
+  @override
+  String get boardNext => 'அடுத்த டிக்கெட்டை ஸ்கேன் செய்';
+
+  @override
+  String get boardBack => 'பட்டியலுக்குத் திரும்பு';
+
+  @override
+  String get boardNo => 'ஏற்ற வேண்டாம்';
+
+  @override
+  String boardUsed(String time) {
+    return 'இந்த டிக்கெட் ஏற்கனவே $time மணிக்குப் பயன்படுத்தப்பட்டது. பயணியின் சொந்த டிக்கெட்டைத் திறக்கச் சொல்லவும்.';
+  }
+
+  @override
+  String get boardOther => 'இந்த டிக்கெட் வேறொரு பயணத்திற்கானது.';
+
+  @override
+  String get boardEnded =>
+      'இந்த டிக்கெட் இனி செல்லாது. செயலியில் டிக்கெட்டை மீண்டும் திறக்கச் சொல்லவும்.';
+
+  @override
+  String get boardUnknown => 'இது எங்கள் டிக்கெட் அல்ல.';
+
+  @override
+  String get boardAgain => 'மீண்டும் ஸ்கேன் செய்';
+
+  @override
+  String get boardSomeone => 'ஒரு பயணி வரவில்லை';
+
+  @override
+  String get boardWho => 'யார் வரவில்லை?';
+
+  @override
+  String get boardMissedHelp =>
+      'பயணிக்குச் செய்தி அனுப்பப்படும். செலுத்தியவருக்குப் பணம் திரும்பக் கிடைக்காது. பணமாகச் செலுத்த இருந்தவர் எதுவும் செலுத்த மாட்டார், நிறுவனத்திற்கும் வருமானம் இல்லை.';
+
+  @override
+  String get boardNoneLeft => 'அனைவரும் ஏறிவிட்டனர்.';
+
+  @override
+  String get errorOnBoard => 'இந்த முன்பதிவில் ஒருவர் ஏற்கனவே ஏறிவிட்டார்.';
+
+  @override
+  String get errorCashTaken => 'இந்தப் பயணியிடம் ஏற்கனவே பணம் பெறப்பட்டுள்ளது.';
+
+  @override
   String get fileOpen => 'முழு அளவில் திற';
 
   @override
@@ -3042,6 +3135,9 @@ class TextsTa extends Texts {
   @override
   String get cashShort =>
       'தரகுக் கட்டணம் அட்டைப் பணத்தை விட அதிகமானால், மீதி அடுத்த கொடுப்பனவிலிருந்து எடுக்கப்படும்.';
+
+  @override
+  String get boardMissedYes => 'ஆம், இந்தப் பயணி வரவில்லை';
 
   @override
   String get shareCar => 'உங்கள் காரைப் பகிருங்கள்';

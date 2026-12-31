@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
+import 'boarding.dart';
 import 'cash.dart';
 import 'trips.dart';
 
@@ -51,6 +52,7 @@ class _TripState extends ConsumerState<_Trip> {
     container
       ..invalidate(driverTripsProvider)
       ..invalidate(driverPassengersProvider(id))
+      ..invalidate(boardingProvider(id))
       ..invalidate(tripCashProvider(id))
       ..invalidate(driverTripProvider(id));
     if (mounted) setState(() => _busy = false);
@@ -148,50 +150,6 @@ class _Stop extends StatelessWidget {
         Text('${format.place(stop.place)}, ${format.time(stop.at)}', style: const TextStyle(fontWeight: FontWeight.w600)),
         if (on > 0) Text(texts.goGetOn('$on'), style: _muted),
         if (off > 0) Text(texts.goGetOff('$off'), style: _muted),
-      ],
-    );
-  }
-}
-
-/// Who travels, by seat. The driver sees no prices, only the cash to collect.
-class PassengersScreen extends ConsumerWidget {
-  const PassengersScreen(this.id, {super.key});
-
-  final String id;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final texts = Texts.of(context);
-    final format = Format.of(context);
-    return StepScaffold(
-      title: texts.goPassengers,
-      children: [
-        Loaded(
-          ref.watch(driverPassengersProvider(id)),
-          retry: () => ref.invalidate(driverPassengersProvider(id)),
-          builder: (passengers) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
-            children: [
-              if (passengers.isEmpty) Text(texts.goNobody),
-              for (final one in passengers)
-                Panel(
-                  title: one.fullName,
-                  children: [
-                    Text(
-                      [
-                        if (one.seat case final seat?) texts.seatOne(seat) else texts.goPassengersCount('${one.people}'),
-                        '${format.place(one.pickup.place)}, ${format.time(one.pickup.at)} – ${format.place(one.dropoff.place)}',
-                        one.booking,
-                      ].join('\n'),
-                      style: _muted,
-                    ),
-                    if (one.phone case final phone?) SelectableText(phone, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  ],
-                ),
-            ],
-          ),
-        ),
       ],
     );
   }

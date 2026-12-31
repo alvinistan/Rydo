@@ -76,7 +76,7 @@ final class BookingDto {
             @NotNull String booking, @Schema(description = "Empty for the contact person of a whole van") String seat, @NotNull Integer people,
             @NotNull String fullName, String phone, @NotNull StopView pickup, @NotNull StopView dropoff,
             @Schema(description = "The price of this seat or van. Empty for a passenger who was moved here from another trip") BigDecimal fare,
-            @Schema(description = "The passenger pays the driver") @NotNull Boolean cash,
+            @Schema(description = "The passenger pays the driver") @NotNull Boolean cash, @Schema(description = "Nobody of this booking came") @NotNull Boolean missed,
             @Schema(description = "What the company gets, after the commission") @NotNull BigDecimal companyGets,
             @Schema(description = "The answer of a passenger who was moved here") TransferDto.Answer moved,
             @Schema(description = "Until when a moved passenger can still refuse") Instant answerBy) {}

@@ -1864,7 +1864,7 @@ QR tickets. The QR carries a random token and no personal details; only its hash
 
 ### ticket_scans
 
-Append-only record of every scan, including rejected ones.
+Every ticket that was checked at the door, also the refused ones. Append-only.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
@@ -1872,10 +1872,13 @@ Append-only record of every scan, including rejected ones.
 | ticket_id | uuid | yes |  | FK tickets |  |
 | trip_id | uuid | no |  | FK trips |  |
 | scanned_by | uuid | no |  | FK users |  |
+| method | text | no |  |  |  |
 | result | text | no |  |  |  |
 | scanned_at | timestamp with time zone | no | `now()` |  |  |
 
-- Check: `CHECK ((result = ANY (ARRAY['BOARDED'::text, 'ALREADY_BOARDED'::text, 'WRONG_TRIP'::text, 'CANCELLED'::text, 'UNKNOWN'::text])))`
+- Check: `CHECK (((ticket_id IS NULL) = (result = 'UNKNOWN'::text)))`
+- Check: `CHECK ((method = ANY (ARRAY['SCAN'::text, 'NUMBER'::text, 'LIST'::text])))`
+- Check: `CHECK ((result = ANY (ARRAY['BOARDED'::text, 'ALREADY_BOARDED'::text, 'WRONG_TRIP'::text, 'CANCELLED'::text, 'UNKNOWN'::text, 'UNDONE'::text])))`
 
 ## tracking
 

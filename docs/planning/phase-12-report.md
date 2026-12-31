@@ -11,7 +11,7 @@ No payment company and no SMS company is connected. Everything here works with a
 | Money records, cancelling, refunds | Commission, company earnings and price differences are written down for every booking and always add up. A passenger cancels, or a company cancels a trip, and the refund follows with its steps | [20](https://github.com/alvinistan/rydo/pull/20) | V20 |
 | Finishing trips | The driver or the company starts and finishes a trip. Then the price difference is given out | [22](https://github.com/alvinistan/rydo/pull/22) | V22 |
 | Payouts | An admin records the money that arrives. On the payout day each company gets a statement. An admin gives the list of transfers to the bank and records its answer | [23](https://github.com/alvinistan/rydo/pull/23) | V24 |
-| Cash | Off until an admin allows it, for everyone or for one company. See below | This one | V25 |
+| Cash | Off until an admin allows it, for everyone or for one company. See below | [26](https://github.com/alvinistan/rydo/pull/26) | V25 |
 
 ## Cash
 
@@ -23,12 +23,13 @@ No payment company and no SMS company is connected. Everything here works with a
 
 New tables: `cash_dues`, `cash_collections`. New API: `/bookings/{id}/cash`, `/driver/trips/{id}/cash`, `/trips/{id}/cash`, `/admin/cash`.
 
+A cash passenger who did not come: see [ticket scanning](phase-13-report.md).
+
 ## Not built yet
 
 - A real payment company, and the bank list in the layout of the real bank
 - Extra charges are not in the earnings and payouts. It is not decided whether commission applies to them. They can be paid online only
 - A wrong cash record cannot be corrected in the app
-- A passenger who books with cash and does not come: this needs ticket scanning. Until then the cash of such a booking stays open, and the trip is not paid out
 - The screens of the Android apps for cash were tested with a stand-in for the server, not on a real phone
 - Tamil and Sinhala texts need a check by a native speaker
 

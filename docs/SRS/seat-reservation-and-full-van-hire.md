@@ -137,6 +137,21 @@ A rule can apply to everyone, to one company or to one product. The most specifi
 | B2 | A booking keeps the commission and cancellation rules it was made under. |
 | B3 | A planned change starts by itself on its date |
 
+## Boarding
+
+These rules fill gaps in the requirements. They were chosen while building and are not yet confirmed by the project owner.
+
+| Rule | |
+|---|---|
+| K1 | A ticket is checked while its trip is on the road: with the camera, by its number, or by a tap in the boarding list |
+| K2 | A ticket boards once. Every check is kept, also of a ticket that is used, cancelled, for another trip or unknown |
+| K3 | A boarding by mistake can be taken back until the trip ends |
+| K4 | "Did not come" is always said by a person and never set by itself. Nobody of the booking may be on board, and no cash may have been taken. During the trip it ends when a ticket of the booking boards |
+| K5 | The passenger gets a message, so that a wrong record is noticed |
+| K6 | A passenger who paid online and does not come gets nothing back, and the company earns the seat |
+| K7 | A passenger who wanted to pay the driver and does not come pays nothing. The company earns nothing and owes no commission. The company can still record this after the trip |
+
+
 The transfer deadline and the refusal policy are the rules in force at the moment of the transfer. The payout rule is the one in force when the payout is prepared.
 
 ## 4. Where it is built

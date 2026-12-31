@@ -1241,6 +1241,7 @@ erDiagram
     uuid ticket_id FK
     uuid trip_id FK
     uuid scanned_by FK
+    text method
     text result
     timestamptz scanned_at
   }

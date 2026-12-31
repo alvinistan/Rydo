@@ -1,5 +1,6 @@
 package app.marketplace.payments;
 
+import app.marketplace.bookings.BookingMissed;
 import app.marketplace.bookings.Bookings;
 import app.marketplace.bookings.Bookings.CashTrip;
 import app.marketplace.common.error.ApiException;
@@ -23,6 +24,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -118,6 +120,15 @@ class Cash {
         events.publishEvent(new CashCollected(
                 passenger.passengerUserId(), passenger.reference(), trip.company(), in.amount(), receipt, before.outstanding().subtract(in.amount())));
         return view(trip);
+    }
+
+    /** Who has paid the driver did come. */
+    @EventListener
+    void on(BookingMissed event) {
+        if (event.cash() && jdbc.sql("SELECT 1 FROM cash_dues WHERE booking_id = ? FOR UPDATE").param(event.bookingId()).query(Integer.class).optional().isPresent()
+                && balances(List.of(event.bookingId())).get(event.bookingId()).amountCollected().signum() > 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "CASH_WAS_TAKEN", "Cash was taken from this passenger, so they did come.");
+        }
     }
 
     // ---- for admins
