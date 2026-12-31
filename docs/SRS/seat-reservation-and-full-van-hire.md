@@ -162,6 +162,17 @@ These rules fill gaps in the requirements. They were chosen while building and a
 | L5 | The arrival time is the timetable plus how late the van is at the nearest point of its way. Nobody is told to come earlier than the timetable |
 | L6 | Points are deleted after 30 days, a setting of the server |
 
+### Notifications
+
+| Rule | |
+|---|---|
+| M1 | A notification is kept in English, Tamil and Sinhala, so that it follows the language of the reader. It is written together with what it is about: if a booking fails, nobody is told about it |
+| M2 | One person can have several roles. The passenger website and app show what concerns a passenger or a car owner, the company website what concerns the company, and the driver app what concerns the driver, and the company too for an owner who drives |
+| M3 | Things that cannot wait also go out as a text message: bookings, moves, cancellations, a new driver, refunds and trips given or taken away. The rest is only in the apps |
+| M4 | A passenger is reminded on the day before the trip, between 8:00 and 20:00, unless the booking was made within the last six hours |
+| M5 | A company and its drivers are told 30 and 7 days before a paper ends |
+| M6 | Notifications are deleted after 180 days, a setting of the server. Opening the page marks them as seen |
+
 
 The transfer deadline and the refusal policy are the rules in force at the moment of the transfer. The payout rule is the one in force when the payout is prepared.
 
