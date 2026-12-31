@@ -72,6 +72,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/audit-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What was changed, by whom and why, newest first */
+        get: operations["listAuditLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/audit-log/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The newest 10,000 of these entries as a file for a spreadsheet. The download is itself written to the log */
+        get: operations["downloadAuditLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/bank-accounts": {
         parameters: {
             query?: never;
@@ -3992,6 +4026,33 @@ export interface components {
             /** Format: uuid */
             originId: string;
         };
+        /** @description One change. The states hold only what matters for it, with personal data masked */
+        AuditEntry: {
+            /** @description STATUS for a change of state */
+            action: string;
+            /** @description Missing when the system did it */
+            actor?: string;
+            actorRole?: string;
+            after?: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            at: string;
+            before?: {
+                [key: string]: unknown;
+            };
+            id: string;
+            name?: string;
+            reason?: string;
+            type: string;
+        };
+        /** @enum {string} */
+        AuditGroup: "BANK_ACCOUNTS" | "CHECKS" | "MONEY" | "TRIPS" | "SETTINGS" | "PEOPLE";
+        AuditPage: {
+            entries: components["schemas"]["AuditEntry"][];
+            /** @description Pass it as before to get older entries. Missing at the end */
+            next?: string;
+        };
         Bank: {
             code: string;
             name: string;
@@ -6976,6 +7037,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Charge"];
+                };
+            };
+        };
+    };
+    listAuditLog: {
+        parameters: {
+            query?: {
+                text?: string;
+                group?: components["schemas"]["AuditGroup"];
+                from?: string;
+                to?: string;
+                before?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditPage"];
+                };
+            };
+        };
+    };
+    downloadAuditLog: {
+        parameters: {
+            query?: {
+                text?: string;
+                group?: components["schemas"]["AuditGroup"];
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
                 };
             };
         };
