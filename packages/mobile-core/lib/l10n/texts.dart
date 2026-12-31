@@ -3042,6 +3042,246 @@ abstract class Texts {
   /// **'Cash was already taken from this passenger.'**
   String get errorCashTaken;
 
+  /// No description provided for @trackShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the van'**
+  String get trackShow;
+
+  /// No description provided for @trackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your van is on the way'**
+  String get trackTitle;
+
+  /// No description provided for @trackWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'The trip has not started yet. The van appears here when the driver starts it.'**
+  String get trackWaiting;
+
+  /// No description provided for @trackNoPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'The trip has started. We are waiting for the location of the van.'**
+  String get trackNoPlace;
+
+  /// No description provided for @trackEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip has ended.'**
+  String get trackEnded;
+
+  /// No description provided for @trackSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {seconds} seconds ago'**
+  String trackSeconds(String seconds);
+
+  /// No description provided for @trackMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {minutes} minutes ago'**
+  String trackMinutes(String minutes);
+
+  /// No description provided for @trackArrives.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrives in {place}'**
+  String trackArrives(String place);
+
+  /// No description provided for @trackLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min late'**
+  String trackLate(String minutes);
+
+  /// No description provided for @trackOnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'On time'**
+  String get trackOnTime;
+
+  /// No description provided for @trackEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'An estimate from the timetable and where the van is now. The line is not the exact road.'**
+  String get trackEstimate;
+
+  /// No description provided for @trackMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Map of the route from {from} to {to}'**
+  String trackMap(String from, String to);
+
+  /// No description provided for @shareFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Share my trip with family'**
+  String get shareFamily;
+
+  /// No description provided for @shareTripHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Anybody with the link sees the van and its route until the trip ends. They do not see your name, phone or payment.'**
+  String get shareTripHelp;
+
+  /// No description provided for @shareTripStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a link'**
+  String get shareTripStart;
+
+  /// No description provided for @shareTripSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the link'**
+  String get shareTripSend;
+
+  /// No description provided for @shareTripCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the link'**
+  String get shareTripCopy;
+
+  /// No description provided for @shareTripCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get shareTripCopied;
+
+  /// No description provided for @shareTripStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing'**
+  String get shareTripStop;
+
+  /// No description provided for @followGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This link does not work any more.'**
+  String get followGone;
+
+  /// No description provided for @followTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A trip somebody shared with you'**
+  String get followTitle;
+
+  /// No description provided for @gpsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your location during this trip'**
+  String get gpsTitle;
+
+  /// No description provided for @gpsWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your passengers see where the van is.'**
+  String get gpsWhy;
+
+  /// No description provided for @gpsStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts when you start the trip'**
+  String get gpsStarts;
+
+  /// No description provided for @gpsStops.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops when you complete the trip'**
+  String get gpsStops;
+
+  /// No description provided for @gpsNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never on between trips'**
+  String get gpsNever;
+
+  /// No description provided for @gpsAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow and start the trip'**
+  String get gpsAllow;
+
+  /// No description provided for @gpsWithout.
+  ///
+  /// In en, this message translates to:
+  /// **'Start without the location'**
+  String get gpsWithout;
+
+  /// No description provided for @gpsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing your location'**
+  String get gpsOn;
+
+  /// No description provided for @gpsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Your passengers cannot see the van.'**
+  String get gpsOff;
+
+  /// No description provided for @gpsTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on the location'**
+  String get gpsTurnOn;
+
+  /// No description provided for @goDirections.
+  ///
+  /// In en, this message translates to:
+  /// **'Open directions in maps'**
+  String get goDirections;
+
+  /// No description provided for @alertsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get alertsTitle;
+
+  /// No description provided for @alertsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new'**
+  String alertsNew(String count);
+
+  /// No description provided for @alertsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet. Here you see what happens with your trips.'**
+  String get alertsNone;
+
+  /// No description provided for @alertsUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get alertsUnread;
+
+  /// No description provided for @alertsNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get alertsNow;
+
+  /// No description provided for @alertsMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String alertsMinutes(String count);
+
+  /// No description provided for @alertsHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h'**
+  String alertsHours(String count);
+
+  /// No description provided for @alertsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts'**
+  String get alertsShort;
+
   /// No description provided for @fileOpen.
   ///
   /// In en, this message translates to:

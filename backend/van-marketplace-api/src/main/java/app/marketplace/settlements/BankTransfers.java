@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -39,13 +40,15 @@ class BankTransfers {
     private final PayoutAccounts accounts;
     private final Ledger ledger;
     private final AuditRecorder audit;
+    private final ApplicationEventPublisher events;
 
-    BankTransfers(JdbcClient jdbc, Payouts payouts, PayoutAccounts accounts, Ledger ledger, AuditRecorder audit) {
+    BankTransfers(JdbcClient jdbc, Payouts payouts, PayoutAccounts accounts, Ledger ledger, AuditRecorder audit, ApplicationEventPublisher events) {
         this.jdbc = jdbc;
         this.payouts = payouts;
         this.accounts = accounts;
         this.ledger = ledger;
         this.audit = audit;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -121,6 +124,9 @@ class BankTransfers {
         payouts.set(transfer.settlementId(), "APPROVED", "PAID", CurrentUser.id(), null);
         post("Paid to the owner", transfer, transfer.amount());
         record("PAYOUT_PAID", transfer, Map.of("bankReference", bankReference, "amount", transfer.amount()));
+        events.publishEvent(new PayoutPaid(transfer.ownerId(), payouts.lock(transfer.settlementId()).service() == PayoutService.CAR_SHARING, transfer.amount(), jdbc.sql("""
+                SELECT a.account_last4 FROM payouts p JOIN owner_bank_accounts a ON a.id = p.bank_account_id WHERE p.id = ?
+                """).param(transfer.id()).query(String.class).single()));
     }
 
     /** Also possible after the bank had confirmed it, because banks send money back later too. */

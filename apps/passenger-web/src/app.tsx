@@ -1,4 +1,4 @@
-import { Private, type WebApp } from "@marketplace/web-core";
+import { type Alert, Private, type WebApp } from "@marketplace/web-core";
 import type { ReactElement } from "react";
 import { BookingPage } from "./booking-page";
 import { CheckoutPage } from "./checkout-page";
@@ -37,14 +37,38 @@ import { FeaturesPage } from "./share/features-page";
 import { LicencePage } from "./share/licence-page";
 import { NewCarPage } from "./share/new-car-page";
 import { SharePage } from "./share/share-page";
+import { FollowPage, TrackPage } from "./tracking/pages";
 
 const own = (page: ReactElement) => <Private>{page}</Private>;
+
+/** What a notification opens. */
+export function opens({ link, linkId, audience }: Alert): string | undefined {
+  switch (link) {
+    case "BOOKING":
+      return `/bookings/${linkId}`;
+    case "HIRE_REQUEST":
+      return `/hire/${linkId}`;
+    case "CAR_BOOKINGS":
+      return "/my-car-rides";
+    case "CAR_OFFERS":
+      return audience === "CAR_OWNER" ? "/share-your-car/offers" : "/car-offers";
+    case "CAR_TRIPS":
+      return "/share-your-car/trips";
+    case "EARNINGS":
+      return "/share-your-car/payouts";
+    case "CAR_REGISTRATION":
+      return "/share-your-car";
+    default:
+      return undefined;
+  }
+}
 
 export const passengerApp: WebApp = {
   id: "PASSENGER_WEB",
   name: "appPassenger",
   welcome: "passengerWelcome",
   home: <HomePage />,
+  alerts: { audience: ["PASSENGER", "CAR_OWNER"], open: opens },
   navigation: [
     { to: "/trips", label: "goSeats" },
     { to: "/full-van", label: "goVan" },
@@ -66,6 +90,8 @@ export const passengerApp: WebApp = {
     { path: "/bookings/:id/move/other", element: own(<OtherTripPage />) },
     { path: "/bookings/:id/move/refuse", element: own(<RefusePage />) },
     { path: "/bookings/:id/cancel", element: own(<CancelPage />) },
+    { path: "/bookings/:id/track", element: own(<TrackPage />) },
+    { path: "/follow", element: <FollowPage /> },
     { path: "/bookings/:id", element: own(<BookingPage />) },
     { path: "/my-trips", element: own(<MyTripsPage />) },
     { path: "/cars", element: <CarsPage /> },

@@ -10,6 +10,7 @@ import 'data.dart';
 import 'home_screen.dart';
 import 'parts.dart';
 import 'refund_screens.dart';
+import 'track_screen.dart';
 
 class BookedScreen extends StatelessWidget {
   const BookedScreen(this.booking, {super.key});
@@ -28,6 +29,7 @@ class BookedScreen extends StatelessWidget {
           icon: const Icon(Icons.confirmation_number_outlined),
           label: Text(texts.ticketShow),
         ),
+        if (booking.status == BookingStatus.confirmed) FollowButton(booking),
         TextButton(onPressed: () => context.go('/'), child: Text(texts.goHome)),
       ],
       children: [
@@ -248,6 +250,7 @@ class MyTripsScreen extends ConsumerWidget {
           if (payable) FilledButton(onPressed: () => context.push('/bookings/${booking.id}/pay'), child: Text(texts.minePay)),
           if (booking.status == BookingStatus.confirmed || booking.status == BookingStatus.completed)
             OutlinedButton(onPressed: () => context.push('/bookings/${booking.id}/tickets'), child: Text(texts.ticketShow)),
+          if (booking.status == BookingStatus.confirmed) FollowButton(booking),
           if (booking.status == BookingStatus.confirmed || booking.status == BookingStatus.cancelled)
             TextButton(onPressed: () => context.push('/bookings/${booking.id}'), child: Text(texts.mineDetails)),
         ],

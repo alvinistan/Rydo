@@ -73,6 +73,8 @@ class CarPayoutsTest extends CarBookingSteps {
         as(admin, post("/api/v1/admin/payout-files/" + file + "/paid").content("{\"bankReference\": \"B-7\"}")).andExpect(status().isOk());
         payouts().andExpect(jsonPath("$.payouts[0].state").value("PAID"));
         assertThat(owed()).isZero();
+        assertThat(told(owner, "CAR_OWNER")).endsWith("PAYOUT_PAID");
+        assertThat(told(owner, "COMPANY")).doesNotContain("PAYOUT_PAID");
     }
 
     @Test

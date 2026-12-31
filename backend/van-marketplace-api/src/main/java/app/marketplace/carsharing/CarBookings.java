@@ -223,7 +223,7 @@ class CarBookings implements CarBookingPayments {
 
     /** One user after the other, so that the limit holds for requests at the same moment. */
     private void mayHoldMore(UUID user) {
-        jdbc.sql("SELECT 1 FROM users WHERE id = ? FOR UPDATE").param(user).query(Integer.class).single();
+        jdbc.sql("SELECT 1 FROM users WHERE id = ? FOR NO KEY UPDATE").param(user).query(Integer.class).single();
         var unpaid = jdbc.sql("SELECT count(*) FROM cs_bookings WHERE passenger_id = ? AND status = 'PENDING_PAYMENT' AND hold_expires_at > now()").param(user)
                 .query(Integer.class).single();
         if (unpaid >= MOST_UNPAID) {

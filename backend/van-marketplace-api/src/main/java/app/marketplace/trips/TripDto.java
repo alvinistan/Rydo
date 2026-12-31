@@ -55,7 +55,8 @@ final class TripDto {
             @Schema(description = "Must be true for a trip with passengers. They all get the whole price back") Boolean refundPassengers) {}
 
     @Schema(name = "TripStop")
-    record StopView(@NotNull UUID id, @NotNull Places.Name place, @NotNull StopKind kind, @NotNull Instant at) {}
+    record StopView(
+            @NotNull UUID id, @NotNull Places.Name place, @NotNull Double latitude, @NotNull Double longitude, @NotNull StopKind kind, @NotNull Instant at) {}
 
     @Schema(name = "TripVehicle")
     record VehicleView(@NotNull UUID id, @NotNull String registrationNumber, @NotNull String title) {}

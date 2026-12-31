@@ -11,14 +11,17 @@ import app.marketplace.bookings.BookingDto.TripPassenger;
 import app.marketplace.bookings.BookingDto.VanInput;
 import app.marketplace.bookings.BookingDto.View;
 import app.marketplace.common.audit.StatusHistory;
+import app.marketplace.common.config.MarketplaceProperties;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.common.security.CurrentUser;
 import app.marketplace.inventory.Seats;
 import app.marketplace.owners.Owners;
 import app.marketplace.pricing.Pricing;
 import app.marketplace.trips.TripCancelled;
+import app.marketplace.trips.TripDriverReplaced;
 import app.marketplace.trips.TripEnded;
 import app.marketplace.trips.TripSales;
+import app.marketplace.trips.TripStarted;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
@@ -28,6 +31,8 @@ import java.security.SecureRandom;
 import java.sql.Types;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.Collection;
 import java.util.HexFormat;
 import java.util.List;
@@ -79,6 +84,9 @@ public class Bookings {
 
     private record Person(UUID bookingId, UUID id, String fullName, String phone, Integer seatNo, String label, BigDecimal seatFare) {}
 
+    private static final int REMIND_FROM = 8;
+    private static final int REMIND_UNTIL = 20;
+
     private static final String SELECT = """
             SELECT b.id, b.reference, b.trip_id, b.passenger_id, b.pickup_stop_id, b.dropoff_stop_id, b.fare_amount, b.commission_rule_id, b.cancellation_rule_id, b.booking_type AS type,
                    b.passenger_count::int AS passenger_count, b.payment_method, b.status,
@@ -95,11 +103,13 @@ public class Bookings {
     private final ApplicationEventPublisher events;
     private final TransactionTemplate transaction;
     private final Duration holdTime;
+    private final ZoneId zone;
     private final SecureRandom random = new SecureRandom();
 
     Bookings(
             JdbcClient jdbc, TripSales trips, Seats seats, Moves moves, Pricing pricing, Owners owners, StatusHistory history,
-            ApplicationEventPublisher events, PlatformTransactionManager transactions, @Value("${marketplace.bookings.hold-minutes}") int holdMinutes) {
+            ApplicationEventPublisher events, PlatformTransactionManager transactions, MarketplaceProperties properties,
+            @Value("${marketplace.bookings.hold-minutes}") int holdMinutes) {
         this.jdbc = jdbc;
         this.trips = trips;
         this.seats = seats;
@@ -108,6 +118,7 @@ public class Bookings {
         this.owners = owners;
         this.history = history;
         this.events = events;
+        this.zone = properties.timeZone();
         this.transaction = new TransactionTemplate(transactions);
         this.holdTime = Duration.ofMinutes(holdMinutes);
     }
@@ -188,7 +199,7 @@ public class Bookings {
 
     /** One user after the other, so that the limit holds for requests at the same moment. */
     private void mayHoldMore(UUID user) {
-        jdbc.sql("SELECT 1 FROM users WHERE id = ? FOR UPDATE").param(user).query(Integer.class).single();
+        jdbc.sql("SELECT 1 FROM users WHERE id = ? FOR NO KEY UPDATE").param(user).query(Integer.class).single();
         var unpaid = jdbc.sql("SELECT count(*) FROM seat_holds WHERE user_id = ? AND status = 'ACTIVE' AND expires_at > now()").param(user).query(Integer.class).single();
         if (unpaid >= MOST_UNPAID) {
             throw new ApiException(HttpStatus.CONFLICT, "TOO_MANY_UNPAID", "Pay or cancel your other bookings first.");
@@ -294,6 +305,54 @@ public class Bookings {
                     .forEach(row -> dropCash(row, trips.summaries(List.of(row.tripId())).get(row.tripId())));
         }
         events.publishEvent(new BookingsFinished(ids));
+    }
+
+    @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
+    void on(TripStarted event) {
+        tell(BookingNews.Kind.STARTED, confirmed(event.tripId()));
+    }
+
+    @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
+    void on(TripDriverReplaced event) {
+        tell(BookingNews.Kind.DRIVER_REPLACED, confirmed(event.tripId()));
+    }
+
+    /** Once, at most a day before the departure and in the daytime. Who has booked a moment ago knows it. */
+    @Scheduled(fixedDelay = 600_000, initialDelay = 240_000)
+    public void remind() {
+        var hour = LocalTime.now(zone).getHour();
+        if (hour >= REMIND_FROM && hour < REMIND_UNTIL) {
+            remindNow();
+        }
+    }
+
+    void remindNow() {
+        tell(BookingNews.Kind.REMINDER, jdbc.sql("""
+                UPDATE bookings SET reminded_at = now() WHERE id IN (
+                  SELECT b.id FROM bookings b JOIN trips t ON t.id = b.trip_id
+                  WHERE b.status = 'CONFIRMED' AND b.reminded_at IS NULL AND b.confirmed_at < now() - interval '6 hours'
+                    AND t.status = 'PUBLISHED' AND t.departs_at > now() AND t.departs_at < now() + interval '24 hours'
+                  ORDER BY b.id LIMIT 500 FOR UPDATE OF b SKIP LOCKED) RETURNING id
+                """).query(UUID.class).list());
+    }
+
+    private List<UUID> confirmed(UUID tripId) {
+        return jdbc.sql("SELECT id FROM bookings WHERE trip_id = ? AND status = 'CONFIRMED' ORDER BY id").param(tripId).query(UUID.class).list();
+    }
+
+    private void tell(BookingNews.Kind kind, List<UUID> ids) {
+        if (ids.isEmpty()) {
+            return;
+        }
+        var rows = jdbc.sql(SELECT + "WHERE b.id IN (:ids) ORDER BY b.id").param("ids", ids).query(Row.class).list();
+        var found = trips.summaries(rows.stream().map(Row::tripId).collect(Collectors.toSet()));
+        for (var row : rows) {
+            var trip = found.get(row.tripId());
+            events.publishEvent(new BookingNews(kind, row.id(), row.reference(), row.passengerId(), trip,
+                    trip.stops().stream().filter(stop -> stop.id().equals(row.pickupStopId())).findFirst().orElseThrow()));
+        }
     }
 
     private void dropCash(Row row, TripSales.Summary trip) {
@@ -550,6 +609,16 @@ public class Bookings {
 
     private HiredVan hired(Row row) {
         return new HiredVan(row.id(), row.reference(), row.passengerId(), row.fareAmount(), trips.summaries(List.of(row.tripId())).get(row.tripId()));
+    }
+
+    /** Where somebody travels. */
+    public record Ride(UUID bookingId, UUID tripId, UUID dropoffStopId) {}
+
+    /** Only of bookings that are confirmed, or whose trip has ended. */
+    @Transactional(readOnly = true)
+    public Map<UUID, Ride> rides(Collection<UUID> ids) {
+        return ids.isEmpty() ? Map.of() : jdbc.sql("SELECT id AS booking_id, trip_id, dropoff_stop_id FROM bookings WHERE id IN (:ids) AND status IN ('CONFIRMED','COMPLETED')").param("ids", ids)
+                .query(Ride.class).list().stream().collect(Collectors.toMap(Ride::bookingId, ride -> ride));
     }
 
     /** True if the booking belongs to the person who is logged in. */

@@ -124,7 +124,7 @@ class CarPriceOffers {
     View offer(UUID tripId, NewOffer in) {
         var user = CurrentUser.id();
         // One request of a person after the other, so that the limits hold for requests at the same moment.
-        jdbc.sql("SELECT 1 FROM users WHERE id = ? FOR UPDATE").param(user).query(Integer.class).single();
+        jdbc.sql("SELECT 1 FROM users WHERE id = ? FOR NO KEY UPDATE").param(user).query(Integer.class).single();
         var trip = trips.lock(tripId).orElseThrow(CarPriceOffers::notOnSale);
         search.detail(tripId);
         if (Stream.of(ownerUser(trip), drivers.find(trip.driverId()).orElseThrow().userId()).anyMatch(user::equals)) {

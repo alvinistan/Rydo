@@ -51,7 +51,7 @@ class ModelRequests {
     List<View> add(String model) {
         var userId = CurrentUser.id();
         // Two quick clicks take turns here.
-        jdbc.sql("SELECT 1 FROM users WHERE id = ? FOR UPDATE").param(userId).query(Integer.class).single();
+        jdbc.sql("SELECT 1 FROM users WHERE id = ? FOR NO KEY UPDATE").param(userId).query(Integer.class).single();
         if (jdbc.sql("SELECT count(*) FROM cs_model_requests WHERE user_id = ? AND status = 'OPEN'").param(userId).query(Integer.class).single() >= MAX_OPEN) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_ATTEMPTS", "Please wait until we have answered your other requests.");
         }

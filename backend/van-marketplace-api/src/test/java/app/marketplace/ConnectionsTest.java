@@ -32,7 +32,14 @@ class ConnectionsTest extends CompanySteps {
     /** JdbcClient keeps the connection of a stream until somebody closes it. A list does not have that problem. */
     @Test
     void noQueryIsReadAsAnOpenStream() throws IOException {
-        var open = Pattern.compile("\\.query\\((?:[^()]|\\((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*\\))*\\)\\s*\\.stream\\(\\)");
+        // Possessive, because the plain form recurses for every character and a long query overflows the stack.
+        var inner = "[^()]*+";
+        for (var depth = 0; depth < 4; depth++) {
+            inner = "(?:[^()]++|\\(" + inner + "\\))*+";
+        }
+        var open = Pattern.compile("\\.query\\(" + inner + "\\)\\s*\\.stream\\(\\)");
+        assertThat(open.matcher("jdbc.sql(x).query((row, n) -> of(row.get(\"a\"))).stream()").find()).isTrue();
+        assertThat(open.matcher("jdbc.sql(x).query(A.class).list().stream()").find()).isFalse();
         try (var files = Files.walk(Path.of("src/main/java"))) {
             assertThat(files.filter(file -> file.toString().endsWith(".java"))).allSatisfy(file -> assertThat(open.matcher(Files.readString(file)).find()).isFalse());
         }

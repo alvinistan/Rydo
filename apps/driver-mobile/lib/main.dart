@@ -5,6 +5,7 @@ import 'package:mobile_core/mobile_core.dart';
 import 'boarding.dart';
 import 'cash.dart';
 import 'earnings.dart';
+import 'gps_screen.dart';
 import 'papers_card.dart';
 import 'papers_screen.dart';
 import 'trip_screen.dart';
@@ -16,11 +17,23 @@ final app = MobileApp(
   name: (texts) => texts.appDriver,
   welcome: (texts) => texts.driverWelcome,
   member: const Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [TripList(), SizedBox(height: 24), EarningsCard(), PapersCard()]),
+  alerts: Alerts(
+    // An owner who drives has both in one place.
+    audience: const [NotificationAudience.driver, NotificationAudience.company],
+    // What only the company can do is done on its website.
+    open: (alert) => switch (alert.link) {
+      NotificationLink.driverTrip => '/trips/${alert.linkId}',
+      NotificationLink.driverPapers => '/papers',
+      NotificationLink.earnings => '/earnings',
+      _ => null,
+    },
+  ),
   routes: [
     GoRoute(path: '/papers', builder: (_, _) => const PapersScreen()),
     GoRoute(path: '/earnings', builder: (_, _) => const EarningsScreen()),
     GoRoute(path: '/earnings/:id', builder: (_, state) => PayoutScreen(state.pathParameters['id']!)),
     GoRoute(path: '/trips/:id', builder: (_, state) => TripScreen(state.pathParameters['id']!)),
+    GoRoute(path: '/trips/:id/gps', builder: (_, state) => GpsScreen(state.pathParameters['id']!)),
     GoRoute(path: '/trips/:id/passengers', builder: (_, state) => PassengersScreen(state.pathParameters['id']!)),
     GoRoute(path: '/trips/:id/scan', builder: (_, state) => ScanScreen(state.pathParameters['id']!)),
     GoRoute(path: '/trips/:id/missed', builder: (_, state) => MissedScreen(state.pathParameters['id']!)),

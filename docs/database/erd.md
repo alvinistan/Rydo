@@ -617,6 +617,7 @@ erDiagram
     text status
     timestamptz confirmed_at
     timestamptz cancelled_at
+    timestamptz reminded_at
     timestamptz created_at
     timestamptz updated_at
   }
@@ -1190,6 +1191,7 @@ erDiagram
 ```mermaid
 erDiagram
   trip_assignments ||--o{ driver_locations : "assignment_id"
+  trips ||--o{ driver_locations : "trip_id"
   bookings ||--o{ reviews : "booking_id"
   owners ||--o{ reviews : "owner_id"
   support_tickets ||--o{ support_messages : "ticket_id"
@@ -1199,14 +1201,13 @@ erDiagram
   trips ||--o{ ticket_scans : "trip_id"
   booking_passengers |o--o{ tickets : "passenger_id, booking_id"
   bookings ||--o{ tickets : "booking_id"
+  bookings ||--o{ trip_shares : "booking_id"
   driver_locations {
-    uuid assignment_id PK,FK
+    uuid trip_id PK,FK
     timestamptz recorded_at PK
+    uuid assignment_id FK
     geography_Point geo
     real accuracy_m
-    real speed_mps
-    real heading_deg
-    timestamptz received_at
   }
   reviews {
     uuid id PK
@@ -1260,6 +1261,13 @@ erDiagram
     uuid boarded_by FK
     timestamptz created_at
   }
+  trip_shares {
+    uuid id PK
+    uuid booking_id FK
+    text token_hash
+    timestamptz created_at
+    timestamptz revoked_at
+  }
 ```
 
 ## Platform
@@ -1290,25 +1298,16 @@ erDiagram
     jsonb response_body
     timestamptz created_at
   }
-  notification_templates {
-    uuid id PK
-    text code
-    text channel
-    text locale
-    text subject
-    text body
-  }
   notifications {
     uuid id PK
     uuid user_id FK
-    text template_code
-    text channel
+    text audience
+    text code
+    jsonb texts
+    text link
+    uuid link_id
     text dedupe_key
-    jsonb payload
-    text status
-    smallint attempts
     timestamptz created_at
-    timestamptz sent_at
     timestamptz read_at
   }
   status_history {

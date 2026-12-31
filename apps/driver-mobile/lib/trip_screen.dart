@@ -2,9 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'boarding.dart';
 import 'cash.dart';
+import 'location.dart';
 import 'trips.dart';
 
 const _muted = TextStyle(color: AppColors.muted);
@@ -58,6 +60,12 @@ class _TripState extends ConsumerState<_Trip> {
     if (mounted) setState(() => _busy = false);
   }
 
+  /// Asks about the location first, where that has not happened yet.
+  Future<void> _start() async {
+    if (await ref.read(gpsProvider).allowed()) return _do(ref.read(apiProvider).tripsOfADriver.startDriverTrip);
+    if (mounted) await context.push('/trips/${widget.trip.id}/gps');
+  }
+
   Future<void> _finish() async {
     final texts = Texts.of(context);
     final sure = await showDialog<bool>(
@@ -92,7 +100,7 @@ class _TripState extends ConsumerState<_Trip> {
           FilledButton(onPressed: _busy ? null : () => _do(driving.acknowledgeDriverTrip), child: Text(texts.goAccept)),
         ] else if (waiting) ...[
           if (early) Text(texts.goStartFrom(format.dayTime(trip.startsFrom)), style: _muted),
-          FilledButton(onPressed: _busy || early ? null : () => _do(driving.startDriverTrip), child: Text(texts.goStart)),
+          FilledButton(onPressed: _busy || early ? null : _start, child: Text(texts.goStart)),
         ] else if (trip.status == DriverTripStatus.inProgress)
           FilledButton(onPressed: _busy ? null : _finish, child: Text(texts.goFinish))
         else
@@ -103,6 +111,7 @@ class _TripState extends ConsumerState<_Trip> {
           Panel(title: texts.goDone, children: [Text(texts.goDoneHelp)])
         else
           Align(alignment: AlignmentDirectional.centerStart, child: TripState(trip)),
+        if (trip.status == DriverTripStatus.inProgress) OnTheWay(trip),
         Panel(
           title: trip.vehicle.title,
           children: [
@@ -144,12 +153,26 @@ class _Stop extends StatelessWidget {
     final format = Format.of(context);
     final on = _people(passengers?.where((one) => _same(one.pickup)) ?? const []);
     final off = _people(passengers?.where((one) => _same(one.dropoff)) ?? const []);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: [
-        Text('${format.place(stop.place)}, ${format.time(stop.at)}', style: const TextStyle(fontWeight: FontWeight.w600)),
-        if (on > 0) Text(texts.goGetOn('$on'), style: _muted),
-        if (off > 0) Text(texts.goGetOff('$off'), style: _muted),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('${format.place(stop.place)}, ${format.time(stop.at)}', style: const TextStyle(fontWeight: FontWeight.w600)),
+              if (on > 0) Text(texts.goGetOn('$on'), style: _muted),
+              if (off > 0) Text(texts.goGetOff('$off'), style: _muted),
+            ],
+          ),
+        ),
+        IconButton.filledTonal(
+          tooltip: texts.goDirections,
+          icon: const Icon(Icons.directions),
+          onPressed: () => launchUrl(
+            Uri.https('www.google.com', '/maps/dir/', {'api': '1', 'destination': '${stop.latitude},${stop.longitude}'}),
+            mode: LaunchMode.externalApplication,
+          ),
+        ),
       ],
     );
   }

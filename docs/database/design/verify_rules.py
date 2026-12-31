@@ -909,10 +909,15 @@ refused("K4 after the trip a paid seat cannot become missing", errors.CheckViola
 refused("K3 a boarding cannot be taken back after the trip", errors.CheckViolation, ("UPDATE tickets SET status='ISSUED',boarded_at=NULL WHERE id=%s", ticket))
 t = engine_trip; b = engine_booking
 a = one(root, "SELECT id FROM trip_assignments WHERE trip_id=%s", t); root.commit()
-POINT = ("INSERT INTO driver_locations(assignment_id,recorded_at,geo) VALUES (%s,clock_timestamp(),ST_MakePoint(80,9)::geography)", a)
+POINT = ("INSERT INTO driver_locations(trip_id,assignment_id,recorded_at,geo) VALUES (%s,%s,clock_timestamp(),ST_MakePoint(80,9)::geography)", t, a)
 refused("15 no tracking before the trip starts", errors.CheckViolation, POINT)
 root.execute("UPDATE trip_assignments SET status='ON_TRIP' WHERE id=%s", (a,)); root.execute("UPDATE trips SET status='IN_PROGRESS',actual_started_at=now() WHERE id=%s", (t,))
 check("   tracking works during the trip", root.execute(POINT[0], POINT[1:]).rowcount == 1)
+root.commit()
+refused("15 no point from before the start", errors.CheckViolation, (POINT[0].replace("clock_timestamp()", "now() - interval '1 day'"), t, a))
+SHARE = ("INSERT INTO trip_shares(booking_id,token_hash) VALUES (%s,gen_random_uuid()::text)", b)
+root.execute(SHARE[0], SHARE[1:]); root.commit()
+refused("   one open link for each booking", errors.UniqueViolation, SHARE)
 root.execute("UPDATE trip_assignments SET status='COMPLETED' WHERE id=%s", (a,)); root.commit()
 refused("15 no tracking after completion", errors.CheckViolation, POINT)
 

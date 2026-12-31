@@ -151,6 +151,28 @@ These rules fill gaps in the requirements. They were chosen while building and a
 | K6 | A passenger who paid online and does not come gets nothing back, and the company earns the seat |
 | K7 | A passenger who wanted to pay the driver and does not come pays nothing. The company earns nothing and owes no commission. The company can still record this after the trip |
 
+## Live tracking
+
+| Rule | |
+|---|---|
+| L1 | The phone of the driver sends its place only while the trip is on the road. The database refuses every other point, also points from before the start |
+| L2 | A trip can also start without the location. The passengers then see that the trip is running, but not the van |
+| L3 | Only passengers with a confirmed booking see the van, and only their own. The company, the admin and other passengers have no page for it |
+| L4 | A passenger can make one link for family and friends. It shows the van, the route, the driver's name and the number plate, and nothing about the passenger. It ends with the trip or when the passenger stops it |
+| L5 | The arrival time is the timetable plus how late the van is at the nearest point of its way. Nobody is told to come earlier than the timetable |
+| L6 | Points are deleted after 30 days, a setting of the server |
+
+### Notifications
+
+| Rule | |
+|---|---|
+| M1 | A notification is kept in English, Tamil and Sinhala, so that it follows the language of the reader. It is written together with what it is about: if a booking fails, nobody is told about it |
+| M2 | One person can have several roles. The passenger website and app show what concerns a passenger or a car owner, the company website what concerns the company, and the driver app what concerns the driver, and the company too for an owner who drives |
+| M3 | Things that cannot wait also go out as a text message: bookings, moves, cancellations, a new driver, refunds and trips given or taken away. The rest is only in the apps |
+| M4 | A passenger is reminded on the day before the trip, between 8:00 and 20:00, unless the booking was made within the last six hours |
+| M5 | A company and its drivers are told 30 and 7 days before a paper ends |
+| M6 | Notifications are deleted after 180 days, a setting of the server. Opening the page marks them as seen |
+
 
 The transfer deadline and the refusal policy are the rules in force at the moment of the transfer. The payout rule is the one in force when the payout is prepared.
 

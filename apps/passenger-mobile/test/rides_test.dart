@@ -191,6 +191,8 @@ class FakeBackend implements HttpClientAdapter {
         return (200, _move('REFUSE', 'REFUSED', byPassenger: false));
       case ('POST', '/car-sharing/offers/o1/withdraw'):
         return (200, _move('WITHDRAW', 'WITHDRAWN', byPassenger: true));
+      case ('GET', '/notifications/unread'):
+        return (200, {'count': 0});
       case (_, '/me'):
         return (200, {'id': 'u1', 'fullName': 'Priya Kumar', 'phone': '+94771234567', 'locale': 'en', 'roles': ['PASSENGER']});
       case ('GET', '/bookings' || '/full-van/requests'):

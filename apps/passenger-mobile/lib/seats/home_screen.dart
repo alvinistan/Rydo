@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
+import '../alerts.dart';
 import '../rides/data.dart' show carSharingOpenProvider;
 import '../rides/offer_screens.dart' show CarSharingClosed;
 import 'parts.dart';
@@ -251,11 +252,11 @@ class _SearchFormState extends State<SearchForm> {
   );
 }
 
-/// The main places of the app. Notifications get their place here when there are any.
+/// The main places of the app.
 class PassengerNavigation extends StatelessWidget {
   const PassengerNavigation(this.current, {super.key});
 
-  static const _paths = ['/', '/my-trips', '/account'];
+  static const _paths = ['/', '/my-trips', '/alerts', '/account'];
 
   final int current;
 
@@ -273,6 +274,7 @@ class PassengerNavigation extends StatelessWidget {
       destinations: [
         NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home), label: texts.home),
         NavigationDestination(icon: const Icon(Icons.confirmation_number_outlined), selectedIcon: const Icon(Icons.confirmation_number), label: texts.mineTitle),
+        NavigationDestination(icon: AlertsIcon(passengerAlerts), label: texts.alertsShort),
         NavigationDestination(icon: const Icon(Icons.person_outline), label: texts.account),
       ],
     );

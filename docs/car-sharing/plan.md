@@ -193,5 +193,6 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 - They work like the payouts to companies: one statement on each payout day, one transfer to the approved bank account, a list for the bank, and an admin who records what the bank says.
 - A booking joins a statement when the trip is finished, or the booking was cancelled, and the payment company has sent the money. The service fee of the passenger is not part of it.
 - Payout days, smallest amount and approval by an admin are set for car owners on the business rules page. Without an own rule, the general one applies: every Friday, automatically.
+- The car owner gets a notification in the app when the bank has confirmed the money.
 - Vans and cars never share a statement or a list for the bank, also when one person has both. The admin has a page for each.
 - Holding back a payout because of a safety report, as drawn, comes with the safety reports.

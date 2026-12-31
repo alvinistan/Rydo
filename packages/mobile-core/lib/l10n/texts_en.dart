@@ -1661,6 +1661,147 @@ class TextsEn extends Texts {
   String get errorCashTaken => 'Cash was already taken from this passenger.';
 
   @override
+  String get trackShow => 'Follow the van';
+
+  @override
+  String get trackTitle => 'Your van is on the way';
+
+  @override
+  String get trackWaiting =>
+      'The trip has not started yet. The van appears here when the driver starts it.';
+
+  @override
+  String get trackNoPlace =>
+      'The trip has started. We are waiting for the location of the van.';
+
+  @override
+  String get trackEnded => 'This trip has ended.';
+
+  @override
+  String trackSeconds(String seconds) {
+    return 'Updated $seconds seconds ago';
+  }
+
+  @override
+  String trackMinutes(String minutes) {
+    return 'Updated $minutes minutes ago';
+  }
+
+  @override
+  String trackArrives(String place) {
+    return 'Arrives in $place';
+  }
+
+  @override
+  String trackLate(String minutes) {
+    return '$minutes min late';
+  }
+
+  @override
+  String get trackOnTime => 'On time';
+
+  @override
+  String get trackEstimate =>
+      'An estimate from the timetable and where the van is now. The line is not the exact road.';
+
+  @override
+  String trackMap(String from, String to) {
+    return 'Map of the route from $from to $to';
+  }
+
+  @override
+  String get shareFamily => 'Share my trip with family';
+
+  @override
+  String get shareTripHelp =>
+      'Anybody with the link sees the van and its route until the trip ends. They do not see your name, phone or payment.';
+
+  @override
+  String get shareTripStart => 'Make a link';
+
+  @override
+  String get shareTripSend => 'Send the link';
+
+  @override
+  String get shareTripCopy => 'Copy the link';
+
+  @override
+  String get shareTripCopied => 'Copied';
+
+  @override
+  String get shareTripStop => 'Stop sharing';
+
+  @override
+  String get followGone => 'This link does not work any more.';
+
+  @override
+  String get followTitle => 'A trip somebody shared with you';
+
+  @override
+  String get gpsTitle => 'Share your location during this trip';
+
+  @override
+  String get gpsWhy => 'Your passengers see where the van is.';
+
+  @override
+  String get gpsStarts => 'Starts when you start the trip';
+
+  @override
+  String get gpsStops => 'Stops when you complete the trip';
+
+  @override
+  String get gpsNever => 'Never on between trips';
+
+  @override
+  String get gpsAllow => 'Allow and start the trip';
+
+  @override
+  String get gpsWithout => 'Start without the location';
+
+  @override
+  String get gpsOn => 'Sharing your location';
+
+  @override
+  String get gpsOff => 'Your passengers cannot see the van.';
+
+  @override
+  String get gpsTurnOn => 'Turn on the location';
+
+  @override
+  String get goDirections => 'Open directions in maps';
+
+  @override
+  String get alertsTitle => 'Notifications';
+
+  @override
+  String alertsNew(String count) {
+    return '$count new';
+  }
+
+  @override
+  String get alertsNone =>
+      'No notifications yet. Here you see what happens with your trips.';
+
+  @override
+  String get alertsUnread => 'New';
+
+  @override
+  String get alertsNow => 'Now';
+
+  @override
+  String alertsMinutes(String count) {
+    return '$count min';
+  }
+
+  @override
+  String alertsHours(String count) {
+    return '$count h';
+  }
+
+  @override
+  String get alertsShort => 'Alerts';
+
+  @override
   String get fileOpen => 'Open full size';
 
   @override

@@ -39,6 +39,8 @@ class SecurityConfig {
         "/api/v1/car-sharing/status",
         "/api/v1/car-sharing/trips",
         "/api/v1/car-sharing/trips/*",
+        // Asks for a ticket as its first message.
+        "/api/v1/live",
         "/actuator/health",
         "/actuator/health/liveness",
         "/actuator/health/readiness",
@@ -46,7 +48,7 @@ class SecurityConfig {
 
     /** Each of these finds the caller's own company or driver account in the database, and nothing else. */
     private static final String[] LOGGED_IN = {
-        "/api/v1/me",
+        "/api/v1/notifications", "/api/v1/notifications/**", "/api/v1/me",
         "/api/v1/owner/**",
         "/api/v1/drivers/**",
         "/api/v1/driver/**",
@@ -77,6 +79,8 @@ class SecurityConfig {
         "/api/v1/auth/login",
         "/api/v1/auth/refresh",
         "/api/v1/auth/logout",
+        // Checked by the secret in the link.
+        "/api/v1/tracking/shared",
         // Checked by the signature of the provider.
         "/api/v1/payments/webhooks/*",
     };

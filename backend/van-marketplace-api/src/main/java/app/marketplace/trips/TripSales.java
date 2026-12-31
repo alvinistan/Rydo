@@ -29,7 +29,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class TripSales {
 
     /** @param order in the order of travel */
-    public record Stop(UUID id, Places.Name place, boolean pickup, int order, Instant at) {}
+    public record Stop(UUID id, Places.Name place, boolean pickup, int order, Instant at) {
+
+        public String name(String language) {
+            return TripDriverChanged.name(place, language);
+        }
+    }
 
     /** A trip that sells single seats at this moment. */
     public record Sale(UUID tripId, UUID ownerId, String product, BigDecimal seatPrice, Instant departsAt, List<Stop> stops) {}
@@ -124,6 +129,23 @@ public class TripSales {
     public boolean drives(UUID tripId, UUID userId) {
         var assignment = trips.assignments(List.of(tripId)).get(tripId);
         return assignment != null && drivers.ofUser(userId).stream().anyMatch(driver -> driver.id().equals(assignment.driverId()));
+    }
+
+    /** A trip on the road and the person who drives it. */
+    public record Run(UUID assignmentId, Instant startedAt) {}
+
+    /** Refuses everybody but the driver, and every trip that is not on the road. The trip cannot end before this transaction does. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Run run(UUID tripId, UUID userId) {
+        jdbc.sql("SELECT 1 FROM trips WHERE id = ? FOR SHARE").param(tripId).query(Integer.class).optional();
+        if (!drives(tripId, userId)) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "TRIP_NOT_FOUND", "There is no such trip.");
+        }
+        return jdbc.sql("""
+                SELECT a.id AS assignment_id, t.actual_started_at AS started_at FROM trips t JOIN trip_assignments a ON a.trip_id = t.id AND a.status = 'ON_TRIP'
+                WHERE t.id = ? AND t.status = 'IN_PROGRESS'
+                """).param(tripId).query(Run.class).optional()
+                .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "TRIP_NOT_STARTED", "The location is shared only during a trip."));
     }
 
     public Map<UUID, Summary> summaries(Collection<UUID> ids) {

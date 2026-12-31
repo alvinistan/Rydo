@@ -1,5 +1,6 @@
 package app.marketplace.vehicleverification;
 
+import app.marketplace.common.CheckOutcome;
 import app.marketplace.common.Checks;
 import app.marketplace.common.Checks.HistoryEntry;
 import app.marketplace.common.audit.AuditRecorder;
@@ -18,6 +19,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -53,11 +55,13 @@ class VehicleChecks {
     private final JdbcClient jdbc;
     private final VehicleReview review;
     private final AuditRecorder audit;
+    private final ApplicationEventPublisher events;
 
-    VehicleChecks(JdbcClient jdbc, VehicleReview review, AuditRecorder audit) {
+    VehicleChecks(JdbcClient jdbc, VehicleReview review, AuditRecorder audit, ApplicationEventPublisher events) {
         this.jdbc = jdbc;
         this.review = review;
         this.audit = audit;
+        this.events = events;
     }
 
     @EventListener
@@ -124,6 +128,7 @@ class VehicleChecks {
                   verified_passenger_seats, reason, decided_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """).params(id, from, to, after.declaredSeats(), after.documentSeats(), after.verifiedSeats(), input.message(), CurrentUser.id()).update();
         audit.record(new AuditRecorder.Entry(CurrentUser.id(), "ADMIN", decision.name(), "VEHICLE", id, Map.of("status", from), Map.of("status", to)));
+        events.publishEvent(new VehicleChecked(id, before.companyId(), before.registrationNumber(), CheckOutcome.of(decision), input.message()));
         return detail(id);
     }
 }

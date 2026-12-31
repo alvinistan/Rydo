@@ -72,7 +72,7 @@ public class Charges {
                 INSERT INTO additional_charges (booking_id, charge_type, description, amount, requested_by) VALUES (?, ?, ?, ?, ?) RETURNING id
                 """).params(van.bookingId(), in.type().name(), in.note().strip(), in.amount(), CurrentUser.id()).query(UUID.class).single();
         history.record(StatusHistory.Kind.CHARGE, id, null, Status.PENDING_APPROVAL.name(), CurrentUser.id(), null);
-        events.publishEvent(new ChargeAsked(van.passengerUserId(), van.reference(), van.trip().company(), in.amount()));
+        events.publishEvent(new ChargeAsked(van.passengerUserId(), van.bookingId(), van.reference(), van.trip().company(), in.amount()));
         return find(id, "").view();
     }
 
@@ -118,6 +118,8 @@ public class Charges {
         }
         jdbc.sql("UPDATE additional_charges SET status = ?, decided_by = ?, decided_at = now() WHERE id = ?").params(to.name(), CurrentUser.id(), id).update();
         history.record(StatusHistory.Kind.CHARGE, id, row.status().name(), to.name(), CurrentUser.id(), null);
+        bookings.hiredVanOf(row.bookingId()).ifPresent(van -> events.publishEvent(
+                new ChargeAnswered(van.trip().ownerId(), van.trip().id(), van.reference(), row.amount(), agreed)));
         return find(id, "").view();
     }
 

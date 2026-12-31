@@ -805,6 +805,7 @@ CREATE TABLE bookings (
   status text NOT NULL DEFAULT 'PENDING_PAYMENT'
     CHECK (status IN ('PENDING_PAYMENT','CONFIRMED','COMPLETED','CANCELLED','EXPIRED','NO_SHOW')),
   confirmed_at timestamptz, cancelled_at timestamptz,
+  reminded_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (id, trip_id),
@@ -1237,17 +1238,26 @@ CREATE INDEX ticket_scans_ticket_idx ON ticket_scans (ticket_id);
 COMMENT ON TABLE ticket_scans IS 'Every ticket that was checked at the door, also the refused ones. Append-only.';
 
 CREATE TABLE driver_locations (
-  assignment_id uuid NOT NULL REFERENCES trip_assignments,
+  trip_id uuid NOT NULL REFERENCES trips,
   recorded_at timestamptz NOT NULL,
+  assignment_id uuid NOT NULL REFERENCES trip_assignments,
   geo geography(Point,4326) NOT NULL,
   accuracy_m real CHECK (accuracy_m >= 0),
-  speed_mps real, heading_deg real,
-  received_at timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (assignment_id, recorded_at)
-) PARTITION BY RANGE (recorded_at);
-CREATE TABLE driver_locations_default PARTITION OF driver_locations DEFAULT;
-COMMENT ON TABLE driver_locations IS 'GPS points of active trips only. Partitioned by month so that the retention policy is a cheap partition drop. The latest point is also in Redis.';
-COMMENT ON TABLE driver_locations_default IS 'Catches points outside the prepared months. Monitoring alerts when it is not empty.';
+  PRIMARY KEY (trip_id, recorded_at)
+);
+CREATE INDEX driver_locations_age_idx ON driver_locations USING brin (recorded_at);
+COMMENT ON TABLE driver_locations IS 'GPS points of trips on the road only. Deleted when they are older than the server setting TRACKING_KEEP_DAYS.';
+
+CREATE TABLE trip_shares (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  booking_id uuid NOT NULL REFERENCES bookings,
+  token_hash text NOT NULL UNIQUE,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  revoked_at timestamptz
+);
+CREATE UNIQUE INDEX trip_shares_one_open ON trip_shares (booking_id) WHERE revoked_at IS NULL;
+COMMENT ON TABLE trip_shares IS 'A link with which family and friends see the van of one booking, without a login. It ends with the trip, or when the passenger stops it.';
+COMMENT ON COLUMN trip_shares.token_hash IS 'Only a fingerprint, so that a copy of the database opens no link.';
 
 -- ===================================================================== reviews, support, notifications, admin, audit
 CREATE TABLE reviews (
@@ -1290,31 +1300,24 @@ CREATE TABLE support_messages (
 CREATE INDEX support_messages_ticket_idx ON support_messages (ticket_id, created_at);
 COMMENT ON TABLE support_messages IS 'Conversation on a support ticket. Internal notes are visible to staff only.';
 
-CREATE TABLE notification_templates (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  code text NOT NULL,
-  channel text NOT NULL CHECK (channel IN ('IN_APP','PUSH','EMAIL','SMS')),
-  locale text NOT NULL CHECK (locale IN ('ta','si','en')),
-  subject text, body text NOT NULL,
-  UNIQUE (code, channel, locale)
-);
-COMMENT ON TABLE notification_templates IS 'Message texts. A test fails when a customer-facing code lacks one of the three languages.';
-
 CREATE TABLE notifications (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES users,
-  template_code text NOT NULL,
-  channel text NOT NULL CHECK (channel IN ('IN_APP','PUSH','EMAIL','SMS')),
-  dedupe_key text NOT NULL,
-  payload jsonb NOT NULL,
-  status text NOT NULL DEFAULT 'QUEUED' CHECK (status IN ('QUEUED','SENT','FAILED','READ')),
-  attempts smallint NOT NULL DEFAULT 0,
-  created_at timestamptz NOT NULL DEFAULT now(), sent_at timestamptz, read_at timestamptz,
-  UNIQUE (user_id, channel, dedupe_key)
+  audience text NOT NULL CHECK (audience IN ('PASSENGER','COMPANY','DRIVER','CAR_OWNER')),
+  code text NOT NULL,
+  texts jsonb NOT NULL CHECK (texts ?& ARRAY['en','ta','si']),
+  link text,
+  link_id uuid,
+  -- Something that a repeated job tells only once.
+  dedupe_key text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  read_at timestamptz,
+  CHECK (link IS NOT NULL OR link_id IS NULL),
+  UNIQUE (user_id, dedupe_key)
 );
-CREATE INDEX notifications_queue_idx ON notifications (created_at) WHERE status = 'QUEUED';
-COMMENT ON TABLE notifications IS 'Messages to send and the in-app inbox. The dedupe key stops a retried event from notifying twice.';
-
+CREATE INDEX notifications_newest ON notifications (user_id, created_at DESC);
+CREATE INDEX notifications_unread ON notifications (user_id) WHERE read_at IS NULL;
+COMMENT ON TABLE notifications IS 'What a person sees under Notifications, in three languages. One person can have several places to read them: passenger, company, driver, car owner.';
 CREATE TABLE device_tokens (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES users,
@@ -1522,12 +1525,16 @@ CREATE CONSTRAINT TRIGGER ledger_balanced AFTER INSERT ON ledger_entries DEFERRA
 
 CREATE FUNCTION check_tracking_allowed() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM trip_assignments WHERE id = NEW.assignment_id AND status = 'ON_TRIP') THEN
+  IF NOT EXISTS (
+    SELECT 1 FROM trip_assignments a JOIN trips t ON t.id = a.trip_id
+    WHERE a.id = NEW.assignment_id AND a.trip_id = NEW.trip_id AND a.status = 'ON_TRIP' AND t.status = 'IN_PROGRESS'
+      AND NEW.recorded_at BETWEEN t.actual_started_at AND clock_timestamp()
+  ) THEN
     RAISE EXCEPTION 'location sharing is allowed only during an active trip' USING ERRCODE = 'check_violation';
   END IF;
   RETURN NEW;
 END $$;
-CREATE TRIGGER tracking_allowed BEFORE INSERT ON driver_locations FOR EACH ROW EXECUTE FUNCTION check_tracking_allowed();
+CREATE TRIGGER tracking_allowed BEFORE INSERT OR UPDATE ON driver_locations FOR EACH ROW EXECUTE FUNCTION check_tracking_allowed();
 
 -- Rules are history. A running rule can only be given an end, and one that has not started can be removed.
 CREATE FUNCTION protect_business_rule() RETURNS trigger LANGUAGE plpgsql AS $$

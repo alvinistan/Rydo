@@ -1,3 +1,4 @@
+export type { Alert } from "./alerts";
 export { appRoutes, startWebApp, type WebApp } from "./app";
 export {
   type CarOwner,
@@ -50,5 +51,5 @@ export { HomePage } from "./pages";
 export { CheckPill, paperNames, PaperPill, PaperRow } from "./papers";
 export { type Place, PlaceField, usePlaceName } from "./place-field";
 export { Failure, Private, Waiting } from "./private";
-export { api, loginStaff, type LoginResult, startSession, useSessionStatus } from "./session";
+export { api, baseUrl, loginStaff, type LoginResult, startSession, useSessionStatus } from "./session";
 export type { NavigationItem } from "./shell";

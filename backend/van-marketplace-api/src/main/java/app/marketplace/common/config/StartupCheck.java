@@ -62,6 +62,9 @@ class StartupCheck implements InitializingBean {
         if (name.equals("production") && value("marketplace.payments.provider").equals("sandbox")) {
             problems.add("PAYMENT_PROVIDER=sandbox would confirm bookings without money");
         }
+        if (!value("marketplace.website").startsWith("https://")) {
+            problems.add("WEBSITE_URL must be the https address of the passenger website");
+        }
         if (value("marketplace.allowed-origins").contains("http://")) {
             problems.add("ALLOWED_ORIGINS must list the https addresses of the websites");
         }

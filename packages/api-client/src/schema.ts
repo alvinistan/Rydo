@@ -1443,6 +1443,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bookings/{id}/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The link for family and friends, if there is one */
+        get: operations["getTripShare"];
+        put?: never;
+        /** Make a link with which anybody can follow the van until the trip ends */
+        post: operations["startTripShare"];
+        /** Stop the link at once */
+        delete: operations["stopTripShare"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bookings/{id}/tickets": {
         parameters: {
             query?: never;
@@ -1452,6 +1471,23 @@ export interface paths {
         };
         /** The tickets of an own booking */
         get: operations["listTickets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/tracking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where the van of an own booking is */
+        get: operations["getTracking"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2405,6 +2441,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/driver/trips/{id}/location": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Where the van is. Only from the driver, and only while the trip is on the road */
+        post: operations["sendLocation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/driver/trips/{id}/missed": {
         parameters: {
             query?: never;
@@ -2537,6 +2590,57 @@ export interface paths {
         get: operations["getMe"];
         /** Change the own name and language */
         put: operations["updateMe"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The newest 100, in the language that is asked for */
+        get: operations["listNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The person has seen them */
+        post: operations["readNotifications"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/unread": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many are new */
+        get: operations["countUnreadNotifications"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -3088,6 +3192,23 @@ export interface paths {
         put?: never;
         /** Put the days on sale again */
         post: operations["resumeService"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tracking/shared": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Follow a van with a link, without a login. Says nothing about the passenger */
+        post: operations["getSharedTrip"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5128,6 +5249,31 @@ export interface components {
             seats: number;
             title: string;
         };
+        LocationAnswer: {
+            /**
+             * Format: int32
+             * @description When to send the next points
+             */
+            nextInSeconds: number;
+        };
+        LocationInput: {
+            /** @description Also the points that could not be sent earlier */
+            points: components["schemas"]["LocationPoint"][];
+        };
+        /** @description Its age and not its time, because the clock of a phone can be wrong */
+        LocationPoint: {
+            /**
+             * Format: float
+             * @description In metres
+             */
+            accuracyM?: number;
+            /** Format: int32 */
+            ageMs: number;
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+        };
         LoginCodeCheck: {
             code: string;
             /** @description Language of a new account */
@@ -5337,6 +5483,35 @@ export interface components {
             plan: components["schemas"]["ServicePlan"];
             /** Format: uuid */
             toId: string;
+        };
+        Notification: {
+            audience: components["schemas"]["NotificationAudience"];
+            code: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            link?: components["schemas"]["NotificationLink"];
+            /**
+             * Format: uuid
+             * @description Of the thing to open. Empty for a list
+             */
+            linkId?: string;
+            read: boolean;
+            text: string;
+            title: string;
+        };
+        /** @enum {string} */
+        NotificationAudience: "PASSENGER" | "COMPANY" | "DRIVER" | "CAR_OWNER";
+        /** @enum {string} */
+        NotificationLink: "BOOKING" | "HIRE_REQUEST" | "CAR_BOOKINGS" | "CAR_OFFERS" | "CAR_TRIPS" | "CAR_REGISTRATION" | "TRIP" | "HIRE_LEADS" | "EARNINGS" | "COMPANY" | "BANK_ACCOUNT" | "DRIVER" | "VEHICLE" | "DRIVER_TRIP" | "DRIVER_PAPERS";
+        NotificationsReadInput: {
+            audiences: components["schemas"]["NotificationAudience"][];
+            /**
+             * Format: date-time
+             * @description When the newest one on the screen was created
+             */
+            until: string;
         };
         OperatingStatusInput: {
             /** @enum {string} */
@@ -5791,6 +5966,10 @@ export interface components {
             submittedAt: string;
             title: string;
         };
+        SharedTripInput: {
+            /** @description From the link */
+            token: string;
+        };
         StaffLoginRequest: {
             code?: string;
             /** Format: email */
@@ -5821,6 +6000,54 @@ export interface components {
             seatNo?: number;
             /** @enum {string} */
             status: "ISSUED" | "BOARDED" | "CANCELLED" | "EXPIRED";
+        };
+        Tracking: {
+            company: string;
+            /** Format: date-time */
+            departsAt: string;
+            driver?: string;
+            dropoff: components["schemas"]["PlaceName"];
+            from: components["schemas"]["PlaceName"];
+            now: components["schemas"]["TrackingNow"];
+            registrationNumber: string;
+            stops: components["schemas"]["TrackingStop"][];
+            /** @description Send this as the first message to /api/v1/live. Valid for one minute */
+            ticket: string;
+            to: components["schemas"]["PlaceName"];
+            vehicle: string;
+        };
+        /** @description What changes on the road. The live connection sends the same */
+        TrackingNow: {
+            /**
+             * Format: date-time
+             * @description At the drop-off, by the timetable and how late the van is
+             */
+            arrivesAt?: string;
+            /** Format: int32 */
+            lateMinutes?: number;
+            /** @description Only on the road, after the first point of the driver */
+            position?: components["schemas"]["TrackingPosition"];
+            /** @enum {string} */
+            state: "WAITING" | "ON_THE_ROAD" | "ENDED";
+        };
+        TrackingPosition: {
+            /** Format: float */
+            accuracyM?: number;
+            /** Format: date-time */
+            at: string;
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+        };
+        TrackingStop: {
+            /** Format: date-time */
+            at: string;
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            place: components["schemas"]["PlaceName"];
         };
         Trip: {
             acceptsTransfers: boolean;
@@ -6041,6 +6268,10 @@ export interface components {
             /** @enum {string} */
             state: "AVAILABLE" | "HELD" | "BOOKED" | "BLOCKED";
         };
+        TripShare: {
+            /** @description Empty when the trip is not shared */
+            link?: string;
+        };
         TripStop: {
             /** Format: date-time */
             at: string;
@@ -6048,6 +6279,10 @@ export interface components {
             id: string;
             /** @enum {string} */
             kind: "PICKUP" | "DROPOFF";
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
             place: components["schemas"]["PlaceName"];
         };
         TripStopInput: {
@@ -6076,6 +6311,10 @@ export interface components {
             id: string;
             registrationNumber: string;
             title: string;
+        };
+        UnreadNotifications: {
+            /** Format: int32 */
+            count: number;
         };
         VanBookingInput: {
             /** Format: uuid */
@@ -8549,6 +8788,70 @@ export interface operations {
             };
         };
     };
+    getTripShare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripShare"];
+                };
+            };
+        };
+    };
+    startTripShare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripShare"];
+                };
+            };
+        };
+    };
+    stopTripShare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listTickets: {
         parameters: {
             query?: never;
@@ -8567,6 +8870,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Ticket"][];
+                };
+            };
+        };
+    };
+    getTracking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tracking"];
                 };
             };
         };
@@ -10058,6 +10383,32 @@ export interface operations {
             };
         };
     };
+    sendLocation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocationInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationAnswer"];
+                };
+            };
+        };
+    };
     markDriverMissed: {
         parameters: {
             query?: never;
@@ -10303,6 +10654,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Me"];
+                };
+            };
+        };
+    };
+    listNotifications: {
+        parameters: {
+            query: {
+                audience: components["schemas"]["NotificationAudience"][];
+                language: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Notification"][];
+                };
+            };
+        };
+    };
+    readNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationsReadInput"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    countUnreadNotifications: {
+        parameters: {
+            query: {
+                audience: components["schemas"]["NotificationAudience"][];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnreadNotifications"];
                 };
             };
         };
@@ -11166,6 +11584,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Service"];
+                };
+            };
+        };
+    };
+    getSharedTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SharedTripInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tracking"];
                 };
             };
         };

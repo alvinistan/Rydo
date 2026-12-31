@@ -15,6 +15,7 @@ const app: WebApp = {
   name: "appPassenger",
   welcome: "passengerWelcome",
   navigation: [],
+  alerts: { audience: ["PASSENGER"], open: ({ link, linkId }) => (link === "BOOKING" ? `/bookings/${linkId}` : undefined) },
   routes: [
     {
       path: "/crash",
@@ -169,6 +170,33 @@ describe("login", () => {
       { path: "/auth/otp/verify", body: { phone: "+94771234567", code: "123456", locale: "en" }, app: "PASSENGER_WEB" },
       { path: "/auth/logout", body: undefined, app: "PASSENGER_WEB" },
     ]);
+  });
+
+  it("counts the notifications, marks them as seen and links to what they are about", async () => {
+    const createdAt = new Date(Date.now() - 5 * 60_000).toISOString();
+    const alerts = [
+      { id: "n1", audience: "PASSENGER", code: "MOVED", title: "New van", text: "Jana Travels takes you", link: "BOOKING", linkId: "b1", read: false, createdAt },
+      { id: "n2", audience: "PASSENGER", code: "NOT_KNOWN_YET", title: "Something", text: "Without a page", read: true, createdAt },
+    ];
+    const seen: unknown[] = [];
+    const login = answer;
+    answer = async (path, request) => {
+      if (path === "/notifications/unread") return Response.json({ count: seen.length ? 0 : 1 });
+      if (path === "/notifications/read") {
+        seen.push(await request.clone().json());
+        return new Response(null, { status: 204 });
+      }
+      return path === "/notifications" ? Response.json(alerts) : login(path, request);
+    };
+    open();
+    await logIn();
+    await userEvent.click(await screen.findByRole("link", { name: "Notifications, 1 new" }));
+    expect((await screen.findByRole("link", { name: /New van/ })).getAttribute("href")).toBe("/bookings/b1");
+    expect(screen.queryByRole("link", { name: /Something/ })).toBeNull();
+    expect(screen.getAllByText("5 min")).toHaveLength(2);
+    expect(screen.getAllByText("New")).toHaveLength(1);
+    expect(await screen.findByRole("link", { name: "Notifications" })).toBeTruthy();
+    expect(seen).toEqual([{ audiences: ["PASSENGER"], until: createdAt }]);
   });
 
   it("loads an open page for a visitor who is not logged in", async () => {

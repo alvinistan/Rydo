@@ -1655,6 +1655,146 @@ class TextsSi extends Texts {
   String get errorCashTaken => 'මෙම මගියාගෙන් දැනටමත් මුදල් ගෙන ඇත.';
 
   @override
+  String get trackShow => 'වෑන් රථය බලන්න';
+
+  @override
+  String get trackTitle => 'ඔබේ වෑන් රථය එමින් සිටී';
+
+  @override
+  String get trackWaiting =>
+      'ගමන තවම ආරම්භ වී නැත. රියදුරු ආරම්භ කළ විට වෑන් රථය මෙහි පෙනේ.';
+
+  @override
+  String get trackNoPlace =>
+      'ගමන ආරම්භ වී ඇත. වෑන් රථයේ ස්ථානය එනතුරු බලා සිටිමු.';
+
+  @override
+  String get trackEnded => 'මෙම ගමන අවසන් වී ඇත.';
+
+  @override
+  String trackSeconds(String seconds) {
+    return 'තත්පර $secondsකට පෙර යාවත්කාලීන විය';
+  }
+
+  @override
+  String trackMinutes(String minutes) {
+    return 'මිනිත්තු $minutesකට පෙර යාවත්කාලීන විය';
+  }
+
+  @override
+  String trackArrives(String place) {
+    return '$place වෙත ළඟා වන වේලාව';
+  }
+
+  @override
+  String trackLate(String minutes) {
+    return 'මිනිත්තු $minutesක් ප්‍රමාදයි';
+  }
+
+  @override
+  String get trackOnTime => 'නියමිත වේලාවට';
+
+  @override
+  String get trackEstimate =>
+      'කාලසටහන සහ වෑන් රථය දැන් සිටින තැන අනුව ඇස්තමේන්තුවකි. රේඛාව නියම මාර්ගය නොවේ.';
+
+  @override
+  String trackMap(String from, String to) {
+    return '$from සිට $to දක්වා මාර්ගයේ සිතියම';
+  }
+
+  @override
+  String get shareFamily => 'මගේ ගමන පවුලේ අය සමඟ බෙදාගන්න';
+
+  @override
+  String get shareTripHelp =>
+      'සබැඳිය ඇති ඕනෑම කෙනෙකුට ගමන අවසන් වන තුරු වෑන් රථය සහ මාර්ගය පෙනේ. ඔබේ නම, දුරකථනය හෝ ගෙවීම නොපෙනේ.';
+
+  @override
+  String get shareTripStart => 'සබැඳියක් සාදන්න';
+
+  @override
+  String get shareTripSend => 'සබැඳිය යවන්න';
+
+  @override
+  String get shareTripCopy => 'සබැඳිය පිටපත් කරන්න';
+
+  @override
+  String get shareTripCopied => 'පිටපත් කළා';
+
+  @override
+  String get shareTripStop => 'බෙදාගැනීම නවත්වන්න';
+
+  @override
+  String get followGone => 'මෙම සබැඳිය තවදුරටත් ක්‍රියා නොකරයි.';
+
+  @override
+  String get followTitle => 'ඔබ සමඟ බෙදාගත් ගමනක්';
+
+  @override
+  String get gpsTitle => 'මෙම ගමනේදී ඔබේ ස්ථානය බෙදාගන්න';
+
+  @override
+  String get gpsWhy => 'වෑන් රථය කොහේදැයි ඔබේ මගීන්ට පෙනේ.';
+
+  @override
+  String get gpsStarts => 'ඔබ ගමන ආරම්භ කරන විට ආරම්භ වේ';
+
+  @override
+  String get gpsStops => 'ඔබ ගමන අවසන් කරන විට නවතී';
+
+  @override
+  String get gpsNever => 'ගමන් අතර කිසි විටෙක ක්‍රියා නොකරයි';
+
+  @override
+  String get gpsAllow => 'අවසර දී ගමන අරඹන්න';
+
+  @override
+  String get gpsWithout => 'ස්ථානය නොමැතිව අරඹන්න';
+
+  @override
+  String get gpsOn => 'ඔබේ ස්ථානය බෙදාගනිමින්';
+
+  @override
+  String get gpsOff => 'ඔබේ මගීන්ට වෑන් රථය නොපෙනේ.';
+
+  @override
+  String get gpsTurnOn => 'ස්ථානය සක්‍රිය කරන්න';
+
+  @override
+  String get goDirections => 'සිතියමේ මාර්ගය විවෘත කරන්න';
+
+  @override
+  String get alertsTitle => 'දැනුම්දීම්';
+
+  @override
+  String alertsNew(String count) {
+    return 'අලුත් $count';
+  }
+
+  @override
+  String get alertsNone => 'තවම දැනුම්දීම් නැත. ඔබේ ගමන් ගැන පුවත් මෙහි පෙනේ.';
+
+  @override
+  String get alertsUnread => 'අලුත්';
+
+  @override
+  String get alertsNow => 'දැන්';
+
+  @override
+  String alertsMinutes(String count) {
+    return 'මිනි $count';
+  }
+
+  @override
+  String alertsHours(String count) {
+    return 'පැය $count';
+  }
+
+  @override
+  String get alertsShort => 'දැනුම්දීම්';
+
+  @override
   String get fileOpen => 'සම්පූර්ණ ප්‍රමාණයෙන් විවෘත කරන්න';
 
   @override

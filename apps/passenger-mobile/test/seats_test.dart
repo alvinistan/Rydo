@@ -1,18 +1,22 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/widgets.dart' hide Notification;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Checkbox, FilledButton, TextField;
 import 'package:mobile_core/mobile_core.dart';
+import 'package:passenger_mobile/alerts.dart';
 import 'package:passenger_mobile/main.dart';
 import 'package:passenger_mobile/seats/search.dart';
+import 'package:passenger_mobile/seats/track_screen.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 
 typedef Json = Map<String, Object?>;
 
@@ -34,6 +38,10 @@ class FakeBackend implements HttpClientAdapter {
   Json? accepted;
   bool refuseOnce = false;
   bool seatsSold = true;
+
+  Json now = {'state': 'WAITING'};
+  bool shared = false;
+  int looked = 0;
 
   Json? request;
   Json? charge;
@@ -57,6 +65,14 @@ class FakeBackend implements HttpClientAdapter {
   }
 
   final List<Json> refunds = [];
+  final List<Json> alerts = [];
+  String? alertsLanguage;
+  String? readUntil;
+
+  Json alert(String code, {String audience = 'PASSENGER', String? link, String? linkId, bool read = false, Duration ago = Duration.zero}) => {
+    'id': '$code-$audience', 'audience': audience, 'code': code, 'title': 'About $code', 'text': 'Text of $code', 'link': ?link, 'linkId': ?linkId, 'read': read,
+    'createdAt': DateTime.now().subtract(ago).toUtc().toIso8601String(),
+  };
 
   /// The booking is paid to the driver, who has taken some of it.
   Json payCash({int received = 0}) {
@@ -99,8 +115,8 @@ class FakeBackend implements HttpClientAdapter {
     'lateRefundPercent': 50, 'passengers': [{'fullName': 'Priya Test', 'phone': '+94771234567'}],
   };
 
-  Json get _on => {'id': 's1', 'kind': 'PICKUP', 'at': leaves.toIso8601String(), 'place': colombo};
-  Json get _off => {'id': 's2', 'kind': 'DROPOFF', 'at': leaves.add(const Duration(hours: 8)).toIso8601String(), 'place': jaffna};
+  Json get _on => {'id': 's1', 'latitude': 6.93, 'longitude': 79.86, 'kind': 'PICKUP', 'at': leaves.toIso8601String(), 'place': colombo};
+  Json get _off => {'id': 's2', 'latitude': 9.66, 'longitude': 80.01, 'kind': 'DROPOFF', 'at': leaves.add(const Duration(hours: 8)).toIso8601String(), 'place': jaffna};
 
   Json _offer(String id, {String product = 'RETURN_TRIP', bool ac = true, int price = 4800}) => {
     'id': id, 'product': product, 'vehicle': 'Toyota Hiace $id', 'brand': 'Toyota', 'categoryId': 'k1', 'company': 'Nila Travels',
@@ -126,6 +142,17 @@ class FakeBackend implements HttpClientAdapter {
         return (202, {'resendAfterSeconds': 60, 'validForSeconds': 300});
       case (_, '/config'):
         return (200, {'brandName': 'Test Brand', 'languages': ['en', 'ta', 'si'], 'currency': 'LKR', 'timeZone': 'Asia/Colombo'});
+      case ('GET', '/notifications/unread'):
+        return (200, {'count': alerts.where((alert) => alert['read'] == false).length});
+      case ('GET', '/notifications'):
+        alertsLanguage = options.queryParameters['language'] as String?;
+        return (200, [for (final alert in alerts) {...alert}]);
+      case ('POST', '/notifications/read'):
+        readUntil = input['until'] as String?;
+        for (final alert in alerts) {
+          alert['read'] = true;
+        }
+        return (204, null);
       case (_, '/me'):
         return (200, {'id': 'u1', 'fullName': 'Priya Test', 'phone': '+94771234567', 'locale': 'en', 'roles': ['PASSENGER']});
       case (_, '/places'):
@@ -246,6 +273,19 @@ class FakeBackend implements HttpClientAdapter {
         if (paid && accepted?['chargeId'] != null) charge!['status'] = 'PAID';
         if (paid) booking!.addAll({'status': 'CONFIRMED', 'registrationNumber': 'PY-1234', 'driver': 'S. Kumar'});
         return (200, {'id': 'y1', 'bookingId': 'b1', 'service': 'VAN', 'amount': 9600, 'status': paid ? 'SUCCESS' : 'FAILED', 'test': true});
+      case ('GET', '/bookings/b1/tracking'):
+        looked++;
+        return (200, {
+          'from': colombo, 'to': jaffna, 'dropoff': jaffna, 'departsAt': leaves.toIso8601String(), 'company': 'Nila Travels', 'vehicle': 'Toyota Hiace',
+          'registrationNumber': 'PY-1234', 'driver': 'S. Kumar', 'now': now, 'ticket': 'ticket $looked',
+          'stops': [
+            {'place': colombo, 'latitude': 6.93, 'longitude': 79.86, 'at': leaves.toIso8601String()},
+            {'place': jaffna, 'latitude': 9.66, 'longitude': 80.01, 'at': leaves.add(const Duration(hours: 8)).toIso8601String()},
+          ],
+        });
+      case (final method, '/bookings/b1/share'):
+        if (method != 'GET') shared = method == 'POST';
+        return (200, {if (shared) 'link': 'https://test/follow#secret'});
       case ('GET', '/bookings/b1/tickets'):
         if (booking!['type'] == 'WHOLE_VEHICLE') return (200, [{'reference': 'TK-VAN', 'qr': 'secret', 'status': 'ISSUED'}]);
         return (200, [
@@ -257,6 +297,29 @@ class FakeBackend implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) {}
+}
+
+class FakeSocket implements WebSocketChannel, WebSocketSink {
+  final server = StreamController<Object?>();
+  final sent = <Object?>[];
+
+  @override
+  Stream<Object?> get stream => server.stream;
+
+  @override
+  WebSocketSink get sink => this;
+
+  @override
+  Future<void> get ready async {}
+
+  @override
+  void add(Object? message) => sent.add(message);
+
+  @override
+  Future<void> close([int? closeCode, String? closeReason]) async => unawaited(server.close());
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class MemoryStore implements SessionStore {
@@ -277,6 +340,9 @@ class MemoryStore implements SessionStore {
 void main() {
   late FakeBackend backend;
 
+  final sockets = <FakeSocket>[];
+  String? texted;
+
   Future<void> open(WidgetTester tester, {String? location, String language = 'en', bool loggedIn = true}) async {
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
     final preferences = await SharedPreferencesWithCache.create(cacheOptions: const SharedPreferencesWithCacheOptions());
@@ -289,6 +355,12 @@ void main() {
           preferencesProvider.overrideWithValue(preferences),
           dioProvider.overrideWithValue(dio),
           sessionStoreProvider.overrideWithValue(MemoryStore(loggedIn ? 'refresh' : null)),
+          liveSocketProvider.overrideWithValue((address) {
+            expect('$address', 'ws://test/api/v1/live');
+            sockets.add(FakeSocket());
+            return sockets.last;
+          }),
+          sendTextProvider.overrideWithValue((text) async => texted = text),
         ],
         child: MobileAppRoot(app, initialLocation: location),
       ),
@@ -331,6 +403,40 @@ void main() {
     expect(Format.there(DateTime.utc(2026, 12, 30, 20)), DateTime(2026, 12, 31, 1, 30));
     expect(Search.read(const {'date': '2020-01-01', 'people': '99'}).day, Format.today());
     expect(Search.read(const {'people': '99'}).people, Search.mostPeople);
+  });
+
+  testWidgets('notifications are counted, listed and seen, and open their booking', (tester) async {
+    backend.moved();
+    final newest = backend.alert('MOVED', link: 'BOOKING', linkId: 'b1', ago: const Duration(minutes: 5));
+    backend.alerts.addAll([
+      newest,
+      backend.alert('SOMETHING_NEW', ago: const Duration(hours: 3)),
+      backend.alert('OFFER_NEW', audience: 'CAR_OWNER', link: 'CAR_OFFERS', read: true, ago: const Duration(days: 3)),
+    ]);
+    await open(tester, language: 'ta');
+    expect(find.bySemanticsLabel(RegExp('2 புதியவை')), findsOneWidget);
+    await tap(tester, find.text('அறிவிப்பு'));
+    expect(backend.alertsLanguage, 'ta');
+    expect(DateTime.parse(backend.readUntil!), DateTime.parse(newest['createdAt']! as String));
+    expect(find.text('5 நிமி'), findsOneWidget);
+    expect(find.text('3 மணி'), findsOneWidget);
+    // They keep their mark while the page is open, but are not counted any more.
+    expect(find.bySemanticsLabel(RegExp('புதியது')), findsNWidgets(2));
+    expect(find.bySemanticsLabel(RegExp('புதியவை')), findsNothing);
+    await tap(tester, find.text('About MOVED'));
+    expect(find.textContaining('Jana Travels'), findsWidgets);
+    await close(tester);
+  });
+
+  test('every notification of a passenger opens a page of the app', () {
+    String? opens(NotificationLink link, [NotificationAudience audience = NotificationAudience.passenger]) =>
+        passengerAlerts.open(Notification(audience: audience, code: 'X', createdAt: DateTime.now(), id: 'n1', link: link, linkId: 'x1', read: false, text: '', title: ''));
+    expect(opens(NotificationLink.booking), '/bookings/x1');
+    expect(opens(NotificationLink.hireRequest), '/hire/x1');
+    expect(opens(NotificationLink.earnings, NotificationAudience.carOwner), '/share/payouts');
+    expect(opens(NotificationLink.carOffers), '/car-offers');
+    expect(opens(NotificationLink.carOffers, NotificationAudience.carOwner), '/share/offers');
+    expect(opens(NotificationLink.vehicle), isNull);
   });
 
   testWidgets('a passenger finds a van, chooses seats, logs in, pays and gets tickets', (tester) async {
@@ -586,6 +692,58 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('a passenger follows the van live and sends the link to family', (tester) async {
+    backend.hired();
+    sockets.clear();
+    await open(tester, location: '/bookings/b1');
+    await tap(tester, find.text('Follow the van'));
+    expect(find.textContaining('The trip has not started yet.'), findsOneWidget);
+    expect(sockets.single.sent, ['ticket 1']);
+
+    Json road(double latitude, int late) => {
+      'state': 'ON_THE_ROAD', 'lateMinutes': late, 'arrivesAt': backend.leaves.add(Duration(hours: 8, minutes: late)).toIso8601String(),
+      'position': {'latitude': latitude, 'longitude': 80.1, 'accuracyM': 8, 'at': DateTime.now().toUtc().toIso8601String()},
+    };
+    sockets.last.server.add(jsonEncode(road(7.5, 5)));
+    await tester.pumpAndSettle();
+    expect(find.text('Your van is on the way'), findsOneWidget);
+    expect(find.text('5 min late'), findsOneWidget);
+    expect(find.textContaining('seconds ago'), findsOneWidget);
+    MapPlace? van() => tester.widget<RouteMap>(find.byType(RouteMap)).at;
+    expect(van()!.latitude, 7.5);
+
+    // A broken connection comes back by itself, and the map stays.
+    backend.now = road(8.5, 0);
+    await sockets.last.server.close();
+    await tester.pump(const Duration(seconds: 1));
+    expect(van()!.latitude, 7.5);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(van()!.latitude, 8.5);
+    expect(find.text('On time'), findsOneWidget);
+    expect(sockets.last.sent, ['ticket 2']);
+
+    await tap(tester, find.text('Send the link'));
+    expect(texted, 'https://test/follow#secret');
+    await tap(tester, find.text('Stop sharing'));
+    expect(backend.shared, isFalse);
+    expect(find.text('Stop sharing'), findsNothing);
+
+    for (final locale in Texts.supportedLocales) {
+      await open(tester, location: '/bookings/b1/track', language: locale.languageCode);
+      expect(find.byType(RouteMap), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: locale.languageCode);
+    }
+
+    sockets.last.server.add(jsonEncode({'state': 'ENDED'}));
+    await tester.pumpAndSettle();
+    expect(find.byType(RouteMap), findsNothing);
+    final asked = backend.looked;
+    await tester.pump(const Duration(seconds: 30));
+    expect(backend.looked, asked);
+    await close(tester);
+  });
+
   testWidgets('a van that was hired cannot be booked by the seat', (tester) async {
     backend.seatsSold = false;
     await open(tester, location: '/trips/t1');
@@ -607,13 +765,14 @@ void main() {
     for (final language in ['en', 'ta', 'si']) {
       backend = FakeBackend();
       await open(tester, language: language, location: '/trips/t1/people?$query');
+      backend.alerts.add(backend.alert('MOVED'));
       final texts = lookupTexts(Locale(language));
       await tester.enterText(find.byType(TextField).at(2), 'Anu Test');
       await tester.enterText(find.byType(TextField).at(3), '0775550187');
       await tap(tester, find.byType(Checkbox));
       await tap(tester, button(texts.whoPay));
       expect(find.text(texts.payTitle), findsOneWidget);
-      for (final path in ['/', '/trips?$query', '/trips/t1?$query', '/trips/t1/seats?$query', '/trips/t1/stops?$query', '/my-trips', '/bookings/b1', '/bookings/b1/tickets']) {
+      for (final path in ['/', '/trips?$query', '/trips/t1?$query', '/trips/t1/seats?$query', '/trips/t1/stops?$query', '/my-trips', '/alerts', '/bookings/b1', '/bookings/b1/tickets']) {
         await open(tester, language: language, location: path);
         expect(tester.takeException(), isNull, reason: '$language $path');
       }

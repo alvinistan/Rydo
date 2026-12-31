@@ -149,11 +149,15 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 
 ## Phase 14: GPS and notifications
 
-- [ ] Foreground location during trips only
-- [ ] Live map over WebSocket
-- [ ] Retention job
-- [ ] In-app, push, email and SMS in three languages
-- [ ] Messages to transferred customers, then transfers are switched on
+- [x] Foreground location during trips only
+- [x] Live map over WebSocket
+- [x] Retention job
+- [x] Notifications in the apps and websites, in three languages
+- [ ] SMS in three languages: written and sent through a test sender, waits for an SMS company
+- [ ] Push: waits for a Firebase account of the project owner
+- [ ] Email: waits for an email service
+- [x] Messages to transferred customers
+- [ ] Transfers are switched on: waits for the SMS company and real refunds
 - [ ] Scenario 15
 
 ## Phase 15: Frontend completion

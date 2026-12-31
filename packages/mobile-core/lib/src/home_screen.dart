@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/texts.dart';
+import 'alerts.dart';
 import 'app.dart';
 import 'backend.dart';
 import 'language.dart';
@@ -28,7 +29,11 @@ class HomeScreen extends ConsumerWidget {
             Flexible(child: Text(app.name(texts), overflow: TextOverflow.ellipsis)),
           ],
         ),
-        actions: const [LanguageMenu()],
+        actions: [
+          if (app.alerts case final alerts? when ref.watch(sessionProvider).value == true)
+            IconButton(onPressed: () => context.push('/alerts'), tooltip: texts.alertsTitle, icon: AlertsIcon(alerts)),
+          const LanguageMenu(),
+        ],
       ),
       body: SafeArea(
         child: ListView(

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/texts.dart';
 import 'account_screen.dart';
+import 'alerts.dart';
 import 'backend.dart';
 import 'home_screen.dart';
 import 'language.dart';
@@ -13,7 +14,7 @@ import 'theme.dart';
 
 /// What differs between the passenger and the driver app.
 class MobileApp {
-  const MobileApp({required this.name, required this.welcome, this.routes = const [], this.member, this.home});
+  const MobileApp({required this.name, required this.welcome, this.routes = const [], this.member, this.home, this.alerts});
 
   final String Function(Texts) name;
   final String Function(Texts) welcome;
@@ -24,6 +25,8 @@ class MobileApp {
 
   /// Takes the place of the plain home page.
   final Widget? home;
+
+  final Alerts? alerts;
 }
 
 Future<void> startMobileApp(MobileApp app) async {
@@ -60,6 +63,7 @@ class _MobileAppRootState extends ConsumerState<MobileAppRoot> {
         routes: [
           GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
           GoRoute(path: '/account', builder: (_, _) => const AccountScreen()),
+          if (widget.app.alerts case final alerts?) GoRoute(path: '/alerts', builder: (_, _) => AlertsScreen(alerts)),
           ...widget.app.routes,
         ],
       ),
