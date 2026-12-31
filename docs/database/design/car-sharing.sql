@@ -289,6 +289,7 @@ CREATE TABLE cs_trip_stops (
   UNIQUE (trip_id, stop_no), UNIQUE (id, trip_id)
 );
 CREATE INDEX cs_trip_stops_geo_idx ON cs_trip_stops USING gist (geo);
+CREATE INDEX cs_trip_stops_pickup_idx ON cs_trip_stops (location_id, planned_at) WHERE allows_pickup;
 COMMENT ON TABLE cs_trip_stops IS 'Pickup, drop-off and passing points in driving order. A point that allows neither is only on the way.';
 
 CREATE FUNCTION cs_check_trip() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -416,6 +417,7 @@ CREATE TABLE cs_offers (
   CHECK (status = 'NEW' OR (seat_price IS NOT NULL AND valid_until IS NOT NULL))
 );
 CREATE INDEX cs_offers_passenger_idx ON cs_offers (passenger_id, created_at DESC);
+CREATE INDEX cs_offers_trip_idx ON cs_offers (trip_id);
 CREATE INDEX cs_offers_expiry_idx ON cs_offers (valid_until) WHERE status IN ('SENT','COUNTERED','ACCEPTED');
 CREATE UNIQUE INDEX one_open_offer ON cs_offers (trip_id, passenger_id) WHERE status IN ('NEW','SENT','COUNTERED','ACCEPTED');
 COMMENT ON TABLE cs_offers IS 'One negotiation between a passenger and an owner. It holds no seats. Only cs_offer_steps changes it.';
@@ -717,6 +719,7 @@ CREATE TABLE cs_money_lines (
 );
 CREATE UNIQUE INDEX cs_one_commission_per_booking ON cs_money_lines (booking_id) WHERE entry = 'BOOKING';
 CREATE INDEX cs_money_lines_owner_idx ON cs_money_lines (owner_id);
+CREATE INDEX cs_money_lines_booking_idx ON cs_money_lines (booking_id);
 COMMENT ON COLUMN cs_money_lines.fee_amount IS 'The part of customer_amount that is the service fee. It belongs to the platform.';
 COMMENT ON TABLE cs_money_lines IS 'What each booking brings to the owner and the platform. Kept apart from the commissions of the van services. Append-only.';
 
