@@ -414,6 +414,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/car-sharing/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All reviews, the newest first */
+        get: operations["listCarReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/reviews/{id}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take a review off the pages. It does not count for the rating any more */
+        post: operations["hideCarReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/reviews/{id}/show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Show a hidden review again */
+        post: operations["showCarReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/cash": {
         parameters: {
             query?: never;
@@ -1752,6 +1803,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/car-sharing/bookings/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the two people of a booking wrote about each other. For both of them */
+        get: operations["getCarBookingReviews"];
+        put?: never;
+        /** Rate the other person of a finished trip, once and within 7 days */
+        post: operations["rateCarTraveller"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/car-sharing/bookings/{id}/share": {
         parameters: {
             query?: never;
@@ -2149,6 +2218,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/car-sharing/owner/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What passengers wrote about me, and the passengers I can rate */
+        get: operations["getMyCarReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/car-sharing/owner/submit": {
         parameters: {
             query?: never;
@@ -2503,6 +2589,23 @@ export interface paths {
         put?: never;
         /** Offer the owner a lower price. It holds no seats */
         post: operations["offerCarSeatPrice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/trips/{id}/owner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The owner of a trip on sale, with the reviews of passengers */
+        get: operations["getCarOwnerProfile"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4201,6 +4304,25 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AdminCarReview: {
+            about: components["schemas"]["CarReviewAbout"];
+            /** Format: date-time */
+            at: string;
+            author: string;
+            booking: string;
+            comment?: string;
+            /** @description Only for a hidden review */
+            hiddenReason?: string;
+            /** Format: uuid */
+            id: string;
+            /** @description Whether people can see it already */
+            open: boolean;
+            /** Format: uuid */
+            ownerId: string;
+            person: string;
+            /** Format: int32 */
+            rating: number;
+        };
         /** @description What waits for an admin */
         AdminDashboard: {
             bankAccounts: components["schemas"]["WaitingChecks"];
@@ -4615,6 +4737,11 @@ export interface components {
             ownerPhone?: string;
             passengers: components["schemas"]["CarBookingPassenger"][];
             pickup: components["schemas"]["CarBookingStop"];
+            /**
+             * Format: date-time
+             * @description Until when the passenger can rate the owner. Missing before the trip has ended, and when it is done or too late
+             */
+            rateUntil?: string;
             reference: string;
             /** @description Only for a paid booking */
             registrationNumber?: string;
@@ -4672,6 +4799,22 @@ export interface components {
             phone: string;
             /** Format: int32 */
             seatNo: number;
+        };
+        CarBookingReviews: {
+            /** Format: date-time */
+            departsAt: string;
+            from: components["schemas"]["PlaceName"];
+            mine?: components["schemas"]["CarReview"];
+            /** @description The other person, shortened. Empty when there is no name */
+            name: string;
+            /** @description Missing until both have written or the time is over */
+            theirs?: components["schemas"]["CarReview"];
+            to: components["schemas"]["PlaceName"];
+            /**
+             * Format: date-time
+             * @description Until when I can write. Missing when I have written, or cannot any more
+             */
+            until?: string;
         };
         CarBookingStop: {
             /** Format: date-time */
@@ -4753,6 +4896,8 @@ export interface components {
             owner: string;
             /** @description Where and when this passenger gets on */
             pickup: components["schemas"]["CarTripStop"];
+            /** @description Of the owner. Missing without reviews */
+            rating?: components["schemas"]["CarRating"];
             seatPrice: number;
             /** Format: int32 */
             seats: number;
@@ -4819,6 +4964,34 @@ export interface components {
             /** @description Sent to the owner. Needed for all but APPROVE and RESTORE */
             message?: string;
         };
+        CarOwnerProfile: {
+            /**
+             * Format: int32
+             * @description Usual time until an answer to a price offer. Missing with few answers
+             */
+            answerMinutes?: number;
+            name: string;
+            /** @description Missing without reviews */
+            rating?: components["schemas"]["CarRating"];
+            reviews: components["schemas"]["CarReview"][];
+            /** Format: date */
+            since: string;
+            /**
+             * Format: int32
+             * @description Trips that the owner cancelled although passengers had paid
+             */
+            tripsCancelled: number;
+            /** Format: int32 */
+            tripsFinished: number;
+        };
+        CarOwnerReviews: {
+            /** @description Missing without reviews */
+            rating?: components["schemas"]["CarRating"];
+            reviews: components["schemas"]["CarReview"][];
+            /** @description How many gave 1, 2, 3, 4 and 5 stars */
+            stars: number[];
+            toRate: components["schemas"]["CarPassengerToRate"][];
+        };
         CarOwnerSummary: {
             /** Format: uuid */
             id: string;
@@ -4830,6 +5003,15 @@ export interface components {
             status: "DRAFT" | "PENDING" | "MORE_INFO" | "VERIFIED" | "REJECTED" | "SUSPENDED";
             /** Format: date-time */
             submittedAt: string;
+        };
+        CarPassengerToRate: {
+            /** Format: uuid */
+            bookingId: string;
+            /** Format: date-time */
+            departsAt: string;
+            name: string;
+            /** Format: date-time */
+            until: string;
         };
         CarPriceAcceptance: {
             /** @description The price for a seat that the person saw. Refused when it is not the last one */
@@ -4858,6 +5040,8 @@ export interface components {
             owner: string;
             /** @description Empty when the passenger has not given a name yet */
             passenger: string;
+            /** @description Of the passenger, only for the owner. Missing without reviews */
+            passengerRating?: components["schemas"]["CarRating"];
             /** @description The last price for one seat */
             seatPrice: number;
             /** Format: int32 */
@@ -4895,6 +5079,29 @@ export interface components {
             byPassenger: boolean;
             message?: string;
             seatPrice?: number;
+        };
+        CarRating: {
+            average: number;
+            /** Format: int32 */
+            count: number;
+        };
+        CarReview: {
+            /** Format: date-time */
+            at: string;
+            comment?: string;
+            /** Format: uuid */
+            id: string;
+            /** @description Of the writer, shortened. Empty when there is no name */
+            name: string;
+            /** Format: int32 */
+            rating: number;
+        };
+        /** @enum {string} */
+        CarReviewAbout: "OWNER" | "PASSENGER";
+        CarReviewInput: {
+            comment?: string;
+            /** Format: int32 */
+            rating: number;
         };
         CarSeat: {
             free: boolean;
@@ -5838,6 +6045,9 @@ export interface components {
             /** Format: double */
             longitude?: number;
         };
+        HideCarReviewInput: {
+            reason: string;
+        };
         HireAcceptance: {
             /** @description The person whom the driver can call */
             fullName: string;
@@ -6222,7 +6432,7 @@ export interface components {
         /** @enum {string} */
         NotificationAudience: "PASSENGER" | "COMPANY" | "DRIVER" | "CAR_OWNER";
         /** @enum {string} */
-        NotificationLink: "BOOKING" | "HIRE_REQUEST" | "CAR_BOOKINGS" | "CAR_OFFERS" | "CAR_TRIPS" | "CAR_REGISTRATION" | "TRIP" | "HIRE_LEADS" | "EARNINGS" | "COMPANY" | "BANK_ACCOUNT" | "DRIVER" | "VEHICLE" | "DRIVER_TRIP" | "DRIVER_PAPERS" | "HELP";
+        NotificationLink: "BOOKING" | "HIRE_REQUEST" | "CAR_BOOKINGS" | "CAR_OFFERS" | "CAR_TRIPS" | "CAR_REVIEWS" | "CAR_REGISTRATION" | "TRIP" | "HIRE_LEADS" | "EARNINGS" | "COMPANY" | "BANK_ACCOUNT" | "DRIVER" | "VEHICLE" | "DRIVER_TRIP" | "DRIVER_PAPERS" | "HELP";
         NotificationsReadInput: {
             audiences: components["schemas"]["NotificationAudience"][];
             /**
@@ -7967,6 +8177,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CarOwnerCheck"];
+                };
+            };
+        };
+    };
+    listCarReviews: {
+        parameters: {
+            query?: {
+                low?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCarReview"][];
+                };
+            };
+        };
+    };
+    hideCarReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HideCarReviewInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCarReview"];
+                };
+            };
+        };
+    };
+    showCarReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCarReview"];
                 };
             };
         };
@@ -9987,6 +10267,54 @@ export interface operations {
             };
         };
     };
+    getCarBookingReviews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarBookingReviews"];
+                };
+            };
+        };
+    };
+    rateCarTraveller: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarReviewInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarBookingReviews"];
+                };
+            };
+        };
+    };
     getCarTripShare: {
         parameters: {
             query?: never;
@@ -10631,6 +10959,26 @@ export interface operations {
             };
         };
     };
+    getMyCarReviews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarOwnerReviews"];
+                };
+            };
+        };
+    };
     submitMyCarSharing: {
         parameters: {
             query?: never;
@@ -11191,6 +11539,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CarPriceOffer"];
+                };
+            };
+        };
+    };
+    getCarOwnerProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarOwnerProfile"];
                 };
             };
         };

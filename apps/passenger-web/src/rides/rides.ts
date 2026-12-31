@@ -34,6 +34,10 @@ export const problems = {
   PRICE_TOO_HIGH: "errorRideHigh",
 } as const satisfies Record<Problem, MessageKey>;
 
+/** Exact minutes say more than anybody promised, so long times are in hours. */
+export const answerTime = (minutes: number) =>
+  minutes < 90 ? ({ unit: "profileMinutes", count: Math.max(1, minutes) } as const) : ({ unit: "profileHours", count: Math.round(minutes / 60) } as const);
+
 export const rideErrors: Record<string, MessageKey> = {
   ...Object.fromEntries(Object.entries(problems).map(([problem, text]) => [`CAR_TRIP_${problem}`, text])),
   RETURN_TOO_EARLY: "errorRideBack",

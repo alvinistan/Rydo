@@ -4432,4 +4432,118 @@ class TextsTa extends Texts {
 
   @override
   String get safeShare => 'என் பயணத்தைப் பகிர்';
+
+  @override
+  String get rateTitle => 'உங்கள் பயணம் எப்படி இருந்தது?';
+
+  @override
+  String rateStars(String stars) {
+    return '5 இல் $stars நட்சத்திரங்கள்';
+  }
+
+  @override
+  String get rate1 => 'மிக மோசம்';
+
+  @override
+  String get rate2 => 'மோசம்';
+
+  @override
+  String get rate3 => 'பரவாயில்லை';
+
+  @override
+  String get rate4 => 'நல்லது';
+
+  @override
+  String get rate5 => 'மிகச் சிறப்பு';
+
+  @override
+  String get rateChoose => '1 முதல் 5 நட்சத்திரங்களைத் தேர்ந்தெடுக்கவும்';
+
+  @override
+  String get rateMore => 'விரும்பினால் மற்றவர்களுக்கு மேலும் சொல்லுங்கள்';
+
+  @override
+  String get rateBoth =>
+      'மற்றவரும் உங்களை மதிப்பிடுவார். இருவரும் எழுதிய பின் அல்லது 7 நாட்களுக்குப் பின் இருவரும் மதிப்புரைகளைப் பார்ப்பீர்கள்.';
+
+  @override
+  String get rateInstead => 'பதிலாக ஒரு சிக்கலைப் புகாரளிக்கவும்';
+
+  @override
+  String get rateSend => 'மதிப்புரையை அனுப்பு';
+
+  @override
+  String get rateRide => 'இந்தப் பயணத்தை மதிப்பிடு';
+
+  @override
+  String rateUntil(String time) {
+    return '$time வரை மதிப்பிடலாம்.';
+  }
+
+  @override
+  String get rateMine => 'உங்கள் மதிப்புரை';
+
+  @override
+  String get rateTheirs => 'மற்றவர் எழுதியது';
+
+  @override
+  String get rateTheirsNone =>
+      'நீங்கள் பார்க்கக்கூடிய மற்றவரின் மதிப்புரை இல்லை.';
+
+  @override
+  String get rateOver =>
+      'இப்போது இந்தப் பயணத்தை மதிப்பிட முடியாது. பயணம் முடிந்து 7 நாட்கள் வரை முடியும்.';
+
+  @override
+  String get rateWritten => 'இந்தப் பயணத்தை ஏற்கெனவே மதிப்பிட்டுள்ளீர்கள்.';
+
+  @override
+  String get rateReviews => 'மதிப்புரைகள்';
+
+  @override
+  String rateFrom(String average, String count) {
+    return '$average (மதிப்புரைகள்: $count)';
+  }
+
+  @override
+  String get rateRating => 'மதிப்பீடு';
+
+  @override
+  String get rateNone => 'இன்னும் மதிப்புரைகள் இல்லை';
+
+  @override
+  String get rateTurn => 'உங்கள் முறை';
+
+  @override
+  String rateWho(String name) {
+    return '$name ஐ மதிப்பிடு';
+  }
+
+  @override
+  String get rateYours => 'உங்கள் மதிப்பீடு';
+
+  @override
+  String get profileSee => 'உரிமையாளரையும் மதிப்புரைகளையும் பார்க்கவும்';
+
+  @override
+  String get profileFinished => 'முடித்த பயணங்கள்';
+
+  @override
+  String get profileCancelled => 'உரிமையாளர் ரத்து செய்தவை';
+
+  @override
+  String get profileAnswers => 'வழக்கமாகப் பதிலளிக்கும் நேரம்';
+
+  @override
+  String profileMinutes(String count) {
+    return '$count நிமி';
+  }
+
+  @override
+  String profileHours(String count) {
+    return '$count மணி';
+  }
+
+  @override
+  String get profileBack => 'காருக்குத் திரும்பு';
 }

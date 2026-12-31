@@ -480,6 +480,22 @@ refused("R6 no tracking after the end", "only during an active trip", lambda c: 
 with connect() as c: check("R7 a stopped link can be followed by a new one", c.execute("UPDATE cs_share_links SET revoked_at=now() WHERE token_hash='link'").rowcount + c.execute(LINK, (b, "second")).rowcount == 2)
 with connect() as c: check("R8 both sides can rate each other", c.execute(REVIEW, (b, "OWNER", people[3])).rowcount + c.execute(REVIEW, (b, "PASSENGER", q.user)).rowcount == 2)
 refused("R9 a stranger cannot rate", "travelled together", lambda c: c.execute(REVIEW, (late, "OWNER", people[9])))
+refused("R16 a review never changes", "never changes", lambda c: c.execute("UPDATE cs_reviews SET rating=1 WHERE booking_id=%s", (b,)))
+KNOWN = "SELECT count(*) FROM cs_known_reviews WHERE booking_id=%s"
+def ended(c, days):
+    c.execute("ALTER TABLE cs_trips DISABLE TRIGGER USER")
+    c.execute("UPDATE cs_trips SET started_at=now()-interval '9 days',completed_at=now()-make_interval(days => %s) WHERE id=%s", (days, w))
+    c.execute("ALTER TABLE cs_trips ENABLE TRIGGER USER")
+with connect() as c:
+    check("R17 both reviews are open when both have written", one(c, KNOWN, b) == 2)
+    c.execute("UPDATE cs_reviews SET hidden_reason='Insults' WHERE booking_id=%s AND about='OWNER'", (b,))
+    check("R18 a hidden one is not, and the other stays", one(c, KNOWN, b) == 1)
+    c.execute("DELETE FROM cs_reviews WHERE booking_id=%s AND about='PASSENGER'", (b,)); c.execute("UPDATE cs_reviews SET hidden_reason=NULL WHERE booking_id=%s", (b,))
+    check("R19 a single one waits", one(c, KNOWN, b) == 0)
+    ended(c, 7)
+    check("R20 and opens after 7 days", one(c, KNOWN, b) == 1)
+    c.rollback()
+refused("R21 nobody writes after 7 days", "limited time", lambda c: (c.execute("DELETE FROM cs_reviews WHERE booking_id=%s AND about='PASSENGER'", (b,)), ended(c, 7), c.execute(REVIEW, (b, "PASSENGER", q.user))))
 check("R10 a finished trip frees car and driver", one(root, "SELECT count(*) FROM occupancies WHERE trip_id=%s", w) == 0)
 
 print("Payouts to car owners")

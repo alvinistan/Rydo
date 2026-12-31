@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { isAgreed, offerErrors, offerState, type PriceOffer, type Side, useMove, usePriceOffer, waitsFor } from "./offers";
+import { RatingText } from "./reviews";
 import { MessageField, PriceChoice, usePriceChoice } from "./price-choice";
 import { offerPath } from "./price-offers-page";
 import { earnings } from "./rides";
@@ -47,6 +48,11 @@ function Details({ offer, side }: { offer: PriceOffer; side: Side }) {
           <span className="block text-base font-normal text-muted">
             {offer.car} · {t("offerSeats", { count: offer.seats })}
           </span>
+          {owner && (
+            <span className="block text-base font-normal">
+              <RatingText rating={offer.passengerRating} />
+            </span>
+          )}
         </h1>
         <Pill tone={tone}>{t(text)}</Pill>
       </div>

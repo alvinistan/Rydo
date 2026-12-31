@@ -602,5 +602,19 @@
   "caseCallAbout": "මේ කෙනා අමතන්න",
   "caseReports": "මේ කෙනා ගැන පැමිණිලි",
   "caseCarPlace": "කාර් එක තියෙන තැන පෙන්වන්න",
-  "caseCarPlaceNone": "කාර් එක ස්ථානයක් එවා නැහැ."
+  "caseCarPlaceNone": "කාර් එක ස්ථානයක් එවා නැහැ.",
+  "adminCarReviews": "මෝටර් රථ සමාලෝචන",
+  "adminCarReviewsHelp": "මගීන් සහ මෝටර් රථ හිමිකරුවන් එකිනෙකා ගැන ලියූ දේ. සැඟවූ සමාලෝචනයක් කිසිවෙකුට පෙන්වන්නේ නැහැ, ඇගයීමට ගණන් ගන්නේත් නැහැ.",
+  "adminCarReviewsLow": "තරු 1 සහ 2 පමණයි",
+  "adminCarReviewsNone": "සමාලෝචන නැහැ.",
+  "adminCarReviewOwner": "මෝටර් රථ හිමිකරු {person} ගැන {author}",
+  "adminCarReviewPassenger": "මගියා {person} ගැන {author}",
+  "adminCarReviewWaits": "තවම කිසිවෙකුට පෙනෙන්නේ නැහැ",
+  "adminCarReviewHidden": "සඟවා ඇත",
+  "adminCarReviewHide": "සඟවන්න",
+  "adminCarReviewShow": "නැවත පෙන්වන්න",
+  "adminCarReviewReason": "ඇයි සඟවන්නේ? කණ්ඩායමට පමණක් පෙනේ.",
+  "auditTypeCarReview": "මෝටර් රථ සමාලෝචනය",
+  "auditDidHide": "සැඟෙව්වා",
+  "auditDidShow": "නැවත පෙන්නුවා"
 }

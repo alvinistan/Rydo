@@ -4377,4 +4377,118 @@ class TextsEn extends Texts {
 
   @override
   String get safeShare => 'Share my trip';
+
+  @override
+  String get rateTitle => 'How was your ride?';
+
+  @override
+  String rateStars(String stars) {
+    return '$stars of 5 stars';
+  }
+
+  @override
+  String get rate1 => 'Very bad';
+
+  @override
+  String get rate2 => 'Bad';
+
+  @override
+  String get rate3 => 'OK';
+
+  @override
+  String get rate4 => 'Good';
+
+  @override
+  String get rate5 => 'Excellent';
+
+  @override
+  String get rateChoose => 'Choose 1 to 5 stars';
+
+  @override
+  String get rateMore => 'Tell others more, if you like';
+
+  @override
+  String get rateBoth =>
+      'The other person also rates you. You both see the reviews after both are written, or after 7 days.';
+
+  @override
+  String get rateInstead => 'Report a problem instead';
+
+  @override
+  String get rateSend => 'Send review';
+
+  @override
+  String get rateRide => 'Rate this ride';
+
+  @override
+  String rateUntil(String time) {
+    return 'You can rate until $time.';
+  }
+
+  @override
+  String get rateMine => 'Your review';
+
+  @override
+  String get rateTheirs => 'What the other person wrote';
+
+  @override
+  String get rateTheirsNone =>
+      'There is no review from the other person that you can see.';
+
+  @override
+  String get rateOver =>
+      'This trip cannot be rated now. It is possible for 7 days after the trip.';
+
+  @override
+  String get rateWritten => 'You have already rated this trip.';
+
+  @override
+  String get rateReviews => 'Reviews';
+
+  @override
+  String rateFrom(String average, String count) {
+    return '$average (reviews: $count)';
+  }
+
+  @override
+  String get rateRating => 'Rating';
+
+  @override
+  String get rateNone => 'No reviews yet';
+
+  @override
+  String get rateTurn => 'Your turn';
+
+  @override
+  String rateWho(String name) {
+    return 'Rate $name';
+  }
+
+  @override
+  String get rateYours => 'Your rating';
+
+  @override
+  String get profileSee => 'See the owner and the reviews';
+
+  @override
+  String get profileFinished => 'Trips finished';
+
+  @override
+  String get profileCancelled => 'Cancelled by owner';
+
+  @override
+  String get profileAnswers => 'Usually answers in';
+
+  @override
+  String profileMinutes(String count) {
+    return '$count min';
+  }
+
+  @override
+  String profileHours(String count) {
+    return '$count h';
+  }
+
+  @override
+  String get profileBack => 'Back to the car';
 }

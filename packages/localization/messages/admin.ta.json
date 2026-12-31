@@ -602,5 +602,19 @@
   "caseCallAbout": "இவரை அழை",
   "caseReports": "இவரைப் பற்றிய புகார்கள்",
   "caseCarPlace": "கார் இருக்கும் இடத்தைக் காட்டு",
-  "caseCarPlaceNone": "கார் இடத்தை அனுப்பவில்லை."
+  "caseCarPlaceNone": "கார் இடத்தை அனுப்பவில்லை.",
+  "adminCarReviews": "கார் மதிப்புரைகள்",
+  "adminCarReviewsHelp": "பயணிகளும் கார் உரிமையாளர்களும் ஒருவரைப் பற்றி ஒருவர் எழுதியவை. மறைத்த மதிப்புரை யாருக்கும் காட்டப்படாது, மதிப்பீட்டிலும் சேராது.",
+  "adminCarReviewsLow": "1, 2 நட்சத்திரங்கள் மட்டும்",
+  "adminCarReviewsNone": "மதிப்புரைகள் இல்லை.",
+  "adminCarReviewOwner": "கார் உரிமையாளர் {person} பற்றி {author}",
+  "adminCarReviewPassenger": "பயணி {person} பற்றி {author}",
+  "adminCarReviewWaits": "இன்னும் யாரும் பார்க்க முடியாது",
+  "adminCarReviewHidden": "மறைக்கப்பட்டது",
+  "adminCarReviewHide": "மறை",
+  "adminCarReviewShow": "மீண்டும் காட்டு",
+  "adminCarReviewReason": "ஏன் மறைக்கிறீர்கள்? குழு மட்டுமே பார்க்கும்.",
+  "auditTypeCarReview": "கார் மதிப்புரை",
+  "auditDidHide": "மறைக்கப்பட்டது",
+  "auditDidShow": "மீண்டும் காட்டப்பட்டது"
 }

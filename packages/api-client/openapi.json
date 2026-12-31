@@ -1,6 +1,51 @@
 {
   "components" : {
     "schemas" : {
+      "AdminCarReview" : {
+        "properties" : {
+          "about" : {
+            "$ref" : "#/components/schemas/CarReviewAbout"
+          },
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "author" : {
+            "type" : "string"
+          },
+          "booking" : {
+            "type" : "string"
+          },
+          "comment" : {
+            "type" : "string"
+          },
+          "hiddenReason" : {
+            "description" : "Only for a hidden review",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "open" : {
+            "description" : "Whether people can see it already",
+            "type" : "boolean"
+          },
+          "ownerId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "person" : {
+            "type" : "string"
+          },
+          "rating" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "about", "at", "author", "booking", "id", "open", "ownerId", "person", "rating" ],
+        "type" : "object"
+      },
       "AdminDashboard" : {
         "description" : "What waits for an admin",
         "properties" : {
@@ -1010,6 +1055,11 @@
           "pickup" : {
             "$ref" : "#/components/schemas/CarBookingStop"
           },
+          "rateUntil" : {
+            "description" : "Until when the passenger can rate the owner. Missing before the trip has ended, and when it is done or too late",
+            "format" : "date-time",
+            "type" : "string"
+          },
           "reference" : {
             "type" : "string"
           },
@@ -1147,6 +1197,38 @@
           }
         },
         "required" : [ "fullName", "phone", "seatNo" ],
+        "type" : "object"
+      },
+      "CarBookingReviews" : {
+        "properties" : {
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "mine" : {
+            "$ref" : "#/components/schemas/CarReview"
+          },
+          "name" : {
+            "description" : "The other person, shortened. Empty when there is no name",
+            "type" : "string"
+          },
+          "theirs" : {
+            "$ref" : "#/components/schemas/CarReview",
+            "description" : "Missing until both have written or the time is over"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "until" : {
+            "description" : "Until when I can write. Missing when I have written, or cannot any more",
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "departsAt", "from", "name", "to" ],
         "type" : "object"
       },
       "CarBookingStop" : {
@@ -1339,6 +1421,10 @@
             "$ref" : "#/components/schemas/CarTripStop",
             "description" : "Where and when this passenger gets on"
           },
+          "rating" : {
+            "$ref" : "#/components/schemas/CarRating",
+            "description" : "Of the owner. Missing without reviews"
+          },
           "seatPrice" : {
             "type" : "number"
           },
@@ -1498,6 +1584,73 @@
         "required" : [ "decision" ],
         "type" : "object"
       },
+      "CarOwnerProfile" : {
+        "properties" : {
+          "answerMinutes" : {
+            "description" : "Usual time until an answer to a price offer. Missing with few answers",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "rating" : {
+            "$ref" : "#/components/schemas/CarRating",
+            "description" : "Missing without reviews"
+          },
+          "reviews" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CarReview"
+            },
+            "type" : "array"
+          },
+          "since" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "tripsCancelled" : {
+            "description" : "Trips that the owner cancelled although passengers had paid",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tripsFinished" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "name", "reviews", "since", "tripsCancelled", "tripsFinished" ],
+        "type" : "object"
+      },
+      "CarOwnerReviews" : {
+        "properties" : {
+          "rating" : {
+            "$ref" : "#/components/schemas/CarRating",
+            "description" : "Missing without reviews"
+          },
+          "reviews" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CarReview"
+            },
+            "type" : "array"
+          },
+          "stars" : {
+            "description" : "How many gave 1, 2, 3, 4 and 5 stars",
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array"
+          },
+          "toRate" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CarPassengerToRate"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "reviews", "stars", "toRate" ],
+        "type" : "object"
+      },
       "CarOwnerSummary" : {
         "properties" : {
           "id" : {
@@ -1518,6 +1671,27 @@
           }
         },
         "required" : [ "id", "name", "status", "submittedAt" ],
+        "type" : "object"
+      },
+      "CarPassengerToRate" : {
+        "properties" : {
+          "bookingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "until" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "bookingId", "departsAt", "name", "until" ],
         "type" : "object"
       },
       "CarPriceAcceptance" : {
@@ -1573,6 +1747,10 @@
           "passenger" : {
             "description" : "Empty when the passenger has not given a name yet",
             "type" : "string"
+          },
+          "passengerRating" : {
+            "$ref" : "#/components/schemas/CarRating",
+            "description" : "Of the passenger, only for the owner. Missing without reviews"
           },
           "seatPrice" : {
             "description" : "The last price for one seat",
@@ -1658,6 +1836,65 @@
           }
         },
         "required" : [ "action", "at", "byPassenger" ],
+        "type" : "object"
+      },
+      "CarRating" : {
+        "properties" : {
+          "average" : {
+            "type" : "number"
+          },
+          "count" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "average", "count" ],
+        "type" : "object"
+      },
+      "CarReview" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "comment" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "description" : "Of the writer, shortened. Empty when there is no name",
+            "type" : "string"
+          },
+          "rating" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "at", "id", "name", "rating" ],
+        "type" : "object"
+      },
+      "CarReviewAbout" : {
+        "enum" : [ "OWNER", "PASSENGER" ],
+        "type" : "string"
+      },
+      "CarReviewInput" : {
+        "properties" : {
+          "comment" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "rating" : {
+            "format" : "int32",
+            "maximum" : 5,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "rating" ],
         "type" : "object"
       },
       "CarSeat" : {
@@ -3952,6 +4189,17 @@
         },
         "type" : "object"
       },
+      "HideCarReviewInput" : {
+        "properties" : {
+          "reason" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ],
+        "type" : "object"
+      },
       "HireAcceptance" : {
         "properties" : {
           "fullName" : {
@@ -4851,7 +5099,7 @@
         "type" : "string"
       },
       "NotificationLink" : {
-        "enum" : [ "BOOKING", "HIRE_REQUEST", "CAR_BOOKINGS", "CAR_OFFERS", "CAR_TRIPS", "CAR_REGISTRATION", "TRIP", "HIRE_LEADS", "EARNINGS", "COMPANY", "BANK_ACCOUNT", "DRIVER", "VEHICLE", "DRIVER_TRIP", "DRIVER_PAPERS", "HELP" ],
+        "enum" : [ "BOOKING", "HIRE_REQUEST", "CAR_BOOKINGS", "CAR_OFFERS", "CAR_TRIPS", "CAR_REVIEWS", "CAR_REGISTRATION", "TRIP", "HIRE_LEADS", "EARNINGS", "COMPANY", "BANK_ACCOUNT", "DRIVER", "VEHICLE", "DRIVER_TRIP", "DRIVER_PAPERS", "HELP" ],
         "type" : "string"
       },
       "NotificationsReadInput" : {
@@ -8412,6 +8660,103 @@
         "tags" : [ "Car Sharing, admin" ]
       }
     },
+    "/api/v1/admin/car-sharing/reviews" : {
+      "get" : {
+        "operationId" : "listCarReviews",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "low",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AdminCarReview"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "All reviews, the newest first",
+        "tags" : [ "Car Sharing reviews" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/reviews/{id}/hide" : {
+      "post" : {
+        "operationId" : "hideCarReview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HideCarReviewInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminCarReview"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Take a review off the pages. It does not count for the rating any more",
+        "tags" : [ "Car Sharing reviews" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/reviews/{id}/show" : {
+      "post" : {
+        "operationId" : "showCarReview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminCarReview"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Show a hidden review again",
+        "tags" : [ "Car Sharing reviews" ]
+      }
+    },
     "/api/v1/admin/cash" : {
       "get" : {
         "operationId" : "listMissingCash",
@@ -11068,6 +11413,70 @@
         "tags" : [ "Refunds" ]
       }
     },
+    "/api/v1/car-sharing/bookings/{id}/review" : {
+      "get" : {
+        "operationId" : "getCarBookingReviews",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarBookingReviews"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What the two people of a booking wrote about each other. For both of them",
+        "tags" : [ "Car Sharing reviews" ]
+      },
+      "post" : {
+        "operationId" : "rateCarTraveller",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CarReviewInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarBookingReviews"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Rate the other person of a finished trip, once and within 7 days",
+        "tags" : [ "Car Sharing reviews" ]
+      }
+    },
     "/api/v1/car-sharing/bookings/{id}/share" : {
       "delete" : {
         "operationId" : "stopCarTripShare",
@@ -11848,6 +12257,25 @@
         },
         "summary" : "End a weekly trip and take its coming days off sale",
         "tags" : [ "Car Sharing, trips" ]
+      }
+    },
+    "/api/v1/car-sharing/owner/reviews" : {
+      "get" : {
+        "operationId" : "getMyCarReviews",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarOwnerReviews"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What passengers wrote about me, and the passengers I can rate",
+        "tags" : [ "Car Sharing reviews" ]
       }
     },
     "/api/v1/car-sharing/owner/submit" : {
@@ -12640,6 +13068,34 @@
         },
         "summary" : "Offer the owner a lower price. It holds no seats",
         "tags" : [ "Car Sharing, price offers" ]
+      }
+    },
+    "/api/v1/car-sharing/trips/{id}/owner" : {
+      "get" : {
+        "operationId" : "getCarOwnerProfile",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarOwnerProfile"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The owner of a trip on sale, with the reviews of passengers",
+        "tags" : [ "Car Sharing reviews" ]
       }
     },
     "/api/v1/config" : {

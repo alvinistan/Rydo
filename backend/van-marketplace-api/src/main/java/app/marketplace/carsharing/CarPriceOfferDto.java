@@ -54,5 +54,6 @@ final class CarPriceOfferDto {
             @Schema(description = "Whether the side that has to answer may name another price") @NotNull Boolean mayCounter,
             @Schema(description = "Of a new price. Missing when no new price is possible") BigDecimal lowestPrice,
             @Schema(description = "Only for the owner") BigDecimal commissionPercent,
+            @Schema(description = "Of the passenger, only for the owner. Missing without reviews") CarReviewDto.Rating passengerRating,
             @Schema(description = "The booking that uses the accepted price") UUID bookingId, @Schema(description = "In order") @NotNull List<Step> steps) {}
 }

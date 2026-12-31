@@ -10,6 +10,7 @@ import '../share/parts.dart' show Fact;
 import 'booking_screens.dart';
 import 'data.dart';
 import 'parts.dart';
+import 'review_screens.dart' show RatingLine;
 import 'words.dart';
 
 /// Until Car Sharing is open, nobody can search or book here. Owners can register.
@@ -164,6 +165,7 @@ class _OfferCard extends StatelessWidget {
                         style: const TextStyle(color: AppColors.greenText, fontWeight: FontWeight.w600),
                       ),
                       Note(offer.owner),
+                      RatingLine(offer.rating),
                     ],
                   ),
                   Column(
@@ -273,8 +275,10 @@ class CarOfferScreen extends ConsumerWidget {
           title: texts.shareCarOwner,
           children: [
             Text(offer.owner, style: const TextStyle(fontWeight: FontWeight.w600)),
+            RatingLine(offer.rating),
             Note(texts.rideSince(MaterialLocalizations.of(context).formatMediumDate(DateTime.parse(detail.ownerSince)))),
             Fact(texts.rideCheckedByUs, texts.rideCheckedList),
+            OutlinedButton(onPressed: () => context.push('/cars/${offer.id}/owner'), child: Text(texts.profileSee, textAlign: TextAlign.center)),
           ],
         ),
         Text(texts.ridePrivate),
