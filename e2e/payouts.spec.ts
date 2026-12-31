@@ -61,7 +61,11 @@ test("a company is paid after the trip, once the money of the passengers has arr
   await expect(waiting).toContainText("Card money on its way");
   await shot(owner, "owner-earnings-waiting");
 
-  // The payment company sends the money, less its fee
+  // The payment company sends the money late, less its fee
+  query(`UPDATE payments SET created_at = now() - interval '9 days' WHERE booking_id = (SELECT id FROM bookings WHERE reference = '${booking}')`);
+  await admin.goto(ADMIN);
+  await admin.getByRole("link", { name: "See the list: Payments late in reaching your bank" }).click();
+  await expect(admin.getByRole("listitem").filter({ hasText: booking }).getByText("Late", { exact: true })).toBeVisible();
   await admin.getByRole("link", { name: "Money received" }).click();
   await admin.getByRole("checkbox", { name: booking }).check();
   await admin.getByLabel("Number on the bank statement").fill(`GW-${booking}`);
@@ -76,7 +80,9 @@ test("a company is paid after the trip, once the money of the passengers has arr
   await admin.getByRole("button", { name: "Record it" }).click();
   await expect(admin.getByRole("row", { name: new RegExp(`GW-${booking}`) })).toContainText("LKR 4,641.60");
   query("DELETE FROM payout_runs WHERE run_on = (now() AT TIME ZONE 'Asia/Colombo')::date");
-
+  await admin.goto(`${ADMIN}/bookings/${booking}/money`);
+  await expect(admin.getByRole("row", { name: new RegExp(`GW-${booking}`) })).toContainText("LKR 158.40");
+  await shot(admin, "admin-payment");
   // The admin approves the statement and hands the list to the bank
   await expect.poll(() => query(`SELECT count(*) FROM settlements WHERE owner_id = '${company}'`), { timeout: 20_000 }).toBe("1");
   await admin.getByRole("link", { name: "Payouts", exact: true }).click();
@@ -121,5 +127,5 @@ test("a company is paid after the trip, once the money of the passengers has arr
   await shot(owner, "owner-statement");
 
   await expectToFitAPhone(owner, OWNER, ["/earnings", new URL(owner.url()).pathname]);
-  await expectToFitAPhone(admin, ADMIN, ["/deposits", "/payouts", `/payouts/${statement}`]);
+  await expectToFitAPhone(admin, ADMIN, ["/deposits", "/payouts", `/payouts/${statement}`, `/bookings/${booking}/money`]);
 });

@@ -82,6 +82,8 @@ sequenceDiagram
 | P17 | When the platform pays, the company keeps its earnings |
 | P18 | Together with earlier refunds never more goes back than the passenger paid for the seats or the van. Extra charges are not part of it |
 | P19 | What a passenger paid the driver in cash cannot be sent back from the admin page. The company gives it back |
+| P20 | A payment that is not in the bank after 7 days (`DEPOSIT_LATE_DAYS`) is shown to the admin as late. Comparing single payments with a statement of the payment company comes with the real gateway |
+| P21 | The money of a trip is shown together with the trips that its passengers were moved to or came from. What a passenger paid or got back counts at the company that sold the booking |
 
 A Thursday trip that was paid for on Wednesday can miss the Friday payout, because its money may still be with the gateway. It is then paid the following Friday. The owner sees the expected date.
 

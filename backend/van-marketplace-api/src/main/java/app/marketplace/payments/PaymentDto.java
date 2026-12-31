@@ -4,6 +4,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 final class PaymentDto {
@@ -33,4 +35,10 @@ final class PaymentDto {
             @NotNull BigDecimal amount, @NotNull Status status,
             @Schema(description = "Where the passenger pays") String checkoutUrl,
             @Schema(description = "True when no real provider is connected and no money moves") @NotNull Boolean test) {}
+
+    @Schema(name = "BookingPayment", description = "One payment of a booking, for admins")
+    record OfBooking(
+            @NotNull UUID id, @Schema(description = "The number of the payment company") String reference, @NotNull BigDecimal amount, @NotNull Status status,
+            @NotNull Instant createdAt, @NotNull Boolean extraCharge, @Schema(description = "What the payment company kept. Known when the money arrived") BigDecimal fee,
+            @Schema(description = "The deposit that brought the money to the bank") String depositReference, LocalDate depositedOn, @NotNull Boolean test) {}
 }

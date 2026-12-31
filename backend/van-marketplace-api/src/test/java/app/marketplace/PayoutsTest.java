@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import jakarta.validation.ValidatorFactory;
+import com.jayway.jsonpath.JsonPath;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -20,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.ResultMatcher;
 
 /** Companies are paid after the trip, from money that has arrived, once, and only to their approved account. */
 @TestPropertySource(properties = "PAYOUT_HOUR=0")
@@ -172,6 +174,65 @@ class PayoutsTest extends TravelSteps {
         as(jana, get("/api/v1/owner/earnings/" + payout(jana))).andExpect(jsonPath("$.trips", hasSize(1))).andExpect(jsonPath("$.trips[0].movedHere").value(1));
         earnings(owner).andExpect(jsonPath("$.payouts[0].amount").value(0.0)).andExpect(jsonPath("$.payouts[0].state").value("NEXT_TIME"));
         as(owner, get("/api/v1/owner/earnings/" + payout(owner))).andExpect(jsonPath("$.trips[0].tripId").value(from)).andExpect(jsonPath("$.trips[0].moved").value(-4320.0));
+    }
+
+    /** Kani's example: two of Nila's passengers travel with Jana, who has nine of its own. */
+    @Test
+    void theAdminSeesThatTheMoneyOfATripAddsUp() throws Exception {
+        var jana = person("PASSENGER");
+        var from = trip(owner, LATER, 4800, true, "Colombo", "Jaffna");
+        var to = trip(jana, LATER.plusSeconds(600), 4000, true, "Colombo", "Jaffna");
+        var moved = paid(priya, from, false, 3, 4);
+        var own = paid(person("PASSENGER"), to, false, 5, 6, 7);
+        as(owner, post("/api/v1/trips/" + from + "/transfers").content("{\"toTripId\": \"%s\"}".formatted(to))).andExpect(status().isOk());
+        rule(owner, 0, true);
+        rule(jana, 0, true);
+        for (var trip : List.of(from, to)) {
+            money(trip).andExpect(jsonPath("$.moved").value(1)).andExpect(jsonPath("$.customers").value(21600.0)).andExpect(jsonPath("$.companies", hasSize(2)))
+                    .andExpect(jsonPath("$.companies[?(@.state == 'WAITS')].toBank").value(10800.0 + 8000.0));
+        }
+        drive(moved);
+        deposit(moved, own);
+        run();
+
+        money(from).andExpect(jsonPath("$.commission").value(2160.0)).andExpect(jsonPath("$.differences").value(640.0)).andExpect(jsonPath("$.held").value(0.0))
+                .andExpect(jsonPath("$.companies[?(@.state == 'NOTHING')].customers").value(9600.0)).andExpect(jsonPath("$.companies[?(@.state == 'NOTHING')].commission").value(960.0))
+                .andExpect(jsonPath("$.companies[?(@.state == 'NOTHING')].moved").value(-8640.0)).andExpect(jsonPath("$.companies[?(@.state == 'NOTHING')].toBank").value(0.0))
+                .andExpect(jsonPath("$.companies[?(@.state == 'IN_STATEMENT')].customers").value(12000.0))
+                .andExpect(jsonPath("$.companies[?(@.state == 'IN_STATEMENT')].moved").value(8000.0))
+                .andExpect(jsonPath("$.companies[?(@.state == 'IN_STATEMENT')].toBank").value(18800.0));
+        as(owner, get("/api/v1/admin/trips/" + from + "/money")).andExpect(status().isForbidden());
+        money(UUID.randomUUID().toString()).andExpect(status().isNotFound());
+    }
+
+    private ResultActions money(String trip) throws Exception {
+        return as(admin, get("/api/v1/admin/trips/" + trip + "/money"));
+    }
+
+    @Test
+    void theAdminSeesThePaymentsOfABookingAndWhichAreLate() throws Exception {
+        var id = paid(priya, trip(owner, LATER, 4800, true, "Colombo", "Jaffna"), false, 3);
+        var reference = jdbc.sql("SELECT reference FROM bookings WHERE id = ?::uuid").param(id).query(String.class).single();
+        var url = "/api/v1/admin/bookings/" + reference.toLowerCase() + "/payments";
+        as(admin, get(url)).andExpect(jsonPath("$", hasSize(1))).andExpect(jsonPath("$[0].amount").value(4800.0)).andExpect(jsonPath("$[0].status").value("SUCCESS"))
+                .andExpect(jsonPath("$[0].extraCharge").value(false)).andExpect(jsonPath("$[0].fee").doesNotExist()).andExpect(jsonPath("$[0].test").value(true));
+        as(owner, get(url)).andExpect(status().isForbidden());
+        as(admin, get("/api/v1/admin/deposits")).andExpect(jsonPath("$.lateAfterDays").value(7)).andExpect(late(id, false));
+        var before = latePayments();
+        jdbc.sql("UPDATE payments SET created_at = now() - interval '8 days' WHERE booking_id = ?::uuid").param(id).update();
+        assertThat(latePayments()).isEqualTo(before + 1);
+        as(admin, get("/api/v1/admin/deposits")).andExpect(late(id, true));
+        deposit(id);
+        assertThat(latePayments()).isEqualTo(before);
+        as(admin, get(url)).andExpect(jsonPath("$[0].fee").value(100.0)).andExpect(jsonPath("$[0].depositedOn").exists());
+    }
+
+    private ResultMatcher late(String booking, boolean late) {
+        return jsonPath("$.waiting[?(@.id == '" + payment(booking) + "')].late").value(late);
+    }
+
+    private int latePayments() throws Exception {
+        return JsonPath.read(as(admin, get("/api/v1/admin/dashboard")).andReturn().getResponse().getContentAsString(), "$.latePayments.count");
     }
 
     @Test

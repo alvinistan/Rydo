@@ -33,10 +33,12 @@ export function DepositsPage() {
     retry: false,
   });
   if (!data) return <Waiting error={error} retry={refetch} own={errors} />;
+  const late = data.waiting.filter((payment) => payment.late).length;
   return (
     <div className="flex max-w-6xl flex-col gap-5">
       <h1 className="text-2xl font-bold">{t("adminDeposits")}</h1>
       <p className="text-muted">{t("depositHelp")}</p>
+      {late > 0 && <p className="rounded-xl bg-orange/10 p-4 font-semibold text-orange-text">{t("depositLateHelp", { count: late, days: data.lateAfterDays })}</p>}
       {data.waiting.length === 0 ? (
         <Panel title={t("depositWaiting")}>
           <p className="text-muted">{t("depositNoneWaiting")}</p>
@@ -140,6 +142,7 @@ function NewDeposit({ waiting }: { waiting: WaitingPayment[] }) {
                 </span>
               </label>
               <span className="flex flex-wrap items-center gap-2">
+                {payment.late && <Pill tone="bad">{t("depositLate")}</Pill>}
                 {payment.refunded && <Pill tone="plain">{t("depositRefunded")}</Pill>}
                 {payment.test && <Pill tone="wait">{t("refundsTest")}</Pill>}
                 <Link to={`/bookings/${payment.booking}/money`} className="inline-flex min-h-11 items-center text-blue-dark underline">
