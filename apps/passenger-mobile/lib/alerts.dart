@@ -12,6 +12,8 @@ final passengerAlerts = Alerts(
     NotificationLink.carOffers => alert.audience == NotificationAudience.carOwner ? '/share/offers' : '/car-offers',
     NotificationLink.carTrips => '/share/trips',
     NotificationLink.carReviews => '/share/reviews',
+    NotificationLink.carMessages =>
+      alert.audience == NotificationAudience.carOwner ? '/share/messages/${alert.linkId}' : '/car-bookings/${alert.linkId}/messages',
     NotificationLink.earnings => '/share/payouts',
     NotificationLink.carRegistration => '/share',
     NotificationLink.help => '/help/${alert.linkId}',

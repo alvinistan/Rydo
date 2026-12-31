@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { answerTime, earnings, emptyRide, formOfPlan, groupRides, journeyOf, type Plan, type Ride, type RideForm, timesOf, whole } from "./rides";
+import { answerTime, earnings, emptyRide, formOfPlan, groupRides, initials, journeyOf, type Plan, type Ride, type RideForm, timesOf, whole } from "./rides";
 
 const zone = "Asia/Colombo";
 const colombo = { id: "c", nameEn: "Colombo" };
@@ -62,4 +62,8 @@ it("takes the commission from the whole sum and only reads whole numbers", () =>
 
 it("rounds long answer times to hours", () => {
   expect([answerTime(0), answerTime(89), answerTime(90), answerTime(260)].map(({ unit, count }) => `${unit} ${count}`)).toEqual(["profileMinutes 1", "profileMinutes 89", "profileHours 2", "profileHours 4"]);
+});
+
+it("makes initials for an owner without a photo", () => {
+  expect(["K. Aravinthan", "Priya", "க. யாழினி", ""].map(initials)).toEqual(["KA", "P", "கயா", ""]);
 });

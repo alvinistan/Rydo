@@ -6,6 +6,7 @@ import '../seats/parts.dart' show MembersOnly;
 import '../seats/search.dart';
 import 'booking_screens.dart';
 import 'car_track_screen.dart';
+import 'contact_screen.dart';
 import 'form_screen.dart';
 import 'my_rides_screen.dart';
 import 'offer_screens.dart';
@@ -42,6 +43,7 @@ final rideRoutes = [
   _booked('/car-bookings/:id/track', (id, _) => CarTrackScreen(id)),
   _booked('/car-bookings/:id/safety', (id, _) => SafetyScreen(booking: id)),
   _booked('/car-bookings/:id/report', (id, _) => ReportScreen(id, owner: false)),
+  _booked('/car-bookings/:id/messages', (id, _) => ContactScreen(id, owner: false)),
   _booked('/car-bookings/:id/rate', (id, _) => RateScreen(id, owner: false)),
   _booked('/car-bookings/:id/pay', (id, _) => CarBookingLoader(id, CarPayScreen.new)),
   _booked('/my-car-rides', (_, _) => const CarRidesScreen()),
@@ -55,6 +57,7 @@ final rideRoutes = [
   _own('/share/trips/:id/scan', ScanTicketScreen.new),
   _own('/share/offers', (_) => const PriceOffersScreen(owner: true)),
   _own('/share/offers/:id', (id) => PriceOfferScreen(id, owner: true)),
+  _own('/share/messages/:id', (id) => ContactScreen(id, owner: true)),
   _own('/share/reviews', (_) => const MyReviewsScreen()),
   _own('/share/reviews/:id', (id) => RateScreen(id, owner: true)),
   _own('/share/earnings', (_) => const EarningsScreen()),

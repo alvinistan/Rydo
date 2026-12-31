@@ -22,11 +22,12 @@ export const waitsFor = {
 /** What the next payout would be now, and where it goes. */
 export function NextPayout({ next }: { next: components["schemas"]["CompanyEarnings"] }) {
   const { t } = useTranslation();
-  const { day } = useDates();
+  const { day, dayOf } = useDates();
   const money = useMoney();
   return (
     <Panel title={t("earnNext", { day: day(next.nextPayoutOn) })}>
       <p className="text-3xl font-bold">{money(next.nextAmount)}</p>
+      {next.heldSince && <p className="font-semibold text-orange-text">{t("payHeldNote", { day: dayOf(next.heldSince) })}</p>}
       {next.broughtForward !== 0 && (
         <p>
           {t("earnBefore")}: {money(next.broughtForward)}

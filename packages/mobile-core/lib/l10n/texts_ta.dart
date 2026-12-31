@@ -1457,6 +1457,14 @@ class TextsTa extends Texts {
   String get payReturned => 'வங்கி திருப்பி அனுப்பியது';
 
   @override
+  String get payOnHold => 'நிறுத்தி வைக்கப்பட்டுள்ளது';
+
+  @override
+  String payHeldNote(String day) {
+    return 'உங்கள் பணப்பரிமாற்றங்கள் $day முதல் நிறுத்தி வைக்கப்பட்டுள்ளன. முதலில் ஒன்றைச் சரிபார்க்கிறோம், பின்னர் உங்களைத் தொடர்புகொள்வோம். உங்கள் வருமானம் பாதுகாப்பாக உள்ளது.';
+  }
+
+  @override
   String get payNextTime => 'அடுத்த கொடுப்பனவிற்குச் செல்கிறது';
 
   @override
@@ -4200,6 +4208,11 @@ class TextsTa extends Texts {
   }
 
   @override
+  String rideOwnerPhoto(String name) {
+    return '$name அவர்களின் படம்';
+  }
+
+  @override
   String get rideInCar => 'காரில்';
 
   @override
@@ -4714,4 +4727,32 @@ class TextsTa extends Texts {
 
   @override
   String get rideOffSalePill => 'விற்பனையில் இல்லை';
+
+  @override
+  String get msgOwner => 'உரிமையாளரைத் தொடர்புகொள்ளவும்';
+
+  @override
+  String get msgPassenger => 'பயணியைத் தொடர்புகொள்ளவும்';
+
+  @override
+  String msgCall(String phone) {
+    return '$phone ஐ அழைக்கவும்';
+  }
+
+  @override
+  String get msgHelp =>
+      'முன்பதிவு செய்த பிறகும் பயணம் முடியும் வரையும் மட்டுமே ஒருவர் மற்றவரின் தொலைபேசி எண்ணைப் பார்க்க முடியும்.';
+
+  @override
+  String get msgNone => 'இன்னும் செய்திகள் இல்லை';
+
+  @override
+  String get msgText => 'செய்தி';
+
+  @override
+  String get errorMsgClosed => 'இனி நீங்கள் ஒருவருக்கொருவர் எழுத முடியாது.';
+
+  @override
+  String get errorMsgMany =>
+      'நீங்கள் மிக அதிகமான செய்திகளை எழுதியுள்ளீர்கள். தயவுசெய்து அழைக்கவும்.';
 }

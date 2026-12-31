@@ -167,6 +167,7 @@
   "rideClosedHelp": "You cannot book a car yet.",
   "rideVanInstead": "Book a van seat instead",
   "rideSeatsLeft": "{free} of {count} seats left",
+  "rideOwnerPhoto": "Photo of {name}",
   "rideInCar": "In the car",
   "rideSince": "Shares since {date}",
   "rideCheckedByUs": "Checked by us",
@@ -310,5 +311,13 @@
   "profileBack": "Back to the car",
   "rideOffSale": "We took this trip off sale. Passengers who have booked keep their seats.",
   "rideStopped": "We cancelled this trip. Passengers get everything back.",
-  "rideOffSalePill": "Off sale"
+  "rideOffSalePill": "Off sale",
+  "msgOwner": "Contact the owner",
+  "msgPassenger": "Contact the passenger",
+  "msgCall": "Call {phone}",
+  "msgHelp": "You see each other's phone number only after booking, and only until the trip is finished.",
+  "msgNone": "No messages yet",
+  "msgText": "Message",
+  "errorMsgClosed": "You cannot write to each other any more.",
+  "errorMsgMany": "You have written very many messages. Please call."
 }

@@ -197,5 +197,6 @@ Pill _state(Texts texts, Payout payout) => switch (payout.state) {
   PayoutState.sent => Pill(texts.paySent, AppColors.blue),
   PayoutState.paid => Pill(texts.payDone, AppColors.greenText),
   PayoutState.returned => Pill(texts.payReturned, AppColors.danger),
+  PayoutState.onHold => Pill(texts.payOnHold, AppColors.orangeText),
   PayoutState.nextTime => Pill(payout.amount == 0 ? texts.payNothing : texts.payNextTime, AppColors.muted),
 };

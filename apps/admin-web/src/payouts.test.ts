@@ -12,6 +12,6 @@ it("reads amounts in whole cents", () => {
 
 it("asks the admin only about payouts that need somebody", () => {
   const open = (state: components["schemas"]["Payout"]["state"]) => isOpen({ payout: { state } } as components["schemas"]["AdminPayout"]);
-  expect((["TO_APPROVE", "NO_ACCOUNT", "SENT", "RETURNED"] as const).every(open)).toBe(true);
+  expect((["TO_APPROVE", "NO_ACCOUNT", "SENT", "RETURNED", "ON_HOLD"] as const).every(open)).toBe(true);
   expect((["READY", "PAID", "NEXT_TIME"] as const).some(open)).toBe(false);
 });

@@ -20,6 +20,11 @@ export function TrackCarPage() {
       <h1 className="text-3xl font-bold">{t(data.now.state === "ON_THE_ROAD" ? "rideTrackTitle" : "rideTrackShow")}</h1>
       <LiveCar trip={data} note={t("rideTrackOnly")} />
       {data.now.state !== "ENDED" && <Share booking={`car ${id}`} help={t("rideShareHelp")} calls={carShare(id)} />}
+      {data.now.state !== "ENDED" && (
+        <Button variant="outline" asChild>
+          <Link to={`/car-bookings/${id}/messages`}>{t("msgOwner")}</Link>
+        </Button>
+      )}
       <Button variant="outline" asChild>
         <Link to={`/car-bookings/${id}/safety`}>{t("safeTitle")}</Link>
       </Button>

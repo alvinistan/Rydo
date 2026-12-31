@@ -28,6 +28,7 @@ class AccessTest extends TravelSteps {
     /** What anybody may use. A new address here is a decision. */
     private static final List<String> OPEN = List.of(
             "GET /api/v1/car-sharing/status", "GET /api/v1/car-sharing/trips", "GET /api/v1/car-sharing/trips/{id}", "GET /api/v1/car-sharing/trips/{id}/owner",
+            "GET /api/v1/car-sharing/trips/{id}/photos/{view}",
             "GET /api/v1/config", "GET /api/v1/places", "GET /api/v1/places/nearby", "GET /api/v1/places/{id}", "GET /api/v1/routes/travel", "GET /api/v1/trips/search",
             "GET /api/v1/trips/{id}/offer", "GET /api/v1/trips/{id}/reviews", "POST /api/v1/auth/login", "POST /api/v1/auth/logout", "POST /api/v1/auth/otp/request",
             "POST /api/v1/auth/otp/verify", "POST /api/v1/auth/refresh", "POST /api/v1/car-sharing/shared-trip", "POST /api/v1/payments/webhooks/{provider}",

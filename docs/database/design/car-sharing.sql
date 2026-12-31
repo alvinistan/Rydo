@@ -289,6 +289,7 @@ CREATE TABLE cs_trip_stops (
   UNIQUE (trip_id, stop_no), UNIQUE (id, trip_id)
 );
 CREATE INDEX cs_trip_stops_geo_idx ON cs_trip_stops USING gist (geo);
+CREATE INDEX cs_trip_stops_pickup_idx ON cs_trip_stops (location_id, planned_at) WHERE allows_pickup;
 COMMENT ON TABLE cs_trip_stops IS 'Pickup, drop-off and passing points in driving order. A point that allows neither is only on the way.';
 
 CREATE FUNCTION cs_check_trip() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -416,6 +417,7 @@ CREATE TABLE cs_offers (
   CHECK (status = 'NEW' OR (seat_price IS NOT NULL AND valid_until IS NOT NULL))
 );
 CREATE INDEX cs_offers_passenger_idx ON cs_offers (passenger_id, created_at DESC);
+CREATE INDEX cs_offers_trip_idx ON cs_offers (trip_id);
 CREATE INDEX cs_offers_expiry_idx ON cs_offers (valid_until) WHERE status IN ('SENT','COUNTERED','ACCEPTED');
 CREATE UNIQUE INDEX one_open_offer ON cs_offers (trip_id, passenger_id) WHERE status IN ('NEW','SENT','COUNTERED','ACCEPTED');
 COMMENT ON TABLE cs_offers IS 'One negotiation between a passenger and an owner. It holds no seats. Only cs_offer_steps changes it.';
@@ -717,6 +719,7 @@ CREATE TABLE cs_money_lines (
 );
 CREATE UNIQUE INDEX cs_one_commission_per_booking ON cs_money_lines (booking_id) WHERE entry = 'BOOKING';
 CREATE INDEX cs_money_lines_owner_idx ON cs_money_lines (owner_id);
+CREATE INDEX cs_money_lines_booking_idx ON cs_money_lines (booking_id);
 COMMENT ON COLUMN cs_money_lines.fee_amount IS 'The part of customer_amount that is the service fee. It belongs to the platform.';
 COMMENT ON TABLE cs_money_lines IS 'What each booking brings to the owner and the platform. Kept apart from the commissions of the van services. Append-only.';
 
@@ -998,6 +1001,31 @@ BEGIN
   END LOOP;
 END $$;
 CREATE TRIGGER append_only_truncate BEFORE TRUNCATE ON cs_money_lines EXECUTE FUNCTION forbid_change();
+
+-- "Contact the owner": the two people of a paid booking write to each other until the trip is over.
+CREATE TABLE cs_messages (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  booking_id uuid NOT NULL REFERENCES cs_bookings,
+  sender_id uuid NOT NULL REFERENCES users,
+  text text NOT NULL CHECK (length(btrim(text)) > 0 AND length(text) <= 500),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX cs_messages_booking_idx ON cs_messages (booking_id, id);
+CREATE INDEX cs_messages_sender_idx ON cs_messages (sender_id);
+COMMENT ON TABLE cs_messages IS 'Messages between the passenger and the owner of one paid booking. Append-only.';
+
+CREATE FUNCTION cs_check_message() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM cs_bookings b JOIN cs_trips t ON t.id = b.trip_id JOIN owners o ON o.id = t.owner_id
+      WHERE b.id = NEW.booking_id AND b.status = 'CONFIRMED' AND t.status IN ('PUBLISHED','IN_PROGRESS')
+        AND NEW.sender_id IN (b.passenger_id, o.user_id) AND NOT cs_blocked(b.passenger_id, o.user_id)) THEN
+    RAISE EXCEPTION 'only the two people of a paid booking write to each other, until the trip is over' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER cs_message_allowed BEFORE INSERT ON cs_messages FOR EACH ROW EXECUTE FUNCTION cs_check_message();
+CREATE TRIGGER append_only BEFORE UPDATE OR DELETE ON cs_messages FOR EACH ROW EXECUTE FUNCTION forbid_change();
+CREATE TRIGGER append_only_truncate BEFORE TRUNCATE ON cs_messages EXECUTE FUNCTION forbid_change();
 
 -- Trips that the team has taken off sale or cancelled, with the reason that the owner reads.
 CREATE TABLE cs_withdrawn_trips (

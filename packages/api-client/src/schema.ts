@@ -482,6 +482,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/car-sharing/owners/{id}/payout-holds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** When and why the payouts of a car owner were on hold, the newest first */
+        get: operations["listCarPayoutHolds"];
+        put?: never;
+        /** Send no money to a car owner while a report is looked at */
+        post: operations["holdCarPayouts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/owners/{id}/payout-holds/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Let the payouts of a car owner go on */
+        post: operations["releaseCarPayouts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/car-sharing/reviews": {
         parameters: {
             query?: never;
@@ -2008,6 +2043,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/car-sharing/bookings/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How to reach the other person of a paid booking. For both of them */
+        get: operations["getCarMessages"];
+        put?: never;
+        /** Write to the other person, until the trip is over */
+        post: operations["sendCarMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/bookings/{id}/photos/{photo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The front of the car or the face of the owner, for the passenger until the trip is over */
+        get: operations["openCarBookingPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/car-sharing/bookings/{id}/refunds": {
         parameters: {
             query?: never;
@@ -2826,6 +2896,40 @@ export interface paths {
         };
         /** The owner of a trip on sale, with the reviews of passengers */
         get: operations["getCarOwnerProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/trips/{id}/owner-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The face of the owner of a trip on sale. For people who are logged in */
+        get: operations["openCarOwnerPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/trips/{id}/photos/{view}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A photo of the car of a trip on sale, without the number plate */
+        get: operations["openCarPhoto"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4660,6 +4764,8 @@ export interface components {
             companyId: string;
             /** Format: uuid */
             fileId?: string;
+            /** @description Why an admin holds the payouts of this owner. Never shown to the owner */
+            heldBecause?: string;
             payout: components["schemas"]["Payout"];
             /** @description Why the bank sent the money back */
             returnedBecause?: string;
@@ -5246,6 +5352,33 @@ export interface components {
             /** Format: uuid */
             vehicleId: string;
             wishes: ("NO_SMOKING" | "PETS_WELCOME" | "QUIET" | "WOMEN_ONLY")[];
+        };
+        CarMessage: {
+            /** Format: date-time */
+            at: string;
+            /** Format: int64 */
+            id: number;
+            /** @description Written by whoever is asking */
+            mine: boolean;
+            text: string;
+        };
+        CarMessageInput: {
+            text: string;
+        };
+        /** @description What the passenger and the owner of one booking wrote to each other */
+        CarMessages: {
+            booking: string;
+            /** Format: uuid */
+            bookingId: string;
+            messages: components["schemas"]["CarMessage"][];
+            /** @description The name of the other person */
+            name: string;
+            /** @description False when nobody can write any more */
+            open: boolean;
+            /** @description Of the other person. Empty when the trip is over */
+            phone?: string;
+            /** Format: uuid */
+            tripId: string;
         };
         CarOffer: {
             airConditioned: boolean;
@@ -5999,6 +6132,11 @@ export interface components {
             /** @description Empty while no bank account is approved */
             bank?: string;
             broughtForward: number;
+            /**
+             * Format: date-time
+             * @description No money is sent since then, because an admin looks at something first. Usually empty
+             */
+            heldSince?: string;
             /** @description What the next payout would be now */
             nextAmount: number;
             /** Format: date */
@@ -6867,7 +7005,7 @@ export interface components {
         /** @enum {string} */
         NotificationAudience: "PASSENGER" | "COMPANY" | "DRIVER" | "CAR_OWNER";
         /** @enum {string} */
-        NotificationLink: "BOOKING" | "HIRE_REQUEST" | "CAR_BOOKINGS" | "CAR_OFFERS" | "CAR_TRIPS" | "CAR_REVIEWS" | "CAR_REGISTRATION" | "TRIP" | "HIRE_LEADS" | "EARNINGS" | "COMPANY" | "BANK_ACCOUNT" | "DRIVER" | "VEHICLE" | "DRIVER_TRIP" | "DRIVER_PAPERS" | "HELP";
+        NotificationLink: "BOOKING" | "HIRE_REQUEST" | "CAR_BOOKINGS" | "CAR_OFFERS" | "CAR_TRIPS" | "CAR_REVIEWS" | "CAR_MESSAGES" | "CAR_REGISTRATION" | "TRIP" | "HIRE_LEADS" | "EARNINGS" | "COMPANY" | "BANK_ACCOUNT" | "DRIVER" | "VEHICLE" | "DRIVER_TRIP" | "DRIVER_PAPERS" | "HELP";
         NotificationsReadInput: {
             audiences: components["schemas"]["NotificationAudience"][];
             /**
@@ -6971,10 +7109,10 @@ export interface components {
              */
             service: "VAN" | "CAR_SHARING";
             /**
-             * @description NEXT_TIME: too small or less than nothing, so it moves to the next statement. NO_ACCOUNT: waits for an approved bank account
+             * @description NEXT_TIME: too small or less than nothing, so it moves to the next statement. NO_ACCOUNT: waits for an approved bank account. ON_HOLD: an admin looks at something first
              * @enum {string}
              */
-            state: "TO_APPROVE" | "NO_ACCOUNT" | "READY" | "SENT" | "PAID" | "RETURNED" | "NEXT_TIME";
+            state: "TO_APPROVE" | "NO_ACCOUNT" | "READY" | "SENT" | "PAID" | "RETURNED" | "NEXT_TIME" | "ON_HOLD";
         };
         PayoutBoard: {
             files: components["schemas"]["PayoutFile"][];
@@ -7001,6 +7139,24 @@ export interface components {
             total: number;
             /** Format: int32 */
             transfers: number;
+        };
+        PayoutHold: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            placedAt: string;
+            placedBy: string;
+            reason: string;
+            /**
+             * Format: date-time
+             * @description Empty while it lasts
+             */
+            releasedAt?: string;
+            releasedBy?: string;
+        };
+        PayoutHoldInput: {
+            /** @description Only admins read it */
+            reason: string;
         };
         PayoutReturn: {
             reason: string;
@@ -8762,6 +8918,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CarOwnerCheck"];
+                };
+            };
+        };
+    };
+    listCarPayoutHolds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutHold"][];
+                };
+            };
+        };
+    };
+    holdCarPayouts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayoutHoldInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutHold"][];
+                };
+            };
+        };
+    };
+    releaseCarPayouts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutHold"][];
                 };
             };
         };
@@ -11065,6 +11291,77 @@ export interface operations {
             };
         };
     };
+    getCarMessages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarMessages"];
+                };
+            };
+        };
+    };
+    sendCarMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarMessageInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarMessages"];
+                };
+            };
+        };
+    };
+    openCarBookingPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                photo: "CAR" | "OWNER";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
     listCarBookingRefunds: {
         parameters: {
             query?: never;
@@ -12381,6 +12678,51 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CarOwnerProfile"];
+                };
+            };
+        };
+    };
+    openCarOwnerPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    openCarPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                view: "LEFT" | "RIGHT" | "INSIDE_FRONT" | "INSIDE_SEATS";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
                 };
             };
         };

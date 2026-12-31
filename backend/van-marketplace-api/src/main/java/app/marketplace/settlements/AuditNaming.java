@@ -16,6 +16,11 @@ class AuditNaming {
     }
 
     @Bean
+    AuditNames payoutHoldAuditNames(JdbcClient jdbc) {
+        return new AuditNames(jdbc, Set.of("PAYOUT_HOLD"), "payout_holds r JOIN owners o ON o.id = r.owner_id", "o.display_name", "o.display_name ILIKE :text");
+    }
+
+    @Bean
     AuditNames payoutAuditNames(JdbcClient jdbc) {
         return new AuditNames(jdbc, Set.of("PAYOUT"), "payouts r", "r.reference", "r.reference ILIKE :text");
     }

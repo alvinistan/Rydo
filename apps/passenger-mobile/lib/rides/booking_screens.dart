@@ -12,6 +12,7 @@ import '../seats/refund_screens.dart' show Refunds;
 import '../seats/search.dart' show address;
 import 'data.dart';
 import 'parts.dart';
+import 'photos.dart';
 import 'price_screens.dart' show PriceOfferScreen;
 import 'refund_screens.dart' show CarCancelledScreen;
 import 'words.dart';
@@ -515,8 +516,16 @@ class CarBookedScreen extends StatelessWidget {
         Panel(
           children: [
             carRoute(booking),
+            if (booking.ownerPhone != null) BookedCarPhoto(booking.id, booking.car),
             Text(booking.car, style: const TextStyle(fontWeight: FontWeight.w600)),
-            if (booking.registrationNumber case final plate?) Text(texts.rideBookedCar(plate, booking.owner)),
+            if (booking.registrationNumber case final plate?)
+              Row(
+                spacing: 12,
+                children: [
+                  if (booking.ownerPhone != null) OwnerFace.ofBooking(booking.id, booking.owner),
+                  Expanded(child: Text(texts.rideBookedCar(plate, booking.owner))),
+                ],
+              ),
             if (booking.ownerPhone case final phone?) SelectableText(texts.rideCallOwner(phone)),
             for (final person in booking.passengers) Line(texts.seatOne(person.seat), person.fullName),
             Line(texts.payTotal, Format.of(context).money(booking.total), big: true),
@@ -529,6 +538,8 @@ class CarBookedScreen extends StatelessWidget {
             icon: const Icon(Icons.location_on_outlined),
             label: Text(texts.rideTrackShow, textAlign: TextAlign.center),
           ),
+        if (booking.status == CarBookingStatus.confirmed)
+          OutlinedButton(onPressed: () => context.push('/car-bookings/${booking.id}/messages'), child: Text(texts.msgOwner, textAlign: TextAlign.center)),
         if (booking.status == CarBookingStatus.completed)
           FilledButton(
             onPressed: () => context.push('/car-bookings/${booking.id}/rate'),

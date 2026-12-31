@@ -13,6 +13,7 @@ import app.marketplace.bookings.BookingNews;
 import app.marketplace.carsharing.CarBookingCancelled;
 import app.marketplace.carsharing.CarBookingConfirmed;
 import app.marketplace.carsharing.CarOfferMoved;
+import app.marketplace.carsharing.CarMessageSent;
 import app.marketplace.carsharing.CarReviewed;
 import app.marketplace.carsharing.CarTripMoved;
 import app.marketplace.carsharing.CarTripWithdrawn;
@@ -33,6 +34,7 @@ import app.marketplace.privatehire.HireAsked;
 import app.marketplace.privatehire.HirePriced;
 import app.marketplace.refunds.ComplaintRefunded;
 import app.marketplace.refunds.RefundPaid;
+import app.marketplace.settlements.PayoutHeld;
 import app.marketplace.settlements.PayoutPaid;
 import app.marketplace.support.CompanyAsked;
 import app.marketplace.support.DriverNeedsHelp;
@@ -226,6 +228,13 @@ class Announcements {
         }
     }
 
+    /** The owner is not told the reason, because it may lead to the person who reported something. */
+    @EventListener
+    void on(PayoutHeld event) {
+        owners.find(event.ownerId()).ifPresent(owner -> person(
+                owner.userId(), CAR_OWNER, event.released() ? "PAYOUT_GOES_ON" : "PAYOUT_ON_HOLD", Link.EARNINGS, null, false, language -> new Object[] {}));
+    }
+
     // ---- papers
 
     @EventListener
@@ -329,6 +338,12 @@ class Announcements {
     void on(CarTripWithdrawn event) {
         person(event.ownerUserId(), CAR_OWNER, "OWN_CAR_TRIP_" + event.decision(), Link.CAR_TRIPS, null, true,
                 language -> new Object[] {event.route(language), at(event.departsAt()), event.reason()});
+    }
+
+    @EventListener
+    void on(CarMessageSent event) {
+        person(event.receiverUserId(), event.toOwner() ? CAR_OWNER : PASSENGER, "CAR_MESSAGE", Link.CAR_MESSAGES, event.bookingId(), false,
+                language -> new Object[] {event.from(), event.text()});
     }
 
     @EventListener

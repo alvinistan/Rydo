@@ -18,6 +18,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.scheduling.config.ScheduledTaskHolder;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /** Car owners are paid like the companies, but apart from them. */
 @TestPropertySource(properties = "PAYOUT_HOUR=0")
@@ -136,7 +137,66 @@ class CarPayoutsTest extends CarBookingSteps {
                 """).params(admin.id(), payout).update()).isInstanceOf(DataAccessException.class);
     }
 
+    @Test
+    void aHoldKeepsTheMoneyUntilAnAdminReleasesIt() throws Exception {
+        var payout = readyPayout();
+        as(admin, hold("  ")).andExpect(status().isBadRequest());
+        as(admin, hold("Safety report CS-1")).andExpect(status().isCreated()).andExpect(jsonPath("$[0].reason").value("Safety report CS-1"))
+                .andExpect(jsonPath("$[0].placedBy").exists()).andExpect(jsonPath("$[0].releasedAt").doesNotExist());
+        as(admin, hold("Again")).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("PAYOUT_HELD_ALREADY"));
+
+        // The owner knows that it waits, and not why.
+        var seen = payouts().andExpect(jsonPath("$.payouts[0].state").value("ON_HOLD")).andExpect(jsonPath("$.heldSince").exists()).andReturn().getResponse().getContentAsString();
+        assertThat(seen).doesNotContain("CS-1");
+        assertThat(told(owner, "CAR_OWNER")).endsWith("PAYOUT_ON_HOLD");
+        as(admin, get("/api/v1/admin/payouts?service=CAR_SHARING")).andExpect(jsonPath("$.payouts[?(@.payout.id == '%s')].heldBecause".formatted(payout)).value("Safety report CS-1"));
+
+        payRun();
+        as(admin, post("/api/v1/admin/payout-files?service=CAR_SHARING")).andExpect(jsonPath("$.code").value("NOTHING_TO_SEND"));
+        assertThatThrownBy(() -> jdbc.sql("UPDATE payouts SET status = 'SENT' WHERE settlement_id = ?::uuid").param(payout).update())
+                .isInstanceOf(DataAccessException.class).hasMessageContaining("on hold");
+
+        as(admin, post(holds() + "/release")).andExpect(status().isOk()).andExpect(jsonPath("$[0].releasedBy").exists());
+        as(admin, post(holds() + "/release")).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("PAYOUT_NOT_HELD"));
+        payouts().andExpect(jsonPath("$.payouts[0].state").value("READY")).andExpect(jsonPath("$.heldSince").doesNotExist());
+        assertThat(told(owner, "CAR_OWNER")).endsWith("PAYOUT_GOES_ON");
+        as(admin, post("/api/v1/admin/payout-files?service=CAR_SHARING")).andExpect(status().isCreated()).andExpect(jsonPath("$.transfers").value(1));
+        as(admin, get(holds())).andExpect(jsonPath("$", hasSize(1)));
+    }
+
+    @Test
+    void aHoldFromBeforeThePayoutDayStopsItToo() throws Exception {
+        paidEveryDay(true);
+        var id = paid(passenger, 1);
+        as(admin, hold("Safety report")).andExpect(status().isCreated());
+        drive();
+        deposit(id);
+        payRun();
+        payouts().andExpect(jsonPath("$.payouts[0].state").value("ON_HOLD"));
+        assertThat(jdbc.sql("SELECT count(*) FROM payouts WHERE settlement_id = ?::uuid").param(payout()).query(Integer.class).single()).isZero();
+        as(admin, post(holds() + "/release")).andExpect(status().isOk());
+        payouts().andExpect(jsonPath("$.payouts[0].state").value("READY"));
+    }
+
+    @Test
+    void onlyAdminsHoldPayouts() throws Exception {
+        for (var person : List.of(owner, passenger)) {
+            as(person, hold("I want it")).andExpect(status().isForbidden());
+            as(person, get(holds())).andExpect(status().isForbidden());
+            as(person, post(holds() + "/release")).andExpect(status().isForbidden());
+        }
+        as(admin, post("/api/v1/admin/car-sharing/owners/" + UUID.randomUUID() + "/payout-holds").content("{\"reason\": \"Nobody\"}")).andExpect(status().isNotFound());
+    }
+
     // ---- steps
+
+    private String holds() {
+        return "/api/v1/admin/car-sharing/owners/" + company() + "/payout-holds";
+    }
+
+    private MockHttpServletRequestBuilder hold(String reason) {
+        return post(holds()).content("{\"reason\": \"%s\"}".formatted(reason));
+    }
 
     private String readyPayout() throws Exception {
         paidEveryDay(true);

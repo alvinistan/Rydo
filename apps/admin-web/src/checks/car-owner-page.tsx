@@ -1,6 +1,7 @@
 import { api, Waiting } from "@marketplace/web-core";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
+import { PayoutHold } from "../car-sharing/payout-hold";
 import { type CarOwnerCheck, useCheck, useDecide } from "./api";
 import { CheckHeader, type Decided, DecisionPanel, History, possible } from "./decision";
 import { PartsPanel } from "./parts-panel";
@@ -42,6 +43,7 @@ function Check({ owner }: { owner: CarOwnerCheck }) {
         </div>
         <div className="flex min-w-0 flex-col gap-5">
           <DecisionPanel key={owner.status} options={possible(owner.status)} error={decide.error} busy={decide.isPending} onDecide={(d) => decide.mutate(d)} />
+          <PayoutHold ownerId={owner.id} />
           <History entries={owner.history} />
         </div>
       </div>

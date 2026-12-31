@@ -1441,6 +1441,14 @@ class TextsEn extends Texts {
   String get payReturned => 'Returned by the bank';
 
   @override
+  String get payOnHold => 'On hold';
+
+  @override
+  String payHeldNote(String day) {
+    return 'Your payouts are on hold since $day. We are checking something first and will contact you. Your earnings are safe.';
+  }
+
+  @override
   String get payNextTime => 'Moves to the next payout';
 
   @override
@@ -4150,6 +4158,11 @@ class TextsEn extends Texts {
   }
 
   @override
+  String rideOwnerPhoto(String name) {
+    return 'Photo of $name';
+  }
+
+  @override
   String get rideInCar => 'In the car';
 
   @override
@@ -4659,4 +4672,32 @@ class TextsEn extends Texts {
 
   @override
   String get rideOffSalePill => 'Off sale';
+
+  @override
+  String get msgOwner => 'Contact the owner';
+
+  @override
+  String get msgPassenger => 'Contact the passenger';
+
+  @override
+  String msgCall(String phone) {
+    return 'Call $phone';
+  }
+
+  @override
+  String get msgHelp =>
+      'You see each other\'s phone number only after booking, and only until the trip is finished.';
+
+  @override
+  String get msgNone => 'No messages yet';
+
+  @override
+  String get msgText => 'Message';
+
+  @override
+  String get errorMsgClosed => 'You cannot write to each other any more.';
+
+  @override
+  String get errorMsgMany =>
+      'You have written very many messages. Please call.';
 }

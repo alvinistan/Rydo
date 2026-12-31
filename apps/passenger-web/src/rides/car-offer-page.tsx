@@ -6,6 +6,7 @@ import { RouteLine } from "../route-line";
 import { readSearch, writeSearch } from "../search";
 import { Closed } from "./cars-page";
 import { isAgreed, usePriceOffer } from "./offers";
+import { CarPhotos, OwnerFace } from "./photos";
 import { useLuggage } from "./ride-page";
 import { carName, type OfferDetail, wishes } from "./rides";
 import { RatingText } from "./reviews";
@@ -48,6 +49,7 @@ function Details({ detail }: { detail: OfferDetail }) {
         </Link>
       )}
       <h1 className="text-2xl font-bold">{carName(offer)}</h1>
+      <CarPhotos trip={offer.id} car={carName(offer)} />
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-5">
           <Panel title={t("tripDetailsTitle")}>
@@ -88,7 +90,10 @@ function Details({ detail }: { detail: OfferDetail }) {
           </Panel>
           <SeatPicker detail={detail} on={on.id} off={off.id} agreed={agreed} />
           <Panel title={t("shareCarOwner")}>
-            <p className="font-semibold">{offer.owner}</p>
+            <p className="flex items-center gap-4 font-semibold">
+              <OwnerFace name={offer.owner} trip={offer.id} />
+              {offer.owner}
+            </p>
             <p>
               <RatingText rating={offer.rating} />
             </p>
