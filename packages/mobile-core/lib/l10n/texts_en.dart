@@ -3780,4 +3780,58 @@ class TextsEn extends Texts {
   @override
   String get rideEarnPayoutsLater =>
       'Payouts to your bank are not open yet. Your earnings are written down here until then.';
+
+  @override
+  String get rideRun => 'Your trip';
+
+  @override
+  String get rideRunHelp =>
+      'Mark who gets on. Then start the trip. You are paid only for a trip that you have finished.';
+
+  @override
+  String get rideBoard => 'Has got on';
+
+  @override
+  String rideBoardWho(String name) {
+    return '$name has got on';
+  }
+
+  @override
+  String get rideOnBoard => 'In the car';
+
+  @override
+  String get rideTravelled => 'Travelled';
+
+  @override
+  String get rideAbsent => 'Did not come';
+
+  @override
+  String get rideAbsentAsk => 'Who did not come?';
+
+  @override
+  String get rideAbsentHelp =>
+      'Mark nobody if everybody came. Whoever did not come gets no money back.';
+
+  @override
+  String get rideStartSure =>
+      'Start the trip now? Nobody can book or cancel after that.';
+
+  @override
+  String get rideDone => 'Trip finished';
+
+  @override
+  String get rideToFinish => 'Please finish this trip';
+
+  @override
+  String get errorTicketUsed => 'This ticket has already been checked.';
+
+  @override
+  String get errorTicketWrong => 'This is not a ticket for this trip.';
+
+  @override
+  String get errorTicketCancelled => 'This booking was cancelled.';
+
+  @override
+  String get errorBoarding =>
+      'Tickets can be checked from one hour before departure until the trip is finished.';
 }

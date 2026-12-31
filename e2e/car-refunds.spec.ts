@@ -1,40 +1,16 @@
 import { expect, type Page, test } from "@playwright/test";
 import { loginAsAdmin, loginWithSms } from "./people";
-import { close, day, open, place, readyCar } from "./ready-car";
+import { buy, publishTrip } from "./car-trip";
+import { close } from "./ready-car";
 import { expectToFitAPhone } from "./registration";
 
 const SITE = "http://localhost:5173";
 
 test.afterEach(close);
 
-async function buy(page: Page, trip: string | undefined) {
-  await page.goto(`${SITE}/cars/${trip}`);
-  await page.getByRole("button", { name: ", Free" }).first().click();
-  await page.getByRole("link", { name: "Book these seats" }).click();
-  await page.getByLabel("Full name").fill("Priya Selvan");
-  await page.getByRole("button", { name: "Continue to payment" }).click();
-  await page.getByRole("button", { name: "Pay LKR 4,500" }).click();
-  await page.getByRole("button", { name: "Payment works" }).click();
-  await expect(page.getByRole("heading", { name: "Your ticket" })).toBeVisible();
-  return new URL(page.url()).pathname;
-}
-
 test("paid seats in a shared car are given up by the passenger and by the owner", async ({ page: owner, browser }) => {
   test.setTimeout(90_000);
-  const plate = readyCar(await loginWithSms(owner, SITE));
-  open();
-  await owner.goto(`${SITE}/share-your-car/trips/new`);
-  await place(owner, "From", "Colombo");
-  await place(owner, "To", "Jaffna");
-  await owner.getByLabel("Date", { exact: true }).fill(day(7));
-  await owner.getByLabel("Leaves at", { exact: true }).fill("07:00");
-  await owner.getByRole("radio", { name: plate }).check();
-  await owner.getByLabel("Seats you offer").fill("3");
-  await owner.getByLabel("Price for a seat, LKR").fill("4500");
-  await owner.getByRole("button", { name: "Publish trip" }).click();
-  await expect(owner.getByText("0 of 3 seats booked")).toBeVisible();
-  const ride = new URL(owner.url()).pathname;
-  const trip = ride.split("/").at(-1);
+  const { ride, trip } = await publishTrip(owner);
 
   // The passenger sees what comes back before cancelling
   const guest = await (await browser.newContext()).newPage();

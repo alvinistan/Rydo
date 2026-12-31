@@ -1925,6 +1925,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/car-sharing/owner/trips/{id}/bookings/{booking}/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The passengers of this booking have got on, without scanning their ticket */
+        post: operations["boardCarPassengers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/car-sharing/owner/trips/{id}/cancel": {
         parameters: {
             query?: never;
@@ -1936,6 +1953,23 @@ export interface paths {
         put?: never;
         /** Cancel a trip, or skip a day of a weekly trip. Passengers get everything back */
         post: operations["cancelCarTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/trips/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish the trip and say who did not come */
+        post: operations["completeCarTrip"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2004,6 +2038,40 @@ export interface paths {
         /** Offer more or fewer seats */
         put: operations["changeCarTripSeats"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/trips/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start the trip, from one hour before departure. Ends booking and cancelling */
+        post: operations["startCarTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/trips/{id}/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check a scanned ticket. Its passengers have got on. From one hour before departure */
+        post: operations["checkCarTicket"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4190,6 +4258,9 @@ export interface components {
             /** @enum {string} */
             status: "ISSUED" | "BOARDED" | "CANCELLED";
         };
+        CarTicketCheck: {
+            code: string;
+        };
         CarTrip: {
             /** Format: date-time */
             arrivesAt: string;
@@ -4203,6 +4274,8 @@ export interface components {
              */
             bookedSeats: number;
             commissionPercent: number;
+            /** Format: date-time */
+            completedAt?: string;
             /** Format: date-time */
             departsAt: string;
             /** Format: int32 */
@@ -4244,6 +4317,13 @@ export interface components {
              * @description Seats on offer
              */
             seats: number;
+            /** Format: date-time */
+            startedAt?: string;
+            /**
+             * Format: date-time
+             * @description The owner can start it from this moment
+             */
+            startsFrom: string;
             /** @enum {string} */
             status: "DRAFT" | "PUBLISHED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
             /** @description With the start and the end */
@@ -4287,6 +4367,9 @@ export interface components {
             /** Format: uuid */
             tripId: string;
         };
+        CarTripEnd: {
+            absent: string[];
+        };
         CarTripInput: {
             /** Format: date-time */
             departsAt: string;
@@ -4294,11 +4377,15 @@ export interface components {
         };
         CarTripPassenger: {
             booking: string;
+            /** Format: uuid */
+            bookingId: string;
             dropoff: components["schemas"]["CarBookingStop"];
             fullName: string;
             /** @description Until the trip is over */
             phone?: string;
             pickup: components["schemas"]["CarBookingStop"];
+            /** @enum {string} */
+            presence: "EXPECTED" | "ON_BOARD" | "TRAVELLED" | "ABSENT";
             seat: string;
             seatPrice: number;
         };
@@ -9060,6 +9147,29 @@ export interface operations {
             };
         };
     };
+    boardCarPassengers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                booking: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTripPassenger"][];
+                };
+            };
+        };
+    };
     cancelCarTrip: {
         parameters: {
             query?: never;
@@ -9072,6 +9182,32 @@ export interface operations {
         requestBody?: {
             content: {
                 "application/json": components["schemas"]["CarTripCancellation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTrip"];
+                };
+            };
+        };
+    };
+    completeCarTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarTripEnd"];
             };
         };
         responses: {
@@ -9178,6 +9314,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CarTrip"];
+                };
+            };
+        };
+    };
+    startCarTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTrip"];
+                };
+            };
+        };
+    };
+    checkCarTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarTicketCheck"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTripPassenger"][];
                 };
             };
         };

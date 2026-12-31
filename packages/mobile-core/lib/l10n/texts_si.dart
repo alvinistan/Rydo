@@ -3747,4 +3747,58 @@ class TextsSi extends Texts {
   @override
   String get rideEarnPayoutsLater =>
       'ඔබේ බැංකුවට ගෙවීම තවම ආරම්භ වී නැත. එතෙක් ඔබේ ආදායම මෙහි සටහන් වේ.';
+
+  @override
+  String get rideRun => 'ඔබේ ගමන';
+
+  @override
+  String get rideRunHelp =>
+      'නගින අය සලකුණු කරන්න. ඉන්පසු ගමන අරඹන්න. ඔබ අවසන් කළ ගමනකට පමණක් මුදල් ලැබේ.';
+
+  @override
+  String get rideBoard => 'නැග්ගා';
+
+  @override
+  String rideBoardWho(String name) {
+    return '$name නැග්ගා';
+  }
+
+  @override
+  String get rideOnBoard => 'කාරයේ සිටී';
+
+  @override
+  String get rideTravelled => 'ගමන් කළා';
+
+  @override
+  String get rideAbsent => 'ආවේ නැත';
+
+  @override
+  String get rideAbsentAsk => 'කවුද ආවේ නැත්තේ?';
+
+  @override
+  String get rideAbsentHelp =>
+      'සියලු දෙනා ආවා නම් කිසිවෙක් සලකුණු නොකරන්න. නොආ අයට මුදල් ආපසු නොලැබේ.';
+
+  @override
+  String get rideStartSure =>
+      'දැන් ගමන අරඹන්නද? ඉන්පසු කිසිවෙකුට වෙන් කිරීමට හෝ අවලංගු කිරීමට නොහැක.';
+
+  @override
+  String get rideDone => 'ගමන අවසන්';
+
+  @override
+  String get rideToFinish => 'මෙම ගමන අවසන් කරන්න';
+
+  @override
+  String get errorTicketUsed => 'මෙම ටිකට් පත දැනටමත් පරීක්ෂා කර ඇත.';
+
+  @override
+  String get errorTicketWrong => 'මෙය මෙම ගමනේ ටිකට් පතක් නොවේ.';
+
+  @override
+  String get errorTicketCancelled => 'මෙම වෙන්කිරීම අවලංගු කර ඇත.';
+
+  @override
+  String get errorBoarding =>
+      'පිටවීමට පැයකට පෙර සිට ගමන අවසන් වන තුරු ටිකට් පත් පරීක්ෂා කළ හැක.';
 }

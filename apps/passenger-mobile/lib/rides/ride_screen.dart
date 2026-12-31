@@ -10,6 +10,7 @@ import 'data.dart';
 import 'draft.dart';
 import 'form_screen.dart';
 import 'parts.dart';
+import 'ride_people.dart';
 import 'words.dart';
 
 class RideScreen extends ConsumerWidget {
@@ -120,7 +121,7 @@ class _DetailsState extends ConsumerState<_Details> with Saving {
             if (weekly) OutlinedButton(onPressed: () => context.push('/share/weekly/${ride.planId}'), child: Text(texts.rideWeeklyOne)),
           ],
         ),
-        if (!draft && ride.status != CarTripStatus.cancelled) _People(ride),
+        if (!draft && ride.status != CarTripStatus.cancelled) RidePeople(ride),
         if (draft || onSale) ...[
           _seatsPanel(texts, ride),
           _pricePanel(texts, format, ride),
@@ -195,49 +196,6 @@ class _DetailsState extends ConsumerState<_Details> with Saving {
               ? null
               : () => run(() => _trips.changeCarTripPrice(id: ride.id, body: CarSeatPriceInput(seatPrice: price, negotiable: _negotiable))),
           child: Text(texts.ridePriceSave),
-        ),
-      ],
-    );
-  }
-}
-
-/// Who has paid for a seat, and how many seats are gone.
-class _People extends ConsumerWidget {
-  const _People(this.ride);
-
-  final CarTrip ride;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final texts = Texts.of(context);
-    final format = Format.of(context);
-    final provider = ridePeopleProvider(ride.id);
-    String stop(CarBookingStop stop) => '${format.place(stop.place)}, ${format.time(stop.at)}';
-    return Panel(
-      title: texts.ridePeople,
-      children: [
-        Text(texts.rideSold('${ride.bookedSeats}', '${ride.seats}'), style: const TextStyle(fontWeight: FontWeight.w600)),
-        if (ride.heldSeats > 0) Note(texts.ridePaying('${ride.heldSeats}')),
-        Loaded(
-          ref.watch(provider),
-          retry: () => ref.invalidate(provider),
-          explain: rideErrorText,
-          builder: (people) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
-            children: [
-              if (people.isEmpty) Note(texts.ridePeopleNone),
-              for (final person in people)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Line('${texts.seatOne(person.seat)}, ${person.booking}', person.fullName),
-                    if (person.phone case final phone?) SelectableText(phone),
-                    Note('${stop(person.pickup)} → ${stop(person.dropoff)}'),
-                  ],
-                ),
-            ],
-          ),
         ),
       ],
     );

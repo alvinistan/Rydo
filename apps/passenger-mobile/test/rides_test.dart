@@ -27,6 +27,9 @@ class FakeBackend implements HttpClientAdapter {
   final plans = <String, Json>{};
   Json? booking;
 
+  /// Whether the passengers have got on.
+  String presence = 'EXPECTED';
+
   /// What the owner agreed to when the trip was cancelled.
   Object? refundPassengers;
   List<int> taken = [];
@@ -45,7 +48,8 @@ class FakeBackend implements HttpClientAdapter {
     };
     return rides[id] = {
       ...journey, 'id': id, 'reference': 'CT-$id', 'status': status, 'from': places[journey['fromId']], 'to': places[journey['toId']],
-      'departsAt': departs.toUtc().toIso8601String(), 'arrivesAt': departs.add(Duration(minutes: journey['minutes']! as int)).toUtc().toIso8601String(),
+      'departsAt': departs.toUtc().toIso8601String(), 'startsFrom': departs.subtract(const Duration(hours: 1)).toUtc().toIso8601String(),
+      'arrivesAt': departs.add(Duration(minutes: journey['minutes']! as int)).toUtc().toIso8601String(),
       'vehicle': 'Toyota Prius', 'registrationNumber': 'CAB-1234', 'mostSeats': 3, 'bookedSeats': 0, 'heldSeats': 0, 'commissionPercent': 10, 'planId': ?planId,
       'stops': [
         stop('a', journey['fromId'], 0, dropoff: false),
@@ -214,6 +218,9 @@ class FakeBackend implements HttpClientAdapter {
         return (200, booking!..['status'] = 'CANCELLED'..remove('cancellation'));
       case ('GET', '/car-sharing/bookings/b1/refunds'):
         return (200, refunds);
+      case ('POST', '/car-sharing/owner/trips/r1/bookings/b1/board'):
+        presence = 'ON_BOARD';
+        return (200, <Object?>[]);
       case ('GET', '/car-sharing/owner/earnings'):
         return (200, {
           'coming': 8100, 'earned': 2025,
@@ -238,9 +245,9 @@ class FakeBackend implements HttpClientAdapter {
         return (200, _payment('SUCCESS'));
       case ('GET', '/car-sharing/owner/trips/r1/passengers'):
         return (200, [
-          if (booking case {'status': 'CONFIRMED', 'passengers': final List<Object?> people})
+          if (booking case {'status': 'CONFIRMED' || 'COMPLETED' || 'NO_SHOW', 'passengers': final List<Object?> people})
             for (final person in people.cast<Json>())
-              {...person, 'booking': 'CS-TEST123', 'pickup': booking!['pickup'], 'dropoff': booking!['dropoff'], 'seatPrice': 4500},
+              {...person, 'bookingId': 'b1', 'presence': presence, 'booking': 'CS-TEST123', 'pickup': booking!['pickup'], 'dropoff': booking!['dropoff'], 'seatPrice': 4500},
         ]);
     }
     if (path.startsWith('/car-sharing/owner/trips/')) {
@@ -255,6 +262,13 @@ class FakeBackend implements HttpClientAdapter {
           return (200, ride..['status'] = 'PUBLISHED');
         case ('POST', 'unpublish'):
           return (200, ride..['status'] = 'DRAFT');
+        case ('POST', 'start'):
+          return (200, ride..addAll({'status': 'IN_PROGRESS', 'startedAt': DateTime.now().toUtc().toIso8601String()}));
+        case ('POST', 'complete'):
+          final absent = input['absent']! as List<Object?>;
+          presence = absent.isEmpty ? 'TRAVELLED' : 'ABSENT';
+          booking!['status'] = absent.isEmpty ? 'COMPLETED' : 'NO_SHOW';
+          return (200, ride..addAll({'status': 'COMPLETED', 'completedAt': DateTime.now().toUtc().toIso8601String()}));
         case ('POST', 'cancel'):
           refundPassengers = input['refundPassengers'];
           return (200, ride..['status'] = 'CANCELLED');
@@ -702,6 +716,38 @@ void main() {
     expect(backend.refundPassengers, true);
   });
 
+  /// As if time had passed.
+  void leaves(Duration from) {
+    final at = DateTime.now().add(from);
+    String text(DateTime time) => time.toUtc().toIso8601String();
+    backend.rides['r1']!.addAll({'departsAt': text(at), 'arrivesAt': text(at.add(const Duration(hours: 8))), 'startsFrom': text(at.subtract(const Duration(hours: 1)))});
+  }
+
+  testWidgets('an owner marks who gets on, starts and finishes', (tester) async {
+    paid();
+    await open(tester, '/share/trips/r1');
+    expect(find.textContaining('You can start it from'), findsOneWidget);
+    expect(find.text('Start this trip'), findsNothing);
+    leaves(const Duration(minutes: 30));
+    await open(tester, '/share/trips/r1');
+    await tap(tester, find.text('Priya Kumar has got on').first);
+    expect(find.text('In the car'), findsWidgets);
+    await tap(tester, find.text('Start this trip'));
+    await tap(tester, find.text('Yes'));
+    expect(find.text('Who did not come?'), findsNothing);
+    leaves(const Duration(hours: -9));
+    await open(tester, '/share/trips');
+    expect(find.text('Please finish this trip'), findsOneWidget);
+    backend.presence = 'EXPECTED';
+    await open(tester, '/share/trips/r1');
+    await tap(tester, find.byType(CheckboxListTile));
+    await tap(tester, find.text('Finish this trip'));
+    await tap(tester, find.text('Yes'));
+    expect(find.text('Trip finished'), findsOneWidget);
+    expect(find.text('Did not come'), findsWidgets);
+    expect(backend.booking!['status'], 'NO_SHOW');
+  });
+
   testWidgets('every screen fits a small phone in every language', (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
@@ -742,6 +788,18 @@ void main() {
         await open(tester, path, language: language);
         expect(tester.takeException(), isNull, reason: '$language $path $status');
       }
+      final ride = backend.rides['r1']!;
+      final before = {...ride};
+      leaves(const Duration(hours: -9));
+      backend.booking!['status'] = 'CONFIRMED';
+      for (final status in ['PUBLISHED', 'IN_PROGRESS']) {
+        ride['status'] = status;
+        await open(tester, '/share/trips/r1', language: language);
+        expect(tester.takeException(), isNull, reason: '$language $status');
+      }
+      ride
+        ..clear()
+        ..addAll(before);
       await open(tester, '/share/weekly/w1', language: language);
       await tap(tester, find.text(texts.rideEdit));
       expect(find.byType(CheckboxListTile), findsWidgets);

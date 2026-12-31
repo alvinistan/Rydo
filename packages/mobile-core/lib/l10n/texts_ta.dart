@@ -3830,4 +3830,59 @@ class TextsTa extends Texts {
   @override
   String get rideEarnPayoutsLater =>
       'உங்கள் வங்கிக்குப் பணம் அனுப்புவது இன்னும் தொடங்கவில்லை. அதுவரை உங்கள் வருமானம் இங்கே பதிவு செய்யப்படும்.';
+
+  @override
+  String get rideRun => 'உங்கள் பயணம்';
+
+  @override
+  String get rideRunHelp =>
+      'யார் ஏறுகிறார்கள் என்பதைக் குறியுங்கள். பிறகு பயணத்தைத் தொடங்குங்கள். நீங்கள் முடித்த பயணத்திற்கு மட்டுமே பணம் கிடைக்கும்.';
+
+  @override
+  String get rideBoard => 'ஏறிவிட்டார்';
+
+  @override
+  String rideBoardWho(String name) {
+    return '$name ஏறிவிட்டார்';
+  }
+
+  @override
+  String get rideOnBoard => 'காரில் உள்ளார்';
+
+  @override
+  String get rideTravelled => 'பயணித்தார்';
+
+  @override
+  String get rideAbsent => 'வரவில்லை';
+
+  @override
+  String get rideAbsentAsk => 'யார் வரவில்லை?';
+
+  @override
+  String get rideAbsentHelp =>
+      'அனைவரும் வந்திருந்தால் யாரையும் குறிக்க வேண்டாம். வராதவருக்குப் பணம் திரும்பக் கிடைக்காது.';
+
+  @override
+  String get rideStartSure =>
+      'இப்போது பயணத்தைத் தொடங்கவா? அதன் பிறகு யாரும் முன்பதிவு செய்யவோ ரத்து செய்யவோ முடியாது.';
+
+  @override
+  String get rideDone => 'பயணம் முடிந்தது';
+
+  @override
+  String get rideToFinish => 'இந்தப் பயணத்தை முடிக்கவும்';
+
+  @override
+  String get errorTicketUsed =>
+      'இந்தப் பயணச்சீட்டு ஏற்கனவே சரிபார்க்கப்பட்டது.';
+
+  @override
+  String get errorTicketWrong => 'இது இந்தப் பயணத்திற்கான பயணச்சீட்டு அல்ல.';
+
+  @override
+  String get errorTicketCancelled => 'இந்த முன்பதிவு ரத்து செய்யப்பட்டது.';
+
+  @override
+  String get errorBoarding =>
+      'புறப்படுவதற்கு ஒரு மணி நேரத்திற்கு முன்பிருந்து பயணம் முடியும் வரை பயணச்சீட்டுகளைச் சரிபார்க்கலாம்.';
 }

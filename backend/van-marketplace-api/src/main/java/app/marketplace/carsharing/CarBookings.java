@@ -7,6 +7,7 @@ import app.marketplace.carsharing.CarBookingDto.Cancellation;
 import app.marketplace.carsharing.CarBookingDto.Input;
 import app.marketplace.carsharing.CarBookingDto.PassengerInput;
 import app.marketplace.carsharing.CarBookingDto.PassengerView;
+import app.marketplace.carsharing.CarBookingDto.Presence;
 import app.marketplace.carsharing.CarBookingDto.Status;
 import app.marketplace.carsharing.CarBookingDto.StopView;
 import app.marketplace.carsharing.CarBookingDto.TicketStatus;
@@ -36,6 +37,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -280,6 +282,93 @@ class CarBookings implements CarBookingPayments {
         }
     }
 
+    /** The caller has locked the trip and starts it. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    void started(Trip trip) {
+        for (var row : ofTrip(trip, Status.PENDING_PAYMENT)) {
+            end(row, Status.CANCELLED, null, "The trip has started");
+        }
+        tell(trip, ofTrip(trip, Status.CONFIRMED), false);
+    }
+
+    /** The caller has locked and finished the trip. A passenger who did not come gets nothing back, as after the departure. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    void finished(Trip trip, Set<UUID> absent) {
+        var open = ofTrip(trip, Status.CONFIRMED);
+        var here = tickets(open.stream().map(Row::id).toList()).values().stream().filter(ticket -> ticket.status() == TicketStatus.BOARDED)
+                .map(Ticket::bookingId).collect(Collectors.toSet());
+        if (!open.stream().map(Row::id).collect(Collectors.toSet()).containsAll(absent) || absent.stream().anyMatch(here::contains)) {
+            throw new ApiException(HttpStatus.CONFLICT, "PASSENGERS_CHANGED", "Somebody on this list has got on, or does not travel on this trip.");
+        }
+        for (var row : open) {
+            var to = absent.contains(row.id()) ? Status.NO_SHOW : Status.COMPLETED;
+            jdbc.sql("UPDATE cs_bookings SET status = ? WHERE id = ?").params(to.name(), row.id()).update();
+            history.record(StatusHistory.Kind.CAR_BOOKING, row.id(), row.status().name(), to.name(), CurrentUser.id(), null);
+        }
+        tell(trip, open.stream().filter(row -> !absent.contains(row.id())).toList(), true);
+    }
+
+    private List<Row> ofTrip(Trip trip, Status status) {
+        return jdbc.sql(SELECT + "WHERE b.trip_id = ? AND b.status = ? ORDER BY b.id FOR UPDATE OF b").params(trip.id(), status.name()).query(Row.class).list();
+    }
+
+    private void tell(Trip trip, List<Row> rows, boolean arrived) {
+        var names = places.byId(List.of(trip.originId(), trip.destinationId()));
+        var car = vehicles.byId(List.of(trip.vehicleId())).get(trip.vehicleId()).registrationNumber();
+        rows.forEach(row -> events.publishEvent(new CarTripMoved(
+                row.reference(), row.passengerId(), names.get(trip.originId()).name(), names.get(trip.destinationId()).name(), car, arrived)));
+    }
+
+    /** @param code the text of the QR code */
+    List<TripPassenger> checkTicket(UUID tripId, String code) {
+        var trip = boarding(tripId);
+        var booking = jdbc.sql("SELECT k.booking_id FROM cs_tickets k JOIN cs_bookings b ON b.id = k.booking_id WHERE k.token_hash = ? AND b.trip_id = ?")
+                .params(secrets.fingerprint(code.strip()), trip.id()).query(UUID.class).optional()
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "TICKET_WRONG", "This is not a ticket for this trip."));
+        return board(trip, booking);
+    }
+
+    /** For a passenger whose phone is off. The owner knows them by name. */
+    List<TripPassenger> board(UUID tripId, UUID bookingId) {
+        return board(boarding(tripId), bookingId);
+    }
+
+    private List<TripPassenger> board(Trip trip, UUID bookingId) {
+        var row = find(bookingId, " FOR UPDATE OF b").filter(found -> found.tripId().equals(trip.id())).orElseThrow(CarBookings::notFound);
+        var ticket = tickets(List.of(row.id())).get(row.id());
+        if (row.status() != Status.CONFIRMED || ticket == null || ticket.status() == TicketStatus.CANCELLED) {
+            throw new ApiException(HttpStatus.CONFLICT, "TICKET_CANCELLED", "This booking was cancelled.");
+        }
+        if (ticket.status() == TicketStatus.BOARDED) {
+            throw new ApiException(HttpStatus.CONFLICT, "TICKET_USED", "This ticket has already been checked.");
+        }
+        jdbc.sql("UPDATE cs_tickets SET status = 'BOARDED', boarded_at = now() WHERE id = ?").param(ticket.id()).update();
+        return passengers(trip.id());
+    }
+
+    private Trip boarding(UUID tripId) {
+        var owner = owners.currentForChange();
+        var trip = trips.lock(tripId).filter(found -> found.ownerId().equals(owner.id()))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "TRIP_NOT_FOUND", "There is no such trip."));
+        if (trip.status() != CarTripDto.Status.IN_PROGRESS && (trip.status() != CarTripDto.Status.PUBLISHED || Instant.now().isBefore(CarTrips.startsFrom(trip)))) {
+            throw new ApiException(HttpStatus.CONFLICT, "BOARDING_CLOSED", "Tickets can be checked from one hour before departure until the trip is finished.");
+        }
+        return trip;
+    }
+
+    private Map<UUID, Ticket> tickets(Collection<UUID> bookings) {
+        return bookings.isEmpty() ? Map.of() : jdbc.sql("SELECT id, booking_id, status FROM cs_tickets WHERE booking_id IN (:ids)").param("ids", bookings)
+                .query(Ticket.class).list().stream().collect(Collectors.toMap(Ticket::bookingId, ticket -> ticket));
+    }
+
+    private static Presence presence(Status booking, Ticket ticket) {
+        return switch (booking) {
+            case COMPLETED -> Presence.TRAVELLED;
+            case NO_SHOW -> Presence.ABSENT;
+            default -> ticket != null && ticket.status() == TicketStatus.BOARDED ? Presence.ON_BOARD : Presence.EXPECTED;
+        };
+    }
+
     private void endPaid(Row row, Trip trip, BigDecimal fareBack, BigDecimal feeBack, CarRefunds.Reason reason) {
         end(row, Status.CANCELLED, CurrentUser.id(), reason.name());
         jdbc.sql("UPDATE cs_tickets SET status = 'CANCELLED' WHERE booking_id = ?").param(row.id()).update();
@@ -332,11 +421,12 @@ class CarBookings implements CarBookingPayments {
         var rows = jdbc.sql(SELECT + "WHERE b.trip_id = ? AND b.status IN ('CONFIRMED','COMPLETED','NO_SHOW')").param(tripId).query(Row.class).list().stream()
                 .collect(Collectors.toMap(Row::id, row -> row));
         var stops = trips.stops(List.of(tripId)).get(tripId);
+        var tickets = tickets(rows.keySet());
         return people(rows.keySet()).values().stream().flatMap(List::stream).sorted(java.util.Comparator.comparingInt(Person::seatNo)).map(person -> {
             var row = rows.get(person.bookingId());
             return new TripPassenger(
-                    row.reference(), person.label(), person.fullName(), underWay(trip) ? person.phone() : null, stop(stops, row.pickupStopId()),
-                    stop(stops, row.dropoffStopId()), row.seatPrice());
+                    row.id(), row.reference(), person.label(), person.fullName(), underWay(trip) ? person.phone() : null, stop(stops, row.pickupStopId()),
+                    stop(stops, row.dropoffStopId()), row.seatPrice(), presence(row.status(), tickets.get(row.id())));
         }).toList();
     }
 
@@ -454,8 +544,7 @@ class CarBookings implements CarBookingPayments {
         }
         var ids = rows.stream().map(Row::id).toList();
         var people = people(ids);
-        var tickets = jdbc.sql("SELECT id, booking_id, status FROM cs_tickets WHERE booking_id IN (:ids)").param("ids", ids).query(Ticket.class).list().stream()
-                .collect(Collectors.toMap(Ticket::bookingId, ticket -> new TicketView(token(ticket.id()), ticket.status())));
+        var tickets = tickets(ids).values().stream().collect(Collectors.toMap(Ticket::bookingId, ticket -> new TicketView(token(ticket.id()), ticket.status())));
         var tripIds = rows.stream().map(Row::tripId).collect(Collectors.toSet());
         var found = trips.byId(tripIds);
         var stops = trips.stops(tripIds);

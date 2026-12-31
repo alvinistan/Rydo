@@ -43,6 +43,18 @@ it("keeps days of weekly trips out of the coming trips", () => {
   expect(finished.map((one) => one.id)).toEqual(["old"]);
 });
 
+it("shows a trip until its owner has finished it", () => {
+  const now = new Date("2027-01-05T06:30:00Z");
+  const ride = (id: string, change: Partial<Ride>) =>
+    ({ id, status: "PUBLISHED", bookedSeats: 1, planId: "p", startsFrom: "2027-01-05T06:00:00Z", arrivesAt: "2027-01-05T06:20:00Z", ...change }) as Ride;
+  const { coming, finished } = groupRides(
+    [ride("due", {}), ride("empty", { bookedSeats: 0 }), ride("road", { status: "IN_PROGRESS" }), ride("done", { status: "COMPLETED" }), ride("later", { startsFrom: "2027-01-05T07:00:00Z", arrivesAt: "2027-01-05T09:00:00Z" })],
+    now,
+  );
+  expect(coming.map((one) => one.id)).toEqual(["due", "road"]);
+  expect(finished.map((one) => one.id)).toEqual(["done", "empty"]);
+});
+
 it("takes the commission from the whole sum and only reads whole numbers", () => {
   expect(earnings(4500, 3, 10)).toEqual({ sum: 13500, commission: 1350, rest: 12150 });
   expect([whole("3", 1, 3), whole("4", 1, 3), whole("", 0, 3), whole("1.5", 0, 3)]).toEqual([3, undefined, undefined, undefined]);

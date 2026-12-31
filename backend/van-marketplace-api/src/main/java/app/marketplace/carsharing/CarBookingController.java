@@ -2,6 +2,7 @@ package app.marketplace.carsharing;
 
 import app.marketplace.carsharing.CarBookingDto.CancelInput;
 import app.marketplace.carsharing.CarBookingDto.Input;
+import app.marketplace.carsharing.CarBookingDto.TicketInput;
 import app.marketplace.carsharing.CarBookingDto.TripPassenger;
 import app.marketplace.carsharing.CarBookingDto.View;
 import app.marketplace.carsharing.CarMoneyDto.Earnings;
@@ -64,6 +65,18 @@ class CarBookingController {
     @Operation(operationId = "listCarTripPassengers", summary = "Who has paid for a seat on my trip")
     List<TripPassenger> passengers(@PathVariable UUID id) {
         return bookings.passengers(id);
+    }
+
+    @PostMapping("/owner/trips/{id}/tickets")
+    @Operation(operationId = "checkCarTicket", summary = "Check a scanned ticket. Its passengers have got on. From one hour before departure")
+    List<TripPassenger> checkTicket(@PathVariable UUID id, @Valid @RequestBody TicketInput input) {
+        return bookings.checkTicket(id, input.code());
+    }
+
+    @PostMapping("/owner/trips/{id}/bookings/{booking}/board")
+    @Operation(operationId = "boardCarPassengers", summary = "The passengers of this booking have got on, without scanning their ticket")
+    List<TripPassenger> board(@PathVariable UUID id, @PathVariable UUID booking) {
+        return bookings.board(id, booking);
     }
 
     @GetMapping("/owner/earnings")

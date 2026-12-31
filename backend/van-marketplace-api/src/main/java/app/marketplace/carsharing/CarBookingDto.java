@@ -67,6 +67,14 @@ final class CarBookingDto {
 
     @Schema(name = "CarTripPassenger")
     record TripPassenger(
-            @NotNull String booking, @NotNull String seat, @NotNull String fullName, @Schema(description = "Until the trip is over") String phone,
-            @NotNull StopView pickup, @NotNull StopView dropoff, @NotNull BigDecimal seatPrice) {}
+            @NotNull UUID bookingId, @NotNull String booking, @NotNull String seat, @NotNull String fullName,
+            @Schema(description = "Until the trip is over") String phone, @NotNull StopView pickup, @NotNull StopView dropoff, @NotNull BigDecimal seatPrice,
+            @NotNull Presence presence) {}
+
+    @Schema(name = "CarPassengerPresence")
+    enum Presence { EXPECTED, ON_BOARD, TRAVELLED, ABSENT }
+
+    /** @param code what the QR code of the ticket says */
+    @Schema(name = "CarTicketCheck")
+    record TicketInput(@NotBlank @Size(max = 200) String code) {}
 }

@@ -156,12 +156,17 @@ num? amount(String text) {
   return (sum: sum, commission: commission, rest: ((sum - commission) * 100).round() / 100);
 }
 
-/// Days of a weekly trip are on the page of that trip. Only when they are over do they stand on their own.
+/// From one hour before departure until the owner has finished the trip. Without passengers there is nothing to do.
+bool isRunning(CarTrip ride, DateTime now) =>
+    ride.status == CarTripStatus.inProgress || (ride.status == CarTripStatus.published && ride.bookedSeats > 0 && !ride.startsFrom.isAfter(now));
+
+/// Days of a weekly trip are on the page of that trip. Only when they are running or over do they stand on their own.
 ({List<CarTrip> coming, List<CarTrip> finished}) groupRides(List<CarTrip> rides, DateTime now) {
-  bool over(CarTrip ride) => ride.status == CarTripStatus.completed || (ride.status != CarTripStatus.draft && ride.arrivesAt.isBefore(now));
+  bool over(CarTrip ride) =>
+      !isRunning(ride, now) && (ride.status == CarTripStatus.completed || (ride.status != CarTripStatus.draft && ride.arrivesAt.isBefore(now)));
   final open = rides.where((ride) => ride.status != CarTripStatus.cancelled).toList();
   return (
-    coming: [for (final ride in open) if (!over(ride) && ride.planId == null) ride],
+    coming: [for (final ride in open) if (!over(ride) && (ride.planId == null || isRunning(ride, now))) ride],
     finished: open.where(over).toList().reversed.toList(),
   );
 }
