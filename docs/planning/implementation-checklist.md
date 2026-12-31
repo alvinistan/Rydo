@@ -170,11 +170,12 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 
 ## Phase 16: Testing and security
 
-- [ ] All 17 scenarios end to end
-- [ ] Load targets of Part 20
-- [ ] Security review
-- [ ] Backup restored (scenario 17)
-- [ ] Infrastructure sizes chosen from measurements
+- [x] All 17 scenarios tested through the API, the booking journeys also in a browser ([report](phase-16-report.md))
+- [x] Load targets of Part 20
+- [x] Security review
+- [x] Backup restored (scenario 17)
+- [x] Infrastructure sizes chosen from measurements: two processors and 4 GB
+- [ ] Real phones
 
 ## Phase 17: AWS staging
 

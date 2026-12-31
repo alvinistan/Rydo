@@ -79,7 +79,9 @@ class TripSearch {
                 CROSS JOIN LATERAL (SELECT * FROM trip_stops s WHERE s.trip_id = t.id AND s.allows_pickup AND s.location_id IN (:from) ORDER BY s.stop_no LIMIT 1) p
                 CROSS JOIN LATERAL (SELECT * FROM trip_stops s WHERE s.trip_id = t.id AND s.allows_dropoff AND s.location_id IN (:to)
                                       AND s.stop_no > p.stop_no ORDER BY s.stop_no DESC LIMIT 1) d
-                WHERE t.status = 'PUBLISHED' AND t.departs_at > now() AND t.departs_at < :end AND t.arrives_at > :start
+                -- The stops of one day at one place are few, and they have an index.
+                WHERE t.id IN (SELECT trip_id FROM trip_stops WHERE allows_pickup AND location_id IN (:from) AND planned_at >= :start AND planned_at < :end)
+                  AND t.status = 'PUBLISHED' AND t.departs_at > now() AND t.departs_at < :end AND t.arrives_at > :start
                   AND p.planned_at >= :start AND p.planned_at < :end AND t.product_type IN (:products)
                 ORDER BY p.planned_at, t.id LIMIT :most
                 """).param("from", places.around(from)).param("to", places.around(to))
