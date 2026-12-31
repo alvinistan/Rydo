@@ -82,7 +82,7 @@ function Earnings() {
                 day(payout.payoutOn),
                 money(payout.amount),
                 <PayoutPill key="state" payout={payout} />,
-                <Link key="open" to={`/earnings/${payout.id}`} aria-label={t("earnOf", { day: day(payout.payoutOn) })} className={linkStyle}>
+                <Link key="open" to={`/earnings/${payout.id}`} aria-label={`${t("earnOpen")}: ${t("earnOf", { day: day(payout.payoutOn) })}`} className={linkStyle}>
                   {t("earnOpen")}
                 </Link>,
               ],

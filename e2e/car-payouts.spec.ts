@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./accessible";
 import { buy, publishTrip } from "./car-trip";
 import { loginAsAdmin, loginWithSms, query } from "./people";
 import { close } from "./ready-car";
@@ -69,7 +70,7 @@ test("a car owner is paid after the trip, apart from the vans", async ({ page: o
   await owner.getByRole("link", { name: "See all payouts" }).click();
   await expect(owner.getByText("In your bank")).toBeVisible();
   await shot(owner, "car-owner-payouts");
-  await owner.getByRole("link", { name: /^Payout on/ }).click();
+  await owner.locator('a[href^="/share-your-car/payouts/"]').click();
   await expect(owner.getByText(/^PO-/)).toBeVisible();
   await expect(owner.getByText("LKR 4,050").first()).toBeVisible();
   await shot(owner, "car-owner-statement");

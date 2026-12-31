@@ -94,8 +94,12 @@ All of them run through the real API on a real PostgreSQL. The booking journeys 
 
 The code of the websites and apps has not changed since the last pull request.
 
+## Accessibility of the websites
+
+Every page that the browser tests visit is now checked against the rules of WCAG 2.2 AA that a program can check, and for sideways scrolling on a small phone. The first run found tables that could not be moved with the keyboard, and names of seats and payout links that differed from the text on the screen. All are fixed, and a new problem makes the test fail.
+
 ## Not done yet
 
 - Tests on real Android phones, which need a server on the internet
 - A real payment gateway and SMS company
-- A check of accessibility, and of the Tamil and Sinhala texts by native speakers
+- A check of accessibility in the Android apps and by people who use a screen reader, and of the Tamil and Sinhala texts by native speakers

@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./accessible";
 import { loginAsAdmin } from "./people";
 
 const ADMIN = "http://localhost:5175";

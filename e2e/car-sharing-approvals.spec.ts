@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./accessible";
 import { loginAsAdmin, query } from "./people";
 
 const address = "http://localhost:5175/car-sharing/approvals";

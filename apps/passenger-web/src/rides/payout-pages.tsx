@@ -76,7 +76,7 @@ export function PayoutsPage() {
       {data.payouts.some((payout) => payout.state === "RETURNED") && <p className="font-semibold text-danger">{t("earnReturnedHelp")}</p>}
       {data.payouts.length === 0 && <p className="text-muted">{t("earnNone")}</p>}
       {data.payouts.map((payout) => (
-        <Link key={payout.id} to={`/share-your-car/payouts/${payout.id}`} aria-label={t("earnOf", { day: day(payout.payoutOn) })}>
+        <Link key={payout.id} to={`/share-your-car/payouts/${payout.id}`}>
           <Card className="flex flex-wrap items-center justify-between gap-2 p-4 hover:border-blue">
             <span className="font-bold">{day(payout.payoutOn)}</span>
             <PayoutPill payout={payout} />

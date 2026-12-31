@@ -1,4 +1,5 @@
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { type Browser, expect, type Page } from "@playwright/test";
+import { test } from "./accessible";
 import { loginAsAdmin, loginWithSms, query } from "./people";
 import { day, shot, tripOnSale } from "./trip-on-sale";
 

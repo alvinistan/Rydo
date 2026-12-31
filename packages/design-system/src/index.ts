@@ -8,4 +8,5 @@ export { Status } from "./status";
 export { Panel } from "./panel";
 export { Pill, type PillTone } from "./pill";
 export { type MapStop, passed, RouteMap } from "./route-map";
+export { Scroll } from "./scroll";
 export { project } from "./sri-lanka";
