@@ -142,7 +142,8 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [x] Trips, acknowledgement, passenger list
 - [ ] QR scanning, also with poor signal
 - [x] Start and complete trip
-- [ ] Extra charges, issues, emergency support
+- [x] Issues, emergency support
+- [ ] Extra charges
 - [x] Cash from passengers
 - [x] Earnings and history
 - [ ] Final application IDs
