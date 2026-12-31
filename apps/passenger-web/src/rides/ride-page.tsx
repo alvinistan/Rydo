@@ -6,9 +6,10 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { RidePill } from "./my-rides-page";
 import { RideEditor, Tick } from "./ride-form";
+import { People } from "./ride-people";
 import { problems, type Ride, rideErrors, whole, wishes } from "./rides";
 import { Sure } from "./sure";
-import { useRide, useRidePeople } from "./use-rides";
+import { useRide } from "./use-rides";
 
 export function RidePage() {
   const { id = "" } = useParams();
@@ -85,6 +86,14 @@ function Details({ ride }: { ride: Ride }) {
         )}
       </Panel>
       {!draft && ride.status !== "CANCELLED" && <People ride={ride} />}
+      {ride.status === "COMPLETED" && ride.completedAt && (
+        <Panel title={t("rideDone")}>
+          <p>{dayTime(ride.completedAt)}</p>
+          <Link to="/share-your-car/earnings" className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
+            {t("rideEarnTitle")}
+          </Link>
+        </Panel>
+      )}
       {(draft || onSale) && (
         <>
           <Seats ride={ride} />
@@ -108,44 +117,6 @@ function Details({ ride }: { ride: Ride }) {
         </>
       )}
     </div>
-  );
-}
-
-function People({ ride }: { ride: Ride }) {
-  const { t } = useTranslation();
-  const { time } = useDates();
-  const { name } = usePlaceName();
-  const { data, error, refetch } = useRidePeople(ride.id);
-  return (
-    <Panel title={t("ridePeople")}>
-      <p className="font-semibold">{t("rideSold", { booked: ride.bookedSeats, count: ride.seats })}</p>
-      {ride.heldSeats > 0 && <p className="text-muted">{t("ridePaying", { count: ride.heldSeats })}</p>}
-      {data ? (
-        <ul className="flex flex-col">
-          {data.map((person) => (
-            <li key={person.seat} className="flex flex-col border-b border-line py-2 last:border-0">
-              <span className="flex flex-wrap justify-between gap-x-4">
-                <span className="font-semibold">{person.fullName}</span>
-                {person.phone && (
-                  <a href={`tel:${person.phone}`} className="inline-flex min-h-11 items-center font-semibold text-blue-dark underline">
-                    {person.phone}
-                  </a>
-                )}
-              </span>
-              <span className="text-muted">
-                {t("seatOne", { label: person.seat })}, {person.booking}
-              </span>
-              <span className="text-muted">
-                {name(person.pickup.place)}, {time(person.pickup.at)} → {name(person.dropoff.place)}, {time(person.dropoff.at)}
-              </span>
-            </li>
-          ))}
-          {data.length === 0 && <li className="text-muted">{t("ridePeopleNone")}</li>}
-        </ul>
-      ) : (
-        <Waiting part error={error} retry={refetch} />
-      )}
-    </Panel>
   );
 }
 

@@ -2202,5 +2202,27 @@
     }
   },
   "rideEarnApart": "Car Sharing money is kept apart from van bookings.",
-  "rideEarnPayoutsLater": "Payouts to your bank are not open yet. Your earnings are written down here until then."
+  "rideEarnPayoutsLater": "Payouts to your bank are not open yet. Your earnings are written down here until then.",
+  "rideRun": "Your trip",
+  "rideRunHelp": "Mark who gets on. Then start the trip. You are paid only for a trip that you have finished.",
+  "rideBoard": "Has got on",
+  "rideBoardWho": "{name} has got on",
+  "@rideBoardWho": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rideTravelled": "Travelled",
+  "rideAbsentHelp": "Mark nobody if everybody came. Whoever did not come gets no money back.",
+  "rideStartSure": "Start the trip now? Nobody can book or cancel after that.",
+  "rideDone": "Trip finished",
+  "rideToFinish": "Please finish this trip",
+  "errorTicketUsed": "This ticket has already been checked.",
+  "errorTicketWrong": "This is not a ticket for this trip.",
+  "errorTicketCancelled": "This booking was cancelled.",
+  "errorBoarding": "Tickets can be checked from one hour before departure until the trip is finished.",
+  "rideUndo": "Not on board after all",
+  "rideCamera": "The camera cannot be used. Allow it in the settings of the phone, or mark the passenger by name."
 }

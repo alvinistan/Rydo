@@ -15,12 +15,15 @@ import app.marketplace.drivers.Drivers;
 import app.marketplace.locations.Places;
 import app.marketplace.owners.Owners;
 import app.marketplace.vehicles.TripVehicles;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -30,6 +33,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional
 class CarTrips {
+
+    /** The same as for vans. */
+    private static final Duration EARLIEST = Duration.ofHours(1);
 
     private final JdbcClient jdbc;
     private final CarTripRepository trips;
@@ -41,10 +47,11 @@ class CarTrips {
     private final TripVehicles vehicles;
     private final Places places;
     private final AuditRecorder audit;
+    private final ApplicationEventPublisher events;
 
     CarTrips(
             JdbcClient jdbc, CarTripRepository trips, CarTripWriter writer, CarBookings bookings, CarPriceOffers offers, Owners owners, Drivers drivers, TripVehicles vehicles, Places places,
-            AuditRecorder audit) {
+            AuditRecorder audit, ApplicationEventPublisher events) {
         this.jdbc = jdbc;
         this.trips = trips;
         this.writer = writer;
@@ -55,6 +62,7 @@ class CarTrips {
         this.vehicles = vehicles;
         this.places = places;
         this.audit = audit;
+        this.events = events;
     }
 
     /** Trips of the last 90 days and all that are planned, in the order of departure. */
@@ -131,8 +139,11 @@ class CarTrips {
         return get(id);
     }
 
-    /** For a day of a weekly trip, this skips the day. */
-    /** @param refundPassengers the owner knows that everybody who has paid gets everything back */
+    /**
+     * For a day of a weekly trip, this skips the day.
+     *
+     * @param refundPassengers the owner knows that everybody who has paid gets everything back
+     */
     View cancel(UUID id, boolean refundPassengers) {
         var trip = lock(id);
         require(trip.status() == Status.DRAFT || trip.status() == Status.PUBLISHED);
@@ -144,6 +155,41 @@ class CarTrips {
         offers.endAll(id);
         log(id, "CANCEL");
         return get(id);
+    }
+
+    /** Nobody can book or cancel any more. Whoever has not paid yet loses the seats. */
+    View start(UUID id) {
+        var trip = lock(id);
+        require(trip.status() == Status.PUBLISHED);
+        if (Instant.now().isBefore(startsFrom(trip))) {
+            throw new ApiException(HttpStatus.CONFLICT, "TOO_EARLY_TO_START", "A trip can be started from one hour before its departure.");
+        }
+        if (trip.bookedSeats() == 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "TRIP_HAS_NO_PASSENGERS", "Nobody has paid for a seat on this trip.");
+        }
+        bookings.started(trip);
+        writer.move(trip, Status.IN_PROGRESS);
+        offers.endAll(id);
+        log(id, "START");
+        return get(id);
+    }
+
+    /** The owner is paid only for a finished trip, so a trip that was forgotten can still be started and finished later. */
+    View complete(UUID id, Set<UUID> absent) {
+        var trip = lock(id);
+        require(trip.status() == Status.IN_PROGRESS);
+        if (Instant.now().isBefore(trip.departsAt())) {
+            throw new ApiException(HttpStatus.CONFLICT, "TOO_EARLY_TO_FINISH", "A trip cannot be finished before its departure.");
+        }
+        writer.move(trip, Status.COMPLETED);
+        bookings.finished(trip, absent);
+        log(id, "COMPLETE");
+        events.publishEvent(new CarTripCompleted(id));
+        return get(id);
+    }
+
+    static Instant startsFrom(Trip trip) {
+        return trip.departsAt().minus(EARLIEST);
     }
 
     View price(UUID id, PriceInput in) {
@@ -209,7 +255,7 @@ class CarTrips {
                     t.id(), t.reference(), t.status(), names.get(t.originId()).name(), names.get(t.destinationId()).name(), t.departsAt(), t.arrivesAt(),
                     stops.get(t.id()), car.id(), car.title(), car.registrationNumber(), t.openSeats(), t.sharedSeats(), t.bookedSeats(), t.heldSeats(), t.seatPrice(), t.negotiable(),
                     t.detourKm(), t.bags(), t.bagKg(), t.wishes(), commission, t.planId(), t.returnOfId(),
-                    t.status() == Status.DRAFT ? writer.problem(t) : null);
+                    t.status() == Status.DRAFT ? writer.problem(t) : null, startsFrom(t), t.startedAt(), t.completedAt());
         }).toList();
     }
 

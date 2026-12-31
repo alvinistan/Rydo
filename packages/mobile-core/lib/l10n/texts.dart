@@ -6971,6 +6971,96 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Payouts to your bank are not open yet. Your earnings are written down here until then.'**
   String get rideEarnPayoutsLater;
+
+  /// No description provided for @rideRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trip'**
+  String get rideRun;
+
+  /// No description provided for @rideRunHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark who gets on. Then start the trip. You are paid only for a trip that you have finished.'**
+  String get rideRunHelp;
+
+  /// No description provided for @rideBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Has got on'**
+  String get rideBoard;
+
+  /// No description provided for @rideBoardWho.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has got on'**
+  String rideBoardWho(String name);
+
+  /// No description provided for @rideTravelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Travelled'**
+  String get rideTravelled;
+
+  /// No description provided for @rideAbsentHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark nobody if everybody came. Whoever did not come gets no money back.'**
+  String get rideAbsentHelp;
+
+  /// No description provided for @rideStartSure.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the trip now? Nobody can book or cancel after that.'**
+  String get rideStartSure;
+
+  /// No description provided for @rideDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip finished'**
+  String get rideDone;
+
+  /// No description provided for @rideToFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Please finish this trip'**
+  String get rideToFinish;
+
+  /// No description provided for @errorTicketUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This ticket has already been checked.'**
+  String get errorTicketUsed;
+
+  /// No description provided for @errorTicketWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a ticket for this trip.'**
+  String get errorTicketWrong;
+
+  /// No description provided for @errorTicketCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'This booking was cancelled.'**
+  String get errorTicketCancelled;
+
+  /// No description provided for @errorBoarding.
+  ///
+  /// In en, this message translates to:
+  /// **'Tickets can be checked from one hour before departure until the trip is finished.'**
+  String get errorBoarding;
+
+  /// No description provided for @rideUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on board after all'**
+  String get rideUndo;
+
+  /// No description provided for @rideCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera cannot be used. Allow it in the settings of the phone, or mark the passenger by name.'**
+  String get rideCamera;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

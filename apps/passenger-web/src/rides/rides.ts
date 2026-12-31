@@ -53,6 +53,13 @@ export const rideErrors: Record<string, MessageKey> = {
   CAR_TRIP_SEATS_BOOKED: "errorRideSold",
   TRIP_HAS_BOOKINGS: "errorRideKept",
   TRIP_HAS_PASSENGERS: "errorRidePaid",
+  TRIP_HAS_NO_PASSENGERS: "errorGoNobody",
+  TOO_EARLY_TO_START: "errorGoEarly",
+  TOO_EARLY_TO_FINISH: "errorGoFinishEarly",
+  PASSENGERS_CHANGED: "errorGoChanged",
+  BOARDING_CLOSED: "errorBoarding",
+  TICKET_USED: "errorTicketUsed",
+  TICKET_CANCELLED: "errorTicketCancelled",
 };
 
 export const carBookingErrors = {
@@ -75,12 +82,16 @@ export const carBookingErrors = {
 export const pickups = ({ stops }: OfferDetail) => stops.filter((stop) => stop.pickup);
 export const dropoffs = ({ stops }: OfferDetail) => stops.filter((stop) => stop.dropoff);
 
-/** Days of a weekly trip are on the page of that trip. Only when they are over do they stand on their own. */
+/** From one hour before departure until the owner has finished the trip. Without passengers there is nothing to do. */
+export const isRunning = (ride: Pick<Ride, "status" | "bookedSeats" | "startsFrom">, now: Date) =>
+  ride.status === "IN_PROGRESS" || (ride.status === "PUBLISHED" && ride.bookedSeats > 0 && new Date(ride.startsFrom) <= now);
+
+/** Days of a weekly trip are on the page of that trip. Only when they are running or over do they stand on their own. */
 export function groupRides(rides: Ride[], now: Date) {
-  const over = (ride: Ride) => ride.status === "COMPLETED" || (ride.status !== "DRAFT" && new Date(ride.arrivesAt) < now);
+  const over = (ride: Ride) => !isRunning(ride, now) && (ride.status === "COMPLETED" || (ride.status !== "DRAFT" && new Date(ride.arrivesAt) < now));
   const open = rides.filter((ride) => ride.status !== "CANCELLED");
   return {
-    coming: open.filter((ride) => !over(ride) && !ride.planId),
+    coming: open.filter((ride) => !over(ride) && (!ride.planId || isRunning(ride, now))),
     finished: open.filter(over).reverse(),
   };
 }

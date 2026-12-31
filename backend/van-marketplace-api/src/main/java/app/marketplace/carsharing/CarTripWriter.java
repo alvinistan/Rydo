@@ -143,7 +143,10 @@ class CarTripWriter {
     }
 
     void move(Trip trip, Status to) {
-        guarded(() -> jdbc.sql("UPDATE cs_trips SET status = ? WHERE id = ?").params(to.name(), trip.id()).update());
+        guarded(() -> jdbc.sql("""
+                UPDATE cs_trips SET status = :to, started_at = CASE WHEN :to = 'IN_PROGRESS' THEN now() ELSE started_at END,
+                  completed_at = CASE WHEN :to = 'COMPLETED' THEN now() END WHERE id = :id
+                """).param("to", to.name()).param("id", trip.id()).update());
     }
 
     void price(Trip trip, BigDecimal seatPrice, boolean negotiable) {

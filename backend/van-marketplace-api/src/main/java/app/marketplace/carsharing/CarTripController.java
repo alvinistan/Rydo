@@ -2,6 +2,7 @@ package app.marketplace.carsharing;
 
 import app.marketplace.carsharing.CarTripDto.CancelInput;
 import app.marketplace.carsharing.CarTripDto.Choices;
+import app.marketplace.carsharing.CarTripDto.EndInput;
 import app.marketplace.carsharing.CarTripDto.NewTrip;
 import app.marketplace.carsharing.CarTripDto.Offer;
 import app.marketplace.carsharing.CarTripDto.OfferDetail;
@@ -107,6 +108,18 @@ class CarTripController {
     @Operation(operationId = "cancelCarTrip", summary = "Cancel a trip, or skip a day of a weekly trip. Passengers get everything back")
     View cancel(@PathVariable UUID id, @Valid @RequestBody(required = false) CancelInput input) {
         return trips.cancel(id, input != null && Boolean.TRUE.equals(input.refundPassengers()));
+    }
+
+    @PostMapping("/owner/trips/{id}/start")
+    @Operation(operationId = "startCarTrip", summary = "Start the trip, from one hour before departure. Ends booking and cancelling")
+    View start(@PathVariable UUID id) {
+        return trips.start(id);
+    }
+
+    @PostMapping("/owner/trips/{id}/complete")
+    @Operation(operationId = "completeCarTrip", summary = "Finish the trip and say who did not come")
+    View complete(@PathVariable UUID id, @Valid @RequestBody EndInput input) {
+        return trips.complete(id, input.absent());
     }
 
     @PutMapping("/owner/trips/{id}/price")
