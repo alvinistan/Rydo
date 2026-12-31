@@ -16,8 +16,10 @@ describe() {
   psql "$1" -qAtv ON_ERROR_STOP=1 -c "
     SELECT 'rule', conrelid::regclass, conname, pg_get_constraintdef(oid) FROM pg_constraint WHERE connamespace = 'public'::regnamespace" -c "
     SELECT 'index', indexdef FROM pg_indexes WHERE schemaname = 'public'" -c "
-    SELECT 'trigger', tgrelid::regclass, pg_get_triggerdef(oid), tgenabled FROM pg_trigger WHERE NOT tgisinternal" -c "
-    SELECT 'function', p.oid::regprocedure, md5(prosrc) FROM pg_proc p WHERE pronamespace = 'public'::regnamespace"
+    SELECT 'trigger', tgrelid::regclass, pg_get_triggerdef(pg_trigger.oid), tgenabled FROM pg_trigger JOIN pg_class c ON c.oid = tgrelid
+      WHERE NOT tgisinternal AND c.relnamespace = 'public'::regnamespace" -c "
+    SELECT 'function', p.oid::regprocedure, md5(prosrc) FROM pg_proc p WHERE pronamespace = 'public'::regnamespace
+      AND NOT EXISTS (SELECT FROM pg_depend d WHERE d.classid = 'pg_proc'::regclass AND d.objid = p.oid AND d.deptype = 'e')"
 }
 
 started=$(date +%s)
