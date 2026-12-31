@@ -198,7 +198,12 @@ class Announcements {
 
     @EventListener
     void on(PayoutPaid event) {
-        owner(event.ownerId(), "PAYOUT_PAID", Link.EARNINGS, null, false, language -> new Object[] {money(event.amount()), event.account()});
+        Function<String, Object[]> values = language -> new Object[] {money(event.amount()), event.account()};
+        if (event.carSharing()) {
+            owners.find(event.ownerId()).ifPresent(owner -> person(owner.userId(), CAR_OWNER, "PAYOUT_PAID", Link.EARNINGS, null, false, values));
+        } else {
+            owner(event.ownerId(), "PAYOUT_PAID", Link.EARNINGS, null, false, values);
+        }
     }
 
     // ---- papers

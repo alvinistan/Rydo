@@ -421,6 +421,7 @@
   "payoutNothingOpen": "ඔබ බලා සිටින ගෙවීමක් නැත.",
   "payoutAll": "සියලු ගෙවීම්",
   "payoutCompany": "සමාගම",
+  "payoutCarOwner": "කාර් හිමිකරු",
   "payoutToBank": "බැංකුවට",
   "payoutBankAccount": "බැංකු ගිණුම",
   "payoutEnding": "අග {digits}",

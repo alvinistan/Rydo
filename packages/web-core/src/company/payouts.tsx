@@ -60,7 +60,7 @@ export function useTripName() {
   return (trip: TripEarning) => `${name(trip.from)} – ${name(trip.to)}`;
 }
 
-export function EarningTable({ trips, cash = "earnCash", last }: { trips: TripEarning[]; cash?: MessageKey | undefined; /** One more column, such as when the money is expected. */ last?: { head: MessageKey; cell: (trip: TripEarning) => string } }) {
+export function EarningTable({ trips, cash = "earnCash", cars = false, last }: { trips: TripEarning[]; cash?: MessageKey | undefined; /** Of Car Sharing, where nobody is moved. */ cars?: boolean | undefined; /** One more column, such as when the money is expected. */ last?: { head: MessageKey; cell: (trip: TripEarning) => string } }) {
   const { dayTime } = useDates();
   const money = useMoney();
   const tripName = useTripName();
@@ -68,7 +68,7 @@ export function EarningTable({ trips, cash = "earnCash", last }: { trips: TripEa
   const inCash = trips.some((trip) => trip.cash !== 0);
   return (
     <MoveTable
-      head={["earnTrip", "earnVan", "earnPaid", "earnCommission", "earnMoved", ...(inCash ? [cash] : []), "earnYouGet", ...(last ? [last.head] : [])]}
+      head={["earnTrip", cars ? "rideCar" : "earnVan", "earnPaid", "earnCommission", ...(cars ? [] : (["earnMoved"] as const)), ...(inCash ? [cash] : []), "earnYouGet", ...(last ? [last.head] : [])]}
       rows={trips.map((trip) => ({
         key: trip.tripId,
         cells: [
@@ -79,7 +79,7 @@ export function EarningTable({ trips, cash = "earnCash", last }: { trips: TripEa
           trip.registrationNumber,
           money(trip.customers),
           money(-trip.commission),
-          money(trip.moved),
+          ...(cars ? [] : [money(trip.moved)]),
           ...(inCash ? [money(-trip.cash)] : []),
           <strong key="net">{money(trip.net)}</strong>,
           ...(last ? [last.cell(trip)] : []),
@@ -89,11 +89,11 @@ export function EarningTable({ trips, cash = "earnCash", last }: { trips: TripEa
   );
 }
 
-export function PayoutTrips({ trips, cash }: { trips: TripEarning[]; cash?: MessageKey }) {
+export function PayoutTrips({ trips, cash, cars }: { trips: TripEarning[]; cash?: MessageKey; cars?: boolean }) {
   const { t } = useTranslation();
   return (
     <Panel title={t("earnTrips")}>
-      <EarningTable trips={trips} cash={cash} />
+      <EarningTable trips={trips} cash={cash} cars={cars} />
     </Panel>
   );
 }

@@ -43,6 +43,7 @@ export const adminApp: WebApp = {
     { to: "/business-rules", label: "rules" },
     { to: "/car-owners", label: "adminCarOwners" },
     { to: "/shared-cars", label: "adminSharedCars" },
+    { to: "/car-sharing/payouts", label: "ruleOwnerPayout" },
     { to: "/car-sharing/approvals", label: "adminCarSharingApprovals" },
   ],
   routes: [
@@ -63,7 +64,8 @@ export const adminApp: WebApp = {
     { path: "/price-differences", element: <DifferencesPage /> },
     { path: "/refunds", element: <RefundsPage /> },
     { path: "/deposits", element: <DepositsPage /> },
-    { path: "/payouts", element: <PayoutsPage /> },
+    { path: "/payouts", element: <PayoutsPage key="vans" service="VAN" /> },
+    { path: "/car-sharing/payouts", element: <PayoutsPage key="cars" service="CAR_SHARING" /> },
     { path: "/payouts/:id", element: <PayoutPage /> },
     { path: "/bookings/:reference/money", element: <MoneyPage /> },
     { path: "/vehicle-catalogue", element: <CataloguePage /> },

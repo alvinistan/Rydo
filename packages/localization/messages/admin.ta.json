@@ -421,6 +421,7 @@
   "payoutNothingOpen": "உங்களுக்காக எந்தக் கொடுப்பனவும் காத்திருக்கவில்லை.",
   "payoutAll": "அனைத்துக் கொடுப்பனவுகள்",
   "payoutCompany": "நிறுவனம்",
+  "payoutCarOwner": "கார் உரிமையாளர்",
   "payoutToBank": "வங்கிக்கு",
   "payoutBankAccount": "வங்கிக் கணக்கு",
   "payoutEnding": "முடிவு {digits}",

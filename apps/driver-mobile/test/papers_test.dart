@@ -42,7 +42,7 @@ class FakeBackend implements HttpClientAdapter {
     'movedHere': 2, 'customers': 36000, 'commission': 3600, 'moved': 8000, 'cash': 0, 'net': 40400, 'state': 'MONEY_ON_THE_WAY',
   };
   static const payout = {
-    'id': 'p1', 'payoutOn': '2027-01-08', 'customers': 36000, 'commission': 3600, 'moved': 8000, 'cash': 4500, 'broughtForward': 4100, 'amount': 40000,
+    'id': 'p1', 'service': 'VAN', 'payoutOn': '2027-01-08', 'customers': 36000, 'commission': 3600, 'moved': 8000, 'cash': 4500, 'broughtForward': 4100, 'amount': 40000,
     'state': 'PAID', 'bank': 'Test Bank', 'accountEndsWith': '4821', 'reference': 'B-77',
   };
   late final Map<String, Object?> earnings = {

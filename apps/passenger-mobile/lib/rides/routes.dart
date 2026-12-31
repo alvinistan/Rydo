@@ -8,6 +8,7 @@ import 'booking_screens.dart';
 import 'form_screen.dart';
 import 'my_rides_screen.dart';
 import 'offer_screens.dart';
+import 'payout_screens.dart';
 import 'price_screens.dart';
 import 'refund_screens.dart';
 import 'ride_screen.dart';
@@ -44,5 +45,7 @@ final rideRoutes = [
   _own('/share/offers', (_) => const PriceOffersScreen(owner: true)),
   _own('/share/offers/:id', (id) => PriceOfferScreen(id, owner: true)),
   _own('/share/earnings', (_) => const EarningsScreen()),
+  _own('/share/payouts', (_) => const PayoutsScreen()),
+  _own('/share/payouts/:id', PayoutScreen.new),
   _own('/share/weekly/:id', WeeklyScreen.new),
 ];

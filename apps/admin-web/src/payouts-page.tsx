@@ -8,6 +8,7 @@ import { Link } from "react-router";
 
 type AdminPayout = components["schemas"]["AdminPayout"];
 type PayoutFile = components["schemas"]["PayoutFile"];
+export type PayoutService = AdminPayout["payout"]["service"];
 
 const linkStyle = "inline-flex min-h-11 items-center font-semibold text-blue-dark underline";
 
@@ -20,23 +21,29 @@ function usePayoutChange<Input = void>(change: (input: Input) => Promise<unknown
 /** An admin has something to do, or waits for the answer of the bank. */
 export const isOpen = ({ payout }: AdminPayout) => ["TO_APPROVE", "NO_ACCOUNT", "RETURNED", "SENT"].includes(payout.state);
 
-export function PayoutsPage() {
+export const usePayoutBoard = (service: PayoutService | undefined) =>
+  useQuery({
+    queryKey: ["payouts", service],
+    queryFn: async ({ signal }) => (await api.GET("/api/v1/admin/payouts", { params: { query: { service } }, signal })).data,
+    refetchInterval: 30_000,
+    retry: false,
+    enabled: service !== undefined,
+  });
+
+/** Companies and car owners are paid apart, each with their own list for the bank. */
+export function PayoutsPage({ service }: { service: PayoutService }) {
   const { t } = useTranslation();
   const { day } = useDates();
   const money = useMoney();
-  const { data, error, refetch } = useQuery({
-    queryKey: ["payouts"],
-    queryFn: async ({ signal }) => (await api.GET("/api/v1/admin/payouts", { signal })).data,
-    refetchInterval: 30_000,
-    retry: false,
-  });
-  const list = usePayoutChange(() => api.POST("/api/v1/admin/payout-files"));
+  const vans = service === "VAN";
+  const { data, error, refetch } = usePayoutBoard(service);
+  const list = usePayoutChange(() => api.POST("/api/v1/admin/payout-files", { params: { query: { service } } }));
   if (!data) return <Waiting error={error} retry={refetch} own={payoutErrors} />;
   const ready = data.payouts.filter(({ payout }) => payout.state === "READY");
   const open = data.payouts.filter(isOpen);
   return (
     <div className="flex max-w-6xl flex-col gap-5">
-      <h1 className="text-2xl font-bold">{t("adminPayouts")}</h1>
+      <h1 className="text-2xl font-bold">{t(vans ? "adminPayouts" : "ruleOwnerPayout")}</h1>
       <p className="text-muted">{t("payoutHelp")}</p>
       <Panel title={t("payoutReady")}>
         <p className="font-semibold">
@@ -76,13 +83,13 @@ export function PayoutsPage() {
           </ul>
         )}
       </Panel>
-      <MissingCash />
+      {vans && <MissingCash />}
       <Panel title={t("payoutAll")}>
         {data.payouts.length === 0 ? (
           <p className="text-muted">{t("earnNone")}</p>
         ) : (
           <MoveTable
-            head={["earnDay", "payoutCompany", "earnPaid", "earnCommission", "earnMoved", "payoutCash", "payoutToBank", "earnState"]}
+            head={["earnDay", vans ? "payoutCompany" : "payoutCarOwner", "earnPaid", "earnCommission", ...(vans ? (["earnMoved", "payoutCash"] as const) : []), "payoutToBank", "earnState"]}
             rows={data.payouts.map(({ payout, company }) => ({
               key: payout.id,
               cells: [
@@ -92,8 +99,7 @@ export function PayoutsPage() {
                 </Link>,
                 money(payout.customers),
                 money(payout.commission),
-                money(payout.moved),
-                money(payout.cash),
+                ...(vans ? [money(payout.moved), money(payout.cash)] : []),
                 <strong key="amount">{money(payout.amount)}</strong>,
                 <PayoutPill key="state" payout={payout} paid="payReceived" />,
               ],

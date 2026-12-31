@@ -7,6 +7,10 @@ import 'package:dio/dio.dart'
 
 import 'models/admin_payout.dart' as models show AdminPayout;
 import 'models/company_earnings.dart' as models show CompanyEarnings;
+import 'models/create_payout_file_service.dart'
+    as models
+    show CreatePayoutFileService;
+import 'models/list_payouts_service.dart' as models show ListPayoutsService;
 import 'models/payout_board.dart' as models show PayoutBoard;
 import 'models/payout_confirmation.dart' as models show PayoutConfirmation;
 import 'models/payout_detail.dart' as models show PayoutDetail;
@@ -18,7 +22,7 @@ class PayoutsClient {
 
   final Dio _transport;
 
-  /// Put all transfers that are ready into one list for the bank
+  /// Put all transfers of one service that are ready into one list for the bank
   Future<models.PayoutFile> createPayoutFile({
     Map<String, Object?> extra = const {
       "openapi.servers": [
@@ -27,6 +31,7 @@ class PayoutsClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    models.CreatePayoutFileService? service,
   }) async {
     final _options = (options ?? Options()).copyWith(
       method: "POST",
@@ -38,6 +43,9 @@ class PayoutsClient {
     final response = await _transport.request<dynamic>(
       "/api/v1/admin/payout-files",
       options: _options,
+      queryParameters: <String, Object?>{
+        if (service != null) "service": service.toJson(),
+      },
       cancelToken: cancelToken,
     );
     return models.PayoutFile.fromJson(response.data as Map<String, Object?>);
@@ -194,6 +202,7 @@ class PayoutsClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    models.ListPayoutsService? service,
   }) async {
     final _options = (options ?? Options()).copyWith(
       method: "GET",
@@ -205,6 +214,9 @@ class PayoutsClient {
     final response = await _transport.request<dynamic>(
       "/api/v1/admin/payouts",
       options: _options,
+      queryParameters: <String, Object?>{
+        if (service != null) "service": service.toJson(),
+      },
       cancelToken: cancelToken,
     );
     return models.PayoutBoard.fromJson(response.data as Map<String, Object?>);
@@ -295,6 +307,62 @@ class PayoutsClient {
       cancelToken: cancelToken,
     );
     return models.AdminPayout.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// The next payout for my shared trips, what waits for a later one, and earlier payouts
+  Future<models.CompanyEarnings> getCarPayouts({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/car-sharing/owner/payouts",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.CompanyEarnings.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// One statement of mine with its shared trips
+  Future<models.PayoutDetail> getMyCarPayout({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/car-sharing/owner/payouts/" + Uri.encodeComponent(id),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.PayoutDetail.fromJson(response.data as Map<String, Object?>);
   }
 
   /// The next payout of my company, what waits for a later one, and earlier payouts

@@ -129,19 +129,6 @@ class CarTripRunsTest extends CarBookingSteps {
         assertThatThrownBy(() -> jdbc.sql(change).param(id).update()).hasMessageContaining(why);
     }
 
-    /** Moves the trip, as if time had passed. */
-    private void departs(String in) {
-        jdbc.sql("ALTER TABLE cs_trips DISABLE TRIGGER USER").update();
-        jdbc.sql("UPDATE cs_trips SET departs_at = now() + ?::interval, arrives_at = now() + ?::interval + interval '8 hours' WHERE id = ?::uuid").params(in, in, trip).update();
-        jdbc.sql("ALTER TABLE cs_trips ENABLE TRIGGER USER").update();
-    }
-
-    private String paid(Person person, int... seats) throws Exception {
-        var id = held(person, seats);
-        finish(person, pay(person, id), true).andExpect(jsonPath("$.status").value("SUCCESS"));
-        return id;
-    }
-
     private String ticket(Person person, String booking) throws Exception {
         return JsonPath.read(booking(person, booking).andReturn().getResponse().getContentAsString(), "$.ticket.qr");
     }

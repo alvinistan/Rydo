@@ -86,6 +86,17 @@ final carEarningsProvider = FutureProvider.autoDispose<CarEarnings>((ref) {
   return ref.watch(apiProvider).carSharingBookings.getCarEarnings();
 }, retry: (_, _) => null);
 
+/// The next payout of this owner and the earlier ones.
+final carPayoutsProvider = FutureProvider.autoDispose<CompanyEarnings>((ref) {
+  ref.watch(rideChanges);
+  return ref.watch(apiProvider).payouts.getCarPayouts();
+}, retry: (_, _) => null);
+
+final carPayoutProvider = FutureProvider.autoDispose.family<PayoutDetail, String>((ref, id) {
+  ref.watch(rideChanges);
+  return ref.watch(apiProvider).payouts.getMyCarPayout(id: id);
+}, retry: (_, _) => null);
+
 /// Every price offer hangs on this, on both sides.
 final offerChanges = Provider<Object>((ref) {
   ref.watch(sessionProvider.select((session) => session.value));

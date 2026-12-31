@@ -2,6 +2,7 @@ package app.marketplace;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
@@ -75,6 +76,19 @@ abstract class CarBookingSteps extends CarTripSteps {
 
     ResultActions finish(Person person, String payment, boolean paid) throws Exception {
         return as(person, post("/api/v1/payments/" + payment + "/test-result").content("{\"paid\": %s}".formatted(paid)));
+    }
+
+    /** Moves the trip, as if time had passed. */
+    void departs(String in) {
+        jdbc.sql("ALTER TABLE cs_trips DISABLE TRIGGER USER").update();
+        jdbc.sql("UPDATE cs_trips SET departs_at = now() + ?::interval, arrives_at = now() + ?::interval + interval '8 hours' WHERE id = ?::uuid").params(in, in, trip).update();
+        jdbc.sql("ALTER TABLE cs_trips ENABLE TRIGGER USER").update();
+    }
+
+    String paid(Person person, int... seats) throws Exception {
+        var id = held(person, seats);
+        finish(person, pay(person, id), true).andExpect(jsonPath("$.status").value("SUCCESS"));
+        return id;
     }
 
     static String id(ResultActions answer) throws Exception {

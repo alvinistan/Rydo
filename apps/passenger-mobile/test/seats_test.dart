@@ -433,6 +433,7 @@ void main() {
         passengerAlerts.open(Notification(audience: audience, code: 'X', createdAt: DateTime.now(), id: 'n1', link: link, linkId: 'x1', read: false, text: '', title: ''));
     expect(opens(NotificationLink.booking), '/bookings/x1');
     expect(opens(NotificationLink.hireRequest), '/hire/x1');
+    expect(opens(NotificationLink.earnings, NotificationAudience.carOwner), '/share/payouts');
     expect(opens(NotificationLink.carOffers), '/car-offers');
     expect(opens(NotificationLink.carOffers, NotificationAudience.carOwner), '/share/offers');
     expect(opens(NotificationLink.vehicle), isNull);
