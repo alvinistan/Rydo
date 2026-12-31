@@ -7503,7 +7503,7 @@ abstract class Texts {
   /// No description provided for @refundOwner.
   ///
   /// In en, this message translates to:
-  /// **'The owner cancelled the trip'**
+  /// **'The trip was cancelled'**
   String get refundOwner;
 
   /// No description provided for @rideRefundShow.
@@ -8063,6 +8063,24 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Back to the car'**
   String get profileBack;
+
+  /// No description provided for @rideOffSale.
+  ///
+  /// In en, this message translates to:
+  /// **'We took this trip off sale. Passengers who have booked keep their seats.'**
+  String get rideOffSale;
+
+  /// No description provided for @rideStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'We cancelled this trip. Passengers get everything back.'**
+  String get rideStopped;
+
+  /// No description provided for @rideOffSalePill.
+  ///
+  /// In en, this message translates to:
+  /// **'Off sale'**
+  String get rideOffSalePill;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { bookingPath } from "./booking-path";
 
 type WaitingPayment = components["schemas"]["WaitingPayment"];
 
@@ -142,7 +143,7 @@ function NewDeposit({ waiting }: { waiting: WaitingPayment[] }) {
               <span className="flex flex-wrap items-center gap-2">
                 {payment.refunded && <Pill tone="plain">{t("depositRefunded")}</Pill>}
                 {payment.test && <Pill tone="wait">{t("refundsTest")}</Pill>}
-                <Link to={`/bookings/${payment.booking}/money`} className="inline-flex min-h-11 items-center text-blue-dark underline">
+                <Link to={bookingPath(payment.booking)} className="inline-flex min-h-11 items-center text-blue-dark underline">
                   {t("moneyTitle", { reference: payment.booking })}
                 </Link>
               </span>

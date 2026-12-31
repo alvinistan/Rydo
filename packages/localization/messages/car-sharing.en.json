@@ -214,7 +214,7 @@
   "errorOfferCount": "The price was agreed for another number of seats.",
   "errorOfferChanged": "The offer has changed. Look at the last price again.",
   "errorOfferOwn": "You cannot make an offer for your own car.",
-  "refundOwner": "The owner cancelled the trip",
+  "refundOwner": "The trip was cancelled",
   "rideRefundShow": "See the refund",
   "rideEarnTitle": "Earnings with my car",
   "rideEarnComing": "Trips still to come",
@@ -307,5 +307,8 @@
   "profileAnswers": "Usually answers in",
   "profileMinutes": "{count} min",
   "profileHours": "{count} h",
-  "profileBack": "Back to the car"
+  "profileBack": "Back to the car",
+  "rideOffSale": "We took this trip off sale. Passengers who have booked keep their seats.",
+  "rideStopped": "We cancelled this trip. Passengers get everything back.",
+  "rideOffSalePill": "Off sale"
 }

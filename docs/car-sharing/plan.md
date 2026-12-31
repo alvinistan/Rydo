@@ -107,7 +107,7 @@ Written when their base tables exist. They take the next free number at the mome
 | Offers | Offers and their steps, `offer_id` in bookings. Built as `V23` | After bookings |
 | Money | Money lines: commission and earnings of each booking, an account for service fees in the ledger. Built as `V26` | 12 |
 | Payouts | `settlement_id` in the money lines, `service` in `payout_files`. Statements and transfers are the shared tables. Built as `V31` | 12 |
-| Travel | Positions and family links, built as `V33`. Blocks, and shared cars in the help requests of the team, built as `V34`. Reviews, built as `V36` | After bookings |
+| Travel | Positions and family links, built as `V33`. Blocks, and shared cars in the help requests of the team, built as `V34`. Reviews, built as `V36`. Trips that the team stops, built as `V38` | After bookings |
 
 Changes to shared tables only add: two columns, wider lists of allowed values, and one new table. All 132 van rules pass with Car Sharing installed. Existing trips must be copied into the calendar once, if any exist when it is added.
 
@@ -126,13 +126,14 @@ All under `/api/v1/car-sharing`, for admins under `/api/v1/admin/car-sharing`. O
 | Passenger and owner | `GET` and `POST /bookings/{id}/review` (built) |
 | Owner | `GET /owner/reviews` (built) |
 | Admin | `GET /reviews`, `POST /reviews/{id}/hide` and `/show` (built) |
+| Admin | `GET /trips`, `POST /trips/{id}/hide`, `/show` and `/cancel`, `GET /bookings`, `GET /bookings/{reference}`, `GET /offers` (built) |
 | Passenger and owner | `GET` and `PUT /emergency-contact`, `POST /bookings/{id}/block`, `GET /blocks`, `DELETE /blocks/{personId}` (built). Reports and emergencies use the shared `POST /api/v1/help` and `/help/emergency`, with `carBookingId` or `carTripId` (built) |
 | Owner | `GET /owner`, `POST /owner/submit`, `PUT /emergency-contact`, `POST /cars/{vehicleId}/submit` (built). The person, licence, bank account and car use the endpoints of companies, drivers and vehicles |
 | Owner | `GET` and `POST /owner/trips`, `GET` and `PUT /owner/trips/{id}`, `POST /owner/trips/{id}/publish`, `/unpublish`, `/cancel`, `PUT /owner/trips/{id}/price`, `/seats`, `/passengers`, `GET /owner/trip-choices` (built) |
 | Owner | `GET` and `POST /owner/plans`, `GET` and `PUT /owner/plans/{id}`, `POST /owner/plans/{id}/end` (built) |
 | Owner | `POST /owner/trips/{id}/start`, `/complete`, `/tickets`, `/bookings/{booking}/board`, `/location`, `GET /owner/trips/{id}/tracking` (built) |
 | Owner | `GET /owner/earnings`, `/owner/payouts` and `/owner/payouts/{id}` (built) |
-| Admin | `/opening`, `/approvals` and `/approvals/{id}/end`, `/owners` and `/cars` with `/{id}` and `/{id}/decision` (built), `/trips`, `/bookings`, `/offers`. Reports and emergencies come with those of the vans in `/api/v1/admin/help` (built) |
+| Admin | `/opening`, `/approvals` and `/approvals/{id}/end`, `/owners` and `/cars` with `/{id}` and `/{id}/decision` (built). Reports and emergencies come with those of the vans in `/api/v1/admin/help` (built) |
 | Admin | Prices and commission use the shared business rules page (built). Refunds use the shared admin endpoints, and payouts too, with `?service=CAR_SHARING` (built) |
 
 Live positions reach passengers over the shared WebSocket.
@@ -162,6 +163,15 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 - Passengers see the rating of the owner in the search, and the owner sees the rating of a passenger who offers a price. Texts about passengers are seen only by that passenger and the team.
 - Reviews show a first name and one letter, such as "Meena R."
 
+### Lists for the team (V38)
+
+- An admin can take one trip off sale or cancel it, always with a reason that the owner reads. For a weekly trip this works for each day. To stop all trips of an owner, reject the owner or the car.
+- A hidden trip takes no bookings and no answers to price offers. Seats that are already held can still be paid.
+- When the team cancels, everybody gets everything back, passengers are told that Rydo cancelled, and it does not count against the owner on their page.
+- A trip that nobody started stays under "Under way" until its owner finishes it or an admin cancels it.
+- Drafts are not in the list, because the owner has not published them.
+- The record of a booking joins the offer, the states of the booking and the money lines. It is read only.
+
 ### Left out of phase 4 on purpose
 
 - The owner and the passenger see each other's phone number after payment. There is no chat.
@@ -170,7 +180,6 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 
 - Passengers cannot ask for another pickup place yet. The longest detour is stored, but nothing uses it.
 - No photos of the owner and the car, no overview of the cheapest price of each day.
-- A list of trips for admins comes with phase 9.
 
 ### How price offers work
 
@@ -179,7 +188,6 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 - An offer ends by itself when the time to answer is over or when the trip is cancelled. A passenger can have 10 open offers and make 3 for one trip.
 - The other side gets an SMS for every step. SMS is pending until a provider is set up.
 - An owner sees "Passenger" instead of a name when the passenger has not given a name yet.
-- The admin's list of offers is not built yet. It comes with phase 9.
 
 ### How cancelling works
 

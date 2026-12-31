@@ -1,6 +1,106 @@
 {
   "components" : {
     "schemas" : {
+      "AdminCarBooking" : {
+        "properties" : {
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "owner" : {
+            "type" : "string"
+          },
+          "passenger" : {
+            "description" : "Empty when there is no name",
+            "type" : "string"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "seatPrice" : {
+            "type" : "number"
+          },
+          "seats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "PENDING_PAYMENT", "CONFIRMED", "COMPLETED", "CANCELLED", "EXPIRED", "NO_SHOW" ],
+            "type" : "string"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "total" : {
+            "description" : "With the service fee",
+            "type" : "number"
+          }
+        },
+        "required" : [ "createdAt", "departsAt", "from", "id", "owner", "passenger", "reference", "seatPrice", "seats", "status", "to", "total" ],
+        "type" : "object"
+      },
+      "AdminCarPriceOffer" : {
+        "properties" : {
+          "askedPrice" : {
+            "description" : "What the owner asks from everybody now",
+            "type" : "number"
+          },
+          "booking" : {
+            "description" : "The booking at this price",
+            "type" : "string"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "owner" : {
+            "type" : "string"
+          },
+          "passenger" : {
+            "description" : "Empty when there is no name",
+            "type" : "string"
+          },
+          "seatPrice" : {
+            "type" : "number"
+          },
+          "seats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "description" : "SENT: the owner has to answer. COUNTERED: the passenger has to answer. ACCEPTED: can be booked",
+            "enum" : [ "SENT", "COUNTERED", "ACCEPTED", "REFUSED", "WITHDRAWN", "EXPIRED" ],
+            "type" : "string"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "until" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "askedPrice", "departsAt", "from", "id", "owner", "passenger", "seatPrice", "seats", "status", "to", "until" ],
+        "type" : "object"
+      },
       "AdminCarReview" : {
         "properties" : {
           "about" : {
@@ -44,6 +144,72 @@
           }
         },
         "required" : [ "about", "at", "author", "booking", "id", "open", "ownerId", "person", "rating" ],
+        "type" : "object"
+      },
+      "AdminCarTrip" : {
+        "properties" : {
+          "bookedSeats" : {
+            "description" : "Paid for",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "negotiable" : {
+            "type" : "boolean"
+          },
+          "owner" : {
+            "type" : "string"
+          },
+          "ownerId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "registrationNumber" : {
+            "type" : "string"
+          },
+          "seatPrice" : {
+            "type" : "number"
+          },
+          "seats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "PUBLISHED", "IN_PROGRESS", "COMPLETED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "vehicle" : {
+            "type" : "string"
+          },
+          "vehicleId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "weekly" : {
+            "type" : "boolean"
+          },
+          "withdrawnReason" : {
+            "description" : "Why the team took it off sale or cancelled it. The owner sees it",
+            "type" : "string"
+          }
+        },
+        "required" : [ "bookedSeats", "departsAt", "from", "id", "negotiable", "owner", "ownerId", "reference", "registrationNumber", "seatPrice", "seats", "status", "to", "vehicle", "vehicleId", "weekly" ],
         "type" : "object"
       },
       "AdminDashboard" : {
@@ -1199,6 +1365,39 @@
         "required" : [ "fullName", "phone", "seatNo" ],
         "type" : "object"
       },
+      "CarBookingRecord" : {
+        "properties" : {
+          "booking" : {
+            "$ref" : "#/components/schemas/AdminCarBooking"
+          },
+          "commissionPercent" : {
+            "type" : "number"
+          },
+          "money" : {
+            "$ref" : "#/components/schemas/CarRecordMoney",
+            "description" : "Missing until the booking is paid"
+          },
+          "ownerId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "payout" : {
+            "$ref" : "#/components/schemas/CarRecordPayout",
+            "description" : "Missing until the earning is in a payout"
+          },
+          "steps" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CarRecordEntry"
+            },
+            "type" : "array"
+          },
+          "tripReference" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "booking", "commissionPercent", "ownerId", "steps", "tripReference" ],
+        "type" : "object"
+      },
       "CarBookingReviews" : {
         "properties" : {
           "departsAt" : {
@@ -1851,6 +2050,74 @@
         "required" : [ "average", "count" ],
         "type" : "object"
       },
+      "CarRecordEntry" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "name" : {
+            "description" : "Missing when there is no name",
+            "type" : "string"
+          },
+          "what" : {
+            "$ref" : "#/components/schemas/CarRecordStep"
+          },
+          "who" : {
+            "$ref" : "#/components/schemas/CarRecordWho"
+          }
+        },
+        "required" : [ "at", "what", "who" ],
+        "type" : "object"
+      },
+      "CarRecordMoney" : {
+        "properties" : {
+          "commission" : {
+            "type" : "number"
+          },
+          "fee" : {
+            "description" : "The part of it that is the service fee",
+            "type" : "number"
+          },
+          "ownerGets" : {
+            "type" : "number"
+          },
+          "paid" : {
+            "description" : "What stays paid after refunds",
+            "type" : "number"
+          }
+        },
+        "required" : [ "commission", "fee", "ownerGets", "paid" ],
+        "type" : "object"
+      },
+      "CarRecordPayout" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "on" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "paid" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "id", "on", "paid" ],
+        "type" : "object"
+      },
+      "CarRecordStep" : {
+        "enum" : [ "PRICE_OFFERED", "PRICE_COUNTERED", "PRICE_ACCEPTED", "PRICE_REFUSED", "OFFER_WITHDRAWN", "OFFER_EXPIRED", "SEATS_HELD", "PAID", "NOT_PAID", "CANCELLED", "TRAVELLED", "NOT_THERE", "COMMISSION", "EARNING", "MONEY_BACK", "COMMISSION_BACK", "EARNING_BACK" ],
+        "type" : "string"
+      },
+      "CarRecordWho" : {
+        "enum" : [ "PASSENGER", "OWNER", "TEAM", "SYSTEM" ],
+        "type" : "string"
+      },
       "CarReview" : {
         "properties" : {
           "at" : {
@@ -2320,6 +2587,10 @@
               "type" : "string"
             },
             "type" : "array"
+          },
+          "withdrawnReason" : {
+            "description" : "Why the team took it off sale or cancelled it",
+            "type" : "string"
           }
         },
         "required" : [ "arrivesAt", "bookedSeats", "commissionPercent", "departsAt", "detourKm", "from", "heldSeats", "id", "mostSeats", "negotiable", "reference", "registrationNumber", "seatPrice", "seats", "startsFrom", "status", "stops", "to", "vehicle", "vehicleId", "wishes" ],
@@ -2464,6 +2735,11 @@
         },
         "required" : [ "booking", "bookingId", "dropoff", "fullName", "pickup", "presence", "seat", "seatPrice" ],
         "type" : "object"
+      },
+      "CarTripPeriod" : {
+        "description" : "PLANNED: before the departure. UNDERWAY: from the departure until the owner finishes the trip",
+        "enum" : [ "PLANNED", "UNDERWAY", "ENDED" ],
+        "type" : "string"
       },
       "CarTripPlan" : {
         "properties" : {
@@ -7855,6 +8131,17 @@
         },
         "required" : [ "amount", "booking", "id", "paidAt", "refunded", "test" ],
         "type" : "object"
+      },
+      "WithdrawCarTripInput" : {
+        "properties" : {
+          "reason" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ],
+        "type" : "object"
       }
     }
   },
@@ -8375,6 +8662,73 @@
         "tags" : [ "Car Sharing, admin" ]
       }
     },
+    "/api/v1/admin/car-sharing/bookings" : {
+      "get" : {
+        "operationId" : "listCarBookingsAsAdmin",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "period",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/CarTripPeriod"
+          }
+        }, {
+          "in" : "query",
+          "name" : "text",
+          "required" : false,
+          "schema" : {
+            "default" : "",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AdminCarBooking"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Bookings by the time of their trip. The text is a part of the booking number or a name",
+        "tags" : [ "Car Sharing for the team" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/bookings/{reference}" : {
+      "get" : {
+        "operationId" : "getCarBookingRecord",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reference",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarBookingRecord"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Every step of a booking and its money, the oldest first",
+        "tags" : [ "Car Sharing for the team" ]
+      }
+    },
     "/api/v1/admin/car-sharing/cars" : {
       "get" : {
         "operationId" : "listSharedCars",
@@ -8524,6 +8878,37 @@
         },
         "summary" : "Say that a model was added to the catalogue, or refuse it",
         "tags" : [ "Car Sharing, admin" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/offers" : {
+      "get" : {
+        "operationId" : "listCarOffersAsAdmin",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "open",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AdminCarPriceOffer"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Price offers, the newest first",
+        "tags" : [ "Car Sharing for the team" ]
       }
     },
     "/api/v1/admin/car-sharing/opening" : {
@@ -8755,6 +9140,150 @@
         },
         "summary" : "Show a hidden review again",
         "tags" : [ "Car Sharing reviews" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/trips" : {
+      "get" : {
+        "operationId" : "listCarTrips",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "period",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/CarTripPeriod"
+          }
+        }, {
+          "in" : "query",
+          "name" : "text",
+          "required" : false,
+          "schema" : {
+            "default" : "",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AdminCarTrip"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Published trips. The text is a part of the trip number, the owner's name or the number plate",
+        "tags" : [ "Car Sharing for the team" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/trips/{id}/cancel" : {
+      "post" : {
+        "operationId" : "cancelCarTripAsAdmin",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WithdrawCarTripInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminCarTrip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cancel a trip before it starts. Everybody gets everything back",
+        "tags" : [ "Car Sharing for the team" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/trips/{id}/hide" : {
+      "post" : {
+        "operationId" : "hideCarTrip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WithdrawCarTripInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminCarTrip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Stop new bookings and price offers. Passengers who have booked keep their seats",
+        "tags" : [ "Car Sharing for the team" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/trips/{id}/show" : {
+      "post" : {
+        "operationId" : "showCarTrip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminCarTrip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Put a hidden trip on sale again",
+        "tags" : [ "Car Sharing for the team" ]
       }
     },
     "/api/v1/admin/cash" : {

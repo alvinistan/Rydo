@@ -105,12 +105,13 @@ function RideCard({ ride, finished = false }: { ride: Ride; finished?: boolean }
   );
 }
 
-export function RidePill({ ride }: { ride: Pick<Ride, "status" | "planId"> }) {
+export function RidePill({ ride }: { ride: Pick<Ride, "status" | "planId" | "withdrawnReason"> }) {
   const { t } = useTranslation();
   if (ride.status === "DRAFT") return <Pill tone="wait">{t("tripDraft")}</Pill>;
   if (ride.status === "CANCELLED") return <Pill tone="bad">{t(ride.planId ? "rideSkipped" : "tripCancelled")}</Pill>;
   if (ride.status === "IN_PROGRESS") return <Pill tone="good">{t("tripOnRoad")}</Pill>;
   if (ride.status === "COMPLETED") return <Pill tone="plain">{t("tripFinished")}</Pill>;
+  if (ride.withdrawnReason) return <Pill tone="bad">{t("rideOffSalePill")}</Pill>;
   return <Pill tone="good">{t("ridePublished")}</Pill>;
 }
 

@@ -498,6 +498,19 @@ with connect() as c:
 refused("R21 nobody writes after 7 days", "limited time", lambda c: (c.execute("DELETE FROM cs_reviews WHERE booking_id=%s AND about='PASSENGER'", (b,)), ended(c, 7), c.execute(REVIEW, (b, "PASSENGER", q.user))))
 check("R10 a finished trip frees car and driver", one(root, "SELECT count(*) FROM occupancies WHERE trip_id=%s", w) == 0)
 
+print("Trips that the team stops")
+with connect() as c: far = one(c, "SELECT id FROM cs_trips WHERE status='PUBLISHED' AND departs_at > now() ORDER BY departs_at DESC LIMIT 1")
+STOP = "INSERT INTO cs_withdrawn_trips(trip_id,reason) VALUES (%s,'Wrong price')"
+MAY = "SELECT cs_may_travel(t,%s) FROM cs_trips t WHERE id=%s"
+with connect() as c:
+    check("W1 before that a passenger can ask for seats", one(c, MAY, person(), far))
+    c.execute(STOP, (far,))
+    check("W2 nobody can ask for seats of a stopped trip", not one(c, MAY, person(), far))
+    c.execute("DELETE FROM cs_withdrawn_trips WHERE trip_id=%s", (far,))
+    check("W3 and everybody can again when it is back", one(c, MAY, person(), far))
+    c.rollback()
+refused("W4 the owner is told a reason", "violates check", lambda c: c.execute("INSERT INTO cs_withdrawn_trips(trip_id,reason) VALUES (%s,'')", (far,)))
+
 print("Payouts to car owners")
 def statement(c, service="CAR_SHARING", owner=None):
     return one(c, """INSERT INTO settlements(owner_id,service,period,payout_rule_id,payout_on)

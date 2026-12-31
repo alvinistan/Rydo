@@ -4224,7 +4224,7 @@ class TextsTa extends Texts {
       'உங்கள் சொந்த காருக்கு முன்மொழிவு அனுப்ப முடியாது.';
 
   @override
-  String get refundOwner => 'உரிமையாளர் பயணத்தை ரத்து செய்தார்';
+  String get refundOwner => 'பயணம் ரத்து செய்யப்பட்டது';
 
   @override
   String get rideRefundShow => 'பணம் திரும்பும் நிலையைப் பார்க்கவும்';
@@ -4546,4 +4546,15 @@ class TextsTa extends Texts {
 
   @override
   String get profileBack => 'காருக்குத் திரும்பு';
+
+  @override
+  String get rideOffSale =>
+      'இந்தப் பயணத்தின் விற்பனையை நிறுத்தியுள்ளோம். முன்பதிவு செய்த பயணிகளின் இருக்கைகள் மாறாது.';
+
+  @override
+  String get rideStopped =>
+      'இந்தப் பயணத்தை ரத்து செய்துள்ளோம். பயணிகளுக்கு முழுத் தொகையும் திரும்பக் கிடைக்கும்.';
+
+  @override
+  String get rideOffSalePill => 'விற்பனையில் இல்லை';
 }

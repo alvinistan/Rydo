@@ -4171,7 +4171,7 @@ class TextsEn extends Texts {
   String get errorOfferOwn => 'You cannot make an offer for your own car.';
 
   @override
-  String get refundOwner => 'The owner cancelled the trip';
+  String get refundOwner => 'The trip was cancelled';
 
   @override
   String get rideRefundShow => 'See the refund';
@@ -4491,4 +4491,15 @@ class TextsEn extends Texts {
 
   @override
   String get profileBack => 'Back to the car';
+
+  @override
+  String get rideOffSale =>
+      'We took this trip off sale. Passengers who have booked keep their seats.';
+
+  @override
+  String get rideStopped =>
+      'We cancelled this trip. Passengers get everything back.';
+
+  @override
+  String get rideOffSalePill => 'Off sale';
 }

@@ -42,7 +42,7 @@ test("paid seats in a shared car are given up by the passenger and by the owner"
   await guest.goto(`${SITE}/my-car-rides`);
   await guest.getByRole("link", { name: "See the refund" }).first().click();
   await expect(guest).toHaveURL(SITE + second);
-  await expect(guest.getByText("The owner cancelled the trip")).toBeVisible();
+  await expect(guest.getByText("The trip was cancelled")).toBeVisible();
   await guest.context().close();
 
   // The admin sees both among the refunds

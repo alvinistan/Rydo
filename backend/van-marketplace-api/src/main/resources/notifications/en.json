@@ -255,5 +255,21 @@
   "REVIEWS_OPEN": {
     "title": "You can see your review",
     "text": "Both of you have rated the trip %s. You can now read what the other person wrote."
+  },
+  "CAR_TRIP_CANCELLED_BY_US": {
+    "title": "Your trip was cancelled",
+    "text": "We had to cancel your trip %s, %s. Booking %s: you get LKR %s back, everything you paid."
+  },
+  "OWN_CAR_TRIP_OFF_SALE": {
+    "title": "Your trip is off sale",
+    "text": "We took your trip %s, %s off sale. Passengers who have booked keep their seats. Reason: %s"
+  },
+  "OWN_CAR_TRIP_ON_SALE": {
+    "title": "Your trip is on sale again",
+    "text": "Passengers can book your trip %s, %s again."
+  },
+  "OWN_CAR_TRIP_CANCELLED": {
+    "title": "We cancelled your trip",
+    "text": "We cancelled your trip %s, %s. Passengers get everything back. Reason: %s"
   }
 }

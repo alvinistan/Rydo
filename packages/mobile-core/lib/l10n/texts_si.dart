@@ -4138,7 +4138,7 @@ class TextsSi extends Texts {
   String get errorOfferOwn => 'ඔබේම කාරයට යෝජනාවක් කළ නොහැක.';
 
   @override
-  String get refundOwner => 'හිමිකරු ගමන අවලංගු කළා';
+  String get refundOwner => 'ගමන අවලංගු කළා';
 
   @override
   String get rideRefundShow => 'මුදල් ආපසු ගෙවීම බලන්න';
@@ -4457,4 +4457,15 @@ class TextsSi extends Texts {
 
   @override
   String get profileBack => 'මෝටර් රථය වෙත ආපසු';
+
+  @override
+  String get rideOffSale =>
+      'අපි මෙම ගමන විකිණීම නැවැත්තුවා. වෙන් කළ මගීන්ගේ ආසන එලෙසම පවතී.';
+
+  @override
+  String get rideStopped =>
+      'අපි මෙම ගමන අවලංගු කළා. මගීන්ට ගෙවූ සියල්ල ආපසු ලැබේ.';
+
+  @override
+  String get rideOffSalePill => 'විකිණීම නවතා ඇත';
 }

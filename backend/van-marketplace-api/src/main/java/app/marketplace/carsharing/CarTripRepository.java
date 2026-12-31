@@ -28,11 +28,12 @@ class CarTripRepository {
      * @param openSeats   those that the owner offers
      * @param bookedSeats paid for
      * @param heldSeats   kept for somebody who is paying at this moment
+     * @param withdrawnReason why the team stopped the sale, or null
      */
     record Trip(
             UUID id, String reference, UUID ownerId, UUID vehicleId, UUID driverId, UUID originId, UUID destinationId, UUID planId, LocalDate serviceDate,
             UUID returnOfId, Instant departsAt, Instant arrivesAt, int sharedSeats, int openSeats, int bookedSeats, int heldSeats, BigDecimal seatPrice, boolean negotiable, int detourKm,
-            Integer bags, Integer bagKg, String wishList, Status status, Instant startedAt, Instant completedAt) {
+            Integer bags, Integer bagKg, String wishList, Status status, Instant startedAt, Instant completedAt, String withdrawnReason) {
 
         int freeSeats() {
             return openSeats - bookedSeats - heldSeats;
@@ -55,7 +56,8 @@ class CarTripRepository {
                      WHERE s.trip_id = t.id AND b.status <> 'PENDING_PAYMENT' AND cs_keeps_seats(b)) AS booked_seats,
                    (SELECT count(*) FROM cs_trip_seats s JOIN cs_bookings b ON b.id = s.booking_id
                      WHERE s.trip_id = t.id AND b.status = 'PENDING_PAYMENT' AND cs_keeps_seats(b)) AS held_seats,
-                   coalesce((SELECT string_agg(wish, ',') FROM jsonb_object_keys(t.preferences) wish), '') AS wish_list
+                   coalesce((SELECT string_agg(wish, ',') FROM jsonb_object_keys(t.preferences) wish), '') AS wish_list,
+                   (SELECT w.reason FROM cs_withdrawn_trips w WHERE w.trip_id = t.id) AS withdrawn_reason
             FROM cs_trips t\s""";
 
     private final JdbcClient jdbc;
@@ -88,7 +90,7 @@ class CarTripRepository {
         return jdbc.sql(SELECT + "WHERE t.plan_id = ? AND t.service_date = ? FOR UPDATE OF t").params(planId, day).query(Trip.class).optional();
     }
 
-    /** Not the owner or the driver, and nobody who blocked them or was blocked by them. */
+    /** Not when the team has stopped the trip, not the owner or the driver, and nobody who blocked them or was blocked by them. */
     boolean mayTravel(UUID tripId, UUID person) {
         return jdbc.sql("SELECT cs_may_travel(t, ?) FROM cs_trips t WHERE t.id = ?").params(person, tripId).query(Boolean.class).single();
     }

@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
+import { bookingPath } from "../booking-path";
 import { blocked, errors, type HelpCase, type HelpCaseRow, sides, states, topics, useCase, useCaseChange, useCases } from "./api";
 
 const WAITING: HelpCase["status"][] = ["OPEN", "ANSWERED"];
@@ -143,9 +144,9 @@ function Who({ one }: { one: HelpCase }) {
           <a href={`tel:${one.phone}`}>{t("caseCall", { name: one.phone })}</a>
         </Button>
       )}
-      {one.carSharing && <p>{[t("caseShared"), one.bookingReference].filter(Boolean).join(", ")}</p>}
-      {one.bookingReference && !one.carSharing && (
-        <Link to={`/bookings/${one.bookingReference}/money`} className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
+      {one.carSharing && <p>{t("caseShared")}</p>}
+      {one.bookingReference && (
+        <Link to={bookingPath(one.bookingReference)} className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
           {one.bookingReference}
         </Link>
       )}

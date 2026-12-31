@@ -260,6 +260,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/car-sharing/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bookings by the time of their trip. The text is a part of the booking number or a name */
+        get: operations["listCarBookingsAsAdmin"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/bookings/{reference}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every step of a booking and its money, the oldest first */
+        get: operations["getCarBookingRecord"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/car-sharing/cars": {
         parameters: {
             query?: never;
@@ -339,6 +373,23 @@ export interface paths {
         put?: never;
         /** Say that a model was added to the catalogue, or refuse it */
         post: operations["decideModelRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Price offers, the newest first */
+        get: operations["listCarOffersAsAdmin"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -459,6 +510,74 @@ export interface paths {
         put?: never;
         /** Show a hidden review again */
         post: operations["showCarReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Published trips. The text is a part of the trip number, the owner's name or the number plate */
+        get: operations["listCarTrips"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/trips/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a trip before it starts. Everybody gets everything back */
+        post: operations["cancelCarTripAsAdmin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/trips/{id}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop new bookings and price offers. Passengers who have booked keep their seats */
+        post: operations["hideCarTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/trips/{id}/show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Put a hidden trip on sale again */
+        post: operations["showCarTrip"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4304,6 +4423,52 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AdminCarBooking: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            departsAt: string;
+            from: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            id: string;
+            owner: string;
+            /** @description Empty when there is no name */
+            passenger: string;
+            reference: string;
+            seatPrice: number;
+            /** Format: int32 */
+            seats: number;
+            /** @enum {string} */
+            status: "PENDING_PAYMENT" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "EXPIRED" | "NO_SHOW";
+            to: components["schemas"]["PlaceName"];
+            /** @description With the service fee */
+            total: number;
+        };
+        AdminCarPriceOffer: {
+            /** @description What the owner asks from everybody now */
+            askedPrice: number;
+            /** @description The booking at this price */
+            booking?: string;
+            /** Format: date-time */
+            departsAt: string;
+            from: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            id: string;
+            owner: string;
+            /** @description Empty when there is no name */
+            passenger: string;
+            seatPrice: number;
+            /** Format: int32 */
+            seats: number;
+            /**
+             * @description SENT: the owner has to answer. COUNTERED: the passenger has to answer. ACCEPTED: can be booked
+             * @enum {string}
+             */
+            status: "SENT" | "COUNTERED" | "ACCEPTED" | "REFUSED" | "WITHDRAWN" | "EXPIRED";
+            to: components["schemas"]["PlaceName"];
+            /** Format: date-time */
+            until: string;
+        };
         AdminCarReview: {
             about: components["schemas"]["CarReviewAbout"];
             /** Format: date-time */
@@ -4322,6 +4487,36 @@ export interface components {
             person: string;
             /** Format: int32 */
             rating: number;
+        };
+        AdminCarTrip: {
+            /**
+             * Format: int32
+             * @description Paid for
+             */
+            bookedSeats: number;
+            /** Format: date-time */
+            departsAt: string;
+            from: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            id: string;
+            negotiable: boolean;
+            owner: string;
+            /** Format: uuid */
+            ownerId: string;
+            reference: string;
+            registrationNumber: string;
+            seatPrice: number;
+            /** Format: int32 */
+            seats: number;
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLISHED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+            to: components["schemas"]["PlaceName"];
+            vehicle: string;
+            /** Format: uuid */
+            vehicleId: string;
+            weekly: boolean;
+            /** @description Why the team took it off sale or cancelled it. The owner sees it */
+            withdrawnReason?: string;
         };
         /** @description What waits for an admin */
         AdminDashboard: {
@@ -4800,6 +4995,18 @@ export interface components {
             /** Format: int32 */
             seatNo: number;
         };
+        CarBookingRecord: {
+            booking: components["schemas"]["AdminCarBooking"];
+            commissionPercent: number;
+            /** @description Missing until the booking is paid */
+            money?: components["schemas"]["CarRecordMoney"];
+            /** Format: uuid */
+            ownerId: string;
+            /** @description Missing until the earning is in a payout */
+            payout?: components["schemas"]["CarRecordPayout"];
+            steps: components["schemas"]["CarRecordEntry"][];
+            tripReference: string;
+        };
         CarBookingReviews: {
             /** Format: date-time */
             departsAt: string;
@@ -5085,6 +5292,34 @@ export interface components {
             /** Format: int32 */
             count: number;
         };
+        CarRecordEntry: {
+            amount?: number;
+            /** Format: date-time */
+            at: string;
+            /** @description Missing when there is no name */
+            name?: string;
+            what: components["schemas"]["CarRecordStep"];
+            who: components["schemas"]["CarRecordWho"];
+        };
+        CarRecordMoney: {
+            commission: number;
+            /** @description The part of it that is the service fee */
+            fee: number;
+            ownerGets: number;
+            /** @description What stays paid after refunds */
+            paid: number;
+        };
+        CarRecordPayout: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            on: string;
+            paid: boolean;
+        };
+        /** @enum {string} */
+        CarRecordStep: "PRICE_OFFERED" | "PRICE_COUNTERED" | "PRICE_ACCEPTED" | "PRICE_REFUSED" | "OFFER_WITHDRAWN" | "OFFER_EXPIRED" | "SEATS_HELD" | "PAID" | "NOT_PAID" | "CANCELLED" | "TRAVELLED" | "NOT_THERE" | "COMMISSION" | "EARNING" | "MONEY_BACK" | "COMMISSION_BACK" | "EARNING_BACK";
+        /** @enum {string} */
+        CarRecordWho: "PASSENGER" | "OWNER" | "TEAM" | "SYSTEM";
         CarReview: {
             /** Format: date-time */
             at: string;
@@ -5303,6 +5538,8 @@ export interface components {
             /** Format: uuid */
             vehicleId: string;
             wishes: ("NO_SMOKING" | "PETS_WELCOME" | "QUIET" | "WOMEN_ONLY")[];
+            /** @description Why the team took it off sale or cancelled it */
+            withdrawnReason?: string;
         };
         CarTripCancellation: {
             /** @description Must be true for a trip with paid seats. Everybody gets everything back */
@@ -5359,6 +5596,11 @@ export interface components {
             seat: string;
             seatPrice: number;
         };
+        /**
+         * @description PLANNED: before the departure. UNDERWAY: from the departure until the owner finishes the trip
+         * @enum {string}
+         */
+        CarTripPeriod: "PLANNED" | "UNDERWAY" | "ENDED";
         CarTripPlan: {
             active: boolean;
             /** @description The next days */
@@ -7579,6 +7821,9 @@ export interface components {
             refunded: boolean;
             test: boolean;
         };
+        WithdrawCarTripInput: {
+            reason: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -7955,6 +8200,51 @@ export interface operations {
             };
         };
     };
+    listCarBookingsAsAdmin: {
+        parameters: {
+            query: {
+                period: components["schemas"]["CarTripPeriod"];
+                text?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCarBooking"][];
+                };
+            };
+        };
+    };
+    getCarBookingRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarBookingRecord"];
+                };
+            };
+        };
+    };
     listSharedCars: {
         parameters: {
             query?: never;
@@ -8065,6 +8355,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ModelRequest"][];
+                };
+            };
+        };
+    };
+    listCarOffersAsAdmin: {
+        parameters: {
+            query?: {
+                open?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCarPriceOffer"][];
                 };
             };
         };
@@ -8247,6 +8559,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminCarReview"];
+                };
+            };
+        };
+    };
+    listCarTrips: {
+        parameters: {
+            query: {
+                period: components["schemas"]["CarTripPeriod"];
+                text?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCarTrip"][];
+                };
+            };
+        };
+    };
+    cancelCarTripAsAdmin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawCarTripInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCarTrip"];
+                };
+            };
+        };
+    };
+    hideCarTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawCarTripInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCarTrip"];
+                };
+            };
+        };
+    };
+    showCarTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCarTrip"];
                 };
             };
         };
