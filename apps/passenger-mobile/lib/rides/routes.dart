@@ -9,6 +9,7 @@ import 'form_screen.dart';
 import 'my_rides_screen.dart';
 import 'offer_screens.dart';
 import 'price_screens.dart';
+import 'refund_screens.dart';
 import 'ride_screen.dart';
 import 'weekly_screen.dart';
 
@@ -31,6 +32,7 @@ final rideRoutes = [
   _booked('/car-offers', (_, _) => const PriceOffersScreen(owner: false)),
   _booked('/car-offers/:id', (id, _) => PriceOfferScreen(id, owner: false)),
   _booked('/car-bookings/:id', (id, _) => CarBookingLoader(id, CarBookedScreen.new)),
+  _booked('/car-bookings/:id/cancel', (id, _) => CarBookingLoader(id, CarCancelScreen.new)),
   _booked('/car-bookings/:id/pay', (id, _) => CarBookingLoader(id, CarPayScreen.new)),
   _booked('/my-car-rides', (_, _) => const CarRidesScreen()),
   _own('/share/trips', (_) => const MyRidesScreen()),
@@ -39,5 +41,6 @@ final rideRoutes = [
   _own('/share/trips/:id', RideScreen.new),
   _own('/share/offers', (_) => const PriceOffersScreen(owner: true)),
   _own('/share/offers/:id', (id) => PriceOfferScreen(id, owner: true)),
+  _own('/share/earnings', (_) => const EarningsScreen()),
   _own('/share/weekly/:id', WeeklyScreen.new),
 ];

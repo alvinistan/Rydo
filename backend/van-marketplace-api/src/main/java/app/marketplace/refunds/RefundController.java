@@ -33,6 +33,12 @@ class RefundController {
         return refunds.ofBooking(id);
     }
 
+    @GetMapping("/car-sharing/bookings/{id}/refunds")
+    @Operation(operationId = "listCarBookingRefunds", summary = "Money that comes back from an own booking of a shared car")
+    List<View> ofCarBooking(@PathVariable UUID id) {
+        return refunds.ofCarBooking(id);
+    }
+
     @GetMapping("/admin/refunds")
     @Operation(operationId = "listRefunds", summary = "Refunds, those that need an admin first")
     List<AdminView> list() {

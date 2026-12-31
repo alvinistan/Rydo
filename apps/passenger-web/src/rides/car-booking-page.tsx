@@ -3,7 +3,9 @@ import { useMoney, Waiting } from "@marketplace/web-core";
 import { QRCodeSVG } from "qrcode.react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useParams } from "react-router";
+import { Refunds } from "../refunds";
 import { RouteLine } from "../route-line";
+import type { CarBooking } from "./rides";
 import { useCarBooking, useSeatsText } from "./use-rides";
 
 /** A paid booking with its one ticket. */
@@ -15,7 +17,7 @@ export function CarBookingPage() {
   const { data: booking, error, isFetching, refetch } = useCarBooking(id);
   if (!booking) return <Waiting error={isFetching ? undefined : error} retry={refetch} />;
   if (booking.status === "PENDING_PAYMENT" || booking.status === "EXPIRED") return <Navigate to={`/car-bookings/${id}/pay`} replace />;
-  if (booking.status === "CANCELLED") return <Navigate to="/my-car-rides" replace />;
+  if (booking.status === "CANCELLED") return <Cancelled booking={booking} />;
   const { ticket } = booking;
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
@@ -52,6 +54,30 @@ export function CarBookingPage() {
           <p className="text-muted">{t("rideTicketHelp")}</p>
         </section>
       )}
+      <Refunds booking={id} car />
+      {booking.cancellation && (
+        <Link to={`/car-bookings/${id}/cancel`} className="inline-flex min-h-11 items-center self-center font-semibold text-danger underline">
+          {t("cancelLink")}
+        </Link>
+      )}
+      <Button variant="outline" asChild>
+        <Link to="/my-car-rides">{t("rideBooked")}</Link>
+      </Button>
+    </div>
+  );
+}
+
+/** A booking that has ended, with the way of the money. */
+function Cancelled({ booking }: { booking: CarBooking }) {
+  const { t } = useTranslation();
+  return (
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
+      <h1 className="text-2xl font-bold">{t("mineCancelled")}</h1>
+      <p className="font-semibold text-muted">{t("bookedReference", { reference: booking.reference })}</p>
+      <Card>
+        <RouteLine on={booking.pickup} off={booking.dropoff} />
+      </Card>
+      <Refunds booking={booking.id} car none={<p className="text-muted">{t("refundNone")}</p>} />
       <Button variant="outline" asChild>
         <Link to="/my-car-rides">{t("rideBooked")}</Link>
       </Button>

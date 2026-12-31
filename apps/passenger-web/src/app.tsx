@@ -13,6 +13,8 @@ import { MovedPage, OtherTripPage, RefusePage } from "./move-pages";
 import { MyTripsPage } from "./my-trips-page";
 import { PayPage } from "./pay-page";
 import { CancelPage } from "./refunds";
+import { CarCancelPage } from "./rides/car-cancel-page";
+import { EarningsPage } from "./rides/earnings-page";
 import { ResultsPage } from "./results-page";
 import { TripPage } from "./trip-page";
 import { CarBookingPage } from "./rides/car-booking-page";
@@ -75,6 +77,8 @@ export const passengerApp: WebApp = {
     { path: "/share-your-car/offers/:id", element: own(<PriceOfferPage key="owner" side="owner" />) },
     { path: "/car-bookings/:id/pay", element: own(<CarPayPage />) },
     { path: "/car-bookings/:id", element: own(<CarBookingPage />) },
+    { path: "/car-bookings/:id/cancel", element: own(<CarCancelPage />) },
+    { path: "/share-your-car/earnings", element: own(<EarningsPage />) },
     { path: "/my-car-rides", element: own(<CarRidesPage />) },
     { path: "/share-your-car/trips", element: own(<MyRidesPage />) },
     { path: "/share-your-car/trips/new", element: own(<NewRidePage />) },

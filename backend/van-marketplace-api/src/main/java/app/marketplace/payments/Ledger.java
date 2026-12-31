@@ -14,7 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class Ledger {
 
     public enum Account {
-        PROVIDER_CLEARING, CUSTOMER_PREPAYMENT, OWNER_PAYABLE, PLATFORM_COMMISSION, PLATFORM_DIFFERENCE, DIFFERENCE_HELD, PASSENGER_REFUNDS, GATEWAY_FEES, BANK
+        PROVIDER_CLEARING, CUSTOMER_PREPAYMENT, OWNER_PAYABLE, PLATFORM_COMMISSION, PLATFORM_DIFFERENCE, DIFFERENCE_HELD, PASSENGER_REFUNDS,
+        GATEWAY_FEES, BANK, SERVICE_FEES
     }
 
     /** @param amount what the platform has or is owed is positive, what it owes or has earned is negative */
@@ -30,6 +31,12 @@ public class Ledger {
     @Transactional(propagation = Propagation.MANDATORY)
     public void post(UUID bookingId, String description, List<Entry> entries) {
         write(bookingId, null, description, entries);
+    }
+
+    /** Something that happened to a booking of Car Sharing. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void postCar(UUID csBookingId, String description, List<Entry> entries) {
+        write(null, csBookingId, description, entries);
     }
 
     /** Money that came or went with a payment, of whichever service it is. */

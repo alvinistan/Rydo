@@ -72,6 +72,11 @@ function List({ title, bookings }: { title: string; bookings: CarBooking[] }) {
                     <Link to={`/car-bookings/${booking.id}`}>{t("rideTicketShow")}</Link>
                   </Button>
                 )}
+                {booking.status === "CANCELLED" && (
+                  <Link to={`/car-bookings/${booking.id}`} className="inline-flex min-h-11 items-center font-semibold text-blue-dark underline">
+                    {t("rideRefundShow")}
+                  </Link>
+                )}
               </Card>
             </li>
           );

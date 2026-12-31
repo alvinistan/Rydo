@@ -8,16 +8,18 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../seats/parts.dart';
 import '../seats/pay_screen.dart' show TestPayment;
+import '../seats/refund_screens.dart' show Refunds;
 import '../seats/search.dart' show address;
 import '../share/parts.dart' show Entry;
 import 'data.dart';
 import 'parts.dart';
 import 'price_screens.dart' show PriceOfferScreen;
+import 'refund_screens.dart' show CarCancelledScreen;
 import 'words.dart';
 
 String seatsText(Texts texts, Iterable<String> labels) => labels.length == 1 ? texts.seatOne(labels.first) : texts.seatMany(labels.join(', '));
 
-RouteLines _route(CarBooking booking) =>
+RouteLines carRoute(CarBooking booking) =>
     RouteLines(from: booking.pickup.place, leaves: booking.pickup.at, to: booking.dropoff.place, arrives: booking.dropoff.at);
 
 /// The seats of a private car. There are only a few, so they stand in a row and not on a plan.
@@ -437,7 +439,7 @@ class _CarPayScreenState extends ConsumerState<CarPayScreen> with Saving {
       children: [
         ?news,
         if (_payment != null) TestPayment(busy: busy, onEnd: _finish),
-        Panel(children: [Text('${_booking.car}, ${_booking.owner}', style: const TextStyle(fontWeight: FontWeight.w600)), _route(_booking)]),
+        Panel(children: [Text('${_booking.car}, ${_booking.owner}', style: const TextStyle(fontWeight: FontWeight.w600)), carRoute(_booking)]),
         Panel(
           children: [
             Line(texts.payYourSeats, _booking.passengers.map((person) => person.seat).join(', ')),
@@ -481,6 +483,7 @@ class CarBookedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
+    if (booking.status == CarBookingStatus.cancelled) return CarCancelledScreen(booking);
     return StepScaffold(
       title: texts.bookedReference(booking.reference),
       footer: [
@@ -512,7 +515,7 @@ class CarBookedScreen extends StatelessWidget {
         ],
         Panel(
           children: [
-            _route(booking),
+            carRoute(booking),
             Text(booking.car, style: const TextStyle(fontWeight: FontWeight.w600)),
             if (booking.registrationNumber case final plate?) Text(texts.rideBookedCar(plate, booking.owner)),
             if (booking.ownerPhone case final phone?) SelectableText(texts.rideCallOwner(phone)),
@@ -521,6 +524,13 @@ class CarBookedScreen extends StatelessWidget {
             Note(texts.rideCancelTerms('${booking.freeCancellationHours}', '${booking.lateRefundPercent}')),
           ],
         ),
+        Refunds(booking.id, car: true),
+        if (booking.cancellation != null)
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+            onPressed: () => context.push('/car-bookings/${booking.id}/cancel'),
+            child: Text(texts.cancelLink),
+          ),
       ],
     );
   }
@@ -596,11 +606,13 @@ class CarRidesScreen extends ConsumerWidget {
             runSpacing: 4,
             children: [Text(booking.reference, style: const TextStyle(fontWeight: FontWeight.w600)), Pill(state, colour)],
           ),
-          _route(booking),
+          carRoute(booking),
           Note('${seatsText(texts, booking.passengers.map((person) => person.seat))} · ${booking.car}'),
           if (payable) FilledButton(onPressed: () => context.push('/car-bookings/${booking.id}/pay'), child: Text(texts.minePay)),
           if (booking.status == CarBookingStatus.confirmed || booking.status == CarBookingStatus.completed)
             OutlinedButton(onPressed: () => context.push('/car-bookings/${booking.id}'), child: Text(texts.rideTicketShow)),
+          if (booking.status == CarBookingStatus.cancelled)
+            TextButton(onPressed: () => context.push('/car-bookings/${booking.id}'), child: Text(texts.rideRefundShow)),
         ],
       ),
     );

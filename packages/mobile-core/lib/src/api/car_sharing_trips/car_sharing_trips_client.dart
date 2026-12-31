@@ -9,6 +9,7 @@ import 'models/car_offer_detail.dart' as models show CarOfferDetail;
 import 'models/car_seat_price_input.dart' as models show CarSeatPriceInput;
 import 'models/car_seats_input.dart' as models show CarSeatsInput;
 import 'models/car_trip.dart' as models show CarTrip;
+import 'models/car_trip_cancellation.dart' as models show CarTripCancellation;
 import 'models/car_trip_choices.dart' as models show CarTripChoices;
 import 'models/car_trip_input.dart' as models show CarTripInput;
 import 'models/car_trip_plan.dart' as models show CarTripPlan;
@@ -337,7 +338,7 @@ class CarSharingTripsClient {
     return models.CarTrip.fromJson(response.data as Map<String, Object?>);
   }
 
-  /// Cancel a trip, or skip a day of a weekly trip
+  /// Cancel a trip, or skip a day of a weekly trip. Passengers get everything back
   Future<models.CarTrip> cancelCarTrip({
     Map<String, Object?> extra = const {
       "openapi.servers": [
@@ -347,6 +348,7 @@ class CarSharingTripsClient {
     CancelToken? cancelToken,
     Options? options,
     required String id,
+    models.CarTripCancellation? body,
   }) async {
     if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
       throw ArgumentError('Invalid path segment.');
@@ -355,12 +357,19 @@ class CarSharingTripsClient {
       method: "POST",
       responseType: ResponseType.json,
       extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
       validateStatus: (status) => status != null && (status == 200),
     );
     final response = await _transport.request<dynamic>(
       "/api/v1/car-sharing/owner/trips/" + Uri.encodeComponent(id) + "/cancel",
       options: _options,
+      data: body == null ? null : convert.jsonEncode(body),
       cancelToken: cancelToken,
     );
     return models.CarTrip.fromJson(response.data as Map<String, Object?>);

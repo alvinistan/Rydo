@@ -3,6 +3,7 @@ package app.marketplace.notifications;
 import app.marketplace.bookings.BookingCancelled;
 import app.marketplace.bookings.BookingConfirmed;
 import app.marketplace.bookings.BookingMoved;
+import app.marketplace.carsharing.CarBookingCancelled;
 import app.marketplace.carsharing.CarBookingConfirmed;
 import app.marketplace.carsharing.CarOfferMoved;
 import app.marketplace.common.config.MarketplaceProperties;
@@ -114,6 +115,15 @@ class CompanyMessages {
             "ta", "%s உங்கள் பயணத்தை ரத்து செய்துள்ளது: %s, %s. முன்பதிவு %s: முழுத் தொகையான LKR %s உங்களுக்குத் திரும்பக் கிடைக்கும்.",
             "si", "%s ඔබේ ගමන අවලංගු කළා: %s, %s. වෙන්කිරීම %s: සම්පූර්ණ මුදල වන LKR %s ඔබට ආපසු ලැබේ.");
 
+    private static final Map<String, String> CAR_TRIP_CANCELLED = Map.of(
+            "en", "The car owner cancelled your trip %s, %s. Booking %s: you get LKR %s back, everything you paid.",
+            "ta", "கார் உரிமையாளர் உங்கள் பயணத்தை ரத்து செய்துள்ளார்: %s, %s. முன்பதிவு %s: நீங்கள் செலுத்திய முழுத் தொகையான LKR %s திரும்பக் கிடைக்கும்.",
+            "si", "කාරයේ හිමිකරු ඔබේ ගමන අවලංගු කළා: %s, %s. වෙන්කිරීම %s: ඔබ ගෙවූ සම්පූර්ණ මුදල වන LKR %s ආපසු ලැබේ.");
+    private static final Map<String, String> SEATS_GIVEN_UP = Map.of(
+            "en", "A passenger cancelled: %s, %s, seats %s, booking %s. These seats are on sale again.",
+            "ta", "ஒரு பயணி ரத்து செய்துள்ளார்: %s, %s, இருக்கைகள் %s, முன்பதிவு %s. இந்த இருக்கைகள் மீண்டும் விற்பனைக்கு உள்ளன.",
+            "si", "මගියෙකු අවලංගු කළා: %s, %s, ආසන %s, වෙන්කිරීම %s. මෙම ආසන නැවත විකිණීමට ඇත.");
+
     private static final Map<String, String> CASH_TRIP_CANCELLED = Map.of(
             "en", "%s cancelled your trip %s, %s. Booking %s has ended. You pay nothing.",
             "ta", "%s உங்கள் பயணத்தை ரத்து செய்துள்ளது: %s, %s. முன்பதிவு %s முடிந்தது. நீங்கள் எதுவும் செலுத்த வேண்டாம்.",
@@ -184,6 +194,18 @@ class CompanyMessages {
                 event.reference(), event.route(user.locale()), pickup, event.registrationNumber(), event.seats())));
         accounts.find(event.ownerUserId()).ifPresent(user -> send(user.phone(), SEATS_SOLD.get(user.locale()).formatted(
                 event.route(user.locale()), pickup, event.seats(), event.reference())));
+    }
+
+    @TransactionalEventListener
+    void on(CarBookingCancelled event) {
+        var departs = DAY_AND_TIME.format(event.departsAt().atZone(zone));
+        if (event.byOwner()) {
+            accounts.find(event.passengerUserId()).ifPresent(user -> send(user.phone(), CAR_TRIP_CANCELLED.get(user.locale()).formatted(
+                    event.route(user.locale()), departs, event.reference(), money(event.refund()))));
+        } else {
+            accounts.find(event.ownerUserId()).ifPresent(user -> send(user.phone(), SEATS_GIVEN_UP.get(user.locale()).formatted(
+                    event.route(user.locale()), departs, event.seats(), event.reference())));
+        }
     }
 
     @TransactionalEventListener

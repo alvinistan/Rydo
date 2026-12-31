@@ -1,8 +1,10 @@
 package app.marketplace.carsharing;
 
+import app.marketplace.carsharing.CarBookingDto.CancelInput;
 import app.marketplace.carsharing.CarBookingDto.Input;
 import app.marketplace.carsharing.CarBookingDto.TripPassenger;
 import app.marketplace.carsharing.CarBookingDto.View;
+import app.marketplace.carsharing.CarMoneyDto.Earnings;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -26,9 +28,11 @@ import org.springframework.web.bind.annotation.RestController;
 class CarBookingController {
 
     private final CarBookings bookings;
+    private final CarMoney money;
 
-    CarBookingController(CarBookings bookings) {
+    CarBookingController(CarBookings bookings, CarMoney money) {
         this.bookings = bookings;
+        this.money = money;
     }
 
     @PostMapping("/bookings")
@@ -51,14 +55,20 @@ class CarBookingController {
     }
 
     @PostMapping("/bookings/{id}/cancel")
-    @Operation(operationId = "cancelCarBooking", summary = "Give up seats that are not paid yet")
-    View cancel(@PathVariable UUID id) {
-        return bookings.cancel(id);
+    @Operation(operationId = "cancelCarBooking", summary = "Give up seats. A paid booking is refunded by its terms")
+    View cancel(@PathVariable UUID id, @Valid @RequestBody(required = false) CancelInput input) {
+        return bookings.cancel(id, input == null ? null : input.refund());
     }
 
     @GetMapping("/owner/trips/{id}/passengers")
     @Operation(operationId = "listCarTripPassengers", summary = "Who has paid for a seat on my trip")
     List<TripPassenger> passengers(@PathVariable UUID id) {
         return bookings.passengers(id);
+    }
+
+    @GetMapping("/owner/earnings")
+    @Operation(operationId = "getCarEarnings", summary = "What my shared trips bring me after the commission")
+    Earnings earnings() {
+        return money.earnings();
     }
 }

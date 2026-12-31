@@ -50,7 +50,6 @@ class CarBookingsTest extends CarBookingSteps {
         assertThat(SENT.get(passenger.phone())).contains(plate).contains("Colombo - Jaffna");
         assertThat(SENT.get(owner.phone())).contains("Colombo - Jaffna");
         as(passenger, get("/api/v1/bookings")).andExpect(jsonPath("$", hasSize(0)));
-        as(passenger, post(BOOKINGS + "/" + id + "/cancel")).andExpect(jsonPath("$.code").value("REFUNDS_NOT_READY"));
     }
 
     @Test
@@ -175,7 +174,6 @@ class CarBookingsTest extends CarBookingSteps {
         held(person("PASSENGER"), 1);
         as(owner, put(MINE + "/" + trip + "/seats").content("{\"seats\": 1}")).andExpect(jsonPath("$.code").value("CAR_TRIP_SEATS_BOOKED"));
         as(owner, post(MINE + "/" + trip + "/unpublish")).andExpect(jsonPath("$.code").value("TRIP_HAS_BOOKINGS"));
-        as(owner, post(MINE + "/" + trip + "/cancel")).andExpect(jsonPath("$.code").value("REFUNDS_NOT_READY"));
         as(owner, put(MINE + "/" + trip + "/price").content("{\"seatPrice\": 5000, \"negotiable\": true}")).andExpect(status().isOk());
         booking(passenger, paid).andExpect(jsonPath("$.seatPrice").value(4500));
     }

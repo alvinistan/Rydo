@@ -654,6 +654,11 @@ CREATE CONSTRAINT TRIGGER cs_cancelled_trip_is_empty AFTER UPDATE ON cs_trips DE
   FOR EACH ROW WHEN (NEW.status = 'CANCELLED') EXECUTE FUNCTION cs_check_cancelled_trip();
 
 -- ===================================================================== 8. money
+-- The service fee of the passenger has its own account in the shared ledger.
+ALTER TABLE ledger_entries DROP CONSTRAINT ledger_entries_account_check;
+ALTER TABLE ledger_entries ADD CONSTRAINT ledger_entries_account_check CHECK (account IN ('PROVIDER_CLEARING','CUSTOMER_PREPAYMENT','OWNER_PAYABLE',
+  'PLATFORM_COMMISSION','PLATFORM_DIFFERENCE','DIFFERENCE_HELD','GATEWAY_FEES','PASSENGER_REFUNDS','CASH_WITH_OWNER','OWNER_RECEIVABLE','BANK','SERVICE_FEES'));
+
 CREATE TABLE cs_money_lines (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   booking_id uuid NOT NULL REFERENCES cs_bookings,

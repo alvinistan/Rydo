@@ -25,7 +25,7 @@ function Details({ ride }: { ride: Ride }) {
   const path = { params: { path: { id: ride.id } } };
   const publish = useChange(() => api.POST("/api/v1/car-sharing/owner/trips/{id}/publish", path));
   const unpublish = useChange(() => api.POST("/api/v1/car-sharing/owner/trips/{id}/unpublish", path));
-  const cancel = useChange(() => api.POST("/api/v1/car-sharing/owner/trips/{id}/cancel", path));
+  const cancel = useChange(() => api.POST("/api/v1/car-sharing/owner/trips/{id}/cancel", { ...path, body: { refundPassengers: ride.bookedSeats > 0 } }));
   const busy = publish.isPending || unpublish.isPending || cancel.isPending;
   const draft = ride.status === "DRAFT";
   const onSale = ride.status === "PUBLISHED" && new Date(ride.departsAt) > new Date();
@@ -99,7 +99,7 @@ function Details({ ride }: { ride: Ride }) {
               )}
               <Sure
                 action={t(ride.planId ? "rideSkip" : "tripCancel")}
-                question={t(ride.planId ? "rideSkipSure" : "tripCancelSure")}
+                question={ride.bookedSeats > 0 ? t("tripCancelRefund", { count: ride.bookedSeats }) : t(ride.planId ? "rideSkipSure" : "tripCancelSure")}
                 disabled={busy}
                 onSure={() => cancel.mutate()}
               />

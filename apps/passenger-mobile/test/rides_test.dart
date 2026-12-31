@@ -26,6 +26,9 @@ class FakeBackend implements HttpClientAdapter {
   final rides = <String, Json>{};
   final plans = <String, Json>{};
   Json? booking;
+
+  /// What the owner agreed to when the trip was cancelled.
+  Object? refundPassengers;
   List<int> taken = [];
 
   /// One price offer, as the server keeps it.
@@ -70,6 +73,15 @@ class FakeBackend implements HttpClientAdapter {
       if (open) 'until': now.add(const Duration(hours: 12)).toIso8601String(), 'mayCounter': status == 'SENT' || status == 'COUNTERED',
       if (status == 'SENT' || status == 'COUNTERED') 'lowestPrice': 3150, 'commissionPercent': 10, 'steps': steps,
     };
+  }
+
+  final List<Json> refunds = [];
+
+  void _giveBack(int amount, String reason) {
+    final now = DateTime.now().toUtc().toIso8601String();
+    refunds.add({
+      'id': 'f1', 'amount': amount, 'paid': booking!['total'], 'reason': reason, 'status': 'SENT', 'extraCharge': false, 'createdAt': now, 'sentAt': now, 'test': true,
+    });
   }
 
   Json _payment(String status) => {
@@ -195,7 +207,24 @@ class FakeBackend implements HttpClientAdapter {
         return (200, booking);
       case ('POST', '/car-sharing/bookings/b1/cancel'):
         taken = [];
-        return (200, booking!..['status'] = 'CANCELLED');
+        if (booking!['cancellation'] case {'refund': final int refund}) {
+          expect(input, {'refund': refund});
+          _giveBack(refund, 'PASSENGER_CANCELLED');
+        }
+        return (200, booking!..['status'] = 'CANCELLED'..remove('cancellation'));
+      case ('GET', '/car-sharing/bookings/b1/refunds'):
+        return (200, refunds);
+      case ('GET', '/car-sharing/owner/earnings'):
+        return (200, {
+          'coming': 8100, 'earned': 2025,
+          'trips': [
+            for (final (status, seats, fares, commission) in [('PUBLISHED', 2, 9000, 900), ('CANCELLED', 0, 2250, 225)])
+              {
+                'tripId': 'r1', 'from': colombo, 'to': jaffna, 'departsAt': rides['r1']!['departsAt'], 'status': status, 'seats': seats, 'fares': fares,
+                'commission': commission, 'earns': fares - commission,
+              },
+          ],
+        });
       case ('POST', '/payments/initialize'):
         expect(input, {'bookingId': 'b1', 'service': 'CAR_SHARING'});
         return (200, _payment('INITIATED'));
@@ -203,6 +232,7 @@ class FakeBackend implements HttpClientAdapter {
         if (input['paid'] != true) return (200, _payment('FAILED'));
         booking!.addAll({
           'status': 'CONFIRMED', 'registrationNumber': 'CAB-1234', 'ownerPhone': '+94770000001', 'ticket': {'qr': 'qr-text', 'status': 'ISSUED'},
+          'cancellation': {'refund': 9050, 'fee': 0, 'freeUntil': '2027-01-04T01:30:00Z'},
         });
         rides['r1']!['bookedSeats'] = taken.length;
         return (200, _payment('SUCCESS'));
@@ -226,6 +256,7 @@ class FakeBackend implements HttpClientAdapter {
         case ('POST', 'unpublish'):
           return (200, ride..['status'] = 'DRAFT');
         case ('POST', 'cancel'):
+          refundPassengers = input['refundPassengers'];
           return (200, ride..['status'] = 'CANCELLED');
         case ('PUT', 'seats' || 'price'):
           return (200, ride..addAll(input));
@@ -623,6 +654,54 @@ void main() {
     expect(find.text('Answer with another price'), findsNothing);
   });
 
+  /// Two paid seats on the first trip.
+  void paid() {
+    onSale();
+    backend._answer(RequestOptions(
+      method: 'POST', path: '/api/v1/car-sharing/bookings',
+      data: jsonEncode({
+        'pickupStopId': 'r1-a', 'dropoffStopId': 'r1-z',
+        'passengers': [for (final no in [1, 2]) {'seatNo': no, 'fullName': 'Priya Kumar', 'phone': '+94771234567'}],
+      }),
+    ));
+    backend._answer(RequestOptions(method: 'POST', path: '/api/v1/payments/pay1/test-result', data: jsonEncode({'paid': true})));
+  }
+
+  testWidgets('a passenger sees what comes back, cancels and follows the refund', (tester) async {
+    paid();
+    await open(tester, '/car-bookings/b1');
+    await tap(tester, find.text('Cancel this booking'));
+    expect(find.text('Cancel this booking?'), findsOneWidget);
+    await tap(tester, find.text('Keep my booking'));
+    expect(backend.booking!['status'], 'CONFIRMED');
+    await tap(tester, find.text('Cancel this booking'));
+    await tap(tester, find.text('Cancel and refund LKR 9,050'));
+    expect(find.text('You cancelled the booking'), findsOneWidget);
+    expect(find.text('Your ticket'), findsNothing);
+    await tap(tester, find.text('My car rides'));
+    await tap(tester, find.text('See the refund'));
+    expect(find.text('Sent to your bank'), findsOneWidget);
+
+    backend.refunds.clear();
+    backend._giveBack(9050, 'TRIP_CANCELLED');
+    await open(tester, '/car-bookings/b1');
+    expect(find.text('The owner cancelled the trip'), findsOneWidget);
+  });
+
+  testWidgets('an owner sees the earnings, and is warned before paid seats are cancelled', (tester) async {
+    paid();
+    await open(tester, '/share/trips');
+    await tap(tester, find.text('Earnings with my car'));
+    expect(find.text('Paid seats: 2. LKR 9,000, less LKR 900 commission'), findsOneWidget);
+    expect(find.text('LKR 2,025'), findsWidgets);
+    await open(tester, '/share/trips/r1');
+    await tap(tester, find.text('Cancel trip'));
+    expect(find.textContaining('They all get the whole price back'), findsOneWidget);
+    await tap(tester, find.text('Yes'));
+    expect(backend.rides['r1']!['status'], 'CANCELLED');
+    expect(backend.refundPassengers, true);
+  });
+
   testWidgets('every screen fits a small phone in every language', (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
@@ -641,14 +720,15 @@ void main() {
         'passengers': [for (final no in [1, 2]) {'seatNo': no, 'fullName': 'Priya Kumar', 'phone': '+94771234567'}],
       }),
     ));
-    backend.booking!.addAll({'registrationNumber': 'CAB-1234', 'ownerPhone': '+94770000001', 'ticket': {'qr': 'qr-text', 'status': 'ISSUED'}});
+    backend._giveBack(4525, 'TRIP_CANCELLED');
+    backend.booking!.addAll({'cancellation': {'refund': 4525, 'fee': 4525, 'freeUntil': '2027-01-04T01:30:00Z'}, 'registrationNumber': 'CAB-1234', 'ownerPhone': '+94770000001', 'ticket': {'qr': 'qr-text', 'status': 'ISSUED'}});
     for (final language in ['en', 'ta', 'si']) {
       final texts = lookupTexts(Locale(language));
       for (final path in ['/share/trips', '/share/trips/new', '/share/trips/r1', '/share/weekly/w1', '/cars?from=p1&to=p2', '/cars/r1', '/cars/r1/book?seats=1,2']) {
         await open(tester, path, language: language);
         expect(tester.takeException(), isNull, reason: '$language $path');
       }
-      for (final (status, path) in [('PENDING_PAYMENT', '/car-bookings/b1/pay'), ('CONFIRMED', '/car-bookings/b1'), ('CONFIRMED', '/my-car-rides')]) {
+      for (final (status, path) in [('PENDING_PAYMENT', '/car-bookings/b1/pay'), ('CONFIRMED', '/car-bookings/b1'), ('CONFIRMED', '/my-car-rides'), ('CONFIRMED', '/car-bookings/b1/cancel'), ('CANCELLED', '/car-bookings/b1'), ('CANCELLED', '/my-car-rides'), ('CONFIRMED', '/share/earnings')]) {
         backend.booking!['status'] = status;
         await open(tester, path, language: language);
         expect(tester.takeException(), isNull, reason: '$language $path');

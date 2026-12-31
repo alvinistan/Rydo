@@ -57,6 +57,9 @@ final class CarTripDto {
     record NewTrip(
             @Valid @NotNull Journey journey, @NotNull Instant departsAt, @Schema(description = "Also writes the way back, as a trip of its own") Instant returnsAt) {}
 
+    @Schema(name = "CarTripCancellation")
+    record CancelInput(@Schema(description = "Must be true for a trip with paid seats. Everybody gets everything back") Boolean refundPassengers) {}
+
     @Schema(name = "CarSeatPriceInput")
     record PriceInput(@NotNull @DecimalMin("1") @DecimalMax("1000000") @Digits(integer = 7, fraction = 2) BigDecimal seatPrice, @NotNull Boolean negotiable) {}
 

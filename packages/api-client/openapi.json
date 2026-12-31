@@ -790,6 +790,10 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "cancellation" : {
+            "$ref" : "#/components/schemas/CarBookingCancellation",
+            "description" : "Only while a paid booking can still be cancelled"
+          },
           "car" : {
             "type" : "string"
           },
@@ -876,6 +880,33 @@
           }
         },
         "required" : [ "arrivesAt", "car", "createdAt", "departsAt", "dropoff", "fare", "fee", "freeCancellationHours", "from", "id", "lateRefundPercent", "owner", "passengers", "pickup", "reference", "seatPrice", "status", "to", "total", "tripId" ],
+        "type" : "object"
+      },
+      "CarBookingCancellation" : {
+        "description" : "What a passenger who cancels now gets back",
+        "properties" : {
+          "fee" : {
+            "description" : "What the passenger does not get back",
+            "type" : "number"
+          },
+          "freeUntil" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "refund" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "fee", "freeUntil", "refund" ],
+        "type" : "object"
+      },
+      "CarBookingCancellationInput" : {
+        "properties" : {
+          "refund" : {
+            "description" : "For a paid booking: the refund that the passenger was shown",
+            "type" : "number"
+          }
+        },
         "type" : "object"
       },
       "CarBookingInput" : {
@@ -990,6 +1021,27 @@
           }
         },
         "required" : [ "seatPrice" ],
+        "type" : "object"
+      },
+      "CarEarnings" : {
+        "description" : "What an owner earns with shared seats, after the commission",
+        "properties" : {
+          "coming" : {
+            "description" : "Of trips that are not over yet",
+            "type" : "number"
+          },
+          "earned" : {
+            "description" : "Of trips that are over",
+            "type" : "number"
+          },
+          "trips" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CarTripEarnings"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "coming", "earned", "trips" ],
         "type" : "object"
       },
       "CarFeature" : {
@@ -1773,6 +1825,15 @@
         "required" : [ "arrivesAt", "bookedSeats", "commissionPercent", "departsAt", "detourKm", "from", "heldSeats", "id", "mostSeats", "negotiable", "reference", "registrationNumber", "seatPrice", "seats", "status", "stops", "to", "vehicle", "vehicleId", "wishes" ],
         "type" : "object"
       },
+      "CarTripCancellation" : {
+        "properties" : {
+          "refundPassengers" : {
+            "description" : "Must be true for a trip with paid seats. Everybody gets everything back",
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
       "CarTripChoices" : {
         "properties" : {
           "cars" : {
@@ -1798,6 +1859,45 @@
           }
         },
         "required" : [ "cars", "commissionPercent", "mostDetourKm" ],
+        "type" : "object"
+      },
+      "CarTripEarnings" : {
+        "properties" : {
+          "commission" : {
+            "type" : "number"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "earns" : {
+            "type" : "number"
+          },
+          "fares" : {
+            "description" : "What the passengers paid for seats, without what went back",
+            "type" : "number"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "seats" : {
+            "description" : "Seats that are booked and paid",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "PUBLISHED", "IN_PROGRESS", "COMPLETED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "tripId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "commission", "departsAt", "earns", "fares", "from", "seats", "status", "to", "tripId" ],
         "type" : "object"
       },
       "CarTripInput" : {
@@ -9287,6 +9387,15 @@
             "type" : "string"
           }
         } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CarBookingCancellationInput"
+              }
+            }
+          }
+        },
         "responses" : {
           "200" : {
             "content" : {
@@ -9299,8 +9408,39 @@
             "description" : "OK"
           }
         },
-        "summary" : "Give up seats that are not paid yet",
+        "summary" : "Give up seats. A paid booking is refunded by its terms",
         "tags" : [ "Car Sharing, bookings" ]
+      }
+    },
+    "/api/v1/car-sharing/bookings/{id}/refunds" : {
+      "get" : {
+        "operationId" : "listCarBookingRefunds",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Refund"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Money that comes back from an own booking of a shared car",
+        "tags" : [ "Refunds" ]
       }
     },
     "/api/v1/car-sharing/cars/{vehicleId}/submit" : {
@@ -9611,6 +9751,25 @@
         },
         "summary" : "My registration for Car Sharing, also before I start",
         "tags" : [ "Car Sharing, owner" ]
+      }
+    },
+    "/api/v1/car-sharing/owner/earnings" : {
+      "get" : {
+        "operationId" : "getCarEarnings",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarEarnings"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What my shared trips bring me after the commission",
+        "tags" : [ "Car Sharing, bookings" ]
       }
     },
     "/api/v1/car-sharing/owner/offers" : {
@@ -10084,6 +10243,15 @@
             "type" : "string"
           }
         } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CarTripCancellation"
+              }
+            }
+          }
+        },
         "responses" : {
           "200" : {
             "content" : {
@@ -10096,7 +10264,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Cancel a trip, or skip a day of a weekly trip",
+        "summary" : "Cancel a trip, or skip a day of a weekly trip. Passengers get everything back",
         "tags" : [ "Car Sharing, trips" ]
       }
     },

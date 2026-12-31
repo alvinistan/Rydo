@@ -32,6 +32,9 @@ export const useCarBooking = (id: string) =>
     retry: false,
   });
 
+export const useCarEarnings = () =>
+  useQuery({ queryKey: key("earnings"), queryFn: async ({ signal }) => (await api.GET("/api/v1/car-sharing/owner/earnings", { signal })).data ?? null, retry: false });
+
 /** Who has paid for a seat on my trip. */
 export const useRidePeople = (id: string) =>
   useQuery({
