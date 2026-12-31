@@ -121,6 +121,8 @@ All under `/api/v1/car-sharing`, for admins under `/api/v1/admin/car-sharing`. O
 |---|---|
 | Everyone | `GET /status` (built: is Car Sharing open), `GET /trips` (built: search), `GET /trips/{id}` (built), `GET /trips/{id}/owner` (built: the owner with the reviews, only while the trip is on sale), `GET /trips/{id}/photos/{view}` (built: the car without its plate), `POST /shared-trip` (built: follow a car with a link) |
 | Passenger | `GET /trips/{id}/owner-photo`, `GET /bookings/{id}/photos/{photo}` (built) |
+| Passenger | `GET` and `POST /trips/{id}/place-requests` (built) |
+| Owner | `GET /owner/trips/{id}/place-requests`, `POST …/{asked}/accept` and `/refuse`, `POST /owner/trips/{id}/stops` (built) |
 | Passenger | `POST /trips/{id}/offers`, `GET /offers`, `GET /offers/{id}`, `POST /offers/{id}/counter`, `/accept`, `/refuse`, `/withdraw` (built) |
 | Owner | `GET /owner/offers`, `GET /owner/offers/{id}`, `POST /owner/offers/{id}/counter`, `/accept`, `/refuse` (built) |
 | Passenger | `GET` and `POST /bookings`, `GET /bookings/{id}`, `POST /bookings/{id}/cancel`, `GET /bookings/{id}/refunds`, `GET /bookings/{id}/tracking`, `GET`, `POST` and `DELETE /bookings/{id}/share` (built). Paying uses the shared `POST /api/v1/payments/initialize` with `service: CAR_SHARING` (built) |
@@ -187,7 +189,6 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 
 ### Left out of phase 3 on purpose
 
-- Passengers cannot ask for another pickup place yet. The longest detour is stored, but nothing uses it.
 - No overview of the cheapest price of each day.
 
 ### How price offers work
@@ -234,6 +235,13 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 - The arrival time comes from the timetable and how late the car is. The kilometres left are the distance of the trip, by the part of the timetable that is left. Both are estimates until there is a map provider.
 - Vans and cars have their own tables, addresses and links. They share the code for the live connection, the timetable and the drawn map.
 - The app remembers the trip on the road in the phone, so it goes on after it was closed. The website shows the owner what the passengers see, but only the app sends the place.
+
+### Another place to get on or off (`V43`)
+
+- Before booking, a passenger can ask the owner to stop at another place, at most three times for a trip. The server works out where it fits on the way, and how many km and minutes it adds, by estimate. All places that the owner agreed to must stay within the longest detour of the trip.
+- When the owner says yes, the place becomes a stop of the trip and everybody can book it. The times of the other stops stay, because passengers may have booked them.
+- The owner can also add a stop to a trip on sale without being asked. The longest detour does not limit that.
+- The approved screens show the question on the side of the owner only. The page where the passenger asks is an addition.
 
 ### Photos
 
