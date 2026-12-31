@@ -6,7 +6,8 @@ enum MoneyLineEntry {
   transferIn("TRANSFER_IN"),
   difference("DIFFERENCE"),
   differenceShare("DIFFERENCE_SHARE"),
-  refund("REFUND");
+  refund("REFUND"),
+  complaint("COMPLAINT");
 
   const MoneyLineEntry(this.value);
 

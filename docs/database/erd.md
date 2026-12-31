@@ -1173,6 +1173,7 @@ erDiagram
   bookings |o--o{ support_tickets : "booking_id"
   cs_bookings |o--o{ support_tickets : "cs_booking_id"
   cs_trips |o--o{ support_tickets : "cs_trip_id"
+  refunds |o--o{ support_tickets : "refund_id"
   trips |o--o{ support_tickets : "trip_id"
   users |o--o{ support_tickets : "about_user_id"
   tickets |o--o{ ticket_scans : "ticket_id"
@@ -1203,6 +1204,7 @@ erDiagram
     uuid author_id FK
     boolean staff
     boolean internal
+    boolean company
     text body
     timestamptz created_at
   }
@@ -1215,6 +1217,8 @@ erDiagram
     uuid booking_id FK
     uuid trip_id FK
     text status
+    uuid refund_id FK
+    text refund_payer
     timestamptz created_at
     timestamptz updated_at
     uuid cs_booking_id FK

@@ -30,8 +30,10 @@ import app.marketplace.privatehire.ChargeAnswered;
 import app.marketplace.privatehire.ChargeAsked;
 import app.marketplace.privatehire.HireAsked;
 import app.marketplace.privatehire.HirePriced;
+import app.marketplace.refunds.ComplaintRefunded;
 import app.marketplace.refunds.RefundPaid;
 import app.marketplace.settlements.PayoutPaid;
+import app.marketplace.support.CompanyAsked;
 import app.marketplace.support.DriverNeedsHelp;
 import app.marketplace.support.FamilyAlarmed;
 import app.marketplace.support.HelpAnswered;
@@ -200,6 +202,15 @@ class Announcements {
                 language -> new Object[] {money(event.amount()), event.reference()});
     }
 
+    /** Both sides learn what was decided. */
+    @EventListener
+    void on(ComplaintRefunded event) {
+        person(event.passengerUserId(), PASSENGER, "COMPLAINT_REFUND", Link.BOOKING, event.bookingId(), false,
+                language -> new Object[] {money(event.amount()), event.reference()});
+        owner(event.trip().ownerId(), event.byCompany() ? "COMPLAINT_YOU_PAY" : "COMPLAINT_WE_PAY", Link.TRIP, event.trip().id(), false,
+                language -> new Object[] {event.reference(), event.trip().route(language), at(event.trip().departsAt()), money(event.amount())});
+    }
+
     @EventListener
     void on(PayoutPaid event) {
         Function<String, Object[]> values = language -> new Object[] {money(event.amount()), event.account()};
@@ -256,6 +267,11 @@ class Announcements {
     @EventListener
     void on(HelpAnswered event) {
         person(event.userId(), Audience.valueOf(event.side().name()), "HELP_ANSWERED", Link.HELP, event.ticketId(), false, language -> new Object[] {event.reference(), event.text()});
+    }
+
+    @EventListener
+    void on(CompanyAsked event) {
+        owner(event.ownerId(), "COMPANY_ASKED", Link.HELP, event.ticketId(), false, language -> new Object[] {event.bookingReference(), event.text()});
     }
 
     @EventListener

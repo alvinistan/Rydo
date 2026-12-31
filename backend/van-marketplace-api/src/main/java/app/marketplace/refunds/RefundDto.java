@@ -16,7 +16,7 @@ final class RefundDto {
     enum Status { REQUESTED, APPROVED, SENT, SUCCEEDED, FAILED, REJECTED }
 
     @Schema(name = "RefundReason")
-    enum Reason { PASSENGER_CANCELLED, MOVE_REFUSED, TRIP_CANCELLED, PAID_TWICE, PAID_TOO_LATE, WRONG_AMOUNT }
+    enum Reason { PASSENGER_CANCELLED, MOVE_REFUSED, TRIP_CANCELLED, PAID_TWICE, PAID_TOO_LATE, WRONG_AMOUNT, COMPLAINT }
 
     @Schema(name = "Refund")
     record View(

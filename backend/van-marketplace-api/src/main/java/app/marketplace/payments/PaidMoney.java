@@ -35,6 +35,18 @@ public class PaidMoney {
                 .param(bookingId).query(Paid.class).list();
     }
 
+    /** @param goingBack while a part of it is on its way back */
+    public record Fare(UUID id, BigDecimal amount, boolean goingBack) {}
+
+    /** What was paid for the seats or the van, also when a part of it went back. A second payment by mistake does not count. */
+    public Optional<Fare> fareOf(UUID bookingId, boolean forChange) {
+        return jdbc.sql("""
+                SELECT id, amount, status = 'REFUND_PENDING' AS going_back FROM payments WHERE booking_id = ? AND additional_charge_id IS NULL
+                  AND status IN ('SUCCESS','REFUND_PENDING','PARTIALLY_REFUNDED','REFUNDED')
+                ORDER BY array_position(ARRAY['SUCCESS','PARTIALLY_REFUNDED','REFUND_PENDING','REFUNDED'], status), created_at LIMIT 1""" + (forChange ? " FOR UPDATE" : ""))
+                .param(bookingId).query(Fare.class).optional();
+    }
+
     /** What was paid for seats in a shared car. A confirmed booking has exactly one such payment. */
     public Paid ofCar(UUID csBookingId) {
         return jdbc.sql("SELECT id, NULL::uuid AS charge_id, amount FROM payments WHERE cs_booking_id = ? AND status = 'SUCCESS' FOR UPDATE").param(csBookingId)

@@ -1,4 +1,5 @@
 import { type Alert, Private, type WebApp } from "@marketplace/web-core";
+import { AskedPage } from "./asked-page";
 import { BankPage } from "./bank-page";
 import { DashboardPage } from "./dashboard-page";
 import { DriversPage } from "./drivers-page";
@@ -21,6 +22,8 @@ export function opens({ link, linkId }: Alert): string | undefined {
       return `/trips/${linkId}`;
     case "HIRE_LEADS":
       return "/full-van-hire";
+    case "HELP":
+      return `/complaints/${linkId}`;
     case "EARNINGS":
       return "/earnings";
     case "COMPANY":
@@ -70,6 +73,7 @@ export const ownerApp: WebApp = {
     { path: "/full-van-hire", element: <Private><HirePage /></Private> },
     { path: "/earnings", element: <Private><EarningsPage /></Private> },
     { path: "/earnings/:id", element: <Private><StatementPage /></Private> },
+    { path: "/complaints/:id", element: <Private><AskedPage /></Private> },
     { path: "/daily-services", element: <Private><ServicesPage /></Private> },
   ],
 };

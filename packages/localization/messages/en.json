@@ -568,5 +568,7 @@
   "topicMissed": "Passenger did not come",
   "topicRoad": "Road is closed",
   "topicCannotDrive": "I can’t drive this trip",
-  "errorTooManyOpen": "Please wait until we have answered your other messages."
+  "errorTooManyOpen": "Please wait until we have answered your other messages.",
+  "refundComplaint": "Decided after your complaint",
+  "earnComplaints": "{amount} went back after a complaint"
 }

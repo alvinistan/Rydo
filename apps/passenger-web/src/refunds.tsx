@@ -25,6 +25,7 @@ const reasons = {
   PAID_TWICE: "refundTwice",
   PAID_TOO_LATE: "refundLate",
   WRONG_AMOUNT: "refundAmount",
+  COMPLAINT: "refundComplaint",
 } as const satisfies Record<Refund["reason"], MessageKey>;
 
 const states = {

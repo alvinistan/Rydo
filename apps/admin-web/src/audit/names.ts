@@ -82,6 +82,7 @@ const actions: Record<string, MessageKey> = {
   PRICE: "auditDidPrice",
   OPEN: "auditDidOpen",
   CLOSE: "auditDidClose",
+  COMPLAINT_REFUND: "auditDidComplaint",
   END: "auditDidEnd",
   HIDE: "auditDidHide",
   SHOW: "auditDidShow",

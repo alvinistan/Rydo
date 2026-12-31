@@ -31,7 +31,23 @@ export const states = {
   CLOSED: ["helpClosed", "plain"],
 } as const satisfies Record<Status, [MessageKey, PillTone]>;
 
-export const errors = { FORBIDDEN: "errorAdminOnly", HELP_NOT_FOUND: "notFoundTitle", HELP_CLOSED: "helpClosed" } as const;
+/** Why no money can go back. Empty while it can. */
+export const blocked = {
+  POSSIBLE: undefined,
+  TRIP_NOT_OVER: "caseNotOver",
+  PAID_IN_CASH: "caseCash",
+  REFUND_RUNNING: "caseRunning",
+  NOTHING_LEFT: "caseNothingLeft",
+} as const satisfies Record<NonNullable<HelpCase["complaint"]>["state"], MessageKey | undefined>;
+
+export const errors = {
+  FORBIDDEN: "errorAdminOnly",
+  HELP_NOT_FOUND: "notFoundTitle",
+  HELP_CLOSED: "helpClosed",
+  COMPLAINT_TOO_MUCH: "errorComplaintMuch",
+  COMPLAINT_REFUND_RUNNING: "caseRunning",
+  COMPLAINT_NOTHING_LEFT: "caseNothingLeft",
+} as const;
 
 /** Who wrote it. */
 export const sides = { PASSENGER: "casePassenger", DRIVER: "caseDriver", CAR_OWNER: "caseOwner" } as const satisfies Record<HelpCase["side"], MessageKey>;

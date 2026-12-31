@@ -114,7 +114,7 @@ class EarningSources {
 
         private static Earnings.OfTrip view(CarEarnings.OfTrip trip) {
             return new Earnings.OfTrip(
-                    trip.tripId(), trip.departsAt(), trip.arrivesAt(), trip.from(), trip.to(), trip.registrationNumber(), trip.bookings(), 0, trip.fares(),
+                    trip.tripId(), trip.departsAt(), trip.arrivesAt(), trip.from(), trip.to(), trip.registrationNumber(), trip.bookings(), 0, trip.fares(), BigDecimal.ZERO,
                     trip.commission(), BigDecimal.ZERO, BigDecimal.ZERO, trip.earns(), Earnings.State.valueOf(trip.state().name()));
         }
     }

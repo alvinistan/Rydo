@@ -3516,6 +3516,18 @@ abstract class Texts {
   /// **'Please wait until we have answered your other messages.'**
   String get errorTooManyOpen;
 
+  /// No description provided for @refundComplaint.
+  ///
+  /// In en, this message translates to:
+  /// **'Decided after your complaint'**
+  String get refundComplaint;
+
+  /// No description provided for @earnComplaints.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} went back after a complaint'**
+  String earnComplaints(String amount);
+
   /// No description provided for @fileOpen.
   ///
   /// In en, this message translates to:
@@ -6095,6 +6107,48 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Yes, this passenger did not come'**
   String get boardMissedYes;
+
+  /// No description provided for @askedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Question about a complaint'**
+  String get askedTitle;
+
+  /// No description provided for @askedTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team'**
+  String get askedTeam;
+
+  /// No description provided for @askedYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get askedYou;
+
+  /// No description provided for @askedReply.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened from your side?'**
+  String get askedReply;
+
+  /// No description provided for @askedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only our team reads this, not the passenger.'**
+  String get askedHelp;
+
+  /// No description provided for @askedClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This is decided. You have a notification if money goes back.'**
+  String get askedClosed;
+
+  /// No description provided for @askedBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking'**
+  String get askedBooking;
 
   /// No description provided for @shareCar.
   ///

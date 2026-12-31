@@ -17,7 +17,6 @@ New tables: `support_tickets`, `support_messages` (migration V32). New API: `/he
 
 ## Not built yet
 
-- Deciding a refund out of a complaint, and answers of the company in a dispute
 - Emergency button inside a shared car trip: the general help page works for these passengers, but the trip is not attached
 - Tamil and Sinhala texts need a check by a native speaker
 

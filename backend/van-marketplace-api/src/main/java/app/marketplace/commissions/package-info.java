@@ -6,6 +6,7 @@
     "bookings",
     "locations",
     "payments",
+    "refunds",
     "businessrules"
 })
 package app.marketplace.commissions;

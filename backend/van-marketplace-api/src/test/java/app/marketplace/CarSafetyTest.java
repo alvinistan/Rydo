@@ -42,7 +42,7 @@ class CarSafetyTest extends CarBookingSteps {
         as(owner, get("/api/v1/help?side=PASSENGER")).andExpect(jsonPath("$.length()").value(0));
         // The owner about the passenger, and the answer reaches the owner in the app of the passengers
         var other = id(report(owner, "RUDE").andExpect(status().isCreated()).andExpect(jsonPath("$.side").value("CAR_OWNER")));
-        as(admin, post("/api/v1/admin/help/" + other + "/messages").content("{\"text\":\"Thank you\",\"internal\":false}")).andExpect(status().isOk());
+        as(admin, post("/api/v1/admin/help/" + other + "/messages").content("{\"text\":\"Thank you\",\"to\":\"PERSON\"}")).andExpect(status().isOk());
         as(owner, get("/api/v1/help?side=PASSENGER")).andExpect(jsonPath("$[0].status").value("ANSWERED"));
         as(owner, get("/api/v1/help?side=DRIVER")).andExpect(jsonPath("$.length()").value(0));
         assertThat(jdbc.sql("SELECT audience FROM notifications WHERE link_id = ?::uuid").param(other).query(String.class).single()).isEqualTo("CAR_OWNER");

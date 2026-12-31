@@ -1216,7 +1216,7 @@ Full or partial refunds. Together they cannot exceed the payment.
 
 - Check: `CHECK (((status = 'SUCCEEDED'::text) = (finished_at IS NOT NULL)))`
 - Check: `CHECK ((amount > (0)::numeric))`
-- Check: `CHECK ((reason = ANY (ARRAY['PASSENGER_CANCELLED'::text, 'MOVE_REFUSED'::text, 'TRIP_CANCELLED'::text, 'PAID_TWICE'::text, 'PAID_TOO_LATE'::text, 'WRONG_AMOUNT'::text])))`
+- Check: `CHECK ((reason = ANY (ARRAY['PASSENGER_CANCELLED'::text, 'MOVE_REFUSED'::text, 'TRIP_CANCELLED'::text, 'PAID_TWICE'::text, 'PAID_TOO_LATE'::text, 'WRONG_AMOUNT'::text, 'COMPLAINT'::text])))`
 - Check: `CHECK ((status = ANY (ARRAY['REQUESTED'::text, 'APPROVED'::text, 'SENT'::text, 'SUCCEEDED'::text, 'FAILED'::text, 'REJECTED'::text])))`
 
 ## commissions
@@ -1251,12 +1251,21 @@ CASE entry
     WHEN 'TRANSFER_IN'::text THEN ((owner_id IS NOT NULL) AND (transferred_amount >= (0)::numeric) AND (held_amount = (0)::numeric) AND (platform_amount = (0)::numeric))
     WHEN 'DIFFERENCE'::text THEN ((owner_id IS NULL) AND (held_amount <> (0)::numeric) AND (platform_amount = (0)::numeric))
     WHEN 'DIFFERENCE_SHARE'::text THEN ((held_amount = (0)::numeric) AND ((owner_id IS NULL) = (platform_amount <> (0)::numeric)))
+    WHEN 'COMPLAINT'::text THEN ((customer_amount < (0)::numeric) AND (transferred_amount = (0)::numeric) AND (held_amount = (0)::numeric) AND (cash_amount = (0)::numeric) AND (platform_amount =
+    CASE
+        WHEN (owner_id IS NULL) THEN customer_amount
+        ELSE (0)::numeric
+    END))
     ELSE ((owner_id IS NOT NULL) AND (customer_amount < (0)::numeric) AND (commission_amount <= (0)::numeric) AND (platform_amount = (0)::numeric))
 END)`
-- Check: `CHECK (((entry = ANY (ARRAY['BOOKING'::text, 'REFUND'::text])) OR ((customer_amount = (0)::numeric) AND (commission_amount = (0)::numeric))))`
-- Check: `CHECK (((entry = ANY (ARRAY['BOOKING'::text, 'REFUND'::text])) OR (booking_transfer_id IS NOT NULL)))`
-- Check: `CHECK ((entry = ANY (ARRAY['BOOKING'::text, 'TRANSFER_OUT'::text, 'TRANSFER_IN'::text, 'DIFFERENCE'::text, 'DIFFERENCE_SHARE'::text, 'REFUND'::text])))`
-- Check: `CHECK ((provider_net = ((customer_amount - commission_amount) + transferred_amount)))`
+- Check: `CHECK (((entry = ANY (ARRAY['BOOKING'::text, 'REFUND'::text, 'COMPLAINT'::text])) OR (booking_transfer_id IS NOT NULL)))`
+- Check: `CHECK (((entry = ANY (ARRAY['BOOKING'::text, 'REFUND'::text])) OR ((commission_amount = (0)::numeric) AND ((customer_amount = (0)::numeric) OR (entry = 'COMPLAINT'::text)))))`
+- Check: `CHECK ((entry = ANY (ARRAY['BOOKING'::text, 'TRANSFER_OUT'::text, 'TRANSFER_IN'::text, 'DIFFERENCE'::text, 'DIFFERENCE_SHARE'::text, 'REFUND'::text, 'COMPLAINT'::text])))`
+- Check: `CHECK ((provider_net =
+CASE
+    WHEN (owner_id IS NULL) THEN (0)::numeric
+    ELSE ((customer_amount - commission_amount) + transferred_amount)
+END))`
 
 ### difference_decisions
 
@@ -1913,6 +1922,8 @@ What passengers ask, what drivers report on a trip, and emergencies.
 | booking_id | uuid | yes |  | FK bookings |  |
 | trip_id | uuid | yes |  | FK trips |  |
 | status | text | no | `'OPEN'::text` |  |  |
+| refund_id | uuid | yes |  | FK refunds |  |
+| refund_payer | text | yes |  |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 | updated_at | timestamp with time zone | no | `now()` |  |  |
 | cs_booking_id | uuid | yes |  | FK cs_bookings |  |
@@ -1920,6 +1931,8 @@ What passengers ask, what drivers report on a trip, and emergencies.
 | about_user_id | uuid | yes |  | FK users |  |
 
 - Unique: `UNIQUE (reference)`
+- Unique: `UNIQUE (refund_id)`
+- Check: `CHECK ((((refund_id IS NULL) = (refund_payer IS NULL)) AND ((refund_id IS NULL) OR ((booking_id IS NOT NULL) AND (status = 'CLOSED'::text)))))`
 - Check: `CHECK (((about_user_id IS NULL) OR ((cs_booking_id IS NOT NULL) AND (about_user_id <> opened_by))))`
 - Check: `CHECK (((booking_id IS NULL) OR (trip_id IS NOT NULL)))`
 - Check: `CHECK (((cs_booking_id IS NULL) OR (cs_trip_id IS NOT NULL)))`
@@ -1928,6 +1941,7 @@ What passengers ask, what drivers report on a trip, and emergencies.
 - Check: `CHECK (((side <> 'DRIVER'::text) OR ((trip_id IS NOT NULL) AND (booking_id IS NULL))))`
 - Check: `CHECK (((side = 'DRIVER'::text) OR (topic <> ALL (ARRAY['BREAKDOWN'::text, 'LATE'::text, 'ROAD_CLOSED'::text, 'CANNOT_DRIVE'::text]))))`
 - Check: `CHECK (((topic <> ALL (ARRAY['UNSAFE_DRIVING'::text, 'RUDE'::text, 'DIFFERENT_CAR'::text, 'MORE_MONEY'::text])) OR (about_user_id IS NOT NULL)))`
+- Check: `CHECK ((refund_payer = ANY (ARRAY['COMPANY'::text, 'PLATFORM'::text])))`
 - Check: `CHECK ((side = ANY (ARRAY['PASSENGER'::text, 'DRIVER'::text, 'CAR_OWNER'::text])))`
 - Check: `CHECK ((status = ANY (ARRAY['OPEN'::text, 'ANSWERED'::text, 'CLOSED'::text])))`
 - Check: `CHECK ((topic = ANY (ARRAY['EMERGENCY'::text, 'BOOKING'::text, 'PAYMENT'::text, 'DRIVER_OR_VAN'::text, 'LOST_ITEM'::text, 'OTHER'::text, 'BREAKDOWN'::text, 'LATE'::text, 'ROAD_CLOSED'::text, 'CANNOT_DRIVE'::text, 'UNSAFE_DRIVING'::text, 'RUDE'::text, 'DIFFERENT_CAR'::text, 'MORE_MONEY'::text])))`
@@ -1943,10 +1957,12 @@ Conversation on a support ticket. Internal notes are visible to staff only.
 | author_id | uuid | no |  | FK users |  |
 | staff | boolean | no |  |  |  |
 | internal | boolean | no | `false` |  |  |
+| company | boolean | no | `false` |  |  |
 | body | text | no |  |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
 - Check: `CHECK (((length(body) >= 1) AND (length(body) <= 2000)))`
+- Check: `CHECK ((NOT (company AND internal)))`
 - Check: `CHECK ((staff OR (NOT internal)))`
 
 ## notifications

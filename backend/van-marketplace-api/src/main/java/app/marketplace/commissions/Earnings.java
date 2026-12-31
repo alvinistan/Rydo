@@ -30,19 +30,20 @@ public class Earnings {
     public record OfTrip(
             @NotNull UUID tripId, @NotNull Instant departsAt, @NotNull Instant arrivesAt, @NotNull Places.Name from, @NotNull Places.Name to,
             @NotNull String registrationNumber, @NotNull Integer bookings, @Schema(description = "Passengers who came from another company") @NotNull Integer movedHere,
-            @NotNull BigDecimal customers, @NotNull BigDecimal commission,
+            @NotNull BigDecimal customers, @Schema(description = "Went back after complaints and is already taken off") @NotNull BigDecimal complaints, @NotNull BigDecimal commission,
             @Schema(description = "Earned with passengers who came from another company, less what left with passengers who were moved away") @NotNull BigDecimal moved,
             @Schema(description = "Passengers paid this to the driver, so the company has it already") @NotNull BigDecimal cash,
             @Schema(description = "What the platform pays. Below zero when the company owes something") @NotNull BigDecimal net, @NotNull State state) {}
 
     private record Row(
             UUID tripId, Instant departsAt, Instant arrivesAt, UUID originId, UUID destinationId, String registrationNumber, int bookings, int movedHere,
-            BigDecimal customers, BigDecimal commission, BigDecimal moved, BigDecimal cash, BigDecimal net, String state) {}
+            BigDecimal customers, BigDecimal complaints, BigDecimal commission, BigDecimal moved, BigDecimal cash, BigDecimal net, String state) {}
 
     /** A passenger may have been moved, so a line counts for the trip of the company that it belongs to. */
     private static final String BY_TRIP = """
             SELECT t.id AS trip_id, t.departs_at, t.arrives_at, t.origin_id, t.destination_id, v.registration_number, count(DISTINCT c.booking_id) AS bookings,
               count(DISTINCT c.booking_id) FILTER (WHERE c.entry = 'TRANSFER_IN') AS moved_here, sum(c.customer_amount) AS customers,
+              coalesce(-sum(c.customer_amount) FILTER (WHERE c.entry = 'COMPLAINT'), 0) AS complaints,
               sum(c.commission_amount) AS commission, sum(c.transferred_amount) AS moved, sum(c.cash_amount) AS cash, sum(c.provider_net - c.cash_amount) AS net, %s AS state
             FROM commissions c JOIN bookings b ON b.id = c.booking_id CROSS JOIN LATERAL (
                 SELECT x.* FROM trips x WHERE x.id IN (SELECT b.trip_id UNION SELECT b.original_trip_id UNION SELECT from_trip_id FROM booking_transfers WHERE booking_id = b.id)
@@ -98,6 +99,6 @@ public class Earnings {
         var names = places.byId(rows.stream().flatMap(row -> Stream.of(row.originId(), row.destinationId())).collect(Collectors.toSet()));
         return rows.stream().map(row -> new OfTrip(
                 row.tripId(), row.departsAt(), row.arrivesAt(), names.get(row.originId()).name(), names.get(row.destinationId()).name(), row.registrationNumber(),
-                row.bookings(), row.movedHere(), row.customers(), row.commission(), row.moved(), row.cash(), row.net(), State.valueOf(row.state()))).toList();
+                row.bookings(), row.movedHere(), row.customers(), row.complaints(), row.commission(), row.moved(), row.cash(), row.net(), State.valueOf(row.state()))).toList();
     }
 }

@@ -17,7 +17,7 @@ final class MoneyDto {
     private MoneyDto() {}
 
     @Schema(name = "MoneyStep")
-    enum Entry { BOOKING, TRANSFER_OUT, TRANSFER_IN, DIFFERENCE, DIFFERENCE_SHARE, REFUND }
+    enum Entry { BOOKING, TRANSFER_OUT, TRANSFER_IN, DIFFERENCE, DIFFERENCE_SHARE, REFUND, COMPLAINT }
 
     @Schema(name = "MoneyLine")
     record Line(
@@ -25,7 +25,7 @@ final class MoneyDto {
             @Schema(description = "Change of what the passenger pays") @NotNull BigDecimal customer, @NotNull BigDecimal commission,
             @Schema(description = "Change of what this company earns") @NotNull BigDecimal companyEarns,
             @Schema(description = "Change of the price difference that belongs to nobody yet") @NotNull BigDecimal held,
-            @Schema(description = "Part of the difference that the platform keeps") @NotNull BigDecimal platform) {}
+            @Schema(description = "Part of the difference that the platform keeps, or below zero what it paid for a complaint") @NotNull BigDecimal platform) {}
 
     @Schema(name = "CompanyShare")
     record Share(@NotNull String company, @NotNull BigDecimal earns) {}

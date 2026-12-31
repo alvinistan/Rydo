@@ -890,6 +890,21 @@ refused("D9 an extra line that does not match the booking is refused", errors.Ch
 refused("D9 percentages must add up to 100", errors.CheckViolation,
         ("INSERT INTO business_rules(rule_key,owner_id,value,effective) VALUES ('TRANSFER_DIFFERENCE',%s,'{\"method\":\"SHARE\",\"platformPercent\":60,\"firstCompanyPercent\":60}',tstzrange(now(),NULL))", own[z]))
 
+print("Complaints")
+COMPLAINT = """INSERT INTO commissions(booking_id,owner_id,entry,rule_id,customer_amount,provider_net,platform_amount)
+               SELECT id,%s,'COMPLAINT',commission_rule_id,%s,%s,%s FROM bookings WHERE id=%s"""
+BACK = "INSERT INTO refunds(payment_id,amount,reason) SELECT id,%s,'COMPLAINT' FROM payments WHERE booking_id=%s"
+policy({"method": "SHARE", "platformPercent": 100, "firstCompanyPercent": 0})
+b, a, z = moved_trip()
+with connect() as c: allocate(c, b)
+refused("P16 a complaint without its refund is refused", errors.CheckViolation, (COMPLAINT, own[z], -1000, -1000, 0, b))
+refused("P16 the first company does not pay for a trip that it did not make", errors.CheckViolation, (BACK, 1000, b), (COMPLAINT, own[a], -1000, -1000, 0, b))
+with connect() as c: c.execute(BACK, (1000, b)); c.execute(COMPLAINT, (own[z], -1000, -1000, 0, b))
+with connect() as c: check("P16 the company pays: Jana 3,000, commission 480 and difference 320 stay", c.execute(HELD, (b,)).fetchone() == (3800, 480, 3000, 0, 320))
+with connect() as c: c.execute(BACK, (3800, b)); c.execute(COMPLAINT, (None, -3800, 0, -3800, b))
+with connect() as c: check("P17 the platform pays: Jana keeps 3,000", c.execute(HELD, (b,)).fetchone() == (0, 480, 3000, 0, -3480))
+refused("P18 not more goes back than was paid", errors.CheckViolation, (BACK, 1, b), (COMPLAINT, None, -1, 0, -1, b))
+
 print("Tickets and tracking")
 door, _, _ = published(300, "SEAT_ONLY", 11, 4800); b, _ = paid_booking(door, [1]); away, _ = paid_booking(door, [2])
 ticket = one(root, "INSERT INTO tickets(reference,booking_id,token_hash) VALUES ('K1',%s,'h') RETURNING id", b); root.commit()

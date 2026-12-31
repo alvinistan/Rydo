@@ -110,6 +110,15 @@ class Refunds {
         return create(paid.id(), amount, reason, Status.APPROVED);
     }
 
+    /** An admin decided it, so nobody else has to approve it. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    UUID decided(UUID payment, BigDecimal amount, Reason reason) {
+        payments.willGoBack(payment, reason.name());
+        var id = create(payment, amount, reason, Status.APPROVED);
+        jdbc.sql("UPDATE refunds SET approved_by = ? WHERE id = ?").params(CurrentUser.id(), id).update();
+        return id;
+    }
+
     private UUID create(UUID payment, BigDecimal amount, Reason reason, Status status) {
         var id = jdbc.sql("INSERT INTO refunds (payment_id, amount, reason, status) VALUES (?, ?, ?, ?) RETURNING id")
                 .params(payment, amount, reason.name(), status.name()).query(UUID.class).single();

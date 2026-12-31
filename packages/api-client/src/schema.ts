@@ -645,8 +645,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Answer, or write a note for the team */
+        /** Answer the person, write to the person and the company, or write a note for the team */
         post: operations["answerHelp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/help/{id}/refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send money back after a complaint and close it. Both sides are told */
+        post: operations["decideComplaint"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3199,6 +3216,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/owner/help/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A complaint that the team asked the company about */
+        get: operations["getCompanyCase"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/help/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What the company says about a complaint. Only the team reads it */
+        post: operations["answerAsCompany"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/owner/stops": {
         parameters: {
             query?: never;
@@ -4299,7 +4350,7 @@ export interface components {
             paid: number;
             passenger: string;
             /** @enum {string} */
-            reason: "PASSENGER_CANCELLED" | "MOVE_REFUSED" | "TRIP_CANCELLED" | "PAID_TWICE" | "PAID_TOO_LATE" | "WRONG_AMOUNT";
+            reason: "PASSENGER_CANCELLED" | "MOVE_REFUSED" | "TRIP_CANCELLED" | "PAID_TWICE" | "PAID_TOO_LATE" | "WRONG_AMOUNT" | "COMPLAINT";
             /** Format: date-time */
             sentAt?: string;
             /** @enum {string} */
@@ -5425,6 +5476,22 @@ export interface components {
             /** @enum {string} */
             type: "INDIVIDUAL" | "BUSINESS";
         };
+        /** @description What the company sees of a complaint: what the team wrote to it, and its own answers */
+        CompanyCase: {
+            bookingReference?: string;
+            /** Format: date-time */
+            departsAt: string;
+            from: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            id: string;
+            messages: components["schemas"]["HelpMessage"][];
+            reference: string;
+            registrationNumber: string;
+            status: components["schemas"]["HelpStatus"];
+            to: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            tripId: string;
+        };
         CompanyCheck: {
             address?: string;
             bankAccounts: components["schemas"]["BankAccount"][];
@@ -5514,6 +5581,31 @@ export interface components {
             submittedAt?: string;
             town?: string;
             type: string;
+        };
+        /** @description What can go back of the price of the booking, or what was decided */
+        Complaint: {
+            /** @description Went back already */
+            back: number;
+            /** @description Decided in this conversation */
+            decided?: number;
+            /** @description The most that can go back now */
+            left: number;
+            paid: number;
+            /** @enum {string} */
+            payer?: "COMPANY" | "PLATFORM";
+            /**
+             * @description Whether money can go back. PAID_IN_CASH: the driver has it, so it cannot be sent from here
+             * @enum {string}
+             */
+            state: "POSSIBLE" | "TRIP_NOT_OVER" | "PAID_IN_CASH" | "REFUND_RUNNING" | "NOTHING_LEFT";
+        };
+        ComplaintInput: {
+            amount: number;
+            /**
+             * @description Who pays for it
+             * @enum {string}
+             */
+            payer: "COMPANY" | "PLATFORM";
         };
         Deposit: {
             arrived: number;
@@ -5749,9 +5841,8 @@ export interface components {
             reports: number;
         };
         HelpAnswerInput: {
-            /** @description A note that only the team sees */
-            internal: boolean;
             text: string;
+            to: components["schemas"]["HelpReader"];
         };
         /** @description A ticket as the team sees it */
         HelpCase: {
@@ -5759,6 +5850,8 @@ export interface components {
             bookingReference?: string;
             /** @description A shared car, not a van */
             carSharing: boolean;
+            /** @description Only for a booking of a van */
+            complaint?: components["schemas"]["Complaint"];
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
@@ -5812,10 +5905,17 @@ export interface components {
             /** Format: date-time */
             at: string;
             author: string;
+            /** @description Written to the company too, or by it */
+            company: boolean;
             internal: boolean;
             staff: boolean;
             text: string;
         };
+        /**
+         * @description PERSON who asked, BOTH also the company of the trip, or TEAM for a note that only the team sees
+         * @enum {string}
+         */
+        HelpReader: "PERSON" | "BOTH" | "TEAM";
         /** @enum {string} */
         HelpSide: "PASSENGER" | "DRIVER" | "CAR_OWNER";
         /**
@@ -6108,12 +6208,12 @@ export interface components {
             /** @description Change of what the passenger pays */
             customer: number;
             /** @enum {string} */
-            entry: "BOOKING" | "TRANSFER_OUT" | "TRANSFER_IN" | "DIFFERENCE" | "DIFFERENCE_SHARE" | "REFUND";
+            entry: "BOOKING" | "TRANSFER_OUT" | "TRANSFER_IN" | "DIFFERENCE" | "DIFFERENCE_SHARE" | "REFUND" | "COMPLAINT";
             /** @description Change of the price difference that belongs to nobody yet */
             held: number;
             /** Format: uuid */
             id: string;
-            /** @description Part of the difference that the platform keeps */
+            /** @description Part of the difference that the platform keeps, or below zero what it paid for a complaint */
             platform: number;
         };
         MoveInput: {
@@ -6499,7 +6599,7 @@ export interface components {
             id: string;
             paid: number;
             /** @enum {string} */
-            reason: "PASSENGER_CANCELLED" | "MOVE_REFUSED" | "TRIP_CANCELLED" | "PAID_TWICE" | "PAID_TOO_LATE" | "WRONG_AMOUNT";
+            reason: "PASSENGER_CANCELLED" | "MOVE_REFUSED" | "TRIP_CANCELLED" | "PAID_TWICE" | "PAID_TOO_LATE" | "WRONG_AMOUNT" | "COMPLAINT";
             /** Format: date-time */
             sentAt?: string;
             /** @enum {string} */
@@ -6896,6 +6996,8 @@ export interface components {
             /** @description Passengers paid this to the driver, so the company has it already */
             cash: number;
             commission: number;
+            /** @description Went back after complaints and is already taken off */
+            complaints: number;
             customers: number;
             /** Format: date-time */
             departsAt: string;
@@ -8329,6 +8431,32 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["HelpAnswerInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpCase"];
+                };
+            };
+        };
+    };
+    decideComplaint: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplaintInput"];
             };
         };
         responses: {
@@ -12362,6 +12490,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PayoutDetail"];
+                };
+            };
+        };
+    };
+    getCompanyCase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyCase"];
+                };
+            };
+        };
+    };
+    answerAsCompany: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HelpMessageInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyCase"];
                 };
             };
         };

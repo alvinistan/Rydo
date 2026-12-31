@@ -11,6 +11,9 @@ class TripEarning {
     /// Passengers paid this to the driver, so the company has it already
     required this.cash,
     required this.commission,
+
+    /// Went back after complaints and is already taken off
+    required this.complaints,
     required this.customers,
     required this.departsAt,
     required this.from,
@@ -35,6 +38,7 @@ class TripEarning {
     bookings: json["bookings"] as int,
     cash: json["cash"] as num,
     commission: json["commission"] as num,
+    complaints: json["complaints"] as num,
     customers: json["customers"] as num,
     departsAt: DateTime.parse(json["departsAt"] as String).toUtc(),
     from: PlaceName.fromJson(json["from"] as Map<String, Object?>),
@@ -59,6 +63,9 @@ class TripEarning {
   final num cash;
 
   final num commission;
+
+  /// Went back after complaints and is already taken off
+  final num complaints;
 
   final num customers;
 
@@ -88,6 +95,7 @@ class TripEarning {
     "bookings",
     "cash",
     "commission",
+    "complaints",
     "customers",
     "departsAt",
     "from",
@@ -109,6 +117,7 @@ class TripEarning {
     "bookings": this.bookings,
     "cash": this.cash,
     "commission": this.commission,
+    "complaints": this.complaints,
     "customers": this.customers,
     "departsAt": this.departsAt.toUtc().toIso8601String(),
     "from": this.from.toJson(),
