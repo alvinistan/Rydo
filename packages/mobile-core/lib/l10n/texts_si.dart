@@ -4223,4 +4223,60 @@ class TextsSi extends Texts {
 
   @override
   String get rideGpsOff => 'ඔබේ මගීන්ට මෝටර් රථය නොපෙනේ.';
+
+  @override
+  String get safeTitle => 'ආරක්ෂාව';
+
+  @override
+  String get safeContactHelp =>
+      'ඔබ හදිසි බොත්තම එබූ විට, ගමනේ සබැඳිය සමඟ මේ කෙනාට SMS පණිවිඩයක් යයි.';
+
+  @override
+  String get safeContactNone =>
+      'තවම කවුරුත් නැහැ. ඔබ විශ්වාස කරන කෙනෙක් එක් කරන්න.';
+
+  @override
+  String get safeContactSaved => 'සුරැකුවා';
+
+  @override
+  String get safeReport => 'පැමිණිලි හෝ අවහිර කරන්න';
+
+  @override
+  String get safeUnsafe => 'අනාරක්ෂිත රිය පැදවීම';
+
+  @override
+  String get safeRude => 'අශෝභන හෝ තර්ජනාත්මක';
+
+  @override
+  String get safeCar => 'වෙනත් කාර් එකක් හෝ රියදුරෙක්';
+
+  @override
+  String get safeMoney => 'වැඩි මුදලක් ඉල්ලුවා';
+
+  @override
+  String get safeBlock => 'මේ කෙනා අවහිර කරන්න. එකිනෙකාගේ ගමන් නොපෙනේ.';
+
+  @override
+  String get safeBlockPaid => 'ගෙවූ ආසන එලෙසම පවතී.';
+
+  @override
+  String get safeSecret => 'පැමිණිලි කළේ කවුදැයි මේ කෙනාට නොපෙනේ.';
+
+  @override
+  String get safeSend => 'පැමිණිල්ල යවන්න';
+
+  @override
+  String get safeOnlyBlock => 'අවහිර කිරීම පමණයි';
+
+  @override
+  String get safeBlocked => 'ඔබ අවහිර කළ අය';
+
+  @override
+  String get safeAllow => 'නැවත ඉඩ දෙන්න';
+
+  @override
+  String get safeTeam => 'ඔබේ පැමිණිල්ල අපේ කණ්ඩායමට යයි.';
+
+  @override
+  String get safeShare => 'මගේ ගමන බෙදාගන්න';
 }

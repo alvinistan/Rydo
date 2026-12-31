@@ -611,7 +611,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Where the van was last, only in an open emergency. Each look is written to the audit log */
+        /** Where the van or shared car was last, only in an open emergency. Each look is written to the audit log */
         post: operations["seeVanPlace"];
         delete?: never;
         options?: never;
@@ -1615,6 +1615,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/car-sharing/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People I do not want to travel with */
+        get: operations["listBlockedPeople"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/blocks/{personId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Allow trips together again */
+        delete: operations["unblockPerson"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/car-sharing/bookings": {
         parameters: {
             query?: never;
@@ -1644,6 +1678,23 @@ export interface paths {
         get: operations["getCarBooking"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/bookings/{id}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Block the other person of a booking. The two do not see trips of each other, and the person is not told */
+        post: operations["blockCarTraveller"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1744,7 +1795,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Whom we tell in an emergency. Other travellers never see it */
+        get: operations["getMyEmergencyContact"];
         /** Whom to call in an emergency. Other travellers never see it */
         put: operations["saveMyEmergencyContact"];
         post?: never;
@@ -2792,7 +2844,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** What the person asked, the newest first */
+        /** What the person asked, the newest first. The passenger app also shows what a car owner wrote */
         get: operations["listHelp"];
         put?: never;
         /** Ask the team, or report a problem on a trip */
@@ -4235,6 +4287,11 @@ export interface components {
             sentAt: string;
             status: string;
         };
+        BlockedPerson: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         Boarding: {
             /** @description Whether passengers can board now */
             open: boolean;
@@ -5450,6 +5507,9 @@ export interface components {
             to: components["schemas"]["PlaceName"];
             vehicle: components["schemas"]["TripVehicle"];
         };
+        EmergencyContact: {
+            phone?: string;
+        };
         EmergencyContactInput: {
             /** @example +94771234567 */
             phone: string;
@@ -5457,6 +5517,13 @@ export interface components {
         EmergencyInput: {
             /** Format: uuid */
             bookingId?: string;
+            /** Format: uuid */
+            carBookingId?: string;
+            /**
+             * Format: uuid
+             * @description From the owner of a shared car
+             */
+            carTripId?: string;
             /** Format: uuid */
             tripId?: string;
         };
@@ -5468,6 +5535,12 @@ export interface components {
             expectedOn: string;
             trip: components["schemas"]["TripEarning"];
         };
+        HelpAbout: {
+            name: string;
+            phone?: string;
+            /** Format: int32 */
+            reports: number;
+        };
         HelpAnswerInput: {
             /** @description A note that only the team sees */
             internal: boolean;
@@ -5475,7 +5548,10 @@ export interface components {
         };
         /** @description A ticket as the team sees it */
         HelpCase: {
+            about?: components["schemas"]["HelpAbout"];
             bookingReference?: string;
+            /** @description A shared car, not a van */
+            carSharing: boolean;
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
@@ -5490,6 +5566,7 @@ export interface components {
             trip?: components["schemas"]["HelpTrip"];
         };
         HelpCaseRow: {
+            carSharing: boolean;
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
@@ -5503,10 +5580,12 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
-        /** @description From a passenger with or without a booking, or from the driver of a trip */
+        /** @description From a passenger with or without a booking, or from the driver of a trip, or about the other person of a booking of a shared car */
         HelpInput: {
             /** Format: uuid */
             bookingId?: string;
+            /** Format: uuid */
+            carBookingId?: string;
             /** @description A driver can leave it out */
             text?: string;
             topic: components["schemas"]["HelpTopic"];
@@ -5531,7 +5610,7 @@ export interface components {
             text: string;
         };
         /** @enum {string} */
-        HelpSide: "PASSENGER" | "DRIVER";
+        HelpSide: "PASSENGER" | "DRIVER" | "CAR_OWNER";
         /**
          * @description OPEN waits for the team, ANSWERED for the person
          * @enum {string}
@@ -5540,6 +5619,10 @@ export interface components {
         HelpTicket: {
             /** Format: uuid */
             bookingId?: string;
+            /** Format: uuid */
+            carBookingId?: string;
+            /** Format: uuid */
+            carTripId?: string;
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
@@ -5553,7 +5636,8 @@ export interface components {
             tripId?: string;
         };
         /** @enum {string} */
-        HelpTopic: "EMERGENCY" | "BOOKING" | "PAYMENT" | "DRIVER_OR_VAN" | "LOST_ITEM" | "OTHER" | "BREAKDOWN" | "LATE" | "ROAD_CLOSED" | "CANNOT_DRIVE";
+        HelpTopic: "EMERGENCY" | "BOOKING" | "PAYMENT" | "DRIVER_OR_VAN" | "LOST_ITEM" | "OTHER" | "BREAKDOWN" | "LATE" | "ROAD_CLOSED" | "CANNOT_DRIVE" | "UNSAFE_DRIVING" | "RUDE" | "DIFFERENT_CAR" | "MORE_MONEY";
+        /** @description The company of a shared car is its owner */
         HelpTrip: {
             company: string;
             companyPhone?: string;
@@ -5568,7 +5652,7 @@ export interface components {
             to: components["schemas"]["PlaceName"];
             vehicle: string;
         };
-        /** @description Where the van was last. Each look is written to the audit log */
+        /** @description Where the van or shared car was last. Each look is written to the audit log */
         HelpVanPlace: {
             /** Format: date-time */
             at?: string;
@@ -9522,6 +9606,46 @@ export interface operations {
             };
         };
     };
+    listBlockedPeople: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockedPerson"][];
+                };
+            };
+        };
+    };
+    unblockPerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                personId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listCarBookings: {
         parameters: {
             query?: never;
@@ -9587,6 +9711,26 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CarBooking"];
                 };
+            };
+        };
+    };
+    blockCarTraveller: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -9742,6 +9886,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CarOwner"];
+                };
+            };
+        };
+    };
+    getMyEmergencyContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmergencyContact"];
                 };
             };
         };

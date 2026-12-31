@@ -153,7 +153,7 @@ class CarPriceOffers {
 
     View counter(UUID id, Side side, Counter in) {
         return move(id, side, (row, trip) -> {
-            search.detail(trip.id());
+            stillPossible(row, trip);
             row.negotiation().counter(side, in.seatPrice(), terms.of(trip.ownerId()).on(trip), Instant.now());
             step(id, Action.COUNTER, CurrentUser.id(), in.seatPrice(), in.message());
             return Move.COUNTER;
@@ -162,7 +162,7 @@ class CarPriceOffers {
 
     View accept(UUID id, Side side, Acceptance in) {
         return move(id, side, (row, trip) -> {
-            search.detail(trip.id());
+            stillPossible(row, trip);
             row.negotiation().accept(side, terms.of(trip.ownerId()).on(trip), Instant.now());
             if (in.seatPrice().compareTo(row.seatPrice()) != 0) {
                 throw conflict("PRICE_CHANGED", "The offer has changed. Load it again.");
@@ -230,6 +230,14 @@ class CarPriceOffers {
             tell(id, trip, made, side);
         }
         return get(id, side);
+    }
+
+    /** On sale, and none of the two has blocked the other since. */
+    private void stillPossible(Row row, Trip trip) {
+        search.detail(trip.id());
+        if (!trips.mayTravel(trip.id(), row.passengerId())) {
+            throw notOnSale();
+        }
     }
 
     private void step(UUID id, Action action, UUID actor, BigDecimal price, String message) {

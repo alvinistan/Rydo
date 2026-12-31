@@ -132,6 +132,10 @@ class CarTracking {
                 .map(id -> website + "/follow-car#" + token(id)).orElse(null));
     }
 
+    State stateOf(UUID bookingId) {
+        return now(List.of(own(bookingId))).get(bookingId).state();
+    }
+
     /** The same link again while it is open. */
     Share startSharing(UUID bookingId) {
         if (now(List.of(own(bookingId))).get(bookingId).state() == State.ENDED) {

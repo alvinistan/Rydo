@@ -61,6 +61,7 @@ class CarTrackScreen extends ConsumerWidget {
           builder: (live) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: _trip(texts, format, live.trip, live.now)),
         ),
         if (state != null && state != CarTrackingNowState.ended) ShareTrip(booking, car: true),
+        OutlinedButton(onPressed: () => context.push('/car-bookings/$booking/safety'), child: Text(texts.safeTitle)),
       ],
     );
   }

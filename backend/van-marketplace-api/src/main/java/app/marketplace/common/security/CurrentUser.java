@@ -1,7 +1,9 @@
 package app.marketplace.common.security;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
@@ -12,6 +14,13 @@ public final class CurrentUser {
 
     public static UUID id() {
         return UUID.fromString(authentication().getName());
+    }
+
+    /** On pages that are open to everybody. */
+    public static Optional<UUID> ifLoggedIn() {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken
+                ? Optional.empty() : Optional.of(UUID.fromString(authentication.getName()));
     }
 
     /** The roles that count in this session. */

@@ -530,6 +530,7 @@ class CarBookedScreen extends StatelessWidget {
             icon: const Icon(Icons.location_on_outlined),
             label: Text(texts.rideTrackShow, textAlign: TextAlign.center),
           ),
+        OutlinedButton(onPressed: () => context.push('/car-bookings/${booking.id}/safety'), child: Text(texts.safeTitle)),
         Refunds(booking.id, car: true),
         if (booking.cancellation != null)
           TextButton(

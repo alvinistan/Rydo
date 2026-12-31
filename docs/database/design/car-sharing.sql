@@ -386,13 +386,17 @@ CREATE TABLE cs_blocks (
   PRIMARY KEY (blocker_id, blocked_id),
   CHECK (blocker_id <> blocked_id)
 );
+CREATE INDEX cs_blocks_blocked_idx ON cs_blocks (blocked_id);
 COMMENT ON TABLE cs_blocks IS 'People who do not want to travel together. It works in both directions, and the other person is not told.';
+
+CREATE FUNCTION cs_blocked(one uuid, other uuid) RETURNS boolean LANGUAGE sql STABLE AS $$
+  SELECT EXISTS (SELECT 1 FROM cs_blocks WHERE (blocker_id, blocked_id) IN ((one, other), (other, one)))
+$$;
 
 CREATE FUNCTION cs_may_travel(trip cs_trips, person uuid) RETURNS boolean LANGUAGE sql STABLE AS $$
   SELECT NOT EXISTS (
     SELECT 1 FROM (SELECT user_id u FROM owners WHERE id = trip.owner_id UNION SELECT user_id FROM drivers WHERE id = trip.driver_id) host
-    LEFT JOIN cs_blocks b ON (b.blocker_id, b.blocked_id) IN ((host.u, person), (person, host.u))
-    WHERE host.u = person OR b.blocker_id IS NOT NULL)
+    WHERE host.u = person OR cs_blocked(host.u, person))
 $$;
 
 -- ===================================================================== 6. price offers
@@ -907,34 +911,26 @@ CREATE TABLE cs_emergency_contacts (
 );
 COMMENT ON TABLE cs_emergency_contacts IS 'Whom to inform in an emergency. Never shown to other travellers.';
 
-CREATE TABLE cs_sos_alerts (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  trip_id uuid NOT NULL REFERENCES cs_trips,
-  raised_by uuid NOT NULL REFERENCES users,
-  geo geography(Point,4326),
-  status text NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN','HANDLED')),
-  handled_by uuid REFERENCES users, handled_note text,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  CHECK ((status = 'HANDLED') = (handled_by IS NOT NULL AND handled_note IS NOT NULL))
-);
-CREATE INDEX cs_sos_open_idx ON cs_sos_alerts (created_at) WHERE status = 'OPEN';
-COMMENT ON TABLE cs_sos_alerts IS 'Emergency button. An alert works without a position, because a phone may not have one.';
-
-CREATE TABLE cs_reports (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  trip_id uuid REFERENCES cs_trips,
-  reported_by uuid NOT NULL REFERENCES users,
-  reported_user_id uuid NOT NULL REFERENCES users,
-  category text NOT NULL CHECK (category IN ('SAFETY','HARASSMENT','DRIVING','VEHICLE','MONEY','NO_SHOW','OTHER')),
-  description text NOT NULL,
-  status text NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN','IN_REVIEW','CLOSED')),
-  outcome text, handled_by uuid REFERENCES users,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  CHECK (reported_by <> reported_user_id),
-  CHECK (status <> 'CLOSED' OR (outcome IS NOT NULL AND handled_by IS NOT NULL))
-);
-CREATE INDEX cs_reports_user_idx ON cs_reports (reported_user_id);
-COMMENT ON TABLE cs_reports IS 'Complaints about a person, for the safety team.';
+-- Reports about people in shared cars and emergencies there use the same list of the team as the vans.
+ALTER TABLE support_tickets
+  ADD COLUMN cs_booking_id uuid REFERENCES cs_bookings,
+  ADD COLUMN cs_trip_id uuid REFERENCES cs_trips,
+  -- The person that a report is about. Only the team sees who wrote it.
+  ADD COLUMN about_user_id uuid REFERENCES users,
+  DROP CONSTRAINT support_tickets_side_check,
+  DROP CONSTRAINT support_tickets_topic_check,
+  DROP CONSTRAINT support_tickets_check1,
+  ADD CONSTRAINT support_tickets_side_check CHECK (side IN ('PASSENGER','DRIVER','CAR_OWNER')),
+  ADD CONSTRAINT support_tickets_topic_check CHECK (topic IN ('EMERGENCY','BOOKING','PAYMENT','DRIVER_OR_VAN','LOST_ITEM','OTHER','BREAKDOWN','LATE','ROAD_CLOSED',
+    'CANNOT_DRIVE','UNSAFE_DRIVING','RUDE','DIFFERENT_CAR','MORE_MONEY')),
+  ADD CONSTRAINT support_tickets_driver_check CHECK (side <> 'DRIVER' OR (trip_id IS NOT NULL AND booking_id IS NULL)),
+  ADD CONSTRAINT support_tickets_car_owner_check CHECK (side <> 'CAR_OWNER' OR cs_trip_id IS NOT NULL),
+  ADD CONSTRAINT support_tickets_one_service CHECK (cs_trip_id IS NULL OR (trip_id IS NULL AND side <> 'DRIVER')),
+  ADD CONSTRAINT support_tickets_shared_check CHECK (cs_booking_id IS NULL OR cs_trip_id IS NOT NULL),
+  ADD CONSTRAINT support_tickets_about_check CHECK (about_user_id IS NULL OR (cs_booking_id IS NOT NULL AND about_user_id <> opened_by)),
+  ADD CONSTRAINT support_tickets_report_check CHECK (topic NOT IN ('UNSAFE_DRIVING','RUDE','DIFFERENT_CAR','MORE_MONEY') OR about_user_id IS NOT NULL);
+CREATE INDEX support_tickets_about_idx ON support_tickets (about_user_id) WHERE about_user_id IS NOT NULL;
+CREATE INDEX support_tickets_shared_trip_idx ON support_tickets (cs_trip_id) WHERE cs_trip_id IS NOT NULL;
 
 CREATE TABLE cs_reviews (
   booking_id uuid NOT NULL REFERENCES cs_bookings,

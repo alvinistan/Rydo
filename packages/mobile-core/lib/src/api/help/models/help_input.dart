@@ -2,10 +2,11 @@
 
 import 'help_topic.dart';
 
-/// From a passenger with or without a booking, or from the driver of a trip
+/// From a passenger with or without a booking, or from the driver of a trip, or about the other person of a booking of a shared car
 class HelpInput {
   const HelpInput({
     this.bookingId,
+    this.carBookingId,
 
     /// A driver can leave it out
     this.text,
@@ -18,6 +19,9 @@ class HelpInput {
     bookingId: json.containsKey("bookingId")
         ? json["bookingId"] as String
         : null,
+    carBookingId: json.containsKey("carBookingId")
+        ? json["carBookingId"] as String
+        : null,
     text: json.containsKey("text") ? json["text"] as String : null,
     topic: HelpTopic.fromJson(json["topic"]),
     tripId: json.containsKey("tripId") ? json["tripId"] as String : null,
@@ -29,6 +33,8 @@ class HelpInput {
 
   final String? bookingId;
 
+  final String? carBookingId;
+
   /// A driver can leave it out
   final String? text;
 
@@ -36,7 +42,13 @@ class HelpInput {
 
   final String? tripId;
 
-  static const _knownKeys = <String>{"bookingId", "text", "topic", "tripId"};
+  static const _knownKeys = <String>{
+    "bookingId",
+    "carBookingId",
+    "text",
+    "topic",
+    "tripId",
+  };
 
   final Map<String, Object?> additionalProperties;
 
@@ -44,6 +56,7 @@ class HelpInput {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     if (this.bookingId != null) "bookingId": this.bookingId,
+    if (this.carBookingId != null) "carBookingId": this.carBookingId,
     if (this.text != null) "text": this.text,
     "topic": this.topic.toJson(),
     if (this.tripId != null) "tripId": this.tripId,

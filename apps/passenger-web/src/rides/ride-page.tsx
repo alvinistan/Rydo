@@ -63,6 +63,11 @@ function Details({ ride }: { ride: Ride }) {
         </Panel>
       )}
       {ride.status === "IN_PROGRESS" && <OnTheWay ride={ride.id} />}
+      {(ride.status === "IN_PROGRESS" || ride.bookedSeats > 0) && (
+        <Button variant="outline" asChild>
+          <Link to={`/share-your-car/trips/${ride.id}/safety`}>{t("safeTitle")}</Link>
+        </Button>
+      )}
       <Panel title={t("tripDetailsTitle")}>
         <ol className="flex flex-col gap-1.5">
           {ride.stops.map((stop) => (

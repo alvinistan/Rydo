@@ -4,7 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
-import { errors, type HelpCase, type HelpCaseRow, states, topics, useCase, useCaseChange, useCases } from "./api";
+import { errors, type HelpCase, type HelpCaseRow, sides, states, topics, useCase, useCaseChange, useCases } from "./api";
 
 const WAITING: HelpCase["status"][] = ["OPEN", "ANSWERED"];
 const ALL: HelpCase["status"][] = [...WAITING, "CLOSED"];
@@ -69,7 +69,7 @@ function Row({ one }: { one: HelpCaseRow }) {
         <Pill tone={urgent ? "bad" : tone}>{t(state)}</Pill>
       </span>
       {one.text && <span className="line-clamp-2 break-words">{one.text}</span>}
-      <span className="text-sm text-muted">{[t(one.side === "DRIVER" ? "caseDriver" : "casePassenger"), one.name, one.reference, dayTime(one.updatedAt)].filter(Boolean).join(" · ")}</span>
+      <span className="text-sm text-muted">{[one.carSharing && t("caseShared"), t(sides[one.side]), one.name, one.reference, dayTime(one.updatedAt)].filter(Boolean).join(" · ")}</span>
     </Link>
   );
 }
@@ -94,7 +94,8 @@ export function HelpCasePage() {
         </div>
         <div className="flex min-w-0 flex-col gap-5">
           <Who one={one} />
-          {urgent && one.trip && <VanPlace id={id} />}
+          {one.about && <About about={one.about} />}
+          {urgent && one.trip && <VanPlace id={id} car={one.carSharing} />}
           {one.status !== "CLOSED" && <Close id={id} />}
         </div>
       </div>
@@ -111,7 +112,7 @@ function Conversation({ one }: { one: HelpCase }) {
       {one.messages.map((message) => (
         <li key={message.at} className={cn("flex flex-col gap-1 rounded-2xl border border-line p-4", message.internal ? "bg-orange/10" : message.staff ? "bg-blue/5" : "bg-surface")}>
           <span className="text-sm text-muted">
-            {[message.author || t(message.staff ? "helpTeam" : one.side === "DRIVER" ? "caseDriver" : "casePassenger"), dayTime(message.at), message.internal && t("caseNote")].filter(Boolean).join(" · ")}
+            {[message.author || t(message.staff ? "helpTeam" : sides[one.side]), dayTime(message.at), message.internal && t("caseNote")].filter(Boolean).join(" · ")}
           </span>
           <span className="whitespace-pre-wrap break-words">{message.text}</span>
         </li>
@@ -126,14 +127,15 @@ function Who({ one }: { one: HelpCase }) {
   const { name } = usePlaceName();
   const { trip } = one;
   return (
-    <Panel title={t(one.side === "DRIVER" ? "caseDriver" : "casePassenger")}>
+    <Panel title={t(sides[one.side])}>
       <p className="font-semibold">{one.name}</p>
       {one.phone && (
         <Button asChild>
           <a href={`tel:${one.phone}`}>{t("caseCall", { name: one.phone })}</a>
         </Button>
       )}
-      {one.bookingReference && (
+      {one.carSharing && <p>{[t("caseShared"), one.bookingReference].filter(Boolean).join(", ")}</p>}
+      {one.bookingReference && !one.carSharing && (
         <Link to={`/bookings/${one.bookingReference}/money`} className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
           {one.bookingReference}
         </Link>
@@ -145,12 +147,12 @@ function Who({ one }: { one: HelpCase }) {
               [t("caseTrip"), `${name(trip.from)} – ${name(trip.to)}, ${dayTime(trip.departsAt)}`],
               [t("adminVehicles"), `${trip.vehicle}, ${trip.registrationNumber}`],
               [t("caseDriver"), trip.driver],
-              [t("adminCompanies"), trip.company],
+              [t(one.carSharing ? "caseOwner" : "adminCompanies"), trip.company],
             ]}
           />
           {trip.companyPhone && (
             <Button asChild variant="outline">
-              <a href={`tel:${trip.companyPhone}`}>{`${t("caseCallCompany")}, ${trip.companyPhone}`}</a>
+              <a href={`tel:${trip.companyPhone}`}>{`${t(one.carSharing ? "caseCallOwner" : "caseCallCompany")}, ${trip.companyPhone}`}</a>
             </Button>
           )}
         </>
@@ -159,7 +161,23 @@ function Who({ one }: { one: HelpCase }) {
   );
 }
 
-function VanPlace({ id }: { id: string }) {
+/** The person that a report is about. */
+function About({ about }: { about: NonNullable<HelpCase["about"]> }) {
+  const { t } = useTranslation();
+  return (
+    <Panel title={t("caseAbout")}>
+      <p className="font-semibold">{about.name}</p>
+      <Facts rows={[[t("caseReports"), String(about.reports)]]} />
+      {about.phone && (
+        <Button asChild variant="outline">
+          <a href={`tel:${about.phone}`}>{`${t("caseCallAbout")}, ${about.phone}`}</a>
+        </Button>
+      )}
+    </Panel>
+  );
+}
+
+function VanPlace({ id, car }: { id: string; car: boolean }) {
   const { t } = useTranslation();
   const { dayTime } = useDates();
   const look = useMutation({ mutationFn: () => api.POST("/api/v1/admin/help/{id}/van-place", { params: { path: { id } } }) });
@@ -167,7 +185,7 @@ function VanPlace({ id }: { id: string }) {
   return (
     <Card className="flex flex-col items-start gap-3">
       <Button variant="outline" disabled={look.isPending} onClick={() => look.mutate()}>
-        {t("casePlace")}
+        {t(car ? "caseCarPlace" : "casePlace")}
       </Button>
       <p className="text-sm text-muted">{t("casePlaceHelp")}</p>
       <Failure error={look.error} own={errors} />
@@ -182,7 +200,7 @@ function VanPlace({ id }: { id: string }) {
             {`${t("casePlaceAt", { time: dayTime(place.at) })}: ${place.latitude?.toFixed(5)}, ${place.longitude?.toFixed(5)}`}
           </a>
         ) : (
-          <p>{t("casePlaceNone")}</p>
+          <p>{t(car ? "caseCarPlaceNone" : "casePlaceNone")}</p>
         ))}
     </Card>
   );

@@ -88,6 +88,11 @@ class CarTripRepository {
         return jdbc.sql(SELECT + "WHERE t.plan_id = ? AND t.service_date = ? FOR UPDATE OF t").params(planId, day).query(Trip.class).optional();
     }
 
+    /** Not the owner or the driver, and nobody who blocked them or was blocked by them. */
+    boolean mayTravel(UUID tripId, UUID person) {
+        return jdbc.sql("SELECT cs_may_travel(t, ?) FROM cs_trips t WHERE t.id = ?").params(person, tripId).query(Boolean.class).single();
+    }
+
     Map<UUID, List<StopView>> stops(Collection<UUID> tripIds) {
         record Row(UUID id, UUID tripId, UUID locationId, boolean allowsPickup, boolean allowsDropoff, Instant plannedAt) {}
         if (tripIds.isEmpty()) {

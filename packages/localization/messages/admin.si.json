@@ -573,5 +573,13 @@
   "auditNone": "මෙම සෙවුමට කිසිවක් නැත.",
   "auditMore": "පැරණි ඒවා පෙන්වන්න",
   "auditDownload": "බාගන්න",
-  "auditFixed": "සටහන් වෙනස් කිරීමට හෝ මැකීමට නොහැක."
+  "auditFixed": "සටහන් වෙනස් කිරීමට හෝ මැකීමට නොහැක.",
+  "caseShared": "හවුල් කාර්",
+  "caseOwner": "කාර් හිමිකරු",
+  "caseCallOwner": "හිමිකරු අමතන්න",
+  "caseAbout": "පැමිණිල්ල ගැන කෙනා",
+  "caseCallAbout": "මේ කෙනා අමතන්න",
+  "caseReports": "මේ කෙනා ගැන පැමිණිලි",
+  "caseCarPlace": "කාර් එක තියෙන තැන පෙන්වන්න",
+  "caseCarPlaceNone": "කාර් එක ස්ථානයක් එවා නැහැ."
 }

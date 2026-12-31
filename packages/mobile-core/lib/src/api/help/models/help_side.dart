@@ -2,7 +2,8 @@
 
 enum HelpSide {
   passenger("PASSENGER"),
-  driver("DRIVER");
+  driver("DRIVER"),
+  carOwner("CAR_OWNER");
 
   const HelpSide(this.value);
 

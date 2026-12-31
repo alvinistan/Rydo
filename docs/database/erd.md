@@ -737,11 +737,8 @@ erDiagram
   cs_trips ||--o{ cs_offers : "trip_id"
   users ||--o{ cs_offers : "passenger_id"
   owners ||--o{ cs_owner_profiles : "owner_id"
-  cs_trips |o--o{ cs_reports : "trip_id"
-  users ||--o{ cs_reports : "reported_user_id"
   cs_bookings ||--o{ cs_reviews : "booking_id"
   cs_bookings ||--o{ cs_share_links : "booking_id"
-  cs_trips ||--o{ cs_sos_alerts : "trip_id"
   cs_bookings ||--o{ cs_tickets : "booking_id"
   drivers ||--o{ cs_trip_plans : "driver_id, owner_id"
   locations ||--o{ cs_trip_plans : "destination_id"
@@ -878,18 +875,6 @@ erDiagram
     timestamptz decided_at
     timestamptz submitted_at
   }
-  cs_reports {
-    uuid id PK
-    uuid trip_id FK
-    uuid reported_by FK
-    uuid reported_user_id FK
-    text category
-    text description
-    text status
-    text outcome
-    uuid handled_by FK
-    timestamptz created_at
-  }
   cs_reviews {
     uuid booking_id PK,FK
     text about PK
@@ -905,16 +890,6 @@ erDiagram
     text token_hash
     timestamptz created_at
     timestamptz revoked_at
-  }
-  cs_sos_alerts {
-    uuid id PK
-    uuid trip_id FK
-    uuid raised_by FK
-    geography_Point geo
-    text status
-    uuid handled_by FK
-    text handled_note
-    timestamptz created_at
   }
   cs_status_history {
     bigint id PK
@@ -1194,7 +1169,10 @@ erDiagram
   owners ||--o{ reviews : "owner_id"
   support_tickets ||--o{ support_messages : "ticket_id"
   bookings |o--o{ support_tickets : "booking_id"
+  cs_bookings |o--o{ support_tickets : "cs_booking_id"
+  cs_trips |o--o{ support_tickets : "cs_trip_id"
   trips |o--o{ support_tickets : "trip_id"
+  users |o--o{ support_tickets : "about_user_id"
   tickets |o--o{ ticket_scans : "ticket_id"
   trips ||--o{ ticket_scans : "trip_id"
   booking_passengers |o--o{ tickets : "passenger_id, booking_id"
@@ -1237,6 +1215,9 @@ erDiagram
     text status
     timestamptz created_at
     timestamptz updated_at
+    uuid cs_booking_id FK
+    uuid cs_trip_id FK
+    uuid about_user_id FK
   }
   ticket_scans {
     uuid id PK

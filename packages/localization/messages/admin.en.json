@@ -573,5 +573,13 @@
   "auditNone": "Nothing fits this search.",
   "auditMore": "Show older ones",
   "auditDownload": "Download",
-  "auditFixed": "Entries cannot be changed or deleted."
+  "auditFixed": "Entries cannot be changed or deleted.",
+  "caseShared": "Shared car",
+  "caseOwner": "Car owner",
+  "caseCallOwner": "Call the owner",
+  "caseAbout": "Report about",
+  "caseCallAbout": "Call this person",
+  "caseReports": "Reports about this person",
+  "caseCarPlace": "Show where the car is",
+  "caseCarPlaceNone": "The car has not sent a place."
 }
