@@ -10,7 +10,9 @@ target="${1:?The folder for backups is missing}/$(date -u +%Y-%m-%dT%H-%M-%SZ)"
 mkdir -p "$(dirname "$target")"
 mkdir "$target.unfinished"
 
-pg_dump --dbname="$DATABASE_URL" --format=custom --no-owner --no-privileges --file="$target.unfinished/database.dump"
+# tiger and topology belong to extras of PostGIS that some database servers add to every database. The app does not use them.
+pg_dump --dbname="$DATABASE_URL" --format=custom --no-owner --no-privileges \
+  --exclude-schema='tiger*' --exclude-schema=topology --file="$target.unfinished/database.dump"
 # After the database, so that every paper that the database knows is in the copy.
 if [ -n "${FILES_DIRECTORY:-}" ] && [ -d "$FILES_DIRECTORY" ]; then
   tar -C "$FILES_DIRECTORY" -cf "$target.unfinished/files.tar" .
