@@ -1064,6 +1064,63 @@
       }
     }
   },
+  "rateTitle": "How was your trip?",
+  "rateStars": "Stars",
+  "rateStar1": "Very bad",
+  "rateStar2": "Bad",
+  "rateStar3": "OK",
+  "rateStar4": "Good",
+  "rateStar5": "Excellent",
+  "rateGood": "What was good?",
+  "rateOnTime": "On time",
+  "rateCleanVan": "Clean van",
+  "rateSafeDriving": "Safe driving",
+  "rateHelpfulDriver": "Helpful driver",
+  "rateMore": "Tell others more (optional)",
+  "ratePublic": "Everybody can read this with your first name. You cannot change it later.",
+  "rateSend": "Send rating",
+  "rateThis": "Rate this trip",
+  "rateThanks": "Thank you for your rating.",
+  "rateOver": "This trip can no longer be rated.",
+  "rateNotYet": "You can rate the trip when it is finished.",
+  "rateOf5": "{stars} of 5 stars",
+  "@rateOf5": {
+    "placeholders": {
+      "stars": {
+        "type": "String"
+      }
+    }
+  },
+  "rateNew": "{company}, new owner",
+  "@rateNew": {
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "rateTrips": "Rating {average}, from {count} trips",
+  "@rateTrips": {
+    "placeholders": {
+      "average": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rateTrip": "Rating {average}, from 1 trip",
+  "@rateTrip": {
+    "placeholders": {
+      "average": {
+        "type": "String"
+      }
+    }
+  },
+  "rateSay": "What passengers say",
+  "rateNone": "Nobody has rated this company yet.",
+  "rateSomebody": "A passenger",
   "fileOpen": "Open full size",
   "fileFailed": "The file cannot be shown.",
   "ownDashboard": "Dashboard",

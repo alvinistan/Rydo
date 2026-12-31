@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { bookingErrors, chosenStops, type Detail, useOffer } from "./api";
+import { RatedCompany } from "./ratings";
 import { RouteLine } from "./route-line";
 import { pick, readSearch, writeSearch } from "./search";
 import { SeatMap } from "./seat-map";
@@ -58,7 +59,7 @@ function Trip({ detail }: { detail: Detail }) {
         </Card>
         <div className="flex min-w-0 flex-1 flex-col gap-5">
           <Panel title={offer.vehicle} action={<Pill tone="good">{t("findVerified")}</Pill>}>
-            <p className="text-muted">{offer.company}</p>
+            <RatedCompany trip={offer.id} company={offer.company} rating={offer.rating} />
             <RouteLine on={on} off={off} />
             <p>
               {[

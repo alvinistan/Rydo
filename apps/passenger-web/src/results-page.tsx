@@ -5,6 +5,7 @@ import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 import type { Offer } from "./api";
+import { useRated } from "./ratings";
 import { RouteLine } from "./route-line";
 import { SearchForm, usePlace } from "./search-form";
 import { type Filters, fits, isHighRoof, noFilters, readSearch, toggle, writeSearch } from "./search";
@@ -77,6 +78,7 @@ function Results({ asked }: { asked: string }) {
 }
 
 function OfferCard({ offer, asked }: { offer: Offer; asked: string }) {
+  const rated = useRated();
   const { t } = useTranslation();
   const money = useMoney();
   return (
@@ -86,7 +88,7 @@ function OfferCard({ offer, asked }: { offer: Offer; asked: string }) {
       </div>
       <div className="flex min-w-0 flex-[1_1_11rem] flex-col items-start gap-1">
         <span className="font-semibold">{offer.vehicle}</span>
-        <span className="text-sm text-muted">{offer.company}</span>
+        <span className="text-sm text-muted">{rated(offer.company, offer.rating)}</span>
         <span className="text-sm">{[t(offer.airConditioned ? "findAc" : "findNoAc"), t(offer.product === "SCHEDULED" ? "findDaily" : "findReturn")].join(" · ")}</span>
         <Pill tone="good">{t("findVerified")}</Pill>
       </div>

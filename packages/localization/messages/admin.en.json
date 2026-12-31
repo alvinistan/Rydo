@@ -602,5 +602,16 @@
   "caseCallAbout": "Call this person",
   "caseReports": "Reports about this person",
   "caseCarPlace": "Show where the car is",
-  "caseCarPlaceNone": "The car has not sent a place."
+  "caseCarPlaceNone": "The car has not sent a place.",
+  "adminReviews": "Reviews",
+  "reviewsHelp": "Hide a review only if it is insulting, untrue or tells private things about somebody. A hidden review does not count in the rating. Its text is kept.",
+  "reviewsShown": "Shown",
+  "reviewsHidden": "Hidden",
+  "reviewsNone": "There are no reviews here.",
+  "reviewsHide": "Hide",
+  "reviewsShow": "Show again",
+  "reviewsReason": "Reason",
+  "auditTypeReview": "Review",
+  "auditDidHide": "Hidden",
+  "auditDidShow": "Shown again"
 }

@@ -3528,6 +3528,162 @@ abstract class Texts {
   /// **'{amount} went back after a complaint'**
   String earnComplaints(String amount);
 
+  /// No description provided for @rateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How was your trip?'**
+  String get rateTitle;
+
+  /// No description provided for @rateStars.
+  ///
+  /// In en, this message translates to:
+  /// **'Stars'**
+  String get rateStars;
+
+  /// No description provided for @rateStar1.
+  ///
+  /// In en, this message translates to:
+  /// **'Very bad'**
+  String get rateStar1;
+
+  /// No description provided for @rateStar2.
+  ///
+  /// In en, this message translates to:
+  /// **'Bad'**
+  String get rateStar2;
+
+  /// No description provided for @rateStar3.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get rateStar3;
+
+  /// No description provided for @rateStar4.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get rateStar4;
+
+  /// No description provided for @rateStar5.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent'**
+  String get rateStar5;
+
+  /// No description provided for @rateGood.
+  ///
+  /// In en, this message translates to:
+  /// **'What was good?'**
+  String get rateGood;
+
+  /// No description provided for @rateOnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'On time'**
+  String get rateOnTime;
+
+  /// No description provided for @rateCleanVan.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean van'**
+  String get rateCleanVan;
+
+  /// No description provided for @rateSafeDriving.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe driving'**
+  String get rateSafeDriving;
+
+  /// No description provided for @rateHelpfulDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Helpful driver'**
+  String get rateHelpfulDriver;
+
+  /// No description provided for @rateMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell others more (optional)'**
+  String get rateMore;
+
+  /// No description provided for @ratePublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Everybody can read this with your first name. You cannot change it later.'**
+  String get ratePublic;
+
+  /// No description provided for @rateSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send rating'**
+  String get rateSend;
+
+  /// No description provided for @rateThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate this trip'**
+  String get rateThis;
+
+  /// No description provided for @rateThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for your rating.'**
+  String get rateThanks;
+
+  /// No description provided for @rateOver.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip can no longer be rated.'**
+  String get rateOver;
+
+  /// No description provided for @rateNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'You can rate the trip when it is finished.'**
+  String get rateNotYet;
+
+  /// No description provided for @rateOf5.
+  ///
+  /// In en, this message translates to:
+  /// **'{stars} of 5 stars'**
+  String rateOf5(String stars);
+
+  /// No description provided for @rateNew.
+  ///
+  /// In en, this message translates to:
+  /// **'{company}, new owner'**
+  String rateNew(String company);
+
+  /// No description provided for @rateTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating {average}, from {count} trips'**
+  String rateTrips(String average, String count);
+
+  /// No description provided for @rateTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating {average}, from 1 trip'**
+  String rateTrip(String average);
+
+  /// No description provided for @rateSay.
+  ///
+  /// In en, this message translates to:
+  /// **'What passengers say'**
+  String get rateSay;
+
+  /// No description provided for @rateNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has rated this company yet.'**
+  String get rateNone;
+
+  /// No description provided for @rateSomebody.
+  ///
+  /// In en, this message translates to:
+  /// **'A passenger'**
+  String get rateSomebody;
+
   /// No description provided for @fileOpen.
   ///
   /// In en, this message translates to:

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { type Booking, useBookings } from "./api";
 import { HireRequests } from "./hire/hire-requests";
+import { useToRate } from "./ratings";
 import { RouteLine } from "./route-line";
 
 export const states = {
@@ -49,6 +50,7 @@ const isPayable = (booking: Booking) => booking.status === "PENDING_PAYMENT" && 
 
 function List({ title, bookings }: { title: string; bookings: Booking[] }) {
   const { t } = useTranslation();
+  const toRate = useToRate().data ?? [];
   if (bookings.length === 0) return null;
   return (
     <section className="flex flex-col gap-3">
@@ -75,6 +77,11 @@ function List({ title, bookings }: { title: string; bookings: Booking[] }) {
                 {booking.move?.answer === "WAITING" && (
                   <Button asChild>
                     <Link to={`/bookings/${booking.id}/move`}>{t("movedLook")}</Link>
+                  </Button>
+                )}
+                {toRate.includes(booking.id) && (
+                  <Button asChild>
+                    <Link to={`/bookings/${booking.id}/rate`}>{t("rateThis")}</Link>
                   </Button>
                 )}
                 {booking.status === "CANCELLED" && (

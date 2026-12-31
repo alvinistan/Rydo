@@ -3,6 +3,7 @@ import { useDates, useMoney, Waiting } from "@marketplace/web-core";
 import { useTranslation } from "react-i18next";
 import { Link, useParams, useSearchParams } from "react-router";
 import { bookingErrors, chosenStops, useOffer } from "../api";
+import { RatedCompany } from "../ratings";
 import { RouteLine } from "../route-line";
 import { readSearch, writeSearch } from "../search";
 
@@ -27,7 +28,7 @@ export function VanPage() {
         </Link>
       )}
       <Panel title={offer.vehicle} action={<Pill tone="good">{t("findVerified")}</Pill>}>
-        <p className="text-muted">{offer.company}</p>
+        <RatedCompany trip={offer.id} company={offer.company} rating={offer.rating} />
         <RouteLine on={on} off={off} />
         <p>
           {[

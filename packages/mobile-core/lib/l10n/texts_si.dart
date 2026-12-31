@@ -1925,6 +1925,93 @@ class TextsSi extends Texts {
   }
 
   @override
+  String get rateTitle => 'ඔබේ ගමන කොහොමද?';
+
+  @override
+  String get rateStars => 'තරු';
+
+  @override
+  String get rateStar1 => 'ඉතා නරකයි';
+
+  @override
+  String get rateStar2 => 'නරකයි';
+
+  @override
+  String get rateStar3 => 'සාමාන්‍යයි';
+
+  @override
+  String get rateStar4 => 'හොඳයි';
+
+  @override
+  String get rateStar5 => 'විශිෂ්ටයි';
+
+  @override
+  String get rateGood => 'හොඳ දේ මොනවාද?';
+
+  @override
+  String get rateOnTime => 'වේලාවට';
+
+  @override
+  String get rateCleanVan => 'පිරිසිදු වෑන් රථය';
+
+  @override
+  String get rateSafeDriving => 'ආරක්ෂිත ධාවනය';
+
+  @override
+  String get rateHelpfulDriver => 'උදව් කරන රියදුරු';
+
+  @override
+  String get rateMore => 'අනෙක් අයට තව කියන්න (අනිවාර්ය නොවේ)';
+
+  @override
+  String get ratePublic =>
+      'මෙය ඔබේ මුල් නම සමඟ ඕනෑම කෙනෙකුට කියවිය හැක. පසුව වෙනස් කළ නොහැක.';
+
+  @override
+  String get rateSend => 'ඇගයීම යවන්න';
+
+  @override
+  String get rateThis => 'මෙම ගමන අගයන්න';
+
+  @override
+  String get rateThanks => 'ඔබේ ඇගයීමට ස්තුතියි.';
+
+  @override
+  String get rateOver => 'මෙම ගමන තවදුරටත් ඇගයිය නොහැක.';
+
+  @override
+  String get rateNotYet => 'ගමන අවසන් වූ පසු ඇගයිය හැක.';
+
+  @override
+  String rateOf5(String stars) {
+    return 'තරු 5න් $stars';
+  }
+
+  @override
+  String rateNew(String company) {
+    return '$company, නව හිමිකරු';
+  }
+
+  @override
+  String rateTrips(String average, String count) {
+    return 'ඇගයීම $average, ගමන් $countකින්';
+  }
+
+  @override
+  String rateTrip(String average) {
+    return 'ඇගයීම $average, ගමන් 1කින්';
+  }
+
+  @override
+  String get rateSay => 'මගීන් කියන දේ';
+
+  @override
+  String get rateNone => 'තවම කිසිවෙකු මෙම සමාගම අගයා නැත.';
+
+  @override
+  String get rateSomebody => 'මගියෙක්';
+
+  @override
   String get fileOpen => 'සම්පූර්ණ ප්‍රමාණයෙන් විවෘත කරන්න';
 
   @override

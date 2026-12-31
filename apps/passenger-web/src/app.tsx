@@ -16,6 +16,7 @@ import { PayPage } from "./pay-page";
 import { CancelPage } from "./refunds";
 import { CarCancelPage } from "./rides/car-cancel-page";
 import { EarningsPage } from "./rides/earnings-page";
+import { RatePage, ReviewsPage } from "./ratings";
 import { ResultsPage } from "./results-page";
 import { TripPage } from "./trip-page";
 import { CarBookingPage } from "./rides/car-booking-page";
@@ -83,6 +84,7 @@ export const passengerApp: WebApp = {
   routes: [
     { path: "/trips", element: <ResultsPage /> },
     { path: "/trips/:id", element: <TripPage /> },
+    { path: "/trips/:id/reviews", element: <ReviewsPage /> },
     { path: "/trips/:id/book", element: own(<CheckoutPage />) },
     { path: "/full-van", element: <VanListPage /> },
     { path: "/full-van/:id", element: <VanPage /> },
@@ -96,6 +98,7 @@ export const passengerApp: WebApp = {
     { path: "/bookings/:id/move/other", element: own(<OtherTripPage />) },
     { path: "/bookings/:id/move/refuse", element: own(<RefusePage />) },
     { path: "/bookings/:id/cancel", element: own(<CancelPage />) },
+    { path: "/bookings/:id/rate", element: own(<RatePage />) },
     { path: "/bookings/:id/track", element: own(<TrackPage />) },
     { path: "/help", element: <HelpPage /> },
     { path: "/help/new", element: own(<AskHelpPage />) },

@@ -188,6 +188,18 @@ These rules fill gaps in the requirements. They were chosen while building and a
 
 The transfer deadline and the refusal policy are the rules in force at the moment of the transfer. The payout rule is the one in force when the payout is prepared.
 
+## Ratings
+
+These rules are the choice of Claude. Kani has not confirmed them.
+
+| Rule | |
+|---|---|
+| R1 | A passenger can rate a finished van trip once, within 30 days: 1 to 5 stars, what was good, and a text if they like. It can't be changed afterwards |
+| R2 | The rating belongs to the company that made the trip. For a moved passenger that is the new company |
+| R3 | Everybody can read the ratings of a company with a trip on sale. The passenger is shown with the first name and one letter, or as "A passenger" if the account has no name |
+| R4 | A company without a rating is shown as "new owner" |
+| R5 | An admin can hide a rating with a reason, and show it again. Its text never changes. A hidden one does not count. Both are in the audit log |
+
 ## 4. Where it is built
 
 | Part | Phase |

@@ -1951,6 +1951,93 @@ class TextsTa extends Texts {
   }
 
   @override
+  String get rateTitle => 'உங்கள் பயணம் எப்படி இருந்தது?';
+
+  @override
+  String get rateStars => 'நட்சத்திரங்கள்';
+
+  @override
+  String get rateStar1 => 'மிக மோசம்';
+
+  @override
+  String get rateStar2 => 'மோசம்';
+
+  @override
+  String get rateStar3 => 'பரவாயில்லை';
+
+  @override
+  String get rateStar4 => 'நன்று';
+
+  @override
+  String get rateStar5 => 'மிக நன்று';
+
+  @override
+  String get rateGood => 'எது நன்றாக இருந்தது?';
+
+  @override
+  String get rateOnTime => 'சரியான நேரம்';
+
+  @override
+  String get rateCleanVan => 'சுத்தமான வேன்';
+
+  @override
+  String get rateSafeDriving => 'பாதுகாப்பான ஓட்டம்';
+
+  @override
+  String get rateHelpfulDriver => 'உதவும் ஓட்டுநர்';
+
+  @override
+  String get rateMore => 'மற்றவர்களுக்கு மேலும் சொல்லுங்கள் (விருப்பம்)';
+
+  @override
+  String get ratePublic =>
+      'இதை உங்கள் முதல் பெயருடன் அனைவரும் படிக்கலாம். பின்னர் மாற்ற முடியாது.';
+
+  @override
+  String get rateSend => 'மதிப்பீட்டை அனுப்பு';
+
+  @override
+  String get rateThis => 'இந்தப் பயணத்தை மதிப்பிடு';
+
+  @override
+  String get rateThanks => 'உங்கள் மதிப்பீட்டுக்கு நன்றி.';
+
+  @override
+  String get rateOver => 'இந்தப் பயணத்தை இனி மதிப்பிட முடியாது.';
+
+  @override
+  String get rateNotYet => 'பயணம் முடிந்ததும் மதிப்பிடலாம்.';
+
+  @override
+  String rateOf5(String stars) {
+    return '5 இல் $stars நட்சத்திரங்கள்';
+  }
+
+  @override
+  String rateNew(String company) {
+    return '$company, புதிய உரிமையாளர்';
+  }
+
+  @override
+  String rateTrips(String average, String count) {
+    return 'மதிப்பீடு $average, $count பயணங்களிலிருந்து';
+  }
+
+  @override
+  String rateTrip(String average) {
+    return 'மதிப்பீடு $average, 1 பயணத்திலிருந்து';
+  }
+
+  @override
+  String get rateSay => 'பயணிகள் சொல்வது';
+
+  @override
+  String get rateNone => 'இந்த நிறுவனத்தை இன்னும் யாரும் மதிப்பிடவில்லை.';
+
+  @override
+  String get rateSomebody => 'ஒரு பயணி';
+
+  @override
   String get fileOpen => 'முழு அளவில் திற';
 
   @override

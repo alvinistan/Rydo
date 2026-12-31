@@ -39,6 +39,9 @@ class FakeBackend implements HttpClientAdapter {
   bool refuseOnce = false;
   bool seatsSold = true;
 
+  Json? review;
+  bool finished = false;
+
   Json now = {'state': 'WAITING'};
   bool shared = false;
   int looked = 0;
@@ -134,7 +137,7 @@ class FakeBackend implements HttpClientAdapter {
   Json _offer(String id, {String product = 'RETURN_TRIP', bool ac = true, int price = 4800}) => {
     'id': id, 'product': product, 'vehicle': 'Toyota Hiace $id', 'brand': 'Toyota', 'categoryId': 'k1', 'company': 'Nila Travels',
     'airConditioned': ac, 'features': <Object?>[], 'seats': 5, 'freeSeats': 3, 'luggagePieces': 4, if (seatsSold) 'seatPrice': price, 'wholeVehiclePrice': 65000,
-    'from': colombo, 'to': jaffna, 'pickup': _on, 'dropoff': _off, 'freeCancellationHours': 24, 'lateRefundPercent': 50,
+    'from': colombo, 'to': jaffna, 'pickup': _on, 'dropoff': _off, 'freeCancellationHours': 24, 'lateRefundPercent': 50, if (id == 't1') 'rating': {'average': 4.8, 'reviews': 62},
   };
 
   @override
@@ -185,6 +188,21 @@ class FakeBackend implements HttpClientAdapter {
       case (_, '/trips/search'):
         expect(options.queryParameters['from'], 'p1');
         return (200, [_offer('t1'), _offer('t2', product: 'SCHEDULED', ac: false, price: 3800)]);
+      case (_, '/trips/t1/reviews'):
+        return (200, {
+          'company': 'Nila Travels', 'rating': {'average': 4.8, 'reviews': 62},
+          'reviews': [
+            {'author': 'Anu S.', 'rating': 4, 'praise': ['CLEAN_VAN', 'ON_TIME'], 'comment': 'Very friendly', 'at': '2026-12-20T10:00:00Z'},
+            {'author': '', 'rating': 5, 'praise': <Object?>[], 'at': '2026-12-19T10:00:00Z'},
+          ],
+        });
+      case (_, '/bookings/to-review'):
+        return (200, [if (finished && review == null) 'b1']);
+      case ('POST', '/bookings/b1/review'):
+        review = {...input, 'at': DateTime.now().toUtc().toIso8601String()};
+        return (201, review);
+      case (_, '/bookings/b1/review'):
+        return review == null ? (404, {'code': 'REVIEW_NOT_FOUND'}) : (200, review);
       case (_, '/trips/t1/offer'):
         return (200, {
           'offer': _offer('t1'),
@@ -828,6 +846,42 @@ void main() {
     expect(find.text('Sign in or register'), findsOneWidget);
   });
 
+  testWidgets('a passenger reads what others say about a company', (tester) async {
+    const query = 'from=p1&to=p2&people=2';
+    await open(tester, location: '/trips?$query', loggedIn: false);
+    expect(find.text('Nila Travels, 4.8 (62)'), findsOneWidget);
+    expect(find.text('Nila Travels, new owner'), findsOneWidget);
+    await open(tester, location: '/trips/t1?$query', loggedIn: false);
+    await tap(tester, find.text('Rating 4.8, from 62 trips'));
+    expect(find.text('Anu S.'), findsOneWidget);
+    expect(find.text('A passenger'), findsOneWidget);
+    expect(find.text('Very friendly'), findsOneWidget);
+    expect(find.text('Clean van'), findsOneWidget);
+  });
+
+  testWidgets('a passenger rates a finished trip once', (tester) async {
+    backend.hired();
+    await open(tester, location: '/my-trips');
+    expect(find.text('Rate this trip'), findsNothing);
+    backend.booking!['status'] = 'COMPLETED';
+    backend.finished = true;
+    await open(tester, location: '/my-trips');
+    await tap(tester, button('Rate this trip'));
+    expect(tester.widget<FilledButton>(button('Send rating')).onPressed, isNull);
+    await tap(tester, find.byTooltip('Good'));
+    expect(find.text('Good'), findsOneWidget);
+    await tap(tester, find.text('Safe driving'));
+    await tester.enterText(find.byType(TextField), 'We arrived early');
+    await tester.pumpAndSettle();
+    await tap(tester, button('Send rating'));
+    expect(backend.review, containsPair('praise', ['SAFE_DRIVING']));
+    expect((backend.review!['rating'], backend.review!['comment']), (4, 'We arrived early'));
+    expect(find.text('Thank you for your rating.'), findsOneWidget);
+    expect(button('Send rating'), findsNothing);
+    await open(tester, location: '/my-trips');
+    expect(find.text('Rate this trip'), findsNothing);
+  });
+
   testWidgets('a passenger asks for help about a trip and reads the answer', (tester) async {
     backend.hired();
     await open(tester, location: '/help?booking=b1');
@@ -885,6 +939,17 @@ void main() {
         await open(tester, language: language, location: path);
         expect(tester.takeException(), isNull, reason: '$language $path');
       }
+      backend.booking!['status'] = 'COMPLETED';
+      backend.finished = true;
+      for (final path in ['/my-trips', '/trips/t1/reviews', '/bookings/b1/rate']) {
+        await open(tester, language: language, location: path);
+        expect(tester.takeException(), isNull, reason: '$language $path');
+      }
+      await tap(tester, find.byTooltip(texts.rateStar5));
+      await tap(tester, button(texts.rateSend));
+      expect(find.text(texts.rateThanks), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: '$language rated');
+      backend.hired();
       backend.ticket('EMERGENCY', booking: 'b1');
       backend.ticket('DRIVER_OR_VAN', text: 'A long story about the driver and the van that does not fit into one line');
       for (final path in ['/help?booking=b1', '/help/new?topic=BOOKING&booking=b1', '/help/h1']) {

@@ -5,6 +5,7 @@ import 'package:mobile_core/mobile_core.dart';
 
 import 'data.dart';
 import 'filters_screen.dart';
+import 'rating_screens.dart';
 import 'search.dart';
 
 /// "Colombo to Jaffna", or nothing until both names are known.
@@ -164,7 +165,7 @@ class _OfferCard extends StatelessWidget {
                         texts.findSeatsLeft('${offer.freeSeats}'),
                         style: const TextStyle(color: AppColors.greenText, fontWeight: FontWeight.w600),
                       ),
-                      Text(offer.company, style: const TextStyle(color: AppColors.muted)),
+                      Text(rated(context, offer.company, offer.rating), style: const TextStyle(color: AppColors.muted)),
                     ],
                   ),
                   Column(
