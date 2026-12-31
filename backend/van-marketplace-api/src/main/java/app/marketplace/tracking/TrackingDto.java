@@ -13,26 +13,27 @@ import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.List;
 
-final class TrackingDto {
+/** Shared cars use the same words, except for what is said only about a van. */
+public final class TrackingDto {
 
     private TrackingDto() {}
 
     @Schema(name = "LocationPoint", description = "Its age and not its time, because the clock of a phone can be wrong")
-    record Point(
+    public record Point(
             @NotNull @PositiveOrZero @Max(86_400_000) Integer ageMs, @NotNull @Min(-90) @Max(90) Double latitude, @NotNull @Min(-180) @Max(180) Double longitude,
             @Schema(description = "In metres") @PositiveOrZero Float accuracyM) {}
 
     @Schema(name = "LocationInput")
-    record Input(@Schema(description = "Also the points that could not be sent earlier") @NotEmpty @Size(max = 200) List<@Valid @NotNull Point> points) {}
+    public record Input(@Schema(description = "Also the points that could not be sent earlier") @NotEmpty @Size(max = 200) List<@Valid @NotNull Point> points) {}
 
     @Schema(name = "LocationAnswer")
-    record Answer(@Schema(description = "When to send the next points") @NotNull Integer nextInSeconds) {}
+    public record Answer(@Schema(description = "When to send the next points") @NotNull Integer nextInSeconds) {}
 
     @Schema(name = "TrackingState")
-    enum State { WAITING, ON_THE_ROAD, ENDED }
+    public enum State { WAITING, ON_THE_ROAD, ENDED }
 
     @Schema(name = "TrackingPosition")
-    record Position(@NotNull Double latitude, @NotNull Double longitude, Float accuracyM, @NotNull Instant at) {}
+    public record Position(@NotNull Double latitude, @NotNull Double longitude, Float accuracyM, @NotNull Instant at) {}
 
     @Schema(name = "TrackingNow", description = "What changes on the road. The live connection sends the same")
     record Now(
@@ -40,7 +41,7 @@ final class TrackingDto {
             @Schema(description = "At the drop-off, by the timetable and how late the van is") Instant arrivesAt, Integer lateMinutes) {}
 
     @Schema(name = "TrackingStop")
-    record Stop(@NotNull Places.Name place, @NotNull Double latitude, @NotNull Double longitude, @NotNull Instant at) {}
+    public record Stop(@NotNull Places.Name place, @NotNull Double latitude, @NotNull Double longitude, @NotNull Instant at) {}
 
     @Schema(name = "Tracking")
     record View(
@@ -49,8 +50,8 @@ final class TrackingDto {
             @Schema(description = "Send this as the first message to /api/v1/live. Valid for one minute") @NotNull String ticket) {}
 
     @Schema(name = "TripShare")
-    record Share(@Schema(description = "Empty when the trip is not shared") String link) {}
+    public record Share(@Schema(description = "Empty when the trip is not shared") String link) {}
 
     @Schema(name = "SharedTripInput")
-    record SharedInput(@Schema(description = "From the link") @NotBlank @Size(max = 100) String token) {}
+    public record SharedInput(@Schema(description = "From the link") @NotBlank @Size(max = 100) String token) {}
 }

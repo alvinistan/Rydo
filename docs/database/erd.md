@@ -821,8 +821,6 @@ erDiagram
     timestamptz recorded_at PK
     geography_Point geo
     real accuracy_m
-    real speed_mps
-    real heading_deg
   }
   cs_model_requests {
     uuid id PK
@@ -905,8 +903,8 @@ erDiagram
     uuid id PK
     uuid booking_id FK
     text token_hash
-    timestamptz revoked_at
     timestamptz created_at
+    timestamptz revoked_at
   }
   cs_sos_alerts {
     uuid id PK

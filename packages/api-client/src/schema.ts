@@ -1684,6 +1684,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/car-sharing/bookings/{id}/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The link for family and friends, if there is one */
+        get: operations["getCarTripShare"];
+        put?: never;
+        /** Make a link with which anybody can follow the car until the trip ends */
+        post: operations["startCarTripShare"];
+        /** Stop the link at once */
+        delete: operations["stopCarTripShare"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/bookings/{id}/tracking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where the car of an own booking is */
+        get: operations["getCarTracking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/car-sharing/cars/{vehicleId}/submit": {
         parameters: {
             query?: never;
@@ -2166,6 +2202,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/car-sharing/owner/trips/{id}/location": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Where the car is. Only from its owner, and only while the trip is on the road */
+        post: operations["sendCarLocation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/car-sharing/owner/trips/{id}/passengers": {
         parameters: {
             query?: never;
@@ -2268,6 +2321,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/car-sharing/owner/trips/{id}/tracking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the passengers of my trip see, up to the last stop */
+        get: operations["getMyCarTracking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/car-sharing/owner/trips/{id}/unpublish": {
         parameters: {
             query?: never;
@@ -2279,6 +2349,23 @@ export interface paths {
         put?: never;
         /** Take a trip that nobody has asked for off sale, to change it */
         post: operations["unpublishCarTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/shared-trip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Follow a car with a link, without a login. Says only the first name of the passenger */
+        post: operations["getSharedCarTrip"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4755,6 +4842,44 @@ export interface components {
         };
         CarTicketCheck: {
             code: string;
+        };
+        CarTracking: {
+            car: string;
+            /** Format: date-time */
+            departsAt: string;
+            /** @description The owner, with a short name */
+            driver: string;
+            dropoff: components["schemas"]["PlaceName"];
+            from: components["schemas"]["PlaceName"];
+            now: components["schemas"]["CarTrackingNow"];
+            registrationNumber: string;
+            stops: components["schemas"]["TrackingStop"][];
+            /** @description Send this as the first message to /api/v1/live. Valid for one minute */
+            ticket: string;
+            to: components["schemas"]["PlaceName"];
+            /** @description The first name of the passenger who shared the trip. Only with a link */
+            traveller?: string;
+        };
+        /** @description What changes on the road. The live connection sends the same */
+        CarTrackingNow: {
+            /**
+             * Format: date-time
+             * @description At the drop-off, by the timetable and how late the car is
+             */
+            arrivesAt?: string;
+            /**
+             * Format: int32
+             * @description To the drop-off, about
+             */
+            kmLeft?: number;
+            /** Format: int32 */
+            lateMinutes?: number;
+            /** @description Empty after the last one */
+            nextStop?: components["schemas"]["PlaceName"];
+            /** @description Only on the road, after the first point of the owner's phone */
+            position?: components["schemas"]["TrackingPosition"];
+            /** @enum {string} */
+            state: "WAITING" | "ON_THE_ROAD" | "ENDED";
         };
         CarTrip: {
             /** Format: date-time */
@@ -9513,6 +9638,92 @@ export interface operations {
             };
         };
     };
+    getCarTripShare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripShare"];
+                };
+            };
+        };
+    };
+    startCarTripShare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripShare"];
+                };
+            };
+        };
+    };
+    stopCarTripShare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getCarTracking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTracking"];
+                };
+            };
+        };
+    };
     submitSharedCar: {
         parameters: {
             query?: never;
@@ -10284,6 +10495,32 @@ export interface operations {
             };
         };
     };
+    sendCarLocation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocationInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationAnswer"];
+                };
+            };
+        };
+    };
     listCarTripPassengers: {
         parameters: {
             query?: never;
@@ -10428,6 +10665,28 @@ export interface operations {
             };
         };
     };
+    getMyCarTracking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTracking"];
+                };
+            };
+        };
+    };
     unpublishCarTrip: {
         parameters: {
             query?: never;
@@ -10446,6 +10705,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CarTrip"];
+                };
+            };
+        };
+    };
+    getSharedCarTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SharedTripInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTracking"];
                 };
             };
         };

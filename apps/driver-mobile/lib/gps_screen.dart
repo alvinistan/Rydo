@@ -3,10 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
-import 'location.dart';
 import 'trips.dart';
 
-/// Before the first trip: what the location is for. The trip can also start without it, because the passengers wait.
 class GpsScreen extends ConsumerStatefulWidget {
   const GpsScreen(this.id, {super.key});
 
@@ -28,24 +26,5 @@ class _GpsState extends ConsumerState<GpsScreen> with Saving {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final texts = Texts.of(context);
-    return StepScaffold(
-      title: texts.goStart,
-      footer: [
-        FilledButton(onPressed: busy ? null : () => _start(ask: true), child: Text(texts.gpsAllow)),
-        OutlinedButton(onPressed: busy ? null : () => _start(ask: false), child: Text(texts.gpsWithout)),
-      ],
-      children: [
-        const Icon(Icons.location_on, size: 72, color: AppColors.blue),
-        Heading(texts.gpsTitle),
-        Text(texts.gpsWhy),
-        for (final line in [texts.gpsStarts, texts.gpsStops, texts.gpsNever])
-          Row(
-            spacing: 12,
-            children: [const Icon(Icons.check, color: AppColors.greenText), Expanded(child: Text(line))],
-          ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => LocationQuestion(why: Texts.of(context).gpsWhy, start: busy ? null : _start);
 }

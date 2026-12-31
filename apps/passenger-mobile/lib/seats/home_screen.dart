@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
 import '../alerts.dart';
+import '../rides/car_location.dart' show carSharingLocationProvider;
 import '../rides/data.dart' show carSharingOpenProvider;
 import '../rides/offer_screens.dart' show CarSharingClosed;
 import 'parts.dart';
@@ -24,6 +25,8 @@ class _PassengerHomeState extends ConsumerState<PassengerHome> {
 
   @override
   Widget build(BuildContext context) {
+    // Goes on with a shared trip that was on the road when the app was closed.
+    ref.watch(carSharingLocationProvider.select((sharing) => sharing.on));
     final texts = Texts.of(context);
     final brand = ref.watch(configProvider).value?.brandName;
     String name(Service service) => switch (service) {

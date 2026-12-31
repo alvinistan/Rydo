@@ -85,6 +85,7 @@ class SecurityConfig {
         "/api/v1/auth/logout",
         // Checked by the secret in the link.
         "/api/v1/tracking/shared",
+        "/api/v1/car-sharing/shared-trip",
         // Checked by the signature of the provider.
         "/api/v1/payments/webhooks/*",
     };

@@ -1872,6 +1872,85 @@
         "required" : [ "code" ],
         "type" : "object"
       },
+      "CarTracking" : {
+        "properties" : {
+          "car" : {
+            "type" : "string"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "driver" : {
+            "description" : "The owner, with a short name",
+            "type" : "string"
+          },
+          "dropoff" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "now" : {
+            "$ref" : "#/components/schemas/CarTrackingNow"
+          },
+          "registrationNumber" : {
+            "type" : "string"
+          },
+          "stops" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TrackingStop"
+            },
+            "type" : "array"
+          },
+          "ticket" : {
+            "description" : "Send this as the first message to /api/v1/live. Valid for one minute",
+            "type" : "string"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "traveller" : {
+            "description" : "The first name of the passenger who shared the trip. Only with a link",
+            "type" : "string"
+          }
+        },
+        "required" : [ "car", "departsAt", "driver", "dropoff", "from", "now", "registrationNumber", "stops", "ticket", "to" ],
+        "type" : "object"
+      },
+      "CarTrackingNow" : {
+        "description" : "What changes on the road. The live connection sends the same",
+        "properties" : {
+          "arrivesAt" : {
+            "description" : "At the drop-off, by the timetable and how late the car is",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "kmLeft" : {
+            "description" : "To the drop-off, about",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lateMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "nextStop" : {
+            "$ref" : "#/components/schemas/PlaceName",
+            "description" : "Empty after the last one"
+          },
+          "position" : {
+            "$ref" : "#/components/schemas/TrackingPosition",
+            "description" : "Only on the road, after the first point of the owner's phone"
+          },
+          "state" : {
+            "enum" : [ "WAITING", "ON_THE_ROAD", "ENDED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "state" ],
+        "type" : "object"
+      },
       "CarTrip" : {
         "properties" : {
           "arrivesAt" : {
@@ -10621,6 +10700,107 @@
         "tags" : [ "Refunds" ]
       }
     },
+    "/api/v1/car-sharing/bookings/{id}/share" : {
+      "delete" : {
+        "operationId" : "stopCarTripShare",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Stop the link at once",
+        "tags" : [ "Car Sharing, tracking" ]
+      },
+      "get" : {
+        "operationId" : "getCarTripShare",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TripShare"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The link for family and friends, if there is one",
+        "tags" : [ "Car Sharing, tracking" ]
+      },
+      "post" : {
+        "operationId" : "startCarTripShare",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TripShare"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Make a link with which anybody can follow the car until the trip ends",
+        "tags" : [ "Car Sharing, tracking" ]
+      }
+    },
+    "/api/v1/car-sharing/bookings/{id}/tracking" : {
+      "get" : {
+        "operationId" : "getCarTracking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarTracking"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Where the car of an own booking is",
+        "tags" : [ "Car Sharing, tracking" ]
+      }
+    },
     "/api/v1/car-sharing/cars/{vehicleId}/submit" : {
       "post" : {
         "operationId" : "submitSharedCar",
@@ -11607,6 +11787,44 @@
         "tags" : [ "Car Sharing, trips" ]
       }
     },
+    "/api/v1/car-sharing/owner/trips/{id}/location" : {
+      "post" : {
+        "operationId" : "sendCarLocation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LocationInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LocationAnswer"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Where the car is. Only from its owner, and only while the trip is on the road",
+        "tags" : [ "Car Sharing, tracking" ]
+      }
+    },
     "/api/v1/car-sharing/owner/trips/{id}/passengers" : {
       "get" : {
         "operationId" : "listCarTripPassengers",
@@ -11811,6 +12029,34 @@
         "tags" : [ "Car Sharing, bookings" ]
       }
     },
+    "/api/v1/car-sharing/owner/trips/{id}/tracking" : {
+      "get" : {
+        "operationId" : "getMyCarTracking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarTracking"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What the passengers of my trip see, up to the last stop",
+        "tags" : [ "Car Sharing, tracking" ]
+      }
+    },
     "/api/v1/car-sharing/owner/trips/{id}/unpublish" : {
       "post" : {
         "operationId" : "unpublishCarTrip",
@@ -11837,6 +12083,35 @@
         },
         "summary" : "Take a trip that nobody has asked for off sale, to change it",
         "tags" : [ "Car Sharing, trips" ]
+      }
+    },
+    "/api/v1/car-sharing/shared-trip" : {
+      "post" : {
+        "operationId" : "getSharedCarTrip",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SharedTripInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarTracking"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Follow a car with a link, without a login. Says only the first name of the passenger",
+        "tags" : [ "Car Sharing, tracking" ]
       }
     },
     "/api/v1/car-sharing/status" : {

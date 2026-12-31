@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -10,9 +11,11 @@ import 'package:mobile_core/mobile_core.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:passenger_mobile/main.dart';
 import 'package:passenger_mobile/rides/draft.dart';
+import 'package:passenger_mobile/seats/track_screen.dart' show sendTextProvider;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 
 typedef Json = Map<String, Object?>;
 
@@ -47,6 +50,30 @@ class FakeBackend implements HttpClientAdapter {
 
   /// One price offer, as the server keeps it.
   Json? offer;
+
+  /// Where the car has been, as the phone of the owner says.
+  final spots = <Json>[];
+  bool shared = false;
+
+  Json _tracking() {
+    final ride = rides['r1']!;
+    final stops = (ride['stops']! as List).cast<Json>();
+    final driving = ride['status'] == 'IN_PROGRESS';
+    return {
+      'from': colombo, 'to': jaffna, 'dropoff': jaffna, 'departsAt': ride['departsAt'], 'car': 'Toyota Prius', 'registrationNumber': 'CAB-1234', 'driver': 'R. Nathan',
+      'ticket': 'ticket',
+      'stops': [
+        for (final (stop, latitude) in [(stops.first, 6.93), (stops.last, 9.66)]) {'place': stop['place'], 'latitude': latitude, 'longitude': 80, 'at': stop['at']},
+      ],
+      'now': {
+        'state': driving ? 'ON_THE_ROAD' : ride['status'] == 'PUBLISHED' ? 'WAITING' : 'ENDED',
+        if (driving && spots.isNotEmpty) ...{
+          'position': {'latitude': spots.last['latitude'], 'longitude': spots.last['longitude'], 'at': DateTime.now().toUtc().toIso8601String()},
+          'arrivesAt': stops.last['at'], 'lateMinutes': 5, 'kmLeft': 150, 'nextStop': jaffna,
+        },
+      },
+    };
+  }
 
   /// How the server refuses the next booking.
   String? refusal;
@@ -242,6 +269,15 @@ class FakeBackend implements HttpClientAdapter {
         if (presence == 'ON_BOARD') return (409, {'code': 'TICKET_USED'});
         presence = 'ON_BOARD';
         return _answer(RequestOptions(method: 'GET', path: '/api/v1/car-sharing/owner/trips/r1/passengers'));
+      case ('GET', '/car-sharing/bookings/b1/tracking' || '/car-sharing/owner/trips/r1/tracking'):
+        return (200, _tracking());
+      case (final method, '/car-sharing/bookings/b1/share'):
+        if (method != 'GET') shared = method == 'POST';
+        return (200, {if (shared) 'link': 'https://test/follow-car#secret'});
+      case ('POST', '/car-sharing/owner/trips/r1/location'):
+        if (rides['r1']!['status'] != 'IN_PROGRESS') return (409, {'code': 'TRIP_NOT_STARTED'});
+        spots.addAll((input['points']! as List).cast<Json>());
+        return (200, {'nextInSeconds': 0});
       case ('GET', '/car-sharing/owner/payouts'):
         return (200, {
           'nextPayoutOn': '2027-01-08', 'nextAmount': 0, 'broughtForward': 0, 'smallestPayout': 0, 'bank': 'Test Bank', 'accountEndsWith': '4821',
@@ -322,13 +358,55 @@ class MemoryStore implements SessionStore {
   Future<void> clear() async {}
 }
 
+class FakeGps implements Gps {
+  bool granted = true;
+  StreamController<Fix>? sky;
+
+  bool get watched => sky?.hasListener ?? false;
+
+  @override
+  Future<bool> allowed() async => granted;
+
+  @override
+  Future<bool> ask() async => granted = true;
+
+  @override
+  Stream<Fix> fixes(Texts texts) => (sky = StreamController()).stream;
+}
+
+/// A live connection on which nothing happens.
+class QuietSocket implements WebSocketChannel, WebSocketSink {
+  final _server = StreamController<Object?>();
+
+  @override
+  Stream<Object?> get stream => _server.stream;
+
+  @override
+  WebSocketSink get sink => this;
+
+  @override
+  Future<void> get ready async {}
+
+  @override
+  void add(Object? message) {}
+
+  @override
+  Future<void> close([int? closeCode, String? closeReason]) async => unawaited(_server.close());
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 PlaceName named(Json place) => PlaceName.fromJson(place);
 
 void main() {
   late FakeBackend backend;
+  late FakeGps gps;
+  String? texted;
 
-  Future<void> open(WidgetTester tester, String location, {String language = 'en'}) async {
-    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+  /// The memory of the phone starts empty, unless [again] opens the app once more.
+  Future<void> open(WidgetTester tester, String location, {String language = 'en', bool again = false}) async {
+    if (!again) SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
     final preferences = await SharedPreferencesWithCache.create(cacheOptions: const SharedPreferencesWithCacheOptions());
     await preferences.setString('language', language);
     final dio = Dio(BaseOptions(baseUrl: 'http://test'))..httpClientAdapter = backend;
@@ -339,6 +417,9 @@ void main() {
           preferencesProvider.overrideWithValue(preferences),
           dioProvider.overrideWithValue(dio),
           sessionStoreProvider.overrideWithValue(MemoryStore()),
+          gpsProvider.overrideWithValue(gps),
+          liveSocketProvider.overrideWithValue((_) => QuietSocket()),
+          sendTextProvider.overrideWithValue((text) async => texted = text),
         ],
         child: MobileAppRoot(app, initialLocation: location),
       ),
@@ -371,7 +452,10 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  setUp(() => backend = FakeBackend());
+  setUp(() {
+    backend = FakeBackend();
+    gps = FakeGps();
+  });
 
   RideDraft draft() => RideDraft()
     ..from = named(colombo)
@@ -757,6 +841,78 @@ void main() {
     String text(DateTime time) => time.toUtc().toIso8601String();
     backend.rides['r1']!.addAll({'departsAt': text(at), 'arrivesAt': text(at.add(const Duration(hours: 8))), 'startsFrom': text(at.subtract(const Duration(hours: 1)))});
   }
+
+  testWidgets('an owner shares the place of the car only during the trip', (tester) async {
+    paid();
+    leaves(const Duration(minutes: 30));
+    gps.granted = false;
+    for (final locale in Texts.supportedLocales) {
+      await open(tester, '/share/trips/r1/start', language: locale.languageCode);
+      expect(tester.takeException(), isNull, reason: locale.languageCode);
+    }
+    await open(tester, '/share/trips/r1');
+    await tap(tester, find.text('Start this trip'));
+    expect(find.text('Never on between trips'), findsOneWidget);
+    await tap(tester, find.text('Start without the location'));
+    expect(backend.rides['r1']!['status'], 'IN_PROGRESS');
+    expect(find.text('Your passengers cannot see the car.'), findsOneWidget);
+    expect(gps.watched, isFalse);
+    await tap(tester, find.text('Turn on the location'));
+    expect(gps.watched, isTrue);
+    expect(find.text('Passengers can see you'), findsOneWidget);
+    gps.sky!.add((latitude: 7.2, longitude: 80.1, accuracy: 9));
+    await tester.pumpAndSettle();
+    expect(backend.spots.single, containsPair('latitude', 7.2));
+    expect(tester.widget<RouteMap>(find.byType(RouteMap)).at!.latitude, 7.2);
+
+    // The app was closed. It goes on from its home page, without a look at the trips.
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, '/', again: true);
+    expect(gps.watched, isTrue);
+    gps.sky!.add((latitude: 7.4, longitude: 80.1, accuracy: 9));
+    await tester.pumpAndSettle();
+    expect(backend.spots.last, containsPair('latitude', 7.4));
+    // Finished on the website, and the phone does not know it yet.
+    backend.rides['r1']!['status'] = 'COMPLETED';
+    gps.sky!.add((latitude: 7.5, longitude: 80.1, accuracy: 9));
+    await tester.pumpAndSettle();
+    expect(gps.watched, isFalse);
+    expect(backend.spots, hasLength(2));
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, '/', again: true);
+    expect(gps.watched, isFalse);
+  });
+
+  testWidgets('a passenger follows the car and sends the link to family', (tester) async {
+    paid();
+    leaves(const Duration(minutes: 30));
+    await open(tester, '/car-bookings/b1');
+    await tap(tester, find.text('Follow the car'));
+    expect(find.textContaining('The car appears here when the owner starts it.'), findsOneWidget);
+    await tap(tester, find.text('Send the link'));
+    expect(texted, 'https://test/follow-car#secret');
+    await tap(tester, find.text('Stop sharing'));
+    expect(backend.shared, isFalse);
+
+    backend.rides['r1']!['status'] = 'IN_PROGRESS';
+    backend.spots.add({'latitude': 7.2, 'longitude': 80.1});
+    for (final locale in Texts.supportedLocales.reversed) {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await open(tester, '/car-bookings/b1/track', language: locale.languageCode);
+      expect(tester.widget<RouteMap>(find.byType(RouteMap)).at!.latitude, 7.2);
+      expect(tester.takeException(), isNull, reason: locale.languageCode);
+    }
+    expect(find.text('Your car is on the way'), findsOneWidget);
+    expect(find.text('About 150 km left'), findsOneWidget);
+    expect(find.text('5 min late'), findsOneWidget);
+    backend.rides['r1']!['status'] = 'COMPLETED';
+    await open(tester, '/car-bookings/b1/track');
+    expect(find.text('This trip has ended.'), findsOneWidget);
+    expect(find.text('Send the link'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('an owner marks who gets on, starts and finishes', (tester) async {
     paid();

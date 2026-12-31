@@ -119,15 +119,15 @@ All under `/api/v1/car-sharing`, for admins under `/api/v1/admin/car-sharing`. O
 
 | Who | Endpoints |
 |---|---|
-| Everyone | `GET /status` (built: is Car Sharing open), `GET /trips` (built: search), `GET /trips/{id}` (built), `GET /owners/{id}`, `GET /follow/{token}` |
+| Everyone | `GET /status` (built: is Car Sharing open), `GET /trips` (built: search), `GET /trips/{id}` (built), `GET /owners/{id}`, `POST /shared-trip` (built: follow a car with a link) |
 | Passenger | `POST /trips/{id}/offers`, `GET /offers`, `GET /offers/{id}`, `POST /offers/{id}/counter`, `/accept`, `/refuse`, `/withdraw` (built) |
 | Owner | `GET /owner/offers`, `GET /owner/offers/{id}`, `POST /owner/offers/{id}/counter`, `/accept`, `/refuse` (built) |
-| Passenger | `GET` and `POST /bookings`, `GET /bookings/{id}`, `POST /bookings/{id}/cancel`, `GET /bookings/{id}/refunds` (built), `/share-links`, `/review`. Paying uses the shared `POST /api/v1/payments/initialize` with `service: CAR_SHARING` (built) |
+| Passenger | `GET` and `POST /bookings`, `GET /bookings/{id}`, `POST /bookings/{id}/cancel`, `GET /bookings/{id}/refunds`, `GET /bookings/{id}/tracking`, `GET`, `POST` and `DELETE /bookings/{id}/share` (built), `/review`. Paying uses the shared `POST /api/v1/payments/initialize` with `service: CAR_SHARING` (built) |
 | Passenger | `GET` and `PUT /emergency-contact`, `POST /trips/{id}/sos`, `POST /reports`, `PUT` and `DELETE /blocks/{userId}` |
 | Owner | `GET /owner`, `POST /owner/submit`, `PUT /emergency-contact`, `POST /cars/{vehicleId}/submit` (built). The person, licence, bank account and car use the endpoints of companies, drivers and vehicles |
 | Owner | `GET` and `POST /owner/trips`, `GET` and `PUT /owner/trips/{id}`, `POST /owner/trips/{id}/publish`, `/unpublish`, `/cancel`, `PUT /owner/trips/{id}/price`, `/seats`, `/passengers`, `GET /owner/trip-choices` (built) |
 | Owner | `GET` and `POST /owner/plans`, `GET` and `PUT /owner/plans/{id}`, `POST /owner/plans/{id}/end` (built) |
-| Owner | `POST /owner/trips/{id}/start`, `/complete`, `/tickets`, `/bookings/{booking}/board` (built), `/positions` |
+| Owner | `POST /owner/trips/{id}/start`, `/complete`, `/tickets`, `/bookings/{booking}/board`, `/location`, `GET /owner/trips/{id}/tracking` (built) |
 | Owner | `GET /owner/earnings`, `/owner/payouts` and `/owner/payouts/{id}` (built) |
 | Admin | `/opening`, `/approvals` and `/approvals/{id}/end`, `/owners` and `/cars` with `/{id}` and `/{id}/decision` (built), `/trips`, `/bookings`, `/offers`, `/reports`, `/sos` |
 | Admin | Prices and commission use the shared business rules page (built). Refunds use the shared admin endpoints, and payouts too, with `?service=CAR_SHARING` (built) |
@@ -144,7 +144,7 @@ Live positions reach passengers over the shared WebSocket.
 | 4 Seats and booking | Seat hold, booking, tickets, expiry | Passenger and owner | **Done** with a test payment, website and Android app |
 | 5 Negotiation and prices | Offers, answers, history | Passenger and owner | **Done**, website and Android app |
 | 6 Payment and payouts | Real payments, refunds, earnings, statements | All | Cancelling, refunds, commission, earnings and payouts are **done** in test mode. Real payments need a payment company |
-| 7 Maps and tracking | Live position, family link, SOS | Passenger and owner | Starting, checking tickets and finishing are **done**. The rest after main phase 14 |
+| 7 Maps and tracking | Live position, family link, SOS | Passenger and owner | Starting, checking tickets, finishing, live position and family link are **done**, website and Android app. The emergency button follows the one of the vans |
 | 8 Dashboards | Earnings, reviews, history | Passenger and owner | After phases 5 to 7 |
 | 9 Admin | Everything in section 12 of the requirements | Admin | Grows with each phase, completed here |
 | 10 Testing, security, deployment | Load, security, all scenarios | All | With main phases 16 and 17 |
@@ -196,3 +196,12 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 - The car owner gets a notification in the app when the bank has confirmed the money.
 - Vans and cars never share a statement or a list for the bank, also when one person has both. The admin has a page for each.
 - Holding back a payout because of a safety report, as drawn, comes with the safety reports.
+
+### Following a car live (`V33`)
+
+- The phone of the owner sends its place from the start of the trip to its end, also while it is locked. The server and the database refuse a point outside this time. Points are deleted after 30 days (`TRACKING_KEEP_DAYS`).
+- The place is seen by the owner, by passengers with a paid booking, and by whoever has their link. Whoever cancels sees nothing more.
+- The link of a passenger ends with the trip, or at once when the passenger stops it. It shows the car, the number plate, the short name of the owner and the first name of the passenger, and no phone, payment or other passenger.
+- The arrival time comes from the timetable and how late the car is. The kilometres left are the distance of the trip, by the part of the timetable that is left. Both are estimates until there is a map provider.
+- Vans and cars have their own tables, addresses and links. They share the code for the live connection, the timetable and the drawn map.
+- The app remembers the trip on the road in the phone, so it goes on after it was closed. The website shows the owner what the passengers see, but only the app sends the place.

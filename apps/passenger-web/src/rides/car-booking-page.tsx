@@ -54,6 +54,11 @@ export function CarBookingPage() {
           <p className="text-muted">{t("rideTicketHelp")}</p>
         </section>
       )}
+      {booking.status === "CONFIRMED" && (
+        <Button asChild>
+          <Link to={`/car-bookings/${id}/track`}>{t("rideTrackShow")}</Link>
+        </Button>
+      )}
       <Refunds booking={id} car />
       {booking.cancellation && (
         <Link to={`/car-bookings/${id}/cancel`} className="inline-flex min-h-11 items-center self-center font-semibold text-danger underline">
