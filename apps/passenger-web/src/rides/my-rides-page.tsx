@@ -87,7 +87,7 @@ function Row({ to, title, pill, route, children }: { to: string; title: string; 
   );
 }
 
-function RideCard({ ride, finished = false }: { ride: Ride; finished?: boolean }) {
+export function RideCard({ ride, finished = false, children }: { ride: Ride; finished?: boolean; children?: ReactNode }) {
   const { t } = useTranslation();
   const { dayTime } = useDates();
   const { name } = usePlaceName();
@@ -99,6 +99,7 @@ function RideCard({ ride, finished = false }: { ride: Ride; finished?: boolean }
       route={t("findTitle", { from: name(ride.from), to: name(ride.to) })}
     >
       <span className="text-muted">{`${ride.vehicle}, ${t("rideSold", { booked: ride.bookedSeats, count: ride.seats })}`}</span>
+      {children}
       {ride.problem && <span className="text-orange-text">{t(problems[ride.problem])}</span>}
       {isRunning(ride, new Date()) && new Date(ride.arrivesAt) < new Date() && <span className="text-orange-text">{t("rideToFinish")}</span>}
     </Row>

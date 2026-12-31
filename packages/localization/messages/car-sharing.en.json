@@ -340,5 +340,14 @@
   "errorPlaceThere": "The car already stops there.",
   "errorPlaceAsked": "You have already asked for this place.",
   "errorPlaceMany": "You can ask for three places on one trip.",
-  "errorPlaceAnswered": "This request has an answer already."
+  "errorPlaceAnswered": "This request has an answer already.",
+  "dashHello": "Hello, {name}",
+  "dashOffer": "New price offer: {price} a seat",
+  "dashOfferWho": "{name}, seats: {count}, {time}",
+  "dashNext": "Next trip",
+  "dashTalks": "Seats in talks: {count}",
+  "dashNone": "No trip is planned yet.",
+  "dashPayout": "Next payout",
+  "dashPaperEnds": "{paper} ends on {day}. Send the new one before that day.",
+  "dashPaperOver": "{paper} ended on {day}. Send the new one now."
 }

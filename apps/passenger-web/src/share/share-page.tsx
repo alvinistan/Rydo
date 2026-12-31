@@ -4,6 +4,7 @@ import { isOpen } from "@marketplace/shared-types";
 import { CheckPill, Failure, Message, useDates, useSessionStatus, type Vehicle, Waiting } from "@marketplace/web-core";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { Dashboard } from "./dashboard";
 import { carMessage, carStatus, missingParts, type Part, type Registration, toSend } from "./registration";
 import { useRegistration, useSend } from "./use-registration";
 
@@ -62,9 +63,12 @@ function Overview({ registration }: { registration: Registration }) {
     ["licence", driver?.state === "SUSPENDED" ? "SUSPENDED" : driver?.verificationStatus, driver?.message],
     ["bank", bank?.status, bank?.reason],
   ] as const;
+  const drives = sharing.status === "VERIFIED" && vehicles.length > 0 && driver?.joined;
+  const Title = drives ? "h2" : "h1";
   return (
     <div className="flex max-w-3xl flex-col gap-5">
-      <h1 className="text-2xl font-bold">{t("shareStatus")}</h1>
+      {drives && <Dashboard registration={registration} />}
+      <Title className={drives ? "text-xl font-bold" : "text-2xl font-bold"}>{t("shareStatus")}</Title>
       {sharing.message && <Message text={sharing.message} />}
       {sharing.status === "VERIFIED" && <p>{t("shareApproved")}</p>}
       {sharing.status === "PENDING" && <p className="text-muted">{t("shareChecking")}</p>}
@@ -98,7 +102,7 @@ function Overview({ registration }: { registration: Registration }) {
           <Link to="/share-your-car/cars/new">{t("shareAddCar")}</Link>
         </Button>
       )}
-      {vehicles.length > 0 && driver?.joined && (
+      {!drives && vehicles.length > 0 && driver?.joined && (
         <Button asChild className="self-start">
           <Link to="/share-your-car/trips">{t("rideMine")}</Link>
         </Button>

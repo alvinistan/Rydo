@@ -4736,4 +4736,43 @@ class TextsSi extends Texts {
 
   @override
   String get errorPlaceAnswered => 'මෙම ඉල්ලීමට දැනටමත් පිළිතුරක් ඇත.';
+
+  @override
+  String dashHello(String name) {
+    return 'ආයුබෝවන්, $name';
+  }
+
+  @override
+  String dashOffer(String price) {
+    return 'නව මිල යෝජනාවක්: එක් ආසනයකට $price';
+  }
+
+  @override
+  String dashOfferWho(String name, String count, String time) {
+    return '$name, ආසන: $count, $time';
+  }
+
+  @override
+  String get dashNext => 'ඊළඟ ගමන';
+
+  @override
+  String dashTalks(String count) {
+    return 'සාකච්ඡා වෙමින් පවතින ආසන: $count';
+  }
+
+  @override
+  String get dashNone => 'තවම ගමනක් සැලසුම් කර නැත.';
+
+  @override
+  String get dashPayout => 'ඊළඟ ගෙවීම';
+
+  @override
+  String dashPaperEnds(String paper, String day) {
+    return '$paper: $day දින අවසන් වේ. ඊට පෙර අලුත් එක එවන්න.';
+  }
+
+  @override
+  String dashPaperOver(String paper, String day) {
+    return '$paper: $day දින අවසන් විය. අලුත් එක දැන් එවන්න.';
+  }
 }

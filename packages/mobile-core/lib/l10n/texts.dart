@@ -8549,6 +8549,60 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'This request has an answer already.'**
   String get errorPlaceAnswered;
+
+  /// No description provided for @dashHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}'**
+  String dashHello(String name);
+
+  /// No description provided for @dashOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'New price offer: {price} a seat'**
+  String dashOffer(String price);
+
+  /// No description provided for @dashOfferWho.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, seats: {count}, {time}'**
+  String dashOfferWho(String name, String count, String time);
+
+  /// No description provided for @dashNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next trip'**
+  String get dashNext;
+
+  /// No description provided for @dashTalks.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats in talks: {count}'**
+  String dashTalks(String count);
+
+  /// No description provided for @dashNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No trip is planned yet.'**
+  String get dashNone;
+
+  /// No description provided for @dashPayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Next payout'**
+  String get dashPayout;
+
+  /// No description provided for @dashPaperEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'{paper} ends on {day}. Send the new one before that day.'**
+  String dashPaperEnds(String paper, String day);
+
+  /// No description provided for @dashPaperOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{paper} ended on {day}. Send the new one now.'**
+  String dashPaperOver(String paper, String day);
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

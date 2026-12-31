@@ -2731,5 +2731,68 @@
   "errorPlaceThere": "The car already stops there.",
   "errorPlaceAsked": "You have already asked for this place.",
   "errorPlaceMany": "You can ask for three places on one trip.",
-  "errorPlaceAnswered": "This request has an answer already."
+  "errorPlaceAnswered": "This request has an answer already.",
+  "dashHello": "Hello, {name}",
+  "@dashHello": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashOffer": "New price offer: {price} a seat",
+  "@dashOffer": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "dashOfferWho": "{name}, seats: {count}, {time}",
+  "@dashOfferWho": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dashNext": "Next trip",
+  "dashTalks": "Seats in talks: {count}",
+  "@dashTalks": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashNone": "No trip is planned yet.",
+  "dashPayout": "Next payout",
+  "dashPaperEnds": "{paper} ends on {day}. Send the new one before that day.",
+  "@dashPaperEnds": {
+    "placeholders": {
+      "paper": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "dashPaperOver": "{paper} ended on {day}. Send the new one now.",
+  "@dashPaperOver": {
+    "placeholders": {
+      "paper": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -4771,4 +4771,43 @@ class TextsEn extends Texts {
 
   @override
   String get errorPlaceAnswered => 'This request has an answer already.';
+
+  @override
+  String dashHello(String name) {
+    return 'Hello, $name';
+  }
+
+  @override
+  String dashOffer(String price) {
+    return 'New price offer: $price a seat';
+  }
+
+  @override
+  String dashOfferWho(String name, String count, String time) {
+    return '$name, seats: $count, $time';
+  }
+
+  @override
+  String get dashNext => 'Next trip';
+
+  @override
+  String dashTalks(String count) {
+    return 'Seats in talks: $count';
+  }
+
+  @override
+  String get dashNone => 'No trip is planned yet.';
+
+  @override
+  String get dashPayout => 'Next payout';
+
+  @override
+  String dashPaperEnds(String paper, String day) {
+    return '$paper ends on $day. Send the new one before that day.';
+  }
+
+  @override
+  String dashPaperOver(String paper, String day) {
+    return '$paper ended on $day. Send the new one now.';
+  }
 }

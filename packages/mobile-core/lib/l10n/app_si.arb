@@ -1408,5 +1408,14 @@
   "errorPlaceThere": "මෝටර් රථය දැනටමත් එහි නවතියි.",
   "errorPlaceAsked": "ඔබ දැනටමත් මෙම ස්ථානය ඉල්ලා ඇත.",
   "errorPlaceMany": "එක් ගමනකට ස්ථාන තුනක් ඉල්ලිය හැක.",
-  "errorPlaceAnswered": "මෙම ඉල්ලීමට දැනටමත් පිළිතුරක් ඇත."
+  "errorPlaceAnswered": "මෙම ඉල්ලීමට දැනටමත් පිළිතුරක් ඇත.",
+  "dashHello": "ආයුබෝවන්, {name}",
+  "dashOffer": "නව මිල යෝජනාවක්: එක් ආසනයකට {price}",
+  "dashOfferWho": "{name}, ආසන: {count}, {time}",
+  "dashNext": "ඊළඟ ගමන",
+  "dashTalks": "සාකච්ඡා වෙමින් පවතින ආසන: {count}",
+  "dashNone": "තවම ගමනක් සැලසුම් කර නැත.",
+  "dashPayout": "ඊළඟ ගෙවීම",
+  "dashPaperEnds": "{paper}: {day} දින අවසන් වේ. ඊට පෙර අලුත් එක එවන්න.",
+  "dashPaperOver": "{paper}: {day} දින අවසන් විය. අලුත් එක දැන් එවන්න."
 }

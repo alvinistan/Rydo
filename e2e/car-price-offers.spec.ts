@@ -47,6 +47,19 @@ test("a passenger and an owner agree on a price, and the passenger books at it",
   await expect(guest.getByText("Waiting for an answer")).toBeVisible();
   const offer = new URL(guest.url()).pathname;
 
+  // The page of the owner shows first what waits
+  query(`UPDATE vehicle_documents SET expires_on = current_date + 20 WHERE document_type = 'REVENUE_LICENCE'
+    AND vehicle_id = (SELECT id FROM vehicles WHERE registration_number = '${plate}')`);
+  await owner.goto(`${SITE}/share-your-car`);
+  await expect(owner.getByRole("heading", { level: 1 })).toHaveText(/^Hello, /);
+  await expect(owner.getByText("New price offer: LKR 4,000 a seat")).toBeVisible();
+  await expect(owner.getByText("Seats in talks: 2")).toBeVisible();
+  await expect(owner.getByRole("link", { name: "Your rating" })).toContainText("No reviews yet");
+  await expect(owner.getByRole("link", { name: "Next payout" })).toContainText("LKR 0");
+  await expect(owner.getByRole("link", { name: `Revenue licence, ${plate} ends on` })).toBeVisible();
+  if (process.env.SHOTS) await owner.screenshot({ path: `${process.env.SHOTS}/car-dashboard.png`, fullPage: true });
+  await expectToFitAPhone(owner, SITE, ["/share-your-car"]);
+
   // The owner sees who asks and what is left, and answers with another price
   await owner.goto(`${SITE}/share-your-car/trips`);
   await owner.getByRole("link", { name: "Price offers that wait for your answer: 1" }).click();

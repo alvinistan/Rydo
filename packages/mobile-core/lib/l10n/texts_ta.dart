@@ -4827,4 +4827,43 @@ class TextsTa extends Texts {
 
   @override
   String get errorPlaceAnswered => 'இந்தக் கோரிக்கைக்கு ஏற்கனவே பதில் உள்ளது.';
+
+  @override
+  String dashHello(String name) {
+    return 'வணக்கம், $name';
+  }
+
+  @override
+  String dashOffer(String price) {
+    return 'புதிய விலை முன்மொழிவு: ஒரு இருக்கைக்கு $price';
+  }
+
+  @override
+  String dashOfferWho(String name, String count, String time) {
+    return '$name, இருக்கைகள்: $count, $time';
+  }
+
+  @override
+  String get dashNext => 'அடுத்த பயணம்';
+
+  @override
+  String dashTalks(String count) {
+    return 'பேச்சில் உள்ள இருக்கைகள்: $count';
+  }
+
+  @override
+  String get dashNone => 'இன்னும் பயணம் எதுவும் திட்டமிடப்படவில்லை.';
+
+  @override
+  String get dashPayout => 'அடுத்த கொடுப்பனவு';
+
+  @override
+  String dashPaperEnds(String paper, String day) {
+    return '$paper: $day அன்று முடிகிறது. அதற்கு முன் புதியதை அனுப்புங்கள்.';
+  }
+
+  @override
+  String dashPaperOver(String paper, String day) {
+    return '$paper: $day அன்று முடிந்துவிட்டது. புதியதை இப்போதே அனுப்புங்கள்.';
+  }
 }

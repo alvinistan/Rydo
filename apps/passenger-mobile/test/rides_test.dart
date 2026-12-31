@@ -48,6 +48,9 @@ class FakeBackend implements HttpClientAdapter {
   /// The photos that the app has asked for.
   final photos = <String>[];
 
+  /// The owner and the car are approved.
+  bool registered = false;
+
   /// The payouts of the owner are on hold.
   bool held = false;
 
@@ -314,6 +317,29 @@ class FakeBackend implements HttpClientAdapter {
           booking!.remove('rateUntil');
         }
         return (201, _reviews(owner: asOwner));
+      case ('GET', '/car-sharing/owner') when registered:
+        return (200, {'status': 'VERIFIED', 'emergencyPhone': '+94770000001', 'cars': [{'vehicleId': 'c1', 'status': 'VERIFIED', 'maxSharedSeats': 3}]});
+      case ('GET', '/owner') when registered:
+        return (200, {
+          'id': 'o1', 'type': 'INDIVIDUAL', 'fullName': 'K. Aravinthan', 'displayName': 'K. Aravinthan', 'phone': '+94770000001', 'status': 'VERIFIED',
+          'carSharingOnly': true, 'documents': <Object?>[], 'bankAccounts': <Object?>[], 'missing': <Object?>[],
+        });
+      case ('GET', '/driver/profile') when registered:
+        return (200, {
+          'id': 'd1', 'company': 'K. Aravinthan', 'joined': true, 'fullName': 'K. Aravinthan', 'phone': '+94770000001', 'verificationStatus': 'VERIFIED',
+          'state': 'AVAILABLE', 'leave': <Object?>[], 'documents': <Object?>[], 'missing': <Object?>[],
+        });
+      case ('GET', '/vehicles') when registered:
+        return (200, [
+          {
+            'id': 'c1', 'companyId': 'o1', 'categoryId': 'k1', 'title': 'Toyota Prius', 'variantId': 'v1', 'variant': '', 'airConditioned': true, 'canTravel': true, 'renewal': false, 'declaredSeats': 4,
+            'registrationNumber': 'CAB-1234', 'drivers': <Object?>[], 'seats': <Object?>[], 'photos': <Object?>[], 'missingDocuments': <Object?>[],
+            'operatingStatus': 'ACTIVE', 'verificationStatus': 'VERIFIED', 'manufactureYear': 2016, 'passengerSeats': 4, 'features': <String, Object?>{},
+            'documents': [
+              {'id': 'x', 'type': 'REVENUE_LICENCE', 'status': 'EXPIRED', 'contentType': 'image/jpeg', 'sentAt': '2025-12-30T10:00:00Z', 'expiresOn': '2026-01-01'},
+            ],
+          },
+        ]);
       case ('GET', '/car-sharing/owner/reviews'):
         final open = ofOwner != null && ofPassenger != null;
         return (200, {
@@ -1195,6 +1221,19 @@ void main() {
     expect(find.text('Trip details'), findsOneWidget);
   });
 
+  testWidgets('an approved owner sees what matters first', (tester) async {
+    onSale();
+    backend.registered = true;
+    backend._move('OFFER', 'SENT', byPassenger: true, price: 4000, message: 'Small bags only');
+    await open(tester, '/share');
+    expect(find.text('Hello, K. Aravinthan'), findsOneWidget);
+    expect(find.text('New price offer: LKR 4,000 a seat'), findsOneWidget);
+    expect(find.text('Seats in talks: 2'), findsOneWidget);
+    expect(find.textContaining('Revenue licence, CAB-1234 ended on'), findsOneWidget);
+    await tap(tester, find.text('Your rating'));
+    expect(find.text('No reviews yet'), findsOneWidget);
+  });
+
   testWidgets('a passenger reads about the owner before booking', (tester) async {
     onSale();
     await open(tester, '/cars/r1');
@@ -1225,6 +1264,7 @@ void main() {
     backend._giveBack(4525, 'TRIP_CANCELLED');
     backend.booking!.addAll({'cancellation': {'refund': 4525, 'fee': 4525, 'freeUntil': '2027-01-04T01:30:00Z'}, 'registrationNumber': 'CAB-1234', 'ownerPhone': '+94770000001', 'ticket': {'qr': 'qr-text', 'status': 'ISSUED'}});
     backend.blocked = true;
+    backend.registered = true;
     backend.asked = {'id': 'q1', 'place': vavuniya, 'pickup': true, 'status': 'SENT', 'extraKm': 3, 'extraMinutes': 8, 'askedAt': '2027-01-01T01:30:00Z', 'name': 'Priya Kumar'};
     for (final language in ['en', 'ta', 'si']) {
       final texts = lookupTexts(Locale(language));
@@ -1238,7 +1278,7 @@ void main() {
         expect(tester.takeException(), isNull, reason: '$language $path');
       }
       for (final (status, path) in [
-        ('SENT', '/car-offers'), ('SENT', '/share/offers'), ('SENT', '/share/offers/o1'), ('COUNTERED', '/car-offers/o1'), ('ACCEPTED', '/car-offers/o1'),
+        ('SENT', '/share'), ('SENT', '/car-offers'), ('SENT', '/share/offers'), ('SENT', '/share/offers/o1'), ('COUNTERED', '/car-offers/o1'), ('ACCEPTED', '/car-offers/o1'),
         ('ACCEPTED', '/cars/r1?offer=o1'), ('ACCEPTED', '/cars/r1/book?offer=o1&seats=1,2'), ('REFUSED', '/cars/r1/offer?seats=1,2'),
       ]) {
         backend.offer = null;

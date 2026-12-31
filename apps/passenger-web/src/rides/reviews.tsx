@@ -199,7 +199,7 @@ function Form({ id, side, until }: { id: string; side: "passenger" | "owner"; un
   );
 }
 
-const useMyReviews = () =>
+export const useMyReviews = () =>
   useQuery({
     queryKey: ["car-reviews"],
     queryFn: async ({ signal }) => (await api.GET("/api/v1/car-sharing/owner/reviews", { signal })).data,

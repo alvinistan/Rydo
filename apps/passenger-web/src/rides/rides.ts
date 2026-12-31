@@ -107,6 +107,10 @@ export function groupRides(rides: Ride[], now: Date) {
   };
 }
 
+/** The trip that the owner thinks of next, also a day of a weekly trip. */
+export const nextRide = (rides: Ride[], now: Date) =>
+  rides.find((ride) => ride.status === "IN_PROGRESS" || (ride.status === "PUBLISHED" && (isRunning(ride, now) || new Date(ride.departsAt) > now)));
+
 // ---- the form
 
 export interface StopRow {

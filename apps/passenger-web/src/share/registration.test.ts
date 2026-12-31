@@ -1,6 +1,6 @@
 import type { Company, DriverProfile, Vehicle } from "@marketplace/web-core";
 import { expect, it } from "vitest";
-import { carStatus, missingParts, type Registration, toSend } from "./registration";
+import { carStatus, endingPapers, missingParts, type Registration, toSend } from "./registration";
 
 const company = { status: "DRAFT", missing: [], bankAccounts: [{ status: "PENDING" }] } as unknown as Company;
 const driver = { joined: true, verificationStatus: "DRAFT", missing: [] } as unknown as DriverProfile;
@@ -37,4 +37,25 @@ it("shows a car as approved only after both checks", () => {
   expect(carStatus(verified, ready.sharing)).toBe("DRAFT");
   expect(carStatus(verified, { ...ready.sharing, cars: [{ vehicleId: "c1", status: "PENDING" }] })).toBe("PENDING");
   expect(carStatus(verified, { ...ready.sharing, cars: [{ vehicleId: "c1", status: "VERIFIED" }] })).toBe("VERIFIED");
+});
+
+it("warns about papers that end within a month, until a newer one was sent", () => {
+  const paper = (type: string, expiresOn: string, status = "ACCEPTED") => ({ type, expiresOn, status });
+  const mine = {
+    ...ready,
+    driver: { documents: [paper("LICENCE_FRONT", "2027-01-05", "EXPIRED")] },
+    vehicles: [
+      {
+        id: "c1",
+        registrationNumber: "CAB-1234",
+        documents: [paper("INSURANCE", "2027-02-09"), paper("REVENUE_LICENCE", "2027-01-20"), paper("REVENUE_LICENCE", "2028-01-20", "PENDING"), paper("FITNESS", "2027-02-10")],
+      },
+      { id: "c2", registrationNumber: "CAC-5678", documents: [paper("INSURANCE", "2027-01-20"), paper("INSURANCE", "2028-01-20", "REJECTED")] },
+    ],
+  } as unknown as Registration;
+  expect(endingPapers(mine, "2027-01-10").map(({ of, type, over }) => [of, type, over])).toEqual([
+    ["", "LICENCE_FRONT", true],
+    ["CAC-5678", "INSURANCE", false],
+    ["CAB-1234", "INSURANCE", false],
+  ]);
 });
