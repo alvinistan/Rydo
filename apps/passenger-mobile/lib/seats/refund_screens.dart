@@ -209,11 +209,11 @@ class _RefundPanel extends StatelessWidget {
       children: [
         Text(refund.extraCharge ? '$state · ${texts.refundExtra}' : state, style: _muted),
         Text(format.money(refund.amount), style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800)),
-        _step(true, reason, format.dayTime(refund.createdAt)),
+        MoneyStep(true, reason, format.dayTime(refund.createdAt)),
         if (status != RefundStatus.rejected) ...[
-          _step(approved, texts.refundApproved, approved ? null : texts.refundNotYet),
-          _step(sent, texts.refundSent, sent && sentAt != null ? format.dayTime(sentAt) : texts.refundNotYet),
-          _step(received, texts.refundReceived, received && finishedAt != null ? format.dayTime(finishedAt) : texts.refundDepends),
+          MoneyStep(approved, texts.refundApproved, approved ? null : texts.refundNotYet),
+          MoneyStep(sent, texts.refundSent, sent && sentAt != null ? format.dayTime(sentAt) : texts.refundNotYet),
+          MoneyStep(received, texts.refundReceived, received && finishedAt != null ? format.dayTime(finishedAt) : texts.refundDepends),
         ],
         if (refund.paid != refund.amount) ...[
           const Divider(height: 1),
@@ -224,8 +224,18 @@ class _RefundPanel extends StatelessWidget {
       ],
     );
   }
+}
 
-  Widget _step(bool done, String title, String? note) => Row(
+/// One line of what has happened to some money.
+class MoneyStep extends StatelessWidget {
+  const MoneyStep(this.done, this.title, this.note, {super.key});
+
+  final bool done;
+  final String title;
+  final String? note;
+
+  @override
+  Widget build(BuildContext context) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: 12,
     children: [
@@ -235,7 +245,7 @@ class _RefundPanel extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(title, style: TextStyle(fontWeight: FontWeight.w600, color: done ? null : AppColors.muted)),
-            if (note != null) Text(note, style: _muted),
+            if (note case final note?) Text(note, style: _muted),
           ],
         ),
       ),

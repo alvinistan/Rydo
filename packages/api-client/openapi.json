@@ -4691,13 +4691,18 @@
             "description" : "The number on the bank statement",
             "type" : "string"
           },
+          "service" : {
+            "description" : "VAN: Seat Reservation and Full Van Hire. Car owners have their own statements, rule and bank lists",
+            "enum" : [ "VAN", "CAR_SHARING" ],
+            "type" : "string"
+          },
           "state" : {
             "description" : "NEXT_TIME: too small or less than nothing, so it moves to the next statement. NO_ACCOUNT: waits for an approved bank account",
             "enum" : [ "TO_APPROVE", "NO_ACCOUNT", "READY", "SENT", "PAID", "RETURNED", "NEXT_TIME" ],
             "type" : "string"
           }
         },
-        "required" : [ "amount", "broughtForward", "cash", "commission", "customers", "id", "moved", "payoutOn", "state" ],
+        "required" : [ "amount", "broughtForward", "cash", "commission", "customers", "id", "moved", "payoutOn", "service", "state" ],
         "type" : "object"
       },
       "PayoutBoard" : {
@@ -8575,6 +8580,17 @@
     "/api/v1/admin/payout-files" : {
       "post" : {
         "operationId" : "createPayoutFile",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "service",
+          "required" : false,
+          "schema" : {
+            "default" : "VAN",
+            "description" : "VAN: Seat Reservation and Full Van Hire. Car owners have their own statements, rule and bank lists",
+            "enum" : [ "VAN", "CAR_SHARING" ],
+            "type" : "string"
+          }
+        } ],
         "responses" : {
           "201" : {
             "content" : {
@@ -8587,7 +8603,7 @@
             "description" : "Created"
           }
         },
-        "summary" : "Put all transfers that are ready into one list for the bank",
+        "summary" : "Put all transfers of one service that are ready into one list for the bank",
         "tags" : [ "Payouts" ]
       }
     },
@@ -8737,6 +8753,17 @@
     "/api/v1/admin/payouts" : {
       "get" : {
         "operationId" : "listPayouts",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "service",
+          "required" : false,
+          "schema" : {
+            "default" : "VAN",
+            "description" : "VAN: Seat Reservation and Full Van Hire. Car owners have their own statements, rule and bank lists",
+            "enum" : [ "VAN", "CAR_SHARING" ],
+            "type" : "string"
+          }
+        } ],
         "responses" : {
           "200" : {
             "content" : {
@@ -11075,6 +11102,53 @@
         },
         "summary" : "End the talks",
         "tags" : [ "Car Sharing, price offers" ]
+      }
+    },
+    "/api/v1/car-sharing/owner/payouts" : {
+      "get" : {
+        "operationId" : "getCarPayouts",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CompanyEarnings"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The next payout for my shared trips, what waits for a later one, and earlier payouts",
+        "tags" : [ "Payouts" ]
+      }
+    },
+    "/api/v1/car-sharing/owner/payouts/{id}" : {
+      "get" : {
+        "operationId" : "getMyCarPayout",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PayoutDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One statement of mine with its shared trips",
+        "tags" : [ "Payouts" ]
       }
     },
     "/api/v1/car-sharing/owner/plans" : {

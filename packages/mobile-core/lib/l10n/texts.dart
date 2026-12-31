@@ -7440,11 +7440,11 @@ abstract class Texts {
   /// **'Car Sharing money is kept apart from van bookings.'**
   String get rideEarnApart;
 
-  /// No description provided for @rideEarnPayoutsLater.
+  /// No description provided for @rideEarnAll.
   ///
   /// In en, this message translates to:
-  /// **'Payouts to your bank are not open yet. Your earnings are written down here until then.'**
-  String get rideEarnPayoutsLater;
+  /// **'See all payouts'**
+  String get rideEarnAll;
 
   /// No description provided for @rideRun.
   ///

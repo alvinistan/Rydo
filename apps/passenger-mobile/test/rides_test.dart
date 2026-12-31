@@ -21,6 +21,16 @@ const jaffna = {'id': 'p2', 'nameEn': 'Jaffna', 'nameTa': 'யாழ்ப்ப
 const vavuniya = {'id': 'p3', 'nameEn': 'Vavuniya', 'nameTa': 'வவுனியா', 'nameSi': 'වවුනියාව'};
 const places = {'p1': colombo, 'p2': jaffna, 'p3': vavuniya};
 
+Map<String, Object?> _earning(String state) => {
+  'tripId': 'r1', 'departsAt': '2027-01-04T01:30:00Z', 'arrivesAt': '2027-01-04T09:30:00Z', 'from': colombo, 'to': jaffna, 'registrationNumber': 'CAB-1234',
+  'bookings': 1, 'movedHere': 0, 'customers': 9000, 'commission': 900, 'moved': 0, 'cash': 0, 'net': 8100, 'state': state,
+};
+
+const _payout = {
+  'id': 'p1', 'service': 'CAR_SHARING', 'payoutOn': '2027-01-01', 'customers': 9000, 'commission': 900, 'moved': 0, 'cash': 0, 'broughtForward': 0, 'amount': 8100,
+  'state': 'PAID', 'reference': 'PO-CAR', 'bank': 'Test Bank', 'accountEndsWith': '4821', 'paidAt': '2027-01-01T08:00:00Z',
+};
+
 /// Keeps the trips of one owner, like the real backend does.
 class FakeBackend implements HttpClientAdapter {
   bool open = true;
@@ -232,6 +242,13 @@ class FakeBackend implements HttpClientAdapter {
         if (presence == 'ON_BOARD') return (409, {'code': 'TICKET_USED'});
         presence = 'ON_BOARD';
         return _answer(RequestOptions(method: 'GET', path: '/api/v1/car-sharing/owner/trips/r1/passengers'));
+      case ('GET', '/car-sharing/owner/payouts'):
+        return (200, {
+          'nextPayoutOn': '2027-01-08', 'nextAmount': 0, 'broughtForward': 0, 'smallestPayout': 0, 'bank': 'Test Bank', 'accountEndsWith': '4821',
+          'waiting': [{'trip': _earning('TRIP_NOT_FINISHED'), 'expectedOn': '2027-01-15'}], 'payouts': [_payout],
+        });
+      case ('GET', '/car-sharing/owner/payouts/p1'):
+        return (200, {'payout': _payout, 'trips': [_earning('READY')]});
       case ('GET', '/car-sharing/owner/earnings'):
         return (200, {
           'coming': 8100, 'earned': 2025,
@@ -719,6 +736,13 @@ void main() {
     await tap(tester, find.text('Earnings with my car'));
     expect(find.text('Paid seats: 2. LKR 9,000, less LKR 900 commission'), findsOneWidget);
     expect(find.text('LKR 2,025'), findsWidgets);
+    expect(find.textContaining('Trip not finished'), findsWidgets);
+    await tap(tester, find.text('See all payouts'));
+    expect(find.text('To Test Bank, ending 4821'), findsOneWidget);
+    await tap(tester, find.text('Statement'));
+    expect(find.text('PO-CAR'), findsOneWidget);
+    expect(find.text('In your bank'), findsWidgets);
+    expect(find.textContaining('CAB-1234'), findsOneWidget);
     await open(tester, '/share/trips/r1');
     await tap(tester, find.text('Cancel trip'));
     expect(find.textContaining('They all get the whole price back'), findsOneWidget);
@@ -805,7 +829,7 @@ void main() {
         await open(tester, path, language: language);
         expect(tester.takeException(), isNull, reason: '$language $path');
       }
-      for (final (status, path) in [('PENDING_PAYMENT', '/car-bookings/b1/pay'), ('CONFIRMED', '/car-bookings/b1'), ('CONFIRMED', '/my-car-rides'), ('CONFIRMED', '/car-bookings/b1/cancel'), ('CANCELLED', '/car-bookings/b1'), ('CANCELLED', '/my-car-rides'), ('CONFIRMED', '/share/earnings')]) {
+      for (final (status, path) in [('PENDING_PAYMENT', '/car-bookings/b1/pay'), ('CONFIRMED', '/car-bookings/b1'), ('CONFIRMED', '/my-car-rides'), ('CONFIRMED', '/car-bookings/b1/cancel'), ('CANCELLED', '/car-bookings/b1'), ('CANCELLED', '/my-car-rides'), ('CONFIRMED', '/share/earnings'), ('CONFIRMED', '/share/payouts'), ('CONFIRMED', '/share/payouts/p1')]) {
         backend.booking!['status'] = status;
         await open(tester, path, language: language);
         expect(tester.takeException(), isNull, reason: '$language $path');

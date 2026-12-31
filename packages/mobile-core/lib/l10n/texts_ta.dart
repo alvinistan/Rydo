@@ -1681,7 +1681,7 @@ class TextsTa extends Texts {
   String get trackShow => 'வேனைப் பின்தொடரவும்';
 
   @override
-  String get trackTitle => 'உங்கள் வேன் வந்துகொண்டிருக்கிறது';
+  String get trackTitle => 'உங்கள் வேன் வருகிறது';
 
   @override
   String get trackWaiting =>
@@ -4188,8 +4188,7 @@ class TextsTa extends Texts {
       'கார் பகிர்வுப் பணம் வேன் முன்பதிவுகளிலிருந்து தனியாக வைக்கப்படுகிறது.';
 
   @override
-  String get rideEarnPayoutsLater =>
-      'உங்கள் வங்கிக்குப் பணம் அனுப்புவது இன்னும் தொடங்கவில்லை. அதுவரை உங்கள் வருமானம் இங்கே பதிவு செய்யப்படும்.';
+  String get rideEarnAll => 'எல்லாக் கொடுப்பனவுகளையும் பார்';
 
   @override
   String get rideRun => 'உங்கள் பயணம்';

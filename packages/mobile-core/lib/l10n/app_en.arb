@@ -2340,7 +2340,7 @@
     }
   },
   "rideEarnApart": "Car Sharing money is kept apart from van bookings.",
-  "rideEarnPayoutsLater": "Payouts to your bank are not open yet. Your earnings are written down here until then.",
+  "rideEarnAll": "See all payouts",
   "rideRun": "Your trip",
   "rideRunHelp": "Mark who gets on. Then start the trip. You are paid only for a trip that you have finished.",
   "rideBoard": "Has got on",

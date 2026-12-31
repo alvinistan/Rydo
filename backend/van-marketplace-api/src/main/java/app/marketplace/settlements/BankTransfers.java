@@ -7,6 +7,7 @@ import app.marketplace.owners.PayoutAccounts;
 import app.marketplace.payments.Ledger;
 import app.marketplace.settlements.PayoutDto.AdminView;
 import app.marketplace.settlements.PayoutDto.FileView;
+import app.marketplace.settlements.PayoutDto.PayoutService;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -20,7 +21,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** The transfers to companies. An admin gives them to the bank as a list, and records what the bank says. */
+/** The transfers to companies and car owners. An admin gives them to the bank as a list, and records what the bank says. */
 @Service
 @Transactional
 class BankTransfers {
@@ -51,23 +52,25 @@ class BankTransfers {
     }
 
     @Transactional(readOnly = true)
-    List<FileView> files() {
-        return jdbc.sql(FILES + "ORDER BY f.created_at DESC LIMIT 30").query(FileView.class).list();
+    List<FileView> files(PayoutService service) {
+        return jdbc.sql(FILES + "WHERE f.service = ? ORDER BY f.created_at DESC LIMIT 30").param(service.name()).query(FileView.class).list();
     }
 
-    /** Everything that is ready goes into one list. From then on it counts as sent, so no transfer is ever in two lists. */
-    FileView create() {
-        var ready = jdbc.sql("SELECT id, settlement_id, owner_id, amount, status FROM payouts WHERE status = 'CREATED' ORDER BY id FOR UPDATE SKIP LOCKED")
-                .query(Transfer.class).list();
+    /** Everything of one service that is ready goes into one list. From then on it counts as sent, so no transfer is ever in two lists. */
+    FileView create(PayoutService service) {
+        var ready = jdbc.sql("""
+                SELECT p.id, p.settlement_id, p.owner_id, p.amount, p.status FROM payouts p JOIN settlements s ON s.id = p.settlement_id
+                WHERE p.status = 'CREATED' AND s.service = ? ORDER BY p.id FOR UPDATE OF p SKIP LOCKED
+                """).param(service.name()).query(Transfer.class).list();
         if (ready.isEmpty()) {
             throw new ApiException(HttpStatus.CONFLICT, "NOTHING_TO_SEND", "No payout is ready to be sent.");
         }
         var total = ready.stream().map(Transfer::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
-        var id = jdbc.sql("INSERT INTO payout_files (transfer_count, total_amount, created_by) VALUES (?, ?, ?) RETURNING id")
-                .params(ready.size(), total, CurrentUser.id()).query(UUID.class).single();
+        var id = jdbc.sql("INSERT INTO payout_files (service, transfer_count, total_amount, created_by) VALUES (?, ?, ?, ?) RETURNING id")
+                .params(service.name(), ready.size(), total, CurrentUser.id()).query(UUID.class).single();
         jdbc.sql("UPDATE payouts SET status = 'SENT', sent_at = now(), file_id = :file WHERE id IN (:ids)").param("file", id)
                 .param("ids", ready.stream().map(Transfer::id).toList()).update();
-        audit.record(new AuditRecorder.Entry(CurrentUser.id(), "ADMIN", "PAYOUT_FILE_CREATED", "PAYOUT_FILE", id, null, Map.of("transfers", ready.size(), "total", total)));
+        audit.record(new AuditRecorder.Entry(CurrentUser.id(), "ADMIN", "PAYOUT_FILE_CREATED", "PAYOUT_FILE", id, null, Map.of("service", service, "transfers", ready.size(), "total", total)));
         return jdbc.sql(FILES + "WHERE f.id = ?").param(id).query(FileView.class).single();
     }
 
@@ -91,7 +94,7 @@ class BankTransfers {
                 .collect(Collectors.joining("\r\n", "\uFEFF", "\r\n")).getBytes(StandardCharsets.UTF_8);
     }
 
-    /** Names come from companies, so none may act as a formula when the list is opened in a spreadsheet. */
+    /** Names come from the owners, so none may act as a formula when the list is opened in a spreadsheet. */
     static String cell(String text) {
         var safe = !text.isEmpty() && "=+-@\t\r".indexOf(text.charAt(0)) >= 0 ? "'" + text : text;
         return safe.matches("[^\",\r\n]*") ? safe : "\"" + safe.replace("\"", "\"\"") + "\"";
@@ -119,9 +122,9 @@ class BankTransfers {
     private void pay(Transfer transfer, String bankReference) {
         jdbc.sql("UPDATE payouts SET status = 'PAID', bank_reference = ?, finished_at = now() WHERE id = ?").params(bankReference, transfer.id()).update();
         payouts.set(transfer.settlementId(), "APPROVED", "PAID", CurrentUser.id(), null);
-        post("Paid to the company", transfer, transfer.amount());
+        post("Paid to the owner", transfer, transfer.amount());
         record("PAYOUT_PAID", transfer, Map.of("bankReference", bankReference, "amount", transfer.amount()));
-        events.publishEvent(new PayoutPaid(transfer.ownerId(), transfer.amount(), jdbc.sql("""
+        events.publishEvent(new PayoutPaid(transfer.ownerId(), payouts.lock(transfer.settlementId()).service() == PayoutService.CAR_SHARING, transfer.amount(), jdbc.sql("""
                 SELECT a.account_last4 FROM payouts p JOIN owner_bank_accounts a ON a.id = p.bank_account_id WHERE p.id = ?
                 """).param(transfer.id()).query(String.class).single()));
     }

@@ -4103,8 +4103,7 @@ class TextsSi extends Texts {
       'කාර් බෙදාගැනීමේ මුදල් වෑන් වෙන්කිරීම් වලින් වෙන්ව තබා ඇත.';
 
   @override
-  String get rideEarnPayoutsLater =>
-      'ඔබේ බැංකුවට ගෙවීම තවම ආරම්භ වී නැත. එතෙක් ඔබේ ආදායම මෙහි සටහන් වේ.';
+  String get rideEarnAll => 'සියලු ගෙවීම් බලන්න';
 
   @override
   String get rideRun => 'ඔබේ ගමන';

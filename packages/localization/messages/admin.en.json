@@ -421,6 +421,7 @@
   "payoutNothingOpen": "No payout waits for you.",
   "payoutAll": "All payouts",
   "payoutCompany": "Company",
+  "payoutCarOwner": "Car owner",
   "payoutToBank": "To bank",
   "payoutBankAccount": "Bank account",
   "payoutEnding": "Ending {digits}",

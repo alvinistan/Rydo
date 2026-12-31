@@ -159,12 +159,6 @@ class CarRefundsTest extends CarBookingSteps {
         publish(trip).andExpect(status().isOk());
     }
 
-    private String paid(Person person, int... seats) throws Exception {
-        var id = id(send(person, key(), input(4500, seats)).andExpect(status().isCreated()));
-        finish(person, pay(person, id), true).andExpect(jsonPath("$.status").value("SUCCESS"));
-        return id;
-    }
-
     private ResultActions cancel(Person person, String booking, String refund) throws Exception {
         return as(person, post(BOOKINGS + "/" + booking + "/cancel").content(refund == null ? "{}" : "{\"refund\": %s}".formatted(refund)));
     }

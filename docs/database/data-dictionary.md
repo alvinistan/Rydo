@@ -1345,7 +1345,9 @@ Lists of bank transfers that an admin gives to the bank. Each transfer is in one
 | total_amount | numeric(12,2) | no |  |  |  |
 | created_by | uuid | no |  | FK users |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
+| service | text | no | `'VAN'::text` |  | Transfers to companies and to car owners are never in the same list. |
 
+- Check: `CHECK ((service = ANY (ARRAY['VAN'::text, 'CAR_SHARING'::text])))`
 - Check: `CHECK ((total_amount > (0)::numeric))`
 - Check: `CHECK ((transfer_count > 0))`
 
@@ -1701,6 +1703,7 @@ What each booking brings to the owner and the platform. Kept apart from the comm
 | commission_amount | numeric(12,2) | no |  |  |  |
 | owner_amount | numeric(12,2) | yes | `((customer_amount - fee_amount) - commission_amount)` |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
+| settlement_id | uuid | yes |  | FK settlements | The payout statement that holds this line. Everything else of a line never changes. |
 
 - Unique: `UNIQUE (refund_id)`
 - Check: `CHECK (

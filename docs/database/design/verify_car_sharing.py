@@ -476,5 +476,35 @@ with connect() as c: check("R8 both sides can rate each other", c.execute(REVIEW
 refused("R9 a stranger cannot rate", "travelled together", lambda c: c.execute(REVIEW, (late, "OWNER", people[9])))
 check("R10 a finished trip frees car and driver", one(root, "SELECT count(*) FROM occupancies WHERE trip_id=%s", w) == 0)
 
+print("Payouts to car owners")
+def statement(c, service="CAR_SHARING", owner=None):
+    return one(c, """INSERT INTO settlements(owner_id,service,period,payout_rule_id,payout_on)
+                     SELECT %s,%s,daterange(current_date,current_date+1),(business_rule('PAYOUT',%s,'CAR_SHARING',now())).id,current_date RETURNING id""", owner or q.id, service, owner or q.id)
+JOIN = "UPDATE cs_money_lines SET settlement_id=%s WHERE booking_id=%s"
+STATE = "SELECT cs_earning_state(%s,0,now())"
+TOTAL = """UPDATE settlements s SET (customer_amount,commission_amount) = (SELECT sum(customer_amount-fee_amount),sum(commission_amount) FROM cs_money_lines WHERE settlement_id=s.id) WHERE id=%s"""
+refused("Y1 the money must have arrived first", "has not arrived", lambda c: c.execute(JOIN, (statement(c), b)))
+with connect() as c:
+    d = one(c, "INSERT INTO gateway_deposits(provider,provider_reference,gross_amount,fee_amount,net_amount,received_on) SELECT 'SANDBOX','DEP-CS',sum(amount),0,sum(amount),current_date FROM payments WHERE cs_booking_id=ANY(%s) RETURNING id", [b, late])
+    c.execute("UPDATE payments SET gateway_deposit_id=%s,gateway_fee=0 WHERE cs_booking_id=ANY(%s)", (d, [b, late]))
+check("Y2 a finished trip with its money can be paid out", one(root, STATE, b) == "READY")
+root.commit()
+refused("Y3 not in a statement of the vans", "same owner", lambda c: c.execute(JOIN, (statement(c, "VAN"), b)))
+refused("Y4 the totals must equal the lines", "totals differ", lambda c: (c.execute(JOIN, (s := statement(c), b)), c.execute("UPDATE settlements SET customer_amount=1,status='APPROVED' WHERE id=%s", (s,))))
+with connect() as c:
+    s = statement(c); c.execute(JOIN, (s, b)); c.execute(JOIN, (s, late)); c.execute(TOTAL, (s,))
+    c.execute("UPDATE settlements SET status='APPROVED' WHERE id=%s", (s,))
+check("Y5 half a seat at 10% and one at 15%: 2,025 + 3,825 = 5,850", one(root, "SELECT net_amount FROM settlements WHERE id=%s", s) == 5850)
+root.commit()
+refused("Y6 a line is paid out once", "already in a statement", lambda c: c.execute("UPDATE cs_money_lines SET settlement_id=NULL WHERE settlement_id=%s", (s,)))
+refused("Y7 a line never changes", "append-only", lambda c: c.execute("UPDATE cs_money_lines SET commission_amount=0 WHERE booking_id=%s", (b,)))
+with connect() as c:
+    po = one(c, """INSERT INTO payouts(settlement_id,owner_id,bank_account_id,amount,channel,reference)
+                   SELECT %s,owner_id,id,5850,'BANK_FILE','PO-CS' FROM owner_bank_accounts WHERE owner_id=%s AND status='VERIFIED' RETURNING id""", s, q.id)
+FILE = "INSERT INTO payout_files(service,transfer_count,total_amount,created_by) VALUES (%s,1,5850,%s) RETURNING id"
+SEND = "UPDATE payouts SET status='SENT',file_id=%s WHERE id=%s"
+refused("Y8 not in a list of the vans", "holds one service", lambda c: c.execute(SEND, (one(c, FILE, "VAN", admin), po)))
+with connect() as c: check("Y9 in the list of the car owners", c.execute(SEND, (one(c, FILE, "CAR_SHARING", admin), po)).rowcount == 1)
+
 print(f"\n{total - failures} passed, {failures} failed")
 sys.exit(bool(failures))
