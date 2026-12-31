@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
 import '../share/parts.dart';
+import 'car_track_screen.dart';
 import 'data.dart';
 import 'draft.dart';
 import 'form_screen.dart';
@@ -108,6 +109,9 @@ class _DetailsState extends ConsumerState<_Details> with Saving {
               FilledButton(onPressed: busy ? null : () => run(() => _trips.publishCarTrip(id: ride.id)), child: Text(texts.tripPublish)),
             ],
           ),
+        if (ride.status == CarTripStatus.inProgress) OnTheRoad(ride.id),
+        if (ride.status == CarTripStatus.inProgress || ride.bookedSeats > 0)
+          OutlinedButton(onPressed: () => context.push('/share/trips/${ride.id}/safety'), child: Text(texts.safeTitle)),
         Panel(
           title: texts.tripDetailsTitle,
           children: [

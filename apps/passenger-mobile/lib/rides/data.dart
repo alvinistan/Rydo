@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_core/mobile_core.dart';
 
 import '../seats/search.dart';
+import 'car_location.dart';
 
 /// Everything an owner sees of the own trips hangs on this. One change can move several trips, so all load again.
 final rideChanges = Provider<Object>((ref) {
@@ -19,12 +20,16 @@ final carSharingOpenProvider = FutureProvider.autoDispose<bool>(
 final ridesProvider = FutureProvider.autoDispose<({List<CarTrip> rides, List<CarTripPlan> plans})>((ref) async {
   ref.watch(rideChanges);
   final trips = ref.watch(apiProvider).carSharingTrips;
-  return (rides: await trips.listMyCarTrips(), plans: await trips.listCarTripPlans());
+  final rides = await trips.listMyCarTrips();
+  if (ref.mounted) ref.read(drivingProvider.notifier).seen(rides);
+  return (rides: rides, plans: await trips.listCarTripPlans());
 }, retry: (_, _) => null);
 
-final rideProvider = FutureProvider.autoDispose.family<CarTrip, String>((ref, id) {
+final rideProvider = FutureProvider.autoDispose.family<CarTrip, String>((ref, id) async {
   ref.watch(rideChanges);
-  return ref.watch(apiProvider).carSharingTrips.getMyCarTrip(id: id);
+  final ride = await ref.watch(apiProvider).carSharingTrips.getMyCarTrip(id: id);
+  if (ref.mounted) ref.read(drivingProvider.notifier).seen([ride]);
+  return ride;
 }, retry: (_, _) => null);
 
 final planProvider = FutureProvider.autoDispose.family<CarTripPlan, String>((ref, id) {

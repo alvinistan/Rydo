@@ -4,6 +4,7 @@ import type { MessageKey } from "@marketplace/localization";
 import { api, Failure, useChange, useDates, usePlaceName, Waiting } from "@marketplace/web-core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { Tick } from "./ride-form";
 import { isRunning, type Ride, rideErrors } from "./rides";
 import { Sure } from "./sure";
@@ -51,6 +52,13 @@ export function People({ ride }: { ride: Ride }) {
                     {t("rideUndo")}
                   </button>
                 )}
+                <Link
+                  to={`/share-your-car/trips/${ride.id}/report/${person.bookingId}`}
+                  aria-label={`${t("safeReport")}, ${person.fullName}`}
+                  className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline"
+                >
+                  {t("safeReport")}
+                </Link>
               </PersonRow>
             ))}
             {data.length === 0 && <li className="text-muted">{t("ridePeopleNone")}</li>}

@@ -594,5 +594,13 @@
   "caseDecided": "{amount} මගියාට ආපසු යයි. {payer}.",
   "caseByCompany": "සමාගම ගෙවයි",
   "caseByPlatform": "වේදිකාව ගෙවයි",
-  "errorComplaintMuch": "මෙය ආපසු ගෙවිය හැකි මුදලට වඩා වැඩියි."
+  "errorComplaintMuch": "මෙය ආපසු ගෙවිය හැකි මුදලට වඩා වැඩියි.",
+  "caseShared": "හවුල් කාර්",
+  "caseOwner": "කාර් හිමිකරු",
+  "caseCallOwner": "හිමිකරු අමතන්න",
+  "caseAbout": "පැමිණිල්ල ගැන කෙනා",
+  "caseCallAbout": "මේ කෙනා අමතන්න",
+  "caseReports": "මේ කෙනා ගැන පැමිණිලි",
+  "caseCarPlace": "කාර් එක තියෙන තැන පෙන්වන්න",
+  "caseCarPlaceNone": "කාර් එක ස්ථානයක් එවා නැහැ."
 }

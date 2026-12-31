@@ -4,6 +4,7 @@ import { api, Failure, Field, useChange, useDates, useMoney, usePlaceName, Waiti
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
+import { OnTheWay } from "./car-track-pages";
 import { RidePill } from "./my-rides-page";
 import { RideEditor, Tick } from "./ride-form";
 import { People } from "./ride-people";
@@ -60,6 +61,12 @@ function Details({ ride }: { ride: Ride }) {
             {t("tripPublish")}
           </Button>
         </Panel>
+      )}
+      {ride.status === "IN_PROGRESS" && <OnTheWay ride={ride.id} />}
+      {(ride.status === "IN_PROGRESS" || ride.bookedSeats > 0) && (
+        <Button variant="outline" asChild>
+          <Link to={`/share-your-car/trips/${ride.id}/safety`}>{t("safeTitle")}</Link>
+        </Button>
       )}
       <Panel title={t("tripDetailsTitle")}>
         <ol className="flex flex-col gap-1.5">

@@ -10,7 +10,11 @@ enum HelpTopic {
   breakdown("BREAKDOWN"),
   late2("LATE"),
   roadClosed("ROAD_CLOSED"),
-  cannotDrive("CANNOT_DRIVE");
+  cannotDrive("CANNOT_DRIVE"),
+  unsafeDriving("UNSAFE_DRIVING"),
+  rude("RUDE"),
+  differentCar("DIFFERENT_CAR"),
+  moreMoney("MORE_MONEY");
 
   const HelpTopic(this.value);
 

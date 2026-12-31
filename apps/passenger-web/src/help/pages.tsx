@@ -19,7 +19,7 @@ export function HelpPage() {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <h1 className="text-2xl font-bold">{t("helpTitle")}</h1>
-      <Emergency booking={booking} />
+      <Emergency about={booking ? { bookingId: booking } : {}} />
       {session === "out" && (
         <Button asChild>
           <Link to="/login" state={{ next: `/help?${query}` }}>
@@ -165,6 +165,11 @@ export function HelpTicketPage() {
       <p className="text-muted">{ticket.reference}</p>
       {ticket.bookingId && (
         <Link to={`/bookings/${ticket.bookingId}`} className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
+          {t("topicBooking")}
+        </Link>
+      )}
+      {ticket.carBookingId && ticket.side === "PASSENGER" && (
+        <Link to={`/car-bookings/${ticket.carBookingId}`} className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
           {t("topicBooking")}
         </Link>
       )}

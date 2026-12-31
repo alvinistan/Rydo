@@ -7589,6 +7589,222 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'The camera cannot be used. Allow it in the settings of the phone, or mark the passenger by name.'**
   String get rideCamera;
+
+  /// No description provided for @rideTrackShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the car'**
+  String get rideTrackShow;
+
+  /// No description provided for @rideTrackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your car is on the way'**
+  String get rideTrackTitle;
+
+  /// No description provided for @rideTrackWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'The trip has not started yet. The car appears here when the owner starts it.'**
+  String get rideTrackWaiting;
+
+  /// No description provided for @rideTrackNoPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'The trip has started. We are waiting for the location of the car.'**
+  String get rideTrackNoPlace;
+
+  /// No description provided for @rideTrackLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'About {km} km left'**
+  String rideTrackLeft(String km);
+
+  /// No description provided for @rideTrackOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'You can see the car only while this trip is running. The time is an estimate, and the line is not the exact road.'**
+  String get rideTrackOnly;
+
+  /// No description provided for @rideShareHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Anybody with the link sees the car, its route and your first name until the trip ends. They do not see your phone or payment.'**
+  String get rideShareHelp;
+
+  /// No description provided for @rideFollowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is on the way to {place}'**
+  String rideFollowTitle(String name, String place);
+
+  /// No description provided for @rideFollowOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This page closes when the trip ends or when the link is stopped. The time is an estimate, and the line is not the exact road.'**
+  String get rideFollowOnly;
+
+  /// No description provided for @rideNextStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Next stop'**
+  String get rideNextStop;
+
+  /// No description provided for @rideKmLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance left'**
+  String get rideKmLeft;
+
+  /// No description provided for @rideKm.
+  ///
+  /// In en, this message translates to:
+  /// **'About {km} km'**
+  String rideKm(String km);
+
+  /// No description provided for @rideArrives.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrives about'**
+  String get rideArrives;
+
+  /// No description provided for @rideOnlyDuring.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place is shared only from start to finish of this trip.'**
+  String get rideOnlyDuring;
+
+  /// No description provided for @rideSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Passengers can see you'**
+  String get rideSeen;
+
+  /// No description provided for @rideUnseen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your passengers cannot see the car yet. The Android app sends your place during the trip.'**
+  String get rideUnseen;
+
+  /// No description provided for @rideGpsWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your passengers see where the car is.'**
+  String get rideGpsWhy;
+
+  /// No description provided for @rideGpsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Your passengers cannot see the car.'**
+  String get rideGpsOff;
+
+  /// No description provided for @safeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety'**
+  String get safeTitle;
+
+  /// No description provided for @safeContactHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This person gets a text message with a link to your trip when you press the emergency button.'**
+  String get safeContactHelp;
+
+  /// No description provided for @safeContactNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody yet. Add somebody you trust.'**
+  String get safeContactNone;
+
+  /// No description provided for @safeContactSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get safeContactSaved;
+
+  /// No description provided for @safeReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report or block'**
+  String get safeReport;
+
+  /// No description provided for @safeUnsafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsafe driving'**
+  String get safeUnsafe;
+
+  /// No description provided for @safeRude.
+  ///
+  /// In en, this message translates to:
+  /// **'Rude or threatening'**
+  String get safeRude;
+
+  /// No description provided for @safeCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Different car or driver'**
+  String get safeCar;
+
+  /// No description provided for @safeMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked for more money'**
+  String get safeMoney;
+
+  /// No description provided for @safeBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block this person. You will not see each other’s trips.'**
+  String get safeBlock;
+
+  /// No description provided for @safeBlockPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats that are paid stay booked.'**
+  String get safeBlockPaid;
+
+  /// No description provided for @safeSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'This person does not see who reported them.'**
+  String get safeSecret;
+
+  /// No description provided for @safeSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get safeSend;
+
+  /// No description provided for @safeOnlyBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Only block'**
+  String get safeOnlyBlock;
+
+  /// No description provided for @safeBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'People you blocked'**
+  String get safeBlocked;
+
+  /// No description provided for @safeAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow again'**
+  String get safeAllow;
+
+  /// No description provided for @safeTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Your report goes to our team.'**
+  String get safeTeam;
+
+  /// No description provided for @safeShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share my trip'**
+  String get safeShare;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

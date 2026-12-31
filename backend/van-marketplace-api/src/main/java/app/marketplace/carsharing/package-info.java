@@ -14,7 +14,8 @@
     "routes",
     "payments",
     "pricing",
-    "refunds"
+    "refunds",
+    "tracking"
 })
 package app.marketplace.carsharing;
 

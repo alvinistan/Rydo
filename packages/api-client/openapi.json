@@ -450,6 +450,19 @@
         "required" : [ "bankName", "company", "id", "lastDigits", "sentAt", "status" ],
         "type" : "object"
       },
+      "BlockedPerson" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ],
+        "type" : "object"
+      },
       "Boarding" : {
         "properties" : {
           "open" : {
@@ -1870,6 +1883,85 @@
           }
         },
         "required" : [ "code" ],
+        "type" : "object"
+      },
+      "CarTracking" : {
+        "properties" : {
+          "car" : {
+            "type" : "string"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "driver" : {
+            "description" : "The owner, with a short name",
+            "type" : "string"
+          },
+          "dropoff" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "now" : {
+            "$ref" : "#/components/schemas/CarTrackingNow"
+          },
+          "registrationNumber" : {
+            "type" : "string"
+          },
+          "stops" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TrackingStop"
+            },
+            "type" : "array"
+          },
+          "ticket" : {
+            "description" : "Send this as the first message to /api/v1/live. Valid for one minute",
+            "type" : "string"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "traveller" : {
+            "description" : "The first name of the passenger who shared the trip. Only with a link",
+            "type" : "string"
+          }
+        },
+        "required" : [ "car", "departsAt", "driver", "dropoff", "from", "now", "registrationNumber", "stops", "ticket", "to" ],
+        "type" : "object"
+      },
+      "CarTrackingNow" : {
+        "description" : "What changes on the road. The live connection sends the same",
+        "properties" : {
+          "arrivesAt" : {
+            "description" : "At the drop-off, by the timetable and how late the car is",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "kmLeft" : {
+            "description" : "To the drop-off, about",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lateMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "nextStop" : {
+            "$ref" : "#/components/schemas/PlaceName",
+            "description" : "Empty after the last one"
+          },
+          "position" : {
+            "$ref" : "#/components/schemas/TrackingPosition",
+            "description" : "Only on the road, after the first point of the owner's phone"
+          },
+          "state" : {
+            "enum" : [ "WAITING", "ON_THE_ROAD", "ENDED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "state" ],
         "type" : "object"
       },
       "CarTrip" : {
@@ -3384,6 +3476,14 @@
         "required" : [ "acknowledged", "arrivesAt", "bookedSeats", "company", "departsAt", "from", "id", "reference", "seats", "startsFrom", "status", "stops", "to", "vehicle" ],
         "type" : "object"
       },
+      "EmergencyContact" : {
+        "properties" : {
+          "phone" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "EmergencyContactInput" : {
         "properties" : {
           "phone" : {
@@ -3398,6 +3498,15 @@
       "EmergencyInput" : {
         "properties" : {
           "bookingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "carBookingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "carTripId" : {
+            "description" : "From the owner of a shared car",
             "format" : "uuid",
             "type" : "string"
           },
@@ -3422,6 +3531,22 @@
         "required" : [ "expectedOn", "trip" ],
         "type" : "object"
       },
+      "HelpAbout" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "reports" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "name", "reports" ],
+        "type" : "object"
+      },
       "HelpAnswerInput" : {
         "properties" : {
           "text" : {
@@ -3439,12 +3564,19 @@
       "HelpCase" : {
         "description" : "A ticket as the team sees it",
         "properties" : {
+          "about" : {
+            "$ref" : "#/components/schemas/HelpAbout"
+          },
           "bookingReference" : {
             "type" : "string"
           },
+          "carSharing" : {
+            "description" : "A shared car, not a van",
+            "type" : "boolean"
+          },
           "complaint" : {
             "$ref" : "#/components/schemas/Complaint",
-            "description" : "Only for a booking"
+            "description" : "Only for a booking of a van"
           },
           "createdAt" : {
             "format" : "date-time",
@@ -3482,11 +3614,14 @@
             "$ref" : "#/components/schemas/HelpTrip"
           }
         },
-        "required" : [ "createdAt", "id", "messages", "reference", "side", "status", "topic" ],
+        "required" : [ "carSharing", "createdAt", "id", "messages", "reference", "side", "status", "topic" ],
         "type" : "object"
       },
       "HelpCaseRow" : {
         "properties" : {
+          "carSharing" : {
+            "type" : "boolean"
+          },
           "createdAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -3518,13 +3653,17 @@
             "type" : "string"
           }
         },
-        "required" : [ "createdAt", "id", "reference", "side", "status", "topic", "updatedAt" ],
+        "required" : [ "carSharing", "createdAt", "id", "reference", "side", "status", "topic", "updatedAt" ],
         "type" : "object"
       },
       "HelpInput" : {
-        "description" : "From a passenger with or without a booking, or from the driver of a trip",
+        "description" : "From a passenger with or without a booking, or from the driver of a trip, or about the other person of a booking of a shared car",
         "properties" : {
           "bookingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "carBookingId" : {
             "format" : "uuid",
             "type" : "string"
           },
@@ -3604,7 +3743,7 @@
         "type" : "string"
       },
       "HelpSide" : {
-        "enum" : [ "PASSENGER", "DRIVER" ],
+        "enum" : [ "PASSENGER", "DRIVER", "CAR_OWNER" ],
         "type" : "string"
       },
       "HelpStatus" : {
@@ -3615,6 +3754,14 @@
       "HelpTicket" : {
         "properties" : {
           "bookingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "carBookingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "carTripId" : {
             "format" : "uuid",
             "type" : "string"
           },
@@ -3653,10 +3800,11 @@
         "type" : "object"
       },
       "HelpTopic" : {
-        "enum" : [ "EMERGENCY", "BOOKING", "PAYMENT", "DRIVER_OR_VAN", "LOST_ITEM", "OTHER", "BREAKDOWN", "LATE", "ROAD_CLOSED", "CANNOT_DRIVE" ],
+        "enum" : [ "EMERGENCY", "BOOKING", "PAYMENT", "DRIVER_OR_VAN", "LOST_ITEM", "OTHER", "BREAKDOWN", "LATE", "ROAD_CLOSED", "CANNOT_DRIVE", "UNSAFE_DRIVING", "RUDE", "DIFFERENT_CAR", "MORE_MONEY" ],
         "type" : "string"
       },
       "HelpTrip" : {
+        "description" : "The company of a shared car is its owner",
         "properties" : {
           "company" : {
             "type" : "string"
@@ -3695,7 +3843,7 @@
         "type" : "object"
       },
       "HelpVanPlace" : {
-        "description" : "Where the van was last. Each look is written to the audit log",
+        "description" : "Where the van or shared car was last. Each look is written to the audit log",
         "properties" : {
           "at" : {
             "format" : "date-time",
@@ -8583,7 +8731,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Where the van was last, only in an open emergency. Each look is written to the audit log",
+        "summary" : "Where the van or shared car was last, only in an open emergency. Each look is written to the audit log",
         "tags" : [ "Help" ]
       }
     },
@@ -10609,6 +10757,49 @@
         "tags" : [ "Tracking" ]
       }
     },
+    "/api/v1/car-sharing/blocks" : {
+      "get" : {
+        "operationId" : "listBlockedPeople",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/BlockedPerson"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "People I do not want to travel with",
+        "tags" : [ "Car Sharing safety" ]
+      }
+    },
+    "/api/v1/car-sharing/blocks/{personId}" : {
+      "delete" : {
+        "operationId" : "unblockPerson",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "personId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Allow trips together again",
+        "tags" : [ "Car Sharing safety" ]
+      }
+    },
     "/api/v1/car-sharing/bookings" : {
       "get" : {
         "operationId" : "listCarBookings",
@@ -10696,6 +10887,27 @@
         "tags" : [ "Car Sharing, bookings" ]
       }
     },
+    "/api/v1/car-sharing/bookings/{id}/block" : {
+      "post" : {
+        "operationId" : "blockCarTraveller",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Block the other person of a booking. The two do not see trips of each other, and the person is not told",
+        "tags" : [ "Car Sharing safety" ]
+      }
+    },
     "/api/v1/car-sharing/bookings/{id}/cancel" : {
       "post" : {
         "operationId" : "cancelCarBooking",
@@ -10764,6 +10976,107 @@
         "tags" : [ "Refunds" ]
       }
     },
+    "/api/v1/car-sharing/bookings/{id}/share" : {
+      "delete" : {
+        "operationId" : "stopCarTripShare",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Stop the link at once",
+        "tags" : [ "Car Sharing, tracking" ]
+      },
+      "get" : {
+        "operationId" : "getCarTripShare",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TripShare"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The link for family and friends, if there is one",
+        "tags" : [ "Car Sharing, tracking" ]
+      },
+      "post" : {
+        "operationId" : "startCarTripShare",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TripShare"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Make a link with which anybody can follow the car until the trip ends",
+        "tags" : [ "Car Sharing, tracking" ]
+      }
+    },
+    "/api/v1/car-sharing/bookings/{id}/tracking" : {
+      "get" : {
+        "operationId" : "getCarTracking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarTracking"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Where the car of an own booking is",
+        "tags" : [ "Car Sharing, tracking" ]
+      }
+    },
     "/api/v1/car-sharing/cars/{vehicleId}/submit" : {
       "post" : {
         "operationId" : "submitSharedCar",
@@ -10793,6 +11106,23 @@
       }
     },
     "/api/v1/car-sharing/emergency-contact" : {
+      "get" : {
+        "operationId" : "getMyEmergencyContact",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EmergencyContact"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Whom we tell in an emergency. Other travellers never see it",
+        "tags" : [ "Car Sharing safety" ]
+      },
       "put" : {
         "operationId" : "saveMyEmergencyContact",
         "requestBody" : {
@@ -11750,6 +12080,44 @@
         "tags" : [ "Car Sharing, trips" ]
       }
     },
+    "/api/v1/car-sharing/owner/trips/{id}/location" : {
+      "post" : {
+        "operationId" : "sendCarLocation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LocationInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LocationAnswer"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Where the car is. Only from its owner, and only while the trip is on the road",
+        "tags" : [ "Car Sharing, tracking" ]
+      }
+    },
     "/api/v1/car-sharing/owner/trips/{id}/passengers" : {
       "get" : {
         "operationId" : "listCarTripPassengers",
@@ -11954,6 +12322,34 @@
         "tags" : [ "Car Sharing, bookings" ]
       }
     },
+    "/api/v1/car-sharing/owner/trips/{id}/tracking" : {
+      "get" : {
+        "operationId" : "getMyCarTracking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarTracking"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What the passengers of my trip see, up to the last stop",
+        "tags" : [ "Car Sharing, tracking" ]
+      }
+    },
     "/api/v1/car-sharing/owner/trips/{id}/unpublish" : {
       "post" : {
         "operationId" : "unpublishCarTrip",
@@ -11980,6 +12376,35 @@
         },
         "summary" : "Take a trip that nobody has asked for off sale, to change it",
         "tags" : [ "Car Sharing, trips" ]
+      }
+    },
+    "/api/v1/car-sharing/shared-trip" : {
+      "post" : {
+        "operationId" : "getSharedCarTrip",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SharedTripInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarTracking"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Follow a car with a link, without a login. Says only the first name of the passenger",
+        "tags" : [ "Car Sharing, tracking" ]
       }
     },
     "/api/v1/car-sharing/status" : {
@@ -12890,7 +13315,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "What the person asked, the newest first",
+        "summary" : "What the person asked, the newest first. The passenger app also shows what a car owner wrote",
         "tags" : [ "Help" ]
       },
       "post" : {

@@ -4219,4 +4219,127 @@ class TextsEn extends Texts {
   @override
   String get rideCamera =>
       'The camera cannot be used. Allow it in the settings of the phone, or mark the passenger by name.';
+
+  @override
+  String get rideTrackShow => 'Follow the car';
+
+  @override
+  String get rideTrackTitle => 'Your car is on the way';
+
+  @override
+  String get rideTrackWaiting =>
+      'The trip has not started yet. The car appears here when the owner starts it.';
+
+  @override
+  String get rideTrackNoPlace =>
+      'The trip has started. We are waiting for the location of the car.';
+
+  @override
+  String rideTrackLeft(String km) {
+    return 'About $km km left';
+  }
+
+  @override
+  String get rideTrackOnly =>
+      'You can see the car only while this trip is running. The time is an estimate, and the line is not the exact road.';
+
+  @override
+  String get rideShareHelp =>
+      'Anybody with the link sees the car, its route and your first name until the trip ends. They do not see your phone or payment.';
+
+  @override
+  String rideFollowTitle(String name, String place) {
+    return '$name is on the way to $place';
+  }
+
+  @override
+  String get rideFollowOnly =>
+      'This page closes when the trip ends or when the link is stopped. The time is an estimate, and the line is not the exact road.';
+
+  @override
+  String get rideNextStop => 'Next stop';
+
+  @override
+  String get rideKmLeft => 'Distance left';
+
+  @override
+  String rideKm(String km) {
+    return 'About $km km';
+  }
+
+  @override
+  String get rideArrives => 'Arrives about';
+
+  @override
+  String get rideOnlyDuring =>
+      'Your place is shared only from start to finish of this trip.';
+
+  @override
+  String get rideSeen => 'Passengers can see you';
+
+  @override
+  String get rideUnseen =>
+      'Your passengers cannot see the car yet. The Android app sends your place during the trip.';
+
+  @override
+  String get rideGpsWhy => 'Your passengers see where the car is.';
+
+  @override
+  String get rideGpsOff => 'Your passengers cannot see the car.';
+
+  @override
+  String get safeTitle => 'Safety';
+
+  @override
+  String get safeContactHelp =>
+      'This person gets a text message with a link to your trip when you press the emergency button.';
+
+  @override
+  String get safeContactNone => 'Nobody yet. Add somebody you trust.';
+
+  @override
+  String get safeContactSaved => 'Saved';
+
+  @override
+  String get safeReport => 'Report or block';
+
+  @override
+  String get safeUnsafe => 'Unsafe driving';
+
+  @override
+  String get safeRude => 'Rude or threatening';
+
+  @override
+  String get safeCar => 'Different car or driver';
+
+  @override
+  String get safeMoney => 'Asked for more money';
+
+  @override
+  String get safeBlock =>
+      'Block this person. You will not see each other’s trips.';
+
+  @override
+  String get safeBlockPaid => 'Seats that are paid stay booked.';
+
+  @override
+  String get safeSecret => 'This person does not see who reported them.';
+
+  @override
+  String get safeSend => 'Send report';
+
+  @override
+  String get safeOnlyBlock => 'Only block';
+
+  @override
+  String get safeBlocked => 'People you blocked';
+
+  @override
+  String get safeAllow => 'Allow again';
+
+  @override
+  String get safeTeam => 'Your report goes to our team.';
+
+  @override
+  String get safeShare => 'Share my trip';
 }

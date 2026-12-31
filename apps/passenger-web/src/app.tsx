@@ -27,7 +27,9 @@ import { MakeOfferPage } from "./rides/make-offer-page";
 import { PayoutPage, PayoutsPage } from "./rides/payout-pages";
 import { PriceOfferPage } from "./rides/price-offer-page";
 import { PriceOffersPage } from "./rides/price-offers-page";
+import { FollowCarPage, TrackCarPage } from "./rides/car-track-pages";
 import { CarsPage } from "./rides/cars-page";
+import { ReportPage, SafetyPage } from "./rides/safety-pages";
 import { MyRidesPage } from "./rides/my-rides-page";
 import { NewRidePage } from "./rides/ride-form";
 import { RidePage } from "./rides/ride-page";
@@ -99,6 +101,7 @@ export const passengerApp: WebApp = {
     { path: "/help/new", element: own(<AskHelpPage />) },
     { path: "/help/:id", element: own(<HelpTicketPage />) },
     { path: "/follow", element: <FollowPage /> },
+    { path: "/follow-car", element: <FollowCarPage /> },
     { path: "/bookings/:id", element: own(<BookingPage />) },
     { path: "/my-trips", element: own(<MyTripsPage />) },
     { path: "/cars", element: <CarsPage /> },
@@ -111,6 +114,9 @@ export const passengerApp: WebApp = {
     { path: "/share-your-car/offers/:id", element: own(<PriceOfferPage key="owner" side="owner" />) },
     { path: "/car-bookings/:id/pay", element: own(<CarPayPage />) },
     { path: "/car-bookings/:id", element: own(<CarBookingPage />) },
+    { path: "/car-bookings/:id/track", element: own(<TrackCarPage />) },
+    { path: "/car-bookings/:id/safety", element: own(<SafetyPage key="passenger" side="passenger" />) },
+    { path: "/car-bookings/:id/report", element: own(<ReportPage key="passenger" side="passenger" />) },
     { path: "/car-bookings/:id/cancel", element: own(<CarCancelPage />) },
     { path: "/share-your-car/earnings", element: own(<EarningsPage />) },
     { path: "/share-your-car/payouts", element: own(<PayoutsPage />) },
@@ -119,6 +125,8 @@ export const passengerApp: WebApp = {
     { path: "/share-your-car/trips", element: own(<MyRidesPage />) },
     { path: "/share-your-car/trips/new", element: own(<NewRidePage />) },
     { path: "/share-your-car/trips/:id", element: own(<RidePage />) },
+    { path: "/share-your-car/trips/:id/safety", element: own(<SafetyPage key="owner" side="owner" />) },
+    { path: "/share-your-car/trips/:trip/report/:id", element: own(<ReportPage key="owner" side="owner" />) },
     { path: "/share-your-car/weekly/:id", element: own(<WeeklyPage />) },
     { path: "/share-your-car", element: <SharePage /> },
     { path: "/share-your-car/about", element: own(<AboutPage />) },

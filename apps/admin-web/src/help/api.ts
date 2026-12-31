@@ -19,6 +19,10 @@ export const topics = {
   LATE: "topicLate",
   ROAD_CLOSED: "topicRoad",
   CANNOT_DRIVE: "topicCannotDrive",
+  UNSAFE_DRIVING: "safeUnsafe",
+  RUDE: "safeRude",
+  DIFFERENT_CAR: "safeCar",
+  MORE_MONEY: "safeMoney",
 } as const satisfies Record<HelpCase["topic"], MessageKey>;
 
 export const states = {
@@ -44,6 +48,9 @@ export const errors = {
   COMPLAINT_REFUND_RUNNING: "caseRunning",
   COMPLAINT_NOTHING_LEFT: "caseNothingLeft",
 } as const;
+
+/** Who wrote it. */
+export const sides = { PASSENGER: "casePassenger", DRIVER: "caseDriver", CAR_OWNER: "caseOwner" } as const satisfies Record<HelpCase["side"], MessageKey>;
 
 /** Often, because nobody rings when an emergency arrives. */
 const NEW_EVERY = 10_000;

@@ -524,6 +524,13 @@ class CarBookedScreen extends StatelessWidget {
             Note(texts.rideCancelTerms('${booking.freeCancellationHours}', '${booking.lateRefundPercent}')),
           ],
         ),
+        if (booking.status == CarBookingStatus.confirmed)
+          OutlinedButton.icon(
+            onPressed: () => context.push('/car-bookings/${booking.id}/track'),
+            icon: const Icon(Icons.location_on_outlined),
+            label: Text(texts.rideTrackShow, textAlign: TextAlign.center),
+          ),
+        OutlinedButton(onPressed: () => context.push('/car-bookings/${booking.id}/safety'), child: Text(texts.safeTitle)),
         Refunds(booking.id, car: true),
         if (booking.cancellation != null)
           TextButton(

@@ -45,7 +45,8 @@ export function LiveTrip({ trip }: { trip: Tracking }) {
   );
 }
 
-function Age({ at }: { at: string }) {
+/** How old the last known place is. */
+export function Age({ at }: { at: string }) {
   const { t } = useTranslation();
   const [now, setNow] = useState(Date.now);
   useEffect(() => {

@@ -594,5 +594,13 @@
   "caseDecided": "{amount} பயணிக்குத் திரும்பச் செல்கிறது. {payer}.",
   "caseByCompany": "நிறுவனம் செலுத்துகிறது",
   "caseByPlatform": "தளம் செலுத்துகிறது",
-  "errorComplaintMuch": "இது திரும்பச் செலுத்தக்கூடியதை விட அதிகம்."
+  "errorComplaintMuch": "இது திரும்பச் செலுத்தக்கூடியதை விட அதிகம்.",
+  "caseShared": "பகிர்வு கார்",
+  "caseOwner": "கார் உரிமையாளர்",
+  "caseCallOwner": "உரிமையாளரை அழை",
+  "caseAbout": "யாரைப் பற்றிய புகார்",
+  "caseCallAbout": "இவரை அழை",
+  "caseReports": "இவரைப் பற்றிய புகார்கள்",
+  "caseCarPlace": "கார் இருக்கும் இடத்தைக் காட்டு",
+  "caseCarPlaceNone": "கார் இடத்தை அனுப்பவில்லை."
 }

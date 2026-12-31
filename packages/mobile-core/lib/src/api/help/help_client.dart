@@ -199,7 +199,7 @@ class HelpClient {
     return models.HelpCase.fromJson(response.data as Map<String, Object?>);
   }
 
-  /// Where the van was last, only in an open emergency. Each look is written to the audit log
+  /// Where the van or shared car was last, only in an open emergency. Each look is written to the audit log
   Future<models.HelpVanPlace> seeVanPlace({
     Map<String, Object?> extra = const {
       "openapi.servers": [
@@ -228,7 +228,7 @@ class HelpClient {
     return models.HelpVanPlace.fromJson(response.data as Map<String, Object?>);
   }
 
-  /// What the person asked, the newest first
+  /// What the person asked, the newest first. The passenger app also shows what a car owner wrote
   Future<List<models.HelpTicket>> listHelp({
     Map<String, Object?> extra = const {
       "openapi.servers": [

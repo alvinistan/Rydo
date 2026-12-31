@@ -4186,4 +4186,127 @@ class TextsSi extends Texts {
   @override
   String get rideCamera =>
       'කැමරාව භාවිත කළ නොහැක. දුරකථනයේ සැකසුම් තුළ එයට අවසර දෙන්න, නැතහොත් මගියා නමින් සලකුණු කරන්න.';
+
+  @override
+  String get rideTrackShow => 'මෝටර් රථය බලන්න';
+
+  @override
+  String get rideTrackTitle => 'ඔබේ මෝටර් රථය එමින් සිටී';
+
+  @override
+  String get rideTrackWaiting =>
+      'ගමන තවම ආරම්භ වී නැත. හිමිකරු ආරම්භ කළ විට මෝටර් රථය මෙහි පෙනේ.';
+
+  @override
+  String get rideTrackNoPlace =>
+      'ගමන ආරම්භ වී ඇත. මෝටර් රථයේ ස්ථානය එනතුරු බලා සිටිමු.';
+
+  @override
+  String rideTrackLeft(String km) {
+    return 'තව කි.මී. $kmක් පමණ';
+  }
+
+  @override
+  String get rideTrackOnly =>
+      'මෝටර් රථය පෙනෙන්නේ මෙම ගමන සිදුවන අතරතුර පමණි. වේලාව ඇස්තමේන්තුවකි, රේඛාව නියම මාර්ගය නොවේ.';
+
+  @override
+  String get rideShareHelp =>
+      'සබැඳිය ඇති ඕනෑම කෙනෙකුට ගමන අවසන් වන තුරු මෝටර් රථය, මාර්ගය සහ ඔබේ මුල් නම පෙනේ. ඔබේ දුරකථනය හෝ ගෙවීම නොපෙනේ.';
+
+  @override
+  String rideFollowTitle(String name, String place) {
+    return '$name $place වෙත ගමන් කරමින් සිටී';
+  }
+
+  @override
+  String get rideFollowOnly =>
+      'ගමන අවසන් වූ විට හෝ සබැඳිය නැවැත්වූ විට මෙම පිටුව වැසේ. වේලාව ඇස්තමේන්තුවකි, රේඛාව නියම මාර්ගය නොවේ.';
+
+  @override
+  String get rideNextStop => 'ඊළඟ නැවතුම';
+
+  @override
+  String get rideKmLeft => 'ඉතිරි දුර';
+
+  @override
+  String rideKm(String km) {
+    return 'කි.මී. $kmක් පමණ';
+  }
+
+  @override
+  String get rideArrives => 'ළඟා වන වේලාව, ආසන්නව';
+
+  @override
+  String get rideOnlyDuring =>
+      'ඔබේ ස්ථානය බෙදාගන්නේ මෙම ගමනේ ආරම්භයේ සිට අවසානය දක්වා පමණි.';
+
+  @override
+  String get rideSeen => 'මගීන්ට ඔබව පෙනේ';
+
+  @override
+  String get rideUnseen =>
+      'ඔබේ මගීන්ට තවම මෝටර් රථය නොපෙනේ. ගමන අතරතුර Android යෙදුම ඔබේ ස්ථානය යවයි.';
+
+  @override
+  String get rideGpsWhy => 'මෝටර් රථය කොහේදැයි ඔබේ මගීන්ට පෙනේ.';
+
+  @override
+  String get rideGpsOff => 'ඔබේ මගීන්ට මෝටර් රථය නොපෙනේ.';
+
+  @override
+  String get safeTitle => 'ආරක්ෂාව';
+
+  @override
+  String get safeContactHelp =>
+      'ඔබ හදිසි බොත්තම එබූ විට, ගමනේ සබැඳිය සමඟ මේ කෙනාට SMS පණිවිඩයක් යයි.';
+
+  @override
+  String get safeContactNone =>
+      'තවම කවුරුත් නැහැ. ඔබ විශ්වාස කරන කෙනෙක් එක් කරන්න.';
+
+  @override
+  String get safeContactSaved => 'සුරැකුවා';
+
+  @override
+  String get safeReport => 'පැමිණිලි හෝ අවහිර කරන්න';
+
+  @override
+  String get safeUnsafe => 'අනාරක්ෂිත රිය පැදවීම';
+
+  @override
+  String get safeRude => 'අශෝභන හෝ තර්ජනාත්මක';
+
+  @override
+  String get safeCar => 'වෙනත් කාර් එකක් හෝ රියදුරෙක්';
+
+  @override
+  String get safeMoney => 'වැඩි මුදලක් ඉල්ලුවා';
+
+  @override
+  String get safeBlock => 'මේ කෙනා අවහිර කරන්න. එකිනෙකාගේ ගමන් නොපෙනේ.';
+
+  @override
+  String get safeBlockPaid => 'ගෙවූ ආසන එලෙසම පවතී.';
+
+  @override
+  String get safeSecret => 'පැමිණිලි කළේ කවුදැයි මේ කෙනාට නොපෙනේ.';
+
+  @override
+  String get safeSend => 'පැමිණිල්ල යවන්න';
+
+  @override
+  String get safeOnlyBlock => 'අවහිර කිරීම පමණයි';
+
+  @override
+  String get safeBlocked => 'ඔබ අවහිර කළ අය';
+
+  @override
+  String get safeAllow => 'නැවත ඉඩ දෙන්න';
+
+  @override
+  String get safeTeam => 'ඔබේ පැමිණිල්ල අපේ කණ්ඩායමට යයි.';
+
+  @override
+  String get safeShare => 'මගේ ගමන බෙදාගන්න';
 }

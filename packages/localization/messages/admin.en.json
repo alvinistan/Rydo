@@ -594,5 +594,13 @@
   "caseDecided": "{amount} goes back to the passenger. {payer}.",
   "caseByCompany": "The company pays",
   "caseByPlatform": "The platform pays",
-  "errorComplaintMuch": "This is more than what can go back."
+  "errorComplaintMuch": "This is more than what can go back.",
+  "caseShared": "Shared car",
+  "caseOwner": "Car owner",
+  "caseCallOwner": "Call the owner",
+  "caseAbout": "Report about",
+  "caseCallAbout": "Call this person",
+  "caseReports": "Reports about this person",
+  "caseCarPlace": "Show where the car is",
+  "caseCarPlaceNone": "The car has not sent a place."
 }

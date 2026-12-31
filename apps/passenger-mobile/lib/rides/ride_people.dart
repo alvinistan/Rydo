@@ -105,6 +105,10 @@ class _RidePeopleState extends ConsumerState<RidePeople> with Saving {
           CarTripPassengerPresence.travelled => _state(texts.rideTravelled, AppColors.muted),
           CarTripPassengerPresence.absent => _state(texts.boardMissed, AppColors.danger),
         },
+        TextButton(
+          onPressed: () => context.push('/share/report/${person.bookingId}'),
+          child: Text(texts.safeReport, semanticsLabel: '${texts.safeReport}, ${person.fullName}', textAlign: TextAlign.center),
+        ),
       ],
     );
   }
@@ -123,7 +127,7 @@ class _RidePeopleState extends ConsumerState<RidePeople> with Saving {
           if (early) Text(texts.goStartFrom(Format.of(context).dayTime(ride.startsFrom))),
           if (!early)
             FilledButton(
-              onPressed: busy ? null : () => _sure(texts.rideStartSure, () => _trips.startCarTrip(id: ride.id)),
+              onPressed: busy ? null : _start,
               child: Text(texts.goStart, textAlign: TextAlign.center),
             ),
         ],
@@ -160,6 +164,15 @@ class _RidePeopleState extends ConsumerState<RidePeople> with Saving {
         ),
       ],
     );
+  }
+
+  /// Asks about the location first, where that has not happened yet.
+  Future<void> _start() async {
+    if (await ref.read(gpsProvider).allowed()) {
+      if (mounted) await _sure(Texts.of(context).rideStartSure, () => _trips.startCarTrip(id: widget.ride.id));
+    } else if (mounted) {
+      await context.push('/share/trips/${widget.ride.id}/start');
+    }
   }
 
   Future<void> _sure(String question, Future<Object?> Function() step) async {

@@ -41,7 +41,7 @@ class HelpController {
     }
 
     @GetMapping("/help")
-    @Operation(operationId = "listHelp", summary = "What the person asked, the newest first")
+    @Operation(operationId = "listHelp", summary = "What the person asked, the newest first. The passenger app also shows what a car owner wrote")
     List<Ticket> mine(@RequestParam Side side) {
         return help.mine(side);
     }
@@ -56,7 +56,7 @@ class HelpController {
     @PostMapping("/help/emergency")
     @Operation(operationId = "reportEmergency", summary = "Alert the team. Pressed again, it is the same emergency")
     Ticket emergency(@Valid @RequestBody EmergencyInput input) {
-        return help.emergency(input.bookingId(), input.tripId());
+        return help.emergency(input);
     }
 
     @GetMapping("/help/{id}")
@@ -114,7 +114,7 @@ class HelpController {
     }
 
     @PostMapping("/admin/help/{id}/van-place")
-    @Operation(operationId = "seeVanPlace", summary = "Where the van was last, only in an open emergency. Each look is written to the audit log")
+    @Operation(operationId = "seeVanPlace", summary = "Where the van or shared car was last, only in an open emergency. Each look is written to the audit log")
     VanPlace place(@PathVariable UUID id) {
         return help.vanPlace(id);
     }
