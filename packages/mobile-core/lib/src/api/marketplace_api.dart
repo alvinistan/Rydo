@@ -22,6 +22,7 @@ import 'exports.dart'
         DriversClient,
         ExtraChargesClient,
         FullVanHireClient,
+        HelpClient,
         LoginClient,
         MoneyAdminClient,
         MovingPassengersClient,
@@ -91,6 +92,7 @@ final class MarketplaceApi {
   late final clients.FullVanHireClient fullVanHire = clients.FullVanHireClient(
     _client,
   );
+  late final clients.HelpClient help = clients.HelpClient(_client);
   late final clients.LoginClient login = clients.LoginClient(_client);
   late final clients.MoneyAdminClient moneyAdmin = clients.MoneyAdminClient(
     _client,

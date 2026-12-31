@@ -621,6 +621,17 @@ public class Bookings {
                 .query(Ride.class).list().stream().collect(Collectors.toMap(Ride::bookingId, ride -> ride));
     }
 
+    /** Refuses the booking of somebody else. */
+    @Transactional(readOnly = true)
+    public UUID tripOfOwn(UUID bookingId) {
+        return find(bookingId, "").filter(row -> row.passengerId().equals(CurrentUser.id())).map(Row::tripId).orElseThrow(Bookings::notFound);
+    }
+
+    @Transactional(readOnly = true)
+    public String referenceOf(UUID bookingId) {
+        return find(bookingId, "").map(Row::reference).orElseThrow(Bookings::notFound);
+    }
+
     /** True if the booking belongs to the person who is logged in. */
     @Transactional(readOnly = true)
     public boolean isOwn(UUID bookingId) {

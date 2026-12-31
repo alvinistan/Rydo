@@ -9,6 +9,8 @@ class AdminDashboard {
     required this.carOwners,
     required this.companies,
     required this.drivers,
+    required this.emergencies,
+    required this.help,
     required this.sharedCars,
     required this.vehicles,
     this.additionalProperties = const {},
@@ -25,6 +27,10 @@ class AdminDashboard {
       json["companies"] as Map<String, Object?>,
     ),
     drivers: WaitingChecks.fromJson(json["drivers"] as Map<String, Object?>),
+    emergencies: WaitingChecks.fromJson(
+      json["emergencies"] as Map<String, Object?>,
+    ),
+    help: WaitingChecks.fromJson(json["help"] as Map<String, Object?>),
     sharedCars: WaitingChecks.fromJson(
       json["sharedCars"] as Map<String, Object?>,
     ),
@@ -43,6 +49,10 @@ class AdminDashboard {
 
   final WaitingChecks drivers;
 
+  final WaitingChecks emergencies;
+
+  final WaitingChecks help;
+
   final WaitingChecks sharedCars;
 
   final WaitingChecks vehicles;
@@ -52,6 +62,8 @@ class AdminDashboard {
     "carOwners",
     "companies",
     "drivers",
+    "emergencies",
+    "help",
     "sharedCars",
     "vehicles",
   };
@@ -65,6 +77,8 @@ class AdminDashboard {
     "carOwners": this.carOwners.toJson(),
     "companies": this.companies.toJson(),
     "drivers": this.drivers.toJson(),
+    "emergencies": this.emergencies.toJson(),
+    "help": this.help.toJson(),
     "sharedCars": this.sharedCars.toJson(),
     "vehicles": this.vehicles.toJson(),
   };

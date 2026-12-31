@@ -11,6 +11,7 @@
     "payments",
     "refunds",
     "settlements",
+    "support",
     "carsharing"
 })
 package app.marketplace.notifications;

@@ -132,6 +132,11 @@ class _TripState extends ConsumerState<_Trip> {
           ),
         ),
         CashCard(trip.id),
+        OutlinedButton.icon(
+          onPressed: () => context.push('/trips/${trip.id}/help'),
+          icon: const Icon(Icons.warning_amber),
+          label: Text(texts.helpGet),
+        ),
       ],
     );
   }

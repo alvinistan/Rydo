@@ -1277,27 +1277,39 @@ CREATE TABLE support_tickets (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   reference text NOT NULL UNIQUE,
   opened_by uuid NOT NULL REFERENCES users,
+  side text NOT NULL CHECK (side IN ('PASSENGER','DRIVER')),
+  topic text NOT NULL CHECK (topic IN ('EMERGENCY','BOOKING','PAYMENT','DRIVER_OR_VAN','LOST_ITEM','OTHER','BREAKDOWN','LATE','ROAD_CLOSED','CANNOT_DRIVE')),
   booking_id uuid REFERENCES bookings,
   trip_id uuid REFERENCES trips,
-  kind text NOT NULL CHECK (kind IN ('QUESTION','DISPUTE','TRIP_ISSUE','EMERGENCY')),
-  subject text NOT NULL,
-  status text NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN','IN_PROGRESS','WAITING_USER','RESOLVED','CLOSED')),
-  assigned_to uuid REFERENCES users,
+  -- OPEN waits for the team, ANSWERED for the person.
+  status text NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN','ANSWERED','CLOSED')),
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (booking_id IS NULL OR trip_id IS NOT NULL),
+  CHECK (side = 'PASSENGER' OR (trip_id IS NOT NULL AND booking_id IS NULL)),
+  CHECK (side = 'DRIVER' OR topic NOT IN ('BREAKDOWN','LATE','ROAD_CLOSED','CANNOT_DRIVE'))
 );
 CREATE INDEX support_tickets_queue_idx ON support_tickets (status, created_at);
-COMMENT ON TABLE support_tickets IS 'Customer support, disputes and driver-reported issues.';
+CREATE INDEX support_tickets_person_idx ON support_tickets (opened_by, created_at DESC);
+CREATE INDEX support_tickets_trip_idx ON support_tickets (trip_id);
+-- Somebody who presses the button again and again has one emergency.
+CREATE UNIQUE INDEX support_tickets_one_emergency ON support_tickets (opened_by) WHERE topic = 'EMERGENCY' AND status <> 'CLOSED';
+COMMENT ON TABLE support_tickets IS 'What passengers ask, what drivers report on a trip, and emergencies.';
 
 CREATE TABLE support_messages (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   ticket_id uuid NOT NULL REFERENCES support_tickets,
   author_id uuid NOT NULL REFERENCES users,
-  body text NOT NULL,
+  staff boolean NOT NULL,
+  -- A note that only the team sees.
   internal boolean NOT NULL DEFAULT false,
-  created_at timestamptz NOT NULL DEFAULT now()
+  body text NOT NULL CHECK (length(body) BETWEEN 1 AND 2000),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (staff OR NOT internal)
 );
 CREATE INDEX support_messages_ticket_idx ON support_messages (ticket_id, created_at);
+CREATE TRIGGER append_only BEFORE UPDATE OR DELETE ON support_messages FOR EACH ROW EXECUTE FUNCTION forbid_change();
+CREATE TRIGGER append_only_truncate BEFORE TRUNCATE ON support_messages EXECUTE FUNCTION forbid_change();
 COMMENT ON TABLE support_messages IS 'Conversation on a support ticket. Internal notes are visible to staff only.';
 
 CREATE TABLE notifications (

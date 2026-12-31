@@ -9,6 +9,7 @@ import { DriverPage } from "./checks/driver-page";
 import { ListPage } from "./checks/list-page";
 import { SharedCarPage } from "./checks/shared-car-page";
 import { VehiclePage } from "./checks/vehicle-page";
+import { HelpCasePage, HelpCasesPage } from "./help/pages";
 import { MovePage, MovesPage } from "./moves-page";
 import { MoneyPage } from "./money-page";
 import { DepositsPage } from "./deposits-page";
@@ -29,6 +30,7 @@ export const adminApp: WebApp = {
   gate: <StaffLogin />,
   home: <DashboardPage />,
   navigation: [
+    { to: "/help", label: "adminHelp" },
     { to: "/companies", label: "adminCompanies" },
     { to: "/drivers", label: "adminDrivers" },
     { to: "/vehicles", label: "adminVehicles" },
@@ -47,6 +49,8 @@ export const adminApp: WebApp = {
     { to: "/car-sharing/approvals", label: "adminCarSharingApprovals" },
   ],
   routes: [
+    { path: "/help", element: <HelpCasesPage /> },
+    { path: "/help/:id", element: <HelpCasePage /> },
     { path: "/companies", element: <ListPage kind="companies" /> },
     { path: "/companies/:id", element: <CompanyPage /> },
     { path: "/drivers", element: <ListPage kind="drivers" /> },

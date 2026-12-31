@@ -3,16 +3,18 @@ import type { MessageKey } from "@marketplace/localization";
 import { useDates, Waiting } from "@marketplace/web-core";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { EmergencyBanner } from "../help/pages";
 import { type CheckKind, useDashboard } from "./api";
 
 export const names = {
+  help: "adminHelp",
   companies: "adminCompanies",
   vehicles: "adminVehicles",
   drivers: "adminDrivers",
   "bank-accounts": "adminBankAccounts",
   "car-owners": "adminCarOwners",
   "shared-cars": "adminSharedCars",
-} as const satisfies Record<CheckKind, MessageKey>;
+} as const satisfies Record<CheckKind | "help", MessageKey>;
 
 export function DashboardPage() {
   const { t } = useTranslation();
@@ -20,6 +22,7 @@ export function DashboardPage() {
   const { data, error, refetch } = useDashboard();
   if (!data) return <Waiting error={error} retry={refetch} own={{ FORBIDDEN: "errorAdminOnly" }} />;
   const cards = [
+    ["help", data.help],
     ["vehicles", data.vehicles],
     ["drivers", data.drivers],
     ["companies", data.companies],
@@ -30,6 +33,7 @@ export function DashboardPage() {
   return (
     <div className="flex max-w-5xl flex-col gap-5">
       <h1 className="text-2xl font-bold">{t("adminDashboard")}</h1>
+      <EmergencyBanner />
       <div className="grid gap-4 sm:grid-cols-2">
         {cards.map(([kind, { count, oldest }]) => (
           <Card key={kind} className="flex flex-col gap-1.5 p-5">

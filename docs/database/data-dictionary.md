@@ -1938,25 +1938,28 @@ One review per completed booking.
 
 ### support_tickets
 
-Customer support, disputes and driver-reported issues.
+What passengers ask, what drivers report on a trip, and emergencies.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
 | reference | text | no |  |  |  |
 | opened_by | uuid | no |  | FK users |  |
+| side | text | no |  |  |  |
+| topic | text | no |  |  |  |
 | booking_id | uuid | yes |  | FK bookings |  |
 | trip_id | uuid | yes |  | FK trips |  |
-| kind | text | no |  |  |  |
-| subject | text | no |  |  |  |
 | status | text | no | `'OPEN'::text` |  |  |
-| assigned_to | uuid | yes |  | FK users |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 | updated_at | timestamp with time zone | no | `now()` |  |  |
 
 - Unique: `UNIQUE (reference)`
-- Check: `CHECK ((kind = ANY (ARRAY['QUESTION'::text, 'DISPUTE'::text, 'TRIP_ISSUE'::text, 'EMERGENCY'::text])))`
-- Check: `CHECK ((status = ANY (ARRAY['OPEN'::text, 'IN_PROGRESS'::text, 'WAITING_USER'::text, 'RESOLVED'::text, 'CLOSED'::text])))`
+- Check: `CHECK (((booking_id IS NULL) OR (trip_id IS NOT NULL)))`
+- Check: `CHECK (((side = 'DRIVER'::text) OR (topic <> ALL (ARRAY['BREAKDOWN'::text, 'LATE'::text, 'ROAD_CLOSED'::text, 'CANNOT_DRIVE'::text]))))`
+- Check: `CHECK (((side = 'PASSENGER'::text) OR ((trip_id IS NOT NULL) AND (booking_id IS NULL))))`
+- Check: `CHECK ((side = ANY (ARRAY['PASSENGER'::text, 'DRIVER'::text])))`
+- Check: `CHECK ((status = ANY (ARRAY['OPEN'::text, 'ANSWERED'::text, 'CLOSED'::text])))`
+- Check: `CHECK ((topic = ANY (ARRAY['EMERGENCY'::text, 'BOOKING'::text, 'PAYMENT'::text, 'DRIVER_OR_VAN'::text, 'LOST_ITEM'::text, 'OTHER'::text, 'BREAKDOWN'::text, 'LATE'::text, 'ROAD_CLOSED'::text, 'CANNOT_DRIVE'::text])))`
 
 ### support_messages
 
@@ -1967,9 +1970,13 @@ Conversation on a support ticket. Internal notes are visible to staff only.
 | id | uuid | no | `gen_random_uuid()` | PK |  |
 | ticket_id | uuid | no |  | FK support_tickets |  |
 | author_id | uuid | no |  | FK users |  |
-| body | text | no |  |  |  |
+| staff | boolean | no |  |  |  |
 | internal | boolean | no | `false` |  |  |
+| body | text | no |  |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK (((length(body) >= 1) AND (length(body) <= 2000)))`
+- Check: `CHECK ((staff OR (NOT internal)))`
 
 ## notifications
 
