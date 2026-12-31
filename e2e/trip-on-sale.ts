@@ -1,9 +1,11 @@
 import type { Page } from "@playwright/test";
+import { checkAccessibility } from "./accessible";
 import { query } from "./people";
 import { readyCompany } from "./ready-company";
 
 export const day = (days: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Colombo" }).format(Date.now() + days * 86_400_000);
 export const shot = async (page: Page, name: string) => {
+  await checkAccessibility(page);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: true });
 };
 

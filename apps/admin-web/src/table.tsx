@@ -1,4 +1,4 @@
-import { Card, cn } from "@marketplace/design-system";
+import { Card, cn, Scroll } from "@marketplace/design-system";
 import type { MessageKey } from "@marketplace/localization";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -28,7 +28,7 @@ export function Table({ head, rows }: { head: MessageKey[]; rows: Row[] }) {
   const { t } = useTranslation();
   const cell = "border-b border-line px-4 py-2 text-left align-middle";
   return (
-    <div className="relative overflow-x-auto">
+    <Scroll>
       <table className="w-full min-w-2xl table-fixed border-collapse">
         <thead className="bg-canvas text-sm text-muted">
           <tr>
@@ -55,7 +55,7 @@ export function Table({ head, rows }: { head: MessageKey[]; rows: Row[] }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </Scroll>
   );
 }
 

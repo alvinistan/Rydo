@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { type Browser, expect, type Page } from "@playwright/test";
+import { test } from "./accessible";
 import { loginAsAdmin, loginWithSms, query } from "./people";
 import { ADMIN, decide, expectToFitAPhone, menu, upload } from "./registration";
 import { day, shot, tripOnSale } from "./trip-on-sale";
@@ -118,7 +119,7 @@ test("a company is paid after the trip, once the money of the passengers has arr
   await owner.reload();
   await expect(owner.getByText("In your bank")).toBeVisible();
   await shot(owner, "owner-earnings");
-  await owner.getByRole("link", { name: /^Payout on/ }).click();
+  await owner.getByRole("link", { name: /Payout on/ }).click();
   await expect(owner.getByText(/^PO-/)).toBeVisible();
   await expect(owner.getByText("LKR 4,320").first()).toBeVisible();
   const report = owner.waitForEvent("download");

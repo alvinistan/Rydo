@@ -44,7 +44,7 @@ export function SeatPicker({ detail, on, off, agreed }: { detail: OfferDetail; o
                 mine ? "border-blue bg-blue text-white" : seat.free ? "border-muted bg-surface" : "border-line bg-line text-muted",
               )}
             >
-              <span className="text-lg font-bold">{seat.label}</span>
+              <span className="text-lg font-bold">{seat.label}</span>{" "}
               <span className="text-sm">{state}</span>
             </button>
           );

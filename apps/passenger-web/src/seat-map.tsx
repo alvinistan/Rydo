@@ -42,7 +42,7 @@ export function SeatMap({ seats, chosen, onPick }: { seats: Seat[]; chosen: numb
                 onClick={() => onPick(seat.seatNo)}
                 className={cn("flex h-14 w-16 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-lg border-2 disabled:cursor-default", style)}
               >
-                <span className="leading-tight font-bold">{seat.label}</span>
+                <span className="leading-tight font-bold">{seat.label}</span>{" "}
                 <span className="max-w-full truncate px-0.5 text-xs leading-tight">{t(text)}</span>
               </button>
             );

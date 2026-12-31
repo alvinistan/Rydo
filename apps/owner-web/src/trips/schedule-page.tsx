@@ -1,4 +1,4 @@
-import { Card, cn, Panel } from "@marketplace/design-system";
+import { Card, cn, Panel, Scroll } from "@marketplace/design-system";
 import { type Driver, type Trip, useCompany, useDates, useDrivers, useTrips, useVehicles, type Vehicle, Waiting } from "@marketplace/web-core";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -52,7 +52,7 @@ function Week({ days, vehicles, drivers, trips }: { days: string[]; vehicles: Ve
   const { shortDay, calendarDay } = useDates();
   const cell = "border-b border-line px-4 py-3 text-left align-top";
   return (
-    <div className="relative overflow-x-auto">
+    <Scroll>
       <table className="w-full min-w-5xl table-fixed border-collapse">
         <thead className="bg-canvas text-sm text-muted">
           <tr>
@@ -94,7 +94,7 @@ function Week({ days, vehicles, drivers, trips }: { days: string[]; vehicles: Ve
           })}
         </tbody>
       </table>
-    </div>
+    </Scroll>
   );
 }
 

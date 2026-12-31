@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./accessible";
 import { loginAsAdmin, loginWithSms } from "./people";
 import { buy, publishTrip } from "./car-trip";
 import { close } from "./ready-car";

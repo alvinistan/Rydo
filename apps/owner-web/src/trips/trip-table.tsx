@@ -1,4 +1,4 @@
-import { cn, Pill } from "@marketplace/design-system";
+import { cn, Pill, Scroll } from "@marketplace/design-system";
 import { type Trip, useDates, usePlaceName } from "@marketplace/web-core";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -15,7 +15,7 @@ export function TripTable({ trips }: { trips: Trip[] }) {
   const route = useRouteName();
   const cell = "border-b border-line px-5 py-3 text-left align-middle";
   return (
-    <div className="relative overflow-x-auto">
+    <Scroll>
       <table className="w-full min-w-3xl border-collapse">
         <thead className="bg-canvas text-sm text-muted">
           <tr>
@@ -47,7 +47,7 @@ export function TripTable({ trips }: { trips: Trip[] }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </Scroll>
   );
 }
 
