@@ -5,6 +5,7 @@ import 'package:mobile_core/mobile_core.dart';
 
 import '../seats/data.dart';
 import '../seats/parts.dart';
+import '../seats/rating_screens.dart';
 import '../seats/results_screen.dart';
 import '../seats/search.dart';
 import '../seats/trip_screens.dart';
@@ -102,7 +103,7 @@ class _VanCard extends StatelessWidget {
                 spacing: 12,
                 runSpacing: 8,
                 children: [
-                  Text(van.company, style: const TextStyle(color: AppColors.muted)),
+                  Text(rated(context, van.company, van.rating), style: const TextStyle(color: AppColors.muted)),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

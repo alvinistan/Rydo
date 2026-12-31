@@ -47,6 +47,9 @@ class Format {
   /// Weekday, day and time of a moment.
   String dayTime(DateTime moment) => '${day(there(moment))}, ${time(moment)}';
 
+  /// With one digit after the point, such as 4.8.
+  String average(num value) => NumberFormat.decimalPatternDigits(locale: language, decimalDigits: 1).format(value);
+
   String money(num amount) =>
       'LKR ${NumberFormat.decimalPatternDigits(locale: language, decimalDigits: amount == amount.roundToDouble() ? 0 : 2).format(amount)}';
 }

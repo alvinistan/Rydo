@@ -72,7 +72,7 @@ class ComplaintsTest extends TravelSteps {
         var ticket = complain(booking);
         state(ticket).andExpect(jsonPath("$.complaint.state").value("TRIP_NOT_OVER"));
         refund(admin, ticket, "4000", "COMPANY").andExpect(jsonPath("$.code").value("COMPLAINT_TRIP_NOT_OVER"));
-        finish(booking);
+        drive(booking);
         state(ticket).andExpect(jsonPath("$.complaint.state").value("POSSIBLE")).andExpect(jsonPath("$.complaint.left").value(4800.0));
         refund(admin, ticket, "4800.01", "COMPANY").andExpect(jsonPath("$.code").value("COMPLAINT_TOO_MUCH"));
         refund(admin, ticket, "0", "COMPANY").andExpect(status().is4xxClientError());
@@ -108,7 +108,7 @@ class ComplaintsTest extends TravelSteps {
         var to = trip(jana, LATER.plusSeconds(600), 4000, true, "Colombo", "Jaffna");
         var booking = paid(priya, from, false, 3);
         as(owner, post("/api/v1/trips/" + from + "/transfers").content("{\"toTripId\": \"%s\"}".formatted(to))).andExpect(status().isOk());
-        finish(booking);
+        drive(booking);
         var ticket = complain(booking);
         write(ticket, "What happened?", "BOTH");
         // The company that drove is asked, not the first one.
@@ -127,7 +127,7 @@ class ComplaintsTest extends TravelSteps {
     @Test
     void tenDecisionsAtOnceMakeOneRefund() throws Exception {
         var booking = paid(priya, trip(owner, LATER, 4800, true, "Colombo", "Jaffna"), false, 3);
-        finish(booking);
+        drive(booking);
         var tickets = List.of(complain(booking), complain(booking));
         var answers = together(Collections.nCopies(5, tickets).stream().flatMap(List::stream)
                 .map(ticket -> (java.util.concurrent.Callable<Integer>) () -> refund(admin, ticket, "3000", "COMPANY").andReturn().getResponse().getStatus()).toList());
@@ -150,7 +150,7 @@ class ComplaintsTest extends TravelSteps {
     @Test
     void theDatabaseRefusesALineWithoutItsRefund() throws Exception {
         var booking = paid(priya, trip(owner, LATER, 4800, true, "Colombo", "Jaffna"), false, 3);
-        finish(booking);
+        drive(booking);
         assertThatThrownBy(() -> jdbc.sql("""
                 INSERT INTO commissions (booking_id, owner_id, entry, rule_id, customer_amount, provider_net)
                 SELECT booking_id, owner_id, 'COMPLAINT', rule_id, -100, -100 FROM commissions WHERE booking_id = ?::uuid LIMIT 1
@@ -190,14 +190,6 @@ class ComplaintsTest extends TravelSteps {
 
     private ResultActions companyWrites(Person person, String ticket, String text) throws Exception {
         return as(person, post("/api/v1/owner/help/" + ticket + "/messages").content("{\"text\": \"%s\"}".formatted(text)));
-    }
-
-    private void finish(String booking) throws Exception {
-        leavesIn(booking, -1);
-        var trip = jdbc.sql("SELECT trip_id::text FROM bookings WHERE id = ?::uuid").param(booking).query(String.class).single();
-        for (var step : List.of("start", "complete")) {
-            as(driverOf(trip), post("/api/v1/driver/trips/" + trip + "/" + step)).andExpect(status().isOk());
-        }
     }
 
     private int account(String booking, String account) {

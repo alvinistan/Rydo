@@ -7,6 +7,7 @@ import 'move_screens.dart';
 import 'parts.dart';
 import 'pay_screen.dart';
 import 'people_screen.dart';
+import 'rating_screens.dart';
 import 'refund_screens.dart';
 import 'results_screen.dart';
 import 'search.dart';
@@ -34,6 +35,7 @@ final seatRoutes = [
   ),
   _trip('', TripScreen.new),
   _trip('/seats', SeatsScreen.new),
+  GoRoute(path: '/trips/:id/reviews', builder: (_, state) => ReviewsScreen(state.pathParameters['id']!)),
   _trip('/stops', StopsScreen.new),
   GoRoute(
     path: '/trips/:id/people',
@@ -48,6 +50,7 @@ final seatRoutes = [
   _booking('/move/other', OtherTripScreen.new),
   _booking('/move/refuse', RefuseScreen.new),
   _booking('/pay', PayScreen.new),
+  _booking('/rate', RateScreen.new),
   _booking('/tickets', TicketsScreen.new),
   _booking('/track', TrackScreen.new),
   GoRoute(

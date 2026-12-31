@@ -9,6 +9,7 @@ import '../hire/hire_requests.dart';
 import 'data.dart';
 import 'home_screen.dart';
 import 'parts.dart';
+import 'rating_screens.dart';
 import 'refund_screens.dart';
 import 'track_screen.dart';
 
@@ -172,6 +173,7 @@ class MyTripsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = Texts.of(context);
+    final toRate = ref.watch(toRateProvider).value ?? const [];
     return Scaffold(
       appBar: AppBar(title: Text(texts.mineTitle)),
       bottomNavigationBar: const PassengerNavigation(1),
@@ -188,6 +190,7 @@ class MyTripsScreen extends ConsumerWidget {
             return RefreshIndicator(
               onRefresh: () {
                 ref.invalidate(hireRequestsProvider);
+                ref.invalidate(toRateProvider);
                 return ref.refresh(bookingsProvider.future);
               },
               child: ListView(
@@ -202,7 +205,7 @@ class MyTripsScreen extends ConsumerWidget {
                   if (coming.isNotEmpty) Heading(texts.mineComing),
                   for (final booking in coming) _card(context, texts, booking),
                   if (past.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 24), child: Heading(texts.minePast)),
-                  for (final booking in past) _card(context, texts, booking),
+                  for (final booking in past) _card(context, texts, booking, rate: toRate.contains(booking.id)),
                   const SizedBox(height: 16),
                   TextButton(onPressed: () => context.push('/my-car-rides'), child: Text(texts.rideBooked)),
                 ],
@@ -214,7 +217,7 @@ class MyTripsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _card(BuildContext context, Texts texts, Booking booking) {
+  Widget _card(BuildContext context, Texts texts, Booking booking, {bool rate = false}) {
     final payable = _payable(booking);
     final (state, colour) = switch (booking.status) {
       BookingStatus.pendingPayment when payable => (texts.mineUnpaid, AppColors.orangeText),
@@ -248,6 +251,7 @@ class MyTripsScreen extends ConsumerWidget {
             FilledButton(onPressed: () => context.push('/bookings/${booking.id}/move'), child: Text(texts.movedLook)),
           ],
           if (payable) FilledButton(onPressed: () => context.push('/bookings/${booking.id}/pay'), child: Text(texts.minePay)),
+          if (rate) FilledButton(onPressed: () => context.push('/bookings/${booking.id}/rate'), child: Text(texts.vanRateThis)),
           if (booking.status == BookingStatus.confirmed || booking.status == BookingStatus.completed)
             OutlinedButton(onPressed: () => context.push('/bookings/${booking.id}/tickets'), child: Text(texts.ticketShow)),
           if (booking.status == BookingStatus.confirmed) FollowButton(booking),

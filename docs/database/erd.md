@@ -1199,6 +1199,7 @@ erDiagram
     uuid booking_id FK
     uuid owner_id FK
     smallint rating
+    text_array praise
     text comment
     text status
     uuid moderated_by FK

@@ -8,6 +8,7 @@ import app.marketplace.common.audit.StatusHistory;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.common.security.CurrentUser;
 import app.marketplace.locations.Places;
+import app.marketplace.owners.CompanyRatings;
 import app.marketplace.owners.Owners;
 import app.marketplace.owners.Owners.Owner;
 import app.marketplace.privatehire.HireDto.AcceptInput;
@@ -84,6 +85,7 @@ class Hires {
     private final HireTrips trips;
     private final Bookings bookings;
     private final Owners owners;
+    private final CompanyRatings ratings;
     private final TripVehicles vehicles;
     private final Catalogue catalogue;
     private final Places places;
@@ -94,12 +96,13 @@ class Hires {
     private final Duration decisionTime;
 
     Hires(
-            JdbcClient jdbc, HireTrips trips, Bookings bookings, Owners owners, TripVehicles vehicles, Catalogue catalogue, Places places, Routes routes,
+            JdbcClient jdbc, HireTrips trips, Bookings bookings, Owners owners, CompanyRatings ratings, TripVehicles vehicles, Catalogue catalogue, Places places, Routes routes,
             StatusHistory history, ApplicationEventPublisher events, @Value("${marketplace.hire.answer-hours}") int answerHours, @Value("${marketplace.hire.decision-hours}") int decisionHours) {
         this.jdbc = jdbc;
         this.trips = trips;
         this.bookings = bookings;
         this.owners = owners;
+        this.ratings = ratings;
         this.vehicles = vehicles;
         this.catalogue = catalogue;
         this.places = places;
@@ -363,12 +366,13 @@ class Hires {
         var quotes = all.stream().filter(quote -> company == null ? quote.status() != QuoteStatus.WITHDRAWN : quote.ownerId().equals(company)).toList();
         var vans = vehicles.byId(quotes.stream().map(Quote::vehicleId).collect(Collectors.toSet()));
         var companies = owners.names(quotes.stream().map(Quote::ownerId).collect(Collectors.toSet()));
+        var rated = ratings.of(companies.keySet());
         var names = places.byId(requests.stream().flatMap(r -> Stream.of(r.originId(), r.destinationId())).collect(Collectors.toSet()));
         Map<UUID, List<QuoteView>> shown = quotes.stream().collect(Collectors.groupingBy(Quote::requestId, Collectors.mapping(quote -> {
             var van = vans.get(quote.vehicleId());
             return new QuoteView(
                     quote.id(), quote.status(), companies.get(quote.ownerId()), van.title(), seats(van.layoutId()), van.airConditioned(), quote.totalAmount(),
-                    quote.fuelIncluded(), quote.tollsIncluded(), quote.parkingIncluded(), quote.waitingHoursIncluded(), quote.extraHourPrice(),
+                    quote.fuelIncluded(), quote.tollsIncluded(), quote.parkingIncluded(), quote.waitingHoursIncluded(), quote.extraHourPrice(), rated.get(quote.ownerId()),
                     company == null && quote.tripId() != null ? bookings.ownOnTrip(quote.tripId()).orElse(null) : null);
         }, Collectors.toList())));
         return requests.stream().map(r -> new RequestView(

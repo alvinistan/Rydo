@@ -5,6 +5,7 @@ import 'package:mobile_core/mobile_core.dart';
 
 import 'data.dart';
 import 'parts.dart';
+import 'rating_screens.dart';
 import 'results_screen.dart';
 import 'search.dart';
 import 'seat_map.dart';
@@ -54,7 +55,7 @@ List<Widget> vanHeader(Texts texts, TripOffer offer) => [
     spacing: 8,
     children: [Heading(offer.vehicle), Pill(texts.findVerified, AppColors.greenText)],
   ),
-  Text(offer.company, style: const TextStyle(color: AppColors.muted)),
+  RatedCompany(offer),
 ];
 
 List<Widget> vanFacts(Texts texts, TripOfferDetail trip) => [

@@ -1064,6 +1064,63 @@
       }
     }
   },
+  "vanRateTitle": "How was your trip?",
+  "vanRateStars": "Stars",
+  "vanRateStar1": "Very bad",
+  "vanRateStar2": "Bad",
+  "vanRateStar3": "OK",
+  "vanRateStar4": "Good",
+  "vanRateStar5": "Excellent",
+  "vanRateGood": "What was good?",
+  "vanRateOnTime": "On time",
+  "vanRateCleanVan": "Clean van",
+  "vanRateSafeDriving": "Safe driving",
+  "vanRateHelpfulDriver": "Helpful driver",
+  "vanRateMore": "Tell others more (optional)",
+  "vanRatePublic": "Everybody can read this with your first name. You cannot change it later.",
+  "vanRateSend": "Send rating",
+  "vanRateThis": "Rate this trip",
+  "vanRateThanks": "Thank you for your rating.",
+  "vanRateOver": "This trip can no longer be rated.",
+  "vanRateNotYet": "You can rate the trip when it is finished.",
+  "vanRateOf5": "{stars} of 5 stars",
+  "@vanRateOf5": {
+    "placeholders": {
+      "stars": {
+        "type": "String"
+      }
+    }
+  },
+  "vanRateNew": "{company}, new owner",
+  "@vanRateNew": {
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "vanRateTrips": "Rating {average}, from {count} trips",
+  "@vanRateTrips": {
+    "placeholders": {
+      "average": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "vanRateTrip": "Rating {average}, from 1 trip",
+  "@vanRateTrip": {
+    "placeholders": {
+      "average": {
+        "type": "String"
+      }
+    }
+  },
+  "vanRateSay": "What passengers say",
+  "vanRateNone": "Nobody has rated this company yet.",
+  "vanRateSomebody": "A passenger",
   "fileOpen": "Open full size",
   "fileFailed": "The file cannot be shown.",
   "ownDashboard": "Dashboard",

@@ -39,6 +39,7 @@ class SecurityConfig {
         "/api/v1/car-sharing/status",
         "/api/v1/car-sharing/trips",
         "/api/v1/car-sharing/trips/*",
+        "/api/v1/trips/*/reviews",
         "/api/v1/car-sharing/trips/*/owner",
         // Asks for a ticket as its first message.
         "/api/v1/live",

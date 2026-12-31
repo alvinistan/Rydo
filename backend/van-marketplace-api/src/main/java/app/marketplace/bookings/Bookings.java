@@ -31,6 +31,8 @@ import java.security.SecureRandom;
 import java.sql.Types;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.OffsetDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.Collection;
@@ -619,6 +621,25 @@ public class Bookings {
     public Map<UUID, Ride> rides(Collection<UUID> ids) {
         return ids.isEmpty() ? Map.of() : jdbc.sql("SELECT id AS booking_id, trip_id, dropoff_stop_id FROM bookings WHERE id IN (:ids) AND status IN ('CONFIRMED','COMPLETED')").param("ids", ids)
                 .query(Ride.class).list().stream().collect(Collectors.toMap(Ride::bookingId, ride -> ride));
+    }
+
+    /** A booking whose passenger was on a trip that has ended. */
+    public record Travelled(UUID bookingId, String reference, UUID passengerId, UUID ownerId, UUID tripId, Instant finishedAt) {}
+
+    private static final String TRAVELLED = """
+            SELECT b.id AS booking_id, b.reference, b.passenger_id, t.owner_id, b.trip_id, t.actual_completed_at AS finished_at
+            FROM bookings b JOIN trips t ON t.id = b.trip_id WHERE b.status = 'COMPLETED' AND t.actual_completed_at IS NOT NULL AND""";
+
+    @Transactional(readOnly = true)
+    public Map<UUID, Travelled> travelled(Collection<UUID> ids) {
+        return ids.isEmpty() ? Map.of() : jdbc.sql(TRAVELLED + " b.id IN (:ids)").param("ids", ids).query(Travelled.class).list().stream()
+                .collect(Collectors.toMap(Travelled::bookingId, one -> one));
+    }
+
+    @Transactional(readOnly = true)
+    public List<UUID> travelledSince(UUID passengerId, Instant since) {
+        return jdbc.sql(TRAVELLED + " b.passenger_id = ? AND t.actual_completed_at > ? ORDER BY t.actual_completed_at DESC")
+                .params(passengerId, OffsetDateTime.ofInstant(since, ZoneOffset.UTC)).query(Travelled.class).list().stream().map(Travelled::bookingId).toList();
     }
 
     /** Refuses the booking of somebody else. */

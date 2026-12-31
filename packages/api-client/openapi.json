@@ -391,6 +391,55 @@
         "required" : [ "amount", "booking", "createdAt", "id", "paid", "passenger", "reason", "status", "test" ],
         "type" : "object"
       },
+      "AdminReview" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "author" : {
+            "type" : "string"
+          },
+          "booking" : {
+            "type" : "string"
+          },
+          "comment" : {
+            "type" : "string"
+          },
+          "company" : {
+            "type" : "string"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "hidden" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "praise" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ReviewPraise"
+            },
+            "type" : "array"
+          },
+          "rating" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          }
+        },
+        "required" : [ "at", "author", "booking", "company", "departsAt", "from", "hidden", "id", "praise", "rating", "to" ],
+        "type" : "object"
+      },
       "AdminRoute" : {
         "properties" : {
           "destination" : {
@@ -3416,6 +3465,39 @@
         "required" : [ "fullName", "identityNumber", "type" ],
         "type" : "object"
       },
+      "CompanyRating" : {
+        "properties" : {
+          "average" : {
+            "description" : "From 1 to 5, with one decimal",
+            "type" : "number"
+          },
+          "reviews" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "average", "reviews" ],
+        "type" : "object"
+      },
+      "CompanyReviews" : {
+        "properties" : {
+          "company" : {
+            "type" : "string"
+          },
+          "rating" : {
+            "$ref" : "#/components/schemas/CompanyRating"
+          },
+          "reviews" : {
+            "description" : "The newest 50",
+            "items" : {
+              "$ref" : "#/components/schemas/Review"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "company", "reviews" ],
+        "type" : "object"
+      },
       "CompanyShare" : {
         "properties" : {
           "company" : {
@@ -4545,6 +4627,10 @@
           "price" : {
             "type" : "number"
           },
+          "rating" : {
+            "$ref" : "#/components/schemas/CompanyRating",
+            "description" : "Empty when nobody has rated the company yet"
+          },
           "seats" : {
             "format" : "int32",
             "type" : "integer"
@@ -5444,6 +5530,29 @@
         "required" : [ "tripId" ],
         "type" : "object"
       },
+      "OwnReview" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "comment" : {
+            "type" : "string"
+          },
+          "praise" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ReviewPraise"
+            },
+            "type" : "array"
+          },
+          "rating" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "at", "praise", "rating" ],
+        "type" : "object"
+      },
       "Payment" : {
         "properties" : {
           "amount" : {
@@ -5975,6 +6084,75 @@
         },
         "required" : [ "reference" ],
         "type" : "object"
+      },
+      "Review" : {
+        "description" : "Without the family name of the passenger",
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "author" : {
+            "type" : "string"
+          },
+          "comment" : {
+            "type" : "string"
+          },
+          "praise" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ReviewPraise"
+            },
+            "type" : "array"
+          },
+          "rating" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "at", "author", "praise", "rating" ],
+        "type" : "object"
+      },
+      "ReviewDecision" : {
+        "properties" : {
+          "hidden" : {
+            "type" : "boolean"
+          },
+          "reason" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "hidden", "reason" ],
+        "type" : "object"
+      },
+      "ReviewInput" : {
+        "properties" : {
+          "comment" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "praise" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ReviewPraise"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "rating" : {
+            "format" : "int32",
+            "maximum" : 5,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "praise", "rating" ],
+        "type" : "object"
+      },
+      "ReviewPraise" : {
+        "enum" : [ "ON_TIME", "CLEAN_VAN", "SAFE_DRIVING", "HELPFUL_DRIVER" ],
+        "type" : "string"
       },
       "RoadTravel" : {
         "properties" : {
@@ -7005,6 +7183,10 @@
           "product" : {
             "enum" : [ "RETURN_TRIP", "SCHEDULED", "PRIVATE_HIRE" ],
             "type" : "string"
+          },
+          "rating" : {
+            "$ref" : "#/components/schemas/CompanyRating",
+            "description" : "Empty when nobody has rated the company yet"
           },
           "roofType" : {
             "type" : "string"
@@ -10353,6 +10535,75 @@
         "tags" : [ "Refunds" ]
       }
     },
+    "/api/v1/admin/reviews" : {
+      "get" : {
+        "operationId" : "listReviews",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "hidden",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AdminReview"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The newest 200 reviews of van trips",
+        "tags" : [ "Reviews" ]
+      }
+    },
+    "/api/v1/admin/reviews/{id}/decision" : {
+      "post" : {
+        "operationId" : "decideReview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReviewDecision"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminReview"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Hide a review, or show it again. Its text never changes",
+        "tags" : [ "Reviews" ]
+      }
+    },
     "/api/v1/admin/routes" : {
       "get" : {
         "operationId" : "listAdminRoutes",
@@ -11275,6 +11526,29 @@
         "tags" : [ "Bookings" ]
       }
     },
+    "/api/v1/bookings/to-review" : {
+      "get" : {
+        "operationId" : "listBookingsToReview",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "format" : "uuid",
+                    "type" : "string"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Own bookings that can be rated now",
+        "tags" : [ "Reviews" ]
+      }
+    },
     "/api/v1/bookings/{id}" : {
       "get" : {
         "operationId" : "getBooking",
@@ -11589,6 +11863,70 @@
         },
         "summary" : "Money that comes back from an own booking",
         "tags" : [ "Refunds" ]
+      }
+    },
+    "/api/v1/bookings/{id}/review" : {
+      "get" : {
+        "operationId" : "getOwnReview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OwnReview"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The review of an own booking",
+        "tags" : [ "Reviews" ]
+      },
+      "post" : {
+        "operationId" : "reviewTrip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReviewInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OwnReview"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Rate a finished trip, once and within 30 days",
+        "tags" : [ "Reviews" ]
       }
     },
     "/api/v1/bookings/{id}/share" : {
@@ -16517,6 +16855,34 @@
         },
         "summary" : "Put a draft on sale with this driver. Reserves the van and the driver",
         "tags" : [ "Trips" ]
+      }
+    },
+    "/api/v1/trips/{id}/reviews" : {
+      "get" : {
+        "operationId" : "listCompanyReviews",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CompanyReviews"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What passengers say about the company of a trip that is on sale",
+        "tags" : [ "Reviews" ]
       }
     },
     "/api/v1/trips/{id}/start" : {

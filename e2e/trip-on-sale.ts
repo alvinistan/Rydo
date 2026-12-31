@@ -17,6 +17,11 @@ export async function choose(page: Page, label: string, words: string, name: str
 export function tripOnSale(phone: string, date: string) {
   query(`INSERT INTO users (full_name, phone, locale) VALUES ('Trip Owner', '${phone}', 'en') ON CONFLICT DO NOTHING`);
   const names = readyCompany(phone);
+  return { id: putOnSale(phone, date), ...names };
+}
+
+/** One more trip of a company that is ready. The number keeps its reference apart. */
+export function putOnSale(phone: string, date: string, number = "") {
   const id = query(`
     WITH company AS (SELECT o.id, o.user_id FROM owners o JOIN users u ON u.id = o.user_id WHERE u.phone = '${phone}'),
     van AS (SELECT v.id, l.id AS layout FROM vehicles v JOIN company c ON c.id = v.owner_id JOIN vehicle_seat_layouts l ON l.vehicle_id = v.id),
@@ -24,7 +29,7 @@ export function tripOnSale(phone: string, date: string) {
              ('${date} 09:00'::timestamp AT TIME ZONE 'Asia/Colombo') AS leaves)
     INSERT INTO trips (reference, owner_id, product_type, vehicle_id, origin_id, destination_id, departs_at, arrives_at, occupied, declared_mode,
         passenger_seats, layout_id, seat_price, whole_vehicle_price, status, created_by)
-      SELECT 'TR-E2E${phone.slice(-6)}', c.id, 'RETURN_TRIP', van.id, a, b, leaves, leaves + interval '8 hours',
+      SELECT 'TR-E2E${phone.slice(-6)}${number}', c.id, 'RETURN_TRIP', van.id, a, b, leaves, leaves + interval '8 hours',
         tstzrange(leaves, leaves + interval '9 hours'), 'FLEXIBLE', 9, van.layout, 4800, 38000, 'DRAFT', c.user_id
       FROM company c, van, ends RETURNING id`);
   query(`
@@ -35,5 +40,5 @@ export function tripOnSale(phone: string, date: string) {
     INSERT INTO trip_assignments (trip_id, owner_id, driver_id, occupied, assigned_by)
       SELECT t.id, t.owner_id, d.id, t.occupied, t.created_by FROM trips t JOIN drivers d ON d.owner_id = t.owner_id WHERE t.id = '${id}';
     UPDATE trips SET status = 'PUBLISHED' WHERE id = '${id}'`);
-  return { id, ...names };
+  return id;
 }
