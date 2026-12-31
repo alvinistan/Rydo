@@ -1356,6 +1356,7 @@ CREATE TABLE status_history (
   actor_id uuid REFERENCES users, reason text,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+CREATE INDEX status_history_time_idx ON status_history (created_at DESC, id DESC);
 CREATE INDEX status_history_entity_idx ON status_history (entity_type, entity_id, id);
 COMMENT ON TABLE status_history IS 'Append-only state changes of trips, bookings, payments and other state machines.';
 
@@ -1370,6 +1371,7 @@ CREATE TABLE audit_logs (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX audit_logs_entity_idx ON audit_logs (entity_type, entity_id);
+CREATE INDEX audit_logs_time_idx ON audit_logs (created_at DESC, id DESC);
 CREATE INDEX audit_logs_actor_idx ON audit_logs (actor_id, created_at);
 COMMENT ON TABLE audit_logs IS 'Append-only record of privileged and sensitive actions. Personal data is masked before it is written.';
 

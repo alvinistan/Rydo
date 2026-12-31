@@ -1681,7 +1681,7 @@ class TextsTa extends Texts {
   String get trackShow => 'வேனைப் பின்தொடரவும்';
 
   @override
-  String get trackTitle => 'உங்கள் வேன் வந்துகொண்டிருக்கிறது';
+  String get trackTitle => 'உங்கள் வேன் வருகிறது';
 
   @override
   String get trackWaiting =>

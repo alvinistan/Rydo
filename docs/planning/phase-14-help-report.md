@@ -25,8 +25,15 @@ New tables: `support_tickets`, `support_messages` (migration V32). New API: `/he
 
 | Check | Result |
 |---|---|
-| Backend on PostgreSQL and Redis | 354 passed |
-| Browser tests with the real backend and database | 38 passed |
-| Website code | 87 passed |
-| Database design rules | 149 passed for vans, 102 for Car Sharing |
+| Backend on PostgreSQL and Redis | 365 passed |
+| Browser tests with the real backend and database | 40 passed |
+| Website code | 89 passed |
+| Database design rules | 149 passed for vans, 111 for Car Sharing |
 | Android code | 63 passed, analysis clean. Not tried on a real phone |
+
+## The audit log
+
+The same pull request adds the approved page "Audit logs" to the admin website: who changed what, when and why, with search by person, booking or vehicle, dates and kind of action, and a download for a spreadsheet. A download is itself written to the log. New API: `/admin/audit-log`, `/admin/audit-log/file`. The decisions on companies, vans, drivers and bank accounts now keep their reason in the log.
+
+- The details of an entry show the names and states as the server knows them, in English
+- The checks of Car Sharing do not keep their reason in this log yet. It is on the page of the car owner or car

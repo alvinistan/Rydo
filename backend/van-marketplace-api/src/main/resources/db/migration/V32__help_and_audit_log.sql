@@ -35,3 +35,7 @@ CREATE TABLE support_messages (
 CREATE INDEX support_messages_ticket_idx ON support_messages (ticket_id, created_at);
 CREATE TRIGGER append_only BEFORE UPDATE OR DELETE ON support_messages FOR EACH ROW EXECUTE FUNCTION forbid_change();
 CREATE TRIGGER append_only_truncate BEFORE TRUNCATE ON support_messages EXECUTE FUNCTION forbid_change();
+
+-- The page with the audit log reads the newest entries first, whatever they are about.
+CREATE INDEX audit_logs_time_idx ON audit_logs (created_at DESC, id DESC);
+CREATE INDEX status_history_time_idx ON status_history (created_at DESC, id DESC);

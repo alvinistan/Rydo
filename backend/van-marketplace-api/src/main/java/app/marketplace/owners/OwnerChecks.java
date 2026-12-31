@@ -170,7 +170,7 @@ public class OwnerChecks {
         registration.documents().decide(id, refused, accepted);
         jdbc.sql("UPDATE owners SET verification_status = ?, updated_at = now() WHERE id = ?").params(to, id).update();
         registration.history(id, from, to, input.message(), CurrentUser.id());
-        audit.record(new AuditRecorder.Entry(CurrentUser.id(), "ADMIN", decision.name(), "OWNER", id, Map.of("status", from), Map.of("status", to)));
+        audit.record(new AuditRecorder.Entry(CurrentUser.id(), "ADMIN", decision.name(), "OWNER", id, Map.of("status", from), AuditRecorder.decided(to, input.message())));
         events.publishEvent(new OwnerChecked(id, CheckOutcome.of(decision), null, input.message()));
         return detail(id);
     }
@@ -224,7 +224,8 @@ public class OwnerChecks {
         jdbc.sql("UPDATE owner_documents SET status = ? WHERE status = 'PENDING' AND storage_key = (SELECT proof_storage_key FROM owner_bank_accounts WHERE id = ?)")
                 .params(input.approved() ? "ACCEPTED" : "REJECTED", id).update();
         audit.record(new AuditRecorder.Entry(
-                CurrentUser.id(), "ADMIN", input.approved() ? Decision.APPROVE.name() : Decision.REJECT.name(), "BANK_ACCOUNT", id, null, null));
+                CurrentUser.id(), "ADMIN", input.approved() ? Decision.APPROVE.name() : Decision.REJECT.name(), "BANK_ACCOUNT", id, null,
+                AuditRecorder.decided(input.approved() ? "VERIFIED" : "REJECTED", input.message())));
         events.publishEvent(new OwnerChecked(
                 ownerId, input.approved() ? CheckOutcome.APPROVED : CheckOutcome.REJECTED,
                 jdbc.sql("SELECT account_last4 FROM owner_bank_accounts WHERE id = ?").param(id).query(String.class).single(), input.message()));
