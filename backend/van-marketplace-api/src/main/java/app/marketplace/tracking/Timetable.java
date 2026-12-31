@@ -8,14 +8,14 @@ import java.util.List;
  * Where a van should be by its timetable. The way is taken as the lines between the stops, which needs no map provider. It becomes more
  * exact with every stop that a company adds.
  */
-final class Timetable {
+public final class Timetable {
 
-    record Stop(double latitude, double longitude, Instant at) {}
+    public record Stop(double latitude, double longitude, Instant at) {}
 
     private Timetable() {}
 
     /** When the van should pass the point of its way that is nearest to this place. */
-    static Instant plannedAt(List<Stop> stops, double latitude, double longitude) {
+    public static Instant plannedAt(List<Stop> stops, double latitude, double longitude) {
         var best = Double.MAX_VALUE;
         var planned = stops.getFirst().at();
         // Degrees of longitude are shorter than those of latitude.

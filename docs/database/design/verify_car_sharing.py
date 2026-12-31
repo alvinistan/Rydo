@@ -453,12 +453,13 @@ refused("M8 a payment belongs to one service", "payment_of_one_service", lambda 
 
 print("On the road")
 POINT = "INSERT INTO cs_locations(trip_id,recorded_at,geo) VALUES (%s,clock_timestamp(),ST_MakePoint(80,9)::geography)"
-LIVE = "SELECT count(*) FROM cs_live_links WHERE token_hash='link'"
-with connect() as c: c.execute("INSERT INTO cs_share_links(booking_id,token_hash) VALUES (%s,'link')", (b,))
+LINK = "INSERT INTO cs_share_links(booking_id,token_hash) VALUES (%s,%s)"
+with connect() as c: c.execute(LINK, (b, "link"))
 refused("R1 no tracking before the start", "only during an active trip", lambda c: c.execute(POINT, (w,)))
-check("R2 a family link shows nothing before the start", one(root, LIVE) == 0)
+refused("R2 one open link for a booking", "cs_share_links_one_open", lambda c: c.execute(LINK, (b, "second")))
 root.execute("UPDATE cs_trips SET status='IN_PROGRESS',started_at=now() WHERE id=%s", (w,)); root.commit()
-with connect() as c: check("R3 tracking and the link work during the trip", c.execute(POINT, (w,)).rowcount == 1 and one(c, LIVE) == 1)
+with connect() as c: check("R3 tracking works during the trip", c.execute(POINT, (w,)).rowcount == 1)
+refused("R15 no point from before the start", "only during an active trip", lambda c: c.execute(POINT.replace("clock_timestamp()", "now() - interval '1 day'"), (w,)))
 REVIEW = "INSERT INTO cs_reviews(booking_id,about,author_id,rating) VALUES (%s,%s,%s,5)"
 refused("R4 no review before the trip is finished", "travelled together", lambda c: c.execute(REVIEW, (b, "OWNER", people[3])))
 refused("R5 a booking is not completed before the trip", "trip is not finished", lambda c: c.execute("UPDATE cs_bookings SET status='COMPLETED' WHERE id=%s", (b,)))
@@ -471,7 +472,7 @@ refused("R14 whoever got on did come", "has got on", lambda c: (c.execute(FINISH
 root.execute("UPDATE cs_bookings SET status='CANCELLED' WHERE trip_id=%s AND status='PENDING_PAYMENT'", (w,))
 root.execute(FINISH, (w,)); root.execute("UPDATE cs_bookings SET status='COMPLETED' WHERE trip_id=%s AND status='CONFIRMED'", (w,)); root.commit()
 refused("R6 no tracking after the end", "only during an active trip", lambda c: c.execute(POINT, (w,)))
-check("R7 the family link stops at the end", one(root, LIVE) == 0)
+with connect() as c: check("R7 a stopped link can be followed by a new one", c.execute("UPDATE cs_share_links SET revoked_at=now() WHERE token_hash='link'").rowcount + c.execute(LINK, (b, "second")).rowcount == 2)
 with connect() as c: check("R8 both sides can rate each other", c.execute(REVIEW, (b, "OWNER", people[3])).rowcount + c.execute(REVIEW, (b, "PASSENGER", q.user)).rowcount == 2)
 refused("R9 a stranger cannot rate", "travelled together", lambda c: c.execute(REVIEW, (late, "OWNER", people[9])))
 check("R10 a finished trip frees car and driver", one(root, "SELECT count(*) FROM occupancies WHERE trip_id=%s", w) == 0)
