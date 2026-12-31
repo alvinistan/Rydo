@@ -17,6 +17,7 @@ const steps = {
   DIFFERENCE: "moneyDifference",
   DIFFERENCE_SHARE: "moneyShare",
   REFUND: "moneyRefund",
+  COMPLAINT: "moneyComplaint",
 } as const satisfies Record<Line["entry"], MessageKey>;
 
 /** Every step of the money of one booking. The parts add up to what the passenger pays. */
@@ -61,7 +62,7 @@ export function MoneyPage() {
               {data.lines.map((line) => (
                 <tr key={line.id}>
                   <td className={cell}>{dayTime(line.at)}</td>
-                  <td className={cell}>{t(steps[line.entry], { company: line.company })}</td>
+                  <td className={cell}>{t(steps[line.entry], { company: line.company ?? t("moneyPlatform") })}</td>
                   <td className={amount}>{show(line.commission + line.platform)}</td>
                   {data.companies.map((one) => (
                     <td key={one.company} className={amount}>

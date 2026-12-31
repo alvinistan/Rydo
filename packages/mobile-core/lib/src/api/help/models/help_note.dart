@@ -4,6 +4,9 @@ class HelpNote {
   const HelpNote({
     required this.at,
     required this.author,
+
+    /// Written to the company too, or by it
+    required this.company,
     required this.internal,
     required this.staff,
     required this.text,
@@ -13,6 +16,7 @@ class HelpNote {
   factory HelpNote.fromJson(Map<String, Object?> json) => HelpNote(
     at: DateTime.parse(json["at"] as String).toUtc(),
     author: json["author"] as String,
+    company: json["company"] as bool,
     internal: json["internal"] as bool,
     staff: json["staff"] as bool,
     text: json["text"] as String,
@@ -26,6 +30,9 @@ class HelpNote {
 
   final String author;
 
+  /// Written to the company too, or by it
+  final bool company;
+
   final bool internal;
 
   final bool staff;
@@ -35,6 +42,7 @@ class HelpNote {
   static const _knownKeys = <String>{
     "at",
     "author",
+    "company",
     "internal",
     "staff",
     "text",
@@ -47,6 +55,7 @@ class HelpNote {
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "at": this.at.toUtc().toIso8601String(),
     "author": this.author,
+    "company": this.company,
     "internal": this.internal,
     "staff": this.staff,
     "text": this.text,

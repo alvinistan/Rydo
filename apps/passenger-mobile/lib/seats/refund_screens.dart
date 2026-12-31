@@ -203,6 +203,7 @@ class _RefundPanel extends StatelessWidget {
       RefundReason.paidTwice => texts.refundTwice,
       RefundReason.paidTooLate => texts.refundLate,
       RefundReason.wrongAmount => texts.refundAmount,
+      RefundReason.complaint => texts.refundComplaint,
       _ => texts.refundCancelled,
     };
     return Panel(

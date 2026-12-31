@@ -6,7 +6,8 @@ enum RefundReason {
   tripCancelled("TRIP_CANCELLED"),
   paidTwice("PAID_TWICE"),
   paidTooLate("PAID_TOO_LATE"),
-  wrongAmount("WRONG_AMOUNT");
+  wrongAmount("WRONG_AMOUNT"),
+  complaint("COMPLAINT");
 
   const RefundReason(this.value);
 

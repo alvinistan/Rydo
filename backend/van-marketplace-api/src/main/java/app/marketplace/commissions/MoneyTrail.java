@@ -14,6 +14,7 @@ import app.marketplace.commissions.MoneyDto.Trail;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.owners.Owners;
 import app.marketplace.payments.Ledger;
+import app.marketplace.refunds.ComplaintRefunded;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.sql.Types;
@@ -151,6 +152,14 @@ class MoneyTrail {
         event.bookingIds().forEach(id -> moves.forChange(id).ifPresent(this::giveOut));
     }
 
+    /** The commission stays as it is. Who pays for the complaint pays all of it. */
+    @EventListener
+    void on(ComplaintRefunded event) {
+        var back = event.amount().negate();
+        write(event.bookingId(), event.commissionRuleId(), "Refund after a complaint", List.of(new NewLine(
+                event.payingCompany(), Entry.COMPLAINT, null, back, NOTHING, NOTHING, NOTHING, event.byCompany() ? NOTHING : back)));
+    }
+
     /** Leaves the difference held while the trip is not over, or while an admin still has to decide. */
     void giveOut(LastMoves.Move move) {
         var held = sums(move.bookingId()).held();
@@ -177,13 +186,14 @@ class MoneyTrail {
                 move.policyId(), "Price difference given out", lines);
     }
 
-    /** What is still held of each of these bookings. */
+    /** Without what went back after a complaint, which changes neither the commission nor the difference. */
     @Transactional(readOnly = true)
     Map<UUID, Sums> sums(Collection<UUID> bookings) {
         record Of(UUID bookingId, BigDecimal customer, BigDecimal commission, BigDecimal held, BigDecimal platform, BigDecimal cash) {}
         return bookings.isEmpty() ? Map.of() : jdbc.sql("""
                 SELECT booking_id, sum(customer_amount) AS customer, sum(commission_amount) AS commission, sum(held_amount) AS held,
-                  sum(platform_amount) AS platform, sum(cash_amount) AS cash FROM commissions WHERE booking_id IN (:ids) GROUP BY 1
+                  sum(platform_amount) AS platform, sum(cash_amount) AS cash FROM commissions
+                WHERE booking_id IN (:ids) AND entry <> 'COMPLAINT' GROUP BY 1
                 """).param("ids", bookings).query(Of.class).list().stream()
                 .collect(Collectors.toMap(Of::bookingId, of -> new Sums(of.customer(), of.commission(), of.held(), of.platform(), of.cash())));
     }
@@ -226,7 +236,7 @@ class MoneyTrail {
             entries.add(new Ledger.Entry(Ledger.Account.PLATFORM_COMMISSION, null, line.commission().negate()));
             entries.add(new Ledger.Entry(Ledger.Account.OWNER_PAYABLE, line.ownerId(), line.net().negate()));
             entries.add(new Ledger.Entry(Ledger.Account.DIFFERENCE_HELD, null, line.held().negate()));
-            entries.add(new Ledger.Entry(Ledger.Account.PLATFORM_DIFFERENCE, null, line.platform().negate()));
+            entries.add(new Ledger.Entry(line.entry() == Entry.COMPLAINT ? Ledger.Account.COMPLAINT_COSTS : Ledger.Account.PLATFORM_DIFFERENCE, null, line.platform().negate()));
         }
         ledger.post(booking, text, entries);
     }
@@ -235,7 +245,7 @@ class MoneyTrail {
         return jdbc.sql("""
                 SELECT coalesce(sum(customer_amount), 0) AS customer, coalesce(sum(commission_amount), 0) AS commission, coalesce(sum(held_amount), 0) AS held,
                   coalesce(sum(platform_amount), 0) AS platform, coalesce(sum(cash_amount), 0) AS cash
-                FROM commissions WHERE booking_id = ?
+                FROM commissions WHERE booking_id = ? AND entry <> 'COMPLAINT'
                 """).param(booking).query(Sums.class).single();
     }
 

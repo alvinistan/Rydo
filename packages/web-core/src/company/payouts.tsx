@@ -61,6 +61,7 @@ export function useTripName() {
 }
 
 export function EarningTable({ trips, cash = "earnCash", cars = false, last }: { trips: TripEarning[]; cash?: MessageKey | undefined; /** Of Car Sharing, where nobody is moved. */ cars?: boolean | undefined; /** One more column, such as when the money is expected. */ last?: { head: MessageKey; cell: (trip: TripEarning) => string } }) {
+  const { t } = useTranslation();
   const { dayTime } = useDates();
   const money = useMoney();
   const tripName = useTripName();
@@ -75,6 +76,7 @@ export function EarningTable({ trips, cash = "earnCash", cars = false, last }: {
           <span key="trip" className="flex flex-col">
             <span className="font-semibold">{tripName(trip)}</span>
             <span className="text-sm text-muted">{dayTime(trip.departsAt)}</span>
+            {trip.complaints > 0 && <span className="text-sm">{t("earnComplaints", { amount: money(trip.complaints) })}</span>}
           </span>,
           trip.registrationNumber,
           money(trip.customers),

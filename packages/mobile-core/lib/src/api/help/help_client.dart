@@ -5,6 +5,8 @@ import 'dart:convert' as convert;
 import 'package:dio/dio.dart'
     show Dio, Options, ResponseType, CancelToken, ListParam, ListFormat;
 
+import 'models/company_case.dart' as models show CompanyCase;
+import 'models/complaint_input.dart' as models show ComplaintInput;
 import 'models/emergency_input.dart' as models show EmergencyInput;
 import 'models/help_answer_input.dart' as models show HelpAnswerInput;
 import 'models/help_case.dart' as models show HelpCase;
@@ -123,7 +125,7 @@ class HelpClient {
     return models.HelpCase.fromJson(response.data as Map<String, Object?>);
   }
 
-  /// Answer, or write a note for the team
+  /// Answer the person, write to the person and the company, or write a note for the team
   Future<models.HelpCase> answerHelp({
     Map<String, Object?> extra = const {
       "openapi.servers": [
@@ -153,6 +155,43 @@ class HelpClient {
     );
     final response = await _transport.request<dynamic>(
       "/api/v1/admin/help/" + Uri.encodeComponent(id) + "/messages",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.HelpCase.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Send money back after a complaint and close it. Both sides are told
+  Future<models.HelpCase> decideComplaint({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required models.ComplaintInput body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/help/" + Uri.encodeComponent(id) + "/refund",
       options: _options,
       data: convert.jsonEncode(body),
       cancelToken: cancelToken,
@@ -348,5 +387,71 @@ class HelpClient {
       cancelToken: cancelToken,
     );
     return models.HelpTicket.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// A complaint that the team asked the company about
+  Future<models.CompanyCase> getCompanyCase({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/owner/help/" + Uri.encodeComponent(id),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.CompanyCase.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// What the company says about a complaint. Only the team reads it
+  Future<models.CompanyCase> answerAsCompany({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required models.HelpMessageInput body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/owner/help/" + Uri.encodeComponent(id) + "/messages",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.CompanyCase.fromJson(response.data as Map<String, Object?>);
   }
 }

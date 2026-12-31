@@ -183,6 +183,8 @@ These rules fill gaps in the requirements. They were chosen while building and a
 | N4 | What a passenger writes is read by the team only, because it may be about the company |
 | N5 | The team sees the last place of the van only while an emergency on that trip is open. Every look is written to the audit log |
 | N6 | Every message is kept as it was written. Closing needs a note about what was done, which only the team sees |
+| N7 | About a booking, the team can write to the passenger and the company together. Only then the company knows of the complaint. It sees what the team wrote and its own answers, never the words of the passenger, and the passenger does not see what the company answered |
+| N8 | An admin decides a complaint: how much goes back, and whether the company or the platform pays. Both sides get a notification, and the decision is in the audit log. How the money is divided is in the [payment rules](../payments/payments-and-payouts.md), P16 to P19 |
 
 The transfer deadline and the refusal policy are the rules in force at the moment of the transfer. The payout rule is the one in force when the payout is prepared.
 

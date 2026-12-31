@@ -3,6 +3,8 @@ package app.marketplace.support;
 import app.marketplace.support.HelpDto.AnswerInput;
 import app.marketplace.support.HelpDto.Case;
 import app.marketplace.support.HelpDto.CaseRow;
+import app.marketplace.support.HelpDto.CompanyCase;
+import app.marketplace.support.HelpDto.ComplaintInput;
 import app.marketplace.support.HelpDto.EmergencyInput;
 import app.marketplace.support.HelpDto.Input;
 import app.marketplace.support.HelpDto.MessageInput;
@@ -69,6 +71,18 @@ class HelpController {
         return help.write(id, input.text());
     }
 
+    @GetMapping("/owner/help/{id}")
+    @Operation(operationId = "getCompanyCase", summary = "A complaint that the team asked the company about")
+    CompanyCase companyCase(@PathVariable UUID id) {
+        return help.companyCase(id);
+    }
+
+    @PostMapping("/owner/help/{id}/messages")
+    @Operation(operationId = "answerAsCompany", summary = "What the company says about a complaint. Only the team reads it")
+    CompanyCase companyAnswers(@PathVariable UUID id, @Valid @RequestBody MessageInput input) {
+        return help.companyAnswers(id, input.text());
+    }
+
     @GetMapping("/admin/help")
     @Operation(operationId = "listHelpCases", summary = "Emergencies first, then who has waited longest")
     List<CaseRow> list(@RequestParam @NotEmpty List<Status> status) {
@@ -82,15 +96,21 @@ class HelpController {
     }
 
     @PostMapping("/admin/help/{id}/messages")
-    @Operation(operationId = "answerHelp", summary = "Answer, or write a note for the team")
+    @Operation(operationId = "answerHelp", summary = "Answer the person, write to the person and the company, or write a note for the team")
     Case answer(@PathVariable UUID id, @Valid @RequestBody AnswerInput input) {
-        return help.answer(id, input.text(), input.internal());
+        return help.answer(id, input.text(), input.to());
     }
 
     @PostMapping("/admin/help/{id}/close")
     @Operation(operationId = "closeHelp", summary = "Close it with a note of what was done")
     Case close(@PathVariable UUID id, @Valid @RequestBody MessageInput input) {
         return help.close(id, input.text());
+    }
+
+    @PostMapping("/admin/help/{id}/refund")
+    @Operation(operationId = "decideComplaint", summary = "Send money back after a complaint and close it. Both sides are told")
+    Case refund(@PathVariable UUID id, @Valid @RequestBody ComplaintInput input) {
+        return help.refund(id, input.amount(), input.payer());
     }
 
     @PostMapping("/admin/help/{id}/van-place")

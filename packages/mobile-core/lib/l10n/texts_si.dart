@@ -1917,6 +1917,14 @@ class TextsSi extends Texts {
       'අපි ඔබේ අනෙක් පණිවිඩවලට පිළිතුරු දෙන තෙක් රැඳී සිටින්න.';
 
   @override
+  String get refundComplaint => 'ඔබේ පැමිණිල්ලෙන් පසු තීරණය කළා';
+
+  @override
+  String earnComplaints(String amount) {
+    return 'පැමිණිල්ලකින් පසු $amount ආපසු ගියා';
+  }
+
+  @override
   String get fileOpen => 'සම්පූර්ණ ප්‍රමාණයෙන් විවෘත කරන්න';
 
   @override
@@ -3343,6 +3351,28 @@ class TextsSi extends Texts {
 
   @override
   String get boardMissedYes => 'ඔව්, මෙම මගියා පැමිණියේ නැත';
+
+  @override
+  String get askedTitle => 'පැමිණිල්ලක් ගැන ප්‍රශ්නයක්';
+
+  @override
+  String get askedTeam => 'අපේ කණ්ඩායම';
+
+  @override
+  String get askedYou => 'ඔබ';
+
+  @override
+  String get askedReply => 'ඔබේ පැත්තෙන් සිදු වුණේ කුමක්ද?';
+
+  @override
+  String get askedHelp => 'මෙය කියවන්නේ අපේ කණ්ඩායම පමණයි, මගියා නොවේ.';
+
+  @override
+  String get askedClosed =>
+      'මෙය තීරණය කර ඇත. මුදල් ආපසු යනවා නම් ඔබට දැනුම්දීමක් ලැබේ.';
+
+  @override
+  String get askedBooking => 'වෙන් කිරීම';
 
   @override
   String get shareCar => 'ඔබේ කාරය බෙදාගන්න';

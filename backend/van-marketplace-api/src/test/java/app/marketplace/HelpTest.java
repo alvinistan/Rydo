@@ -129,7 +129,7 @@ class HelpTest extends TravelSteps {
     }
 
     private ResultActions answer(String id, String text, boolean internal) throws Exception {
-        return as(admin, json(post("/api/v1/admin/help/" + id + "/messages"), "{\"text\":\"%s\",\"internal\":%s}".formatted(text, internal)));
+        return as(admin, json(post("/api/v1/admin/help/" + id + "/messages"), "{\"text\":\"%s\",\"to\":\"%s\"}".formatted(text, internal ? "TEAM" : "PERSON")));
     }
 
     private ResultActions vanPlace(String id) throws Exception {

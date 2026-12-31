@@ -1196,6 +1196,7 @@ erDiagram
   owners ||--o{ reviews : "owner_id"
   support_tickets ||--o{ support_messages : "ticket_id"
   bookings |o--o{ support_tickets : "booking_id"
+  refunds |o--o{ support_tickets : "refund_id"
   trips |o--o{ support_tickets : "trip_id"
   tickets |o--o{ ticket_scans : "ticket_id"
   trips ||--o{ ticket_scans : "trip_id"
@@ -1225,6 +1226,7 @@ erDiagram
     uuid author_id FK
     boolean staff
     boolean internal
+    boolean company
     text body
     timestamptz created_at
   }
@@ -1237,6 +1239,8 @@ erDiagram
     uuid booking_id FK
     uuid trip_id FK
     text status
+    uuid refund_id FK
+    text refund_payer
     timestamptz created_at
     timestamptz updated_at
   }

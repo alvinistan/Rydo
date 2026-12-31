@@ -219,5 +219,21 @@
   },
   "PROBLEM_OTHER": {
     "title": "another problem"
+  },
+  "COMPLAINT_REFUND": {
+    "title": "We decided about your complaint",
+    "text": "LKR %s goes back to you for booking %s."
+  },
+  "COMPLAINT_YOU_PAY": {
+    "title": "A complaint is decided",
+    "text": "Booking %s, %s, %s: LKR %s goes back to the passenger. It is taken off your next payout."
+  },
+  "COMPLAINT_WE_PAY": {
+    "title": "A complaint is decided",
+    "text": "Booking %s, %s, %s: LKR %s goes back to the passenger. The platform pays it, not you."
+  },
+  "COMPANY_ASKED": {
+    "title": "Question about a complaint",
+    "text": "Booking %s: %s"
   }
 }

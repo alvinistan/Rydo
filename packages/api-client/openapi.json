@@ -162,7 +162,7 @@
             "type" : "string"
           },
           "reason" : {
-            "enum" : [ "PASSENGER_CANCELLED", "MOVE_REFUSED", "TRIP_CANCELLED", "PAID_TWICE", "PAID_TOO_LATE", "WRONG_AMOUNT" ],
+            "enum" : [ "PASSENGER_CANCELLED", "MOVE_REFUSED", "TRIP_CANCELLED", "PAID_TWICE", "PAID_TOO_LATE", "WRONG_AMOUNT", "COMPLAINT" ],
             "type" : "string"
           },
           "sentAt" : {
@@ -2522,6 +2522,49 @@
         "required" : [ "bankAccounts", "carSharingOnly", "displayName", "documents", "fullName", "id", "missing", "phone", "status", "type" ],
         "type" : "object"
       },
+      "CompanyCase" : {
+        "description" : "What the company sees of a complaint: what the team wrote to it, and its own answers",
+        "properties" : {
+          "bookingReference" : {
+            "type" : "string"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "messages" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HelpMessage"
+            },
+            "type" : "array"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "registrationNumber" : {
+            "type" : "string"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/HelpStatus"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "tripId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "departsAt", "from", "id", "messages", "reference", "registrationNumber", "status", "to", "tripId" ],
+        "type" : "object"
+      },
       "CompanyCheck" : {
         "properties" : {
           "address" : {
@@ -2776,6 +2819,52 @@
           }
         },
         "required" : [ "displayName", "id", "phone", "status", "type" ],
+        "type" : "object"
+      },
+      "Complaint" : {
+        "description" : "What can go back of the price of the booking, or what was decided",
+        "properties" : {
+          "back" : {
+            "description" : "Went back already",
+            "type" : "number"
+          },
+          "decided" : {
+            "description" : "Decided in this conversation",
+            "type" : "number"
+          },
+          "left" : {
+            "description" : "The most that can go back now",
+            "type" : "number"
+          },
+          "paid" : {
+            "type" : "number"
+          },
+          "payer" : {
+            "enum" : [ "COMPANY", "PLATFORM" ],
+            "type" : "string"
+          },
+          "state" : {
+            "description" : "Whether money can go back. PAID_IN_CASH: the driver has it, so it cannot be sent from here",
+            "enum" : [ "POSSIBLE", "TRIP_NOT_OVER", "PAID_IN_CASH", "REFUND_RUNNING", "NOTHING_LEFT" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "back", "left", "paid", "state" ],
+        "type" : "object"
+      },
+      "ComplaintInput" : {
+        "properties" : {
+          "amount" : {
+            "minimum" : 1,
+            "type" : "number"
+          },
+          "payer" : {
+            "description" : "Who pays for it",
+            "enum" : [ "COMPANY", "PLATFORM" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "payer" ],
         "type" : "object"
       },
       "Deposit" : {
@@ -3335,17 +3424,16 @@
       },
       "HelpAnswerInput" : {
         "properties" : {
-          "internal" : {
-            "description" : "A note that only the team sees",
-            "type" : "boolean"
-          },
           "text" : {
             "maxLength" : 2000,
             "minLength" : 0,
             "type" : "string"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/HelpReader"
           }
         },
-        "required" : [ "internal", "text" ],
+        "required" : [ "text", "to" ],
         "type" : "object"
       },
       "HelpCase" : {
@@ -3353,6 +3441,10 @@
         "properties" : {
           "bookingReference" : {
             "type" : "string"
+          },
+          "complaint" : {
+            "$ref" : "#/components/schemas/Complaint",
+            "description" : "Only for a booking"
           },
           "createdAt" : {
             "format" : "date-time",
@@ -3489,6 +3581,10 @@
           "author" : {
             "type" : "string"
           },
+          "company" : {
+            "description" : "Written to the company too, or by it",
+            "type" : "boolean"
+          },
           "internal" : {
             "type" : "boolean"
           },
@@ -3499,8 +3595,13 @@
             "type" : "string"
           }
         },
-        "required" : [ "at", "author", "internal", "staff", "text" ],
+        "required" : [ "at", "author", "company", "internal", "staff", "text" ],
         "type" : "object"
+      },
+      "HelpReader" : {
+        "description" : "PERSON who asked, BOTH also the company of the trip, or TEAM for a note that only the team sees",
+        "enum" : [ "PERSON", "BOTH", "TEAM" ],
+        "type" : "string"
       },
       "HelpSide" : {
         "enum" : [ "PASSENGER", "DRIVER" ],
@@ -4190,7 +4291,7 @@
             "type" : "number"
           },
           "entry" : {
-            "enum" : [ "BOOKING", "TRANSFER_OUT", "TRANSFER_IN", "DIFFERENCE", "DIFFERENCE_SHARE", "REFUND" ],
+            "enum" : [ "BOOKING", "TRANSFER_OUT", "TRANSFER_IN", "DIFFERENCE", "DIFFERENCE_SHARE", "REFUND", "COMPLAINT" ],
             "type" : "string"
           },
           "held" : {
@@ -4202,7 +4303,7 @@
             "type" : "string"
           },
           "platform" : {
-            "description" : "Part of the difference that the platform keeps",
+            "description" : "Part of the difference that the platform keeps, or below zero what it paid for a complaint",
             "type" : "number"
           }
         },
@@ -5080,7 +5181,7 @@
             "type" : "number"
           },
           "reason" : {
-            "enum" : [ "PASSENGER_CANCELLED", "MOVE_REFUSED", "TRIP_CANCELLED", "PAID_TWICE", "PAID_TOO_LATE", "WRONG_AMOUNT" ],
+            "enum" : [ "PASSENGER_CANCELLED", "MOVE_REFUSED", "TRIP_CANCELLED", "PAID_TWICE", "PAID_TOO_LATE", "WRONG_AMOUNT", "COMPLAINT" ],
             "type" : "string"
           },
           "sentAt" : {
@@ -5980,6 +6081,10 @@
           "commission" : {
             "type" : "number"
           },
+          "complaints" : {
+            "description" : "Went back after complaints and is already taken off",
+            "type" : "number"
+          },
           "customers" : {
             "type" : "number"
           },
@@ -6018,7 +6123,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "arrivesAt", "bookings", "cash", "commission", "customers", "departsAt", "from", "moved", "movedHere", "net", "registrationNumber", "state", "to", "tripId" ],
+        "required" : [ "arrivesAt", "bookings", "cash", "commission", "complaints", "customers", "departsAt", "from", "moved", "movedHere", "net", "registrationNumber", "state", "to", "tripId" ],
         "type" : "object"
       },
       "TripInput" : {
@@ -8412,7 +8517,45 @@
             "description" : "OK"
           }
         },
-        "summary" : "Answer, or write a note for the team",
+        "summary" : "Answer the person, write to the person and the company, or write a note for the team",
+        "tags" : [ "Help" ]
+      }
+    },
+    "/api/v1/admin/help/{id}/refund" : {
+      "post" : {
+        "operationId" : "decideComplaint",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ComplaintInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HelpCase"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Send money back after a complaint and close it. Both sides are told",
         "tags" : [ "Help" ]
       }
     },
@@ -13254,6 +13397,72 @@
         },
         "summary" : "One statement of my company with its trips",
         "tags" : [ "Payouts" ]
+      }
+    },
+    "/api/v1/owner/help/{id}" : {
+      "get" : {
+        "operationId" : "getCompanyCase",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CompanyCase"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A complaint that the team asked the company about",
+        "tags" : [ "Help" ]
+      }
+    },
+    "/api/v1/owner/help/{id}/messages" : {
+      "post" : {
+        "operationId" : "answerAsCompany",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HelpMessageInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CompanyCase"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What the company says about a complaint. Only the team reads it",
+        "tags" : [ "Help" ]
       }
     },
     "/api/v1/owner/stops" : {

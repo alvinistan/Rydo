@@ -1,10 +1,10 @@
 import { Button, Card, cn, Facts, Panel, Pill } from "@marketplace/design-system";
-import { api, Failure, Field, useDates, usePlaceName, Waiting } from "@marketplace/web-core";
+import { api, Failure, Field, useDates, useMoney, usePlaceName, Waiting } from "@marketplace/web-core";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
-import { errors, type HelpCase, type HelpCaseRow, states, topics, useCase, useCaseChange, useCases } from "./api";
+import { blocked, errors, type HelpCase, type HelpCaseRow, states, topics, useCase, useCaseChange, useCases } from "./api";
 
 const WAITING: HelpCase["status"][] = ["OPEN", "ANSWERED"];
 const ALL: HelpCase["status"][] = [...WAITING, "CLOSED"];
@@ -90,11 +90,12 @@ export function HelpCasePage() {
       <div className="grid items-start gap-5 lg:grid-cols-[3fr_2fr]">
         <div className="flex min-w-0 flex-col gap-5">
           <Conversation one={one} />
-          {one.status !== "CLOSED" && <Answer id={id} />}
+          {one.status !== "CLOSED" && <Answer id={id} booking={one.complaint !== undefined} />}
         </div>
         <div className="flex min-w-0 flex-col gap-5">
           <Who one={one} />
           {urgent && one.trip && <VanPlace id={id} />}
+          {one.complaint && <Decide key={one.complaint.left} id={id} closed={one.status === "CLOSED"} complaint={one.complaint} />}
           {one.status !== "CLOSED" && <Close id={id} />}
         </div>
       </div>
@@ -111,7 +112,15 @@ function Conversation({ one }: { one: HelpCase }) {
       {one.messages.map((message) => (
         <li key={message.at} className={cn("flex flex-col gap-1 rounded-2xl border border-line p-4", message.internal ? "bg-orange/10" : message.staff ? "bg-blue/5" : "bg-surface")}>
           <span className="text-sm text-muted">
-            {[message.author || t(message.staff ? "helpTeam" : one.side === "DRIVER" ? "caseDriver" : "casePassenger"), dayTime(message.at), message.internal && t("caseNote")].filter(Boolean).join(" · ")}
+            {[
+              message.author || t(message.staff ? "helpTeam" : one.side === "DRIVER" ? "caseDriver" : "casePassenger"),
+              message.company && !message.staff && one.trip?.company,
+              dayTime(message.at),
+              message.internal && t("caseNote"),
+              message.company && message.staff && t("caseBoth"),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           </span>
           <span className="whitespace-pre-wrap break-words">{message.text}</span>
         </li>
@@ -190,11 +199,13 @@ function VanPlace({ id }: { id: string }) {
 
 const area = "min-h-28 w-full rounded-xl border border-line bg-surface p-3";
 
-function Answer({ id }: { id: string }) {
+function Answer({ id, booking }: { id: string; /** Only then there is a company to ask. */ booking: boolean }) {
   const { t } = useTranslation();
   const [text, setText] = useState("");
   const [internal, setInternal] = useState(false);
-  const send = useCaseChange(id, () => api.POST("/api/v1/admin/help/{id}/messages", { params: { path: { id } }, body: { text: text.trim(), internal } }));
+  const [both, setBoth] = useState(false);
+  const to = internal ? "TEAM" : both ? "BOTH" : "PERSON";
+  const send = useCaseChange(id, () => api.POST("/api/v1/admin/help/{id}/messages", { params: { path: { id } }, body: { text: text.trim(), to } }));
   return (
     <Card>
       <form
@@ -209,12 +220,72 @@ function Answer({ id }: { id: string }) {
           <input type="checkbox" className="size-5" checked={internal} onChange={(event) => setInternal(event.target.checked)} />
           {t("caseNote")}
         </label>
+        {booking && !internal && (
+          <label className="flex min-h-11 items-center gap-3">
+            <input type="checkbox" className="size-5" checked={both} onChange={(event) => setBoth(event.target.checked)} />
+            {t("caseCompanyToo")}
+          </label>
+        )}
         <Failure error={send.error} own={errors} />
         <Button type="submit" className="self-start" disabled={!text.trim() || send.isPending}>
           {t(internal ? "caseSaveNote" : "helpSend")}
         </Button>
       </form>
     </Card>
+  );
+}
+
+type Payer = NonNullable<NonNullable<HelpCase["complaint"]>["payer"]>;
+
+/** What goes back to the passenger, and who pays for it. */
+function Decide({ id, closed, complaint }: { id: string; closed: boolean; complaint: NonNullable<HelpCase["complaint"]> }) {
+  const { t } = useTranslation();
+  const money = useMoney();
+  const [amount, setAmount] = useState(String(complaint.left));
+  const [payer, setPayer] = useState<Payer>("COMPANY");
+  const refund = useCaseChange(id, () => api.POST("/api/v1/admin/help/{id}/refund", { params: { path: { id } }, body: { amount: Number(amount), payer } }));
+  if (complaint.decided !== undefined) {
+    return (
+      <Panel title={t("caseDecide")}>
+        <p className="font-semibold">{t("caseDecided", { amount: money(complaint.decided), payer: t(complaint.payer === "COMPANY" ? "caseByCompany" : "caseByPlatform") })}</p>
+      </Panel>
+    );
+  }
+  if (closed) return null;
+  const reason = blocked[complaint.state];
+  if (reason) {
+    return (
+      <Panel title={t("caseDecide")}>
+        <p>{t(reason)}</p>
+      </Panel>
+    );
+  }
+  return (
+    <Panel title={t("caseDecide")}>
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          refund.mutate(undefined);
+        }}
+      >
+        <p>{t("caseLeft", { paid: money(complaint.paid), left: money(complaint.left) })}</p>
+        <Field label={t("caseAmount")} type="number" inputMode="decimal" required min={1} max={complaint.left} step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} />
+        <Field label={t("casePayer")}>
+          {(props) => (
+            <select {...props} value={payer} onChange={(event) => setPayer(event.target.value as Payer)}>
+              <option value="COMPANY">{t("casePayCompany")}</option>
+              <option value="PLATFORM">{t("casePayPlatform")}</option>
+            </select>
+          )}
+        </Field>
+        <Failure error={refund.error} own={errors} />
+        <Button type="submit" className="self-start" disabled={refund.isPending}>
+          {t("caseRefund")}
+        </Button>
+        <p className="text-sm text-muted">{t("caseRefundHelp")}</p>
+      </form>
+    </Panel>
   );
 }
 
