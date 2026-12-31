@@ -63,7 +63,7 @@ test("a passenger cancels, a company cancels, and the money goes back", async ({
   // The admin sees both refunds, and where the money went
   const admin = await visitor(browser);
   await loginAsAdmin(admin);
-  await admin.getByRole("link", { name: "Refunds" }).click();
+  await admin.getByRole("link", { name: "Refunds", exact: true }).click();
   await expect(admin.getByRole("link", { name: reference("Early Bird") })).toBeVisible();
   await shot(admin, "admin-refunds");
   await admin.getByRole("link", { name: reference("Late Bird") }).click();
