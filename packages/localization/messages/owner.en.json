@@ -435,5 +435,15 @@
   "askedReply": "What happened from your side?",
   "askedHelp": "Only our team reads this, not the passenger.",
   "askedClosed": "This is decided. You have a notification if money goes back.",
-  "askedBooking": "Booking"
+  "askedBooking": "Booking",
+  "bookingsTitle": "Bookings",
+  "bookingsEvery": "Every booking and its money",
+  "bookingsNone": "You have no bookings yet.",
+  "bookingsHelp": "The passenger pays us. We keep the commission and send the rest to your bank after the trip. With cash, your driver has the fare and we take the commission off your next payout.",
+  "bookingsWho": "Passenger",
+  "bookingsSeats": "{name}, seats: {count}",
+  "bookingsVan": "{name}, full van",
+  "bookingsAway": "Moved to another company",
+  "bookingsCash": "Cash",
+  "bookingsMore": "Show older bookings"
 }

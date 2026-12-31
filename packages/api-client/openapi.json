@@ -2851,6 +2851,78 @@
         "required" : [ "bankAccounts", "carSharingOnly", "displayName", "documents", "fullName", "id", "missing", "phone", "status", "type" ],
         "type" : "object"
       },
+      "CompanyBooking" : {
+        "properties" : {
+          "cash" : {
+            "description" : "Paid to the driver",
+            "type" : "boolean"
+          },
+          "commission" : {
+            "description" : "What the platform keeps of the money of this company. Zero for a passenger who came from another company",
+            "type" : "number"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "earns" : {
+            "description" : "After cancellations, moves and complaints",
+            "type" : "number"
+          },
+          "fare" : {
+            "description" : "What the passenger agreed to pay",
+            "type" : "number"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "fullVan" : {
+            "type" : "boolean"
+          },
+          "passenger" : {
+            "description" : "One of the travellers, or the contact person of a full van",
+            "type" : "string"
+          },
+          "people" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "state" : {
+            "enum" : [ "CONFIRMED", "COMPLETED", "CANCELLED", "NO_SHOW", "MOVED_AWAY" ],
+            "type" : "string"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "tripId" : {
+            "description" : "The own trip, also when the passenger was moved away from it",
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "cash", "commission", "departsAt", "earns", "fare", "from", "fullVan", "passenger", "people", "reference", "state", "to", "tripId" ],
+        "type" : "object"
+      },
+      "CompanyBookingPage" : {
+        "properties" : {
+          "bookings" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CompanyBooking"
+            },
+            "type" : "array"
+          },
+          "next" : {
+            "description" : "Pass it as before to get older bookings. Missing at the end",
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "bookings" ],
+        "type" : "object"
+      },
       "CompanyCase" : {
         "description" : "What the company sees of a complaint: what the team wrote to it, and its own answers",
         "properties" : {
@@ -3340,6 +3412,26 @@
           }
         },
         "required" : [ "canDrive", "fullName", "id", "joined", "leave", "phone", "self", "state", "verificationStatus" ],
+        "type" : "object"
+      },
+      "DriverChargeInput" : {
+        "properties" : {
+          "amount" : {
+            "minimum" : 1,
+            "type" : "number"
+          },
+          "note" : {
+            "description" : "What the passenger reads",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "WAITING", "EXTRA_STOP", "ROUTE_CHANGE", "NIGHT", "TOLL", "PARKING", "OTHER" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "note", "type" ],
         "type" : "object"
       },
       "DriverCheck" : {
@@ -13249,6 +13341,73 @@
         "tags" : [ "Trips of a driver" ]
       }
     },
+    "/api/v1/driver/trips/{id}/additional-charges" : {
+      "get" : {
+        "operationId" : "listDriverCharges",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Charge"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Extra charges of an own trip of the driver, the newest first",
+        "tags" : [ "Extra charges" ]
+      },
+      "post" : {
+        "operationId" : "askForDriverCharge",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DriverChargeInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Charge"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "The driver asks the group that hired the van for an extra charge, while the trip is on the road",
+        "tags" : [ "Extra charges" ]
+      }
+    },
     "/api/v1/driver/trips/{id}/boarding" : {
       "get" : {
         "operationId" : "getDriverBoarding",
@@ -14158,6 +14317,34 @@
         },
         "summary" : "Banks that payouts can go to",
         "tags" : [ "My company" ]
+      }
+    },
+    "/api/v1/owner/bookings" : {
+      "get" : {
+        "operationId" : "listCompanyBookings",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "before",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CompanyBookingPage"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Every confirmed booking of the own company and its money, the newest first",
+        "tags" : [ "Bookings of a company" ]
       }
     },
     "/api/v1/owner/documents" : {

@@ -3375,6 +3375,41 @@ class TextsSi extends Texts {
   String get askedBooking => 'වෙන් කිරීම';
 
   @override
+  String get bookingsTitle => 'වෙන්කිරීම්';
+
+  @override
+  String get bookingsEvery => 'සෑම වෙන්කිරීමක්ම සහ එහි මුදල';
+
+  @override
+  String get bookingsNone => 'ඔබට තවම වෙන්කිරීම් නැත.';
+
+  @override
+  String get bookingsHelp =>
+      'මගියා අපට ගෙවයි. අපි කොමිස් මුදල තබාගෙන ගමනෙන් පසු ඉතිරිය ඔබේ බැංකුවට යවමු. මුදලින් ගෙවූ විට ගාස්තුව ඔබේ රියදුරු ළඟ ඇති අතර කොමිස් මුදල ඊළඟ ගෙවීමෙන් අඩු කරමු.';
+
+  @override
+  String get bookingsWho => 'මගියා';
+
+  @override
+  String bookingsSeats(String name, String count) {
+    return '$name, ආසන: $count';
+  }
+
+  @override
+  String bookingsVan(String name) {
+    return '$name, සම්පූර්ණ වෑන්';
+  }
+
+  @override
+  String get bookingsAway => 'වෙනත් සමාගමකට මාරු කළා';
+
+  @override
+  String get bookingsCash => 'මුදල්';
+
+  @override
+  String get bookingsMore => 'පැරණි වෙන්කිරීම් පෙන්වන්න';
+
+  @override
   String get shareCar => 'ඔබේ කාරය බෙදාගන්න';
 
   @override

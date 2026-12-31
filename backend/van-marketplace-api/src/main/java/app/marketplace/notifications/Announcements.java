@@ -184,8 +184,12 @@ class Announcements {
 
     @EventListener
     void on(ChargeAnswered event) {
-        owner(event.ownerId(), event.agreed() ? "CHARGE_APPROVED" : "CHARGE_REFUSED", Link.TRIP, event.tripId(), false,
-                language -> new Object[] {money(event.amount()), event.bookingReference()});
+        var code = event.agreed() ? "CHARGE_APPROVED" : "CHARGE_REFUSED";
+        Function<String, Object[]> values = language -> new Object[] {money(event.amount()), event.bookingReference()};
+        owner(event.ownerId(), code, Link.TRIP, event.tripId(), false, values);
+        if (event.driverUserId() != null) {
+            person(event.driverUserId(), DRIVER, code, Link.DRIVER_TRIP, event.tripId(), false, values);
+        }
     }
 
     // ---- money

@@ -116,7 +116,7 @@ class TakeCashScreen extends ConsumerWidget {
 }
 
 /// An amount as people write it, such as "4,500" or "4500.50".
-num? _amount(String text) {
+num? amountOf(String text) {
   final plain = text.replaceAll(RegExp(r'[,\s]'), '');
   return RegExp(r'^\d{1,8}(\.\d{1,2})?$').hasMatch(plain) ? num.parse(plain) : null;
 }
@@ -167,7 +167,7 @@ class _TakeState extends ConsumerState<_Take> with Saving {
     final texts = Texts.of(context);
     final format = Format.of(context);
     final passenger = widget.passenger;
-    final amount = _amount(_field.text);
+    final amount = amountOf(_field.text);
     final tooMuch = amount != null && amount > passenger.outstanding;
     return StepScaffold(
       title: texts.cashFrom,

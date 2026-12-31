@@ -6,14 +6,17 @@ import app.marketplace.common.audit.StatusHistory;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.common.security.CurrentUser;
 import app.marketplace.owners.Owners;
+import app.marketplace.privatehire.ChargeDto.DriverInput;
 import app.marketplace.privatehire.ChargeDto.Input;
 import app.marketplace.privatehire.ChargeDto.Status;
 import app.marketplace.privatehire.ChargeDto.Type;
 import app.marketplace.privatehire.ChargeDto.View;
+import app.marketplace.trips.TripSales;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
@@ -30,25 +33,27 @@ public class Charges {
     private static final Duration AFTER_ARRIVAL = Duration.ofDays(1);
 
     private record Row(
-            UUID id, UUID bookingId, Type chargeType, String description, BigDecimal amount, Status status, Instant createdAt, Instant decidedAt) {
+            UUID id, UUID bookingId, Type chargeType, String description, BigDecimal amount, Status status, UUID requestedBy, Instant createdAt, Instant decidedAt) {
 
         View view() {
             return new View(id, bookingId, chargeType, description, amount, status, createdAt, decidedAt);
         }
     }
 
-    private static final String SELECT = "SELECT id, booking_id, charge_type, description, amount, status, created_at, decided_at FROM additional_charges ";
+    private static final String SELECT = "SELECT id, booking_id, charge_type, description, amount, status, requested_by, created_at, decided_at FROM additional_charges ";
 
     private final JdbcClient jdbc;
     private final Bookings bookings;
     private final Owners owners;
+    private final TripSales trips;
     private final StatusHistory history;
     private final ApplicationEventPublisher events;
 
-    Charges(JdbcClient jdbc, Bookings bookings, Owners owners, StatusHistory history, ApplicationEventPublisher events) {
+    Charges(JdbcClient jdbc, Bookings bookings, Owners owners, TripSales trips, StatusHistory history, ApplicationEventPublisher events) {
         this.jdbc = jdbc;
         this.bookings = bookings;
         this.owners = owners;
+        this.trips = trips;
         this.history = history;
         this.events = events;
     }
@@ -58,21 +63,25 @@ public class Charges {
     View ask(Input in) {
         var owner = owners.currentForChange();
         var van = bookings.hiredVan(in.tripId()).filter(hired -> hired.trip().ownerId().equals(owner.id()))
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NO_HIRE", "Nobody has hired the full van of this trip."));
+                .orElseThrow(Charges::noHire);
         if (Instant.now().isAfter(van.trip().arrivesAt().plus(AFTER_ARRIVAL))) {
             throw conflict("TOO_LATE_FOR_CHARGE", "Extra charges can be sent until one day after the arrival.");
         }
+        return send(van, in.type(), in.note(), in.amount());
+    }
+
+    private View send(HiredVan van, Type type, String note, BigDecimal amount) {
         // One after the other, so that the limit holds.
-        jdbc.sql("SELECT 1 FROM owners WHERE id = ? FOR UPDATE").param(owner.id()).query(Integer.class).single();
+        jdbc.sql("SELECT 1 FROM owners WHERE id = ? FOR UPDATE").param(van.trip().ownerId()).query(Integer.class).single();
         if (jdbc.sql("SELECT count(*) FROM additional_charges WHERE booking_id = ? AND status = 'PENDING_APPROVAL'").param(van.bookingId())
                 .query(Integer.class).single() >= MOST_WAITING) {
             throw conflict("TOO_MANY_CHARGES_OPEN", "Wait until the customer has answered the other charges.");
         }
         var id = jdbc.sql("""
                 INSERT INTO additional_charges (booking_id, charge_type, description, amount, requested_by) VALUES (?, ?, ?, ?, ?) RETURNING id
-                """).params(van.bookingId(), in.type().name(), in.note().strip(), in.amount(), CurrentUser.id()).query(UUID.class).single();
+                """).params(van.bookingId(), type.name(), note.strip(), amount, CurrentUser.id()).query(UUID.class).single();
         history.record(StatusHistory.Kind.CHARGE, id, null, Status.PENDING_APPROVAL.name(), CurrentUser.id(), null);
-        events.publishEvent(new ChargeAsked(van.passengerUserId(), van.bookingId(), van.reference(), van.trip().company(), in.amount()));
+        events.publishEvent(new ChargeAsked(van.passengerUserId(), van.bookingId(), van.reference(), van.trip().company(), amount));
         return find(id, "").view();
     }
 
@@ -97,6 +106,29 @@ public class Charges {
         return find(id, "").view();
     }
 
+    // ---- the driver
+
+    /** Where the waiting and the extra stops happen, so only during the trip. Before and after it the company asks. */
+    View askAsDriver(UUID tripId, DriverInput in) {
+        var van = driven(tripId).orElseThrow(Charges::noHire);
+        if (!trips.onTheRoad(tripId)) {
+            throw conflict("TRIP_STATUS_WRONG", "The driver can ask for an extra charge only during the trip.");
+        }
+        return send(van, in.type(), in.note(), in.amount());
+    }
+
+    @Transactional(readOnly = true)
+    List<View> ofDriver(UUID tripId) {
+        return driven(tripId).map(HiredVan::bookingId).map(this::list).orElse(List.of());
+    }
+
+    private Optional<HiredVan> driven(UUID tripId) {
+        if (!trips.drives(tripId, CurrentUser.id())) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "TRIP_NOT_FOUND", "There is no such trip.");
+        }
+        return bookings.hiredVan(tripId);
+    }
+
     // ---- the passenger
 
     @Transactional(readOnly = true)
@@ -118,8 +150,12 @@ public class Charges {
         }
         jdbc.sql("UPDATE additional_charges SET status = ?, decided_by = ?, decided_at = now() WHERE id = ?").params(to.name(), CurrentUser.id(), id).update();
         history.record(StatusHistory.Kind.CHARGE, id, row.status().name(), to.name(), CurrentUser.id(), null);
-        bookings.hiredVanOf(row.bookingId()).ifPresent(van -> events.publishEvent(
-                new ChargeAnswered(van.trip().ownerId(), van.trip().id(), van.reference(), row.amount(), agreed)));
+        bookings.hiredVanOf(row.bookingId()).ifPresent(van -> {
+            // An owner who drives hears it once.
+            var byCompany = owners.find(van.trip().ownerId()).filter(owner -> owner.userId().equals(row.requestedBy())).isPresent();
+            var driver = !byCompany && trips.drives(van.trip().id(), row.requestedBy()) ? row.requestedBy() : null;
+            events.publishEvent(new ChargeAnswered(van.trip().ownerId(), driver, van.trip().id(), van.reference(), row.amount(), agreed));
+        });
         return find(id, "").view();
     }
 
@@ -172,6 +208,10 @@ public class Charges {
             throw notFound();
         }
         return row;
+    }
+
+    private static ApiException noHire() {
+        return new ApiException(HttpStatus.NOT_FOUND, "NO_HIRE", "Nobody has hired the full van of this trip.");
     }
 
     private static ApiException notFound() {

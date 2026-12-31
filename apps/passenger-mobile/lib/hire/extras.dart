@@ -6,16 +6,6 @@ import 'package:mobile_core/mobile_core.dart';
 import '../seats/data.dart';
 import '../seats/pay_screen.dart' show TestPayment;
 
-String _kind(Texts texts, ChargeType type) => switch (type) {
-  ChargeType.waiting => texts.extraWaitTime,
-  ChargeType.extraStop => texts.extraStop,
-  ChargeType.routeChange => texts.extraRoute,
-  ChargeType.night => texts.extraNight,
-  ChargeType.toll => texts.extraToll,
-  ChargeType.parking => texts.extraParking,
-  ChargeType.other => texts.extraOther,
-};
-
 Pill _state(Texts texts, ChargeStatus status) => switch (status) {
   ChargeStatus.pendingApproval => Pill(texts.extraWaiting, AppColors.orangeText),
   ChargeStatus.approved => Pill(texts.extraApproved, AppColors.orangeText),
@@ -47,7 +37,7 @@ class Extras extends ConsumerWidget {
           title: texts.extraMany,
           children: [
             for (final charge in charges) ...[
-              Line(_kind(texts, charge.type), format.money(charge.amount)),
+              Line(chargeName(texts, charge.type), format.money(charge.amount)),
               Text(charge.note, style: const TextStyle(color: AppColors.muted)),
               Align(alignment: AlignmentDirectional.centerStart, child: _state(texts, charge.status)),
               if (_open(charge))
@@ -162,7 +152,7 @@ class _ExtraScreenState extends ConsumerState<ExtraScreen> with Saving {
           children: [
             Text(texts.extraAsks(_booking.company), style: const TextStyle(color: AppColors.muted)),
             Text(amount, style: Theme.of(context).textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.w700)),
-            Heading(_kind(texts, charge.type)),
+            Heading(chargeName(texts, charge.type)),
             Text(charge.note),
             Semantics(liveRegion: true, child: _state(texts, charge.status)),
           ],

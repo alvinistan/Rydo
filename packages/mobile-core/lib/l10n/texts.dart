@@ -6150,6 +6150,66 @@ abstract class Texts {
   /// **'Booking'**
   String get askedBooking;
 
+  /// No description provided for @bookingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookings'**
+  String get bookingsTitle;
+
+  /// No description provided for @bookingsEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Every booking and its money'**
+  String get bookingsEvery;
+
+  /// No description provided for @bookingsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no bookings yet.'**
+  String get bookingsNone;
+
+  /// No description provided for @bookingsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The passenger pays us. We keep the commission and send the rest to your bank after the trip. With cash, your driver has the fare and we take the commission off your next payout.'**
+  String get bookingsHelp;
+
+  /// No description provided for @bookingsWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger'**
+  String get bookingsWho;
+
+  /// No description provided for @bookingsSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, seats: {count}'**
+  String bookingsSeats(String name, String count);
+
+  /// No description provided for @bookingsVan.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, full van'**
+  String bookingsVan(String name);
+
+  /// No description provided for @bookingsAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to another company'**
+  String get bookingsAway;
+
+  /// No description provided for @bookingsCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get bookingsCash;
+
+  /// No description provided for @bookingsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show older bookings'**
+  String get bookingsMore;
+
   /// No description provided for @shareCar.
   ///
   /// In en, this message translates to:

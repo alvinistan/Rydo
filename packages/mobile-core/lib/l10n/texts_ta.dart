@@ -3435,6 +3435,41 @@ class TextsTa extends Texts {
   String get askedBooking => 'பதிவு';
 
   @override
+  String get bookingsTitle => 'முன்பதிவுகள்';
+
+  @override
+  String get bookingsEvery => 'ஒவ்வொரு முன்பதிவும் அதன் பணமும்';
+
+  @override
+  String get bookingsNone => 'உங்களுக்கு இன்னும் முன்பதிவுகள் இல்லை.';
+
+  @override
+  String get bookingsHelp =>
+      'பயணி எங்களுக்குப் பணம் செலுத்துகிறார். நாங்கள் கமிஷனை வைத்துக்கொண்டு, பயணத்திற்குப் பிறகு மீதியை உங்கள் வங்கிக்கு அனுப்புகிறோம். ரொக்கமாக இருந்தால், கட்டணம் உங்கள் ஓட்டுநரிடம் இருக்கும்; கமிஷனை அடுத்த கொடுப்பனவில் கழிப்போம்.';
+
+  @override
+  String get bookingsWho => 'பயணி';
+
+  @override
+  String bookingsSeats(String name, String count) {
+    return '$name, இருக்கைகள்: $count';
+  }
+
+  @override
+  String bookingsVan(String name) {
+    return '$name, முழு வேன்';
+  }
+
+  @override
+  String get bookingsAway => 'வேறு நிறுவனத்திற்கு மாற்றப்பட்டது';
+
+  @override
+  String get bookingsCash => 'ரொக்கம்';
+
+  @override
+  String get bookingsMore => 'பழைய முன்பதிவுகளைக் காட்டு';
+
+  @override
   String get shareCar => 'உங்கள் காரைப் பகிருங்கள்';
 
   @override

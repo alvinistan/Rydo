@@ -191,7 +191,7 @@ abstract class CompanySteps {
     static String number() {
         var number = NUMBERS.incrementAndGet();
         var letters = number / 10_000;
-        return "%c%c%c-%04d".formatted('A' + letters / 26 / 26 % 26, 'A' + letters / 26 % 26, 'A' + letters % 26, number % 10_000);
+        return "%c%c%c-%04d".formatted('A' + letters / 26 / 14 % 26, 'A' + letters / 26 % 14, 'A' + letters % 26, number % 10_000);
     }
 
     String vehicleInput(String number, int seats, boolean ac) {

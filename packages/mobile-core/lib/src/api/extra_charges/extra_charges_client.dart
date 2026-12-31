@@ -6,6 +6,7 @@ import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
 import 'models/charge.dart' as models show Charge;
 import 'models/charge_input.dart' as models show ChargeInput;
+import 'models/driver_charge_input.dart' as models show DriverChargeInput;
 
 class ExtraChargesClient {
   ExtraChargesClient(this._transport);
@@ -161,6 +162,74 @@ class ExtraChargesClient {
     return (response.data as List<Object?>)
         .map((item) => models.Charge.fromJson(item as Map<String, Object?>))
         .toList();
+  }
+
+  /// Extra charges of an own trip of the driver, the newest first
+  Future<List<models.Charge>> listDriverCharges({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/driver/trips/" + Uri.encodeComponent(id) + "/additional-charges",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map((item) => models.Charge.fromJson(item as Map<String, Object?>))
+        .toList();
+  }
+
+  /// The driver asks the group that hired the van for an extra charge, while the trip is on the road
+  Future<models.Charge> askForDriverCharge({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required models.DriverChargeInput body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 201),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/driver/trips/" + Uri.encodeComponent(id) + "/additional-charges",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.Charge.fromJson(response.data as Map<String, Object?>);
   }
 
   /// Extra charges of an own trip whose van is hired
