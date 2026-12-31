@@ -11,6 +11,13 @@ class AdminDashboard {
     required this.drivers,
     required this.emergencies,
     required this.help,
+
+    /// Payments that have not reached the bank in the usual time
+    required this.latePayments,
+
+    /// Payouts that do not go on by themselves
+    required this.payouts,
+    required this.refunds,
     required this.sharedCars,
     required this.vehicles,
     this.additionalProperties = const {},
@@ -31,6 +38,11 @@ class AdminDashboard {
       json["emergencies"] as Map<String, Object?>,
     ),
     help: WaitingChecks.fromJson(json["help"] as Map<String, Object?>),
+    latePayments: WaitingChecks.fromJson(
+      json["latePayments"] as Map<String, Object?>,
+    ),
+    payouts: WaitingChecks.fromJson(json["payouts"] as Map<String, Object?>),
+    refunds: WaitingChecks.fromJson(json["refunds"] as Map<String, Object?>),
     sharedCars: WaitingChecks.fromJson(
       json["sharedCars"] as Map<String, Object?>,
     ),
@@ -53,6 +65,14 @@ class AdminDashboard {
 
   final WaitingChecks help;
 
+  /// Payments that have not reached the bank in the usual time
+  final WaitingChecks latePayments;
+
+  /// Payouts that do not go on by themselves
+  final WaitingChecks payouts;
+
+  final WaitingChecks refunds;
+
   final WaitingChecks sharedCars;
 
   final WaitingChecks vehicles;
@@ -64,6 +84,9 @@ class AdminDashboard {
     "drivers",
     "emergencies",
     "help",
+    "latePayments",
+    "payouts",
+    "refunds",
     "sharedCars",
     "vehicles",
   };
@@ -79,6 +102,9 @@ class AdminDashboard {
     "drivers": this.drivers.toJson(),
     "emergencies": this.emergencies.toJson(),
     "help": this.help.toJson(),
+    "latePayments": this.latePayments.toJson(),
+    "payouts": this.payouts.toJson(),
+    "refunds": this.refunds.toJson(),
     "sharedCars": this.sharedCars.toJson(),
     "vehicles": this.vehicles.toJson(),
   };

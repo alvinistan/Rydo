@@ -6,6 +6,9 @@ class WaitingPayment {
     required this.amount,
     required this.booking,
     required this.id,
+
+    /// Should have reached the bank by now
+    required this.late2,
     required this.paidAt,
 
     /// The number of the payment company
@@ -21,6 +24,7 @@ class WaitingPayment {
     amount: json["amount"] as num,
     booking: json["booking"] as String,
     id: json["id"] as String,
+    late2: json["late"] as bool,
     paidAt: DateTime.parse(json["paidAt"] as String).toUtc(),
     reference: json.containsKey("reference")
         ? json["reference"] as String
@@ -39,6 +43,9 @@ class WaitingPayment {
 
   final String id;
 
+  /// Should have reached the bank by now
+  final bool late2;
+
   final DateTime paidAt;
 
   /// The number of the payment company
@@ -53,6 +60,7 @@ class WaitingPayment {
     "amount",
     "booking",
     "id",
+    "late",
     "paidAt",
     "reference",
     "refunded",
@@ -67,6 +75,7 @@ class WaitingPayment {
     "amount": this.amount,
     "booking": this.booking,
     "id": this.id,
+    "late": this.late2,
     "paidAt": this.paidAt.toUtc().toIso8601String(),
     if (this.reference != null) "reference": this.reference,
     "refunded": this.refunded,

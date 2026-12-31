@@ -233,6 +233,17 @@
           "help" : {
             "$ref" : "#/components/schemas/WaitingChecks"
           },
+          "latePayments" : {
+            "$ref" : "#/components/schemas/WaitingChecks",
+            "description" : "Payments that have not reached the bank in the usual time"
+          },
+          "payouts" : {
+            "$ref" : "#/components/schemas/WaitingChecks",
+            "description" : "Payouts that do not go on by themselves"
+          },
+          "refunds" : {
+            "$ref" : "#/components/schemas/WaitingChecks"
+          },
           "sharedCars" : {
             "$ref" : "#/components/schemas/WaitingChecks"
           },
@@ -240,7 +251,7 @@
             "$ref" : "#/components/schemas/WaitingChecks"
           }
         },
-        "required" : [ "bankAccounts", "carOwners", "companies", "drivers", "emergencies", "help", "sharedCars", "vehicles" ],
+        "required" : [ "bankAccounts", "carOwners", "companies", "drivers", "emergencies", "help", "latePayments", "payouts", "refunds", "sharedCars", "vehicles" ],
         "type" : "object"
       },
       "AdminPayout" : {
@@ -1090,6 +1101,50 @@
           }
         },
         "required" : [ "fullName", "phone", "seatNo", "woman" ],
+        "type" : "object"
+      },
+      "BookingPayment" : {
+        "description" : "One payment of a booking, for admins",
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "depositReference" : {
+            "description" : "The deposit that brought the money to the bank",
+            "type" : "string"
+          },
+          "depositedOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "extraCharge" : {
+            "type" : "boolean"
+          },
+          "fee" : {
+            "description" : "What the payment company kept. Known when the money arrived",
+            "type" : "number"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "reference" : {
+            "description" : "The number of the payment company",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "INITIATED", "PENDING", "SUCCESS", "FAILED", "EXPIRED", "REFUND_PENDING", "PARTIALLY_REFUNDED", "REFUNDED" ],
+            "type" : "string"
+          },
+          "test" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "amount", "createdAt", "extraCharge", "id", "status", "test" ],
         "type" : "object"
       },
       "BookingStop" : {
@@ -3463,6 +3518,38 @@
           }
         },
         "required" : [ "fullName", "identityNumber", "type" ],
+        "type" : "object"
+      },
+      "CompanyOfTrip" : {
+        "properties" : {
+          "cash" : {
+            "description" : "Passengers paid this to the driver, so the company has it already",
+            "type" : "number"
+          },
+          "commission" : {
+            "type" : "number"
+          },
+          "company" : {
+            "type" : "string"
+          },
+          "customers" : {
+            "type" : "number"
+          },
+          "moved" : {
+            "description" : "Earned with passengers who came from another company, less what left with passengers who were moved away",
+            "type" : "number"
+          },
+          "state" : {
+            "description" : "WAITS: in no payout statement yet",
+            "enum" : [ "NOTHING", "WAITS", "IN_STATEMENT" ],
+            "type" : "string"
+          },
+          "toBank" : {
+            "description" : "Below zero when the company owes something",
+            "type" : "number"
+          }
+        },
+        "required" : [ "cash", "commission", "company", "customers", "moved", "state", "toBank" ],
         "type" : "object"
       },
       "CompanyRating" : {
@@ -6008,6 +6095,11 @@
             },
             "type" : "array"
           },
+          "lateAfterDays" : {
+            "description" : "A payment is late after this many days",
+            "format" : "int32",
+            "type" : "integer"
+          },
           "waiting" : {
             "items" : {
               "$ref" : "#/components/schemas/WaitingPayment"
@@ -6015,7 +6107,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "deposits", "waiting" ],
+        "required" : [ "deposits", "lateAfterDays", "waiting" ],
         "type" : "object"
       },
       "RefreshRequest" : {
@@ -7124,6 +7216,48 @@
           }
         },
         "required" : [ "acceptsTransfers", "arrivesAt", "departsAt", "fromId", "mode", "stops", "toId", "vehicleId" ],
+        "type" : "object"
+      },
+      "TripMoney" : {
+        "description" : "A trip with the trips that its passengers were moved to or came from. The parts add up to what the passengers paid",
+        "properties" : {
+          "commission" : {
+            "type" : "number"
+          },
+          "companies" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CompanyOfTrip"
+            },
+            "type" : "array"
+          },
+          "customers" : {
+            "type" : "number"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "differences" : {
+            "description" : "Price differences for the platform, less what it paid for complaints",
+            "type" : "number"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "held" : {
+            "description" : "Price differences that belong to nobody yet",
+            "type" : "number"
+          },
+          "moved" : {
+            "description" : "Bookings that were moved",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          }
+        },
+        "required" : [ "commission", "companies", "customers", "departsAt", "differences", "from", "held", "moved", "to" ],
         "type" : "object"
       },
       "TripOffer" : {
@@ -8295,6 +8429,10 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "late" : {
+            "description" : "Should have reached the bank by now",
+            "type" : "boolean"
+          },
           "paidAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -8311,7 +8449,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "amount", "booking", "id", "paidAt", "refunded", "test" ],
+        "required" : [ "amount", "booking", "id", "late", "paidAt", "refunded", "test" ],
         "type" : "object"
       },
       "WithdrawCarTripInput" : {
@@ -8701,6 +8839,36 @@
           }
         },
         "summary" : "Every step of the money of one booking, the oldest first",
+        "tags" : [ "Money, admin" ]
+      }
+    },
+    "/api/v1/admin/bookings/{reference}/payments" : {
+      "get" : {
+        "operationId" : "listBookingPayments",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reference",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/BookingPayment"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Every online payment of one booking, the oldest first",
         "tags" : [ "Money, admin" ]
       }
     },
@@ -10673,6 +10841,34 @@
         },
         "summary" : "Trips with few passengers who could travel on another trip",
         "tags" : [ "Moving passengers" ]
+      }
+    },
+    "/api/v1/admin/trips/{id}/money" : {
+      "get" : {
+        "operationId" : "getTripMoney",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TripMoney"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What each company and the platform get from a trip, also after passengers were moved",
+        "tags" : [ "Money, admin" ]
       }
     },
     "/api/v1/admin/trips/{id}/transfers" : {

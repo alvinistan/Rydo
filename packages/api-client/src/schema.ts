@@ -191,6 +191,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/bookings/{reference}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every online payment of one booking, the oldest first */
+        get: operations["listBookingPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/business-rules": {
         parameters: {
             query?: never;
@@ -1208,6 +1225,23 @@ export interface paths {
         };
         /** Trips with few passengers who could travel on another trip */
         get: operations["listMoveSuggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/trips/{id}/money": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What each company and the platform get from a trip, also after passengers were moved */
+        get: operations["getTripMoney"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4612,6 +4646,11 @@ export interface components {
             drivers: components["schemas"]["WaitingChecks"];
             emergencies: components["schemas"]["WaitingChecks"];
             help: components["schemas"]["WaitingChecks"];
+            /** @description Payments that have not reached the bank in the usual time */
+            latePayments: components["schemas"]["WaitingChecks"];
+            /** @description Payouts that do not go on by themselves */
+            payouts: components["schemas"]["WaitingChecks"];
+            refunds: components["schemas"]["WaitingChecks"];
             sharedCars: components["schemas"]["WaitingChecks"];
             vehicles: components["schemas"]["WaitingChecks"];
         };
@@ -4958,6 +4997,26 @@ export interface components {
             seatNo: number;
             /** @description Needed only for a seat that is kept for women */
             woman: boolean;
+        };
+        /** @description One payment of a booking, for admins */
+        BookingPayment: {
+            amount: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description The deposit that brought the money to the bank */
+            depositReference?: string;
+            /** Format: date */
+            depositedOn?: string;
+            extraCharge: boolean;
+            /** @description What the payment company kept. Known when the money arrived */
+            fee?: number;
+            /** Format: uuid */
+            id: string;
+            /** @description The number of the payment company */
+            reference?: string;
+            /** @enum {string} */
+            status: "INITIATED" | "PENDING" | "SUCCESS" | "FAILED" | "EXPIRED" | "REFUND_PENDING" | "PARTIALLY_REFUNDED" | "REFUNDED";
+            test: boolean;
         };
         BookingStop: {
             /** Format: date-time */
@@ -5965,6 +6024,22 @@ export interface components {
             town?: string;
             /** @enum {string} */
             type: "INDIVIDUAL" | "BUSINESS";
+        };
+        CompanyOfTrip: {
+            /** @description Passengers paid this to the driver, so the company has it already */
+            cash: number;
+            commission: number;
+            company: string;
+            customers: number;
+            /** @description Earned with passengers who came from another company, less what left with passengers who were moved away */
+            moved: number;
+            /**
+             * @description WAITS: in no payout statement yet
+             * @enum {string}
+             */
+            state: "NOTHING" | "WAITS" | "IN_STATEMENT";
+            /** @description Below zero when the company owes something */
+            toBank: number;
         };
         CompanyRating: {
             /** @description From 1 to 5, with one decimal */
@@ -7026,6 +7101,11 @@ export interface components {
         };
         Reconciliation: {
             deposits: components["schemas"]["Deposit"][];
+            /**
+             * Format: int32
+             * @description A payment is late after this many days
+             */
+            lateAfterDays: number;
             waiting: components["schemas"]["WaitingPayment"][];
         };
         /** @description Only mobile apps send it */
@@ -7508,6 +7588,25 @@ export interface components {
             vehicleId: string;
             wholeVehiclePrice?: number;
         };
+        /** @description A trip with the trips that its passengers were moved to or came from. The parts add up to what the passengers paid */
+        TripMoney: {
+            commission: number;
+            companies: components["schemas"]["CompanyOfTrip"][];
+            customers: number;
+            /** Format: date-time */
+            departsAt: string;
+            /** @description Price differences for the platform, less what it paid for complaints */
+            differences: number;
+            from: components["schemas"]["PlaceName"];
+            /** @description Price differences that belong to nobody yet */
+            held: number;
+            /**
+             * Format: int32
+             * @description Bookings that were moved
+             */
+            moved: number;
+            to: components["schemas"]["PlaceName"];
+        };
         TripOffer: {
             airConditioned: boolean;
             brand: string;
@@ -7963,6 +8062,8 @@ export interface components {
             booking: string;
             /** Format: uuid */
             id: string;
+            /** @description Should have reached the bank by now */
+            late: boolean;
             /** Format: date-time */
             paidAt: string;
             /** @description The number of the payment company */
@@ -8232,6 +8333,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BookingMoney"];
+                };
+            };
+        };
+    };
+    listBookingPayments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingPayment"][];
                 };
             };
         };
@@ -9724,6 +9847,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MovePlan"][];
+                };
+            };
+        };
+    };
+    getTripMoney: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripMoney"];
                 };
             };
         };

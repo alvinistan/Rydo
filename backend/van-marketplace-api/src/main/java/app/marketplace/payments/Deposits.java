@@ -35,22 +35,25 @@ class Deposits {
     private final JdbcClient jdbc;
     private final Ledger ledger;
     private final AuditRecorder audit;
+    private final BookingPayments payments;
 
-    Deposits(JdbcClient jdbc, Ledger ledger, AuditRecorder audit) {
+    Deposits(JdbcClient jdbc, Ledger ledger, AuditRecorder audit, BookingPayments payments) {
         this.jdbc = jdbc;
         this.ledger = ledger;
         this.audit = audit;
+        this.payments = payments;
     }
 
     @Transactional(readOnly = true)
     Reconciliation list() {
         return new Reconciliation(
+                payments.lateAfterDays(),
                 jdbc.sql("""
                         SELECT p.id, p.provider_reference AS reference, coalesce(b.reference, c.reference) AS booking, p.amount, p.created_at AS paid_at,
-                          p.status <> 'SUCCESS' AS refunded, p.provider = 'sandbox' AS test
+                          p.status <> 'SUCCESS' AS refunded, p.provider = 'sandbox' AS test, p.created_at < now() - make_interval(days => :days) AS late
                         FROM payments p LEFT JOIN bookings b ON b.id = p.booking_id LEFT JOIN cs_bookings c ON c.id = p.cs_booking_id
                         WHERE p.gateway_deposit_id IS NULL AND p.status IN (:arrives) ORDER BY p.created_at LIMIT 1000
-                        """).param("arrives", ARRIVES).query(Waiting.class).list(),
+                        """).param("arrives", ARRIVES).param("days", payments.lateAfterDays()).query(Waiting.class).list(),
                 jdbc.sql(VIEW + "ORDER BY d.received_on DESC, d.created_at DESC LIMIT 100").query(View.class).list());
     }
 

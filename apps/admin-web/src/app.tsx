@@ -17,6 +17,7 @@ import { VehiclePage } from "./checks/vehicle-page";
 import { HelpCasePage, HelpCasesPage } from "./help/pages";
 import { MovePage, MovesPage } from "./moves-page";
 import { MoneyPage } from "./money-page";
+import { TripMoneyPage } from "./trip-money-page";
 import { DepositsPage } from "./deposits-page";
 import { PayoutPage } from "./payout-page";
 import { PayoutsPage } from "./payouts-page";
@@ -84,6 +85,7 @@ export const adminApp: WebApp = {
     { path: "/payouts", element: <PayoutsPage key="vans" service="VAN" /> },
     { path: "/car-sharing/payouts", element: <PayoutsPage key="cars" service="CAR_SHARING" /> },
     { path: "/payouts/:id", element: <PayoutPage /> },
+    { path: "/trips/:id/money", element: <TripMoneyPage /> },
     { path: "/bookings/:reference/money", element: <MoneyPage /> },
     { path: "/vehicle-catalogue", element: <CataloguePage /> },
     { path: "/places", element: <PlacesPage /> },

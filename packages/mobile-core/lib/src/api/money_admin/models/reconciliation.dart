@@ -6,6 +6,9 @@ import 'waiting_payment.dart';
 class Reconciliation {
   const Reconciliation({
     required this.deposits,
+
+    /// A payment is late after this many days
+    required this.lateAfterDays,
     required this.waiting,
     this.additionalProperties = const {},
   });
@@ -14,6 +17,7 @@ class Reconciliation {
     deposits: (json["deposits"] as List<Object?>)
         .map((item) => Deposit.fromJson(item as Map<String, Object?>))
         .toList(),
+    lateAfterDays: json["lateAfterDays"] as int,
     waiting: (json["waiting"] as List<Object?>)
         .map((item) => WaitingPayment.fromJson(item as Map<String, Object?>))
         .toList(),
@@ -25,9 +29,12 @@ class Reconciliation {
 
   final List<Deposit> deposits;
 
+  /// A payment is late after this many days
+  final int lateAfterDays;
+
   final List<WaitingPayment> waiting;
 
-  static const _knownKeys = <String>{"deposits", "waiting"};
+  static const _knownKeys = <String>{"deposits", "lateAfterDays", "waiting"};
 
   final Map<String, Object?> additionalProperties;
 
@@ -35,6 +42,7 @@ class Reconciliation {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "deposits": this.deposits.map((item) => item.toJson()).toList(),
+    "lateAfterDays": this.lateAfterDays,
     "waiting": this.waiting.map((item) => item.toJson()).toList(),
   };
 }

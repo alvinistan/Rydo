@@ -21,7 +21,8 @@ final class DepositDto {
     @Schema(name = "WaitingPayment", description = "A payment that has not reached the bank account of the platform")
     record Waiting(
             @NotNull UUID id, @Schema(description = "The number of the payment company") String reference, @NotNull String booking, @NotNull BigDecimal amount,
-            @NotNull Instant paidAt, @Schema(description = "Money goes or went back to the passenger") @NotNull Boolean refunded, @NotNull Boolean test) {}
+            @NotNull Instant paidAt, @Schema(description = "Money goes or went back to the passenger") @NotNull Boolean refunded, @NotNull Boolean test,
+            @Schema(description = "Should have reached the bank by now") @NotNull Boolean late) {}
 
     @Schema(name = "Deposit")
     record View(
@@ -29,7 +30,7 @@ final class DepositDto {
             @NotNull BigDecimal fee, @NotNull BigDecimal refunds, @NotNull BigDecimal arrived, @NotNull Boolean test) {}
 
     @Schema(name = "Reconciliation")
-    record Reconciliation(@NotNull List<Waiting> waiting, @NotNull List<View> deposits) {}
+    record Reconciliation(@Schema(description = "A payment is late after this many days") @NotNull Integer lateAfterDays, @NotNull List<Waiting> waiting, @NotNull List<View> deposits) {}
 
     @Schema(name = "DepositInput")
     record Input(

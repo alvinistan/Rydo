@@ -1,7 +1,7 @@
 import type { components } from "@marketplace/api-client";
-import { cn, Panel } from "@marketplace/design-system";
+import { cn, Panel, Pill } from "@marketplace/design-system";
 import type { MessageKey } from "@marketplace/localization";
-import { api, useDates, useMoney, Waiting } from "@marketplace/web-core";
+import { api, MoveTable, useDates, useMoney, Waiting } from "@marketplace/web-core";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
@@ -88,6 +88,67 @@ export function MoneyPage() {
         </div>
         <p className="text-sm text-muted">{t("moneyFixed")}</p>
       </Panel>
+      <Payments reference={data.reference} />
     </div>
+  );
+}
+
+const payments = {
+  INITIATED: ["paymentStarted", "plain"],
+  PENDING: ["paymentStarted", "plain"],
+  SUCCESS: ["paymentPaid", "good"],
+  FAILED: ["paymentFailed", "bad"],
+  EXPIRED: ["paymentExpired", "plain"],
+  REFUND_PENDING: ["paymentRefunding", "wait"],
+  PARTIALLY_REFUNDED: ["paymentPartly", "plain"],
+  REFUNDED: ["paymentRefunded", "plain"],
+} as const satisfies Record<components["schemas"]["BookingPayment"]["status"], readonly [MessageKey, "good" | "bad" | "wait" | "plain"]>;
+
+/** What the passenger paid online, and when that money reached the bank. */
+function Payments({ reference }: { reference: string }) {
+  const { t } = useTranslation();
+  const { day, dayTime } = useDates();
+  const money = useMoney();
+  const { data, error, refetch } = useQuery({
+    queryKey: ["payments", reference],
+    queryFn: async ({ signal }) => (await api.GET("/api/v1/admin/bookings/{reference}/payments", { params: { path: { reference } }, signal })).data,
+    retry: false,
+  });
+  if (!data) return <Waiting error={error} retry={refetch} own={errors} part />;
+  return (
+    <Panel title={t("paymentsOnline")}>
+      {data.length === 0 ? (
+        <p className="text-muted">{t("paymentsNone")}</p>
+      ) : (
+        <>
+          <MoveTable
+            head={["moneyWhen", "paymentsAmount", "refundsState", "paymentsNumber", "depositFeeShort", "paymentsBank"]}
+            rows={data.map((payment) => {
+              const [label, tone] = payments[payment.status];
+              return {
+                key: payment.id,
+                cells: [
+                  dayTime(payment.createdAt),
+                  <span key="amount" className="flex flex-col">
+                    <strong>{money(payment.amount)}</strong>
+                    {payment.extraCharge && <span className="text-sm text-muted">{t("paymentsExtra")}</span>}
+                  </span>,
+                  <span key="state" className="flex flex-wrap gap-2">
+                    <Pill tone={tone}>{t(label)}</Pill>
+                    {payment.test && <Pill tone="wait">{t("refundsTest")}</Pill>}
+                  </span>,
+                  <span key="number" className="wrap-anywhere">
+                    {payment.reference}
+                  </span>,
+                  payment.fee === undefined ? "" : money(payment.fee),
+                  payment.depositedOn ? `${day(payment.depositedOn)}, ${payment.depositReference}` : "",
+                ],
+              };
+            })}
+          />
+          <p className="text-sm text-muted">{t("paymentsFeeHelp")}</p>
+        </>
+      )}
+    </Panel>
   );
 }

@@ -9,16 +9,20 @@ const errors = { FORBIDDEN: "errorAdminOnly", TRIP_NOT_FOUND: "notFoundTitle" } 
 type Money = NonNullable<MovePlan["moved"][number]["money"]>;
 
 /** Trips with few bookings whose passengers fit in another van. */
-export function MovesPage() {
-  const { t } = useTranslation();
-  const { dayTime } = useDates();
-  const { name } = usePlaceName();
-  const { data, error, refetch } = useQuery({
+export function useFewBookings() {
+  return useQuery({
     queryKey: ["trips", "few"],
     queryFn: async ({ signal }) => (await api.GET("/api/v1/admin/transfers", { signal })).data ?? [],
     refetchInterval: 60_000,
     retry: false,
   });
+}
+
+export function MovesPage() {
+  const { t } = useTranslation();
+  const { dayTime } = useDates();
+  const { name } = usePlaceName();
+  const { data, error, refetch } = useFewBookings();
   if (!data) return <Waiting error={error} retry={refetch} own={errors} />;
   return (
     <div className="flex max-w-4xl flex-col gap-5">
@@ -66,7 +70,16 @@ export function MovePage() {
         </Button>
       }
       about={(target) => target.money && <Shares money={target.money} from={company} fromGets={target.firstCompanyGets} to={target.company} />}
-      after={moved.map((booking) => booking.money && <Shares key={booking.reference} money={booking.money} booking={booking.reference} />)}
+      after={
+        moved.length > 0 && (
+          <>
+            {moved.map((booking) => booking.money && <Shares key={booking.reference} money={booking.money} booking={booking.reference} />)}
+            <Button variant="outline" asChild className="self-start">
+              <Link to={`/trips/${id}/money`}>{t("tripMoneyTitle")}</Link>
+            </Button>
+          </>
+        )
+      }
     />
   );
 }

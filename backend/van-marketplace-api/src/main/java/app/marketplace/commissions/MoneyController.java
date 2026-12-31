@@ -2,6 +2,7 @@ package app.marketplace.commissions;
 
 import app.marketplace.commissions.MoneyDto.Decision;
 import app.marketplace.commissions.MoneyDto.Difference;
+import app.marketplace.commissions.MoneyDto.OfTrip;
 import app.marketplace.commissions.MoneyDto.Trail;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,16 +24,24 @@ class MoneyController {
 
     private final MoneyTrail trail;
     private final Differences differences;
+    private final TripMoney trips;
 
-    MoneyController(MoneyTrail trail, Differences differences) {
+    MoneyController(MoneyTrail trail, Differences differences, TripMoney trips) {
         this.trail = trail;
         this.differences = differences;
+        this.trips = trips;
     }
 
     @GetMapping("/bookings/{reference}/money")
     @Operation(operationId = "getBookingMoney", summary = "Every step of the money of one booking, the oldest first")
     Trail get(@PathVariable String reference) {
         return trail.of(reference);
+    }
+
+    @GetMapping("/trips/{id}/money")
+    @Operation(operationId = "getTripMoney", summary = "What each company and the platform get from a trip, also after passengers were moved")
+    OfTrip ofTrip(@PathVariable UUID id) {
+        return trips.of(id);
     }
 
     @GetMapping("/price-differences")
