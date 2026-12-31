@@ -3,9 +3,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
+import 'company/data.dart';
+
 /// Null for a driver without an own company. Only the company sees money.
 final earningsProvider = FutureProvider.autoDispose<CompanyEarnings?>((ref) async {
   ref.watch(sessionProvider.select((session) => session.value));
+  // Appears as soon as the person has registered a company.
+  ref.watch(ownCompanyProvider.select((own) => own.value?.company.id));
   try {
     return await ref.watch(apiProvider).payouts.getEarnings();
   } catch (e) {

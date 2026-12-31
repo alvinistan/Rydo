@@ -5,6 +5,11 @@ import 'package:mobile_core/mobile_core.dart';
 import 'boarding.dart';
 import 'cash.dart';
 import 'charges.dart';
+import 'company/home.dart';
+import 'company/move_screen.dart';
+import 'company/registration.dart';
+import 'company/requests.dart';
+import 'company/sell_screen.dart';
 import 'earnings.dart';
 import 'gps_screen.dart';
 import 'help.dart';
@@ -18,20 +23,33 @@ void main() => startMobileApp(app);
 final app = MobileApp(
   name: (texts) => texts.appDriver,
   welcome: (texts) => texts.driverWelcome,
-  member: const Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [TripList(), SizedBox(height: 24), EarningsCard(), PapersCard()]),
+  member: const Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [OwnerCard(), TripList(), SizedBox(height: 24), EarningsCard(), PapersCard()]),
   alerts: Alerts(
     // An owner who drives has both in one place.
     audience: const [NotificationAudience.driver, NotificationAudience.company],
-    // What only the company can do is done on its website.
+    // Single drivers and all trips of the company are only on its website.
     open: (alert) => switch (alert.link) {
       NotificationLink.driverTrip => '/trips/${alert.linkId}',
       NotificationLink.driverPapers => '/papers',
       NotificationLink.earnings => '/earnings',
+      NotificationLink.hireLeads => '/company/requests/${alert.linkId}',
+      NotificationLink.company => '/company/about',
+      NotificationLink.bankAccount => '/company/bank',
+      NotificationLink.vehicle => '/company/vans/${alert.linkId}',
       NotificationLink.help => '/help/${alert.linkId}',
       _ => null,
     },
   ),
   routes: [
+    GoRoute(path: '/company', builder: (_, _) => const CompanyScreen()),
+    GoRoute(path: '/company/about', builder: (_, _) => const AboutScreen()),
+    GoRoute(path: '/company/new-van', builder: (_, _) => const NewVanScreen()),
+    GoRoute(path: '/company/vans/:id', builder: (_, state) => VanScreen(state.pathParameters['id']!)),
+    GoRoute(path: '/company/bank', builder: (_, _) => const BankScreen()),
+    GoRoute(path: '/company/sell', builder: (_, _) => const SellScreen()),
+    GoRoute(path: '/company/requests', builder: (_, _) => const RequestsScreen()),
+    GoRoute(path: '/company/requests/:id', builder: (_, state) => RequestScreen(state.pathParameters['id']!)),
+    GoRoute(path: '/company/trips/:id/move', builder: (_, state) => MoveScreen(state.pathParameters['id']!)),
     GoRoute(path: '/papers', builder: (_, _) => const PapersScreen()),
     GoRoute(path: '/earnings', builder: (_, _) => const EarningsScreen()),
     GoRoute(path: '/earnings/:id', builder: (_, state) => PayoutScreen(state.pathParameters['id']!)),

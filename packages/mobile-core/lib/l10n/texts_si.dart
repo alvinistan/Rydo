@@ -2012,6 +2012,75 @@ class TextsSi extends Texts {
   String get vanRateSomebody => 'මගියෙක්';
 
   @override
+  String companyStep(String step) {
+    return 'පියවර $step / 3';
+  }
+
+  @override
+  String get companyNextVan => 'ඊළඟට: ඔබේ වෑන් රථය';
+
+  @override
+  String get companyNextBank => 'ඊළඟට: ඔබේ බැංකු ගිණුම';
+
+  @override
+  String get companySee => 'මගේ ලියාපදිංචිය බලන්න';
+
+  @override
+  String get companyReady =>
+      'ඔබේ ලේඛන සහ වෑන් රථය අනුමත වූ පසු ගමන් විකිණිය හැක. බැංකු ගිණුම අනුමත වූ පසු ගෙවීම් ආරම්භ වේ.';
+
+  @override
+  String companyMe(String name) {
+    return '$name (ඔබ) මෙම වෑන් රථය පදවයි';
+  }
+
+  @override
+  String get companyIDriveThis => 'මම මෙම වෑන් රථය පදවමි';
+
+  @override
+  String get companyOnWebsite =>
+      'තවත් රියදුරන්, ආසන සැලැස්ම සහ දෛනික සේවා සමාගම් වෙබ් අඩවියේ ඇත.';
+
+  @override
+  String get companySell => 'ගමනක් විකුණන්න';
+
+  @override
+  String get companyPutOnSale => 'විකිණීමට දමන්න';
+
+  @override
+  String get companyOnSale => 'ගමන විකිණීමට ඇත.';
+
+  @override
+  String get companySeatPays => 'මගියා ආසනයකට ගෙවන මුදල';
+
+  @override
+  String get companySeatGet => 'ආසනයකට ඔබට ලැබෙන මුදල';
+
+  @override
+  String get companyVanGet => 'සම්පූර්ණ වෑන් රථයට ඔබට ලැබෙන මුදල';
+
+  @override
+  String get companyNewHire => 'නව සම්පූර්ණ වෑන් ඉල්ලීමක්';
+
+  @override
+  String companyFew(String sold, String count) {
+    return 'ආසන $countන් විකිණී ඇත්තේ $soldක් පමණි';
+  }
+
+  @override
+  String get companyRunOrMove => 'ගමන යන්න, නැතහොත් මගීන් මාරු කරන්න';
+
+  @override
+  String get companyNoMinimum => 'ඔබට තවමත් මෙම ගමන යා හැක. අවම ගණනක් නැත.';
+
+  @override
+  String get companyMoveSure =>
+      'මෙම මගීන් දැන් මාරු කරන්නද? මෙය ආපසු හැරවිය නොහැක.';
+
+  @override
+  String get companyIfNeeded => 'ඔබේ වෑන් රථයට අවශ්‍ය නම්';
+
+  @override
   String get fileOpen => 'සම්පූර්ණ ප්‍රමාණයෙන් විවෘත කරන්න';
 
   @override

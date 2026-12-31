@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
+import 'company/data.dart';
 import 'profile.dart';
 
 /// On the home page: which company the driver belongs to, and how far the check of the papers is.
@@ -23,6 +24,8 @@ class PapersCard extends ConsumerWidget {
             AsyncData(value: null) => [
               Text(texts.driverNoCompany, style: titles),
               Text(texts.driverNoCompanyHelp),
+              if (ref.watch(ownCompanyProvider) case AsyncData(value: null))
+                FilledButton(onPressed: () => context.push('/company/about'), child: Text(texts.ownRegisterTitle)),
               OutlinedButton(onPressed: () => ref.invalidate(driverProfileProvider), child: Text(texts.tryAgain)),
             ],
             AsyncData(value: final driver?) => [

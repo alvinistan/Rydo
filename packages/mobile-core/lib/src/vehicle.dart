@@ -216,6 +216,7 @@ class _VehiclePapersPanelState extends ConsumerState<VehiclePapersPanel> with Sa
             type: type.value,
             papers: vehicle.documents,
             ends: type != AddVehicleDocumentType.registration,
+            optional: widget.optional.any((paper) => paper.$1 == type),
             busy: busy,
             canSend: !vehicle.suspended && vehicle.verificationStatus != VehicleVerificationStatus.pending,
             run: run,
