@@ -8,7 +8,6 @@ import '../rides/car_location.dart' show carSharingLocationProvider;
 import '../rides/data.dart' show carSharingOpenProvider;
 import '../rides/offer_screens.dart' show CarSharingClosed;
 import 'parts.dart';
-import 'place_screen.dart';
 import 'search.dart';
 
 enum Service { seats, van, car }

@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
-import '../share/parts.dart' show Entry;
 import 'data.dart';
 import 'draft.dart' show amount, earnings;
 import 'parts.dart';

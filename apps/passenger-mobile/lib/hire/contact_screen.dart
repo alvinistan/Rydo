@@ -7,7 +7,6 @@ import 'package:mobile_core/mobile_core.dart';
 import '../seats/data.dart';
 import '../seats/search.dart';
 import '../seats/trip_screens.dart';
-import '../share/parts.dart';
 
 typedef Contact = ({String name, String phone, int people});
 
