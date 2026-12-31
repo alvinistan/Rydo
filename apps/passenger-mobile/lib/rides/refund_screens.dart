@@ -8,6 +8,7 @@ import '../seats/refund_screens.dart';
 import 'booking_screens.dart' show carRoute;
 import 'data.dart';
 import 'parts.dart';
+import 'payout_screens.dart' show NextPayout, waitsFor;
 import 'words.dart';
 
 /// Shows what comes back before paid seats in a shared car are given up.
@@ -98,6 +99,7 @@ class EarningsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = Texts.of(context);
     final format = Format.of(context);
+    final waiting = {for (final one in ref.watch(carPayoutsProvider).value?.waiting ?? const <ExpectedEarning>[]) one.trip.tripId: one};
     return Scaffold(
       appBar: AppBar(title: Text(texts.rideEarnTitle)),
       body: SafeArea(
@@ -106,10 +108,15 @@ class EarningsScreen extends ConsumerWidget {
           retry: () => ref.invalidate(carEarningsProvider),
           explain: rideErrorText,
           builder: (earnings) => RefreshIndicator(
-            onRefresh: () => ref.refresh(carEarningsProvider.future),
+            onRefresh: () {
+              ref.invalidate(carPayoutsProvider);
+              return ref.refresh(carEarningsProvider.future);
+            },
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                const NextPayout(),
+                const SizedBox(height: 12),
                 Panel(
                   children: [
                     Line(texts.rideEarnComing, format.money(earnings.coming), big: true),
@@ -117,11 +124,11 @@ class EarningsScreen extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
-                Warning(texts.rideEarnPayoutsLater),
+                OutlinedButton(onPressed: () => context.push('/share/payouts'), child: Text(texts.rideEarnAll, textAlign: TextAlign.center)),
                 const SizedBox(height: 24),
                 Heading(texts.rideEarnTrips),
                 if (earnings.trips.isEmpty) Note(texts.rideEarnNone),
-                for (final trip in earnings.trips) Padding(padding: const EdgeInsets.only(top: 12), child: _trip(context, texts, format, trip)),
+                for (final trip in earnings.trips) Padding(padding: const EdgeInsets.only(top: 12), child: _trip(context, texts, format, trip, waiting[trip.tripId])),
                 const SizedBox(height: 16),
                 Note(texts.rideEarnApart),
               ],
@@ -132,12 +139,13 @@ class EarningsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _trip(BuildContext context, Texts texts, Format format, CarTripEarnings trip) => Panel(
+  Widget _trip(BuildContext context, Texts texts, Format format, CarTripEarnings trip, ExpectedEarning? waiting) => Panel(
     children: [
       Line(format.dayTime(trip.departsAt), format.money(trip.earns), big: true),
       Text(journeyText(context, trip.from, trip.to)),
       if (trip.status == CarTripEarningsStatus.cancelled || trip.status == CarTripEarningsStatus.completed) RidePill(trip.status.value),
       Note(texts.rideEarnLine('${trip.seats}', format.money(trip.fares), format.money(trip.commission))),
+      if (waiting != null) Note('${texts.earnExpected}: ${format.day(DateTime.parse(waiting.expectedOn))} · ${waitsFor(texts, waiting.trip.state)}'),
       OutlinedButton(onPressed: () => context.push('/share/trips/${trip.tripId}'), child: Text(texts.tripDetailsTitle)),
     ],
   );

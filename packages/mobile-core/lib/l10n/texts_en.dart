@@ -3874,8 +3874,7 @@ class TextsEn extends Texts {
       'Car Sharing money is kept apart from van bookings.';
 
   @override
-  String get rideEarnPayoutsLater =>
-      'Payouts to your bank are not open yet. Your earnings are written down here until then.';
+  String get rideEarnAll => 'See all payouts';
 
   @override
   String get rideRun => 'Your trip';

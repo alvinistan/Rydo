@@ -731,6 +731,7 @@ erDiagram
   cs_bookings ||--o{ cs_money_lines : "booking_id"
   owners ||--o{ cs_money_lines : "owner_id"
   refunds |o--o{ cs_money_lines : "refund_id"
+  settlements |o--o{ cs_money_lines : "settlement_id"
   cs_offers ||--o{ cs_offer_steps : "offer_id"
   cs_trips ||--o{ cs_offers : "trip_id"
   users ||--o{ cs_offers : "passenger_id"
@@ -842,6 +843,7 @@ erDiagram
     numeric commission_amount
     numeric owner_amount
     timestamptz created_at
+    uuid settlement_id FK
   }
   cs_offer_steps {
     uuid offer_id PK,FK
@@ -1125,6 +1127,7 @@ erDiagram
     numeric total_amount
     uuid created_by FK
     timestamptz created_at
+    text service
   }
   payout_runs {
     text service PK

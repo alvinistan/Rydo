@@ -186,7 +186,8 @@ function RefundCard({ refund, car }: { refund: Refund; car: boolean }) {
   );
 }
 
-function Step({ done, title, note }: { done: boolean; title: string; note?: string | undefined }) {
+/** One line of what has happened to some money. */
+export function Step({ done, title, note }: { done: boolean; title: string; note?: string | undefined }) {
   return (
     <li className="flex gap-3">
       <span aria-hidden className={cn("mt-1 flex size-5 shrink-0 items-center justify-center rounded-full border-2 text-xs", done ? "border-green-text bg-green-text text-white" : "border-line")}>

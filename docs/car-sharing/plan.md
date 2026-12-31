@@ -106,11 +106,12 @@ Written when their base tables exist. They take the next free number at the mome
 | Bookings | Bookings, passengers, one ticket for each booking, seats of a booking, `cs_booking_id` in `payments` and `ledger_entries`. Built as `V21` | 9 |
 | Offers | Offers and their steps, `offer_id` in bookings. Built as `V23`. Blocks follow with safety | After bookings |
 | Money | Money lines: commission and earnings of each booking, an account for service fees in the ledger. Built as `V26` | 12 |
+| Payouts | `settlement_id` in the money lines, `service` in `payout_files`. Statements and transfers are the shared tables. Built as `V31` | 12 |
 | Travel | Positions, family links, emergency, reports, reviews | After bookings |
 
 Changes to shared tables only add: two columns, wider lists of allowed values, and one new table. All 132 van rules pass with Car Sharing installed. Existing trips must be copied into the calendar once, if any exist when it is added.
 
-Open for the payout design: a statement needs a `service` column, so that Car Sharing earnings are paid and reported apart from van earnings.
+Statements, payout runs and lists for the bank name their service, so Car Sharing earnings are paid and reported apart from van earnings.
 
 ## 5. API
 
@@ -126,10 +127,10 @@ All under `/api/v1/car-sharing`, for admins under `/api/v1/admin/car-sharing`. O
 | Owner | `GET /owner`, `POST /owner/submit`, `PUT /emergency-contact`, `POST /cars/{vehicleId}/submit` (built). The person, licence, bank account and car use the endpoints of companies, drivers and vehicles |
 | Owner | `GET` and `POST /owner/trips`, `GET` and `PUT /owner/trips/{id}`, `POST /owner/trips/{id}/publish`, `/unpublish`, `/cancel`, `PUT /owner/trips/{id}/price`, `/seats`, `/passengers`, `GET /owner/trip-choices` (built) |
 | Owner | `GET` and `POST /owner/plans`, `GET` and `PUT /owner/plans/{id}`, `POST /owner/plans/{id}/end` (built) |
-| Owner | `POST /owner/trips/{id}/start`, `/complete`, `/tickets`, `/bookings/{booking}/board` (built), `/positions`, `/owner/payouts` |
-| Owner | `GET /owner/earnings` (built) |
+| Owner | `POST /owner/trips/{id}/start`, `/complete`, `/tickets`, `/bookings/{booking}/board` (built), `/positions` |
+| Owner | `GET /owner/earnings`, `/owner/payouts` and `/owner/payouts/{id}` (built) |
 | Admin | `/opening`, `/approvals` and `/approvals/{id}/end`, `/owners` and `/cars` with `/{id}` and `/{id}/decision` (built), `/trips`, `/bookings`, `/offers`, `/reports`, `/sos` |
-| Admin | Prices and commission use the shared business rules page (built). Refunds and payouts use the shared admin endpoints with the service as a filter |
+| Admin | Prices and commission use the shared business rules page (built). Refunds use the shared admin endpoints, and payouts too, with `?service=CAR_SHARING` (built) |
 
 Live positions reach passengers over the shared WebSocket.
 
@@ -142,7 +143,7 @@ Live positions reach passengers over the shared WebSocket.
 | 3 Trips and search | Create, repeat, return trip, search by place and date | Owner and passenger | **Done**, website and Android app |
 | 4 Seats and booking | Seat hold, booking, tickets, expiry | Passenger and owner | **Done** with a test payment, website and Android app |
 | 5 Negotiation and prices | Offers, answers, history | Passenger and owner | **Done**, website and Android app |
-| 6 Payment and payouts | Real payments, refunds, earnings, statements | All | Cancelling, refunds, commission and earnings are **done** in test mode. Payouts follow the payouts of the vans. Real payments need a payment company |
+| 6 Payment and payouts | Real payments, refunds, earnings, statements | All | Cancelling, refunds, commission, earnings and payouts are **done** in test mode. Real payments need a payment company |
 | 7 Maps and tracking | Live position, family link, SOS | Passenger and owner | Starting, checking tickets and finishing are **done**. The rest after main phase 14 |
 | 8 Dashboards | Earnings, reviews, history | Passenger and owner | After phases 5 to 7 |
 | 9 Admin | Everything in section 12 of the requirements | Admin | Grows with each phase, completed here |
@@ -184,5 +185,13 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 - The owner starts the trip from one hour before departure, when somebody has paid. From then on nobody can book or cancel, and whoever is still paying gets the money back.
 - The owner finishes it after the departure and says who did not come. They get nothing back, the same as after a departure. Everybody else counts as having travelled, also without a checked ticket.
 - Passengers get an SMS when the car starts and when the trip is finished, once a provider is set up.
-- `CarTripCompleted` is published when a trip is finished. The payouts to car owners will start from it.
+- `CarTripCompleted` is published when a trip is finished.
 - A trip that the owner forgot to finish stays at the top of the list with a reminder.
+
+### Payouts to car owners (`V31`)
+
+- They work like the payouts to companies: one statement on each payout day, one transfer to the approved bank account, a list for the bank, and an admin who records what the bank says.
+- A booking joins a statement when the trip is finished, or the booking was cancelled, and the payment company has sent the money. The service fee of the passenger is not part of it.
+- Payout days, smallest amount and approval by an admin are set for car owners on the business rules page. Without an own rule, the general one applies: every Friday, automatically.
+- Vans and cars never share a statement or a list for the bank, also when one person has both. The admin has a page for each.
+- Holding back a payout because of a safety report, as drawn, comes with the safety reports.

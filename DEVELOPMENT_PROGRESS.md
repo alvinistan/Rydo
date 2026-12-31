@@ -35,7 +35,8 @@ The Car Sharing work keeps this section up to date.
 | Cancelling a paid booking, commission and earnings | Done on the website and in the Android app, in test mode. A passenger gets back what the terms of the booking say, and everything when the owner cancels. Commission, service fee and earnings are written down for every booking and always add up. The owner sees the earnings of each trip. Paying them out is not built yet |
 | Price offers | Done on the website and in the Android app, which was tried against the real server but not yet on a real phone. Either side answers in turn within the time and the limits that the admin sets. Every step is kept and cannot be changed. Seats are booked only when both agree and the passenger has paid; after that the price is fixed. The SMS for each step waits for an SMS provider |
 | The day of the trip | Done on the website and in the Android app. The owner checks tickets by name or with the camera, starts and finishes the trip and says who did not come. The camera was not tried on a real phone |
-| Payouts to car owners, tracking, reviews | Not started |
+| Payouts to car owners | Done with test payments on the website, the admin website and in the Android app. Not yet tried on a real phone. The bank list has a general layout until a bank is chosen |
+| Tracking, reviews | Not started |
 
 ## Pending: needs a provider
 
@@ -71,4 +72,4 @@ The Car Sharing work keeps this section up to date.
 | 31 Dec 2026 | Cash to the driver, recorded in the driver app or by the company | [PR 26](https://github.com/alvinistan/rydo/pull/26), merged as 0e35c99 | V25: 2 new, 1 new view | Backend 312, web 84, browser 34, Android code 48, database rules 141 for vans and 98 for Car Sharing |
 | 31 Dec 2026 | Cancelling paid seats in shared cars, refunds and owner earnings | [PR 25](https://github.com/alvinistan/rydo/pull/25), merged as 777b681 | V26: 1 new, 1 new account in `ledger_entries` | Backend 319, web 84, browser 35, Android code 50, database rules 98 for Car Sharing |
 | 31 Dec 2026 | Ticket scanning in the driver app, passengers who did not come | [PR 27](https://github.com/alvinistan/rydo/pull/27), merged as 734a5d0 | V27: 1 new | Backend 326, web 84, browser 35, Android code 51, database rules 147 for vans and 98 for Car Sharing. [Report](docs/planning/phase-13-report.md) |
-| 31 Dec 2026 | Starting and finishing shared car trips, checking tickets, passengers who did not come | [PR 28](https://github.com/alvinistan/rydo/pull/28) | V28: no new table, new rules on `cs_trips`, `cs_tickets` and `cs_bookings` | Backend 333, web 85, browser 36, Android code 52, database rules 102 for Car Sharing |
+| 31 Dec 2026 | Starting and finishing shared car trips, checking tickets, passengers who did not come | [PR 28](https://github.com/alvinistan/rydo/pull/28), merged as 6768cc3 | V28: no new table, new rules on `cs_trips`, `cs_tickets` and `cs_bookings` | Backend 333, web 85, browser 36, Android code 52, database rules 102 for Car Sharing |

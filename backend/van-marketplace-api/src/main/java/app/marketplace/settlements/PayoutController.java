@@ -6,6 +6,7 @@ import app.marketplace.settlements.PayoutDto.Confirmation;
 import app.marketplace.settlements.PayoutDto.Detail;
 import app.marketplace.settlements.PayoutDto.FileView;
 import app.marketplace.settlements.PayoutDto.Overview;
+import app.marketplace.settlements.PayoutDto.PayoutService;
 import app.marketplace.settlements.PayoutDto.Return;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -20,10 +21,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** A company sees its own payouts. The paths below /admin are only for the role ADMIN, see SecurityConfig. */
+/** A company and a car owner see their own payouts. The paths below /admin are only for the role ADMIN, see SecurityConfig. */
 @RestController
 @RequestMapping("/api/v1")
 @Tag(name = "Payouts")
@@ -40,19 +42,31 @@ class PayoutController {
     @GetMapping("/owner/earnings")
     @Operation(operationId = "getEarnings", summary = "The next payout of my company, what waits for a later one, and earlier payouts")
     Overview mine() {
-        return payouts.mine();
+        return payouts.mine(PayoutService.VAN);
     }
 
     @GetMapping("/owner/earnings/{id}")
     @Operation(operationId = "getMyPayout", summary = "One statement of my company with its trips")
     Detail mine(@PathVariable UUID id) {
-        return payouts.mine(id);
+        return payouts.mine(PayoutService.VAN, id);
+    }
+
+    @GetMapping("/car-sharing/owner/payouts")
+    @Operation(operationId = "getCarPayouts", summary = "The next payout for my shared trips, what waits for a later one, and earlier payouts")
+    Overview mineOfCars() {
+        return payouts.mine(PayoutService.CAR_SHARING);
+    }
+
+    @GetMapping("/car-sharing/owner/payouts/{id}")
+    @Operation(operationId = "getMyCarPayout", summary = "One statement of mine with its shared trips")
+    Detail mineOfCars(@PathVariable UUID id) {
+        return payouts.mine(PayoutService.CAR_SHARING, id);
     }
 
     @GetMapping("/admin/payouts")
     @Operation(operationId = "listPayouts", summary = "Payout statements, the open ones first, and the lists for the bank")
-    Board list() {
-        return new Board(payouts.list(), transfers.files());
+    Board list(@RequestParam(defaultValue = "VAN") PayoutService service) {
+        return new Board(payouts.list(service), transfers.files(service));
     }
 
     @GetMapping("/admin/payouts/{id}")
@@ -75,9 +89,9 @@ class PayoutController {
 
     @PostMapping("/admin/payout-files")
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(operationId = "createPayoutFile", summary = "Put all transfers that are ready into one list for the bank")
-    FileView createFile() {
-        return transfers.create();
+    @Operation(operationId = "createPayoutFile", summary = "Put all transfers of one service that are ready into one list for the bank")
+    FileView createFile(@RequestParam(defaultValue = "VAN") PayoutService service) {
+        return transfers.create(service);
     }
 
     @GetMapping(path = "/admin/payout-files/{id}", produces = "text/csv")

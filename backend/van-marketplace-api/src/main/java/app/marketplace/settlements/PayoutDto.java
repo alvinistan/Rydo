@@ -15,12 +15,15 @@ final class PayoutDto {
 
     private PayoutDto() {}
 
+    @Schema(name = "PayoutService", description = "VAN: Seat Reservation and Full Van Hire. Car owners have their own statements, rule and bank lists")
+    enum PayoutService { VAN, CAR_SHARING }
+
     @Schema(name = "PayoutState", description = "NEXT_TIME: too small or less than nothing, so it moves to the next statement. NO_ACCOUNT: waits for an approved bank account")
     enum State { TO_APPROVE, NO_ACCOUNT, READY, SENT, PAID, RETURNED, NEXT_TIME }
 
     @Schema(name = "Payout", description = "One statement: what passengers paid, what was taken off and what goes to the bank")
     record View(
-            @NotNull UUID id, @NotNull LocalDate payoutOn, @NotNull BigDecimal customers, @NotNull BigDecimal commission,
+            @NotNull UUID id, @NotNull PayoutService service, @NotNull LocalDate payoutOn, @NotNull BigDecimal customers, @NotNull BigDecimal commission,
             @Schema(description = "Earned with passengers who came from another company, less what left with passengers who were moved away") @NotNull BigDecimal moved,
             @Schema(description = "Passengers paid this to the drivers, so the company has it already") @NotNull BigDecimal cash,
             @Schema(description = "From the statement before. Below zero when the company owed something") @NotNull BigDecimal broughtForward,

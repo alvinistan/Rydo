@@ -577,7 +577,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Put all transfers that are ready into one list for the bank */
+        /** Put all transfers of one service that are ready into one list for the bank */
         post: operations["createPayoutFile"];
         delete?: never;
         options?: never;
@@ -1796,6 +1796,40 @@ export interface paths {
         put?: never;
         /** End the talks */
         post: operations["refuseReceivedCarPriceOffer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The next payout for my shared trips, what waits for a later one, and earlier payouts */
+        get: operations["getCarPayouts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/car-sharing/owner/payouts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One statement of mine with its shared trips */
+        get: operations["getMyCarPayout"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5386,6 +5420,11 @@ export interface components {
             /** @description The number on the bank statement */
             reference?: string;
             /**
+             * @description VAN: Seat Reservation and Full Van Hire. Car owners have their own statements, rule and bank lists
+             * @enum {string}
+             */
+            service: "VAN" | "CAR_SHARING";
+            /**
              * @description NEXT_TIME: too small or less than nothing, so it moves to the next statement. NO_ACCOUNT: waits for an approved bank account
              * @enum {string}
              */
@@ -7192,7 +7231,9 @@ export interface operations {
     };
     createPayoutFile: {
         parameters: {
-            query?: never;
+            query?: {
+                service?: "VAN" | "CAR_SHARING";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -7312,7 +7353,9 @@ export interface operations {
     };
     listPayouts: {
         parameters: {
-            query?: never;
+            query?: {
+                service?: "VAN" | "CAR_SHARING";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -9024,6 +9067,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CarPriceOffer"];
+                };
+            };
+        };
+    };
+    getCarPayouts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyEarnings"];
+                };
+            };
+        };
+    };
+    getMyCarPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutDetail"];
                 };
             };
         };
