@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-103 tables, grouped by owning module. Only the owning module writes to a table.
+102 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -875,6 +875,7 @@ Seat and whole-vehicle bookings. Fare is calculated by the server and frozen whe
 | status | text | no | `'PENDING_PAYMENT'::text` |  |  |
 | confirmed_at | timestamp with time zone | yes |  |  |  |
 | cancelled_at | timestamp with time zone | yes |  |  |  |
+| reminded_at | timestamp with time zone | yes |  |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 | updated_at | timestamp with time zone | no | `now()` |  |  |
 
@@ -1973,42 +1974,25 @@ Conversation on a support ticket. Internal notes are visible to staff only.
 
 ### notifications
 
-Messages to send and the in-app inbox. The dedupe key stops a retried event from notifying twice.
+What a person sees under Notifications, in three languages. One person can have several places to read them: passenger, company, driver, car owner.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
 | user_id | uuid | no |  | FK users |  |
-| template_code | text | no |  |  |  |
-| channel | text | no |  |  |  |
-| dedupe_key | text | no |  |  |  |
-| payload | jsonb | no |  |  |  |
-| status | text | no | `'QUEUED'::text` |  |  |
-| attempts | smallint | no | `0` |  |  |
+| audience | text | no |  |  |  |
+| code | text | no |  |  |  |
+| texts | jsonb | no |  |  |  |
+| link | text | yes |  |  |  |
+| link_id | uuid | yes |  |  |  |
+| dedupe_key | text | yes |  |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
-| sent_at | timestamp with time zone | yes |  |  |  |
 | read_at | timestamp with time zone | yes |  |  |  |
 
-- Unique: `UNIQUE (user_id, channel, dedupe_key)`
-- Check: `CHECK ((channel = ANY (ARRAY['IN_APP'::text, 'PUSH'::text, 'EMAIL'::text, 'SMS'::text])))`
-- Check: `CHECK ((status = ANY (ARRAY['QUEUED'::text, 'SENT'::text, 'FAILED'::text, 'READ'::text])))`
-
-### notification_templates
-
-Message texts. A test fails when a customer-facing code lacks one of the three languages.
-
-| Column | Type | Null | Default | Key | Notes |
-|---|---|---|---|---|---|
-| id | uuid | no | `gen_random_uuid()` | PK |  |
-| code | text | no |  |  |  |
-| channel | text | no |  |  |  |
-| locale | text | no |  |  |  |
-| subject | text | yes |  |  |  |
-| body | text | no |  |  |  |
-
-- Unique: `UNIQUE (code, channel, locale)`
-- Check: `CHECK ((channel = ANY (ARRAY['IN_APP'::text, 'PUSH'::text, 'EMAIL'::text, 'SMS'::text])))`
-- Check: `CHECK ((locale = ANY (ARRAY['ta'::text, 'si'::text, 'en'::text])))`
+- Unique: `UNIQUE (user_id, dedupe_key)`
+- Check: `CHECK (((link IS NOT NULL) OR (link_id IS NULL)))`
+- Check: `CHECK ((audience = ANY (ARRAY['PASSENGER'::text, 'COMPANY'::text, 'DRIVER'::text, 'CAR_OWNER'::text])))`
+- Check: `CHECK ((texts ?& ARRAY['en'::text, 'ta'::text, 'si'::text]))`
 
 ## identity
 

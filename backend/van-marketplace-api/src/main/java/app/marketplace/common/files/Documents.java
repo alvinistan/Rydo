@@ -89,6 +89,23 @@ public class Documents {
                 .params(parentId, day).query(String.class).list());
     }
 
+    /** An approved paper that ends soon. */
+    public record Ending(UUID id, UUID parentId, LocalDate on) {
+
+        /** A name for the reminder: one a month before and one a week before. */
+        public String once(LocalDate today) {
+            return "paper:" + id + (on.isAfter(today.plusDays(7)) ? ":30" : ":7");
+        }
+    }
+
+    /** Papers that end in the next 30 days while no newer one is approved. */
+    public List<Ending> ending() {
+        var today = LocalDate.now(zone);
+        return jdbc.sql("SELECT id, parent_id, expires_on AS \"on\" FROM (SELECT DISTINCT ON (" + parent + ", document_type) id, " + parent + " AS parent_id, expires_on FROM " + table
+                        + " WHERE status = 'ACCEPTED' ORDER BY " + parent + ", document_type, expires_on DESC NULLS FIRST) x WHERE expires_on BETWEEN ? AND ?")
+                .params(today, today.plusDays(30)).query(Ending.class).list();
+    }
+
     /**
      * Marks papers after a check. Only papers that the admin names are accepted, so one that arrived after the admin
      * opened the page is never accepted unseen.

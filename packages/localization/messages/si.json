@@ -521,5 +521,13 @@
   "gpsOn": "ඔබේ ස්ථානය බෙදාගනිමින්",
   "gpsOff": "ඔබේ මගීන්ට වෑන් රථය නොපෙනේ.",
   "gpsTurnOn": "ස්ථානය සක්‍රිය කරන්න",
-  "goDirections": "සිතියමේ මාර්ගය විවෘත කරන්න"
+  "goDirections": "සිතියමේ මාර්ගය විවෘත කරන්න",
+  "alertsTitle": "දැනුම්දීම්",
+  "alertsNew": "අලුත් {count}",
+  "alertsNone": "තවම දැනුම්දීම් නැත. ඔබේ ගමන් ගැන පුවත් මෙහි පෙනේ.",
+  "alertsUnread": "අලුත්",
+  "alertsNow": "දැන්",
+  "alertsMinutes": "මිනි {count}",
+  "alertsHours": "පැය {count}",
+  "alertsShort": "දැනුම්දීම්"
 }

@@ -1,0 +1,312 @@
+package app.marketplace.notifications;
+
+import static app.marketplace.notifications.NotificationDto.Audience.CAR_OWNER;
+import static app.marketplace.notifications.NotificationDto.Audience.COMPANY;
+import static app.marketplace.notifications.NotificationDto.Audience.DRIVER;
+import static app.marketplace.notifications.NotificationDto.Audience.PASSENGER;
+
+import app.marketplace.bookings.BookingCancelled;
+import app.marketplace.bookings.BookingConfirmed;
+import app.marketplace.bookings.BookingMissed;
+import app.marketplace.bookings.BookingMoved;
+import app.marketplace.bookings.BookingNews;
+import app.marketplace.carsharing.CarBookingCancelled;
+import app.marketplace.carsharing.CarBookingConfirmed;
+import app.marketplace.carsharing.CarOfferMoved;
+import app.marketplace.carsharing.CarTripMoved;
+import app.marketplace.common.CheckOutcome;
+import app.marketplace.common.config.MarketplaceProperties;
+import app.marketplace.common.files.PaperEnding;
+import app.marketplace.drivers.DriverChecked;
+import app.marketplace.drivers.DriverInvited;
+import app.marketplace.notifications.NotificationDto.Audience;
+import app.marketplace.notifications.NotificationDto.Link;
+import app.marketplace.owners.BankAccountSent;
+import app.marketplace.owners.OwnerChecked;
+import app.marketplace.owners.Owners;
+import app.marketplace.payments.CashCollected;
+import app.marketplace.privatehire.ChargeAnswered;
+import app.marketplace.privatehire.ChargeAsked;
+import app.marketplace.privatehire.HireAsked;
+import app.marketplace.privatehire.HirePriced;
+import app.marketplace.refunds.RefundPaid;
+import app.marketplace.settlements.PayoutPaid;
+import app.marketplace.trips.TripDriverChanged;
+import app.marketplace.trips.TripSales;
+import app.marketplace.users.Accounts;
+import app.marketplace.vehicleverification.VehicleChecked;
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Who is told what. Everything appears in the apps. What people must know without opening the app also goes out as a text message. */
+@Component
+@Transactional(propagation = Propagation.MANDATORY)
+class Announcements {
+
+    private static final DateTimeFormatter DAY_AND_TIME = DateTimeFormatter.ofPattern("dd/MM HH:mm");
+    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    private final Inbox inbox;
+    private final Texts texts;
+    private final Accounts accounts;
+    private final Owners owners;
+    private final ZoneId zone;
+
+    Announcements(Inbox inbox, Texts texts, Accounts accounts, Owners owners, MarketplaceProperties properties) {
+        this.inbox = inbox;
+        this.texts = texts;
+        this.accounts = accounts;
+        this.owners = owners;
+        this.zone = properties.timeZone();
+    }
+
+    // ---- drivers
+
+    /** The driver may have no account yet, so the message is in the language of the company. The driver app shows the invitation itself. */
+    @EventListener
+    void on(DriverInvited event) {
+        accounts.find(event.invitedBy()).ifPresent(owner -> inbox.sms(
+                event.phone(), texts.of("INVITATION", language -> new Object[] {event.company()}).get(owner.locale()).text()));
+    }
+
+    @EventListener
+    void on(TripDriverChanged event) {
+        var code = (event.trips() == 1 ? "TRIP_" : "TRIPS_") + (event.assigned() ? "GIVEN" : "TAKEN");
+        person(event.driverUserId(), DRIVER, code, event.assigned() ? Link.DRIVER_TRIP : null, event.assigned() ? event.firstTripId() : null, true,
+                language -> new Object[] {event.route(language), at(event.departsAt()), event.vehicle(), event.trips()});
+    }
+
+    // ---- passengers and the companies that they travel with
+
+    @EventListener
+    void on(BookingConfirmed event) {
+        var seats = seats(event.travellers());
+        person(event.passengerUserId(), PASSENGER, seats.isEmpty() ? "VAN_BOOKED" : "BOOKED", Link.BOOKING, event.bookingId(), true, language -> new Object[] {
+            event.reference(), event.trip().route(language), at(event.pickupAt()), event.trip().registrationNumber(), seats});
+        company(event.trip(), seats.isEmpty() ? "VAN_HIRED" : "SEATS_BOOKED", seats, event.reference());
+    }
+
+    /** Somebody who chose the other trip sees it in the app at once and gets the usual confirmation. */
+    @EventListener
+    void on(BookingMoved event) {
+        var seats = seats(event.travellers());
+        if (event.answerBy() == null) {
+            person(event.passengerUserId(), PASSENGER, "BOOKED", Link.BOOKING, event.bookingId(), true, language -> new Object[] {
+                event.reference(), event.trip().route(language), at(event.pickupAt()), event.trip().registrationNumber(), seats});
+        } else {
+            person(event.passengerUserId(), PASSENGER, "MOVED", Link.BOOKING, event.bookingId(), true, language -> new Object[] {
+                event.reference(), event.trip().route(language), event.trip().company(), event.trip().registrationNumber(), at(event.pickupAt()), seats,
+                at(event.answerBy())});
+        }
+        company(event.trip(), "PASSENGERS_JOINED", seats, event.reference());
+    }
+
+    private void company(TripSales.Summary trip, String code, String seats, String reference) {
+        owner(trip.ownerId(), code, Link.TRIP, trip.id(), false, language -> new Object[] {trip.route(language), at(trip.departsAt()), seats, reference});
+    }
+
+    /** Passengers who cancel see the refund in the app. When the company cancels they do not know yet, and the other way round. */
+    @EventListener
+    void on(BookingCancelled event) {
+        var trip = event.trip();
+        if (event.reason() == BookingCancelled.Reason.TRIP_CANCELLED) {
+            person(event.passengerUserId(), PASSENGER, event.cash() ? "CASH_TRIP_CANCELLED" : "TRIP_CANCELLED", Link.BOOKING, event.bookingId(), true,
+                    language -> new Object[] {trip.company(), trip.route(language), at(trip.departsAt()), event.reference(), money(event.refund())});
+        } else {
+            owner(trip.ownerId(), "BOOKING_GIVEN_UP", Link.TRIP, trip.id(), false,
+                    language -> new Object[] {trip.route(language), at(trip.departsAt()), event.reference()});
+        }
+    }
+
+    @EventListener
+    void on(BookingNews event) {
+        var trip = event.trip();
+        switch (event.kind()) {
+            case STARTED -> {
+                // A trip that is recorded only afterwards is no news.
+                if (Instant.now().isBefore(trip.arrivesAt())) {
+                    person(event.passengerUserId(), PASSENGER, "TRIP_STARTED", Link.BOOKING, event.bookingId(), false,
+                            language -> new Object[] {trip.route(language), trip.registrationNumber(), event.reference()});
+                }
+            }
+            case DRIVER_REPLACED -> person(event.passengerUserId(), PASSENGER, "DRIVER_CHANGED", Link.BOOKING, event.bookingId(), true, language -> new Object[] {
+                trip.route(language), at(trip.departsAt()), trip.registrationNumber(), trip.driver(), event.reference()});
+            case REMINDER -> person(event.passengerUserId(), PASSENGER, "REMINDER", Link.BOOKING, event.bookingId(), true, language -> new Object[] {
+                trip.route(language), event.pickup().name(language), at(event.pickup().at()), trip.registrationNumber(), event.reference()});
+        }
+    }
+
+    @EventListener
+    void on(BookingMissed event) {
+        person(event.passengerUserId(), PASSENGER, "MISSED", Link.BOOKING, event.bookingId(), true, language -> new Object[] {
+            event.trip().company(), event.trip().route(language), at(event.trip().departsAt()), event.reference()});
+    }
+
+    // ---- hiring a van
+
+    @EventListener
+    void on(HireAsked event) {
+        event.ownerUserIds().forEach(user -> person(user, COMPANY, "HIRE_REQUEST", Link.HIRE_LEADS, event.requestId(), false, language -> new Object[] {
+            TripDriverChanged.route(event.from(), event.to(), language), at(event.departsAt()), event.passengers(), at(event.answerBy())}));
+    }
+
+    @EventListener
+    void on(HirePriced event) {
+        person(event.passengerUserId(), PASSENGER, "HIRE_PRICE", Link.HIRE_REQUEST, event.requestId(), true, language -> new Object[] {
+            event.company(), money(event.price()), TripDriverChanged.route(event.from(), event.to(), language), at(event.departsAt()), at(event.chooseBy())});
+    }
+
+    @EventListener
+    void on(ChargeAsked event) {
+        person(event.passengerUserId(), PASSENGER, "CHARGE_ASKED", Link.BOOKING, event.bookingId(), true,
+                language -> new Object[] {event.company(), money(event.amount()), event.bookingReference()});
+    }
+
+    @EventListener
+    void on(ChargeAnswered event) {
+        owner(event.ownerId(), event.agreed() ? "CHARGE_APPROVED" : "CHARGE_REFUSED", Link.TRIP, event.tripId(), false,
+                language -> new Object[] {money(event.amount()), event.bookingReference()});
+    }
+
+    // ---- money
+
+    @EventListener
+    void on(CashCollected event) {
+        person(event.passengerUserId(), PASSENGER, "CASH_TAKEN", Link.BOOKING, event.bookingId(), true, language -> new Object[] {
+            event.company(), money(event.amount()), event.bookingReference(), event.receipt(), money(event.outstanding())});
+    }
+
+    @EventListener
+    void on(RefundPaid event) {
+        person(event.passengerUserId(), PASSENGER, "REFUND_BACK", event.bookingId() == null ? Link.CAR_BOOKINGS : Link.BOOKING, event.bookingId(), false,
+                language -> new Object[] {money(event.amount()), event.reference()});
+    }
+
+    @EventListener
+    void on(PayoutPaid event) {
+        owner(event.ownerId(), "PAYOUT_PAID", Link.EARNINGS, null, false, language -> new Object[] {money(event.amount()), event.account()});
+    }
+
+    // ---- papers
+
+    @EventListener
+    void on(BankAccountSent event) {
+        owners.ofUser(event.userId()).ifPresent(owner -> owner(owner.id(), "BANK_ACCOUNT", Link.BANK_ACCOUNT, null, true, language -> new Object[] {event.lastDigits()}));
+    }
+
+    @EventListener
+    void on(OwnerChecked event) {
+        var bank = event.account() != null;
+        owner(event.ownerId(), code(event.outcome()), bank ? Link.BANK_ACCOUNT : Link.COMPANY, null, false, language -> new Object[] {
+            bank ? texts.word(language, "SUBJECT_BANK", event.account()) : texts.word(language, "SUBJECT_COMPANY"), event.message()});
+    }
+
+    @EventListener
+    void on(DriverChecked event) {
+        owner(event.ownerId(), code(event.outcome()), Link.DRIVER, event.driverId(), false,
+                language -> new Object[] {texts.word(language, "SUBJECT_DRIVER", event.name()), event.message()});
+        if (event.userId() != null) {
+            person(event.userId(), DRIVER, code(event.outcome()), Link.DRIVER_PAPERS, null, false,
+                    language -> new Object[] {texts.word(language, "SUBJECT_OWN_PAPERS"), event.message()});
+        }
+    }
+
+    @EventListener
+    void on(VehicleChecked event) {
+        owner(event.ownerId(), code(event.outcome()), Link.VEHICLE, event.vehicleId(), false,
+                language -> new Object[] {texts.word(language, "SUBJECT_VEHICLE", event.registrationNumber()), event.message()});
+    }
+
+    @EventListener
+    void on(PaperEnding event) {
+        var driver = event.of() == PaperEnding.Of.DRIVER;
+        owner(event.ownerId(), "PAPER_ENDING", driver ? Link.DRIVER : Link.VEHICLE, event.parentId(), event.once(), false, language -> new Object[] {
+            texts.word(language, driver ? "SUBJECT_DRIVER" : "SUBJECT_VEHICLE", event.name()), DAY.format(event.on())});
+    }
+
+    private static String code(CheckOutcome outcome) {
+        return "CHECK_" + outcome;
+    }
+
+    // ---- shared cars
+
+    @EventListener
+    void on(CarBookingConfirmed event) {
+        person(event.passengerUserId(), PASSENGER, "CAR_BOOKED", Link.CAR_BOOKINGS, null, true, language -> new Object[] {
+            event.reference(), event.route(language), at(event.pickupAt()), event.registrationNumber(), event.seats()});
+        person(event.ownerUserId(), CAR_OWNER, "SEATS_SOLD", Link.CAR_TRIPS, null, true,
+                language -> new Object[] {event.route(language), at(event.pickupAt()), event.seats(), event.reference()});
+    }
+
+    @EventListener
+    void on(CarBookingCancelled event) {
+        if (event.byOwner()) {
+            person(event.passengerUserId(), PASSENGER, "CAR_TRIP_CANCELLED", Link.CAR_BOOKINGS, null, true,
+                    language -> new Object[] {event.route(language), at(event.departsAt()), event.reference(), money(event.refund())});
+        } else {
+            person(event.ownerUserId(), CAR_OWNER, "SEATS_GIVEN_UP", Link.CAR_TRIPS, null, true,
+                    language -> new Object[] {event.route(language), at(event.departsAt()), event.seats(), event.reference()});
+        }
+    }
+
+    @EventListener
+    void on(CarTripMoved event) {
+        person(event.passengerUserId(), PASSENGER, event.arrived() ? "CAR_ARRIVED" : "CAR_LEFT", Link.CAR_BOOKINGS, null, true,
+                language -> new Object[] {event.route(language), event.registrationNumber(), event.reference()});
+    }
+
+    @EventListener
+    void on(CarOfferMoved event) {
+        var code = switch (event.move()) {
+            case OFFER -> "OFFER_NEW";
+            case COUNTER -> "OFFER_COUNTERED";
+            case ACCEPT -> event.toOwner() ? "OFFER_ACCEPTED_BY_PASSENGER" : "OFFER_ACCEPTED";
+            case REFUSE -> "OFFER_REFUSED";
+        };
+        person(event.receiverUserId(), event.toOwner() ? CAR_OWNER : PASSENGER, code, Link.CAR_OFFERS, null, true, language -> new Object[] {
+            event.route(language), at(event.departsAt()), event.seats(), money(event.seatPrice()), at(event.until())});
+    }
+
+    // ----
+
+    private void person(UUID userId, Audience audience, String code, Link link, UUID linkId, boolean sms, Function<String, Object[]> values) {
+        inbox.tell(userId, audience, code, texts.of(code, values), link, linkId, null, sms);
+    }
+
+    private void owner(UUID ownerId, String code, Link link, UUID linkId, boolean sms, Function<String, Object[]> values) {
+        owner(ownerId, code, link, linkId, null, sms, values);
+    }
+
+    /** Somebody who only shares a private car reads it where the shared cars are. */
+    private void owner(UUID ownerId, String code, Link link, UUID linkId, String once, boolean sms, Function<String, Object[]> values) {
+        owners.find(ownerId).ifPresent(owner -> inbox.tell(
+                owner.userId(), owner.carSharingOnly() ? CAR_OWNER : COMPANY, code, texts.of(code, values), owner.carSharingOnly() ? Link.CAR_REGISTRATION : link,
+                owner.carSharingOnly() ? null : linkId, once, sms));
+    }
+
+    private static String seats(List<BookingConfirmed.Traveller> travellers) {
+        return travellers.stream().map(BookingConfirmed.Traveller::seat).filter(Objects::nonNull).collect(Collectors.joining(", "));
+    }
+
+    private String at(Instant time) {
+        return DAY_AND_TIME.format(time.atZone(zone));
+    }
+
+    private static String money(BigDecimal amount) {
+        return new DecimalFormat("#,##0.##", DecimalFormatSymbols.getInstance(Locale.ENGLISH)).format(amount);
+    }
+}

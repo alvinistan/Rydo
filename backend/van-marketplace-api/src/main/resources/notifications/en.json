@@ -1,0 +1,193 @@
+{
+  "INVITATION": {
+    "title": "You were added as a driver",
+    "text": "%s added you as a driver. Open the driver app and log in with this number."
+  },
+  "BANK_ACCOUNT": {
+    "title": "New bank account sent",
+    "text": "New bank account ending %s was sent for your company. Not you? Contact support at once."
+  },
+  "TRIP_GIVEN": {
+    "title": "New trip for you",
+    "text": "New trip for you: %s, %s, van %s."
+  },
+  "TRIP_TAKEN": {
+    "title": "A trip is no longer yours",
+    "text": "This trip is no longer yours: %s, %s, van %s."
+  },
+  "TRIPS_GIVEN": {
+    "title": "New trips for you",
+    "text": "New trips for you: %s, %4$d trips, the first %2$s, van %3$s."
+  },
+  "TRIPS_TAKEN": {
+    "title": "Trips are no longer yours",
+    "text": "These trips are no longer yours: %s, %4$d trips, the first %2$s, van %3$s."
+  },
+  "VAN_BOOKED": {
+    "title": "Your van is booked",
+    "text": "Booking %s is confirmed: %s, pickup %s, the full van %s. Your ticket is in the app."
+  },
+  "BOOKED": {
+    "title": "Your seats are booked",
+    "text": "Booking %s is confirmed: %s, pickup %s, van %s, seats %s. Your tickets are in the app."
+  },
+  "MOVED": {
+    "title": "You have been moved to another van",
+    "text": "Your van has changed. Booking %s: %s with %s, van %s, pickup %s, seats %s. You pay nothing extra. Say no in the app before %s."
+  },
+  "CAR_BOOKED": {
+    "title": "Your seats in a shared car are booked",
+    "text": "Booking %s is confirmed: %s, pickup %s, car %s, seats %s. Your ticket is in the app."
+  },
+  "SEATS_SOLD": {
+    "title": "Seats in your car are booked",
+    "text": "Seats in your car are booked and paid: %s, pickup %s, seats %s. Booking %s."
+  },
+  "OFFER_NEW": {
+    "title": "New price offer",
+    "text": "New price offer for %s, %s: %s seat(s) at LKR %s each. Answer by %s in the app."
+  },
+  "OFFER_COUNTERED": {
+    "title": "You got another price",
+    "text": "You got another price for %s, %s: %s seat(s) at LKR %s each. Answer by %s in the app."
+  },
+  "OFFER_ACCEPTED": {
+    "title": "Your price is accepted",
+    "text": "The owner accepts your price for %s, %s: %s seat(s) at LKR %s each. Book and pay by %s. Until then the seats stay open to others."
+  },
+  "OFFER_ACCEPTED_BY_PASSENGER": {
+    "title": "Your price is accepted",
+    "text": "The passenger accepts your price for %s, %s: %s seat(s) at LKR %s each. You get a message when they have paid."
+  },
+  "OFFER_REFUSED": {
+    "title": "Your price was refused",
+    "text": "Your price for %s, %s was refused: %s seat(s) at LKR %s each."
+  },
+  "TRIP_CANCELLED": {
+    "title": "Your trip was cancelled",
+    "text": "%s cancelled your trip %s, %s. Booking %s: you get LKR %s back, the whole price."
+  },
+  "CAR_TRIP_CANCELLED": {
+    "title": "Your trip was cancelled",
+    "text": "The car owner cancelled your trip %s, %s. Booking %s: you get LKR %s back, everything you paid."
+  },
+  "CAR_LEFT": {
+    "title": "Your shared car has started",
+    "text": "Your shared car has started: %s, car %s, booking %s. Have a good trip."
+  },
+  "CAR_ARRIVED": {
+    "title": "Your trip is finished",
+    "text": "Your trip %s is finished, car %s, booking %s. Thank you for travelling with us."
+  },
+  "SEATS_GIVEN_UP": {
+    "title": "A passenger cancelled",
+    "text": "A passenger cancelled: %s, %s, seats %s, booking %s. These seats are on sale again."
+  },
+  "CASH_TRIP_CANCELLED": {
+    "title": "Your trip was cancelled",
+    "text": "%s cancelled your trip %s, %s. Booking %s has ended. You pay nothing."
+  },
+  "CASH_TAKEN": {
+    "title": "Cash received",
+    "text": "%s received LKR %s in cash for booking %s. Receipt %s. Still to pay: LKR %s."
+  },
+  "MISSED": {
+    "title": "It was recorded that you did not come",
+    "text": "%s recorded that you did not come: %s, %s. Booking %s. If that is wrong, tell the driver or the company now."
+  },
+  "CHARGE_ASKED": {
+    "title": "The company asks for an extra charge",
+    "text": "%s asks for LKR %s extra for booking %s. You pay it only if you approve it under My trips."
+  },
+  "SEATS_BOOKED": {
+    "title": "New booking",
+    "text": "%s, %s: seats %s are booked. Booking %s."
+  },
+  "VAN_HIRED": {
+    "title": "Your van is hired",
+    "text": "%s, %s: the full van is booked. Booking %4$s."
+  },
+  "PASSENGERS_JOINED": {
+    "title": "Passengers of another van join your trip",
+    "text": "%s, %s: seats %s. Booking %s."
+  },
+  "BOOKING_GIVEN_UP": {
+    "title": "A booking was cancelled",
+    "text": "%s, %s: booking %s has ended. What was reserved is free again."
+  },
+  "HIRE_REQUEST": {
+    "title": "Somebody needs a van",
+    "text": "%s, %s, %s passengers. Send your price before %s."
+  },
+  "HIRE_PRICE": {
+    "title": "You have a price for your trip",
+    "text": "%s offers LKR %s for %s, %s. Choose a price in the app before %s."
+  },
+  "CHARGE_APPROVED": {
+    "title": "The customer agreed to the extra charge",
+    "text": "LKR %s for booking %s."
+  },
+  "CHARGE_REFUSED": {
+    "title": "The customer refused the extra charge",
+    "text": "LKR %s for booking %s. You cannot collect it."
+  },
+  "TRIP_STARTED": {
+    "title": "Your trip has started",
+    "text": "%s, van %s. Booking %s. You can follow the van on the map."
+  },
+  "DRIVER_CHANGED": {
+    "title": "Your trip has another driver",
+    "text": "%s, %s, van %s: the driver is now %s. Booking %s."
+  },
+  "REMINDER": {
+    "title": "Your trip is coming up",
+    "text": "%s: be at %s before %s. Van %s, booking %s."
+  },
+  "REFUND_BACK": {
+    "title": "Your refund was paid",
+    "text": "LKR %s for booking %s. Your bank may need a few days to show it."
+  },
+  "PAYOUT_PAID": {
+    "title": "Your payout is in your bank",
+    "text": "LKR %s, to the account ending %s."
+  },
+  "CHECK_APPROVED": {
+    "title": "%s: approved",
+    "text": "The check is finished."
+  },
+  "CHECK_MORE_INFO": {
+    "title": "%s: we need something more",
+    "text": "%2$s"
+  },
+  "CHECK_REJECTED": {
+    "title": "%s: not approved",
+    "text": "%2$s"
+  },
+  "CHECK_SUSPENDED": {
+    "title": "%s: suspended",
+    "text": "%2$s"
+  },
+  "CHECK_RESTORED": {
+    "title": "%s: active again",
+    "text": "You can use it again."
+  },
+  "PAPER_ENDING": {
+    "title": "%s: a paper ends soon",
+    "text": "It ends on %2$s. Send the new one in time, or trips after that day are not possible."
+  },
+  "SUBJECT_COMPANY": {
+    "title": "Your registration"
+  },
+  "SUBJECT_BANK": {
+    "title": "Bank account ending %s"
+  },
+  "SUBJECT_DRIVER": {
+    "title": "Driver %s"
+  },
+  "SUBJECT_VEHICLE": {
+    "title": "Vehicle %s"
+  },
+  "SUBJECT_OWN_PAPERS": {
+    "title": "Your driving papers"
+  }
+}

@@ -79,6 +79,7 @@ class PayoutsTest extends TravelSteps {
         assertThat(state(payout)).isEqualTo("SENT");
         as(admin, post("/api/v1/admin/payout-files/" + fileId + "/paid").content("{\"bankReference\": \"B-1\"}")).andExpect(status().isOk());
         assertThat(state(payout)).isEqualTo("PAID");
+        assertThat(told(owner, "COMPANY")).endsWith("PAYOUT_PAID");
         as(admin, post("/api/v1/admin/payout-files/" + fileId + "/paid").content("{\"bankReference\": \"B-1\"}")).andExpect(jsonPath("$.code").value("PAYOUT_STATUS_WRONG"));
         assertThat(payable()).isZero();
     }

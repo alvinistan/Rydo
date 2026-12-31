@@ -105,6 +105,9 @@ marketplace:
     # PENDING: no payment gateway is connected. none, or sandbox for tests: nothing is charged, and the passenger
     # decides on a test page whether the payment works. Production refuses to start with it.
     provider: ${PAYMENT_PROVIDER:none}
+  notifications:
+    # How long the apps show a message.
+    keep-days: ${NOTIFICATIONS_KEEP_DAYS:180}
   tracking:
     # How often the phone of a driver sends its place during a trip, and how long the server keeps the points.
     every-seconds: ${TRACKING_SECONDS:10}

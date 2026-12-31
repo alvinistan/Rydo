@@ -1,5 +1,6 @@
 export 'l10n/texts.dart';
 export 'src/account_screen.dart' show meProvider;
+export 'src/alerts.dart' show Alerts, AlertsIcon;
 export 'src/api/marketplace_api.dart';
 export 'src/app.dart' show MobileApp, MobileAppRoot, startMobileApp;
 export 'src/backend.dart' show apiProvider, configProvider;

@@ -3234,6 +3234,54 @@ abstract class Texts {
   /// **'Open directions in maps'**
   String get goDirections;
 
+  /// No description provided for @alertsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get alertsTitle;
+
+  /// No description provided for @alertsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new'**
+  String alertsNew(String count);
+
+  /// No description provided for @alertsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet. Here you see what happens with your trips.'**
+  String get alertsNone;
+
+  /// No description provided for @alertsUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get alertsUnread;
+
+  /// No description provided for @alertsNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get alertsNow;
+
+  /// No description provided for @alertsMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String alertsMinutes(String count);
+
+  /// No description provided for @alertsHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h'**
+  String alertsHours(String count);
+
+  /// No description provided for @alertsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts'**
+  String get alertsShort;
+
   /// No description provided for @fileOpen.
   ///
   /// In en, this message translates to:

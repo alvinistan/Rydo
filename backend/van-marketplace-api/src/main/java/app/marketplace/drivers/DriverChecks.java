@@ -1,5 +1,6 @@
 package app.marketplace.drivers;
 
+import app.marketplace.common.CheckOutcome;
 import app.marketplace.common.Checks;
 import app.marketplace.common.Checks.Waiting;
 import app.marketplace.common.audit.AuditRecorder;
@@ -18,6 +19,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -40,13 +42,15 @@ public class DriverChecks {
     private final DriverProfiles profiles;
     private final Owners owners;
     private final AuditRecorder audit;
+    private final ApplicationEventPublisher events;
 
-    DriverChecks(JdbcClient jdbc, Drivers drivers, DriverProfiles profiles, Owners owners, AuditRecorder audit) {
+    DriverChecks(JdbcClient jdbc, Drivers drivers, DriverProfiles profiles, Owners owners, AuditRecorder audit, ApplicationEventPublisher events) {
         this.jdbc = jdbc;
         this.drivers = drivers;
         this.profiles = profiles;
         this.owners = owners;
         this.audit = audit;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -134,6 +138,7 @@ public class DriverChecks {
         profiles.history(id, from, to, input.message(), CurrentUser.id());
         audit.record(new AuditRecorder.Entry(
                 CurrentUser.id(), "ADMIN", input.decision().name(), "DRIVER", id, Map.of("status", from), Map.of("status", to)));
+        events.publishEvent(new DriverChecked(id, driver.ownerId(), driver.userId(), driver.fullName(), CheckOutcome.of(input.decision()), input.message()));
         return detail(id);
     }
 

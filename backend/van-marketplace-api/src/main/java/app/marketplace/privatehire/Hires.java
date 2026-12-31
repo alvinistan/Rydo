@@ -39,6 +39,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -88,12 +89,13 @@ class Hires {
     private final Places places;
     private final Routes routes;
     private final StatusHistory history;
+    private final ApplicationEventPublisher events;
     private final Duration answerTime;
     private final Duration decisionTime;
 
     Hires(
             JdbcClient jdbc, HireTrips trips, Bookings bookings, Owners owners, TripVehicles vehicles, Catalogue catalogue, Places places, Routes routes,
-            StatusHistory history, @Value("${marketplace.hire.answer-hours}") int answerHours, @Value("${marketplace.hire.decision-hours}") int decisionHours) {
+            StatusHistory history, ApplicationEventPublisher events, @Value("${marketplace.hire.answer-hours}") int answerHours, @Value("${marketplace.hire.decision-hours}") int decisionHours) {
         this.jdbc = jdbc;
         this.trips = trips;
         this.bookings = bookings;
@@ -103,6 +105,7 @@ class Hires {
         this.places = places;
         this.routes = routes;
         this.history = history;
+        this.events = events;
         this.answerTime = Duration.ofHours(answerHours);
         this.decisionTime = Duration.ofHours(decisionHours);
     }
@@ -121,7 +124,7 @@ class Hires {
             throw invalid("CATEGORY_UNKNOWN", "Choose a vehicle size from the list.");
         }
         // One after the other, so that the limit holds.
-        jdbc.sql("SELECT 1 FROM users WHERE id = ? FOR UPDATE").param(user).query(Integer.class).single();
+        jdbc.sql("SELECT 1 FROM users WHERE id = ? FOR NO KEY UPDATE").param(user).query(Integer.class).single();
         if (jdbc.sql("SELECT count(*) FROM private_hire_requests WHERE passenger_id = ? AND status = 'OPEN' AND prices_until > now()").param(user)
                 .query(Integer.class).single() >= MOST_OPEN) {
             throw conflict("TOO_MANY_REQUESTS_OPEN", "Stop one of your open requests first.");
@@ -139,7 +142,11 @@ class Hires {
                 .param("note", in.note() == null || in.note().isBlank() ? null : in.note().strip()).param("answers", time(answers))
                 .param("prices", time(prices)).query(UUID.class).single();
         history.record(StatusHistory.Kind.PRIVATE_HIRE, id, null, RequestStatus.OPEN.name(), user, null);
-        return get(id);
+        var asked = get(id);
+        events.publishEvent(new HireAsked(
+                id, owners.usersSellingVanTrips(vehicles.ownersWith(in.passengers(), in.airConditioned())).stream().filter(other -> !other.equals(user)).toList(),
+                asked.from(), asked.to(), asked.departsAt(), asked.passengers(), asked.answersUntil()));
+        return asked;
     }
 
     @Transactional(readOnly = true)
@@ -246,7 +253,10 @@ class Hires {
                 """).param(1, request.id()).param(2, owner.id()).param(3, in.vehicleId()).param(4, in.driverId()).param(5, in.price())
                 .param(6, in.fuelIncluded()).param(7, in.tollsIncluded()).param(8, in.parkingIncluded()).param(9, in.waitingHoursIncluded())
                 .param(10, in.extraHourPrice(), Types.NUMERIC).update();
-        return views(List.of(request), owner.id()).getFirst();
+        var answered = views(List.of(request), owner.id()).getFirst();
+        events.publishEvent(new HirePriced(
+                request.id(), request.passengerId(), owner.displayName(), in.price(), answered.from(), answered.to(), answered.departsAt(), answered.pricesUntil()));
+        return answered;
     }
 
     RequestView withdraw(UUID quoteId) {

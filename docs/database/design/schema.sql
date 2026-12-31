@@ -805,6 +805,7 @@ CREATE TABLE bookings (
   status text NOT NULL DEFAULT 'PENDING_PAYMENT'
     CHECK (status IN ('PENDING_PAYMENT','CONFIRMED','COMPLETED','CANCELLED','EXPIRED','NO_SHOW')),
   confirmed_at timestamptz, cancelled_at timestamptz,
+  reminded_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (id, trip_id),
@@ -1299,31 +1300,24 @@ CREATE TABLE support_messages (
 CREATE INDEX support_messages_ticket_idx ON support_messages (ticket_id, created_at);
 COMMENT ON TABLE support_messages IS 'Conversation on a support ticket. Internal notes are visible to staff only.';
 
-CREATE TABLE notification_templates (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  code text NOT NULL,
-  channel text NOT NULL CHECK (channel IN ('IN_APP','PUSH','EMAIL','SMS')),
-  locale text NOT NULL CHECK (locale IN ('ta','si','en')),
-  subject text, body text NOT NULL,
-  UNIQUE (code, channel, locale)
-);
-COMMENT ON TABLE notification_templates IS 'Message texts. A test fails when a customer-facing code lacks one of the three languages.';
-
 CREATE TABLE notifications (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES users,
-  template_code text NOT NULL,
-  channel text NOT NULL CHECK (channel IN ('IN_APP','PUSH','EMAIL','SMS')),
-  dedupe_key text NOT NULL,
-  payload jsonb NOT NULL,
-  status text NOT NULL DEFAULT 'QUEUED' CHECK (status IN ('QUEUED','SENT','FAILED','READ')),
-  attempts smallint NOT NULL DEFAULT 0,
-  created_at timestamptz NOT NULL DEFAULT now(), sent_at timestamptz, read_at timestamptz,
-  UNIQUE (user_id, channel, dedupe_key)
+  audience text NOT NULL CHECK (audience IN ('PASSENGER','COMPANY','DRIVER','CAR_OWNER')),
+  code text NOT NULL,
+  texts jsonb NOT NULL CHECK (texts ?& ARRAY['en','ta','si']),
+  link text,
+  link_id uuid,
+  -- Something that a repeated job tells only once.
+  dedupe_key text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  read_at timestamptz,
+  CHECK (link IS NOT NULL OR link_id IS NULL),
+  UNIQUE (user_id, dedupe_key)
 );
-CREATE INDEX notifications_queue_idx ON notifications (created_at) WHERE status = 'QUEUED';
-COMMENT ON TABLE notifications IS 'Messages to send and the in-app inbox. The dedupe key stops a retried event from notifying twice.';
-
+CREATE INDEX notifications_newest ON notifications (user_id, created_at DESC);
+CREATE INDEX notifications_unread ON notifications (user_id) WHERE read_at IS NULL;
+COMMENT ON TABLE notifications IS 'What a person sees under Notifications, in three languages. One person can have several places to read them: passenger, company, driver, car owner.';
 CREATE TABLE device_tokens (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES users,

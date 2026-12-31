@@ -140,7 +140,7 @@ class CompanyTrips {
     private void tell(Trip trip, UUID driverId, boolean assigned) {
         var names = places.byId(List.of(trip.originId(), trip.destinationId()));
         events.publishEvent(new TripDriverChanged(
-                drivers.find(driverId).orElseThrow().userId(), assigned, 1, names.get(trip.originId()).name(), names.get(trip.destinationId()).name(),
+                drivers.find(driverId).orElseThrow().userId(), assigned, 1, trip.id(), names.get(trip.originId()).name(), names.get(trip.destinationId()).name(),
                 trip.departsAt(), vehicles.byId(List.of(trip.vehicleId())).get(trip.vehicleId()).registrationNumber()));
     }
 

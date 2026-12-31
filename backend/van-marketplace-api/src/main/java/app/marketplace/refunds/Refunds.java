@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -64,17 +65,19 @@ class Refunds {
     private final Ledger ledger;
     private final StatusHistory history;
     private final AuditRecorder audit;
+    private final ApplicationEventPublisher events;
     private final TransactionTemplate transaction;
 
     Refunds(
             JdbcClient jdbc, Bookings bookings, PaidMoney payments, Ledger ledger, StatusHistory history, AuditRecorder audit,
-            PlatformTransactionManager transactions) {
+            ApplicationEventPublisher events, PlatformTransactionManager transactions) {
         this.jdbc = jdbc;
         this.bookings = bookings;
         this.payments = payments;
         this.ledger = ledger;
         this.history = history;
         this.audit = audit;
+        this.events = events;
         this.transaction = new TransactionTemplate(transactions);
     }
 
@@ -157,6 +160,11 @@ class Refunds {
                 .query(BigDecimal.class).single());
         ledger.postPayment(row.paymentId(), "Refund has arrived", List.of(
                 new Ledger.Entry(Ledger.Account.PASSENGER_REFUNDS, null, row.amount()), new Ledger.Entry(Ledger.Account.PROVIDER_CLEARING, null, row.amount().negate())));
+        events.publishEvent(jdbc.sql("""
+                SELECT coalesce(b.passenger_id, c.passenger_id) AS passenger_user_id, b.id AS booking_id, coalesce(b.reference, c.reference) AS reference, r.amount
+                FROM refunds r JOIN payments p ON p.id = r.payment_id LEFT JOIN bookings b ON b.id = p.booking_id LEFT JOIN cs_bookings c ON c.id = p.cs_booking_id
+                WHERE r.id = ?
+                """).param(row.id()).query(RefundPaid.class).single());
     }
 
     // ---- for admins

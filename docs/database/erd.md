@@ -617,6 +617,7 @@ erDiagram
     text status
     timestamptz confirmed_at
     timestamptz cancelled_at
+    timestamptz reminded_at
     timestamptz created_at
     timestamptz updated_at
   }
@@ -1294,25 +1295,16 @@ erDiagram
     jsonb response_body
     timestamptz created_at
   }
-  notification_templates {
-    uuid id PK
-    text code
-    text channel
-    text locale
-    text subject
-    text body
-  }
   notifications {
     uuid id PK
     uuid user_id FK
-    text template_code
-    text channel
+    text audience
+    text code
+    jsonb texts
+    text link
+    uuid link_id
     text dedupe_key
-    jsonb payload
-    text status
-    smallint attempts
     timestamptz created_at
-    timestamptz sent_at
     timestamptz read_at
   }
   status_history {

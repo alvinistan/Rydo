@@ -521,5 +521,13 @@
   "gpsOn": "Sharing your location",
   "gpsOff": "Your passengers cannot see the van.",
   "gpsTurnOn": "Turn on the location",
-  "goDirections": "Open directions in maps"
+  "goDirections": "Open directions in maps",
+  "alertsTitle": "Notifications",
+  "alertsNew": "{count} new",
+  "alertsNone": "No notifications yet. Here you see what happens with your trips.",
+  "alertsUnread": "New",
+  "alertsNow": "Now",
+  "alertsMinutes": "{count} min",
+  "alertsHours": "{count} h",
+  "alertsShort": "Alerts"
 }

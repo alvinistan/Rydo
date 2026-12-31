@@ -5,6 +5,7 @@ import { type Query, useQueryClient } from "@tanstack/react-query";
 import { type ReactElement, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet } from "react-router";
+import { type Alerts, Bell } from "./alerts";
 import { useConfig } from "./backend";
 import { changeLanguage } from "./i18n";
 import { useSessionStatus } from "./session";
@@ -23,9 +24,10 @@ interface ShellProps {
   layout: "top" | "side";
   navigation: NavigationItem[];
   gate: ReactElement | undefined;
+  alerts: Alerts | undefined;
 }
 
-export function Shell({ appName, layout, navigation, gate }: ShellProps) {
+export function Shell({ appName, layout, navigation, gate, alerts }: ShellProps) {
   const { t } = useTranslation();
   const { data: config } = useConfig();
   const brand = config?.brandName;
@@ -73,6 +75,7 @@ export function Shell({ appName, layout, navigation, gate }: ShellProps) {
             <span className="font-normal text-white/80">{t(appName)}</span>
           </Link>
           <LanguageMenu className={side ? "ml-auto lg:ml-0" : "ml-auto"} />
+          {alerts && session === "in" && <Bell alerts={alerts} />}
           {session !== "checking" && !closed && (
             <Link to={session === "in" ? "/account" : "/login"} className="flex min-h-11 items-center underline">
               {t(session === "in" ? "account" : "signInOrRegister")}
