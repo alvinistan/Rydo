@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
-import 'car_form.dart';
 import 'missing_model.dart';
 import 'parts.dart';
 import 'registration.dart';
@@ -19,7 +18,7 @@ class NewCarScreen extends ConsumerWidget {
       title: texts.shareYourCar,
       step: 3,
       children: [
-        Panel(title: texts.ownVehicleDetails, children: [CarForm(onDone: (id) => context.pushReplacement('/share/cars/$id'))]),
+        Panel(title: texts.ownVehicleDetails, children: [VehicleForm(changes: registrationProvider, countsDriver: true, onDone: (id) => context.pushReplacement('/share/cars/$id'))]),
         const MissingModel(),
         Text(texts.shareMoreCars, style: const TextStyle(color: AppColors.muted)),
       ],
@@ -64,34 +63,23 @@ class LoadedCar extends ConsumerWidget {
   }
 }
 
-class _Car extends ConsumerStatefulWidget {
+class _Car extends StatefulWidget {
   const _Car(this.car, {super.key});
 
   final Vehicle car;
 
   @override
-  ConsumerState<_Car> createState() => _CarState();
+  State<_Car> createState() => _CarState();
 }
 
-class _CarState extends ConsumerState<_Car> with Saving {
+class _CarState extends State<_Car> {
   bool _editing = false;
-
-  @override
-  get changes => registrationProvider;
-
-  Future<void> _photo(SaveVehiclePhotoView view) => choosePicture(
-    context,
-    (read) => run(() async {
-      if (await read() case final file?) await ref.read(apiProvider).vehicles.saveVehiclePhoto(id: widget.car.id, view: view, body: file);
-    }),
-  );
 
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final car = widget.car;
     final open = car.open;
-    final sent = {for (final photo in car.photos) photo.value};
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 20,
@@ -100,59 +88,15 @@ class _CarState extends ConsumerState<_Car> with Saving {
         Panel(
           title: '${car.title}, ${car.registrationNumber}',
           children: _editing && open
-              ? [CarForm(car: car, onDone: (_) => setState(() => _editing = false))]
+              ? [VehicleForm(vehicle: car, changes: registrationProvider, countsDriver: true, onDone: (_) => setState(() => _editing = false))]
               : [
                   Fact(texts.ownYear, '${car.manufactureYear}'),
                   Fact(texts.shareSeats, '${car.declaredSeats + 1}'),
-                  if (open) OutlinedButton(onPressed: busy ? null : () => setState(() => _editing = true), child: Text(texts.ownEdit)),
+                  if (open) OutlinedButton(onPressed: () => setState(() => _editing = true), child: Text(texts.ownEdit)),
                 ],
         ),
-        Panel(
-          title: texts.ownVehiclePapers,
-          children: [
-            for (final (type, name) in [
-              (AddVehicleDocumentType.registration, texts.docRegistration),
-              (AddVehicleDocumentType.insurance, texts.docInsurance),
-              (AddVehicleDocumentType.revenueLicence, texts.docRevenue),
-            ])
-              PaperTile(
-                name: name,
-                type: type.value,
-                papers: car.documents,
-                ends: type != AddVehicleDocumentType.registration,
-                busy: busy,
-                canSend: !car.suspended && car.verificationStatus != VehicleVerificationStatus.pending,
-                run: run,
-                send: (file, ends) => ref.read(apiProvider).vehicles.addVehicleDocument(id: car.id, type: type, expiresOn: ends, body: file),
-              ),
-          ],
-        ),
-        Panel(
-          title: texts.ownPhotos,
-          children: [
-            for (final (view, name) in [
-              (SaveVehiclePhotoView.front, texts.viewFront),
-              (SaveVehiclePhotoView.back, texts.viewBack),
-              (SaveVehiclePhotoView.left, texts.viewLeft),
-              (SaveVehiclePhotoView.right, texts.viewRight),
-              (SaveVehiclePhotoView.insideFront, texts.viewInsideFront),
-              (SaveVehiclePhotoView.insideSeats, texts.viewInsideSeats),
-            ]) ...[
-              StateRow(
-                Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                StateLabel.paper(texts, sent.contains(view.value) ? DocumentStatus.pending : null),
-              ),
-              if (open)
-                OutlinedButton(
-                  onPressed: busy ? null : () => _photo(view),
-                  child: Text(
-                    sent.contains(view.value) ? texts.paperReplace : texts.paperUpload,
-                    semanticsLabel: '${sent.contains(view.value) ? texts.paperReplace : texts.paperUpload}: $name',
-                  ),
-                ),
-            ],
-          ],
-        ),
+        VehiclePapersPanel(car, changes: registrationProvider),
+        VehiclePhotosPanel(car, changes: registrationProvider),
         if (!car.suspended) NextButton(texts.shareNextFeatures, '/share/cars/${car.id}/features'),
       ],
     );

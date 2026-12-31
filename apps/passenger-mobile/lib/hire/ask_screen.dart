@@ -5,9 +5,7 @@ import 'package:mobile_core/mobile_core.dart';
 
 import '../seats/data.dart';
 import '../seats/parts.dart';
-import '../seats/place_screen.dart';
 import '../seats/search.dart';
-import '../share/parts.dart';
 
 /// Tells the owners what is needed. They answer with a price.
 class AskScreen extends ConsumerStatefulWidget {

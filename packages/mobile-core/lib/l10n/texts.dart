@@ -3684,6 +3684,126 @@ abstract class Texts {
   /// **'A passenger'**
   String get vanRateSomebody;
 
+  /// No description provided for @companyStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of 3'**
+  String companyStep(String step);
+
+  /// No description provided for @companyNextVan.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: your van'**
+  String get companyNextVan;
+
+  /// No description provided for @companyNextBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: your bank account'**
+  String get companyNextBank;
+
+  /// No description provided for @companySee.
+  ///
+  /// In en, this message translates to:
+  /// **'See my registration'**
+  String get companySee;
+
+  /// No description provided for @companyReady.
+  ///
+  /// In en, this message translates to:
+  /// **'You can sell trips when your papers and van are approved. Payouts start when your bank account is approved.'**
+  String get companyReady;
+
+  /// No description provided for @companyMe.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (you) drives this van'**
+  String companyMe(String name);
+
+  /// No description provided for @companyIDriveThis.
+  ///
+  /// In en, this message translates to:
+  /// **'I drive this van'**
+  String get companyIDriveThis;
+
+  /// No description provided for @companyOnWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'More drivers, seat layouts and daily services are on the company website.'**
+  String get companyOnWebsite;
+
+  /// No description provided for @companySell.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell a trip'**
+  String get companySell;
+
+  /// No description provided for @companyPutOnSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Put it on sale'**
+  String get companyPutOnSale;
+
+  /// No description provided for @companyOnSale.
+  ///
+  /// In en, this message translates to:
+  /// **'The trip is on sale.'**
+  String get companyOnSale;
+
+  /// No description provided for @companySeatPays.
+  ///
+  /// In en, this message translates to:
+  /// **'Passenger pays for a seat'**
+  String get companySeatPays;
+
+  /// No description provided for @companySeatGet.
+  ///
+  /// In en, this message translates to:
+  /// **'You get for a seat'**
+  String get companySeatGet;
+
+  /// No description provided for @companyVanGet.
+  ///
+  /// In en, this message translates to:
+  /// **'You get for the full van'**
+  String get companyVanGet;
+
+  /// No description provided for @companyNewHire.
+  ///
+  /// In en, this message translates to:
+  /// **'New full van request'**
+  String get companyNewHire;
+
+  /// No description provided for @companyFew.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {sold} of {count} seats sold'**
+  String companyFew(String sold, String count);
+
+  /// No description provided for @companyRunOrMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Run it, or move the passengers'**
+  String get companyRunOrMove;
+
+  /// No description provided for @companyNoMinimum.
+  ///
+  /// In en, this message translates to:
+  /// **'You can still run this trip. There is no minimum.'**
+  String get companyNoMinimum;
+
+  /// No description provided for @companyMoveSure.
+  ///
+  /// In en, this message translates to:
+  /// **'Move these passengers now? This cannot be taken back.'**
+  String get companyMoveSure;
+
+  /// No description provided for @companyIfNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'if your van needs it'**
+  String get companyIfNeeded;
+
   /// No description provided for @fileOpen.
   ///
   /// In en, this message translates to:

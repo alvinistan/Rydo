@@ -2018,6 +2018,76 @@ class TextsEn extends Texts {
   String get vanRateSomebody => 'A passenger';
 
   @override
+  String companyStep(String step) {
+    return 'Step $step of 3';
+  }
+
+  @override
+  String get companyNextVan => 'Next: your van';
+
+  @override
+  String get companyNextBank => 'Next: your bank account';
+
+  @override
+  String get companySee => 'See my registration';
+
+  @override
+  String get companyReady =>
+      'You can sell trips when your papers and van are approved. Payouts start when your bank account is approved.';
+
+  @override
+  String companyMe(String name) {
+    return '$name (you) drives this van';
+  }
+
+  @override
+  String get companyIDriveThis => 'I drive this van';
+
+  @override
+  String get companyOnWebsite =>
+      'More drivers, seat layouts and daily services are on the company website.';
+
+  @override
+  String get companySell => 'Sell a trip';
+
+  @override
+  String get companyPutOnSale => 'Put it on sale';
+
+  @override
+  String get companyOnSale => 'The trip is on sale.';
+
+  @override
+  String get companySeatPays => 'Passenger pays for a seat';
+
+  @override
+  String get companySeatGet => 'You get for a seat';
+
+  @override
+  String get companyVanGet => 'You get for the full van';
+
+  @override
+  String get companyNewHire => 'New full van request';
+
+  @override
+  String companyFew(String sold, String count) {
+    return 'Only $sold of $count seats sold';
+  }
+
+  @override
+  String get companyRunOrMove => 'Run it, or move the passengers';
+
+  @override
+  String get companyNoMinimum =>
+      'You can still run this trip. There is no minimum.';
+
+  @override
+  String get companyMoveSure =>
+      'Move these passengers now? This cannot be taken back.';
+
+  @override
+  String get companyIfNeeded => 'if your van needs it';
+
+  @override
   String get fileOpen => 'Open full size';
 
   @override

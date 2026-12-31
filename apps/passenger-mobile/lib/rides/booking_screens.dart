@@ -10,7 +10,6 @@ import '../seats/parts.dart';
 import '../seats/pay_screen.dart' show TestPayment;
 import '../seats/refund_screens.dart' show Refunds;
 import '../seats/search.dart' show address;
-import '../share/parts.dart' show Entry;
 import 'data.dart';
 import 'parts.dart';
 import 'price_screens.dart' show PriceOfferScreen;
