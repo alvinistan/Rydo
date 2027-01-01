@@ -91,10 +91,13 @@ marketplace:
     # the admin with this email gets this password and sets up a new authenticator. Then remove all three.
     recover: ${FIRST_ADMIN_RECOVER:false}
   sms:
-    # PENDING: no SMS company is connected. none, or file for development and tests: messages are then written to a
-    # file and not sent.
+    # PENDING: no SMS company is connected. none, file or testers.
+    # file is for development and tests: messages are written to SMS_FILE and not sent.
+    # testers is for a private test server: only TESTER_PHONES (+94771234567, separated by commas) get messages, and SMS_FILE
+    # is a page that shows them. The web server must give that page to testers only. Production refuses both.
     provider: ${SMS_PROVIDER:none}
     file: ${SMS_FILE:/tmp/marketplace-sms.log}
+    tester-phones: ${TESTER_PHONES:}
     # All login codes of one day together, because each one costs money. Above it nobody gets a code, so raise it in time
     # when more people use the apps.
     login-codes-per-day: ${LOGIN_CODES_PER_DAY:3000}

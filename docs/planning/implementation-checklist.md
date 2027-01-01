@@ -179,6 +179,8 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 
 ## Phase 17: AWS staging
 
+- [x] Setup files for a private test server on one machine (`infrastructure/test-server`), tried without AWS
+- [ ] Test server on AWS: waits for the approval of the owner
 - [ ] Terraform for network, RDS, Redis, S3, compute
 - [ ] Cloudflare
 - [ ] Deployment pipeline with rollback

@@ -1,0 +1,6 @@
+[Unit]
+Description=Backup of the test server
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/marketplace-test backup

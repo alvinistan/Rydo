@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# Work on the test server, as root:
+#   marketplace-test phones                  the numbers that can log in
+#   marketplace-test add-phone +94771234567  lets a number log in
+#   marketplace-test remove-phone +9477...   stops new logins of a number
+#   marketplace-test add-key kani            makes a key for one phone and shows it as a picture for the WireGuard app
+#   marketplace-test remove-key kani         the phone with this key gets in no more
+#   marketplace-test keys                    who has a key, and when it was last used
+#   marketplace-test admin                   the first login of the admin
+#   marketplace-test admin-done              forgets that password after the first login
+#   marketplace-test backup                  saves database and papers now, and keeps the newest 7
+set -euo pipefail
+
+settings=/etc/marketplace
+door=/etc/wireguard/wg0.conf
+testers=$settings/testers
+
+name() { [[ "${1:-}" =~ ^[a-z0-9-]{1,30}$ ]] || { echo "Use a short name of small letters, such as kani" >&2; exit 1; }; }
+phone() { [[ "${1:-}" =~ ^\+947[0-9]{8}$ ]] || { echo "Write the number like +94771234567" >&2; exit 1; }; }
+phones() { sed -n 's/^TESTER_PHONES=//p' "$testers" | tr ',' '\n'; }
+save_phones() { # from the standard input
+  local list
+  list=$(grep . | sort -u | paste -sd,) || { echo "At least one number must stay" >&2; exit 1; }
+  (umask 077; echo "TESTER_PHONES=$list" > "$testers.new")
+  mv "$testers.new" "$testers"
+  systemctl restart marketplace
+  echo "Saved. The server starts again and needs about a minute."
+}
+use_door() { wg syncconf wg0 <(wg-quick strip wg0); }
+without_key() { awk -v name="$1" '/^# key /{skip = ($3 == name)} !skip' "$door"; }
+
+case "${1:-}" in
+  phones) phones ;;
+  add-phone) phone "${2:-}"; { phones; echo "$2"; } | save_phones ;;
+  remove-phone) phone "${2:-}"; phones | { grep -vxF -- "$2" || true; } | save_phones ;;
+  add-key)
+    name "${2:-}"
+    if grep -qx "# key $2" "$door"; then echo "$2 already has a key. Remove it first." >&2; exit 1; fi
+    # shellcheck source=/dev/null
+    . "$settings/server"
+    for last in $(seq 2 254); do grep -q "^AllowedIPs = 10.8.0.$last/32$" "$door" || break; done
+    key=$(wg genkey)
+    shared=$(wg genpsk)
+    cp "$door" "$door.new"
+    chmod 600 "$door.new"
+    printf '# key %s\n[Peer]\nPublicKey = %s\nPresharedKey = %s\nAllowedIPs = 10.8.0.%s/32\n' "$2" "$(wg pubkey <<< "$key")" "$shared" "$last" >> "$door.new"
+    mv "$door.new" "$door"
+    use_door
+    # Only the test server goes through this connection. Everything else on the phone stays as it is.
+    qrencode -t ansiutf8 <<PHONE
+[Interface]
+PrivateKey = $key
+Address = 10.8.0.$last/32
+
+[Peer]
+PublicKey = $(sed -n 's/^PrivateKey = //p' "$door" | head -1 | wg pubkey)
+PresharedKey = $shared
+Endpoint = door.$DOMAIN:51820
+AllowedIPs = 10.8.0.1/32
+PHONE
+    echo "Scan this in the WireGuard app on the phone of $2. It is shown only once and is not saved."
+    echo "Then open https://start.$DOMAIN on that phone."
+    ;;
+  remove-key)
+    name "${2:-}"
+    grep -qx "# key $2" "$door" || { echo "$2 has no key" >&2; exit 1; }
+    (umask 077; without_key "$2" > "$door.new")
+    mv "$door.new" "$door"
+    use_door
+    echo "The key of $2 does not work any more"
+    ;;
+  keys)
+    used=$(wg show wg0 latest-handshakes)
+    awk '/^# key /{name = $3} /^PublicKey = /{if (name) print name, $3; name = ""}' "$door" | while read -r who key; do
+      at=$(awk -v key="$key" '$1 == key {print $2}' <<< "$used")
+      if [ "${at:-0}" = 0 ]; then echo "$who: not used since the last start"; else echo "$who: $(TZ=Asia/Colombo date -d "@$at" '+%d %b %Y %H:%M')"; fi
+    done
+    ;;
+  admin)
+    [ -f "$settings/first-admin" ] || { echo "The first login is done. The password is not saved here any more." >&2; exit 1; }
+    sed 's/^FIRST_ADMIN_//' "$settings/first-admin"
+    ;;
+  admin-done) rm -f "$settings/first-admin"; echo "The password is not saved here any more" ;;
+  backup)
+    # shellcheck source=/dev/null
+    . "$settings/secrets"
+    saved=/var/lib/marketplace/backups
+    # In the environment, so that the password is not in the list of running programs.
+    PGPASSWORD="$DATABASE_PASSWORD" DATABASE_URL=postgresql://marketplace@localhost/marketplace FILES_DIRECTORY=/var/lib/marketplace/files \
+      /opt/marketplace/backup.sh "$saved"
+    find "$saved" -mindepth 1 -maxdepth 1 -type d -name '20*Z' | sort -r | tail -n +8 | xargs -r rm -rf
+    ;;
+  *) sed -n '2,/^set/{/^set/d;s/^# \{0,1\}//;p}' "$0"; exit 1 ;;
+esac
