@@ -155,7 +155,7 @@ class Pill extends StatelessWidget {
     decoration: BoxDecoration(color: colour.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(20)),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      child: Text(text, style: _bold.copyWith(color: colour)),
+      child: Text(text, style: _bold.copyWith(color: colour == AppColors.blue ? AppColors.blueText : colour)),
     ),
   );
 }

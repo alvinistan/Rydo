@@ -13,6 +13,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import '../../../packages/mobile-core/test/accessible.dart';
+
 typedef Json = Map<String, Object?>;
 
 const colombo = {'id': 'c', 'nameEn': 'Colombo', 'nameTa': 'கொழும்பு', 'nameSi': 'කොළඹ'};
@@ -284,7 +286,7 @@ void main() {
     'note': 'One breakfast stop', 'status': 'OPEN', 'quotes': <Object?>[],
   };
 
-  testWidgets('registers the owner, the van and the way to the bank account', (tester) async {
+  testScreen('registers the owner, the van and the way to the bank account', (tester) async {
     await open(tester);
     expect(find.text('Sell a trip'), findsNothing);
     await tap(tester, find.widgetWithText(FilledButton, 'Register your company or van'));
@@ -334,7 +336,7 @@ void main() {
     expect(find.text('Being checked'), findsNWidgets(2));
   });
 
-  testWidgets('sells a trip once, also when it could not go on sale the first time', (tester) async {
+  testScreen('sells a trip once, also when it could not go on sale the first time', (tester) async {
     backend.approve();
     await open(tester);
     await tap(tester, find.text('Sell a trip'));
@@ -373,7 +375,7 @@ void main() {
     expect(trip['arrivesAt'], contains('T10:30:00'));
   });
 
-  testWidgets('answers a request for a full van and takes the price back', (tester) async {
+  testScreen('answers a request for a full van and takes the price back', (tester) async {
     backend
       ..approve()
       ..vanBusy = true;
@@ -397,7 +399,7 @@ void main() {
     expect(find.text('Not taken'), findsOneWidget);
   });
 
-  testWidgets('moves passengers only after asking again', (tester) async {
+  testScreen('moves passengers only after asking again', (tester) async {
     backend.approve();
     addTrip();
     addPlan();
@@ -417,7 +419,7 @@ void main() {
     expect(find.text('Only 2 of 14 seats sold'), findsNothing);
   });
 
-  testWidgets('every screen fits a small phone in every language', (tester) async {
+  testScreen('every screen fits a small phone in every language', (tester) async {
     backend.approve();
     addTrip();
     addPlan();
@@ -428,7 +430,7 @@ void main() {
         '/company/requests/gone', '/company/trips/t1/move',
       ]) {
         await open(tester, location: path, language: locale.languageCode);
-        expect(tester.takeException(), isNull, reason: '$path ${locale.languageCode}');
+        await checkScreen(tester, '$path ${locale.languageCode}');
       }
     }
   });
