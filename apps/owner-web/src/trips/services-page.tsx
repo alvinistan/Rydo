@@ -1,4 +1,4 @@
-import { Button, Card, cn, Panel, Pill } from "@marketplace/design-system";
+import { Button, Card, cn, Panel, Pill, Scroll } from "@marketplace/design-system";
 import { amount } from "@marketplace/shared-types";
 import { api, Failure, Field, PlaceField, type Service, type ServicePlan, useChange, useCompany, useDates, usePlaceName, useRoad, useServices, useVehicles, Waiting } from "@marketplace/web-core";
 import { useId, useState } from "react";
@@ -242,7 +242,7 @@ function NextDays({ service }: { service: Service }) {
       {days.length === 0 ? (
         <p className="p-5 text-muted">{t("serviceNoDays")}</p>
       ) : (
-        <div className="relative overflow-x-auto">
+        <Scroll>
           <table className="w-full border-collapse">
             <thead className="bg-canvas text-sm text-muted">
               <tr>
@@ -273,7 +273,7 @@ function NextDays({ service }: { service: Service }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </Scroll>
       )}
       {(service.days.length > SHORT || service.days.some((day) => !day.tripId)) && (
         <div className="flex flex-wrap gap-3 p-4">

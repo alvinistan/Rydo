@@ -1,5 +1,5 @@
 import type { components } from "@marketplace/api-client";
-import { cn, Panel, Pill } from "@marketplace/design-system";
+import { cn, Panel, Pill, Scroll } from "@marketplace/design-system";
 import type { MessageKey } from "@marketplace/localization";
 import { api, MoveTable, useDates, useMoney, Waiting } from "@marketplace/web-core";
 import { useQuery } from "@tanstack/react-query";
@@ -43,7 +43,7 @@ export function MoneyPage() {
       <h1 className="text-2xl font-bold">{t("moneyTitle", { reference: data.reference })}</h1>
       <p className="rounded-xl bg-green/10 p-4 font-semibold text-green-text">{t("moneyAddsUp", { amount: money(data.customer) })}</p>
       <Panel title={t("moneySteps")}>
-        <div className="relative overflow-x-auto">
+        <Scroll>
           <table className="w-full min-w-3xl border-collapse text-left">
             <thead className="bg-canvas text-sm text-muted">
               <tr>
@@ -85,7 +85,7 @@ export function MoneyPage() {
               </tr>
             </tbody>
           </table>
-        </div>
+        </Scroll>
         <p className="text-sm text-muted">{t("moneyFixed")}</p>
       </Panel>
       <Payments reference={data.reference} />

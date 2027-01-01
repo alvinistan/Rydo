@@ -165,7 +165,7 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 
 - [ ] Every feature of Part 4 in each app
 - [ ] Translations reviewed by native speakers
-- [ ] Accessibility and responsive checks
+- [x] Accessibility and responsive checks of the websites, repeated by every browser test (`e2e/accessible.ts`). Not yet of the Android apps
 - [ ] No dead buttons, no mock data
 
 ## Phase 16: Testing and security

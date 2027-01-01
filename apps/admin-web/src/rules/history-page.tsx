@@ -42,7 +42,7 @@ export function RulesHistoryPage() {
           {t(errorText(remove.error))}
         </p>
       )}
-      <Card className="relative overflow-x-auto p-0">
+      <Card tabIndex={0} className="relative overflow-x-auto p-0">
         <table className="w-full min-w-4xl border-collapse">
           <thead className="bg-canvas text-sm text-muted">
             <tr>

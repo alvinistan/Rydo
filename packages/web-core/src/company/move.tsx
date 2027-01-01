@@ -1,5 +1,5 @@
 import type { components } from "@marketplace/api-client";
-import { Button, Facts, Panel, Pill, type PillTone } from "@marketplace/design-system";
+import { Button, Facts, Panel, Pill, type PillTone, Scroll } from "@marketplace/design-system";
 import type { MessageKey } from "@marketplace/localization";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -44,7 +44,7 @@ export function AnswerPill({ answer, until }: { answer: MoveAnswer; until: strin
 export function MoveTable({ head, rows }: { head: MessageKey[]; rows: { key: string; cells: ReactNode[] }[] }) {
   const { t } = useTranslation();
   return (
-    <div className="relative overflow-x-auto">
+    <Scroll>
       <table className="w-full min-w-xl border-collapse text-left">
         <thead className="text-sm text-muted">
           <tr>
@@ -67,7 +67,7 @@ export function MoveTable({ head, rows }: { head: MessageKey[]; rows: { key: str
           ))}
         </tbody>
       </table>
-    </div>
+    </Scroll>
   );
 }
 

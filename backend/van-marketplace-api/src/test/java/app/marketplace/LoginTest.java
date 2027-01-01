@@ -123,6 +123,20 @@ class LoginTest {
     }
 
     @Test
+    void allCodesOfOneDayTogetherAreLimited() throws Exception {
+        requestCode().andExpect(status().isAccepted());
+        var hits = jdbc.sql("SELECT hits FROM rate_limits WHERE bucket LIKE 'sms-total:%'").query(Integer.class).single();
+        jdbc.sql("UPDATE rate_limits SET hits = 3000 WHERE bucket LIKE 'sms-total:%'").update();
+        try {
+            phone = CompanySteps.newPhone();
+            requestCode().andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.code").value("SMS_NOT_AVAILABLE"));
+            assertThat(SENT).doesNotContainKey(phone);
+        } finally {
+            jdbc.sql("UPDATE rate_limits SET hits = ? WHERE bucket LIKE 'sms-total:%'").param(hits).update();
+        }
+    }
+
+    @Test
     void messagesAreLimitedPerNumberAndPerAddress() throws Exception {
         requestCode().andExpect(status().isAccepted());
         requestCode().andExpect(status().isTooManyRequests()).andExpect(jsonPath("$.code").value("TOO_MANY_ATTEMPTS"));

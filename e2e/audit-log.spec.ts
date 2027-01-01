@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./accessible";
 import { loginAsAdmin, query } from "./people";
 import { expectToFitAPhone } from "./registration";
 import { shot, tripOnSale, day } from "./trip-on-sale";

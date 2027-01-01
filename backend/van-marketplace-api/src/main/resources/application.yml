@@ -95,6 +95,9 @@ marketplace:
     # file and not sent.
     provider: ${SMS_PROVIDER:none}
     file: ${SMS_FILE:/tmp/marketplace-sms.log}
+    # All login codes of one day together, because each one costs money. Above it nobody gets a code, so raise it in time
+    # when more people use the apps.
+    login-codes-per-day: ${LOGIN_CODES_PER_DAY:3000}
   bookings:
     # How long the seats are kept while a passenger pays.
     hold-minutes: ${SEAT_HOLD_MINUTES:8}

@@ -1,4 +1,4 @@
-import { Button, cn, Panel, Pill } from "@marketplace/design-system";
+import { Button, cn, Panel, Pill, Scroll } from "@marketplace/design-system";
 import { parseMobileNumber } from "@marketplace/shared-types";
 import {
   api,
@@ -67,7 +67,7 @@ function DriverTable({ drivers, vehicles }: { drivers: Driver[]; vehicles: Vehic
       {drivers.length === 0 ? (
         <p className="p-5 text-muted">{t("ownDriverNone")}</p>
       ) : (
-        <div className="relative overflow-x-auto">
+        <Scroll>
           <table className="w-full min-w-2xl border-collapse">
             <thead className="bg-canvas text-sm text-muted">
               <tr>
@@ -102,7 +102,7 @@ function DriverTable({ drivers, vehicles }: { drivers: Driver[]; vehicles: Vehic
               ))}
             </tbody>
           </table>
-        </div>
+        </Scroll>
       )}
       {driver && <Manage key={driver.id} driver={driver} onGone={() => setChosen(undefined)} />}
     </Panel>

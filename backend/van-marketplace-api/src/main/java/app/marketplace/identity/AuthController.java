@@ -16,6 +16,9 @@ import jakarta.validation.constraints.Size;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
@@ -48,16 +51,22 @@ class AuthController {
         }
     }
 
+    private static final Logger log = LoggerFactory.getLogger(AuthController.class);
+
     private final SmsLogin smsLogin;
     private final StaffLogin staffLogin;
     private final Sessions sessions;
     private final RateLimiter limits;
+    private final int codesPerDay;
 
-    AuthController(SmsLogin smsLogin, StaffLogin staffLogin, Sessions sessions, RateLimiter limits) {
+    AuthController(
+            SmsLogin smsLogin, StaffLogin staffLogin, Sessions sessions, RateLimiter limits,
+            @Value("${marketplace.sms.login-codes-per-day}") int codesPerDay) {
         this.smsLogin = smsLogin;
         this.staffLogin = staffLogin;
         this.sessions = sessions;
         this.limits = limits;
+        this.codesPerDay = codesPerDay;
     }
 
     @PostMapping("/otp/request")
@@ -73,8 +82,19 @@ class AuthController {
         limits.hit("sms-hour", here, 5, Duration.ofHours(1));
         limits.hit("sms-day", here, 10, Duration.ofDays(1));
         limits.hit("sms-day-all", input.phone(), 30, Duration.ofDays(1));
+        countForToday();
         smsLogin.request(input.phone(), input.locale());
         return new CodeSent(SmsLogin.RESEND_AFTER.toSeconds(), SmsLogin.VALID_FOR.toSeconds());
+    }
+
+    /** Every message costs money. Somebody with many addresses must not be able to use up the whole SMS account. */
+    private void countForToday() {
+        try {
+            limits.hit("sms-total", "all", codesPerDay, Duration.ofDays(1));
+        } catch (ApiException e) {
+            log.error("The limit of {} login codes in one day is reached. Nobody gets a code now. See LOGIN_CODES_PER_DAY.", codesPerDay);
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "SMS_NOT_AVAILABLE", "Text messages cannot be sent now.");
+        }
     }
 
     @PostMapping("/otp/verify")
