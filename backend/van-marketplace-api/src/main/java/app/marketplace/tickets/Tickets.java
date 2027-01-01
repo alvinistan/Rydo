@@ -166,7 +166,8 @@ class Tickets {
         if (code.startsWith("T1.")) {
             return jdbc.sql(ISSUED + "WHERE token_hash = ?").param(secrets.fingerprint(code)).query(Issued.class).optional();
         }
-        var number = code.toUpperCase(Locale.ROOT).replaceAll("[\\s-]", "").replaceFirst("^TK", "");
+        // The 8 letters themselves can begin with TK, so TK goes only when 8 others follow.
+        var number = code.toUpperCase(Locale.ROOT).replaceAll("[\\s-]", "").replaceFirst("^TK(?=.{8}$)", "");
         return jdbc.sql(ISSUED + "WHERE reference = ?").param("TK-" + number).query(Issued.class).optional();
     }
 
