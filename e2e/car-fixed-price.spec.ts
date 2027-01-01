@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { test } from "./accessible";
 import { publishTrip } from "./car-trip";
-import { loginAsAdmin, loginWithSms, query } from "./people";
+import { loginAsAdmin, loginWithSms, query, release } from "./people";
 import { close } from "./ready-car";
 import { expectToFitAPhone } from "./registration";
 import { shot } from "./trip-on-sale";
@@ -34,6 +34,8 @@ test("a passenger books two seats directly at the fixed price of the owner", asy
   await guest.getByLabel("Full name").nth(0).fill("Priya Selvan");
   await guest.getByLabel("Full name").nth(1).fill("Arun Selvan");
   await guest.getByLabel("Mobile number").nth(1).fill("0771234567");
+  await guest.getByRole("radio", { name: "Man", exact: true }).nth(0).check();
+  await guest.getByRole("radio", { name: "Man", exact: true }).nth(1).check();
 
   // A browser that asks for its own price is refused, and nothing is held
   const address = "**/api/v1/car-sharing/bookings";
@@ -50,7 +52,8 @@ test("a passenger books two seats directly at the fixed price of the owner", asy
   const booking = new URL(guest.url()).pathname.split("/").at(-1);
   expect(query(`SELECT seat_price::int || ' ' || (offer_id IS NULL) FROM cs_bookings WHERE id = '${booking}'`)).toBe("4500 true");
 
-  // The owner sees who has paid
+  // The owner sees who has paid, once it is released
+  release(trip ?? "", "cs_trip_id");
   await owner.goto(SITE + ride);
   await expect(owner.getByText("2 of 3 seats booked")).toBeVisible();
   await expect(owner.getByText("Arun Selvan")).toBeVisible();

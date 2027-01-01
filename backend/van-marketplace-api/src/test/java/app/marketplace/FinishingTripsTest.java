@@ -40,6 +40,7 @@ class FinishingTripsTest extends TravelSteps {
         as(driver, get("/api/v1/driver/trips")).andExpect(jsonPath("$", hasSize(1))).andExpect(jsonPath("$[0].bookedSeats").value(2))
                 .andExpect(jsonPath("$[0].acknowledged").value(false)).andExpect(jsonPath("$[0].seatPrice").doesNotExist());
         run(driver, trip, "acknowledge").andExpect(status().isOk()).andExpect(jsonPath("$.acknowledged").value(true));
+        release("VAN", trip).andExpect(status().isOk());
         as(driver, get("/api/v1/driver/trips/" + trip + "/passengers")).andExpect(jsonPath("$", hasSize(2))).andExpect(jsonPath("$[0].phone").value("+94775550142"))
                 .andExpect(jsonPath("$[0].fare").doesNotExist()).andExpect(jsonPath("$[0].companyGets").doesNotExist());
 

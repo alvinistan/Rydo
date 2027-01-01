@@ -6,12 +6,14 @@ import { type SyntheticEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router";
 import { Stops } from "../checkout-page";
+import { type Gender, GenderChoice } from "../gender-choice";
 import { carBookingErrors, dropoffs, type OfferDetail, pickups } from "./rides";
 import { useCarOffer } from "./use-rides";
 
 interface Traveller {
   name: string;
   phone: string;
+  gender?: Gender;
 }
 
 /** Where the passengers get on and off, and who they are. After this the seats are held. */
@@ -40,7 +42,6 @@ function Checkout({ detail, seats, me }: { detail: OfferDetail; seats: OfferDeta
   const [on, setOn] = useState((pickups(detail).find((stop) => stop.id === params.get("on")) ?? detail.offer.pickup).id);
   const [off, setOff] = useState((dropoffs(detail).find((stop) => stop.id === params.get("off")) ?? detail.offer.dropoff).id);
   const [people, setPeople] = useState<Traveller[]>(() => seats.map((_, i) => (i === 0 ? me : { name: "", phone: "" })));
-  const [allWomen, setAllWomen] = useState(false);
   // What this person saw when the page opened. If the owner changes the price now, the server says so.
   const [price] = useState(detail.offer.seatPrice);
   const [checked, setChecked] = useState(false);
@@ -57,8 +58,7 @@ function Checkout({ detail, seats, me }: { detail: OfferDetail; seats: OfferDeta
             pickupStopId: on,
             dropoffStopId: off,
             seatPrice: price,
-            allWomen,
-            passengers: seats.map((seat, i) => ({ seatNo: seat.seatNo, fullName: people[i]?.name.trim() ?? "", phone: parseMobileNumber(people[i]?.phone ?? "") ?? "" })),
+            passengers: seats.map((seat, i) => ({ seatNo: seat.seatNo, fullName: people[i]?.name.trim() ?? "", phone: parseMobileNumber(people[i]?.phone ?? "") ?? "", gender: people[i]?.gender ?? "UNDISCLOSED" })),
           },
         })
       ).data,
@@ -79,7 +79,7 @@ function Checkout({ detail, seats, me }: { detail: OfferDetail; seats: OfferDeta
   };
   const onAt = detail.stops.findIndex((stop) => stop.id === on);
   const later = dropoffs(detail).filter((stop) => detail.stops.indexOf(stop) > onAt);
-  const wrong = people.some((person) => !person.name.trim() || !parseMobileNumber(person.phone)) || (women && !allWomen);
+  const wrong = people.some((person) => !person.name.trim() || !parseMobileNumber(person.phone) || !person.gender || (women && person.gender !== "FEMALE"));
   const submit = (event: SyntheticEvent) => {
     event.preventDefault();
     setChecked(true);
@@ -112,30 +112,15 @@ function Checkout({ detail, seats, me }: { detail: OfferDetail; seats: OfferDeta
           <Panel key={seat.seatNo} title={t("seatOne", { label: seat.label })}>
             <Field label={t("fullName")} autoComplete={i === 0 ? "name" : "off"} maxLength={100} value={person.name} onChange={(event) => change(i, { name: event.target.value })} error={checked && !person.name.trim() ? t("errorFullName") : undefined} />
             <Field label={t("phoneNumber")} type="tel" autoComplete={i === 0 ? "tel" : "off"} value={person.phone} onChange={(event) => change(i, { phone: event.target.value })} error={checked && !parseMobileNumber(person.phone) ? t("errorPhone") : undefined} />
+            <GenderChoice
+              name={`gender-${seat.seatNo}`}
+              value={person.gender}
+              onChange={(gender) => change(i, { gender })}
+              error={!checked ? undefined : !person.gender ? t("errorGender") : women && person.gender !== "FEMALE" ? t("rideAllWomenNeeded") : undefined}
+            />
           </Panel>
         );
       })}
-      {women && (
-        <div className="flex flex-col gap-1">
-          <label className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold">
-            <input
-              type="checkbox"
-              checked={allWomen}
-              onChange={(event) => {
-                fresh();
-                setAllWomen(event.target.checked);
-              }}
-              className="size-6 shrink-0 accent-blue"
-            />
-            {t("rideAllWomen")}
-          </label>
-          {checked && !allWomen && (
-            <p role="alert" className="text-sm text-danger">
-              {t("rideAllWomenNeeded")}
-            </p>
-          )}
-        </div>
-      )}
       <p className="text-sm text-muted">{t("rideNames")}</p>
       <Failure error={book.error} own={carBookingErrors} />
       <div className="flex flex-wrap gap-3">

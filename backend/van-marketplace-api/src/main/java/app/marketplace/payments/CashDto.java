@@ -26,7 +26,7 @@ final class CashDto {
 
     @Schema(name = "CashPassenger")
     record Passenger(
-            @NotNull String booking, @NotNull String fullName, @Schema(description = "Empty for a whole van") @NotNull String seats,
+            @NotNull String booking, @Schema(description = "Missing before the passenger details are released") String fullName, @Schema(description = "Empty for a whole van") @NotNull String seats,
             @NotNull BigDecimal due, @NotNull BigDecimal collected, @NotNull BigDecimal outstanding,
             @Schema(description = "Who took the cash, one entry for each time") @NotNull List<Taken> taken) {}
 

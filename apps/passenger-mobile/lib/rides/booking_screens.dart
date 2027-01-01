@@ -166,7 +166,7 @@ class _CheckoutState extends ConsumerState<_Checkout> with Saving {
 
   /// What this person saw when the screen opened. If the owner changes the price now, the server says so.
   late final num _price = widget.detail.offer.seatPrice;
-  bool _allWomen = false;
+  late final List<PassengerGender?> _genders = [for (final _ in _seats) null];
   bool _checked = false;
 
   /// One key for each version of the form, so that a second try after a lost answer cannot book twice.
@@ -208,8 +208,8 @@ class _CheckoutState extends ConsumerState<_Checkout> with Saving {
 
   Future<void> _book() async {
     setState(() => _checked = true);
-    if (_women && !_allWomen) return;
     if (_people.any((person) => person.name.text.trim().isEmpty || parseMobileNumber(person.phone.text) == null)) return;
+    if (_genders.any((gender) => gender == null || _women && gender != PassengerGender.female)) return;
     late CarBooking booking;
     final booked = await run(() async {
       try {
@@ -220,10 +220,14 @@ class _CheckoutState extends ConsumerState<_Checkout> with Saving {
             pickupStopId: _on,
             dropoffStopId: _off,
             seatPrice: _price,
-            allWomen: _allWomen,
             passengers: [
               for (final (i, person) in _people.indexed)
-                CarBookingPassengerInput(seatNo: _seats[i].seatNo, fullName: person.name.text.trim(), phone: parseMobileNumber(person.phone.text)!),
+                CarBookingPassengerInput(
+                  seatNo: _seats[i].seatNo,
+                  fullName: person.name.text.trim(),
+                  phone: parseMobileNumber(person.phone.text)!,
+                  gender: _genders[i]!,
+                ),
             ],
           ),
         );
@@ -280,16 +284,18 @@ class _CheckoutState extends ConsumerState<_Checkout> with Saving {
                 onChanged: _change,
                 error: _checked && parseMobileNumber(person.phone.text) == null ? texts.errorPhone : null,
               ),
+              GenderChoice(
+                value: _genders[i],
+                onChanged: (gender) => _change(() => _genders[i] = gender),
+                error: !_checked
+                    ? null
+                    : _genders[i] == null
+                    ? texts.errorGender
+                    : _women && _genders[i] != PassengerGender.female
+                    ? texts.rideAllWomenNeeded
+                    : null,
+              ),
             ],
-          ),
-        if (_women)
-          CheckboxListTile(
-            value: _allWomen,
-            onChanged: (all) => _change(() => _allWomen = all!),
-            controlAffinity: ListTileControlAffinity.leading,
-            contentPadding: EdgeInsets.zero,
-            title: Text(texts.rideAllWomen),
-            subtitle: _checked && !_allWomen ? Text(texts.rideAllWomenNeeded, style: const TextStyle(color: AppColors.danger)) : null,
           ),
         Note(texts.rideNames),
       ],

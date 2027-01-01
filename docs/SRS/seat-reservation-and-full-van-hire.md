@@ -151,6 +151,24 @@ These rules fill gaps in the requirements. They were chosen while building and a
 | K6 | A passenger who paid online and does not come gets nothing back, and the company earns the seat |
 | K7 | A passenger who wanted to pay the driver and does not come pays nothing. The company earns nothing and owes no commission. The company can still record this after the trip |
 
+## Who sees the passengers
+
+Q1 to Q5 are the rule of the project owner of 1 January 2027 for all three services. Q6 to Q11 fill gaps, were chosen while building and are not yet confirmed.
+
+| Rule | |
+|---|---|
+| Q1 | Before the release, the company and the driver see only how many people travel, how many of them are women and men, the seats and the state of the bookings. Booking numbers are hidden too. The server leaves out everything else, so it is in no answer, list or notification |
+| Q2 | An admin releases one trip by hand, or it happens by itself some hours before the departure. The start value is 4 hours. An admin can change it from 1 to 168 hours, or switch it off |
+| Q3 | After the release, the company and the driver of the trip see names, phone numbers, places, seats and booking numbers. Nobody else does |
+| Q4 | A trip is released once. Who did it, how and when is kept and cannot be changed |
+| Q5 | A booking that is paid after the release is visible at once. If the departure or the setting changes before the release, the time moves with it. A driver who no longer drives the trip sees nothing more |
+| Q6 | Each passenger is asked "Woman or man?" when booking, and can answer "Prefer not to say". These are counted as "Not stated". For a full van the numbers are optional |
+| Q7 | The details of a cancelled booking or trip are hidden again |
+| Q8 | A trip that starts without a release shows the driver only seats and booking numbers, so that tickets can be checked |
+| Q9 | A trip that ended without a release stays closed |
+| Q10 | A release cannot be taken back |
+| Q11 | Notifications to companies, drivers and car owners name no passenger, also after the release. News of a booking or of a message has no booking number |
+
 ## Live tracking
 
 | Rule | |

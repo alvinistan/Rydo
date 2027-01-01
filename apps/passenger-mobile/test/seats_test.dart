@@ -228,7 +228,7 @@ class FakeBackend implements HttpClientAdapter {
           'freeCancellationHours': 24, 'lateRefundPercent': 50,
           'passengers': [
             for (final person in input['passengers']! as List)
-              {...person as Json, 'seat': '${person['seatNo']}'}..remove('woman'),
+              {...person as Json, 'seat': '${person['seatNo']}'}..remove('gender'),
           ],
         };
         return (201, booking);
@@ -521,10 +521,14 @@ void main() {
     await tap(tester, button('Continue to payment'));
     expect(find.text("Enter the person's name."), findsNothing);
     expect(backend.keys, isEmpty);
-    expect(find.textContaining('for a woman only'), findsOneWidget);
+    expect(find.text('Choose one.'), findsNWidgets(2));
     await tester.enterText(find.byType(TextField).at(2), 'Anu Test');
     await tester.enterText(find.byType(TextField).at(3), '077 555 0187');
-    await tap(tester, find.byType(Checkbox));
+    await tap(tester, find.text('Man').first);
+    await tap(tester, find.text('Man').last);
+    await tap(tester, button('Continue to payment'));
+    expect(find.textContaining('for a woman only'), findsOneWidget);
+    await tap(tester, find.text('Woman').last);
 
     // Somebody was faster. The next try is a new request.
     backend.refuseOnce = true;
@@ -553,6 +557,7 @@ void main() {
 
   testScreen('seats can be given up, and the time can run out', (tester) async {
     await open(tester, location: '/trips/t1/people?people=1&seats=3&on=s1&off=s2');
+    await tap(tester, find.text('Man'));
     await tap(tester, button('Continue to payment'));
     await tap(tester, find.text('Give up these seats'));
     expect(find.text('My trips'), findsWidgets);
@@ -716,6 +721,7 @@ void main() {
   testScreen('a passenger books with cash to the driver, and cancels without a refund', (tester) async {
     backend.cashPossible = true;
     await open(tester, location: '/trips/t1/people?people=1&seats=3&on=s1&off=s2');
+    await tap(tester, find.text('Man'));
     await tap(tester, button('Continue to payment'));
     await tap(tester, find.text('Cash to the driver'));
     expect(find.text('Pay LKR 9,600 when you board'), findsOneWidget);
@@ -918,7 +924,8 @@ void main() {
       final texts = lookupTexts(Locale(language));
       await tester.enterText(find.byType(TextField).at(2), 'Anu Test');
       await tester.enterText(find.byType(TextField).at(3), '0775550187');
-      await tap(tester, find.byType(Checkbox));
+      await tap(tester, find.text(texts.genderMan).first);
+      await tap(tester, find.text(texts.genderWoman).last);
       await tap(tester, button(texts.whoPay));
       expect(find.text(texts.payTitle), findsOneWidget);
       for (final path in ['/', '/trips?$query', '/trips/t1?$query', '/trips/t1/seats?$query', '/trips/t1/stops?$query', '/my-trips', '/alerts', '/bookings/b1', '/bookings/b1/tickets']) {

@@ -17,7 +17,7 @@ final class CarMessageDto {
 
     @Schema(name = "CarMessages", description = "What the passenger and the owner of one booking wrote to each other")
     record Talk(
-            @NotNull UUID bookingId, @NotNull String booking, @NotNull UUID tripId, @NotNull @Schema(description = "The name of the other person") String name,
+            @NotNull UUID bookingId, @Schema(description = "Missing for the owner before the passenger details are released") String booking, @NotNull UUID tripId, @Schema(description = "The name of the other person. Missing for the owner before the passenger details are released") String name,
             @Schema(description = "Of the other person. Empty when the trip is over") String phone,
             @NotNull @Schema(description = "False when nobody can write any more") Boolean open, @NotNull List<Message> messages) {}
 

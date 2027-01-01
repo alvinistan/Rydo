@@ -9,7 +9,7 @@ class CarBookingReviews {
     required this.from,
     this.mine,
 
-    /// The other person, shortened. Empty when there is no name
+    /// The other person, shortened. Empty when there is no name, or when the owner may not see who travelled
     required this.name,
 
     /// Missing until both have written or the time is over
@@ -48,7 +48,7 @@ class CarBookingReviews {
 
   final CarReview? mine;
 
-  /// The other person, shortened. Empty when there is no name
+  /// The other person, shortened. Empty when there is no name, or when the owner may not see who travelled
   final String name;
 
   /// Missing until both have written or the time is over

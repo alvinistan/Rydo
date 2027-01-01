@@ -499,9 +499,28 @@ CREATE TABLE cs_booking_passengers (
   seat_no smallint NOT NULL,
   full_name text NOT NULL,
   phone text,
+  gender text CHECK (gender IN ('FEMALE','MALE','OTHER','UNDISCLOSED')),
   PRIMARY KEY (booking_id, seat_no)
 );
-COMMENT ON TABLE cs_booking_passengers IS 'Who travels on which seat. Kept after a cancellation. The owner sees phone numbers only from confirmation until the trip is finished.';
+COMMENT ON TABLE cs_booking_passengers IS 'Who travels on which seat. Kept after a cancellation. The owner sees names only after a release in passenger_releases, and phone numbers then until the trip is finished.';
+COMMENT ON COLUMN cs_booking_passengers.gender IS 'Needed for the numbers of women and men that the company sees. Empty or UNDISCLOSED when it was not stated.';
+
+ALTER TABLE passenger_releases ADD FOREIGN KEY (cs_trip_id) REFERENCES cs_trips;
+CREATE OR REPLACE FUNCTION check_passenger_release() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM trips WHERE id = NEW.trip_id AND status IN ('PUBLISHED','IN_PROGRESS'))
+     AND NOT EXISTS (SELECT 1 FROM cs_trips WHERE id = NEW.cs_trip_id AND status IN ('PUBLISHED','IN_PROGRESS')) THEN
+    RAISE EXCEPTION 'only a trip that is planned or on the road is released' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$;
+
+CREATE VIEW cs_trip_passenger_counts AS
+  SELECT b.trip_id, count(DISTINCT b.id)::int AS bookings, count(*)::int AS seats, count(*)::int AS passengers,
+         count(*) FILTER (WHERE p.gender = 'FEMALE')::int AS women, count(*) FILTER (WHERE p.gender = 'MALE')::int AS men
+  FROM cs_bookings b JOIN cs_booking_passengers p ON p.booking_id = b.id
+  WHERE b.status IN ('CONFIRMED','COMPLETED','NO_SHOW') GROUP BY b.trip_id;
+COMMENT ON VIEW cs_trip_passenger_counts IS 'The numbers that the owner of a shared car may always see. They name nobody.';
 
 CREATE TABLE cs_tickets (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

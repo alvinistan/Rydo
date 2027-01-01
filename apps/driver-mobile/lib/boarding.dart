@@ -88,7 +88,12 @@ class _PassengersState extends ConsumerState<PassengersScreen> with Saving {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,
             children: [
-              if (passengers.isEmpty) Text(texts.goNobody),
+              Loaded(
+                ref.watch(driverNumbersProvider(id)),
+                retry: () => ref.invalidate(driverNumbersProvider(id)),
+                builder: (numbers) =>
+                    numbers.bookings == 0 && passengers.isEmpty ? Text(texts.goNobody) : Panel(children: [PassengerNumbers(numbers)]),
+              ),
               if (boarding.hasError && now == null)
                 Loaded(boarding, retry: () => ref.invalidate(boardingProvider(id)), builder: (_) => const SizedBox.shrink()),
               if (now != null && !open && passengers.isNotEmpty && now.seats.every((seat) => seat.boardedAt == null && !seat.missed))
@@ -133,12 +138,13 @@ class _Passenger extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 8,
                   children: [
-                    Text(passenger.fullName, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                    Text(passenger.fullName ?? passenger.booking, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
                     Text(
                       [
                         if (passenger.seat case final label?) texts.seatOne(label) else texts.goPassengersCount('${passenger.people}'),
-                        '${format.place(passenger.pickup.place)}, ${format.time(passenger.pickup.at)} – ${format.place(passenger.dropoff.place)}',
-                        passenger.booking,
+                        if ((passenger.pickup, passenger.dropoff) case (final on?, final off?))
+                          '${format.place(on.place)}, ${format.time(on.at)} – ${format.place(off.place)}',
+                        if (passenger.fullName != null) passenger.booking,
                       ].join('\n'),
                       style: _muted,
                     ),
@@ -277,7 +283,7 @@ class _Answer extends StatelessWidget {
       BoardingAnswerResult.boarded => [
         '${texts.boardAboard}.',
         seat?.cash ?? false ? texts.boardCash : texts.boardPaid,
-        if (passenger case final one?) texts.boardOff(format.place(one.dropoff.place)),
+        if (passenger?.dropoff case final off?) texts.boardOff(format.place(off.place)),
       ].join('\n'),
       BoardingAnswerResult.alreadyBoarded => texts.boardUsed(seat?.boardedAt == null ? '' : format.time(seat!.boardedAt!)),
       BoardingAnswerResult.wrongTrip => texts.boardOther,
@@ -402,7 +408,7 @@ class _MissedState extends ConsumerState<MissedScreen> with Saving {
                 for (final booking in absent)
                   if (passengers.where((one) => one.booking == booking).toList() case final group when group.isNotEmpty)
                     Panel(
-                      title: group.map((one) => one.fullName).toSet().join(', '),
+                      title: group.map((one) => one.fullName ?? booking).toSet().join(', '),
                       children: [
                         Text(
                           [
@@ -412,7 +418,7 @@ class _MissedState extends ConsumerState<MissedScreen> with Saving {
                           style: _muted,
                         ),
                         OutlinedButton(
-                          onPressed: busy ? null : () => _missed(booking, group.map((one) => one.fullName).toSet().join(', ')),
+                          onPressed: busy ? null : () => _missed(booking, group.map((one) => one.fullName ?? booking).toSet().join(', ')),
                           child: Text(texts.boardMissed),
                         ),
                       ],

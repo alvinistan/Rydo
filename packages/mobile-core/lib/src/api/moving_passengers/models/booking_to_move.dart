@@ -2,17 +2,24 @@
 
 class BookingToMove {
   const BookingToMove({
-    required this.passenger,
+    /// For the company only after the passenger details are released
+    this.passenger,
     required this.people,
-    required this.reference,
+
+    /// For the company only after the passenger details are released
+    this.reference,
     required this.seats,
     this.additionalProperties = const {},
   });
 
   factory BookingToMove.fromJson(Map<String, Object?> json) => BookingToMove(
-    passenger: json["passenger"] as String,
+    passenger: json.containsKey("passenger")
+        ? json["passenger"] as String
+        : null,
     people: json["people"] as int,
-    reference: json["reference"] as String,
+    reference: json.containsKey("reference")
+        ? json["reference"] as String
+        : null,
     seats: json["seats"] as String,
     additionalProperties: {
       for (final entry in json.entries)
@@ -20,11 +27,13 @@ class BookingToMove {
     },
   );
 
-  final String passenger;
+  /// For the company only after the passenger details are released
+  final String? passenger;
 
   final int people;
 
-  final String reference;
+  /// For the company only after the passenger details are released
+  final String? reference;
 
   final String seats;
 
@@ -40,9 +49,9 @@ class BookingToMove {
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
-    "passenger": this.passenger,
+    if (this.passenger != null) "passenger": this.passenger,
     "people": this.people,
-    "reference": this.reference,
+    if (this.reference != null) "reference": this.reference,
     "seats": this.seats,
   };
 }

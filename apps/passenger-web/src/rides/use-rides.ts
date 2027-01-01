@@ -54,6 +54,13 @@ export const useRidePeople = (id: string) =>
     retry: false,
   });
 
+export const useRideNumbers = (id: string) =>
+  useQuery({
+    queryKey: key("trips", id, "numbers"),
+    queryFn: async ({ signal }) => (await api.GET("/api/v1/car-sharing/owner/trips/{id}/passenger-summary", { params: { path: { id } }, signal })).data,
+    retry: false,
+  });
+
 export const useRides = () =>
   useQuery<Ride[]>({ queryKey: key("trips"), queryFn: async ({ signal }) => (await api.GET("/api/v1/car-sharing/owner/trips", { signal })).data ?? [], retry: false });
 

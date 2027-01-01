@@ -977,6 +977,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/passenger-releases/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who released what and when, and every change of the settings */
+        get: operations["listPassengerReleaseHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/passenger-releases/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** When details are released automatically */
+        get: operations["getPassengerReleaseSettings"];
+        /** Switch the automatic release on or off, or change its hours. It counts at once for trips that are not released */
+        put: operations["changePassengerReleaseSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/passenger-releases/{service}/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trips that have not ended, with the numbers of passengers and whether their details are released */
+        get: operations["listPassengerReleases"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/passenger-releases/{service}/trips/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Let the owner and the driver of this trip see now who travels */
+        post: operations["releasePassengers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/payout-files": {
         parameters: {
             query?: never;
@@ -2530,6 +2599,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/car-sharing/owner/trips/{id}/passenger-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many women and men travel on my trip, and since when I can see their details */
+        get: operations["getCarPassengerSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/car-sharing/owner/trips/{id}/passengers": {
         parameters: {
             query?: never;
@@ -3141,6 +3227,23 @@ export interface paths {
         put?: never;
         /** Nobody of this booking came. A ticket that is scanned later takes it back */
         post: operations["markDriverMissed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/driver/trips/{id}/passenger-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many women and men travel on an own trip of the driver, and since when their details can be seen */
+        get: operations["getDriverPassengerSummary"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4231,6 +4334,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trips/{id}/passenger-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many women and men travel on a trip of the own company, and since when their details can be seen */
+        get: operations["getTripPassengerSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/trips/{id}/passengers": {
         parameters: {
             query?: never;
@@ -5041,12 +5161,12 @@ export interface components {
         };
         BookingPassengerInput: {
             fullName: string;
+            /** @description A seat that is kept for women needs FEMALE */
+            gender: components["schemas"]["PassengerGender"];
             /** @description With the country, such as +94775550142 */
             phone: string;
             /** Format: int32 */
             seatNo: number;
-            /** @description Needed only for a seat that is kept for women */
-            woman: boolean;
         };
         /** @description One payment of a booking, for admins */
         BookingPayment: {
@@ -5074,10 +5194,12 @@ export interface components {
             place: components["schemas"]["PlaceName"];
         };
         BookingToMove: {
-            passenger: string;
+            /** @description For the company only after the passenger details are released */
+            passenger?: string;
             /** Format: int32 */
             people: number;
-            reference: string;
+            /** @description For the company only after the passenger details are released */
+            reference?: string;
             seats: string;
         };
         BusinessRule: {
@@ -5176,8 +5298,6 @@ export interface components {
             refund?: number;
         };
         CarBookingInput: {
-            /** @description Needed only when the owner takes women only */
-            allWomen: boolean;
             /** Format: uuid */
             dropoffStopId: string;
             /** @description One for each seat */
@@ -5198,6 +5318,7 @@ export interface components {
         };
         CarBookingPassengerInput: {
             fullName: string;
+            gender: components["schemas"]["PassengerGender"];
             /** @description With the country, such as +94775550142 */
             phone: string;
             /** Format: int32 */
@@ -5220,7 +5341,7 @@ export interface components {
             departsAt: string;
             from: components["schemas"]["PlaceName"];
             mine?: components["schemas"]["CarReview"];
-            /** @description The other person, shortened. Empty when there is no name */
+            /** @description The other person, shortened. Empty when there is no name, or when the owner may not see who travelled */
             name: string;
             /** @description Missing until both have written or the time is over */
             theirs?: components["schemas"]["CarReview"];
@@ -5299,12 +5420,13 @@ export interface components {
         };
         /** @description What the passenger and the owner of one booking wrote to each other */
         CarMessages: {
-            booking: string;
+            /** @description Missing for the owner before the passenger details are released */
+            booking?: string;
             /** Format: uuid */
             bookingId: string;
             messages: components["schemas"]["CarMessage"][];
-            /** @description The name of the other person */
-            name: string;
+            /** @description The name of the other person. Missing for the owner before the passenger details are released */
+            name?: string;
             /** @description False when nobody can write any more */
             open: boolean;
             /** @description Of the other person. Empty when the trip is over */
@@ -5455,8 +5577,6 @@ export interface components {
             extraMinutes: number;
             /** Format: uuid */
             id: string;
-            /** @description Who asks. Only for the owner */
-            name?: string;
             pickup: boolean;
             place: components["schemas"]["PlaceName"];
             status: components["schemas"]["CarPlaceRequestStatus"];
@@ -5771,15 +5891,16 @@ export interface components {
             departsAt: string;
             journey: components["schemas"]["CarJourney"];
         };
+        /** @description Before the passenger details are released, there is no name, phone, pickup and dropoff */
         CarTripPassenger: {
             booking: string;
             /** Format: uuid */
             bookingId: string;
-            dropoff: components["schemas"]["CarBookingStop"];
-            fullName: string;
+            dropoff?: components["schemas"]["CarBookingStop"];
+            fullName?: string;
             /** @description Until the trip is over */
             phone?: string;
-            pickup: components["schemas"]["CarBookingStop"];
+            pickup?: components["schemas"]["CarBookingStop"];
             /** @enum {string} */
             presence: "EXPECTED" | "ON_BOARD" | "TRAVELLED" | "ABSENT";
             seat: string;
@@ -5870,7 +5991,8 @@ export interface components {
             booking: string;
             collected: number;
             due: number;
-            fullName: string;
+            /** @description Missing before the passenger details are released */
+            fullName?: string;
             outstanding: number;
             /** @description Empty for a whole van */
             seats: string;
@@ -5964,11 +6086,12 @@ export interface components {
             fare: number;
             from: components["schemas"]["PlaceName"];
             fullVan: boolean;
-            /** @description One of the travellers, or the contact person of a full van */
-            passenger: string;
+            /** @description One of the travellers, or the contact person of a full van. Missing while the passenger details are not released */
+            passenger?: string;
             /** Format: int32 */
             people: number;
-            reference: string;
+            /** @description Missing while the passenger details are not released */
+            reference?: string;
             /** @enum {string} */
             state: "CONFIRMED" | "COMPLETED" | "CANCELLED" | "NO_SHOW" | "MOVED_AWAY";
             to: components["schemas"]["PlaceName"];
@@ -6275,15 +6398,16 @@ export interface components {
             /** Format: date */
             to: string;
         };
+        /** @description Before the passenger details are released, there is no name, phone, pickup and dropoff */
         DriverPassenger: {
             booking: string;
-            dropoff: components["schemas"]["BookingStop"];
-            fullName: string;
+            dropoff?: components["schemas"]["BookingStop"];
+            fullName?: string;
             /** Format: int32 */
             people: number;
             /** @description Empty when the trip is over */
             phone?: string;
-            pickup: components["schemas"]["BookingStop"];
+            pickup?: components["schemas"]["BookingStop"];
             /** @description Empty for the contact person of a whole van */
             seat?: string;
         };
@@ -6532,8 +6656,15 @@ export interface components {
         HireAcceptance: {
             /** @description The person whom the driver can call */
             fullName: string;
+            /** Format: int32 */
+            men?: number;
             /** @description With the country, such as +94775550142 */
             phone: string;
+            /**
+             * Format: int32
+             * @description How many of the passengers are women. Missing when it is not stated
+             */
+            women?: number;
         };
         HireBooking: {
             /** Format: uuid */
@@ -6871,10 +7002,12 @@ export interface components {
             money?: components["schemas"]["MoveMoney"];
             /** Format: date-time */
             movedAt: string;
-            passenger: string;
+            /** @description Only for admins */
+            passenger?: string;
             /** Format: int32 */
             people: number;
-            reference: string;
+            /** @description For the company only after the passenger details are released */
+            reference?: string;
             /** @description Empty after a refusal */
             seats: string;
         };
@@ -6963,6 +7096,127 @@ export interface components {
             praise: components["schemas"]["ReviewPraise"][];
             /** Format: int32 */
             rating: number;
+        };
+        /**
+         * @description UNDISCLOSED: the person would rather not say
+         * @enum {string}
+         */
+        PassengerGender: "FEMALE" | "MALE" | "UNDISCLOSED";
+        PassengerRelease: {
+            /** Format: date-time */
+            departsAt: string;
+            from: components["schemas"]["PlaceName"];
+            reference: string;
+            /** Format: date-time */
+            releasedAt: string;
+            /** @description The admin. Missing for an automatic release */
+            releasedBy?: string;
+            /**
+             * Format: date-time
+             * @description When the automatic release was due
+             */
+            scheduledFor?: string;
+            service: components["schemas"]["TravelService"];
+            status: components["schemas"]["PassengerReleaseStatus"];
+            to: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            tripId: string;
+        };
+        PassengerReleaseChange: {
+            /** Format: date-time */
+            at: string;
+            automatic: boolean;
+            by: string;
+            /** Format: int32 */
+            hoursBefore: number;
+        };
+        /** @description The newest first */
+        PassengerReleaseHistory: {
+            changes: components["schemas"]["PassengerReleaseChange"][];
+            releases: components["schemas"]["PassengerRelease"][];
+        };
+        PassengerReleaseSettings: {
+            /** @description Whether details are released without an admin */
+            automatic: boolean;
+            /** Format: int32 */
+            hoursBefore: number;
+        };
+        PassengerReleaseSettingsInput: {
+            automatic: boolean;
+            /**
+             * Format: int32
+             * @description Hours before the departure
+             */
+            hoursBefore: number;
+        };
+        /** @enum {string} */
+        PassengerReleaseStatus: "NOT_RELEASED" | "SCHEDULED" | "MANUALLY_RELEASED" | "AUTOMATICALLY_RELEASED";
+        PassengerReleaseTrip: {
+            /** Format: int32 */
+            bookings: number;
+            /** Format: date-time */
+            departsAt: string;
+            from: components["schemas"]["PlaceName"];
+            /** Format: int32 */
+            men: number;
+            /** Format: int32 */
+            notStated: number;
+            owner: string;
+            /** Format: int32 */
+            passengers: number;
+            reference: string;
+            /** Format: date-time */
+            releasedAt?: string;
+            /** @description The admin. Missing for an automatic release */
+            releasedBy?: string;
+            /**
+             * Format: date-time
+             * @description When the details are released automatically, unless an admin does it before
+             */
+            releasesAt?: string;
+            /** Format: int32 */
+            seats: number;
+            service: components["schemas"]["TravelService"];
+            status: components["schemas"]["PassengerReleaseStatus"];
+            to: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            tripId: string;
+            /** Format: int32 */
+            women: number;
+        };
+        /** @description The numbers of a trip. They name nobody */
+        PassengerSummary: {
+            /**
+             * Format: int32
+             * @description Confirmed bookings
+             */
+            bookings: number;
+            /** Format: int32 */
+            men: number;
+            /**
+             * Format: int32
+             * @description Passengers who did not say whether they are a woman or a man
+             */
+            notStated: number;
+            /** Format: int32 */
+            passengers: number;
+            /** Format: date-time */
+            releasedAt?: string;
+            /**
+             * Format: date-time
+             * @description When the details are released automatically, unless an admin does it before
+             */
+            releasesAt?: string;
+            /**
+             * Format: int32
+             * @description Booked seats
+             */
+            seats: number;
+            /** @description Whether this person can see now who travels */
+            shown: boolean;
+            status: components["schemas"]["PassengerReleaseStatus"];
+            /** Format: int32 */
+            women: number;
         };
         Payment: {
             amount: number;
@@ -7556,6 +7810,8 @@ export interface components {
             longitude: number;
             place: components["schemas"]["PlaceName"];
         };
+        /** @enum {string} */
+        TravelService: "VAN" | "CAR_SHARING";
         Trip: {
             acceptsTransfers: boolean;
             /** Format: date-time */
@@ -7757,6 +8013,7 @@ export interface components {
             seats: components["schemas"]["TripSeat"][];
             stops: components["schemas"]["TripStop"][];
         };
+        /** @description Before the passenger details are released, there is no name, phone, pickup and dropoff */
         TripPassenger: {
             /**
              * Format: date-time
@@ -7768,10 +8025,10 @@ export interface components {
             cash: boolean;
             /** @description What the company gets, after the commission */
             companyGets: number;
-            dropoff: components["schemas"]["BookingStop"];
+            dropoff?: components["schemas"]["BookingStop"];
             /** @description The price of this seat or van. Empty for a passenger who was moved here from another trip */
             fare?: number;
-            fullName: string;
+            fullName?: string;
             /** @description Nobody of this booking came */
             missed: boolean;
             /**
@@ -7782,7 +8039,7 @@ export interface components {
             /** Format: int32 */
             people: number;
             phone?: string;
-            pickup: components["schemas"]["BookingStop"];
+            pickup?: components["schemas"]["BookingStop"];
             /** @description Empty for the contact person of a whole van */
             seat?: string;
         };
@@ -7852,6 +8109,8 @@ export interface components {
             /** @description The person whom the driver can call */
             fullName: string;
             /** Format: int32 */
+            men?: number;
+            /** Format: int32 */
             passengers: number;
             /** @description With the country, such as +94775550142 */
             phone: string;
@@ -7859,6 +8118,11 @@ export interface components {
             pickupStopId: string;
             /** Format: uuid */
             tripId: string;
+            /**
+             * Format: int32
+             * @description How many of the passengers are women. Missing when it is not stated
+             */
+            women?: number;
         };
         Vehicle: {
             airConditioned: boolean;
@@ -9591,6 +9855,118 @@ export interface operations {
                 };
                 content: {
                     "application/json": string;
+                };
+            };
+        };
+    };
+    listPassengerReleaseHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PassengerReleaseHistory"];
+                };
+            };
+        };
+    };
+    getPassengerReleaseSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PassengerReleaseSettings"];
+                };
+            };
+        };
+    };
+    changePassengerReleaseSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PassengerReleaseSettingsInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PassengerReleaseSettings"];
+                };
+            };
+        };
+    };
+    listPassengerReleases: {
+        parameters: {
+            query?: {
+                booked?: boolean;
+                text?: string;
+            };
+            header?: never;
+            path: {
+                service: components["schemas"]["TravelService"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PassengerReleaseTrip"][];
+                };
+            };
+        };
+    };
+    releasePassengers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                service: components["schemas"]["TravelService"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PassengerReleaseTrip"];
                 };
             };
         };
@@ -12125,6 +12501,28 @@ export interface operations {
             };
         };
     };
+    getCarPassengerSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PassengerSummary"];
+                };
+            };
+        };
+    };
     listCarTripPassengers: {
         parameters: {
             query?: never;
@@ -13077,6 +13475,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Boarding"];
+                };
+            };
+        };
+    };
+    getDriverPassengerSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PassengerSummary"];
                 };
             };
         };
@@ -14823,6 +15243,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TripOfferDetail"];
+                };
+            };
+        };
+    };
+    getTripPassengerSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PassengerSummary"];
                 };
             };
         };

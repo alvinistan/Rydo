@@ -8,7 +8,8 @@ import '../seats/data.dart';
 import '../seats/search.dart';
 import '../seats/trip_screens.dart';
 
-typedef Contact = ({String name, String phone, int people});
+/// Women and men are null when it is not said.
+typedef Contact = ({String name, String phone, int people, int? women, int? men});
 
 /// A van at its fixed price.
 class BookVanScreen extends ConsumerStatefulWidget {
@@ -48,6 +49,8 @@ class _BookVanScreenState extends ConsumerState<BookVanScreen> {
               passengers: contact.people,
               fullName: contact.name,
               phone: contact.phone,
+              women: contact.women,
+              men: contact.men,
             ),
           );
           return booking.id;
@@ -79,12 +82,13 @@ class AcceptScreen extends ConsumerWidget {
       route: RouteLines(from: request.from, leaves: request.departsAt, to: request.to, arrives: request.arrivesAt),
       van: '${quote.vehicle}, ${quote.company}',
       price: quote.price,
+      group: request.passengers,
       book: (contact) async {
         try {
           final booking = await ref
               .read(apiProvider)
               .fullVanHire
-              .acceptHireQuote(id: quoteId, body: HireAcceptance(fullName: contact.name, phone: contact.phone));
+              .acceptHireQuote(id: quoteId, body: HireAcceptance(fullName: contact.name, phone: contact.phone, women: contact.women, men: contact.men));
           return booking.bookingId;
         } finally {
           ref.invalidate(hireRequestsProvider);
@@ -96,7 +100,7 @@ class AcceptScreen extends ConsumerWidget {
 
 /// Loads the person, so that the form is filled in already.
 class _ContactForm extends ConsumerWidget {
-  const _ContactForm({required this.route, required this.van, required this.price, required this.book, this.people, this.seats, this.onChanged});
+  const _ContactForm({required this.route, required this.van, required this.price, required this.book, this.people, this.group, this.seats, this.onChanged});
 
   final Widget route;
   final String van;
@@ -107,6 +111,9 @@ class _ContactForm extends ConsumerWidget {
 
   /// Only where the number of passengers can still change.
   final int? people;
+
+  /// Where it is known.
+  final int? group;
   final int? seats;
   final VoidCallback? onChanged;
 
@@ -134,7 +141,9 @@ class _Form extends ConsumerStatefulWidget {
 class _FormState extends ConsumerState<_Form> with Saving {
   late final _name = TextEditingController(text: widget.me.fullName);
   late final _phone = TextEditingController(text: widget.me.phone);
-  late final _people = TextEditingController(text: '${widget.form.people ?? 1}');
+  late final _people = TextEditingController(text: '${widget.form.people ?? widget.form.group ?? 1}');
+  final _women = TextEditingController();
+  final _men = TextEditingController();
   bool _checked = false;
 
   @override
@@ -142,7 +151,7 @@ class _FormState extends ConsumerState<_Form> with Saving {
 
   @override
   void dispose() {
-    for (final controller in [_name, _phone, _people]) {
+    for (final controller in [_name, _phone, _people, _women, _men]) {
       controller.dispose();
     }
     super.dispose();
@@ -154,12 +163,15 @@ class _FormState extends ConsumerState<_Form> with Saving {
 
   bool get _tooMany => _count > (widget.form.seats ?? _count);
 
+  bool get _wrongGroup => (int.tryParse(_women.text) ?? 0) + (int.tryParse(_men.text) ?? 0) > _count;
+
   Future<void> _book() async {
     setState(() => _checked = true);
     final phone = parseMobileNumber(_phone.text);
-    if (_name.text.trim().isEmpty || phone == null || _count < 1 || _tooMany) return;
+    if (_name.text.trim().isEmpty || phone == null || _count < 1 || _tooMany || _wrongGroup) return;
     late String booking;
-    final booked = await run(() async => booking = await widget.form.book((name: _name.text.trim(), phone: phone, people: _count)));
+    final contact = (name: _name.text.trim(), phone: phone, people: _count, women: int.tryParse(_women.text), men: int.tryParse(_men.text));
+    final booked = await run(() async => booking = await widget.form.book(contact));
     // The van is held now, so "back" must not lead here.
     if (booked && mounted) context.go('/bookings/$booking/pay');
   }
@@ -188,6 +200,18 @@ class _FormState extends ConsumerState<_Form> with Saving {
                 decoration: InputDecoration(
                   labelText: texts.goPassengers,
                   errorText: !_checked ? null : _tooMany ? texts.errorVanSmall : _count < 1 ? texts.errorPassengers : null,
+                ),
+              ),
+            for (final (controller, label) in [(_women, texts.hireWomen), (_men, texts.hireMen)])
+              TextField(
+                controller: controller,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(2)],
+                onChanged: (_) => _changed(),
+                decoration: InputDecoration(
+                  labelText: label,
+                  errorText: _checked && _count > 0 && controller == _men && _wrongGroup ? texts.errorGroup : null,
+                  errorMaxLines: 3,
                 ),
               ),
             Entry(

@@ -63,6 +63,7 @@ class TransfersTest extends TravelSteps {
         assertThat(tickets(priya, booking)).hasSize(2).doesNotContainAnyElementsOf(oldTickets);
         assertThat(jdbc.sql("SELECT count(*) FROM tickets WHERE booking_id = ?::uuid AND status = 'CANCELLED'").param(booking).query(Integer.class).single()).isEqualTo(2);
         assertThat(SENT.get(priya.phone())).contains("Your van has changed", "Colombo - Jaffna", "You pay nothing extra");
+        release("VAN", janaTrip).andExpect(status().isOk());
         as(jana, get("/api/v1/trips/" + janaTrip + "/passengers")).andExpect(jsonPath("$", hasSize(2))).andExpect(jsonPath("$[0].fare").doesNotExist())
                 .andExpect(jsonPath("$[0].companyGets").value(4000.0)).andExpect(jsonPath("$[0].moved").value("WAITING"));
     }

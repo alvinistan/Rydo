@@ -4,6 +4,9 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
+import '../car_sharing_bookings/models/passenger_summary.dart'
+    as models
+    show PassengerSummary;
 import 'models/booking.dart' as models show Booking;
 import 'models/booking_cancellation_input.dart'
     as models
@@ -181,6 +184,37 @@ class BookingsClient {
     return models.Booking.fromJson(response.data as Map<String, Object?>);
   }
 
+  /// How many women and men travel on an own trip of the driver, and since when their details can be seen
+  Future<models.PassengerSummary> getDriverPassengerSummary({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/driver/trips/" + Uri.encodeComponent(id) + "/passenger-summary",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.PassengerSummary.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
   /// Passengers on an own trip of the driver, without prices
   Future<List<models.DriverPassenger>> listDriverPassengers({
     Map<String, Object?> extra = const {
@@ -213,6 +247,37 @@ class BookingsClient {
               models.DriverPassenger.fromJson(item as Map<String, Object?>),
         )
         .toList();
+  }
+
+  /// How many women and men travel on a trip of the own company, and since when their details can be seen
+  Future<models.PassengerSummary> getTripPassengerSummary({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/trips/" + Uri.encodeComponent(id) + "/passenger-summary",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.PassengerSummary.fromJson(
+      response.data as Map<String, Object?>,
+    );
   }
 
   /// Passengers on a trip of the own company

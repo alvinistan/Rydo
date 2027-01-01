@@ -1,6 +1,6 @@
 import { type Browser, expect, type Page } from "@playwright/test";
 import { test } from "./accessible";
-import { loginAsAdmin, loginWithSms, query } from "./people";
+import { loginAsAdmin, loginWithSms, query, release } from "./people";
 import { day, shot, tripOnSale } from "./trip-on-sale";
 import { expectToFitAPhone } from "./registration";
 
@@ -14,6 +14,7 @@ const visitor = async (browser: Browser) => (await browser.newContext()).newPage
 async function book(page: Page, trip: string, seat: number, name: string) {
   await page.goto(`${PASSENGER}/trips/${trip}/book?seats=${seat}`);
   await page.getByLabel("Full name").fill(name);
+  await page.getByRole("radio", { name: "Man", exact: true }).check();
   await page.getByRole("button", { name: "Continue to payment" }).click();
   await page.getByRole("checkbox", { name: "I understand that my van may change" }).check();
   await page.getByRole("button", { name: "Pay LKR 4,800" }).click();
@@ -53,6 +54,7 @@ test("passengers of a trip with few bookings move to another van and answer", as
   await shot(admin, "admin-move");
 
   // The company moves everybody
+  release(nila.id);
   await owner.goto(`${OWNER}/trips/${nila.id}`);
   await expect(owner.getByRole("row", { name: /Passenger 1/ })).toContainText("LKR 4,320");
   await shot(owner, "owner-trip");
@@ -100,9 +102,10 @@ test("passengers of a trip with few bookings move to another van and answer", as
 
   // Everybody sees the answers, and only the admin sees the money
   await owner.reload();
-  await expect(owner.getByRole("row", { name: /Passenger 1/ })).toContainText("Accepted");
-  await expect(owner.getByRole("row", { name: /Passenger 2/ })).toContainText("Chose another trip");
-  await expect(owner.getByRole("row", { name: /Passenger 3/ })).toContainText("Refused, gets a refund");
+  await expect(owner.getByRole("row").filter({ hasText: "Accepted" })).toHaveCount(1);
+  await expect(owner.getByRole("row").filter({ hasText: "Chose another trip" })).toHaveCount(1);
+  await expect(owner.getByRole("row").filter({ hasText: "Refused, gets a refund" })).toHaveCount(1);
+  await expect(owner.getByText("Passenger 1")).toHaveCount(0);
   await shot(owner, "owner-moved");
   await admin.goto(`${ADMIN}/transfers/${nila.id}`);
   await expect(admin.getByText("Who gets the money", { exact: false })).toHaveCount(2);

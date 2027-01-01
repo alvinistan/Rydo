@@ -51,6 +51,7 @@ class CashTest extends TravelSteps {
         assertThat(tickets(priya, id)).hasSize(1);
         assertThat(booked(trip)).isEqualTo(1);
         assertThatThrownBy(() -> jdbc.sql("UPDATE bookings SET payment_method = 'ONLINE' WHERE id = ?::uuid").param(id).update()).hasMessageContaining("cannot change");
+        release("VAN", trip).andExpect(status().isOk());
         as(owner, get("/api/v1/trips/" + trip + "/passengers")).andExpect(jsonPath("$[0].cash").value(true)).andExpect(jsonPath("$[0].companyGets").value(4320.0));
     }
 

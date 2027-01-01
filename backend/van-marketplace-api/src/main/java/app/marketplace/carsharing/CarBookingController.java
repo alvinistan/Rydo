@@ -6,6 +6,7 @@ import app.marketplace.carsharing.CarBookingDto.TicketInput;
 import app.marketplace.carsharing.CarBookingDto.TripPassenger;
 import app.marketplace.carsharing.CarBookingDto.View;
 import app.marketplace.carsharing.CarMoneyDto.Earnings;
+import app.marketplace.releases.PassengerSummary;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -60,6 +61,12 @@ class CarBookingController {
     @Operation(operationId = "cancelCarBooking", summary = "Give up seats. A paid booking is refunded by its terms")
     View cancel(@PathVariable UUID id, @Valid @RequestBody(required = false) CancelInput input) {
         return bookings.cancel(id, input == null ? null : input.refund());
+    }
+
+    @GetMapping("/owner/trips/{id}/passenger-summary")
+    @Operation(operationId = "getCarPassengerSummary", summary = "How many women and men travel on my trip, and since when I can see their details")
+    PassengerSummary summary(@PathVariable UUID id) {
+        return bookings.summary(id);
     }
 
     @GetMapping("/owner/trips/{id}/passengers")

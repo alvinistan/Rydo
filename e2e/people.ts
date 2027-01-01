@@ -31,6 +31,11 @@ export function query(sql: string) {
   return execFileSync("psql", [url.href, "-qAtv", "ON_ERROR_STOP=1", "-c", sql], { encoding: "utf8" }).trim();
 }
 
+/** As if the time of the automatic release had come. */
+export function release(trip: string, column: "trip_id" | "cs_trip_id" = "trip_id") {
+  query(`INSERT INTO passenger_releases (${column}, method, scheduled_for) VALUES ('${trip}', 'AUTOMATIC', now())`);
+}
+
 /** Logs in like a new member of staff: password, setting up the authenticator app, code. */
 export async function loginAsAdmin(page: Page) {
   query(`DELETE FROM second_factors WHERE user_id = (SELECT id FROM users WHERE email = '${ADMIN.email}'); DELETE FROM rate_limits`);

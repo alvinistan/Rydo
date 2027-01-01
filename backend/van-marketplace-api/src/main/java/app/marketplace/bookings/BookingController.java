@@ -6,6 +6,7 @@ import app.marketplace.bookings.BookingDto.SeatInput;
 import app.marketplace.bookings.BookingDto.TripPassenger;
 import app.marketplace.bookings.BookingDto.VanInput;
 import app.marketplace.bookings.BookingDto.View;
+import app.marketplace.releases.PassengerSummary;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -70,6 +71,18 @@ class BookingController {
     @Operation(operationId = "listTripPassengers", summary = "Passengers on a trip of the own company")
     List<TripPassenger> passengers(@PathVariable UUID id) {
         return bookings.passengers(id);
+    }
+
+    @GetMapping("/trips/{id}/passenger-summary")
+    @Operation(operationId = "getTripPassengerSummary", summary = "How many women and men travel on a trip of the own company, and since when their details can be seen")
+    PassengerSummary summary(@PathVariable UUID id) {
+        return bookings.summary(id, false);
+    }
+
+    @GetMapping("/driver/trips/{id}/passenger-summary")
+    @Operation(operationId = "getDriverPassengerSummary", summary = "How many women and men travel on an own trip of the driver, and since when their details can be seen")
+    PassengerSummary driverSummary(@PathVariable UUID id) {
+        return bookings.summary(id, true);
     }
 
     @GetMapping("/driver/trips/{id}/passengers")

@@ -10,6 +10,7 @@ import app.marketplace.bookings.BookingDto.StopView;
 import app.marketplace.bookings.BookingDto.TripPassenger;
 import app.marketplace.bookings.BookingDto.VanInput;
 import app.marketplace.bookings.BookingDto.View;
+import app.marketplace.common.Gender;
 import app.marketplace.common.audit.StatusHistory;
 import app.marketplace.common.config.MarketplaceProperties;
 import app.marketplace.common.error.ApiException;
@@ -17,6 +18,8 @@ import app.marketplace.common.security.CurrentUser;
 import app.marketplace.inventory.Seats;
 import app.marketplace.owners.Owners;
 import app.marketplace.pricing.Pricing;
+import app.marketplace.releases.PassengerReleases;
+import app.marketplace.releases.PassengerSummary;
 import app.marketplace.trips.TripCancelled;
 import app.marketplace.trips.TripDriverReplaced;
 import app.marketplace.trips.TripEnded;
@@ -84,6 +87,14 @@ public class Bookings {
         }
     }
 
+    /** Who travels in a van that is booked as a whole. Women and men are null when it is not stated. */
+    public record Group(int people, Integer women, Integer men) {
+
+        private static int stated(Integer number) {
+            return number == null ? 0 : number;
+        }
+    }
+
     private record Person(UUID bookingId, UUID id, String fullName, String phone, Integer seatNo, String label, BigDecimal seatFare) {}
 
     private static final int REMIND_FROM = 8;
@@ -101,6 +112,7 @@ public class Bookings {
     private final Moves moves;
     private final Pricing pricing;
     private final Owners owners;
+    private final PassengerReleases releases;
     private final StatusHistory history;
     private final ApplicationEventPublisher events;
     private final TransactionTemplate transaction;
@@ -109,7 +121,7 @@ public class Bookings {
     private final SecureRandom random = new SecureRandom();
 
     Bookings(
-            JdbcClient jdbc, TripSales trips, Seats seats, Moves moves, Pricing pricing, Owners owners, StatusHistory history,
+            JdbcClient jdbc, TripSales trips, Seats seats, Moves moves, Pricing pricing, Owners owners, PassengerReleases releases, StatusHistory history,
             ApplicationEventPublisher events, PlatformTransactionManager transactions, MarketplaceProperties properties,
             @Value("${marketplace.bookings.hold-minutes}") int holdMinutes) {
         this.jdbc = jdbc;
@@ -118,6 +130,7 @@ public class Bookings {
         this.moves = moves;
         this.pricing = pricing;
         this.owners = owners;
+        this.releases = releases;
         this.history = history;
         this.events = events;
         this.zone = properties.timeZone();
@@ -145,7 +158,7 @@ public class Bookings {
             if (seat == null) {
                 throw invalid("SEATS_WRONG", "There is no such seat.");
             }
-            if (seat.ladies() && !passenger.woman()) {
+            if (seat.ladies() && passenger.gender() != Gender.FEMALE) {
                 throw invalid("LADIES_SEAT", "Seat " + seat.label() + " is kept for women.");
             }
         }
@@ -156,7 +169,7 @@ public class Bookings {
         seats.hold(in.tripId(), user, id, seatNos, heldUntil(sale.departsAt()));
         for (var passenger : in.passengers()) {
             var person = jdbc.sql("INSERT INTO booking_passengers (booking_id, full_name, phone, gender) VALUES (?, ?, ?, ?) RETURNING id")
-                    .params(id, passenger.fullName().strip(), passenger.phone(), passenger.woman() ? "FEMALE" : "UNDISCLOSED").query(UUID.class).single();
+                    .params(id, passenger.fullName().strip(), passenger.phone(), passenger.gender().name()).query(UUID.class).single();
             jdbc.sql("INSERT INTO booking_seats (booking_id, trip_id, seat_no, passenger_id, seat_fare) VALUES (?, ?, ?, ?, ?)")
                     .params(id, in.tripId(), passenger.seatNo(), person, sale.seatPrice()).update();
         }
@@ -174,26 +187,31 @@ public class Bookings {
         mayHoldMore(user);
         var sale = trips.van(in.tripId());
         checkStops(sale.stops(), in.pickupStopId(), in.dropoffStopId());
-        var id = holdVan(sale, in.pickupStopId(), in.dropoffStopId(), in.passengers(), in.fullName(), in.phone());
+        var id = holdVan(sale, in.pickupStopId(), in.dropoffStopId(), new Group(in.passengers(), in.women(), in.men()), in.fullName(), in.phone());
         remember(user, "BOOK_VAN", key, id);
         return get(id);
     }
 
     /** The van of a hire whose price was accepted by the person who is logged in. */
     @Transactional(propagation = Propagation.MANDATORY)
-    public UUID hire(UUID tripId, int passengers, String fullName, String phone) {
+    public UUID hire(UUID tripId, Group passengers, String fullName, String phone) {
         mayHoldMore(CurrentUser.id());
         var sale = trips.hire(tripId);
         return holdVan(sale, sale.stops().getFirst().id(), sale.stops().getLast().id(), passengers, fullName, phone);
     }
 
-    private UUID holdVan(TripSales.VanSale sale, UUID pickup, UUID dropoff, int passengers, String fullName, String phone) {
-        if (passengers > sale.seats()) {
+    private UUID holdVan(TripSales.VanSale sale, UUID pickup, UUID dropoff, Group group, String fullName, String phone) {
+        if (group.people() > sale.seats()) {
             throw invalid("TOO_MANY_PASSENGERS", "This van has " + sale.seats() + " passenger seats.");
         }
+        if ((long) Group.stated(group.women()) + Group.stated(group.men()) > group.people()) {
+            throw invalid("GROUP_WRONG", "There are more women and men than passengers.");
+        }
         var user = CurrentUser.id();
-        var id = insert(sale.tripId(), BookingDto.Type.WHOLE_VEHICLE, user, pickup, dropoff, sale.price(), "{\"van\": %s}".formatted(sale.price()), passengers,
+        var id = insert(sale.tripId(), BookingDto.Type.WHOLE_VEHICLE, user, pickup, dropoff, sale.price(), "{\"van\": %s}".formatted(sale.price()), group.people(),
                 sale.ownerId(), sale.product());
+        jdbc.sql("UPDATE bookings SET women_count = :women, men_count = :men WHERE id = :id").param("women", group.women(), Types.SMALLINT).param("men", group.men(), Types.SMALLINT)
+                .param("id", id).update();
         seats.holdVan(sale.tripId(), user, id, heldUntil(sale.departsAt()));
         jdbc.sql("INSERT INTO booking_passengers (booking_id, full_name, phone) VALUES (?, ?, ?)").params(id, fullName.strip(), phone).update();
         return id;
@@ -388,6 +406,23 @@ public class Bookings {
         events.publishEvent(new BookingCancelled(row.id(), row.reference(), row.passengerId(), trip, row.fareAmount(), refund, row.cash(), row.commissionRuleId(), reason));
     }
 
+    /** Before the details are released, and as long as the van has not left, only the numbers are there. On the road the seats and booking numbers are needed. */
+    private static boolean nothingToShow(TripSales.Summary trip, boolean shown) {
+        return !shown && !trip.status().equals("IN_PROGRESS") && !trip.status().equals("COMPLETED");
+    }
+
+    /** The numbers, for the driver or the company of the trip. */
+    @Transactional(readOnly = true)
+    PassengerSummary summary(UUID tripId, boolean driver) {
+        tripOf(tripId, driver);
+        return releases.summary(PassengerReleases.Service.VAN, tripId, shown(tripId, driver));
+    }
+
+    /** Whether the person who is logged in may see who travels. That it is the own trip is checked before. */
+    private boolean shown(UUID tripId, boolean driver) {
+        return driver ? releases.shownToDriver(tripId, CurrentUser.id()) : releases.shown(PassengerReleases.Service.VAN, tripId);
+    }
+
     /** For the driver of the trip. Phone numbers disappear when the trip is over. */
     @Transactional(readOnly = true)
     List<DriverPassenger> passengersForDriver(UUID tripId) {
@@ -395,12 +430,16 @@ public class Bookings {
         if (trip == null || !trips.drives(tripId, CurrentUser.id())) {
             throw new ApiException(HttpStatus.NOT_FOUND, "TRIP_NOT_FOUND", "There is no such trip.");
         }
+        var shown = shown(tripId, true);
+        if (nothingToShow(trip, shown)) {
+            return List.of();
+        }
         var over = !trip.status().equals("PUBLISHED") && !trip.status().equals("IN_PROGRESS");
         var rows = jdbc.sql(SELECT + "WHERE b.trip_id = ? AND b.status IN ('CONFIRMED','COMPLETED','NO_SHOW')").param(tripId).query(Row.class).list();
         var people = people(rows.stream().map(Row::id).toList());
         return rows.stream().flatMap(row -> people.get(row.id()).stream().map(person -> Map.entry(person.seatNo() == null ? 0 : person.seatNo(), new DriverPassenger(
-                        row.reference(), person.label(), row.passengerCount() == null ? 1 : row.passengerCount(), person.fullName(), over ? null : person.phone(),
-                        stop(trip, row.pickupStopId()), stop(trip, row.dropoffStopId())))))
+                        row.reference(), person.label(), row.passengerCount() == null ? 1 : row.passengerCount(), shown ? person.fullName() : null, over || !shown ? null : person.phone(),
+                        shown ? stop(trip, row.pickupStopId()) : null, shown ? stop(trip, row.dropoffStopId()) : null))))
                 .sorted(Map.Entry.comparingByKey()).map(Map.Entry::getValue).toList();
     }
 
@@ -410,6 +449,10 @@ public class Bookings {
         var trip = trips.summaries(List.of(tripId)).get(tripId);
         if (trip == null || !trip.ownerId().equals(owners.current().id())) {
             throw new ApiException(HttpStatus.NOT_FOUND, "TRIP_NOT_FOUND", "There is no such trip.");
+        }
+        var shown = shown(tripId, false);
+        if (nothingToShow(trip, shown)) {
+            return List.of();
         }
         var rows = jdbc.sql(SELECT + "WHERE b.trip_id = ? AND b.status IN ('CONFIRMED','COMPLETED','NO_SHOW')").param(tripId).query(Row.class).list();
         var ids = rows.stream().map(Row::id).toList();
@@ -423,8 +466,8 @@ public class Bookings {
                     var paid = person.seatNo() == null ? row.fareAmount() : person.seatFare();
                     var gets = row.cash() && row.status() == Status.NO_SHOW ? BigDecimal.ZERO : arrival == null ? paid.subtract(pricing.share(paid, row.commissionRuleId())) : arrival.divide(seatCount, 2, RoundingMode.HALF_UP);
                     return Map.entry(person.seatNo() == null ? 0 : person.seatNo(), new TripPassenger(
-                            row.reference(), person.label(), row.passengerCount() == null ? 1 : row.passengerCount(), person.fullName(), person.phone(),
-                            stop(trip, row.pickupStopId()), stop(trip, row.dropoffStopId()), arrival == null ? paid : null, row.cash(), row.status() == Status.NO_SHOW, gets,
+                            row.reference(), person.label(), row.passengerCount() == null ? 1 : row.passengerCount(), shown ? person.fullName() : null, shown ? person.phone() : null,
+                            shown ? stop(trip, row.pickupStopId()) : null, shown ? stop(trip, row.dropoffStopId()) : null, arrival == null ? paid : null, row.cash(), row.status() == Status.NO_SHOW, gets,
                             move == null ? null : move.answer(), move == null ? null : move.answerBy()));
                 }))
                 .sorted(Map.Entry.comparingByKey()).map(Map.Entry::getValue).toList();
@@ -491,7 +534,11 @@ public class Bookings {
                 """).params(tripId, CurrentUser.id()).query(UUID.class).optional();
     }
 
-    /** A booking that is paid to the driver. */
+    /**
+     * A booking that is paid to the driver.
+     *
+     * @param fullName null before the passenger details are released
+     */
     public record CashPassenger(UUID bookingId, String reference, UUID passengerUserId, String fullName, String seats) {}
 
     public record CashTrip(UUID ownerId, String company, boolean started, List<CashPassenger> passengers) {}
@@ -507,9 +554,10 @@ public class Bookings {
         var rows = jdbc.sql(SELECT + "WHERE b.trip_id = ? AND b.payment_method = 'CASH' AND b.status IN ('CONFIRMED','COMPLETED') ORDER BY b.created_at").param(tripId)
                 .query(Row.class).list();
         var people = people(rows.stream().map(Row::id).toList());
+        var shown = shown(tripId, driver);
         return new CashTrip(trip.ownerId(), trip.company(), trip.status().equals("IN_PROGRESS") || trip.status().equals("COMPLETED"), rows.stream().map(row -> {
             var group = people.get(row.id());
-            return new CashPassenger(row.id(), row.reference(), row.passengerId(), group.getFirst().fullName(),
+            return new CashPassenger(row.id(), row.reference(), row.passengerId(), shown ? group.getFirst().fullName() : null,
                     group.stream().map(Person::label).filter(Objects::nonNull).collect(Collectors.joining(", ")));
         }).toList());
     }

@@ -577,15 +577,12 @@ class TextsTa extends Texts {
   String get whoYou => 'நீங்கள்';
 
   @override
-  String get whoWoman => 'இந்த இருக்கை ஒரு பெண்ணுக்கானது';
-
-  @override
   String get whoWomanNeeded =>
-      'இந்த இருக்கையை ஒரு பெண்ணுக்கு மட்டுமே முன்பதிவு செய்யலாம். பெட்டியைத் தேர்வுசெய்யவும் அல்லது வேறு இருக்கையைத் தேர்ந்தெடுக்கவும்.';
+      'இந்த இருக்கையை ஒரு பெண்ணுக்கு மட்டுமே முன்பதிவு செய்யலாம். வேறு இருக்கையைத் தேர்ந்தெடுக்கவும்.';
 
   @override
   String get whoPrivacy =>
-      'இந்தப் பயணத்தின் நிறுவனமும் ஓட்டுநரும் மட்டுமே பெயர்களையும் எண்களையும் பார்ப்பார்கள்.';
+      'நிறுவனமும் ஓட்டுநரும் எத்தனை பெண்கள், ஆண்கள் பயணிக்கிறார்கள் என்பதை மட்டுமே பார்ப்பார்கள். பயணத்துக்கு முன் எங்கள் குழு பெயர்கள், எண்கள், இடங்களை அவர்களுக்குக் காட்டும்.';
 
   @override
   String get whoPay => 'பணம் செலுத்தத் தொடரவும்';
@@ -2114,6 +2111,58 @@ class TextsTa extends Texts {
 
   @override
   String get companyIfNeeded => 'உங்கள் வேனுக்குத் தேவைப்பட்டால்';
+
+  @override
+  String get genderTitle => 'பெண்ணா, ஆணா?';
+
+  @override
+  String get genderWoman => 'பெண்';
+
+  @override
+  String get genderMan => 'ஆண்';
+
+  @override
+  String get genderNone => 'சொல்ல விரும்பவில்லை';
+
+  @override
+  String get errorGender => 'ஒன்றைத் தேர்ந்தெடுக்கவும்.';
+
+  @override
+  String get hireWomen => 'எத்தனை பேர் பெண்கள் (காலியாக விடலாம்)';
+
+  @override
+  String get hireMen => 'எத்தனை பேர் ஆண்கள் (காலியாக விடலாம்)';
+
+  @override
+  String get errorGroup =>
+      'பெண்களும் ஆண்களும் சேர்ந்து பயணிகளின் எண்ணிக்கையை விட அதிகமாக இருக்க முடியாது.';
+
+  @override
+  String get privWomen => 'பெண்கள்';
+
+  @override
+  String get privMen => 'ஆண்கள்';
+
+  @override
+  String get privNotStated => 'குறிப்பிடவில்லை';
+
+  @override
+  String get privSeats => 'முன்பதிவான இருக்கைகள்';
+
+  @override
+  String get privBookings => 'முன்பதிவுகள்';
+
+  @override
+  String get privHidden => 'இன்னும் வெளியிடப்படவில்லை';
+
+  @override
+  String get privWaits =>
+      'பெயர்கள், தொலைபேசி எண்கள், இடங்கள் எங்கள் குழு வெளியிடும் வரை மறைக்கப்பட்டிருக்கும்.';
+
+  @override
+  String privFrom(String time) {
+    return 'பெயர்கள், தொலைபேசி எண்கள், இடங்களை $time முதல் பார்க்கலாம்.';
+  }
 
   @override
   String get fileOpen => 'முழு அளவில் திற';
@@ -4134,15 +4183,12 @@ class TextsTa extends Texts {
       'நீங்கள் பணம் செலுத்தும் சில நிமிடங்களுக்கு உங்கள் இருக்கைகள் ஒதுக்கப்படும்.';
 
   @override
-  String get rideAllWomen => 'பயணிகள் அனைவரும் பெண்கள்';
-
-  @override
   String get rideAllWomenNeeded =>
-      'இந்த உரிமையாளர் பெண்களை மட்டுமே ஏற்றுகிறார். பெட்டியில் குறியிடவும் அல்லது வேறு காரைத் தேடவும்.';
+      'இந்த உரிமையாளர் பெண்களை மட்டுமே ஏற்றுகிறார். வேறு காரைத் தேடவும்.';
 
   @override
   String get rideNames =>
-      'இந்தக் காரின் உரிமையாளர் மட்டுமே பெயர்களையும் எண்களையும் பார்ப்பார், அதுவும் நீங்கள் பணம் செலுத்திய பிறகே.';
+      'இந்தக் காரின் உரிமையாளர் எத்தனை பெண்கள், ஆண்கள் பயணிக்கிறார்கள் என்பதை மட்டுமே பார்ப்பார். பயணத்துக்கு முன் எங்கள் குழு பெயர்கள், எண்கள், இடங்களை உரிமையாளருக்குக் காட்டும்.';
 
   @override
   String get rideFee => 'சேவைக் கட்டணம்';

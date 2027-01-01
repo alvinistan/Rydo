@@ -14,6 +14,7 @@ import app.marketplace.common.error.ApiException;
 import app.marketplace.common.security.CurrentUser;
 import app.marketplace.locations.Places;
 import app.marketplace.owners.Owners;
+import app.marketplace.releases.PassengerReleases;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
@@ -39,7 +40,7 @@ class CarReviews {
     private static final int MOST_FOR_STAFF = 200;
 
     private record Booking(
-            UUID passengerId, UUID ownerUserId, UUID originId, UUID destinationId, Instant departsAt, String status, Instant until, boolean open) {}
+            UUID tripId, UUID passengerId, UUID ownerUserId, UUID originId, UUID destinationId, Instant departsAt, String status, Instant until, boolean open) {}
 
     private record Row(UUID id, About about, UUID authorId, int rating, String comment, Instant createdAt) {}
 
@@ -49,14 +50,16 @@ class CarReviews {
     private final Owners owners;
     private final CarPeople people;
     private final Places places;
+    private final PassengerReleases releases;
     private final AuditRecorder audit;
     private final ApplicationEventPublisher events;
 
-    CarReviews(JdbcClient jdbc, Owners owners, CarPeople people, Places places, AuditRecorder audit, ApplicationEventPublisher events) {
+    CarReviews(JdbcClient jdbc, Owners owners, CarPeople people, Places places, PassengerReleases releases, AuditRecorder audit, ApplicationEventPublisher events) {
         this.jdbc = jdbc;
         this.owners = owners;
         this.people = people;
         this.places = places;
+        this.releases = releases;
         this.audit = audit;
         this.events = events;
     }
@@ -92,7 +95,7 @@ class CarReviews {
     private Booking find(UUID bookingId, String lock) {
         var me = CurrentUser.id();
         return jdbc.sql("""
-                SELECT b.passenger_id, o.user_id AS owner_user_id, t.origin_id, t.destination_id, t.departs_at, b.status, t.completed_at + cs_review_time() AS until,
+                SELECT b.trip_id, b.passenger_id, o.user_id AS owner_user_id, t.origin_id, t.destination_id, t.departs_at, b.status, t.completed_at + cs_review_time() AS until,
                        coalesce(b.status = 'COMPLETED' AND t.completed_at + cs_review_time() > now(), false) AS open
                 FROM cs_bookings b JOIN cs_trips t ON t.id = b.trip_id JOIN owners o ON o.id = t.owner_id WHERE b.id = ?""" + lock)
                 .param(bookingId).query(Booking.class).optional()
@@ -105,9 +108,11 @@ class CarReviews {
         var mine = jdbc.sql(ROWS + "cs_reviews WHERE booking_id = ? AND author_id = ?").params(bookingId, me).query(Row.class).optional();
         var theirs = jdbc.sql(ROWS + "cs_known_reviews WHERE booking_id = ? AND author_id <> ?").params(bookingId, me).query(Row.class).optional();
         var names = names(booking);
+        // The owner may not see who travelled when nobody released it.
+        var hidden = !me.equals(booking.passengerId()) && !releases.shown(PassengerReleases.Service.CAR_SHARING, booking.tripId());
         return new OfBooking(
-                name(other(booking), !me.equals(booking.passengerId())), names.get(booking.originId()).name(), names.get(booking.destinationId()).name(),
-                booking.departsAt(), booking.open() && mine.isEmpty() ? booking.until() : null, mine.map(this::review).orElse(null), theirs.map(this::review).orElse(null));
+                hidden ? "" : name(other(booking), !me.equals(booking.passengerId())), names.get(booking.originId()).name(), names.get(booking.destinationId()).name(),
+                booking.departsAt(), booking.open() && mine.isEmpty() ? booking.until() : null, mine.map(this::review).orElse(null), theirs.map(row -> hidden ? review(row, "") : review(row)).orElse(null));
     }
 
     private static UUID other(Booking booking) {
@@ -127,17 +132,18 @@ class CarReviews {
         var counts = jdbc.sql("SELECT rating::int AS rating, count(*)::int AS count FROM cs_known_reviews WHERE about = 'OWNER' AND subject_id = ? GROUP BY rating")
                 .param(owner.userId()).query((row, n) -> Map.entry(row.getInt("rating"), row.getInt("count"))).list().stream()
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-        record Open(UUID bookingId, UUID passengerId, Instant departsAt, Instant until) {}
+        record Open(UUID bookingId, UUID tripId, UUID passengerId, Instant departsAt, Instant until) {}
         var open = jdbc.sql("""
-                SELECT b.id AS booking_id, b.passenger_id, t.departs_at, t.completed_at + cs_review_time() AS until FROM cs_bookings b JOIN cs_trips t ON t.id = b.trip_id
+                SELECT b.id AS booking_id, b.trip_id, b.passenger_id, t.departs_at, t.completed_at + cs_review_time() AS until FROM cs_bookings b JOIN cs_trips t ON t.id = b.trip_id
                 WHERE t.owner_id = ? AND b.status = 'COMPLETED' AND t.completed_at + cs_review_time() > now()
                   AND NOT EXISTS (SELECT 1 FROM cs_reviews r WHERE r.booking_id = b.id AND r.about = 'PASSENGER') ORDER BY t.completed_at, b.id
                 """).param(owner.id()).query(Open.class).list();
+        var shown = releases.shown(PassengerReleases.Service.CAR_SHARING, open.stream().map(Open::tripId).collect(Collectors.toSet()));
         var names = people.names(open.stream().map(Open::passengerId).toList());
         return new Mine(
                 ratings(About.OWNER, List.of(owner.userId())).get(owner.userId()), IntStream.rangeClosed(1, 5).mapToObj(stars -> counts.getOrDefault(stars, 0)).toList(),
                 about(owner.userId()),
-                open.stream().map(row -> new ToRate(row.bookingId(), shortName(names.get(row.passengerId()), true), row.departsAt(), row.until())).toList());
+                open.stream().map(row -> new ToRate(row.bookingId(), shown.contains(row.tripId()) ? shortName(names.get(row.passengerId()), true) : "", row.departsAt(), row.until())).toList());
     }
 
     /** People without reviews are not in the answer. */

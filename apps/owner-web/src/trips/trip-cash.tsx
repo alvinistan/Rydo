@@ -34,7 +34,7 @@ export function TripCash({ trip }: { trip: string }) {
           key: one.booking,
           cells: [
             <span key="who" className="flex flex-col">
-              <span className="font-semibold">{one.fullName}</span>
+              <span className="font-semibold">{one.fullName ?? t("ticketPassenger")}</span>
               <span className="text-sm text-muted">{one.booking}</span>
             </span>,
             money(one.due),
@@ -151,7 +151,7 @@ function Record({ trip, open }: { trip: string; open: components["schemas"]["Cas
             <select {...props} value={booking} onChange={change(setBooking)}>
               {open.map((one) => (
                 <option key={one.booking} value={one.booking}>
-                  {`${one.fullName}, ${one.booking}`}
+                  {[one.fullName, one.booking].filter(Boolean).join(", ")}
                 </option>
               ))}
             </select>

@@ -69,6 +69,7 @@ class FakeBackend implements HttpClientAdapter {
   bool answerLost = false;
   final boarded = <String>{};
   bool missed = false;
+  bool released = true;
 
   Map<String, Object?> get boarding => {
     'open': trips.single['status'] == 'IN_PROGRESS',
@@ -136,7 +137,16 @@ class FakeBackend implements HttpClientAdapter {
         return (200, driver);
       case ('GET', '/api/v1/driver/trips'):
         return (200, trips);
+      case ('GET', '/api/v1/driver/trips/t1/passenger-summary'):
+        return (200, {
+          'status': released ? 'MANUALLY_RELEASED' : 'SCHEDULED', 'shown': released, if (!released) 'releasesAt': departs,
+          'bookings': 1, 'seats': 2, 'passengers': hired ? 8 : 2, 'women': 1, 'men': hired ? 6 : 1, 'notStated': hired ? 1 : 0,
+        });
       case ('GET', '/api/v1/driver/trips/t1/passengers'):
+        if (!released) {
+          final rides = trips.single['status'] == 'IN_PROGRESS';
+          return (200, [if (rides) for (final seat in ['A1', 'A2']) {'booking': 'BK-TEST1', 'seat': seat, 'people': 1}]);
+        }
         return (200, [
           for (final (seat, name) in hired ? [(null, 'Priya S.')] : [('A1', 'Priya S.'), ('A2', 'Kamal P.')])
             {
@@ -486,6 +496,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(gps.watched, isFalse);
     expect(backend.places, isEmpty);
+  });
+
+  testScreen('sees only how many women and men travel before the release', (tester) async {
+    backend
+      ..released = false
+      ..driver.addAll({'joined': true, 'verificationStatus': 'VERIFIED'})
+      ..addTrip(startsIn: const Duration(days: 1));
+    await open(tester, location: '/trips/t1/passengers');
+    expect(find.text('Women'), findsOneWidget);
+    expect(find.text('Men'), findsOneWidget);
+    expect(find.textContaining('You see names, phone numbers and places from'), findsOneWidget);
+    expect(find.textContaining('Priya'), findsNothing);
+
+    // On the road the seats and booking numbers are enough to check who is there.
+    backend.trips.single['status'] = 'IN_PROGRESS';
+    await open(tester, location: '/trips/t1/passengers');
+    expect(find.text('BK-TEST1'), findsNWidgets(2));
+    await tap(tester, find.text('BK-TEST1').first);
+    expect(find.text('1 of 2 on board'), findsOneWidget);
   });
 
   testScreen('checks tickets at the door and says who did not come', (tester) async {

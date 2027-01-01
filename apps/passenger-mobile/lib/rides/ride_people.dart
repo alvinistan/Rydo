@@ -8,6 +8,9 @@ import 'draft.dart';
 import 'parts.dart';
 import 'words.dart';
 
+/// Before the release there is only how many women and men travel, and from the boarding on the booking numbers.
+String passengerName(CarTripPassenger person) => person.fullName ?? person.booking;
+
 /// Who has paid for a seat. On the day of the trip the owner marks who gets on, starts and finishes.
 class RidePeople extends ConsumerStatefulWidget {
   const RidePeople(this.ride, {super.key});
@@ -36,6 +39,7 @@ class _RidePeopleState extends ConsumerState<RidePeople> with Saving {
     final ride = widget.ride;
     final provider = ridePeopleProvider(ride.id);
     final people = ref.watch(provider);
+    final numbers = ref.watch(rideNumbersProvider(ride.id)).value;
     final running = isRunning(ride, DateTime.now());
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -46,6 +50,7 @@ class _RidePeopleState extends ConsumerState<RidePeople> with Saving {
           children: [
             Text(texts.rideSold('${ride.bookedSeats}', '${ride.seats}'), style: const TextStyle(fontWeight: FontWeight.w600)),
             if (ride.heldSeats > 0) Note(texts.ridePaying('${ride.heldSeats}')),
+            if (numbers != null && numbers.bookings > 0) PassengerNumbers(numbers),
             if (running)
               FilledButton.icon(
                 onPressed: () => context.push('/share/trips/${ride.id}/scan'),
@@ -60,7 +65,7 @@ class _RidePeopleState extends ConsumerState<RidePeople> with Saving {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 12,
                 children: [
-                  if (people.isEmpty) Note(texts.ridePeopleNone),
+                  if (people.isEmpty && numbers?.bookings == 0) Note(texts.ridePeopleNone),
                   for (final person in people) _person(texts, person, running),
                 ],
               ),
@@ -87,9 +92,9 @@ class _RidePeopleState extends ConsumerState<RidePeople> with Saving {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 4,
       children: [
-        Line('${texts.seatOne(person.seat)}, ${person.booking}', person.fullName),
+        Line([texts.seatOne(person.seat), if (person.fullName != null) person.booking].join(', '), passengerName(person)),
         if (person.phone case final phone?) SelectableText(phone),
-        Note('${stop(person.pickup)} → ${stop(person.dropoff)}'),
+        if ((person.pickup, person.dropoff) case (final on?, final off?)) Note('${stop(on)} → ${stop(off)}'),
         if (running && person.presence == CarTripPassengerPresence.onBoard)
           TextButton(
             onPressed: busy ? null : () => run(() => ref.read(apiProvider).carSharingBookings.unboardCarPassengers(id: widget.ride.id, booking: person.bookingId)),
@@ -98,7 +103,7 @@ class _RidePeopleState extends ConsumerState<RidePeople> with Saving {
         switch (person.presence) {
           CarTripPassengerPresence.expected when running => OutlinedButton(
             onPressed: busy ? null : () => run(() => ref.read(apiProvider).carSharingBookings.boardCarPassengers(id: widget.ride.id, booking: person.bookingId)),
-            child: Text(texts.rideBoardWho(person.fullName), textAlign: TextAlign.center),
+            child: Text(texts.rideBoardWho(passengerName(person)), textAlign: TextAlign.center),
           ),
           CarTripPassengerPresence.expected => const SizedBox.shrink(),
           CarTripPassengerPresence.onBoard => _state(texts.boardAboard, AppColors.greenText),
@@ -108,11 +113,11 @@ class _RidePeopleState extends ConsumerState<RidePeople> with Saving {
         if (widget.ride.status == CarTripStatus.published || widget.ride.status == CarTripStatus.inProgress)
           TextButton(
             onPressed: () => context.push('/share/messages/${person.bookingId}'),
-            child: Text(texts.msgPassenger, semanticsLabel: '${texts.msgPassenger}, ${person.fullName}', textAlign: TextAlign.center),
+            child: Text(texts.msgPassenger, semanticsLabel: '${texts.msgPassenger}, ${passengerName(person)}', textAlign: TextAlign.center),
           ),
         TextButton(
           onPressed: () => context.push('/share/report/${person.bookingId}'),
-          child: Text(texts.safeReport, semanticsLabel: '${texts.safeReport}, ${person.fullName}', textAlign: TextAlign.center),
+          child: Text(texts.safeReport, semanticsLabel: '${texts.safeReport}, ${passengerName(person)}', textAlign: TextAlign.center),
         ),
       ],
     );
@@ -141,7 +146,7 @@ class _RidePeopleState extends ConsumerState<RidePeople> with Saving {
     // One ticket is for all seats of a booking, so they come or stay away together.
     final missing = <String, List<String>>{};
     for (final person in people) {
-      if (person.presence == CarTripPassengerPresence.expected) (missing[person.bookingId] ??= []).add(person.fullName);
+      if (person.presence == CarTripPassengerPresence.expected) (missing[person.bookingId] ??= []).add(person.fullName ?? '${person.booking} (${person.seat})');
     }
     return Panel(
       title: texts.rideRun,

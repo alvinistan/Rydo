@@ -17,6 +17,7 @@ test("a passenger complains, the company answers, and an admin sends money back"
   await loginWithSms(passenger);
   await passenger.goto(`${PASSENGER}/trips/${trip.id}/book?seats=3`);
   await passenger.getByLabel("Full name").fill("Priya Complaint");
+  await passenger.getByRole("radio", { name: "Man", exact: true }).check();
   await passenger.getByRole("button", { name: "Continue to payment" }).click();
   await passenger.getByRole("checkbox", { name: "I understand that my van may change" }).check();
   await passenger.getByRole("button", { name: /^Pay/ }).click();

@@ -38,7 +38,7 @@ export function ContactPage({ side }: { side: "passenger" | "owner" }) {
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
       <h1 className="text-2xl font-bold">{t(side === "owner" ? "msgPassenger" : "msgOwner")}</h1>
       <Card className="flex flex-col gap-2">
-        <span className="text-lg font-semibold">{data.name}</span>
+        <span className="text-lg font-semibold">{data.name ?? t("ticketPassenger")}</span>
         <span className="text-muted">{data.booking}</span>
         {data.phone && (
           <Button asChild className="self-start">
@@ -53,7 +53,7 @@ export function ContactPage({ side }: { side: "passenger" | "owner" }) {
         <ol className="flex flex-col gap-3" aria-live="polite">
           {data.messages.map((message) => (
             <li key={message.id} className={cn("flex max-w-[85%] flex-col gap-1 rounded-2xl p-4", message.mine ? "self-end bg-blue/10" : "self-start border border-line bg-surface")}>
-              <span className="text-sm text-muted">{`${message.mine ? t("helpYou") : data.name}, ${dayTime(message.at)}`}</span>
+              <span className="text-sm text-muted">{`${message.mine ? t("helpYou") : (data.name ?? t("ticketPassenger"))}, ${dayTime(message.at)}`}</span>
               <span className="whitespace-pre-wrap break-words">{message.text}</span>
             </li>
           ))}

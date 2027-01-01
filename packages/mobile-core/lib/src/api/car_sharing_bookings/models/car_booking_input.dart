@@ -4,8 +4,6 @@ import 'car_booking_passenger_input.dart';
 
 class CarBookingInput {
   const CarBookingInput({
-    /// Needed only when the owner takes women only
-    required this.allWomen,
     required this.dropoffStopId,
 
     /// One for each seat
@@ -20,7 +18,6 @@ class CarBookingInput {
 
   factory CarBookingInput.fromJson(Map<String, Object?> json) =>
       CarBookingInput(
-        allWomen: json["allWomen"] as bool,
         dropoffStopId: json["dropoffStopId"] as String,
         passengers: (json["passengers"] as List<Object?>)
             .map(
@@ -38,9 +35,6 @@ class CarBookingInput {
         },
       );
 
-  /// Needed only when the owner takes women only
-  final bool allWomen;
-
   final String dropoffStopId;
 
   /// One for each seat
@@ -54,7 +48,6 @@ class CarBookingInput {
   final String tripId;
 
   static const _knownKeys = <String>{
-    "allWomen",
     "dropoffStopId",
     "passengers",
     "pickupStopId",
@@ -67,7 +60,6 @@ class CarBookingInput {
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
-    "allWomen": this.allWomen,
     "dropoffStopId": this.dropoffStopId,
     "passengers": this.passengers.map((item) => item.toJson()).toList(),
     "pickupStopId": this.pickupStopId,

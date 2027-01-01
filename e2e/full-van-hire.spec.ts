@@ -51,6 +51,11 @@ test("a passenger hires a full van at its fixed price", async ({ page }) => {
   await page.getByRole("button", { name: "Continue to payment" }).click();
   await expect(page.getByText("This van does not have enough seats.")).toBeVisible();
   await page.getByLabel("Passengers").fill("7");
+  await page.getByLabel("How many are women").fill("5");
+  await page.getByLabel("How many are men").fill("3");
+  await page.getByRole("button", { name: "Continue to payment" }).click();
+  await expect(page.getByText("Women and men together cannot be more than the passengers.")).toBeVisible();
+  await page.getByLabel("How many are men").fill("2");
   await shot(page, "hire-contact");
   await page.getByRole("button", { name: "Continue to payment" }).click();
   await expect(page.getByRole("timer")).toContainText(/This van is held for 7:\d\d/);
@@ -148,7 +153,7 @@ test("a passenger asks for a price, a company answers, and its unsold seat trip 
 
   await company.goto(`${OWNER}/bookings`);
   const sold = company.getByRole("row").filter({ hasText: "full van" }).first();
-  await expect(sold).toContainText("Priya Test, full van");
+  await expect(sold).toContainText("Passenger, full van");
   await expect(sold).toContainText("LKR 52,000");
   await expect(sold).toContainText("LKR 5,200");
   await expect(sold).toContainText("LKR 46,800");

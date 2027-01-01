@@ -200,7 +200,7 @@ class _RidePlacesState extends ConsumerState<RidePlaces> with Saving {
       children: [
         for (final request in open) ...[
           Text(Format.of(context).place(request.place), style: const TextStyle(fontWeight: FontWeight.w600)),
-          Text((request.pickup ? texts.askPlaceWhoOn : texts.askPlaceWhoOff)(request.name ?? texts.rideSomebody)),
+          Text((request.pickup ? texts.askPlaceWhoOn : texts.askPlaceWhoOff)(texts.rideSomebody)),
           Note(texts.askPlaceMore('${request.extraKm}', '${request.extraMinutes}')),
           Row(
             spacing: 12,

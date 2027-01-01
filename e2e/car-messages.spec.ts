@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 import { test } from "./accessible";
 import { buy, publishTrip } from "./car-trip";
-import { loginWithSms, query } from "./people";
+import { loginWithSms, query, release } from "./people";
 import { close } from "./ready-car";
 import { expectToFitAPhone } from "./registration";
 import { shot } from "./trip-on-sale";
@@ -25,6 +25,12 @@ test("a passenger and a car owner write to each other", async ({ page: owner, br
   await guest.getByRole("button", { name: "Send" }).click();
   await expect(guest.getByText("We are at the bus stop in front of the bank.")).toHaveCount(1);
 
+  // The owner can answer without knowing who it is
+  await owner.goto(`${SITE}/share-your-car/messages/${booking}`);
+  await expect(owner.getByText("We are at the bus stop in front of the bank.")).toBeVisible();
+  await expect(owner.getByText("Priya Selvan")).toHaveCount(0);
+  await expect(owner.getByRole("link", { name: /^Call \+94/ })).toHaveCount(0);
+  release(trip ?? "", "cs_trip_id");
   await owner.goto(SITE + ride);
   await owner.getByRole("link", { name: /^Contact the passenger/ }).first().click();
   await expect(owner.getByText("We are at the bus stop in front of the bank.")).toBeVisible();

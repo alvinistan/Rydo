@@ -3,16 +3,17 @@
 import 'car_booking_stop.dart';
 import 'car_trip_passenger_presence.dart';
 
+/// Before the passenger details are released, there is no name, phone, pickup and dropoff
 class CarTripPassenger {
   const CarTripPassenger({
     required this.booking,
     required this.bookingId,
-    required this.dropoff,
-    required this.fullName,
+    this.dropoff,
+    this.fullName,
 
     /// Until the trip is over
     this.phone,
-    required this.pickup,
+    this.pickup,
     required this.presence,
     required this.seat,
     required this.seatPrice,
@@ -23,12 +24,16 @@ class CarTripPassenger {
       CarTripPassenger(
         booking: json["booking"] as String,
         bookingId: json["bookingId"] as String,
-        dropoff: CarBookingStop.fromJson(
-          json["dropoff"] as Map<String, Object?>,
-        ),
-        fullName: json["fullName"] as String,
+        dropoff: json.containsKey("dropoff")
+            ? CarBookingStop.fromJson(json["dropoff"] as Map<String, Object?>)
+            : null,
+        fullName: json.containsKey("fullName")
+            ? json["fullName"] as String
+            : null,
         phone: json.containsKey("phone") ? json["phone"] as String : null,
-        pickup: CarBookingStop.fromJson(json["pickup"] as Map<String, Object?>),
+        pickup: json.containsKey("pickup")
+            ? CarBookingStop.fromJson(json["pickup"] as Map<String, Object?>)
+            : null,
         presence: CarTripPassengerPresence.fromJson(json["presence"]),
         seat: json["seat"] as String,
         seatPrice: json["seatPrice"] as num,
@@ -42,14 +47,14 @@ class CarTripPassenger {
 
   final String bookingId;
 
-  final CarBookingStop dropoff;
+  final CarBookingStop? dropoff;
 
-  final String fullName;
+  final String? fullName;
 
   /// Until the trip is over
   final String? phone;
 
-  final CarBookingStop pickup;
+  final CarBookingStop? pickup;
 
   final CarTripPassengerPresence presence;
 
@@ -76,10 +81,10 @@ class CarTripPassenger {
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "booking": this.booking,
     "bookingId": this.bookingId,
-    "dropoff": this.dropoff.toJson(),
-    "fullName": this.fullName,
+    if (this.dropoff != null) "dropoff": this.dropoff?.toJson(),
+    if (this.fullName != null) "fullName": this.fullName,
     if (this.phone != null) "phone": this.phone,
-    "pickup": this.pickup.toJson(),
+    if (this.pickup != null) "pickup": this.pickup?.toJson(),
     "presence": this.presence.toJson(),
     "seat": this.seat,
     "seatPrice": this.seatPrice,

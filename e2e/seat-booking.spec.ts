@@ -51,9 +51,12 @@ test("a passenger finds a van, books two seats, pays and gets tickets", async ({
   // Login comes here, and leads back to the same step
   await loginHere(page);
   await expect(page.getByRole("heading", { name: "Who is travelling?" })).toBeVisible();
+  await page.getByRole("radio", { name: "Man", exact: true }).first().check();
   await page.getByRole("button", { name: "Continue to payment" }).click();
+  await expect(page.getByText("Choose one.")).toBeVisible();
   await expect(page.getByText("This seat can be booked for a woman only.", { exact: false })).toBeVisible();
-  await page.getByRole("checkbox", { name: "This seat is for a woman" }).check();
+  await page.getByRole("radio", { name: "Woman", exact: true }).first().check();
+  await page.getByRole("radio", { name: "Man", exact: true }).nth(1).check();
   for (const [i, name] of ["Priya Test", "Arun Test"].entries()) {
     await page.getByLabel("Full name").nth(i).fill(name);
     await page.getByLabel("Mobile number").nth(i).fill("077 555 0142");
@@ -94,6 +97,7 @@ test("a passenger finds a van, books two seats, pays and gets tickets", async ({
   await page.getByRole("button", { name: "Seat 9, Free" }).click();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByLabel("Full name").fill("Priya Test");
+  await page.getByRole("radio", { name: "Man", exact: true }).check();
   await page.getByRole("button", { name: "Continue to payment" }).click();
   await expect(page.getByRole("timer")).toBeVisible();
   const unpaid = new URL(page.url()).pathname;
@@ -122,6 +126,7 @@ test("a passenger finds a van, books two seats, pays and gets tickets", async ({
   // A hold that runs out
   await page.goto(`${PASSENGER}/trips/${trip.id}/book?seats=9`);
   await page.getByLabel("Full name").fill("Priya Test");
+  await page.getByRole("radio", { name: "Man", exact: true }).check();
   await page.getByRole("button", { name: "Continue to payment" }).click();
   await expect(page.getByRole("timer")).toBeVisible();
   query(`UPDATE seat_holds SET expires_at = now() WHERE trip_id = '${trip.id}' AND status = 'ACTIVE'`);

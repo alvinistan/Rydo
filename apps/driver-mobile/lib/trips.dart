@@ -27,10 +27,19 @@ final driverTripProvider = FutureProvider.autoDispose.family<DriverTrip, String>
   return ref.watch(apiProvider).tripsOfADriver.getDriverTrip(id: id);
 }, retry: (_, _) => null);
 
-final driverPassengersProvider = FutureProvider.autoDispose.family<List<DriverPassenger>, String>(
-  (ref, id) => ref.watch(apiProvider).bookings.listDriverPassengers(id: id),
-  retry: (_, _) => null,
-);
+/// Before the release it is empty until the trip starts, and then it has seats and booking numbers only.
+final driverPassengersProvider = FutureProvider.autoDispose.family<List<DriverPassenger>, String>((ref, id) {
+  final timer = Timer(const Duration(minutes: 1), ref.invalidateSelf);
+  ref.onDispose(timer.cancel);
+  return ref.watch(apiProvider).bookings.listDriverPassengers(id: id);
+}, retry: (_, _) => null);
+
+/// How many women and men travel.
+final driverNumbersProvider = FutureProvider.autoDispose.family<PassengerSummary, String>((ref, id) {
+  final timer = Timer(const Duration(minutes: 1), ref.invalidateSelf);
+  ref.onDispose(timer.cancel);
+  return ref.watch(apiProvider).bookings.getDriverPassengerSummary(id: id);
+}, retry: (_, _) => null);
 
 /// The state of a trip in a word that a driver understands.
 class TripState extends StatelessWidget {

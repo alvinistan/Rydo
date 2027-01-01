@@ -109,7 +109,7 @@ class _ScanTicketState extends ConsumerState<ScanTicketScreen> {
                       ),
                       if (good)
                         for (final person in aboard)
-                          Text('${texts.seatOne(person.seat)}: ${person.fullName}', style: const TextStyle(color: Colors.white, fontSize: 18))
+                          Text('${texts.seatOne(person.seat)}: ${person.fullName ?? person.booking}', style: const TextStyle(color: Colors.white, fontSize: 18))
                       else
                         Text(rideErrorText(texts, _refused!), style: const TextStyle(color: Colors.white, fontSize: 18)),
                     ],

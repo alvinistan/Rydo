@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 import { test } from "./accessible";
 import { buy, publishTrip } from "./car-trip";
-import { loginAsAdmin, loginWithSms, query } from "./people";
+import { loginAsAdmin, loginWithSms, query, release } from "./people";
 import { close } from "./ready-car";
 import { expectToFitAPhone } from "./registration";
 import { shot } from "./trip-on-sale";
@@ -22,6 +22,7 @@ test("a passenger and a car owner rate each other after the trip", async ({ page
 
   // The day of the trip
   query(`ALTER TABLE cs_trips DISABLE TRIGGER USER; UPDATE cs_trips SET departs_at = now() - interval '1 hour', arrives_at = now() + interval '6 hours' WHERE id = '${trip}'; ALTER TABLE cs_trips ENABLE TRIGGER USER`);
+  release(trip, "cs_trip_id");
   await owner.goto(SITE + ride);
   await owner.getByRole("button", { name: "Start this trip" }).click();
   await owner.getByRole("button", { name: "Yes" }).click();
