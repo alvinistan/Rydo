@@ -79,7 +79,9 @@ final class HelpDto {
 
     /** @param reports how many reports there are about this person, with this one */
     @Schema(name = "HelpAbout")
-    record About(@NotNull String name, String phone, @NotNull Integer reports) {}
+    record About(
+            @NotNull String name, String phone, @NotNull Integer reports,
+            @Schema(description = "Where the team can suspend this person. Only for somebody who shares a car") UUID carOwnerId) {}
 
     @Schema(name = "HelpCase", description = "A ticket as the team sees it")
     record Case(

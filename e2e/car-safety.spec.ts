@@ -55,6 +55,8 @@ test("a passenger of a shared car raises an emergency, and reports and blocks th
   await admin.getByRole("link", { name: /LKR 500 more at the end/ }).first().click();
   await expect(admin.getByText("Reports about this person")).toBeVisible();
   await expectToFitAPhone(admin, ADMIN, [new URL(admin.url()).pathname]);
+  await admin.getByRole("link", { name: "Look at the car owner or suspend" }).click();
+  await expect(admin.getByRole("radio", { name: "Suspend" })).toBeVisible();
 
   await passenger.goto(`${SITE}${booking}/safety`);
   await expectToFitAPhone(passenger, SITE, [`${booking}/safety`, `${booking}/report`]);

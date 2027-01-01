@@ -183,6 +183,11 @@ function About({ about }: { about: NonNullable<HelpCase["about"]> }) {
           <a href={`tel:${about.phone}`}>{`${t("caseCallAbout")}, ${about.phone}`}</a>
         </Button>
       )}
+      {about.carOwnerId && (
+        <Link to={`/car-owners/${about.carOwnerId}`} className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
+          {t("caseSuspend")}
+        </Link>
+      )}
     </Panel>
   );
 }

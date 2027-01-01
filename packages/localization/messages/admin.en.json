@@ -600,6 +600,7 @@
   "caseCallOwner": "Call the owner",
   "caseAbout": "Report about",
   "caseCallAbout": "Call this person",
+  "caseSuspend": "Look at the car owner or suspend",
   "caseReports": "Reports about this person",
   "caseCarPlace": "Show where the car is",
   "caseCarPlaceNone": "The car has not sent a place.",

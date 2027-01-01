@@ -6597,6 +6597,11 @@ export interface components {
             trip: components["schemas"]["TripEarning"];
         };
         HelpAbout: {
+            /**
+             * Format: uuid
+             * @description Where the team can suspend this person. Only for somebody who shares a car
+             */
+            carOwnerId?: string;
             name: string;
             phone?: string;
             /** Format: int32 */

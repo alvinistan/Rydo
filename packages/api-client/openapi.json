@@ -4434,6 +4434,11 @@
       },
       "HelpAbout" : {
         "properties" : {
+          "carOwnerId" : {
+            "description" : "Where the team can suspend this person. Only for somebody who shares a car",
+            "format" : "uuid",
+            "type" : "string"
+          },
           "name" : {
             "type" : "string"
           },

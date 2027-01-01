@@ -67,6 +67,12 @@ public class CarSafety {
 
     // ---- for help and emergencies
 
+    /** The registration of somebody who shares a car. */
+    @Transactional(readOnly = true)
+    public Optional<UUID> carOwner(UUID userId) {
+        return jdbc.sql("SELECT p.owner_id FROM cs_owner_profiles p JOIN owners o ON o.id = p.owner_id WHERE o.user_id = ?").param(userId).query(UUID.class).optional();
+    }
+
     /** Only the two people of a booking that was paid, also after it was cancelled. */
     @Transactional(readOnly = true)
     public Party party(UUID bookingId) {

@@ -251,7 +251,8 @@ public class Help {
         var person = accounts.find(row.aboutUserId()).orElseThrow();
         return new HelpDto.About(
                 cars.names(List.of(person.id())).getOrDefault(person.id(), ""), person.phone(),
-                jdbc.sql("SELECT count(*) FROM support_tickets WHERE about_user_id = ?").param(row.aboutUserId()).query(Integer.class).single());
+                jdbc.sql("SELECT count(*) FROM support_tickets WHERE about_user_id = ?").param(row.aboutUserId()).query(Integer.class).single(),
+                cars.carOwner(row.aboutUserId()).orElse(null));
     }
 
     private HelpDto.Trip vanTrip(UUID id) {

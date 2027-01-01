@@ -152,7 +152,7 @@ Live positions reach passengers over the shared WebSocket.
 | 5 Negotiation and prices | Offers, answers, history | Passenger and owner | **Done**, website and Android app |
 | 6 Payment and payouts | Real payments, refunds, earnings, statements | All | Cancelling, refunds, commission, earnings and payouts are **done** in test mode. Real payments need a payment company |
 | 7 Maps and tracking | Live position, family link, SOS | Passenger and owner | Starting, checking tickets, finishing, live position, family link and emergency button are **done**, website and Android app |
-| 8 Dashboards | Earnings, reviews, history | Passenger and owner | Earnings, reviews and the owner page are **done**, website and Android app. An owner dashboard on one page is open |
+| 8 Dashboards | Earnings, reviews, history | Passenger and owner | Earnings, reviews, the owner page and the owner dashboard are **done**, website and Android app |
 | 9 Admin | Everything in section 12 of the requirements | Admin | Grows with each phase, completed here |
 | 10 Testing, security, deployment | Load, security, all scenarios | All | With main phases 16 and 17 |
 
@@ -258,4 +258,4 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 - A traveller can name one emergency contact. This person gets an SMS with the car and the phone number of the traveller. If a passenger pressed the button, it also has a link to follow the car, which is made for this if there is none. SMS is pending until a provider is set up.
 - After a paid booking the passenger can report the owner, and the owner the passenger. Only the team sees who reported somebody. It also sees how many reports there are about that person.
 - People who blocked each other do not find, book or negotiate trips together. It works in both directions and nobody is told. Paid seats stay booked, and a block can be taken back.
-- Not built yet: suspending somebody from the page of a report.
+- From the report about a car owner, the team opens the page where the owner can be suspended.
