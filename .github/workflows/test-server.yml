@@ -1,5 +1,5 @@
 # Installs the newest main on the private test server. Started by hand, and only after the server was created on AWS with
-# infrastructure/test-server/aws.yaml. Its outputs are the variables TEST_SERVER_… of this repository. No secret is needed.
+# infrastructure/test-server/aws.sh. It shows the value of the variable TEST_SERVER of this repository. No secret is needed.
 name: Install on the test server
 
 on:
@@ -13,7 +13,7 @@ concurrency: test-server
 jobs:
   install:
     name: Build and install
-    if: github.ref == 'refs/heads/main' && vars.TEST_SERVER_ID != ''
+    if: github.ref == 'refs/heads/main' && vars.TEST_SERVER != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -21,10 +21,10 @@ jobs:
       # For the short access to AWS.
       id-token: write
     env:
-      AWS_REGION: ${{ vars.TEST_SERVER_REGION }}
-      BUCKET: ${{ vars.TEST_SERVER_BUCKET }}
-      DOMAIN: ${{ vars.TEST_SERVER_DOMAIN }}
-      SERVER: ${{ vars.TEST_SERVER_ID }}
+      AWS_REGION: ${{ fromJSON(vars.TEST_SERVER).region }}
+      BUCKET: ${{ fromJSON(vars.TEST_SERVER).bucket }}
+      DOMAIN: ${{ fromJSON(vars.TEST_SERVER).domain }}
+      SERVER: ${{ fromJSON(vars.TEST_SERVER).server }}
     steps:
       - uses: actions/checkout@v7
       - run: corepack enable
@@ -44,7 +44,7 @@ jobs:
         run: ./infrastructure/test-server/build.sh /tmp/release "https://app.$DOMAIN"
       - name: Get short access to AWS
         env:
-          ROLE: ${{ vars.TEST_SERVER_ROLE }}
+          ROLE: ${{ fromJSON(vars.TEST_SERVER).role }}
         run: |
           token=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
           echo "::add-mask::$token"

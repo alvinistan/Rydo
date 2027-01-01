@@ -4,10 +4,13 @@
 #   marketplace-test add-phone +94771234567  lets a number log in
 #   marketplace-test remove-phone +9477...   stops new logins of a number
 #   marketplace-test add-key kani            makes a key for one phone and shows it as a picture for the WireGuard app
+#   marketplace-test allow-key kani <public key>   the same for a key that was made elsewhere
+#   marketplace-test add-ssh-key "ssh-ed25519 AAAA... kani"   lets this key log in as ubuntu, inside the private connection
 #   marketplace-test remove-key kani         the phone with this key gets in no more
 #   marketplace-test keys                    who has a key, and when it was last used
 #   marketplace-test admin                   the first login of the admin
 #   marketplace-test admin-done              forgets that password after the first login
+#   marketplace-test watch                   says what is wrong on the server
 #   marketplace-test backup                  saves database and papers now, and keeps the newest 7
 set -euo pipefail
 
@@ -27,6 +30,12 @@ save_phones() { # from the standard input
   echo "Saved. The server starts again and needs about a minute."
 }
 use_door() { wg syncconf wg0 <(wg-quick strip wg0); }
+free_address() { # for a new key with this name
+  name "$1"
+  if grep -qx "# key $1" "$door"; then echo "$1 already has a key. Remove it first." >&2; exit 1; fi
+  for last in $(seq 2 254); do grep -q "^AllowedIPs = 10.8.0.$last/32$" "$door" || break; done
+}
+server_key() { sed -n 's/^PrivateKey = //p' "$door" | head -1 | wg pubkey; }
 without_key() { awk -v name="$1" '/^# key /{skip = ($3 == name)} !skip' "$door"; }
 
 case "${1:-}" in
@@ -34,11 +43,9 @@ case "${1:-}" in
   add-phone) phone "${2:-}"; { phones; echo "$2"; } | save_phones ;;
   remove-phone) phone "${2:-}"; phones | { grep -vxF -- "$2" || true; } | save_phones ;;
   add-key)
-    name "${2:-}"
-    if grep -qx "# key $2" "$door"; then echo "$2 already has a key. Remove it first." >&2; exit 1; fi
+    free_address "${2:-}"
     # shellcheck source=/dev/null
     . "$settings/server"
-    for last in $(seq 2 254); do grep -q "^AllowedIPs = 10.8.0.$last/32$" "$door" || break; done
     key=$(wg genkey)
     shared=$(wg genpsk)
     cp "$door" "$door.new"
@@ -53,13 +60,51 @@ PrivateKey = $key
 Address = 10.8.0.$last/32
 
 [Peer]
-PublicKey = $(sed -n 's/^PrivateKey = //p' "$door" | head -1 | wg pubkey)
+PublicKey = $(server_key)
 PresharedKey = $shared
 Endpoint = door.$DOMAIN:51820
 AllowedIPs = 10.8.0.1/32
 PHONE
     echo "Scan this in the WireGuard app on the phone of $2. It is shown only once and is not saved."
     echo "Then open https://start.$DOMAIN on that phone."
+    ;;
+  allow-key)
+    [[ "${3:-}" =~ ^[A-Za-z0-9+/]{43}=$ ]] || { echo "This is not a public key of WireGuard" >&2; exit 1; }
+    free_address "${2:-}"
+    cp "$door" "$door.new"
+    chmod 600 "$door.new"
+    printf '# key %s\n[Peer]\nPublicKey = %s\nAllowedIPs = 10.8.0.%s/32\n' "$2" "$3" "$last" >> "$door.new"
+    mv "$door.new" "$door"
+    use_door
+    echo "ADDRESS=10.8.0.$last SERVER_KEY=$(server_key)"
+    ;;
+  add-ssh-key)
+    [[ "${2:-}" =~ ^(ssh-ed25519|ecdsa-sha2-nistp256|ssh-rsa)\ [A-Za-z0-9+/=]+(\ [A-Za-z0-9@._-]+)?$ ]] || { echo "Write the public key in quotes, such as \"ssh-ed25519 AAAA... kani\"" >&2; exit 1; }
+    install -d -m 700 -o ubuntu -g ubuntu /home/ubuntu/.ssh
+    grep -qxF -- "$2" /home/ubuntu/.ssh/authorized_keys 2> /dev/null || echo "$2" >> /home/ubuntu/.ssh/authorized_keys
+    chown ubuntu:ubuntu /home/ubuntu/.ssh/authorized_keys
+    chmod 600 /home/ubuntu/.ssh/authorized_keys
+    echo "Saved. With WireGuard switched on: ssh ubuntu@10.8.0.1"
+    ;;
+  watch)
+    problems=()
+    curl -sf -m 10 http://127.0.0.1:8080/actuator/health/readiness > /dev/null || problems+=("The program does not answer")
+    for service in nginx postgresql redis-server wg-quick@wg0; do systemctl is-active -q "$service" || problems+=("$service is not running"); done
+    used=$(df --output=pcent / | tail -1 | tr -dc 0-9)
+    [ "$used" -lt 85 ] || problems+=("The disk is $used% full")
+    left=$(awk '/^MemAvailable:/ {print int($2 / 1024)}' /proc/meminfo)
+    [ "$left" -ge 100 ] || problems+=("Only $left MB of memory are left")
+    saved=/var/lib/marketplace/backups
+    # A new server has no backup on its first day.
+    if [ -n "$(find "$saved" -maxdepth 0 -mmin +2160)" ] && [ -z "$(find "$saved" -mindepth 1 -maxdepth 1 -name '20*Z' -mmin -2160)" ]; then
+      problems+=("No backup since yesterday")
+    fi
+    if [ "${#problems[@]}" = 0 ]; then echo "Everything is well. Disk $used% full, $left MB of memory left."; else printf '%s\n' "${problems[@]}"; fi
+    if [ "${2:-}" = report ]; then
+      token=$(curl -sf -m 5 -X PUT -H "X-aws-ec2-metadata-token-ttl-seconds: 60" http://169.254.169.254/latest/api/token)
+      region=$(curl -sf -m 5 -H "X-aws-ec2-metadata-token: $token" http://169.254.169.254/latest/meta-data/placement/region)
+      /snap/bin/aws cloudwatch put-metric-data --region "$region" --namespace MarketplaceTest --metric-name Problems --value "${#problems[@]}"
+    fi
     ;;
   remove-key)
     name "${2:-}"

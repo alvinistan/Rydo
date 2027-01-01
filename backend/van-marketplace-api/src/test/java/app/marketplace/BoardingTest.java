@@ -13,6 +13,8 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataAccessException;
@@ -93,6 +95,21 @@ class BoardingTest extends TravelSteps {
         as(driverOf(trip), delete("/api/v1/driver/trips/" + trip + "/boarding/" + number)).andExpect(jsonPath("$.code").value("TRIP_NOT_STARTED"));
         board(number).andExpect(jsonPath("$.code").value("TRIP_NOT_STARTED"));
         assertThat(aboard()).isEqualTo(1);
+    }
+
+    /** The letters after "TK-" are random, so they can begin with TK as well. */
+    @Test
+    void aNumberThatBeginsWithTkTwice() throws Exception {
+        var number = "TK-TK" + UUID.randomUUID().toString().substring(0, 6).toUpperCase(Locale.ROOT);
+        var old = jdbc.sql("SELECT id FROM tickets WHERE booking_id = ?::uuid ORDER BY seat_no LIMIT 1").param(id).query(UUID.class).single();
+        jdbc.sql("UPDATE tickets SET status = 'CANCELLED' WHERE id = ?").param(old).update();
+        jdbc.sql("INSERT INTO tickets (reference, booking_id, passenger_id, seat_no, token_hash) SELECT ?, booking_id, passenger_id, seat_no, ? FROM tickets WHERE id = ?")
+                .params(number, number, old).update();
+        start();
+        as(driverOf(trip), scan(number.substring(3), "NUMBER")).andExpect(jsonPath("$.result").value("BOARDED")).andExpect(jsonPath("$.seat.ticket").value(number));
+        for (var typed : List.of(number, number.replace("-", ""), number.toLowerCase(Locale.ROOT))) {
+            as(driverOf(trip), scan(typed, "NUMBER")).andExpect(jsonPath("$.result").value("ALREADY_BOARDED"));
+        }
     }
 
     /** Whoever paid and does not come gets nothing back, and the company earns the seat. */
