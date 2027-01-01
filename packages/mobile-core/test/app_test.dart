@@ -13,6 +13,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import 'accessible.dart';
+
 /// Answers like the real backend, or fails like a phone without a connection.
 class FakeBackend implements HttpClientAdapter {
   bool up = true;
@@ -108,14 +110,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('takes the brand from the backend and shows that it is connected', (tester) async {
+  testScreen('takes the brand from the backend and shows that it is connected', (tester) async {
     await open(tester);
     expect(find.text('Driver'), findsOneWidget);
     expect(find.bySemanticsLabel('Test Brand'), findsOneWidget);
     expect(find.text('Connected'), findsOneWidget);
   });
 
-  testWidgets('says so when the backend is away, and recovers on retry', (tester) async {
+  testScreen('says so when the backend is away, and recovers on retry', (tester) async {
     backend.up = false;
     await open(tester);
     expect(find.textContaining('Cannot reach the service'), findsOneWidget);
@@ -126,7 +128,7 @@ void main() {
     expect(find.text('Driver'), findsOneWidget);
   });
 
-  testWidgets('changes and remembers the language', (tester) async {
+  testScreen('changes and remembers the language', (tester) async {
     await open(tester);
     for (final (name, code, connected) in [('தமிழ்', 'ta', 'இணைக்கப்பட்டுள்ளது'), ('සිංහල', 'si', 'සම්බන්ධයි')]) {
       await tester.tap(find.byTooltip(lookupTexts(Locale(preferences.getString('language') ?? 'en')).language));
@@ -138,7 +140,7 @@ void main() {
     }
   });
 
-  testWidgets('shows a page for unknown addresses', (tester) async {
+  testScreen('shows a page for unknown addresses', (tester) async {
     await open(tester, location: '/nowhere');
     expect(find.text('Page not found'), findsOneWidget);
     await tester.tap(find.text('Go to the home page'));
@@ -158,7 +160,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('logs in with a code, keeps only the refresh token, and signs out', (tester) async {
+  testScreen('logs in with a code, keeps only the refresh token, and signs out', (tester) async {
     await open(tester);
     await logIn(tester, '123456');
     await tester.pumpAndSettle();
@@ -177,7 +179,7 @@ void main() {
     expect(backend.sent.last.$2, {'refreshToken': 'refresh-1'});
   });
 
-  testWidgets('explains a wrong number and a wrong code', (tester) async {
+  testScreen('explains a wrong number and a wrong code', (tester) async {
     await open(tester, location: '/login');
     await tester.enterText(find.byType(TextField), '0112345678');
     await tester.tap(find.text('Send code'));
@@ -196,7 +198,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('takes up the session of the last visit', (tester) async {
+  testScreen('takes up the session of the last visit', (tester) async {
     store.token = 'refresh-1';
     await open(tester);
     await tester.tap(find.text('My account'));
@@ -205,7 +207,7 @@ void main() {
     expect(store.token, 'refresh-2');
   });
 
-  testWidgets('asks for a new login when the session has ended, but not when the phone is offline', (tester) async {
+  testScreen('asks for a new login when the session has ended, but not when the phone is offline', (tester) async {
     store.token = 'old';
     await open(tester);
     backend.up = false;
@@ -221,7 +223,7 @@ void main() {
     expect(find.text('Sign in or register'), findsOneWidget);
   });
 
-  testWidgets('the login fits in every language', (tester) async {
+  testScreen('the login fits in every language', (tester) async {
     for (final code in ['ta', 'si']) {
       await preferences.setString('language', code);
       await open(tester, location: '/login');

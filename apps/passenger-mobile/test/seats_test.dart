@@ -18,6 +18,8 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
+import '../../../packages/mobile-core/test/accessible.dart';
+
 typedef Json = Map<String, Object?>;
 
 const colombo = {'id': 'p1', 'nameEn': 'Colombo', 'nameTa': 'கொழும்பு', 'nameSi': 'කොළඹ'};
@@ -450,7 +452,7 @@ void main() {
     expect(Search.read(const {'people': '99'}).people, Search.mostPeople);
   });
 
-  testWidgets('notifications are counted, listed and seen, and open their booking', (tester) async {
+  testScreen('notifications are counted, listed and seen, and open their booking', (tester) async {
     backend.moved();
     final newest = backend.alert('MOVED', link: 'BOOKING', linkId: 'b1', ago: const Duration(minutes: 5));
     backend.alerts.addAll([
@@ -484,7 +486,7 @@ void main() {
     expect(opens(NotificationLink.vehicle), isNull);
   });
 
-  testWidgets('a passenger finds a van, chooses seats, logs in, pays and gets tickets', (tester) async {
+  testScreen('a passenger finds a van, chooses seats, logs in, pays and gets tickets', (tester) async {
     await open(tester, loggedIn: false);
     await tap(tester, button('Find seats'));
     expect(find.text('Choose two different places.'), findsOneWidget);
@@ -551,7 +553,7 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('seats can be given up, and the time can run out', (tester) async {
+  testScreen('seats can be given up, and the time can run out', (tester) async {
     await open(tester, location: '/trips/t1/people?people=1&seats=3&on=s1&off=s2');
     await tap(tester, button('Continue to payment'));
     await tap(tester, find.text('Give up these seats'));
@@ -566,7 +568,7 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('a passenger hires a full van at its fixed price', (tester) async {
+  testScreen('a passenger hires a full van at its fixed price', (tester) async {
     await open(tester);
     await tap(tester, find.text('Full Van Hire'));
     for (final (field, place) in [('From', 'Colombo'), ('To', 'Jaffna')]) {
@@ -597,7 +599,7 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('a passenger asks owners for a price, accepts one and can stop asking', (tester) async {
+  testScreen('a passenger asks owners for a price, accepts one and can stop asking', (tester) async {
     await open(tester, location: '/hire?people=8');
     await tap(tester, button('Send to owners'));
     expect(find.text('Choose two different places.'), findsOneWidget);
@@ -634,7 +636,7 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('an extra charge is paid only after the passenger approves it', (tester) async {
+  testScreen('an extra charge is paid only after the passenger approves it', (tester) async {
     backend.hired();
     await open(tester, location: '/my-trips');
     await tap(tester, find.text('See and answer'));
@@ -657,7 +659,7 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('a moved passenger accepts, takes another trip, or refuses', (tester) async {
+  testScreen('a moved passenger accepts, takes another trip, or refuses', (tester) async {
     backend.moved();
     await open(tester, location: '/my-trips');
     await tap(tester, button('See the change and answer'));
@@ -691,7 +693,7 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('a passenger cancels a paid booking and follows the refund', (tester) async {
+  testScreen('a passenger cancels a paid booking and follows the refund', (tester) async {
     backend.moved();
     backend.booking!
       ..remove('move')
@@ -713,7 +715,7 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('a passenger books with cash to the driver, and cancels without a refund', (tester) async {
+  testScreen('a passenger books with cash to the driver, and cancels without a refund', (tester) async {
     backend.cashPossible = true;
     await open(tester, location: '/trips/t1/people?people=1&seats=3&on=s1&off=s2');
     await tap(tester, button('Continue to payment'));
@@ -737,7 +739,7 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('a passenger follows the van live and sends the link to family', (tester) async {
+  testScreen('a passenger follows the van live and sends the link to family', (tester) async {
     backend.hired();
     sockets.clear();
     await open(tester, location: '/bookings/b1');
@@ -777,7 +779,7 @@ void main() {
     for (final locale in Texts.supportedLocales) {
       await open(tester, location: '/bookings/b1/track', language: locale.languageCode);
       expect(find.byType(RouteMap), findsOneWidget);
-      expect(tester.takeException(), isNull, reason: locale.languageCode);
+      await checkScreen(tester, locale.languageCode);
     }
 
     sockets.last.server.add(jsonEncode({'state': 'ENDED'}));
@@ -789,20 +791,20 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('a van that was hired cannot be booked by the seat', (tester) async {
+  testScreen('a van that was hired cannot be booked by the seat', (tester) async {
     backend.seatsSold = false;
     await open(tester, location: '/trips/t1');
     expect(find.textContaining('This trip cannot be booked any more.'), findsOneWidget);
     await close(tester);
   });
 
-  testWidgets('own bookings are hidden without a login', (tester) async {
+  testScreen('own bookings are hidden without a login', (tester) async {
     await open(tester, location: '/my-trips', loggedIn: false);
     expect(find.byType(FilledButton), findsOneWidget);
     await close(tester);
   });
 
-  testWidgets('an emergency shows the numbers first, and a call also alerts the team', (tester) async {
+  testScreen('an emergency shows the numbers first, and a call also alerts the team', (tester) async {
     called.clear();
     backend.hired();
     await open(tester, location: '/my-trips');
@@ -818,7 +820,7 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('the call does not wait for a team that cannot be reached', (tester) async {
+  testScreen('the call does not wait for a team that cannot be reached', (tester) async {
     called.clear();
     backend.helpDown = true;
     await open(tester, location: '/help');
@@ -836,7 +838,7 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('the numbers are there without logging in', (tester) async {
+  testScreen('the numbers are there without logging in', (tester) async {
     called.clear();
     await open(tester, location: '/help', loggedIn: false);
     await tap(tester, find.text('Emergency'));
@@ -846,7 +848,7 @@ void main() {
     expect(find.text('Sign in or register'), findsOneWidget);
   });
 
-  testWidgets('a passenger reads what others say about a company', (tester) async {
+  testScreen('a passenger reads what others say about a company', (tester) async {
     const query = 'from=p1&to=p2&people=2';
     await open(tester, location: '/trips?$query', loggedIn: false);
     expect(find.text('Nila Travels, 4.8 (62)'), findsOneWidget);
@@ -859,7 +861,7 @@ void main() {
     expect(find.text('Clean van'), findsOneWidget);
   });
 
-  testWidgets('a passenger rates a finished trip once', (tester) async {
+  testScreen('a passenger rates a finished trip once', (tester) async {
     backend.hired();
     await open(tester, location: '/my-trips');
     expect(find.text('Rate this trip'), findsNothing);
@@ -882,7 +884,7 @@ void main() {
     expect(find.text('Rate this trip'), findsNothing);
   });
 
-  testWidgets('a passenger asks for help about a trip and reads the answer', (tester) async {
+  testScreen('a passenger asks for help about a trip and reads the answer', (tester) async {
     backend.hired();
     await open(tester, location: '/help?booking=b1');
     await tap(tester, find.text('Something I left in the van'));
@@ -906,7 +908,7 @@ void main() {
     expect(find.byType(TextField), findsNothing);
   });
 
-  testWidgets('every screen fits a small phone in every language', (tester) async {
+  testScreen('every screen fits a small phone in every language', (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -923,7 +925,7 @@ void main() {
       expect(find.text(texts.payTitle), findsOneWidget);
       for (final path in ['/', '/trips?$query', '/trips/t1?$query', '/trips/t1/seats?$query', '/trips/t1/stops?$query', '/my-trips', '/alerts', '/bookings/b1', '/bookings/b1/tickets']) {
         await open(tester, language: language, location: path);
-        expect(tester.takeException(), isNull, reason: '$language $path');
+        await checkScreen(tester, '$language $path');
       }
       backend.booking = backend._wholeVan(5, 65000);
       backend._answer(RequestOptions(method: 'POST', path: '/private-hires/requests', data: {
@@ -932,56 +934,56 @@ void main() {
       backend.answer();
       for (final path in ['/full-van?$query', '/full-van/t1?$query', '/full-van/t1/book?$query', '/hire?$query', '/hire/r1', '/hire/r1/accept/q1', '/my-trips', '/bookings/b1/pay', '/bookings/b1', '/bookings/b1/tickets']) {
         await open(tester, language: language, location: path);
-        expect(tester.takeException(), isNull, reason: '$language $path');
+        await checkScreen(tester, '$language $path');
       }
       backend.hired();
       for (final path in ['/my-trips', '/bookings/b1', '/bookings/b1/extras/c1']) {
         await open(tester, language: language, location: path);
-        expect(tester.takeException(), isNull, reason: '$language $path');
+        await checkScreen(tester, '$language $path');
       }
       backend.booking!['status'] = 'COMPLETED';
       backend.finished = true;
       for (final path in ['/my-trips', '/trips/t1/reviews', '/bookings/b1/rate']) {
         await open(tester, language: language, location: path);
-        expect(tester.takeException(), isNull, reason: '$language $path');
+        await checkScreen(tester, '$language $path');
       }
       await tap(tester, find.byTooltip(texts.vanRateStar5));
       await tap(tester, button(texts.vanRateSend));
       expect(find.text(texts.vanRateThanks), findsOneWidget);
-      expect(tester.takeException(), isNull, reason: '$language rated');
+      await checkScreen(tester, '$language rated');
       backend.hired();
       backend.ticket('EMERGENCY', booking: 'b1');
       backend.ticket('DRIVER_OR_VAN', text: 'A long story about the driver and the van that does not fit into one line');
       for (final path in ['/help?booking=b1', '/help/new?topic=BOOKING&booking=b1', '/help/h1']) {
         await open(tester, language: language, location: path);
-        expect(tester.takeException(), isNull, reason: '$language $path');
+        await checkScreen(tester, '$language $path');
       }
       await open(tester, language: language, location: '/help');
       await tap(tester, find.text(texts.helpEmergency).first);
-      expect(tester.takeException(), isNull, reason: '$language emergency');
+      await checkScreen(tester, '$language emergency');
       backend.moved();
       for (final path in ['/my-trips', '/bookings/b1/move', '/bookings/b1/move/other', '/bookings/b1/move/refuse']) {
         await open(tester, language: language, location: path);
-        expect(tester.takeException(), isNull, reason: '$language $path');
+        await checkScreen(tester, '$language $path');
       }
       backend.booking!['cancellation'] = {'refund': 4800, 'fee': 4800, 'freeUntil': DateTime.now().toUtc().toIso8601String()};
       await open(tester, language: language, location: '/bookings/b1/cancel');
-      expect(tester.takeException(), isNull, reason: '$language cancel');
+      await checkScreen(tester, '$language cancel');
       backend.payCash();
       for (final path in ['/bookings/b1', '/bookings/b1/cancel', '/bookings/b1/move', '/bookings/b1/move/other', '/bookings/b1/move/refuse']) {
         await open(tester, language: language, location: path);
-        expect(tester.takeException(), isNull, reason: '$language cash $path');
+        await checkScreen(tester, '$language cash $path');
       }
       backend.booking = {...backend._wholeVan(5, 65000), 'cashPossible': true};
       await open(tester, language: language, location: '/bookings/b1/pay');
       await tap(tester, find.text(texts.cashDriver));
       expect(find.text(texts.cashBookVan), findsOneWidget);
-      expect(tester.takeException(), isNull, reason: '$language cash choice');
+      await checkScreen(tester, '$language cash choice');
       backend.moved();
       backend.giveBack(4800, 'MOVE_REFUSED');
       backend._answered('REFUSED')['status'] = 'CANCELLED';
       await open(tester, language: language, location: '/bookings/b1');
-      expect(tester.takeException(), isNull, reason: '$language refused');
+      await checkScreen(tester, '$language refused');
       await open(tester, language: language, location: '/trips?$query');
       await tap(tester, find.text(texts.findFilters));
       expect(find.text(texts.findShow('2')), findsOneWidget);

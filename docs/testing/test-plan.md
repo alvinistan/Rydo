@@ -12,6 +12,7 @@ Updated in Phase 16.
 | Texts | Node test runner | `packages/localization/scripts` | Message files |
 | Mobile | Flutter test | `packages/mobile-core/test`, `apps/*-mobile/test` | Simulated API |
 | Accessibility | axe, Playwright | `e2e/accessible.ts` | Every page where a browser test takes a picture or ends: WCAG 2.2 AA as far as a program can check it, and no sideways scrolling on a phone of 360 pixels |
+| Accessibility of the apps | Flutter's accessibility rules | `packages/mobile-core/test/accessible.dart` | Every screen where an app test ends or that the language tests open: contrast, 48 by 48 to tap, names for screen readers |
 | Load | `load/run.ts` | `load` | Real backend with 30,000 trips |
 | Restore | `test-restore.sh` | `infrastructure/scripts` | The database that the browser tests filled |
 | Known security problems | OSV-Scanner, `pnpm audit` | GitHub's checks | All libraries |

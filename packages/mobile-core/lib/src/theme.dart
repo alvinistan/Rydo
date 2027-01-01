@@ -6,6 +6,7 @@ abstract final class AppColors {
   static const blue = Color(0xFF2563EB);
   static const green = Color(0xFF16A36A);
   static const orange = Color(0xFFF59E0B);
+  static const blueText = Color(0xFF1D4ED8);
   static const greenText = Color(0xFF0B6B45);
   static const orangeText = Color(0xFF92500A);
   static const danger = Color(0xFFB42318);

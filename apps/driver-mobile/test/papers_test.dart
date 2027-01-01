@@ -15,6 +15,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import '../../../packages/mobile-core/test/accessible.dart';
+
 /// Keeps one driver, like the real backend does.
 class FakeBackend implements HttpClientAdapter {
   bool invited = true;
@@ -297,13 +299,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('tells a driver without a company what to do', (tester) async {
+  testScreen('tells a driver without a company what to do', (tester) async {
     backend.invited = false;
     await open(tester);
     expect(find.text('No company has added this number yet'), findsOneWidget);
   });
 
-  testWidgets('joins the company, sends the papers and asks for the check', (tester) async {
+  testScreen('joins the company, sends the papers and asks for the check', (tester) async {
     await open(tester);
     expect(find.text('Test Travels added you'), findsOneWidget);
     await tap(tester, find.text('Join'));
@@ -337,7 +339,7 @@ void main() {
     await tester.scrollUntilVisible(find.text('Being checked'), -200, scrollable: find.byType(Scrollable).first);
   });
 
-  testWidgets('shows money only to a driver who owns the company', (tester) async {
+  testScreen('shows money only to a driver who owns the company', (tester) async {
     await open(tester);
     expect(find.text('Earnings and payouts'), findsNothing);
 
@@ -356,12 +358,12 @@ void main() {
     for (final locale in Texts.supportedLocales) {
       for (final path in ['/', '/earnings', '/earnings/p1']) {
         await open(tester, location: path, language: locale.languageCode);
-        expect(tester.takeException(), isNull, reason: '$path ${locale.languageCode}');
+        await checkScreen(tester, '$path ${locale.languageCode}');
       }
     }
   });
 
-  testWidgets('shows what must be corrected, in every language on a small phone', (tester) async {
+  testScreen('shows what must be corrected, in every language on a small phone', (tester) async {
     backend.driver.addAll({
       'joined': true, 'licenceNumber': 'B0000000', 'verificationStatus': 'MORE_INFO', 'message': 'The photo is dark.',
       'leave': [{'id': 'l1', 'from': '2027-01-04', 'to': '2027-01-06'}],
@@ -376,7 +378,7 @@ void main() {
     }
   });
 
-  testWidgets('accepts, starts and finishes a trip', (tester) async {
+  testScreen('accepts, starts and finishes a trip', (tester) async {
     backend
       ..driver.addAll({'joined': true, 'verificationStatus': 'VERIFIED'})
       ..addTrip(startsIn: const Duration(minutes: -30));
@@ -412,7 +414,7 @@ void main() {
     expect(find.text('Finish this trip'), findsNothing);
   });
 
-  testWidgets('shares the location only during the trip', (tester) async {
+  testScreen('shares the location only during the trip', (tester) async {
     backend
       ..driver.addAll({'joined': true, 'verificationStatus': 'VERIFIED'})
       ..addTrip(startsIn: const Duration(minutes: -30));
@@ -454,7 +456,7 @@ void main() {
     expect(find.text('Sharing your location'), findsNothing);
   });
 
-  testWidgets('a trip also runs without the location, and goes on after the app was closed', (tester) async {
+  testScreen('a trip also runs without the location, and goes on after the app was closed', (tester) async {
     backend
       ..driver.addAll({'joined': true, 'verificationStatus': 'VERIFIED'})
       ..addTrip(startsIn: const Duration(minutes: -30));
@@ -464,7 +466,7 @@ void main() {
       ..grants = false;
     for (final locale in Texts.supportedLocales) {
       await open(tester, location: '/trips/t1/gps', language: locale.languageCode);
-      expect(tester.takeException(), isNull, reason: locale.languageCode);
+      await checkScreen(tester, locale.languageCode);
     }
     await open(tester, location: '/trips/t1');
     await tap(tester, find.text('Start this trip'));
@@ -486,7 +488,7 @@ void main() {
     expect(backend.places, isEmpty);
   });
 
-  testWidgets('checks tickets at the door and says who did not come', (tester) async {
+  testScreen('checks tickets at the door and says who did not come', (tester) async {
     backend
       ..driver.addAll({'joined': true, 'verificationStatus': 'VERIFIED'})
       ..addTrip(startsIn: const Duration(minutes: -30));
@@ -544,20 +546,20 @@ void main() {
       for (final path in ['passengers', 'scan', 'missed']) {
         backend.boarded.clear();
         await open(tester, location: '/trips/t1/$path', language: locale.languageCode);
-        expect(tester.takeException(), isNull, reason: '$path ${locale.languageCode}');
+        await checkScreen(tester, '$path ${locale.languageCode}');
       }
       await open(tester, location: '/trips/t1/scan', language: locale.languageCode);
       for (final code in ['TK-AAAAAAA2', 'TK-AAAAAAA2', 'nonsense']) {
         see(code);
         await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull, reason: '$code ${locale.languageCode}');
+        await checkScreen(tester, '$code ${locale.languageCode}');
         await tester.tap(find.byType(FilledButton));
         await tester.pumpAndSettle();
       }
     }
   });
 
-  testWidgets('takes cash from a passenger once, even when the answer is lost', (tester) async {
+  testScreen('takes cash from a passenger once, even when the answer is lost', (tester) async {
     backend
       ..driver.addAll({'joined': true, 'verificationStatus': 'VERIFIED'})
       ..addTrip(startsIn: const Duration(minutes: -30));
@@ -591,12 +593,12 @@ void main() {
     for (final locale in Texts.supportedLocales) {
       for (final path in ['/trips/t1', '/trips/t1/cash', '/trips/t1/cash/BK-TEST1']) {
         await open(tester, location: path, language: locale.languageCode);
-        expect(tester.takeException(), isNull, reason: '$path ${locale.languageCode}');
+        await checkScreen(tester, '$path ${locale.languageCode}');
       }
     }
   });
 
-  testWidgets('the driver of a hired van asks for an extra charge', (tester) async {
+  testScreen('the driver of a hired van asks for an extra charge', (tester) async {
     backend
       ..driver.addAll({'joined': true, 'verificationStatus': 'VERIFIED'})
       ..addTrip(startsIn: Duration.zero);
@@ -620,11 +622,11 @@ void main() {
     expect(find.text('LKR 1,500'), findsOneWidget);
     for (final locale in Texts.supportedLocales) {
       await open(tester, location: '/trips/t1/extra-charge', language: locale.languageCode);
-      expect(tester.takeException(), isNull, reason: locale.languageCode);
+      await checkScreen(tester, locale.languageCode);
     }
   });
 
-  testWidgets('a driver reports a problem on the trip and calls for help', (tester) async {
+  testScreen('a driver reports a problem on the trip and calls for help', (tester) async {
     backend
       ..driver.addAll({'joined': true, 'verificationStatus': 'VERIFIED'})
       ..addTrip(startsIn: Duration.zero);
@@ -645,7 +647,7 @@ void main() {
     expect((backend.tickets.last['topic'], backend.tickets.last['tripId']), ('EMERGENCY', 't1'));
   });
 
-  testWidgets('says from when a trip can start, in every language on a small phone', (tester) async {
+  testScreen('says from when a trip can start, in every language on a small phone', (tester) async {
     backend
       ..driver.addAll({'joined': true, 'verificationStatus': 'VERIFIED'})
       ..addTrip(startsIn: const Duration(hours: 5));
@@ -661,7 +663,7 @@ void main() {
       backend._ticket({'topic': 'LATE', 'tripId': 't1'});
       for (final path in ['/trips/t1/help', '/trips/t1/help/LATE', '/help/h1']) {
         await open(tester, location: path, language: locale.languageCode);
-        expect(tester.takeException(), isNull, reason: '$path ${locale.languageCode}');
+        await checkScreen(tester, '$path ${locale.languageCode}');
       }
     }
   });
