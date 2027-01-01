@@ -386,6 +386,7 @@ class _VanState extends ConsumerState<_Van> with Saving {
     final van = widget.van;
     final me = widget.own.me;
     final main = van.drivers.where((driver) => driver.current && driver.role == 'PRIMARY').firstOrNull;
+    final plan = vanPlan(van.seats);
     final photosMissing = SaveVehiclePhotoView.values.length - van.photos.length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -408,6 +409,15 @@ class _VanState extends ConsumerState<_Van> with Saving {
                   if (van.open) OutlinedButton(onPressed: () => setState(() => _editing = true), child: Text(texts.ownEdit)),
                 ],
         ),
+        if (!_editing)
+          Panel(
+            title: texts.ownLayout,
+            children: [
+              Text(templateName(texts, van.seatTemplate).$1, style: const TextStyle(fontWeight: FontWeight.w600)),
+              SeatPlan(seats: plan),
+              Text(seatSum(texts, plan), textAlign: TextAlign.center),
+            ],
+          ),
         Panel(
           title: texts.ownWhoDrives,
           children: [

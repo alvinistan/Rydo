@@ -749,5 +749,18 @@
   "todayRefundsTotal": "{amount} in total",
   "todayReports": "Waiting reports and questions",
   "todayRoad": "Trips on the road",
-  "todayRoadNone": "No shared car is on the road."
+  "todayRoadNone": "No shared car is on the road.",
+  "adminTrips": "Van trips and seats",
+  "adminTripsHelp": "The seats that companies offer on each trip. You can look at them, but only the company changes them, so that no booking loses its seat.",
+  "adminTripsFind": "Company, van or reference",
+  "adminTripsNone": "No trips on this day.",
+  "adminTripSeats": "Seats of the trip",
+  "adminSeatChanges": "Seat changes by the company",
+  "adminSeatChangesNone": "The company has not changed the seats of this trip.",
+  "adminSeatChange": "Unavailable before: {before}. After: {after}.",
+  "adminSeatChangeFirst": "Unavailable from the start: {after}.",
+  "adminSeatChangeLive": "While on sale",
+  "adminLayouts": "Earlier seat layouts",
+  "adminLayoutVersion": "Version {version}",
+  "adminSeatsCommission": "Commission counts only paid and confirmed bookings, never empty or unavailable seats."
 }

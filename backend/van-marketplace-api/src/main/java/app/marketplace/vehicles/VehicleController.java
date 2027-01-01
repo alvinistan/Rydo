@@ -7,10 +7,13 @@ import app.marketplace.vehicles.VehicleDto.Input;
 import app.marketplace.vehicles.VehicleDto.LayoutInput;
 import app.marketplace.vehicles.VehicleDto.PhotoView;
 import app.marketplace.vehicles.VehicleDto.StatusInput;
+import app.marketplace.vehicles.VehicleDto.TemplateView;
 import app.marketplace.vehicles.VehicleDto.View;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -57,6 +60,12 @@ class VehicleController {
         return vehicles.add(input);
     }
 
+    @GetMapping("/seat-templates")
+    @Operation(operationId = "listSeatTemplates", summary = "Seat layouts to start from, for this number of passenger seats")
+    List<TemplateView> templates(@RequestParam @Min(1) @Max(60) int seats) {
+        return Vehicles.templates(seats);
+    }
+
     @GetMapping("/{id}")
     @Operation(operationId = "getVehicle", summary = "One vehicle of my company")
     View get(@PathVariable UUID id) {
@@ -83,7 +92,7 @@ class VehicleController {
     }
 
     @PutMapping("/{id}/seat-layout")
-    @Operation(operationId = "saveSeatLayout", summary = "Where the seats are, which are for ladies and which are not sold")
+    @Operation(operationId = "saveSeatLayout", summary = "The usual layout: where the seats are, which are for ladies and which are not for sale. Trips that are on sale keep their seats")
     View layout(@PathVariable UUID id, @Valid @RequestBody LayoutInput input) {
         return vehicles.changeLayout(id, input.seats());
     }

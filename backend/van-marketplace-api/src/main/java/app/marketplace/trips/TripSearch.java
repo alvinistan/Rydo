@@ -14,8 +14,6 @@ import app.marketplace.trips.TripDto.Mode;
 import app.marketplace.trips.TripDto.Offer;
 import app.marketplace.trips.TripDto.OfferDetail;
 import app.marketplace.trips.TripDto.Product;
-import app.marketplace.trips.TripDto.SeatState;
-import app.marketplace.trips.TripDto.SeatView;
 import app.marketplace.trips.TripDto.StopView;
 import app.marketplace.trips.TripRepository.Trip;
 import app.marketplace.vehicles.TripVehicles;
@@ -49,12 +47,13 @@ class TripSearch {
     private final Drivers drivers;
     private final TripVehicles vehicles;
     private final Seats seats;
+    private final TripSeatPlans plans;
     private final Pricing pricing;
     private final ZoneId zone;
 
     TripSearch(
-            JdbcClient jdbc, TripRepository trips, Places places, Owners owners, CompanyRatings ratings, Drivers drivers, TripVehicles vehicles, Seats seats, Pricing pricing,
-            MarketplaceProperties properties) {
+            JdbcClient jdbc, TripRepository trips, Places places, Owners owners, CompanyRatings ratings, Drivers drivers, TripVehicles vehicles, Seats seats,
+            TripSeatPlans plans, Pricing pricing, MarketplaceProperties properties) {
         this.jdbc = jdbc;
         this.trips = trips;
         this.places = places;
@@ -63,6 +62,7 @@ class TripSearch {
         this.drivers = drivers;
         this.vehicles = vehicles;
         this.seats = seats;
+        this.plans = plans;
         this.pricing = pricing;
         this.zone = properties.timeZone();
     }
@@ -99,15 +99,7 @@ class TripSearch {
             throw notOnSale();
         }
         var offer = offers(List.of(new Match(id, stops.getFirst().id(), stops.getLast().id()))).stream().findFirst().orElseThrow(TripSearch::notOnSale);
-        return new OfferDetail(offer, stops, trip.description(), seatMap(trip));
-    }
-
-    private List<SeatView> seatMap(Trip trip) {
-        var places = vehicles.seats(trip.layoutId()).stream().collect(Collectors.toMap(TripVehicles.Seat::label, seat -> seat));
-        return seats.ofTrip(trip.id()).stream().map(seat -> {
-            var place = places.get(seat.label());
-            return new SeatView(seat.seatNo(), seat.label(), place.row(), place.column(), seat.ladies(), SeatState.valueOf(seat.state()));
-        }).toList();
+        return new OfferDetail(offer, stops, trip.description(), plans.map(trip));
     }
 
     private List<Offer> offers(List<Match> matches) {

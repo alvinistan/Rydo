@@ -130,7 +130,7 @@ class FakeBackend implements HttpClientAdapter {
         car = {
           'id': 'c1', 'companyId': 'o1', 'categoryId': 'k1', 'title': 'Toyota Prius', 'variant': '', 'canTravel': false, 'renewal': false,
           'declaredSeats': input['passengerSeats'], 'documents': <Object?>[], 'drivers': <Object?>[], 'seats': <Object?>[], 'photos': <Object?>[],
-          'missingDocuments': ['REGISTRATION', 'INSURANCE', 'REVENUE_LICENCE'], 'operatingStatus': 'ACTIVE', 'verificationStatus': 'DRAFT', ...input,
+          'missingDocuments': ['REGISTRATION', 'INSURANCE', 'REVENUE_LICENCE'], 'operatingStatus': 'ACTIVE', 'verificationStatus': 'DRAFT', 'seatTemplate': 'CUSTOM', ...input,
         };
         return (201, car);
       case ('PUT', '/vehicles/c1'):

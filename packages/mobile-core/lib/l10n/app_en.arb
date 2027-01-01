@@ -238,7 +238,7 @@
   "seatYours": "Yours",
   "seatBooked": "Booked",
   "seatHeld": "On hold",
-  "seatNotSold": "Not for sale",
+  "seatNotSold": "Unavailable",
   "seatWomen": "Ladies",
   "seatOne": "Seat {label}",
   "@seatOne": {
@@ -1375,7 +1375,6 @@
   "ownLayoutDone": "Finish moving",
   "seatNormal": "Normal",
   "seatLadies": "Ladies",
-  "seatClosed": "Closed",
   "seatDriver": "Driver",
   "seatEmpty": "Empty place, row {row}, place {column}",
   "@seatEmpty": {
@@ -2061,6 +2060,47 @@
   "bookingsAway": "Moved to another company",
   "bookingsCash": "Cash",
   "bookingsMore": "Show older bookings",
+  "layoutChoose": "Choose the seat layout",
+  "layoutStandard": "Standard van",
+  "layoutStandardHelp": "All passenger seats can be booked",
+  "layoutBus": "Bus-style van",
+  "layoutBusHelp": "The last row is unavailable",
+  "layoutNone": "No seats, full van only",
+  "layoutNoneHelp": "Only the front seat. Passengers hire the whole van",
+  "layoutCustom": "Own layout",
+  "layoutCustomHelp": "Save first, then place the seats and choose which are available",
+  "layoutCounts": "{open} available, {closed} unavailable",
+  "@layoutCounts": {
+    "placeholders": {
+      "open": {
+        "type": "String"
+      },
+      "closed": {
+        "type": "String"
+      }
+    }
+  },
+  "layoutStartFrom": "Start from",
+  "openSeatsTitle": "Seats available on this trip",
+  "openSeatsHelp": "Tap a seat to make it unavailable on this trip, or available again. The layout of the van stays the same.",
+  "openSeatsBookedStay": "Booked seats stay as they are.",
+  "openSeatsAsVan": "As in the van",
+  "openSeatsOwn": "Chosen for this trip",
+  "openSeatsSave": "Save the seats",
+  "openSeatsChoice": "Seat choice",
+  "openSeatsPlan": "Seat plan",
+  "seatsAvailable": "Available seats",
+  "seatsUnavailable": "Unavailable seats",
+  "seatsBooked": "Booked seats",
+  "seatsHeld": "Being paid for now",
+  "seatsLeft": "Remaining seats",
+  "seatsNobody": "none",
+  "errorSeatInUse": "Somebody has booked or is booking one of these seats. It stays as it is.",
+  "errorSeatsChanged": "The seats of the van have changed. Choose the seats of this trip again.",
+  "errorSeatsFixed": "The seats of this trip cannot be changed any more.",
+  "errorNoSeatsOpen": "At least one seat must stay available.",
+  "errorNoSeats": "This van has no seats to sell one by one. Choose Full Van Hire only.",
+  "layoutCustomApp": "Choose this, save, and place the seats on the company website",
   "shareCar": "Share your car",
   "shareTitle": "Going that way anyway? Share your car.",
   "shareNeeds": "What you need",

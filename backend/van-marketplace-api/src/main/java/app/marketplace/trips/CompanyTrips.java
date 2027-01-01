@@ -8,6 +8,7 @@ import app.marketplace.owners.Owners;
 import app.marketplace.pricing.Pricing;
 import app.marketplace.trips.TripDto.DriverView;
 import app.marketplace.trips.TripDto.Product;
+import app.marketplace.trips.TripDto.SeatsView;
 import app.marketplace.trips.TripDto.Status;
 import app.marketplace.trips.TripDto.TripInput;
 import app.marketplace.trips.TripDto.VanChoice;
@@ -19,6 +20,7 @@ import app.marketplace.trips.TripWriter.Actor;
 import app.marketplace.vehicles.TripVehicles;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.context.ApplicationEventPublisher;
@@ -41,11 +43,12 @@ class CompanyTrips {
     private final Places places;
     private final Seats seats;
     private final Pricing pricing;
+    private final TripSeatPlans plans;
     private final ApplicationEventPublisher events;
 
     CompanyTrips(
             JdbcClient jdbc, TripRepository trips, TripWriter writer, Owners owners, Drivers drivers, TripVehicles vehicles, Places places, Seats seats,
-            Pricing pricing, ApplicationEventPublisher events) {
+            Pricing pricing, TripSeatPlans plans, ApplicationEventPublisher events) {
         this.jdbc = jdbc;
         this.trips = trips;
         this.writer = writer;
@@ -55,6 +58,7 @@ class CompanyTrips {
         this.places = places;
         this.seats = seats;
         this.pricing = pricing;
+        this.plans = plans;
         this.events = events;
     }
 
@@ -123,6 +127,17 @@ class CompanyTrips {
         return get(id);
     }
 
+    /** Which seats are for sale on this trip. The layout of the van stays as it is, and so do seats with a passenger. */
+    SeatsView changeSeats(UUID id, Set<String> closed) {
+        writer.changeSeats(own(owners.currentForChange().id(), id), closed, Actor.current());
+        return seats(id);
+    }
+
+    @Transactional(readOnly = true)
+    SeatsView seats(UUID id) {
+        return plans.view(own(owners.current().id(), trips.find(id).orElseThrow(CompanyTrips::notFound)));
+    }
+
     View replaceDriver(UUID id, UUID driverId, String reason) {
         var trip = own(owners.currentForChange().id(), id);
         if (trip.status() != Status.PUBLISHED) {
@@ -188,8 +203,9 @@ class CompanyTrips {
                     t.id(), t.reference(), t.product(), t.status(), names.get(t.originId()).name(), names.get(t.destinationId()).name(), t.departsAt(),
                     t.arrivesAt(), stops.getOrDefault(t.id(), List.of()), new VehicleView(van.id(), van.registrationNumber(), van.title()),
                     driver == null ? null : new DriverView(driver.id(), driver.fullName(), driver.phone(), !assignment.status().equals("ASSIGNED")),
-                    t.mode(), t.lockedMode(), t.seatPrice(), t.wholeVehiclePrice(), t.acceptsTransfers(), t.description(), t.passengerSeats(),
-                    count == null ? 0 : count.booked(), count == null ? 0 : count.held(), percent.get(t.product()),
+                    t.mode(), t.lockedMode(), t.seatPrice(), t.wholeVehiclePrice(), t.acceptsTransfers(), t.description(),
+                    count == null ? t.openSeats() : count.total(), count == null ? 0 : count.booked(), count == null ? 0 : count.held(), t.passengerSeats(),
+                    t.closedSeats(), t.ownSeats(), percent.get(t.product()),
                     TripRuns.startsFrom(t), t.startedAt(), t.completedAt());
         }).toList();
     }

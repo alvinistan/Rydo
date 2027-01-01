@@ -491,7 +491,7 @@ class TextsSi extends Texts {
   String get seatHeld => 'රඳවා ඇත';
 
   @override
-  String get seatNotSold => 'විකිණීමට නැත';
+  String get seatNotSold => 'නොමැත';
 
   @override
   String get seatWomen => 'කාන්තා';
@@ -2453,9 +2453,6 @@ class TextsSi extends Texts {
   String get seatLadies => 'කාන්තා';
 
   @override
-  String get seatClosed => 'වසා ඇත';
-
-  @override
   String get seatDriver => 'රියදුරු';
 
   @override
@@ -3599,6 +3596,109 @@ class TextsSi extends Texts {
 
   @override
   String get bookingsMore => 'පැරණි වෙන්කිරීම් පෙන්වන්න';
+
+  @override
+  String get layoutChoose => 'ආසන සැලැස්ම තෝරන්න';
+
+  @override
+  String get layoutStandard => 'සාමාන්‍ය වෑන් රථය';
+
+  @override
+  String get layoutStandardHelp => 'සියලු මගී ආසන වෙන් කළ හැක';
+
+  @override
+  String get layoutBus => 'බස් ආකාරයේ වෑන් රථය';
+
+  @override
+  String get layoutBusHelp => 'අවසාන පේළිය ලබා ගත නොහැක';
+
+  @override
+  String get layoutNone => 'ආසන නැත, සම්පූර්ණ වෑන් රථය පමණි';
+
+  @override
+  String get layoutNoneHelp =>
+      'ඉදිරි ආසනය පමණි. මගීන් සම්පූර්ණ වෑන් රථය කුලියට ගනී';
+
+  @override
+  String get layoutCustom => 'තමන්ගේ සැලැස්ම';
+
+  @override
+  String get layoutCustomHelp =>
+      'මුලින් සුරකින්න, පසුව ආසන තබා ලබා ගත හැකි ඒවා තෝරන්න';
+
+  @override
+  String layoutCounts(String open, String closed) {
+    return 'ලබා ගත හැකි $open, ලබා ගත නොහැකි $closed';
+  }
+
+  @override
+  String get layoutStartFrom => 'මෙයින් අරඹන්න';
+
+  @override
+  String get openSeatsTitle => 'මෙම ගමනේ ලබා ගත හැකි ආසන';
+
+  @override
+  String get openSeatsHelp =>
+      'මෙම ගමනේ ආසනයක් ලබා ගත නොහැකි කිරීමට හෝ නැවත ලබා දීමට එය තට්ටු කරන්න. වෑන් රථයේ සැලැස්ම වෙනස් නොවේ.';
+
+  @override
+  String get openSeatsBookedStay => 'වෙන් කළ ආසන වෙනස් නොවේ.';
+
+  @override
+  String get openSeatsAsVan => 'වෑන් රථයේ ඇති පරිදි';
+
+  @override
+  String get openSeatsOwn => 'මෙම ගමනට තෝරා ඇත';
+
+  @override
+  String get openSeatsSave => 'ආසන සුරකින්න';
+
+  @override
+  String get openSeatsChoice => 'ආසන තේරීම';
+
+  @override
+  String get openSeatsPlan => 'ආසන සැලසුම';
+
+  @override
+  String get seatsAvailable => 'ලබා ගත හැකි ආසන';
+
+  @override
+  String get seatsUnavailable => 'ලබා ගත නොහැකි ආසන';
+
+  @override
+  String get seatsBooked => 'වෙන් කළ ආසන';
+
+  @override
+  String get seatsHeld => 'දැන් ගෙවමින් පවතී';
+
+  @override
+  String get seatsLeft => 'ඉතිරි ආසන';
+
+  @override
+  String get seatsNobody => 'කිසිවක් නැත';
+
+  @override
+  String get errorSeatInUse =>
+      'මෙම ආසනවලින් එකක් යමෙකු වෙන් කර ඇත, නැතහොත් වෙන් කරමින් සිටී. එය වෙනස් නොවේ.';
+
+  @override
+  String get errorSeatsChanged =>
+      'වෑන් රථයේ ආසන වෙනස් වී ඇත. මෙම ගමනේ ආසන නැවත තෝරන්න.';
+
+  @override
+  String get errorSeatsFixed => 'මෙම ගමනේ ආසන තවදුරටත් වෙනස් කළ නොහැක.';
+
+  @override
+  String get errorNoSeatsOpen =>
+      'අවම වශයෙන් එක් ආසනයක්වත් ලබා ගත හැකි විය යුතුය.';
+
+  @override
+  String get errorNoSeats =>
+      'මෙම වෑන් රථයේ වෙන වෙනම විකිණීමට ආසන නැත. සම්පූර්ණ වෑන් කුලියට පමණි යන්න තෝරන්න.';
+
+  @override
+  String get layoutCustomApp =>
+      'මෙය තෝරා සුරකින්න. පසුව සමාගම් වෙබ් අඩවියේ ආසන තබන්න';
 
   @override
   String get shareCar => 'ඔබේ කාරය බෙදාගන්න';

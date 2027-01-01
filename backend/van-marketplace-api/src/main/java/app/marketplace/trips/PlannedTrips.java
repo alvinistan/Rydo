@@ -28,6 +28,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -52,7 +53,7 @@ public class PlannedTrips {
 
     /** What stops a day from being sold. */
     @Schema(name = "ServiceDayProblem")
-    public enum Problem { VAN_NOT_APPROVED, VAN_PAPERS_END, VAN_BUSY, NO_DRIVER }
+    public enum Problem { VAN_NOT_APPROVED, VAN_PAPERS_END, VAN_BUSY, NO_DRIVER, NO_SEATS }
 
     /**
      * @param asPlanned false when the trip still follows an earlier plan, for example because somebody has booked
@@ -97,7 +98,7 @@ public class PlannedTrips {
 
     /** Refuses a plan that no day could follow. */
     public void check(Plan plan) {
-        writer.check(plan.ownerId(), input(plan, LocalDate.now(zone).plusDays(2)));
+        writer.check(plan.ownerId(), input(plan, LocalDate.now(zone).plusDays(2), null));
     }
 
     /**
@@ -135,13 +136,13 @@ public class PlannedTrips {
         var driver = possible(plan, date);
         UUID id;
         if (trip == null) {
-            id = writer.create(owner.id(), Product.SCHEDULED, new ServiceDay(plan.serviceId(), date), input(plan, date), actor);
+            id = writer.create(owner.id(), Product.SCHEDULED, new ServiceDay(plan.serviceId(), date), input(plan, date, null), actor);
         } else {
             id = trip.id();
             if (trip.status() == Status.WITHDRAWN) {
                 writer.move(trip, Status.DRAFT, "PLAN_CHANGED", "Daily service changed", actor);
             }
-            writer.change(trip, input(plan, date), actor);
+            writer.change(trip, input(plan, date, writer.keepsOwnSeats(trip, plan.vehicleId()) ? Set.copyOf(trip.closedSeats()) : null), actor);
         }
         writer.sell(owner, trips.findForChange(id).orElseThrow(), driver, actor);
         changes.add(new Change(id, driver, true, plan.vehicleId(), departs));
@@ -166,7 +167,7 @@ public class PlannedTrips {
             if (trip != null && trip.status() != Status.WITHDRAWN) {
                 var count = counts.get(trip.id());
                 return Stream.of(new Day(
-                        date, trip.id(), trip.status().name(), trip.passengerSeats(), count == null ? 0 : count.booked(),
+                        date, trip.id(), trip.status().name(), count == null ? trip.openSeats() : count.total(), count == null ? 0 : count.booked(),
                         running.contains(date) && follows(trip, plan), null));
             }
             if (!running.contains(date) || !departure(plan, date).isAfter(Instant.now())) {
@@ -209,6 +210,7 @@ public class PlannedTrips {
                 case NOT_APPROVED -> Problem.VAN_NOT_APPROVED;
                 case PAPERS_END -> Problem.VAN_PAPERS_END;
                 case BUSY -> Problem.VAN_BUSY;
+                case NO_SEATS -> Problem.NO_SEATS;
             });
         }
         return van.drivers().stream().filter(driver -> driver.role() != null && driver.problem() == null).findFirst()
@@ -216,7 +218,7 @@ public class PlannedTrips {
     }
 
     private boolean follows(Trip trip, Plan plan) {
-        var in = input(plan, trip.serviceDate());
+        var in = input(plan, trip.serviceDate(), null);
         var stops = trips.stops(List.of(trip.id())).getOrDefault(trip.id(), List.of()).stream()
                 .map(stop -> new StopInput(stop.place().id(), stop.kind(), stop.at())).toList();
         return trip.vehicleId().equals(in.vehicleId()) && trip.departsAt().equals(in.departsAt()) && trip.arrivesAt().equals(in.arrivesAt())
@@ -224,13 +226,13 @@ public class PlannedTrips {
                 && trip.acceptsTransfers() == in.acceptsTransfers() && stops.equals(TripWriter.stops(in));
     }
 
-    private TripInput input(Plan plan, LocalDate date) {
+    private TripInput input(Plan plan, LocalDate date, Set<String> closedSeats) {
         var departs = departure(plan, date);
         return new TripInput(
                 plan.fromId(), plan.toId(), departs, departs.plus(Duration.ofMinutes(plan.minutes())),
                 plan.stops().stream().map(stop -> new StopInput(
                         stop.placeId(), stop.pickup() ? StopKind.PICKUP : StopKind.DROPOFF, departs.plus(Duration.ofMinutes(stop.minutes())))).toList(),
-                plan.vehicleId(), Mode.SEAT_ONLY, plan.seatPrice(), null, plan.acceptsTransfers(), null);
+                plan.vehicleId(), Mode.SEAT_ONLY, plan.seatPrice(), null, plan.acceptsTransfers(), null, closedSeats);
     }
 
     private Instant departure(Plan plan, LocalDate date) {

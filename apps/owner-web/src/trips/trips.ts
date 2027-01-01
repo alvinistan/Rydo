@@ -1,7 +1,7 @@
 import type { PillTone } from "@marketplace/design-system";
 import type { MessageKey } from "@marketplace/localization";
 import { amount, clockTime, momentAt, nextTime } from "@marketplace/shared-types";
-import type { DriverChoice, Place, Trip, TripInput, VanChoice } from "@marketplace/web-core";
+import type { DriverChoice, Place, PlanSeat, Trip, TripInput, VanChoice } from "@marketplace/web-core";
 
 export const groups = ["coming", "road", "finished", "cancelled"] as const;
 export type Group = (typeof groups)[number];
@@ -36,7 +36,7 @@ export function kindOf(trip: Trip): { text: MessageKey; tone: PillTone } {
 export const isHired = (trip: Trip) =>
   (trip.lockedMode ?? trip.mode) === "PRIVATE_ONLY" && trip.seatsBooked > 0 && (trip.status === "PUBLISHED" || trip.status === "IN_PROGRESS" || trip.status === "COMPLETED");
 
-export const vanProblems = { NOT_APPROVED: "tripVanNotApproved", PAPERS_END: "tripVanPapers", BUSY: "tripBusy" } as const satisfies Record<NonNullable<VanChoice["problem"]>, MessageKey>;
+export const vanProblems = { NOT_APPROVED: "tripVanNotApproved", PAPERS_END: "tripVanPapers", BUSY: "tripBusy", NO_SEATS: "errorNoSeats" } as const satisfies Record<NonNullable<VanChoice["problem"]>, MessageKey>;
 export const driverProblems = {
   NOT_APPROVED: "tripDriverNotApproved",
   LICENCE_ENDS: "tripDriverLicence",
@@ -72,6 +72,12 @@ export const tripErrors = {
   CASH_TOO_MUCH: "errorCashMuch",
   CASH_SETTLED: "errorCashSettled",
   TRIP_NOT_STARTED: "cashLater",
+  SEAT_IN_USE: "errorSeatInUse",
+  SEATS_CHANGED: "errorSeatsChanged",
+  SEATS_WRONG: "errorSeatsChanged",
+  SEATS_FIXED: "errorSeatsFixed",
+  NO_SEATS_OPEN: "errorNoSeatsOpen",
+  NO_SEATS: "errorNoSeats",
 } as const satisfies Record<string, MessageKey>;
 
 // ---- the form
@@ -99,6 +105,8 @@ export interface TripForm {
   description: string;
   vehicleId: string;
   driverId: string;
+  /** Numbers of the seats that are not for sale on this trip. Undefined: as in the van. */
+  closed: string[] | undefined;
 }
 
 export const emptyForm: TripForm = {
@@ -115,6 +123,7 @@ export const emptyForm: TripForm = {
   description: "",
   vehicleId: "",
   driverId: "",
+  closed: undefined,
 };
 
 export function formOf(trip: Trip, day: string, timeZone: string): TripForm {
@@ -135,8 +144,22 @@ export function formOf(trip: Trip, day: string, timeZone: string): TripForm {
     description: trip.description ?? "",
     vehicleId: trip.vehicle.id,
     driverId: "",
+    closed: trip.ownSeats ? trip.closedSeats : undefined,
   };
 }
+
+/** The van as this trip sells it. Seats that the van does not have any more are left out. */
+export function planOf(form: TripForm, van: VanChoice): PlanSeat[] {
+  return van.layout.map(({ label, row, column, ladies, closed }) => ({
+    label,
+    row,
+    column,
+    ladies,
+    state: (form.closed?.includes(label) ?? closed) ? "BLOCKED" : "AVAILABLE",
+  }));
+}
+
+export const closedIn = (plan: PlanSeat[]) => plan.filter((seat) => seat.state === "BLOCKED").map((seat) => seat.label);
 
 /** Departure and arrival. An arrival before the departure on the clock is on the next day. */
 export function timesOf(form: TripForm, minutes: number | undefined, timeZone: string): { departs: Date; arrives: Date } | undefined {

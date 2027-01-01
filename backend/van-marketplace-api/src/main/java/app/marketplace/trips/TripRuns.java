@@ -177,7 +177,7 @@ class TripRuns {
             return new DriverTrip(
                     t.id(), t.reference(), t.status(), companies.get(t.ownerId()), new VehicleView(van.id(), van.registrationNumber(), van.title()),
                     names.get(t.originId()).name(), names.get(t.destinationId()).name(), t.departsAt(), t.arrivesAt(), stops.getOrDefault(t.id(), List.of()),
-                    t.passengerSeats(), count == null ? 0 : count.booked(), assignment != null && !assignment.status().equals("ASSIGNED"), startsFrom(t),
+                    count == null ? t.openSeats() : count.total(), count == null ? 0 : count.booked(), assignment != null && !assignment.status().equals("ASSIGNED"), startsFrom(t),
                     t.startedAt(), t.completedAt());
         }).toList();
     }

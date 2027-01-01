@@ -987,7 +987,7 @@ abstract class Texts {
   /// No description provided for @seatNotSold.
   ///
   /// In en, this message translates to:
-  /// **'Not for sale'**
+  /// **'Unavailable'**
   String get seatNotSold;
 
   /// No description provided for @seatWomen.
@@ -4488,12 +4488,6 @@ abstract class Texts {
   /// **'Ladies'**
   String get seatLadies;
 
-  /// No description provided for @seatClosed.
-  ///
-  /// In en, this message translates to:
-  /// **'Closed'**
-  String get seatClosed;
-
   /// No description provided for @seatDriver.
   ///
   /// In en, this message translates to:
@@ -6539,6 +6533,192 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Show older bookings'**
   String get bookingsMore;
+
+  /// No description provided for @layoutChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the seat layout'**
+  String get layoutChoose;
+
+  /// No description provided for @layoutStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard van'**
+  String get layoutStandard;
+
+  /// No description provided for @layoutStandardHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'All passenger seats can be booked'**
+  String get layoutStandardHelp;
+
+  /// No description provided for @layoutBus.
+  ///
+  /// In en, this message translates to:
+  /// **'Bus-style van'**
+  String get layoutBus;
+
+  /// No description provided for @layoutBusHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The last row is unavailable'**
+  String get layoutBusHelp;
+
+  /// No description provided for @layoutNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No seats, full van only'**
+  String get layoutNone;
+
+  /// No description provided for @layoutNoneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the front seat. Passengers hire the whole van'**
+  String get layoutNoneHelp;
+
+  /// No description provided for @layoutCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Own layout'**
+  String get layoutCustom;
+
+  /// No description provided for @layoutCustomHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Save first, then place the seats and choose which are available'**
+  String get layoutCustomHelp;
+
+  /// No description provided for @layoutCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{open} available, {closed} unavailable'**
+  String layoutCounts(String open, String closed);
+
+  /// No description provided for @layoutStartFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from'**
+  String get layoutStartFrom;
+
+  /// No description provided for @openSeatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats available on this trip'**
+  String get openSeatsTitle;
+
+  /// No description provided for @openSeatsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a seat to make it unavailable on this trip, or available again. The layout of the van stays the same.'**
+  String get openSeatsHelp;
+
+  /// No description provided for @openSeatsBookedStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked seats stay as they are.'**
+  String get openSeatsBookedStay;
+
+  /// No description provided for @openSeatsAsVan.
+  ///
+  /// In en, this message translates to:
+  /// **'As in the van'**
+  String get openSeatsAsVan;
+
+  /// No description provided for @openSeatsOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen for this trip'**
+  String get openSeatsOwn;
+
+  /// No description provided for @openSeatsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the seats'**
+  String get openSeatsSave;
+
+  /// No description provided for @openSeatsChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat choice'**
+  String get openSeatsChoice;
+
+  /// No description provided for @openSeatsPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat plan'**
+  String get openSeatsPlan;
+
+  /// No description provided for @seatsAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available seats'**
+  String get seatsAvailable;
+
+  /// No description provided for @seatsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable seats'**
+  String get seatsUnavailable;
+
+  /// No description provided for @seatsBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked seats'**
+  String get seatsBooked;
+
+  /// No description provided for @seatsHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Being paid for now'**
+  String get seatsHeld;
+
+  /// No description provided for @seatsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining seats'**
+  String get seatsLeft;
+
+  /// No description provided for @seatsNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get seatsNobody;
+
+  /// No description provided for @errorSeatInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Somebody has booked or is booking one of these seats. It stays as it is.'**
+  String get errorSeatInUse;
+
+  /// No description provided for @errorSeatsChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The seats of the van have changed. Choose the seats of this trip again.'**
+  String get errorSeatsChanged;
+
+  /// No description provided for @errorSeatsFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'The seats of this trip cannot be changed any more.'**
+  String get errorSeatsFixed;
+
+  /// No description provided for @errorNoSeatsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one seat must stay available.'**
+  String get errorNoSeatsOpen;
+
+  /// No description provided for @errorNoSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'This van has no seats to sell one by one. Choose Full Van Hire only.'**
+  String get errorNoSeats;
+
+  /// No description provided for @layoutCustomApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose this, save, and place the seats on the company website'**
+  String get layoutCustomApp;
 
   /// No description provided for @shareCar.
   ///

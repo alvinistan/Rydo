@@ -1,7 +1,7 @@
-import type { Trip } from "@marketplace/web-core";
+import type { Trip, VanChoice } from "@marketplace/web-core";
 import { expect, it } from "vitest";
 import { amount } from "@marketplace/shared-types";
-import { earnings, emptyForm, formOf, groupOf, inputOf, kindOf, timesOf } from "./trips";
+import { closedIn, earnings, emptyForm, formOf, groupOf, inputOf, kindOf, planOf, timesOf } from "./trips";
 
 const COLOMBO = "Asia/Colombo";
 const from = { id: "c", nameEn: "Colombo" };
@@ -74,4 +74,12 @@ it("keeps a trip with passengers open until somebody has finished it", () => {
   expect(groupOf({ ...trip, status: "COMPLETED" }, later)).toBe("finished");
   expect(kindOf({ ...trip, arrivesAt: "2020-01-01T00:00:00Z" }).text).toBe("tripNotFinished");
   expect(kindOf({ ...trip, status: "IN_PROGRESS" }).text).toBe("tripOnRoad");
+});
+
+it("follows the seats of the van until the company chooses others for the trip", () => {
+  const seat = (label: string, closed: boolean) => ({ label, row: 1, column: Number(label), ladies: false, closed });
+  const van = { layout: [seat("1", false), seat("2", false), seat("3", true)] } as unknown as VanChoice;
+  expect(closedIn(planOf(form, van))).toEqual(["3"]);
+  expect(closedIn(planOf({ ...form, closed: ["1"] }, van))).toEqual(["1"]);
+  expect(closedIn(planOf({ ...form, closed: [] }, van))).toEqual([]);
 });

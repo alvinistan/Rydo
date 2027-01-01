@@ -18,6 +18,7 @@ import 'models/save_vehicle_photo_view.dart'
     as models
     show SaveVehiclePhotoView;
 import 'models/seat_layout_input.dart' as models show SeatLayoutInput;
+import 'models/seat_template_view.dart' as models show SeatTemplateView;
 import 'models/vehicle_driver_input.dart' as models show VehicleDriverInput;
 import 'models/vehicle_input.dart' as models show VehicleInput;
 
@@ -84,6 +85,38 @@ class VehiclesClient {
       cancelToken: cancelToken,
     );
     return models.Vehicle.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Seat layouts to start from, for this number of passenger seats
+  Future<List<models.SeatTemplateView>> listSeatTemplates({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required int seats,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/vehicles/seat-templates",
+      options: _options,
+      queryParameters: <String, Object?>{"seats": seats},
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map(
+          (item) =>
+              models.SeatTemplateView.fromJson(item as Map<String, Object?>),
+        )
+        .toList();
   }
 
   /// One vehicle of my company
@@ -461,7 +494,7 @@ class VehiclesClient {
     return models.Vehicle.fromJson(response.data as Map<String, Object?>);
   }
 
-  /// Where the seats are, which are for ladies and which are not sold
+  /// The usual layout: where the seats are, which are for ladies and which are not for sale. Trips that are on sale keep their seats
   Future<models.Vehicle> saveSeatLayout({
     Map<String, Object?> extra = const {
       "openapi.servers": [

@@ -1,5 +1,5 @@
 import { Button } from "@marketplace/design-system";
-import { api, Failure, Field, useCatalogue, useChange, type Vehicle, type VehicleInput, Waiting } from "@marketplace/web-core";
+import { api, Failure, Field, SeatPlan, type SeatTemplate, templateNames, useCatalogue, useChange, useSeatTemplates, vanPlan, type Vehicle, type VehicleInput, Waiting } from "@marketplace/web-core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -22,11 +22,14 @@ export function VehicleForm({ vehicle, onDone, onCancel }: { vehicle?: Vehicle; 
   const [plate, setPlate] = useState(vehicle?.registrationNumber ?? "");
   const [year, setYear] = useState(vehicle ? String(vehicle.manufactureYear) : "");
   const [seats, setSeats] = useState(vehicle ? String(vehicle.declaredSeats) : "");
+  const [template, setTemplate] = useState<SeatTemplate>(vehicle?.seatTemplate ?? "STANDARD");
   const [ac, setAc] = useState(vehicle?.airConditioned ?? true);
   const [bags, setBags] = useState(vehicle?.luggagePieces === undefined ? "" : String(vehicle.luggagePieces));
   const [colour, setColour] = useState(vehicle?.colour ?? "");
   const [features, setFeatures] = useState<Record<string, string>>(vehicle?.features ?? {});
   const [checked, setChecked] = useState(false);
+  const places = Number(seats);
+  const templates = useSeatTemplates(places >= 1 && places <= 60 ? places : undefined).data ?? [];
   const save = useChange(async (body: VehicleInput) => {
     const { data } = vehicle
       ? await api.PUT("/api/v1/vehicles/{id}", { params: { path: { id: vehicle.id } }, body })
@@ -63,6 +66,8 @@ export function VehicleForm({ vehicle, onDone, onCancel }: { vehicle?: Vehicle; 
       )}
     </Field>
   );
+  const shown = templates.find((one) => one.template === template);
+  const plan = shown ?? templates[0];
   const same = (list: string[]) => list.map((text) => ({ value: text, text }));
   const pickModel = (name: string, brandName = brandNow) => {
     setModel(name);
@@ -89,6 +94,8 @@ export function VehicleForm({ vehicle, onDone, onCancel }: { vehicle?: Vehicle; 
             passengerSeats: Number(seats),
             airConditioned: ac,
             features,
+            // After approval the layout is changed next to these details, within the confirmed seats.
+            ...(!fixed && { seatTemplate: template }),
             ...(bags !== "" && { luggagePieces: Number(bags) }),
             ...(colour.trim() && { colour: colour.trim() }),
             ...(vehicle?.fuelType && { fuelType: vehicle.fuelType }),
@@ -116,6 +123,30 @@ export function VehicleForm({ vehicle, onDone, onCancel }: { vehicle?: Vehicle; 
         <Field label={t("ownColour")} maxLength={30} value={colour} onChange={(e) => setColour(e.target.value)} />
       </div>
       <p className="text-sm text-muted">{t("ownSeatsHint")}</p>
+      {!fixed && plan && (
+        <div className="flex flex-wrap items-start gap-5">
+          <fieldset className="flex min-w-0 flex-[1_1_280px] flex-col gap-2">
+            <legend className="mb-2 font-semibold">{t("layoutChoose")}</legend>
+            {[...templates.map((one) => one.template), "CUSTOM" as const].map((one) => (
+              <label key={one} className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-line px-4 py-2.5 has-checked:border-blue has-checked:bg-blue/5">
+                <input type="radio" name="layout" className="size-5 shrink-0" checked={(shown?.template ?? "CUSTOM") === one} onChange={() => setTemplate(one)} />
+                <span className="flex min-w-0 flex-col">
+                  <span className="font-semibold">{t(templateNames[one][0])}</span>
+                  <span className="text-sm text-muted">{t(templateNames[one][1])}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          {shown && (
+            <div className="flex min-w-0 flex-col gap-2">
+              <SeatPlan seats={vanPlan(plan.seats)} title={t(templateNames[plan.template][0])} />
+              <p className="text-center text-muted">
+                {t("layoutCounts", { open: plan.seats.filter((seat) => seat.kind !== "CLOSED").length, closed: plan.seats.filter((seat) => seat.kind === "CLOSED").length })}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
       <label className="flex min-h-11 items-center gap-2 self-start font-semibold">
         <input type="checkbox" className="size-5" checked={ac} onChange={(e) => setAc(e.target.checked)} />
         {t("ownAc")}

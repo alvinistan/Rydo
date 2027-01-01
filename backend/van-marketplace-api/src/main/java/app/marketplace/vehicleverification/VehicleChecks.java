@@ -6,6 +6,7 @@ import app.marketplace.common.Checks.HistoryEntry;
 import app.marketplace.common.audit.AuditRecorder;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.common.security.CurrentUser;
+import app.marketplace.vehicles.VehicleDto.LayoutVersion;
 import app.marketplace.vehicles.VehicleDto.View;
 import app.marketplace.vehicles.VehicleReview;
 import app.marketplace.vehicles.VehicleSubmitted;
@@ -38,7 +39,8 @@ class VehicleChecks {
             @Schema(description = "New papers of an approved vehicle") @NotNull Boolean renewal, Instant submittedAt) {}
 
     @Schema(name = "VehicleCheck")
-    record Detail(@NotNull View vehicle, @NotNull String company, @NotNull List<HistoryEntry> history) {}
+    record Detail(@NotNull View vehicle, @NotNull String company, @NotNull List<HistoryEntry> history,
+            @Schema(description = "The seat layouts that the vehicle has had, newest first") @NotNull List<LayoutVersion> layouts) {}
 
     @Schema(name = "VehicleDecision")
     enum Decision { APPROVE, MORE_INFO, REJECT, SUSPEND, RESTORE }
@@ -86,7 +88,7 @@ class VehicleChecks {
                 FROM vehicle_verification_history h LEFT JOIN users u ON u.id = h.decided_by WHERE h.vehicle_id = ? ORDER BY h.created_at DESC
                 """).param(id).query((row, n) -> new HistoryEntry(
                         row.getString("from_status"), row.getString("to_status"), row.getString("reason"), row.getString("name"),
-                        row.getObject("created_at", OffsetDateTime.class).toInstant())).list());
+                        row.getObject("created_at", OffsetDateTime.class).toInstant())).list(), review.layouts(id));
     }
 
     Detail decide(UUID id, DecisionInput input) {

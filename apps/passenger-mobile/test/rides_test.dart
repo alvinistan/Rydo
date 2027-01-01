@@ -307,7 +307,7 @@ class FakeBackend implements HttpClientAdapter {
         return (200, [
           {
             'id': 'c1', 'companyId': 'o1', 'categoryId': 'k1', 'title': 'Toyota Prius', 'variantId': 'v1', 'variant': '', 'airConditioned': true, 'canTravel': true, 'renewal': false, 'declaredSeats': 4,
-            'registrationNumber': 'CAB-1234', 'drivers': <Object?>[], 'seats': <Object?>[], 'photos': <Object?>[], 'missingDocuments': <Object?>[],
+            'registrationNumber': 'CAB-1234', 'drivers': <Object?>[], 'seats': <Object?>[], 'seatTemplate': 'CUSTOM', 'photos': <Object?>[], 'missingDocuments': <Object?>[],
             'operatingStatus': 'ACTIVE', 'verificationStatus': 'VERIFIED', 'manufactureYear': 2016, 'passengerSeats': 4, 'features': <String, Object?>{},
             'documents': [
               {'id': 'x', 'type': 'REVENUE_LICENCE', 'status': 'EXPIRED', 'contentType': 'image/jpeg', 'sentAt': '2025-12-30T10:00:00Z', 'expiresOn': '2026-01-01'},

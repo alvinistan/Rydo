@@ -436,6 +436,89 @@
         "required" : [ "destination", "destinationId", "distanceKm", "estimated", "id", "minutes", "origin", "originId" ],
         "type" : "object"
       },
+      "AdminTrip" : {
+        "properties" : {
+          "booked" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "company" : {
+            "type" : "string"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "free" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "held" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "notForSale" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "ownSeats" : {
+            "type" : "boolean"
+          },
+          "product" : {
+            "enum" : [ "RETURN_TRIP", "SCHEDULED", "PRIVATE_HIRE" ],
+            "type" : "string"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "seats" : {
+            "description" : "For sale or sold",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "PUBLISHED", "PAUSED", "WITHDRAWN", "IN_PROGRESS", "COMPLETED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "totalSeats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "vehicle" : {
+            "$ref" : "#/components/schemas/TripVehicle"
+          }
+        },
+        "required" : [ "booked", "company", "departsAt", "free", "from", "held", "id", "notForSale", "ownSeats", "product", "reference", "seats", "status", "to", "totalSeats", "vehicle" ],
+        "type" : "object"
+      },
+      "AdminTripSeats" : {
+        "properties" : {
+          "changes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TripSeatsChange"
+            },
+            "type" : "array"
+          },
+          "seats" : {
+            "$ref" : "#/components/schemas/TripSeats"
+          },
+          "trip" : {
+            "$ref" : "#/components/schemas/AdminTrip"
+          }
+        },
+        "required" : [ "changes", "seats", "trip" ],
+        "type" : "object"
+      },
       "AuditEntry" : {
         "description" : "One change. The states hold only what matters for it, with personal data masked",
         "properties" : {
@@ -6409,6 +6492,54 @@
         "required" : [ "seats" ],
         "type" : "object"
       },
+      "SeatLayoutVersion" : {
+        "description" : "A layout that the vehicle has or had",
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "by" : {
+            "description" : "Missing when nobody is known",
+            "type" : "string"
+          },
+          "seats" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VehicleSeat"
+            },
+            "type" : "array"
+          },
+          "template" : {
+            "$ref" : "#/components/schemas/SeatTemplate"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "at", "seats", "template", "version" ],
+        "type" : "object"
+      },
+      "SeatTemplate" : {
+        "description" : "STANDARD: every seat is for sale. BUS: the last row is not for sale. NO_SEATS: only the front seat, for vans that are hired as a whole. CUSTOM: the owner has placed the seats or closed others",
+        "enum" : [ "STANDARD", "BUS", "NO_SEATS", "CUSTOM" ],
+        "type" : "string"
+      },
+      "SeatTemplateView" : {
+        "properties" : {
+          "seats" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VehicleSeat"
+            },
+            "type" : "array"
+          },
+          "template" : {
+            "$ref" : "#/components/schemas/SeatTemplate"
+          }
+        },
+        "required" : [ "seats", "template" ],
+        "type" : "object"
+      },
       "Service" : {
         "properties" : {
           "acceptsTransfers" : {
@@ -6489,7 +6620,7 @@
           },
           "problem" : {
             "description" : "Why there is no trip on this day",
-            "enum" : [ "VAN_NOT_APPROVED", "VAN_PAPERS_END", "VAN_BUSY", "NO_DRIVER" ],
+            "enum" : [ "VAN_NOT_APPROVED", "VAN_PAPERS_END", "VAN_BUSY", "NO_DRIVER", "NO_SEATS" ],
             "type" : "string"
           },
           "seats" : {
@@ -6981,6 +7112,13 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "closedSeats" : {
+            "description" : "Numbers of the seats that are not for sale on this trip",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
           "commissionPercent" : {
             "type" : "number"
           },
@@ -7016,6 +7154,10 @@
             "enum" : [ "SEAT_ONLY", "PRIVATE_ONLY", "FLEXIBLE" ],
             "type" : "string"
           },
+          "ownSeats" : {
+            "description" : "The company chose the seats for this trip. Otherwise they follow the van",
+            "type" : "boolean"
+          },
           "product" : {
             "enum" : [ "RETURN_TRIP", "SCHEDULED", "PRIVATE_HIRE" ],
             "type" : "string"
@@ -7027,6 +7169,7 @@
             "type" : "number"
           },
           "seats" : {
+            "description" : "Seats that are for sale or sold",
             "format" : "int32",
             "type" : "integer"
           },
@@ -7060,6 +7203,11 @@
           "to" : {
             "$ref" : "#/components/schemas/PlaceName"
           },
+          "totalSeats" : {
+            "description" : "All passenger seats of the van, also those that are not for sale",
+            "format" : "int32",
+            "type" : "integer"
+          },
           "vehicle" : {
             "$ref" : "#/components/schemas/TripVehicle"
           },
@@ -7067,7 +7215,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "acceptsTransfers", "arrivesAt", "commissionPercent", "departsAt", "from", "id", "mode", "product", "reference", "seats", "seatsBooked", "seatsHeld", "startsFrom", "status", "stops", "to", "vehicle" ],
+        "required" : [ "acceptsTransfers", "arrivesAt", "closedSeats", "commissionPercent", "departsAt", "from", "id", "mode", "ownSeats", "product", "reference", "seats", "seatsBooked", "seatsHeld", "startsFrom", "status", "stops", "to", "totalSeats", "vehicle" ],
         "type" : "object"
       },
       "TripCancellation" : {
@@ -7247,6 +7395,18 @@
           "arrivesAt" : {
             "format" : "date-time",
             "type" : "string"
+          },
+          "closedSeats" : {
+            "description" : "Numbers of the seats that are not for sale on this trip. Without it, as in the usual layout of the van",
+            "items" : {
+              "maxLength" : 10,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 60,
+            "minItems" : 0,
+            "type" : "array",
+            "uniqueItems" : true
           },
           "departsAt" : {
             "format" : "date-time",
@@ -7504,6 +7664,30 @@
         "required" : [ "booking", "cash", "companyGets", "dropoff", "fullName", "missed", "people", "pickup" ],
         "type" : "object"
       },
+      "TripPlanSeat" : {
+        "description" : "A seat in the usual layout of a van",
+        "properties" : {
+          "closed" : {
+            "type" : "boolean"
+          },
+          "column" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "ladies" : {
+            "type" : "boolean"
+          },
+          "row" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "closed", "column", "label", "ladies", "row" ],
+        "type" : "object"
+      },
       "TripSeat" : {
         "properties" : {
           "column" : {
@@ -7530,6 +7714,100 @@
           }
         },
         "required" : [ "column", "label", "ladies", "row", "seatNo", "state" ],
+        "type" : "object"
+      },
+      "TripSeats" : {
+        "properties" : {
+          "booked" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "canChange" : {
+            "description" : "Whether the company can still change which seats are for sale",
+            "type" : "boolean"
+          },
+          "free" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "held" : {
+            "description" : "Somebody is paying for them",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "notForSale" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "ownSeats" : {
+            "type" : "boolean"
+          },
+          "places" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TripSeat"
+            },
+            "type" : "array"
+          },
+          "seats" : {
+            "description" : "For sale or sold",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalSeats" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "booked", "canChange", "free", "held", "notForSale", "ownSeats", "places", "seats", "totalSeats" ],
+        "type" : "object"
+      },
+      "TripSeatsChange" : {
+        "properties" : {
+          "after" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "before" : {
+            "description" : "Missing when the trip was written with its own seats",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "by" : {
+            "description" : "Missing when nobody is known",
+            "type" : "string"
+          },
+          "onSale" : {
+            "description" : "Whether passengers could already book the trip",
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "after", "at", "onSale" ],
+        "type" : "object"
+      },
+      "TripSeatsInput" : {
+        "properties" : {
+          "closedSeats" : {
+            "description" : "Numbers of all seats that are not for sale on this trip. The others are",
+            "items" : {
+              "maxLength" : 10,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 60,
+            "minItems" : 0,
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "closedSeats" ],
         "type" : "object"
       },
       "TripShare" : {
@@ -7604,22 +7882,33 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "layout" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TripPlanSeat"
+            },
+            "type" : "array"
+          },
           "problem" : {
-            "enum" : [ "NOT_APPROVED", "PAPERS_END", "BUSY" ],
+            "enum" : [ "NOT_APPROVED", "PAPERS_END", "BUSY", "NO_SEATS" ],
             "type" : "string"
           },
           "registrationNumber" : {
             "type" : "string"
           },
           "seats" : {
+            "description" : "Seats that are usually for sale",
             "format" : "int32",
             "type" : "integer"
           },
           "title" : {
             "type" : "string"
+          },
+          "wholeOnly" : {
+            "description" : "The van has no seats to sell one by one",
+            "type" : "boolean"
           }
         },
-        "required" : [ "commissionPercent", "drivers", "id", "registrationNumber", "seats", "title" ],
+        "required" : [ "commissionPercent", "drivers", "id", "layout", "registrationNumber", "seats", "title", "wholeOnly" ],
         "type" : "object"
       },
       "TripVehicle" : {
@@ -7789,6 +8078,10 @@
           "roofType" : {
             "type" : "string"
           },
+          "seatTemplate" : {
+            "$ref" : "#/components/schemas/SeatTemplate",
+            "description" : "What the layout looks like"
+          },
           "seats" : {
             "items" : {
               "$ref" : "#/components/schemas/VehicleSeat"
@@ -7822,7 +8115,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "airConditioned", "canTravel", "categoryId", "companyId", "declaredSeats", "documents", "drivers", "features", "id", "manufactureYear", "missingDocuments", "operatingStatus", "photos", "registrationNumber", "renewal", "seats", "title", "variant", "variantId", "verificationStatus" ],
+        "required" : [ "airConditioned", "canTravel", "categoryId", "companyId", "declaredSeats", "documents", "drivers", "features", "id", "manufactureYear", "missingDocuments", "operatingStatus", "photos", "registrationNumber", "renewal", "seatTemplate", "seats", "title", "variant", "variantId", "verificationStatus" ],
         "type" : "object"
       },
       "VehicleBrand" : {
@@ -7986,11 +8279,18 @@
             },
             "type" : "array"
           },
+          "layouts" : {
+            "description" : "The seat layouts that the vehicle has had, newest first",
+            "items" : {
+              "$ref" : "#/components/schemas/SeatLayoutVersion"
+            },
+            "type" : "array"
+          },
           "vehicle" : {
             "$ref" : "#/components/schemas/Vehicle"
           }
         },
-        "required" : [ "company", "history", "vehicle" ],
+        "required" : [ "company", "history", "layouts", "vehicle" ],
         "type" : "object"
       },
       "VehicleDecisionInput" : {
@@ -8217,6 +8517,10 @@
             "maxLength" : 20,
             "minLength" : 0,
             "type" : "string"
+          },
+          "seatTemplate" : {
+            "$ref" : "#/components/schemas/SeatTemplate",
+            "description" : "Where the seats are to begin with. Without it a new vehicle gets STANDARD, and a saved one keeps its layout"
           },
           "transmission" : {
             "maxLength" : 30,
@@ -11111,6 +11415,37 @@
         "tags" : [ "Moving passengers" ]
       }
     },
+    "/api/v1/admin/trips" : {
+      "get" : {
+        "operationId" : "listAdminTrips",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "day",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AdminTrip"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Trips of all companies that leave on one day, with their seats",
+        "tags" : [ "Trips, admin" ]
+      }
+    },
     "/api/v1/admin/trips/{id}/money" : {
       "get" : {
         "operationId" : "getTripMoney",
@@ -11137,6 +11472,34 @@
         },
         "summary" : "What each company and the platform get from a trip, also after passengers were moved",
         "tags" : [ "Money, admin" ]
+      }
+    },
+    "/api/v1/admin/trips/{id}/seats" : {
+      "get" : {
+        "operationId" : "getAdminTripSeats",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminTripSeats"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The seats of a trip and every change of what is for sale",
+        "tags" : [ "Trips, admin" ]
       }
     },
     "/api/v1/admin/trips/{id}/transfers" : {
@@ -17471,6 +17834,70 @@
         "tags" : [ "Reviews" ]
       }
     },
+    "/api/v1/trips/{id}/seats" : {
+      "get" : {
+        "operationId" : "getTripSeats",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TripSeats"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The seats of an own trip: for sale, not for sale, booked",
+        "tags" : [ "Trips" ]
+      },
+      "put" : {
+        "operationId" : "changeTripSeats",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TripSeatsInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TripSeats"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Choose the seats for sale on this trip only. Seats with a passenger cannot be taken off sale",
+        "tags" : [ "Trips" ]
+      }
+    },
     "/api/v1/trips/{id}/start" : {
       "post" : {
         "operationId" : "startTrip",
@@ -17772,6 +18199,39 @@
           }
         },
         "summary" : "Register a vehicle. It starts with a usual seat layout",
+        "tags" : [ "Vehicles" ]
+      }
+    },
+    "/api/v1/vehicles/seat-templates" : {
+      "get" : {
+        "operationId" : "listSeatTemplates",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "seats",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "maximum" : 60,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SeatTemplateView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Seat layouts to start from, for this number of passenger seats",
         "tags" : [ "Vehicles" ]
       }
     },
@@ -18188,7 +18648,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Where the seats are, which are for ladies and which are not sold",
+        "summary" : "The usual layout: where the seats are, which are for ladies and which are not for sale. Trips that are on sale keep their seats",
         "tags" : [ "Vehicles" ]
       }
     },

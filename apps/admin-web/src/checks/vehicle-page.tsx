@@ -1,6 +1,6 @@
 import { Facts, Panel } from "@marketplace/design-system";
 import type { MessageKey } from "@marketplace/localization";
-import { api, Field, PrivateFile, Waiting } from "@marketplace/web-core";
+import { api, Field, PrivateFile, SeatPlan, templateNames, useDates, vanPlan, Waiting } from "@marketplace/web-core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
@@ -96,6 +96,7 @@ function Check({ check }: { check: VehicleCheck }) {
             />
             <p className="rounded-xl bg-orange/10 p-3 text-orange-text">{t("reviewSeatsNote")}</p>
           </Panel>
+          <Layouts check={check} />
           <DecisionPanel
             key={status}
             options={vehicle.operatingStatus === "RETIRED" ? [] : possible(status, vehicle.renewal)}
@@ -130,5 +131,36 @@ function Check({ check }: { check: VehicleCheck }) {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Where the seats are now, and the layouts before. Trips on sale keep the layout that they were sold with. */
+function Layouts({ check }: { check: VehicleCheck }) {
+  const { t } = useTranslation();
+  const { dayTime } = useDates();
+  const [shown, setShown] = useState(check.layouts[0]?.version);
+  const layout = check.layouts.find((one) => one.version === shown) ?? check.layouts[0];
+  if (!layout) return null;
+  const closed = layout.seats.filter((seat) => seat.kind === "CLOSED").length;
+  const name = (one: typeof layout) => [dayTime(one.at), t(templateNames[one.template][0]), one.by].filter(Boolean).join(", ");
+  return (
+    <Panel title={t("ownLayout")}>
+      <p className="font-semibold">{t(templateNames[layout.template][0])}</p>
+      <SeatPlan seats={vanPlan(layout.seats)} title={t(templateNames[layout.template][0])} />
+      <p className="text-center text-muted">{t("layoutCounts", { open: layout.seats.length - closed, closed })}</p>
+      {check.layouts.length > 1 && (
+        <Field label={t("adminLayouts")}>
+          {(props) => (
+            <select {...props} value={layout.version} onChange={(event) => setShown(Number(event.target.value))}>
+              {check.layouts.map((one) => (
+                <option key={one.version} value={one.version}>
+                  {`${t("adminLayoutVersion", { version: one.version })}: ${name(one)}`}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
+      )}
+    </Panel>
   );
 }

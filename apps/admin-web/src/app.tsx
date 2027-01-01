@@ -19,6 +19,8 @@ import { VehiclePage } from "./checks/vehicle-page";
 import { HelpCasePage, HelpCasesPage } from "./help/pages";
 import { MovePage, MovesPage } from "./moves-page";
 import { MoneyPage } from "./money-page";
+import { TripSeatsPage } from "./trips/trip-seats-page";
+import { VanTripsPage } from "./trips/trips-page";
 import { TripMoneyPage } from "./trip-money-page";
 import { DepositsPage } from "./deposits-page";
 import { PayoutPage } from "./payout-page";
@@ -45,6 +47,7 @@ export const adminApp: WebApp = {
     { to: "/vehicles", label: "adminVehicles" },
     { to: "/bank-accounts", label: "adminBankAccounts" },
     { to: "/reviews", label: "adminReviews" },
+    { to: "/trips", label: "adminTrips" },
     { to: "/transfers", label: "adminMoves" },
     { to: "/price-differences", label: "adminDifferences" },
     { to: "/refunds", label: "adminRefunds" },
@@ -88,6 +91,8 @@ export const adminApp: WebApp = {
     { path: "/payouts", element: <PayoutsPage key="vans" service="VAN" /> },
     { path: "/car-sharing/payouts", element: <PayoutsPage key="cars" service="CAR_SHARING" /> },
     { path: "/payouts/:id", element: <PayoutPage /> },
+    { path: "/trips", element: <VanTripsPage /> },
+    { path: "/trips/:id/seats", element: <TripSeatsPage /> },
     { path: "/trips/:id/money", element: <TripMoneyPage /> },
     { path: "/bookings/:reference/money", element: <MoneyPage /> },
     { path: "/vehicle-catalogue", element: <CataloguePage /> },

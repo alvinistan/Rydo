@@ -616,6 +616,8 @@ CREATE TABLE trips (
   locked_mode text CHECK (locked_mode IN ('SEAT_ONLY','PRIVATE_ONLY')),
   passenger_seats smallint NOT NULL CHECK (passenger_seats > 0),
   layout_id uuid REFERENCES vehicle_seat_layouts,
+  closed_seats text[] NOT NULL DEFAULT '{}',
+  own_seats boolean NOT NULL DEFAULT false,
   seat_price numeric(12,2) CHECK (seat_price > 0),
   whole_vehicle_price numeric(12,2) CHECK (whole_vehicle_price > 0),
   luggage_note text, description text,
@@ -643,6 +645,8 @@ CREATE TABLE trips (
   CONSTRAINT vehicle_not_double_scheduled EXCLUDE USING gist (vehicle_id WITH =, occupied WITH &&) WHERE (status IN ('PUBLISHED','IN_PROGRESS'))
 );
 CREATE UNIQUE INDEX vehicle_one_trip_in_progress ON trips (vehicle_id) WHERE status = 'IN_PROGRESS';
+COMMENT ON COLUMN trips.closed_seats IS 'Labels of the seats in the layout of the trip that are not for sale.';
+COMMENT ON COLUMN trips.own_seats IS 'True when the company chose the seats for this trip. Otherwise they follow the van until the trip goes on sale.';
 CREATE INDEX trips_search_idx ON trips (origin_id, destination_id, departs_at) WHERE status = 'PUBLISHED';
 CREATE INDEX trips_owner_idx ON trips (owner_id, departs_at);
 COMMENT ON TABLE trips IS 'One dated journey of one vehicle, for all three products. The row is also the lock that serializes booking-mode decisions.';
@@ -868,6 +872,34 @@ CREATE INDEX trip_seats_booking_idx ON trip_seats (booking_id) WHERE booking_id 
 COMMENT ON TABLE trip_seats IS 'The inventory. One row per seat with room for one holder, so a seat cannot be sold twice.';
 COMMENT ON COLUMN trip_seats.passenger_seats IS 'Repeated from the trip so that a plain CHECK can stop seats beyond capacity.';
 COMMENT ON COLUMN trip_seats.ladies_designated IS 'A policy attribute, separate from the inventory state.';
+
+CREATE TABLE trip_seat_changes (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  trip_id uuid NOT NULL REFERENCES trips,
+  closed_before text[],
+  closed_after text[] NOT NULL,
+  on_sale boolean NOT NULL,
+  changed_by uuid NOT NULL REFERENCES users,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX trip_seat_changes_trip_idx ON trip_seat_changes (trip_id, created_at);
+COMMENT ON TABLE trip_seat_changes IS 'Append-only history of the seats that a company put on and off sale for one trip.';
+COMMENT ON COLUMN trip_seat_changes.closed_before IS 'Empty when the trip was written with its own seats.';
+COMMENT ON COLUMN trip_seat_changes.on_sale IS 'Whether passengers could already book the trip.';
+
+-- The last line of defence for seats that are not for sale, whatever the program does.
+CREATE FUNCTION protect_blocked_seat() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF OLD.state = 'BLOCKED' AND NEW.state IN ('HELD','BOOKED') THEN
+    RAISE EXCEPTION 'Seat % is not for sale on this trip', OLD.label USING ERRCODE = 'check_violation';
+  END IF;
+  IF NEW.state = 'BLOCKED' AND (OLD.state = 'BOOKED' OR OLD.state = 'HELD' AND EXISTS (
+       SELECT 1 FROM seat_holds h WHERE h.id = OLD.hold_id AND h.status = 'ACTIVE' AND h.expires_at > now())) THEN
+    RAISE EXCEPTION 'Seat % has a passenger', OLD.label USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER blocked_seat_protected BEFORE UPDATE OF state ON trip_seats FOR EACH ROW EXECUTE FUNCTION protect_blocked_seat();
 
 CREATE TABLE booking_passengers (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -1475,7 +1507,7 @@ DO $$
 DECLARE t text;
 BEGIN
   FOREACH t IN ARRAY ARRAY['owner_verification_history','driver_verification_history','vehicle_verification_history',
-    'driver_assignment_history','trip_mode_overrides','trip_transfers','booking_transfers','difference_decisions','transfer_responses','payment_events','cash_dues','cash_collections','cash_corrections','ledger_entries',
+    'driver_assignment_history','trip_seat_changes','trip_mode_overrides','trip_transfers','booking_transfers','difference_decisions','transfer_responses','payment_events','cash_dues','cash_collections','cash_corrections','ledger_entries',
     'ticket_scans','status_history','audit_logs'] LOOP
     EXECUTE format('CREATE TRIGGER append_only BEFORE UPDATE OR DELETE ON %I FOR EACH ROW EXECUTE FUNCTION forbid_change()', t);
     EXECUTE format('CREATE TRIGGER append_only_truncate BEFORE TRUNCATE ON %I EXECUTE FUNCTION forbid_change()', t);

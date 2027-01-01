@@ -111,7 +111,7 @@ public class HireTrips {
         var gives = unsold(hire.vehicleId(), hire.departsAt(), hire.arrivesAt().plus(TripWriter.TURNAROUND), " FOR UPDATE OF t");
         var id = writer.create(owner.id(), Product.PRIVATE_HIRE, null, new TripInput(
                 hire.fromId(), hire.toId(), hire.departsAt(), hire.arrivesAt(), List.of(), hire.vehicleId(), Mode.PRIVATE_ONLY, null, hire.price(), false,
-                hire.note()), actor);
+                hire.note(), null), actor);
         for (var trip : gives) {
             jdbc.sql("UPDATE trips SET status = 'PAUSED', paused_for_trip_id = ?, updated_at = now() WHERE id = ?").params(id, trip.id()).update();
             jdbc.sql("UPDATE trip_assignments SET status = 'PAUSED' WHERE trip_id = ? AND status IN ('ASSIGNED','ACKNOWLEDGED')").param(trip.id()).update();

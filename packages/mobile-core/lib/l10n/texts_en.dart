@@ -493,7 +493,7 @@ class TextsEn extends Texts {
   String get seatHeld => 'On hold';
 
   @override
-  String get seatNotSold => 'Not for sale';
+  String get seatNotSold => 'Unavailable';
 
   @override
   String get seatWomen => 'Ladies';
@@ -2462,9 +2462,6 @@ class TextsEn extends Texts {
   String get seatLadies => 'Ladies';
 
   @override
-  String get seatClosed => 'Closed';
-
-  @override
   String get seatDriver => 'Driver';
 
   @override
@@ -3625,6 +3622,109 @@ class TextsEn extends Texts {
 
   @override
   String get bookingsMore => 'Show older bookings';
+
+  @override
+  String get layoutChoose => 'Choose the seat layout';
+
+  @override
+  String get layoutStandard => 'Standard van';
+
+  @override
+  String get layoutStandardHelp => 'All passenger seats can be booked';
+
+  @override
+  String get layoutBus => 'Bus-style van';
+
+  @override
+  String get layoutBusHelp => 'The last row is unavailable';
+
+  @override
+  String get layoutNone => 'No seats, full van only';
+
+  @override
+  String get layoutNoneHelp =>
+      'Only the front seat. Passengers hire the whole van';
+
+  @override
+  String get layoutCustom => 'Own layout';
+
+  @override
+  String get layoutCustomHelp =>
+      'Save first, then place the seats and choose which are available';
+
+  @override
+  String layoutCounts(String open, String closed) {
+    return '$open available, $closed unavailable';
+  }
+
+  @override
+  String get layoutStartFrom => 'Start from';
+
+  @override
+  String get openSeatsTitle => 'Seats available on this trip';
+
+  @override
+  String get openSeatsHelp =>
+      'Tap a seat to make it unavailable on this trip, or available again. The layout of the van stays the same.';
+
+  @override
+  String get openSeatsBookedStay => 'Booked seats stay as they are.';
+
+  @override
+  String get openSeatsAsVan => 'As in the van';
+
+  @override
+  String get openSeatsOwn => 'Chosen for this trip';
+
+  @override
+  String get openSeatsSave => 'Save the seats';
+
+  @override
+  String get openSeatsChoice => 'Seat choice';
+
+  @override
+  String get openSeatsPlan => 'Seat plan';
+
+  @override
+  String get seatsAvailable => 'Available seats';
+
+  @override
+  String get seatsUnavailable => 'Unavailable seats';
+
+  @override
+  String get seatsBooked => 'Booked seats';
+
+  @override
+  String get seatsHeld => 'Being paid for now';
+
+  @override
+  String get seatsLeft => 'Remaining seats';
+
+  @override
+  String get seatsNobody => 'none';
+
+  @override
+  String get errorSeatInUse =>
+      'Somebody has booked or is booking one of these seats. It stays as it is.';
+
+  @override
+  String get errorSeatsChanged =>
+      'The seats of the van have changed. Choose the seats of this trip again.';
+
+  @override
+  String get errorSeatsFixed =>
+      'The seats of this trip cannot be changed any more.';
+
+  @override
+  String get errorNoSeatsOpen => 'At least one seat must stay available.';
+
+  @override
+  String get errorNoSeats =>
+      'This van has no seats to sell one by one. Choose Full Van Hire only.';
+
+  @override
+  String get layoutCustomApp =>
+      'Choose this, save, and place the seats on the company website';
 
   @override
   String get shareCar => 'Share your car';

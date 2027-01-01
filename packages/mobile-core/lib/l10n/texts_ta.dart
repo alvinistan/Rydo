@@ -500,7 +500,7 @@ class TextsTa extends Texts {
   String get seatHeld => 'நிறுத்தி வைப்பு';
 
   @override
-  String get seatNotSold => 'விற்பனைக்கு இல்லை';
+  String get seatNotSold => 'கிடைக்காது';
 
   @override
   String get seatWomen => 'பெண்கள்';
@@ -2482,9 +2482,6 @@ class TextsTa extends Texts {
   String get seatLadies => 'பெண்கள்';
 
   @override
-  String get seatClosed => 'மூடியது';
-
-  @override
   String get seatDriver => 'ஓட்டுநர்';
 
   @override
@@ -3660,6 +3657,110 @@ class TextsTa extends Texts {
 
   @override
   String get bookingsMore => 'பழைய முன்பதிவுகளைக் காட்டு';
+
+  @override
+  String get layoutChoose => 'இருக்கை அமைப்பைத் தேர்வு செய்யவும்';
+
+  @override
+  String get layoutStandard => 'சாதாரண வேன்';
+
+  @override
+  String get layoutStandardHelp =>
+      'எல்லா பயணி இருக்கைகளையும் முன்பதிவு செய்யலாம்';
+
+  @override
+  String get layoutBus => 'பஸ் வகை வேன்';
+
+  @override
+  String get layoutBusHelp => 'கடைசி வரிசை கிடைக்காது';
+
+  @override
+  String get layoutNone => 'இருக்கைகள் இல்லை, முழு வேன் மட்டும்';
+
+  @override
+  String get layoutNoneHelp =>
+      'முன் இருக்கை மட்டும். பயணிகள் முழு வேனையும் வாடகைக்கு எடுப்பார்கள்';
+
+  @override
+  String get layoutCustom => 'சொந்த அமைப்பு';
+
+  @override
+  String get layoutCustomHelp =>
+      'முதலில் சேமிக்கவும், பிறகு இருக்கைகளை அமைத்து எவை கிடைக்கும் என்று தேர்வு செய்யவும்';
+
+  @override
+  String layoutCounts(String open, String closed) {
+    return '$open கிடைக்கும், $closed கிடைக்காது';
+  }
+
+  @override
+  String get layoutStartFrom => 'இதிலிருந்து தொடங்கவும்';
+
+  @override
+  String get openSeatsTitle => 'இந்தப் பயணத்தில் கிடைக்கும் இருக்கைகள்';
+
+  @override
+  String get openSeatsHelp =>
+      'இந்தப் பயணத்தில் ஒரு இருக்கையை கிடைக்காததாக்க அல்லது மீண்டும் கிடைக்கச் செய்ய அதைத் தட்டவும். வேனின் அமைப்பு மாறாது.';
+
+  @override
+  String get openSeatsBookedStay => 'முன்பதிவான இருக்கைகள் மாறாது.';
+
+  @override
+  String get openSeatsAsVan => 'வேனில் உள்ளபடி';
+
+  @override
+  String get openSeatsOwn => 'இந்தப் பயணத்துக்குத் தேர்வு செய்தது';
+
+  @override
+  String get openSeatsSave => 'இருக்கைகளைச் சேமிக்கவும்';
+
+  @override
+  String get openSeatsChoice => 'இருக்கைத் தேர்வு';
+
+  @override
+  String get openSeatsPlan => 'இருக்கை வரைபடம்';
+
+  @override
+  String get seatsAvailable => 'கிடைக்கும் இருக்கைகள்';
+
+  @override
+  String get seatsUnavailable => 'கிடைக்காத இருக்கைகள்';
+
+  @override
+  String get seatsBooked => 'முன்பதிவான இருக்கைகள்';
+
+  @override
+  String get seatsHeld => 'இப்போது பணம் செலுத்தப்படுகிறது';
+
+  @override
+  String get seatsLeft => 'மீதமுள்ள இருக்கைகள்';
+
+  @override
+  String get seatsNobody => 'எதுவும் இல்லை';
+
+  @override
+  String get errorSeatInUse =>
+      'இந்த இருக்கைகளில் ஒன்றை ஒருவர் முன்பதிவு செய்துள்ளார் அல்லது செய்கிறார். அது மாறாது.';
+
+  @override
+  String get errorSeatsChanged =>
+      'வேனின் இருக்கைகள் மாறிவிட்டன. இந்தப் பயணத்தின் இருக்கைகளை மீண்டும் தேர்வு செய்யவும்.';
+
+  @override
+  String get errorSeatsFixed =>
+      'இந்தப் பயணத்தின் இருக்கைகளை இனி மாற்ற முடியாது.';
+
+  @override
+  String get errorNoSeatsOpen => 'குறைந்தது ஒரு இருக்கையாவது கிடைக்க வேண்டும்.';
+
+  @override
+  String get errorNoSeats =>
+      'இந்த வேனில் தனித்தனியாக விற்க இருக்கைகள் இல்லை. முழு வேன் வாடகை மட்டும் என்பதைத் தேர்வு செய்யவும்.';
+
+  @override
+  String get layoutCustomApp =>
+      'இதைத் தேர்வு செய்து சேமிக்கவும். பிறகு நிறுவன இணையதளத்தில் இருக்கைகளை அமைக்கவும்';
 
   @override
   String get shareCar => 'உங்கள் காரைப் பகிருங்கள்';

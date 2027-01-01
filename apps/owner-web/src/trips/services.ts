@@ -10,6 +10,7 @@ export const dayProblems = {
   VAN_PAPERS_END: "tripVanPapers",
   VAN_BUSY: "serviceVanBusy",
   NO_DRIVER: "serviceNoDriver",
+  NO_SEATS: "errorNoSeats",
 } as const satisfies Record<NonNullable<Service["days"][number]["problem"]>, MessageKey>;
 
 export const serviceErrors = {

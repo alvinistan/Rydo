@@ -3,7 +3,8 @@
 enum TripVanChoiceProblem {
   notApproved("NOT_APPROVED"),
   papersEnd("PAPERS_END"),
-  busy("BUSY");
+  busy("BUSY"),
+  noSeats("NO_SEATS");
 
   const TripVanChoiceProblem(this.value);
 

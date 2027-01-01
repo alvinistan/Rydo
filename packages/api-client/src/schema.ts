@@ -1319,6 +1319,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trips of all companies that leave on one day, with their seats */
+        get: operations["listAdminTrips"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/trips/{id}/money": {
         parameters: {
             query?: never;
@@ -1328,6 +1345,23 @@ export interface paths {
         };
         /** What each company and the platform get from a trip, also after passengers were moved */
         get: operations["getTripMoney"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/trips/{id}/seats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The seats of a trip and every change of what is for sale */
+        get: operations["getAdminTripSeats"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4282,6 +4316,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trips/{id}/seats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The seats of an own trip: for sale, not for sale, booked */
+        get: operations["getTripSeats"];
+        /** Choose the seats for sale on this trip only. Seats with a passenger cannot be taken off sale */
+        put: operations["changeTripSeats"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/trips/{id}/start": {
         parameters: {
             query?: never;
@@ -4437,6 +4489,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vehicles/seat-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Seat layouts to start from, for this number of passenger seats */
+        get: operations["listSeatTemplates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/vehicles/{id}": {
         parameters: {
             query?: never;
@@ -4567,7 +4636,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Where the seats are, which are for ladies and which are not sold */
+        /** The usual layout: where the seats are, which are for ladies and which are not for sale. Trips that are on sale keep their seats */
         put: operations["saveSeatLayout"];
         post?: never;
         delete?: never;
@@ -4791,6 +4860,42 @@ export interface components {
             origin: string;
             /** Format: uuid */
             originId: string;
+        };
+        AdminTrip: {
+            /** Format: int32 */
+            booked: number;
+            company: string;
+            /** Format: date-time */
+            departsAt: string;
+            /** Format: int32 */
+            free: number;
+            from: components["schemas"]["PlaceName"];
+            /** Format: int32 */
+            held: number;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            notForSale: number;
+            ownSeats: boolean;
+            /** @enum {string} */
+            product: "RETURN_TRIP" | "SCHEDULED" | "PRIVATE_HIRE";
+            reference: string;
+            /**
+             * Format: int32
+             * @description For sale or sold
+             */
+            seats: number;
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLISHED" | "PAUSED" | "WITHDRAWN" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+            to: components["schemas"]["PlaceName"];
+            /** Format: int32 */
+            totalSeats: number;
+            vehicle: components["schemas"]["TripVehicle"];
+        };
+        AdminTripSeats: {
+            changes: components["schemas"]["TripSeatsChange"][];
+            seats: components["schemas"]["TripSeats"];
+            trip: components["schemas"]["AdminTrip"];
         };
         /** @description One change. The states hold only what matters for it, with personal data masked */
         AuditEntry: {
@@ -7298,6 +7403,26 @@ export interface components {
         SeatLayoutInput: {
             seats: components["schemas"]["VehicleSeatInput"][];
         };
+        /** @description A layout that the vehicle has or had */
+        SeatLayoutVersion: {
+            /** Format: date-time */
+            at: string;
+            /** @description Missing when nobody is known */
+            by?: string;
+            seats: components["schemas"]["VehicleSeat"][];
+            template: components["schemas"]["SeatTemplate"];
+            /** Format: int32 */
+            version: number;
+        };
+        /**
+         * @description STANDARD: every seat is for sale. BUS: the last row is not for sale. NO_SEATS: only the front seat, for vans that are hired as a whole. CUSTOM: the owner has placed the seats or closed others
+         * @enum {string}
+         */
+        SeatTemplate: "STANDARD" | "BUS" | "NO_SEATS" | "CUSTOM";
+        SeatTemplateView: {
+            seats: components["schemas"]["VehicleSeat"][];
+            template: components["schemas"]["SeatTemplate"];
+        };
         Service: {
             acceptsTransfers: boolean;
             /** @description From today on, as far ahead as seats are sold */
@@ -7331,7 +7456,7 @@ export interface components {
              * @description Why there is no trip on this day
              * @enum {string}
              */
-            problem?: "VAN_NOT_APPROVED" | "VAN_PAPERS_END" | "VAN_BUSY" | "NO_DRIVER";
+            problem?: "VAN_NOT_APPROVED" | "VAN_PAPERS_END" | "VAN_BUSY" | "NO_DRIVER" | "NO_SEATS";
             /** Format: int32 */
             seats: number;
             /** Format: int32 */
@@ -7560,6 +7685,8 @@ export interface components {
             acceptsTransfers: boolean;
             /** Format: date-time */
             arrivesAt: string;
+            /** @description Numbers of the seats that are not for sale on this trip */
+            closedSeats: string[];
             commissionPercent: number;
             /** Format: date-time */
             completedAt?: string;
@@ -7581,11 +7708,16 @@ export interface components {
              * @enum {string}
              */
             mode: "SEAT_ONLY" | "PRIVATE_ONLY" | "FLEXIBLE";
+            /** @description The company chose the seats for this trip. Otherwise they follow the van */
+            ownSeats: boolean;
             /** @enum {string} */
             product: "RETURN_TRIP" | "SCHEDULED" | "PRIVATE_HIRE";
             reference: string;
             seatPrice?: number;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description Seats that are for sale or sold
+             */
             seats: number;
             /** Format: int32 */
             seatsBooked: number;
@@ -7602,6 +7734,11 @@ export interface components {
             status: "DRAFT" | "PUBLISHED" | "PAUSED" | "WITHDRAWN" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
             stops: components["schemas"]["TripStop"][];
             to: components["schemas"]["PlaceName"];
+            /**
+             * Format: int32
+             * @description All passenger seats of the van, also those that are not for sale
+             */
+            totalSeats: number;
             vehicle: components["schemas"]["TripVehicle"];
             wholeVehiclePrice?: number;
         };
@@ -7679,6 +7816,8 @@ export interface components {
             acceptsTransfers: boolean;
             /** Format: date-time */
             arrivesAt: string;
+            /** @description Numbers of the seats that are not for sale on this trip. Without it, as in the usual layout of the van */
+            closedSeats?: string[];
             /** Format: date-time */
             departsAt: string;
             description?: string;
@@ -7786,6 +7925,16 @@ export interface components {
             /** @description Empty for the contact person of a whole van */
             seat?: string;
         };
+        /** @description A seat in the usual layout of a van */
+        TripPlanSeat: {
+            closed: boolean;
+            /** Format: int32 */
+            column: number;
+            label: string;
+            ladies: boolean;
+            /** Format: int32 */
+            row: number;
+        };
         TripSeat: {
             /** Format: int32 */
             column: number;
@@ -7797,6 +7946,45 @@ export interface components {
             seatNo: number;
             /** @enum {string} */
             state: "AVAILABLE" | "HELD" | "BOOKED" | "BLOCKED";
+        };
+        TripSeats: {
+            /** Format: int32 */
+            booked: number;
+            /** @description Whether the company can still change which seats are for sale */
+            canChange: boolean;
+            /** Format: int32 */
+            free: number;
+            /**
+             * Format: int32
+             * @description Somebody is paying for them
+             */
+            held: number;
+            /** Format: int32 */
+            notForSale: number;
+            ownSeats: boolean;
+            places: components["schemas"]["TripSeat"][];
+            /**
+             * Format: int32
+             * @description For sale or sold
+             */
+            seats: number;
+            /** Format: int32 */
+            totalSeats: number;
+        };
+        TripSeatsChange: {
+            after: string[];
+            /** Format: date-time */
+            at: string;
+            /** @description Missing when the trip was written with its own seats */
+            before?: string[];
+            /** @description Missing when nobody is known */
+            by?: string;
+            /** @description Whether passengers could already book the trip */
+            onSale: boolean;
+        };
+        TripSeatsInput: {
+            /** @description Numbers of all seats that are not for sale on this trip. The others are */
+            closedSeats: string[];
         };
         TripShare: {
             /** @description Empty when the trip is not shared */
@@ -7829,12 +8017,18 @@ export interface components {
             drivers: components["schemas"]["TripDriverChoice"][];
             /** Format: uuid */
             id: string;
+            layout: components["schemas"]["TripPlanSeat"][];
             /** @enum {string} */
-            problem?: "NOT_APPROVED" | "PAPERS_END" | "BUSY";
+            problem?: "NOT_APPROVED" | "PAPERS_END" | "BUSY" | "NO_SEATS";
             registrationNumber: string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description Seats that are usually for sale
+             */
             seats: number;
             title: string;
+            /** @description The van has no seats to sell one by one */
+            wholeOnly: boolean;
         };
         TripVehicle: {
             /** Format: uuid */
@@ -7903,6 +8097,8 @@ export interface components {
             /** @description New papers of an approved vehicle wait for a check */
             renewal: boolean;
             roofType?: string;
+            /** @description What the layout looks like */
+            seatTemplate: components["schemas"]["SeatTemplate"];
             seats: components["schemas"]["VehicleSeat"][];
             /** Format: date-time */
             submittedAt?: string;
@@ -7968,6 +8164,8 @@ export interface components {
         VehicleCheck: {
             company: string;
             history: components["schemas"]["CheckHistoryEntry"][];
+            /** @description The seat layouts that the vehicle has had, newest first */
+            layouts: components["schemas"]["SeatLayoutVersion"][];
             vehicle: components["schemas"]["Vehicle"];
         };
         VehicleDecisionInput: {
@@ -8064,6 +8262,8 @@ export interface components {
              */
             passengerSeats: number;
             registrationNumber: string;
+            /** @description Where the seats are to begin with. Without it a new vehicle gets STANDARD, and a saved one keeps its layout */
+            seatTemplate?: components["schemas"]["SeatTemplate"];
             transmission?: string;
             /** Format: uuid */
             variantId: string;
@@ -10101,6 +10301,28 @@ export interface operations {
             };
         };
     };
+    listAdminTrips: {
+        parameters: {
+            query: {
+                day: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTrip"][];
+                };
+            };
+        };
+    };
     getTripMoney: {
         parameters: {
             query?: never;
@@ -10119,6 +10341,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TripMoney"];
+                };
+            };
+        };
+    };
+    getAdminTripSeats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTripSeats"];
                 };
             };
         };
@@ -14897,6 +15141,54 @@ export interface operations {
             };
         };
     };
+    getTripSeats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripSeats"];
+                };
+            };
+        };
+    };
+    changeTripSeats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripSeatsInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripSeats"];
+                };
+            };
+        };
+    };
     startTrip: {
         parameters: {
             query?: never;
@@ -15134,6 +15426,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Vehicle"];
+                };
+            };
+        };
+    };
+    listSeatTemplates: {
+        parameters: {
+            query: {
+                seats: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeatTemplateView"][];
                 };
             };
         };

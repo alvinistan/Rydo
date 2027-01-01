@@ -26,6 +26,7 @@ public class Seats {
     /** A seat whose hold has run out is free, also before the hold is cleaned up. */
     public record Seat(int seatNo, String label, boolean ladies, String state) {}
 
+    /** @param total seats that are for sale or sold, without the blocked ones */
     public record Counts(UUID tripId, int total, int free, int held, int booked) {
 
         public boolean untouched() {
@@ -140,6 +141,31 @@ public class Seats {
                 .params(tripId, bookingId).update();
     }
 
+    /**
+     * Takes these seats off sale and puts all others on sale. A seat that somebody has or is paying for stays as it is.
+     *
+     * @throws ApiException SEAT_IN_USE when one of them has a passenger, or while a group is paying for the whole van
+     */
+    public void block(UUID tripId, Set<String> labels) {
+        jdbc.sql("SELECT 1 FROM trip_seats WHERE trip_id = ? ORDER BY seat_no FOR UPDATE").param(tripId).query(Integer.class).list();
+        var vanHeld = jdbc.sql("""
+                SELECT EXISTS (SELECT 1 FROM seat_holds WHERE trip_id = ? AND hold_type = 'WHOLE_VEHICLE' AND status = 'ACTIVE' AND expires_at > now())
+                """).param(tripId).query(Boolean.class).single();
+        var taken = ofTrip(tripId).stream().filter(seat -> labels.contains(seat.label()) && (seat.state().equals("HELD") || seat.state().equals("BOOKED")))
+                .map(Seat::label).toList();
+        if (vanHeld || !taken.isEmpty()) {
+            throw new ApiException(HttpStatus.CONFLICT, "SEAT_IN_USE", vanHeld ? "A group is paying for the whole van at this moment."
+                    : "Somebody has booked or is booking: seat " + String.join(", ", taken) + ".");
+        }
+        for (var seat : ofTrip(tripId)) {
+            var block = labels.contains(seat.label());
+            if (block ? !seat.state().equals("BLOCKED") : seat.state().equals("BLOCKED")) {
+                jdbc.sql("UPDATE trip_seats SET state = ?, hold_id = NULL, updated_at = now() WHERE trip_id = ? AND seat_no = ? AND state <> 'BOOKED'")
+                        .params(block ? "BLOCKED" : "AVAILABLE", tripId, seat.seatNo()).update();
+            }
+        }
+    }
+
     private boolean lockFree(UUID tripId, UUID bookingId, Set<Integer> seatNos) {
         // Always in the same order, so that two bookings of the same seats cannot block each other.
         var locked = jdbc.sql("""
@@ -162,7 +188,7 @@ public class Seats {
     @Transactional(readOnly = true)
     public Map<UUID, Counts> counts(Collection<UUID> tripIds) {
         return tripIds.isEmpty() ? Map.of() : jdbc.sql("""
-                SELECT trip_id, count(*) AS total, count(*) FILTER (WHERE now_state = 'AVAILABLE') AS free,
+                SELECT trip_id, count(*) FILTER (WHERE now_state <> 'BLOCKED') AS total, count(*) FILTER (WHERE now_state = 'AVAILABLE') AS free,
                        count(*) FILTER (WHERE now_state = 'HELD') AS held, count(*) FILTER (WHERE now_state = 'BOOKED') AS booked
                 FROM (SELECT s.trip_id, %s AS now_state %s WHERE s.trip_id IN (:ids)) x GROUP BY trip_id
                 """.formatted(STATE, FROM)).param("ids", tripIds).query(Counts.class).list().stream().collect(Collectors.toMap(Counts::tripId, counts -> counts));

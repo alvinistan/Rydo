@@ -8,6 +8,9 @@ class TripInput {
     /// Passengers of other companies may be moved to this trip
     required this.acceptsTransfers,
     required this.arrivesAt,
+
+    /// Numbers of the seats that are not for sale on this trip. Without it, as in the usual layout of the van
+    this.closedSeats,
     required this.departsAt,
     this.description,
     required this.fromId,
@@ -25,6 +28,11 @@ class TripInput {
   factory TripInput.fromJson(Map<String, Object?> json) => TripInput(
     acceptsTransfers: json["acceptsTransfers"] as bool,
     arrivesAt: DateTime.parse(json["arrivesAt"] as String).toUtc(),
+    closedSeats: json.containsKey("closedSeats")
+        ? (json["closedSeats"] as List<Object?>)
+              .map((item) => item as String)
+              .toList()
+        : null,
     departsAt: DateTime.parse(json["departsAt"] as String).toUtc(),
     description: json.containsKey("description")
         ? json["description"] as String
@@ -51,6 +59,9 @@ class TripInput {
 
   final DateTime arrivesAt;
 
+  /// Numbers of the seats that are not for sale on this trip. Without it, as in the usual layout of the van
+  final List<String>? closedSeats;
+
   final DateTime departsAt;
 
   final String? description;
@@ -73,6 +84,7 @@ class TripInput {
   static const _knownKeys = <String>{
     "acceptsTransfers",
     "arrivesAt",
+    "closedSeats",
     "departsAt",
     "description",
     "fromId",
@@ -91,6 +103,8 @@ class TripInput {
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "acceptsTransfers": this.acceptsTransfers,
     "arrivesAt": this.arrivesAt.toUtc().toIso8601String(),
+    if (this.closedSeats != null)
+      "closedSeats": this.closedSeats?.map((item) => item).toList(),
     "departsAt": this.departsAt.toUtc().toIso8601String(),
     if (this.description != null) "description": this.description,
     "fromId": this.fromId,

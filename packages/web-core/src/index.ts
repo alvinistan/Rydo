@@ -10,11 +10,13 @@ export {
   hasCode,
   type PhotoView,
   type SeatPlace,
+  type SeatTemplate,
   type Service,
   type ServicePlan,
   sendCompanyPaper,
   type Trip,
   type TripInput,
+  type TripSeats,
   useCarSharing,
   useCatalogue,
   useChange,
@@ -23,9 +25,11 @@ export {
   useDriverProfile,
   useDrivers,
   useRoad,
+  useSeatTemplates,
   useServices,
   useTrip,
   useTrips,
+  useTripSeats,
   useVansForTrip,
   useVehicle,
   useVehicles,
@@ -51,5 +55,6 @@ export { HomePage } from "./pages";
 export { CheckPill, paperNames, PaperPill, PaperRow } from "./papers";
 export { type Place, PlaceField, usePlaceName } from "./place-field";
 export { Failure, Private, Waiting } from "./private";
+export { Cross, type PlanSeat, SeatPlan, templateNames, vanPlan } from "./seat-plan";
 export { api, baseUrl, loginStaff, type LoginResult, startSession, useSessionStatus } from "./session";
 export type { NavigationItem } from "./shell";

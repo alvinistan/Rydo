@@ -58,6 +58,7 @@ class AccessTest extends TravelSteps {
             Map.entry("/transfers", "{\"toTripId\": \"" + NOBODY + "\"}"),
             Map.entry("/backup", "{\"driverId\": \"" + NOBODY + "\"}"),
             Map.entry("/primary", "{\"driverId\": \"" + NOBODY + "\"}"),
+            Map.entry("/trips/{id}/seats", "{\"closedSeats\": []}"),
             Map.entry("/seat-layout", "{\"seats\": [{\"row\": 1, \"column\": 1, \"kind\": \"NORMAL\"}]}"),
             Map.entry("/status", "{\"status\": \"UNAVAILABLE\"}"));
 

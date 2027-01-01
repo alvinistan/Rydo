@@ -749,5 +749,18 @@
   "todayRefundsTotal": "එකතුව {amount}",
   "todayReports": "රැඳී සිටින පැමිණිලි සහ ප්‍රශ්න",
   "todayRoad": "මාර්ගයේ ඇති ගමන්",
-  "todayRoadNone": "හවුල් කාර් කිසිවක් මාර්ගයේ නැත."
+  "todayRoadNone": "හවුල් කාර් කිසිවක් මාර්ගයේ නැත.",
+  "adminTrips": "වෑන් ගමන් සහ ආසන",
+  "adminTripsHelp": "සෑම ගමනකම සමාගම් ලබා දෙන ආසන. ඔබට බැලිය හැක, නමුත් වෙනස් කරන්නේ සමාගම පමණි. එබැවින් කිසිදු වෙන් කිරීමකට ආසනය අහිමි නොවේ.",
+  "adminTripsFind": "සමාගම, වෑන් රථය හෝ යොමු අංකය",
+  "adminTripsNone": "මෙම දිනයේ ගමන් නැත.",
+  "adminTripSeats": "ගමනේ ආසන",
+  "adminSeatChanges": "සමාගම කළ ආසන වෙනස්කම්",
+  "adminSeatChangesNone": "සමාගම මෙම ගමනේ ආසන වෙනස් කර නැත.",
+  "adminSeatChange": "පෙර ලබා ගත නොහැකි: {before}. පසුව: {after}.",
+  "adminSeatChangeFirst": "ආරම්භයේ සිටම ලබා ගත නොහැකි: {after}.",
+  "adminSeatChangeLive": "විකිණීමේ තිබියදී",
+  "adminLayouts": "පෙර ආසන සැලැසුම්",
+  "adminLayoutVersion": "අනුවාදය {version}",
+  "adminSeatsCommission": "කොමිස් මුදල අය වන්නේ ගෙවා තහවුරු කළ වෙන් කිරීම් සඳහා පමණි. හිස් හෝ ලබා ගත නොහැකි ආසන සඳහා නොවේ."
 }

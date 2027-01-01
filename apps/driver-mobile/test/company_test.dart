@@ -50,10 +50,32 @@ class FakeBackend implements HttpClientAdapter {
     'verificationStatus': status, 'leave': <Object?>[],
   };
 
+  /// The front seat and rows of three.
+  List<Json> seatPlan({required Set<String> closed, int seats = 10}) => [
+    for (var i = 1; i <= seats; i++)
+      {
+        'label': '$i', 'row': i == 1 ? 1 : (i - 2) ~/ 3 + 2, 'column': i == 1 ? 1 : [1, 2, 4][(i - 2) % 3], 'kind': closed.contains('$i') ? 'CLOSED' : 'NORMAL',
+        'closed': closed.contains('$i'), 'ladies': false,
+      },
+  ];
+
+  Json tripSeats() {
+    final closed = tripClosed;
+    return {
+      'totalSeats': 10, 'seats': 10 - closed.length, 'notForSale': closed.length, 'booked': 1, 'held': 0, 'free': 9 - closed.length, 'ownSeats': true, 'canChange': true,
+      'places': [
+        for (final (index, seat) in seatPlan(closed: closed).indexed)
+          {...seat, 'seatNo': index + 1, 'state': index == 2 ? 'BOOKED' : closed.contains(seat['label']) ? 'BLOCKED' : 'AVAILABLE'},
+      ],
+    };
+  }
+
+  Set<String> tripClosed = {'10'};
+
   Json van() => {
     'id': 'v1', 'companyId': 'o1', 'title': 'Toyota Hiace', 'variant': 'High roof', 'variantId': 'hiace', 'categoryId': 'large', 'registrationNumber': 'PE-0000',
     'manufactureYear': 2015, 'declaredSeats': 14, 'airConditioned': true, 'canTravel': false, 'documents': <Object?>[], 'photos': <Object?>[],
-    'missingDocuments': ['REGISTRATION', 'INSURANCE', 'REVENUE_LICENCE'], 'drivers': <Object?>[], 'seats': <Object?>[], 'features': <String, Object?>{},
+    'missingDocuments': ['REGISTRATION', 'INSURANCE', 'REVENUE_LICENCE'], 'drivers': <Object?>[], 'seats': seatPlan(closed: {}), 'seatTemplate': 'STANDARD', 'features': <String, Object?>{},
     'operatingStatus': 'ACTIVE', 'verificationStatus': 'DRAFT', 'renewal': false,
   };
 
@@ -67,7 +89,7 @@ class FakeBackend implements HttpClientAdapter {
 
   Json trip(Json input, String status) => {
     'id': 't1', 'reference': 'TR-TEST1', 'product': 'RETURN_TRIP', 'from': colombo, 'to': jaffna, 'startsFrom': input['departsAt'], 'commissionPercent': 10,
-    'seats': 14, 'seatsBooked': 0, 'seatsHeld': 0, 'vehicle': {'id': 'v1', 'registrationNumber': 'PE-0000', 'title': 'Toyota Hiace'}, ...input, 'stops': <Object?>[], 'status': status,
+    'seats': 14, 'totalSeats': 14, 'ownSeats': false, 'closedSeats': <Object?>[], 'seatsBooked': 0, 'seatsHeld': 0, 'vehicle': {'id': 'v1', 'registrationNumber': 'PE-0000', 'title': 'Toyota Hiace'}, ...input, 'stops': <Object?>[], 'status': status,
   };
 
   @override
@@ -117,10 +139,20 @@ class FakeBackend implements HttpClientAdapter {
         return (200, [
           {'id': 'hiace', 'brandId': 'toyota', 'brandName': 'Toyota', 'modelId': 'hiace', 'modelName': 'Hiace', 'name': 'High roof', 'suggestedCategoryId': 'large', 'codeVerified': true, 'active': true, 'capacityStatus': 'UNKNOWN'},
         ]);
+      case ('GET', '/vehicles/seat-templates'):
+        return (200, [
+          {'template': 'STANDARD', 'seats': seatPlan(closed: {})},
+          {'template': 'BUS', 'seats': seatPlan(closed: {'8', '9', '10'})},
+        ]);
+      case ('GET', '/trips/t1/seats'):
+        return (200, tripSeats());
+      case ('PUT', '/trips/t1/seats'):
+        tripClosed = {...(input['closedSeats']! as List).cast<String>()};
+        return (200, tripSeats());
       case ('GET', '/vehicles'):
         return (200, vans);
       case ('POST', '/vehicles'):
-        vans.add(van()..addAll({'declaredSeats': input['passengerSeats'], 'airConditioned': input['airConditioned']}));
+        vans.add(van()..addAll({'declaredSeats': input['passengerSeats'], 'seatTemplate': input['seatTemplate'], 'airConditioned': input['airConditioned']}));
         return (201, vans.single);
       case ('POST', '/vehicles/v1/driver-assignments/primary'):
         vans.single['drivers'] = [
@@ -141,7 +173,7 @@ class FakeBackend implements HttpClientAdapter {
       case ('GET', '/trips/vans'):
         return (200, [
           {
-            'id': 'v1', 'registrationNumber': 'PE-0000', 'title': 'Toyota Hiace', 'seats': 14, 'commissionPercent': 10, if (vanBusy) 'problem': 'BUSY',
+            'id': 'v1', 'registrationNumber': 'PE-0000', 'title': 'Toyota Hiace', 'seats': 10, 'wholeOnly': false, 'layout': seatPlan(closed: {}), 'commissionPercent': 10, if (vanBusy) 'problem': 'BUSY',
             'drivers': [
               {'id': 'd1', 'fullName': 'S. Kumar', 'role': 'PRIMARY'},
               {'id': 'd2', 'fullName': 'R. Nathan', 'problem': 'AWAY'},
@@ -315,9 +347,14 @@ void main() {
     await enter(tester, 'Year', '2015');
     await enter(tester, 'Registration number', 'PE-0000');
     // Exactly what the owner reads on the registration, without the driver.
-    await enter(tester, 'Passenger seats on the registration', '14');
+    await enter(tester, 'Passenger seats on the registration', '10');
+    expect(find.text('10 available, 0 unavailable'), findsOneWidget);
+    await tap(tester, find.text('Bus-style van'));
+    expect(find.text('7 available, 3 unavailable'), findsOneWidget);
+    expect(find.bySemanticsLabel('Seat 1, Free'), findsOneWidget);
+    expect(find.bySemanticsLabel('Seat 8, Unavailable'), findsOneWidget);
     await tap(tester, find.text('Save'));
-    expect(backend.vans.single['declaredSeats'], 14);
+    expect(backend.vans.single, allOf(containsPair('declaredSeats', 10), containsPair('seatTemplate', 'BUS')));
 
     // Three papers and six photos. The two papers that not every van needs are not missing.
     expect(find.text('Needed'), findsNWidgets(9));
@@ -359,6 +396,13 @@ void main() {
     expect(find.text('LKR 4,320'), findsOneWidget);
     expect(find.text('LKR 58,500'), findsOneWidget);
 
+    // Seats for this trip only.
+    expect(find.text('10 available, 0 unavailable'), findsOneWidget);
+    await tap(tester, find.bySemanticsLabel('Seat 1, Free'));
+    await tap(tester, find.bySemanticsLabel('Seat 10, Free'));
+    await tap(tester, find.bySemanticsLabel('Seat 1, Unavailable'));
+    expect(find.text('9 available, 1 unavailable'), findsOneWidget);
+
     backend.publishRefused = true;
     await tap(tester, find.text('Put it on sale'));
     expect(find.textContaining('This driver has another trip at that time.'), findsOneWidget);
@@ -369,10 +413,25 @@ void main() {
     expect(find.text('The trip is on sale.'), findsOneWidget);
     expect([for (final (path, _) in backend.sent) if (path.startsWith('/trips')) path], ['/trips', '/trips/t1/publish', '/trips/t1', '/trips/t1/publish']);
     final trip = backend.trips.single;
+    expect(trip['closedSeats'], ['10']);
     expect(trip, allOf(containsPair('seatPrice', 4800), containsPair('wholeVehiclePrice', 65000), containsPair('mode', 'FLEXIBLE'), containsPair('status', 'PUBLISHED')));
     // 8 AM in Sri Lanka, and eight hours on the road.
     expect(trip['departsAt'], contains('T02:30:00'));
     expect(trip['arrivesAt'], contains('T10:30:00'));
+  });
+
+  testScreen('opens and closes seats of a trip, but not one with a passenger', (tester) async {
+    backend.approve();
+    await open(tester, location: '/company/trips/t1/seats');
+    expect(find.bySemanticsLabel('Seat 3, Booked'), findsOneWidget);
+    await tap(tester, find.bySemanticsLabel('Seat 3, Booked'));
+    await tap(tester, find.bySemanticsLabel('Seat 10, Unavailable'));
+    await tap(tester, find.bySemanticsLabel('Seat 9, Free'));
+    await tap(tester, find.bySemanticsLabel('Seat 8, Free'));
+    await tap(tester, find.text('Save the seats'));
+    expect(backend.sent.last.$2, {'closedSeats': ['8', '9']});
+    expect(find.bySemanticsLabel('Seat 8, Unavailable'), findsOneWidget);
+    expect(find.bySemanticsLabel('Seat 10, Free'), findsOneWidget);
   });
 
   testScreen('answers a request for a full van and takes the price back', (tester) async {
@@ -426,7 +485,7 @@ void main() {
     addLead();
     for (final locale in Texts.supportedLocales) {
       for (final path in [
-        '/', '/company', '/company/about', '/company/new-van', '/company/vans/v1', '/company/bank', '/company/sell', '/company/requests', '/company/requests/r1',
+        '/', '/company', '/company/about', '/company/new-van', '/company/vans/v1', '/company/bank', '/company/sell', '/company/trips/t1/seats', '/company/requests', '/company/requests/r1',
         '/company/requests/gone', '/company/trips/t1/move',
       ]) {
         await open(tester, location: path, language: locale.languageCode);
