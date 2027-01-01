@@ -2,7 +2,7 @@
 # Checks an AWS account and creates the private test server. Runs in AWS CloudShell, with the login of the account owner.
 # So nobody else gets a password or a key of AWS.
 #   bash aws.sh check             shows credits, allowed sizes and costs. Creates nothing and costs nothing
-#   bash aws.sh create            shows the cost again, asks, and then creates the server
+#   bash aws.sh create            asks, and then creates the server. Refuses when free credits do not pay for all of it
 #   bash aws.sh values            shows the name servers and the value for GitHub again
 #   bash aws.sh key kani          makes a file for the WireGuard app on one phone
 #   bash aws.sh run <command>     runs "marketplace-test <command>" on the server, such as: run admin
@@ -13,13 +13,12 @@ export AWS_REGION=ap-south-1 AWS_DEFAULT_REGION=ap-south-1 AWS_PAGER=""
 stack=marketplace-test
 here=$(cd "$(dirname "$0")" && pwd)
 
-# USD a month in Mumbai for 730 hours, from the price list of AWS of December 2026: server, then disk 3.65, fixed address 3.65,
-# daily copies 0.75 and name server 0.50.
-cost() { case "$1" in t4g.small) echo 16.72 ;; t4g.medium) echo 24.90 ;; esac; }
-memory() { case "$1" in t4g.small) echo "2 GB" ;; t4g.medium) echo "4 GB" ;; esac; }
+# The only size: allowed on the free plan of AWS, and enough for the tests. USD a month in Mumbai for 730 hours, from the
+# price list of AWS of December 2026: server 8.18, disk 3.65, fixed address 3.65, daily copies 0.75, name server 0.50.
+size=t4g.small cost=16.72
 calc() { awk "BEGIN {printf \"$1\", $2}"; }
 
-plan=UNKNOWN credits="" ends="" sizes=()
+plan=UNKNOWN credits="" ends=""
 look() {
   aws sts get-caller-identity > /dev/null || { echo "Open this in CloudShell, after logging in to AWS." >&2; exit 1; }
   local state
@@ -30,29 +29,35 @@ look() {
   fi
   if [ "$credits" = None ]; then credits=""; fi
   if [ "$ends" = None ]; then ends=""; fi
-  sizes=(t4g.small)
-  if [ "$plan" != FREE ] || [ -n "$(aws ec2 describe-instance-types --instance-types t4g.medium --filters Name=free-tier-eligible,Values=true --query 'InstanceTypes[].InstanceType' --output text)" ]; then
-    sizes+=(t4g.medium)
-  fi
 }
 
 show() {
   echo
   case "$plan" in
     FREE) echo "Plan: free. AWS charges no money on this plan. It ends ${ends:+on ${ends%%T*}, or }when the credits are used up." ;;
-    PAID) echo "Plan: paid. Credits are used first. After that AWS charges your card." ;;
-    *) echo "Plan: not shown by AWS, so the account is probably older. Look under Billing, Credits." ;;
+    PAID) echo "Plan: paid." ;;
+    *) echo "Plan: not shown by AWS, so the account is probably older." ;;
   esac
   echo "Credits left: ${credits:+USD }${credits:-not shown. Look under Billing, Credits}"
-  echo
-  echo "Allowed sizes, all with 2 processors, 40 GB disk, daily copies and a fixed address:"
-  local size
-  for size in "${sizes[@]}"; do
-    printf '  %-10s %s memory: USD %s a month, USD %s with 18%% tax' "$size" "$(memory "$size")" "$(cost "$size")" "$(calc %.2f "$(cost "$size") * 1.18")"
-    if [ -n "$credits" ]; then printf '. The credits last about %s months' "$(calc %.1f "$credits / $(cost "$size")")"; fi
-    echo
-  done
-  [ "${#sizes[@]}" = 2 ] || echo "  4 GB (t4g.medium) is not allowed on the free plan."
+  echo "Test server: 2 processors, 2 GB memory, 40 GB disk, daily copies, fixed address. It uses about USD $cost of credits a month."
+  if [ -n "$credits" ]; then echo "The credits last about $(calc %.1f "$credits / $cost") months if nothing else uses them."; fi
+}
+
+# Only free credits may pay for the server. On the free plan AWS cannot charge the card: it stops when the credits end.
+# On any other plan it charges the card then, so nothing is created there.
+only_credits() {
+  if [ "$plan" != FREE ]; then
+    echo "STOP: this account is not on the free plan of AWS. When the credits end, AWS would charge your card."
+    return 1
+  fi
+  if [ "$(calc %d "(${credits:-0} + 0 >= $cost)")" != 1 ]; then
+    echo "STOP: the credits do not cover one month of the server."
+    return 1
+  fi
+  if [ -z "$(aws ec2 describe-instance-types --instance-types "$size" --filters Name=free-tier-eligible,Values=true --query 'InstanceTypes[].InstanceType' --output text)" ]; then
+    echo "STOP: AWS does not allow this server ($size) on your free plan."
+    return 1
+  fi
 }
 
 check() {
@@ -60,6 +65,7 @@ check() {
   show
   echo
   local ok=true free vpc
+  only_credits || ok=false
   vpc=$(aws ec2 describe-vpcs --filters Name=is-default,Values=true --query 'Vpcs[0].VpcId' --output text)
   if [ "$vpc" = None ]; then echo "PROBLEM: this account has no standard network in Mumbai."; ok=false; fi
   free=$(aws service-quotas get-service-quota --service-code ec2 --quota-code L-1216C47A --query Quota.Value --output text 2> /dev/null || echo 0)
@@ -91,11 +97,8 @@ create() {
   look
   show
   echo
-  local size=t4g.small domain email phones numbers
-  if [ "${#sizes[@]}" = 2 ]; then
-    ask "Memory, 2 or 4 GB" "[24]" "Write 2 or 4"
-    if [ "$REPLY" = 4 ]; then size=t4g.medium; fi
-  fi
+  only_credits || { echo "Nothing was created."; exit 1; }
+  local domain email phones numbers
   ask "Name for the test server, such as test.example.lk" "[a-z0-9-]+(\.[a-z0-9-]+){2,}" "Put a word before your domain, such as test.example.lk"
   domain=$REPLY
   ask "Email for warnings, also the login of the first admin" "[^@[:space:]]+@[^@[:space:]]+" "This is not an email address"
@@ -104,15 +107,16 @@ create() {
   phones=$REPLY
   numbers=$(tr , '\n' <<< "$phones" | sort -u | wc -l)
   echo
-  echo "This creates a server with $(memory "$size") memory for $numbers tester(s) at $domain."
-  echo "It costs about USD $(cost "$size") a month, or USD $(calc %.2f "$(cost "$size") * 1.18") with 18% tax, until it is deleted. Credits are used first."
+  echo "This creates the test server for $numbers tester(s) at $domain."
+  echo "It uses about USD $cost of your free credits a month, until it is deleted or the credits end. Your card is not charged on the free plan."
+  echo "Never choose \"Upgrade plan\" in AWS. After that AWS can charge your card."
   read -rp "Write yes to create it: " REPLY
   if [ "$REPLY" != yes ]; then echo "Nothing was created."; exit 0; fi
 
   echo "This takes about 5 minutes. Keep this page open."
   # If a part fails, AWS removes the others again.
   if ! aws cloudformation deploy --stack-name "$stack" --template-file "$here/aws.yaml" --capabilities CAPABILITY_IAM --parameter-overrides \
-    "Domain=$domain" "Email=$email" "TesterPhones=$phones" "InstanceType=$size" "GitHubRepository=${GITHUB_REPOSITORY_ID:?}"; then
+    "Domain=$domain" "Email=$email" "TesterPhones=$phones" "GitHubRepository=${GITHUB_REPOSITORY_ID:?}"; then
     echo "It did not work. The reasons of AWS:" >&2
     # shellcheck disable=SC2016
     aws cloudformation describe-stack-events --stack-name "$stack" --output text \

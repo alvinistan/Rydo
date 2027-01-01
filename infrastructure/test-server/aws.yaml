@@ -22,8 +22,8 @@ Parameters:
   InstanceType:
     Type: String
     Default: t4g.small
-    AllowedValues: [t4g.small, t4g.medium]
-    Description: t4g.small (2 GB) is allowed on the free plan of AWS, t4g.medium (4 GB) needs the paid plan
+    AllowedValues: [t4g.small]
+    Description: 2 processors and 2 GB. Allowed on the free plan of AWS
   GitHubRepository:
     Type: String
     Description: >-

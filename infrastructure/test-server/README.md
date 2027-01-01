@@ -1,6 +1,6 @@
 # Private test server
 
-One small server on AWS where testers try the websites and the Android apps with test payments. **It is not for real customers.** Creating it costs money or free credits, so it needs the approval of the owner first. Nothing here runs by itself.
+One small server on AWS where testers try the websites and the Android apps with test payments. **It is not for real customers.** **Only free AWS credits may pay for it**, so it is created only on the free plan of AWS, where AWS cannot charge the card. Creating it needs the approval of the owner first. Nothing here runs by itself.
 
 | File | What it does |
 |---|---|
@@ -32,8 +32,8 @@ Everything runs in the browser, also on a phone. **Nobody gets a password or an 
    bash Rydo/infrastructure/test-server/aws.sh check example.lk
    ```
 
-   It shows the plan, the credits left, the allowed sizes, the cost a month and how long the credits last.
-3. After the cost is approved: `bash Rydo/infrastructure/test-server/aws.sh create`. It asks for the size, a name such as `test.example.lk`, an email and the phone numbers, shows the cost again, and creates the server only after a typed `yes`.
+   It shows the plan, the credits left, how many credits the server uses a month and how long they last. It says STOP when the account is not on the free plan or the credits are not enough.
+3. After the owner has approved it: `bash Rydo/infrastructure/test-server/aws.sh create`. It refuses for the same reasons. It asks for a name such as `test.example.lk`, an email and the phone numbers, and creates the server only after a typed `yes`.
 4. Where the DNS of the domain is, add the four NS records that it shows. Only the test name moves. The domain itself and its website and email stay as they are. Do this before step 6, because the certificate needs it.
 5. In GitHub under **Settings, Secrets and variables, Actions, Variables**, add the variable `TEST_SERVER` with the value that it shows. It is not a password.
 6. In GitHub under **Actions**, start **Install on the test server**.
@@ -57,6 +57,10 @@ After the first login as admin, run `aws.sh run admin-done`.
 - **Health:** every 5 minutes the server looks at the program, the services, disk, memory and backups. `sudo marketplace-test watch` shows the result. AWS sends an email when something stays wrong for 15 minutes, when the server does not answer, when it is busy for half an hour, and when a month gets more expensive than expected.
 - **Backups:** database and papers every night on the disk, 7 kept, and a copy of the whole disk every day, 7 kept. To go back to one, stop the server (`systemctl stop marketplace`), make a new empty database and use `infrastructure/scripts/restore.sh`.
 - **Do not change the stack without need.** AWS can want to replace the server when Ubuntu has a new image. The protection against deletion then keeps the old one with its data.
+
+## When the credits end
+
+The free plan ends after 6 months or when the credits are used up. AWS then closes the account, charges nothing, and keeps the data for 90 days. Save a backup before that day. **Never choose "Upgrade plan":** after that AWS can charge the card.
 
 ## Delete it
 
