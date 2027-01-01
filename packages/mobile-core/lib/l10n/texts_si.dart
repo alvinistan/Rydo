@@ -3510,6 +3510,33 @@ class TextsSi extends Texts {
       'ඔබේ රියදුරු රියදුරු යෙදුමේ මුදල් සටහන් කරයි. එය කළ නොහැකි වූ විට පමණක් මෙහි සටහන් කරන්න.';
 
   @override
+  String get cashCorrect => 'නිවැරදි කරන්න';
+
+  @override
+  String get cashCorrectHelp =>
+      'ඉන් පසු මෙම සටහන ගණන් ගන්නේ නැත. මගියාට පණිවිඩයක් ලැබේ. ඉන්පසු නිවැරදි මුදල සටහන් කරන්න.';
+
+  @override
+  String cashCorrectWhy(String receipt) {
+    return '$receipt වැරදි ඇයි?';
+  }
+
+  @override
+  String get cashCorrectYes => 'මෙම සටහන ආපසු ගන්න';
+
+  @override
+  String cashCorrected(String reason) {
+    return 'නිවැරදි කළා: $reason';
+  }
+
+  @override
+  String get errorCashReason => 'සටහන වැරදි ඇයි කියා ලියන්න.';
+
+  @override
+  String get errorCashSettled =>
+      'මෙම මුදල දැනටමත් ගෙවීමක ඇත. උදව් කණ්ඩායමෙන් අසන්න.';
+
+  @override
   String get cashShort =>
       'කොමිස් මුදල කාඩ් මුදලට වඩා වැඩි නම්, ඉතිරිය ඔබේ ඊළඟ ගෙවීමෙන් අඩු කෙරේ.';
 

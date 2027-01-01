@@ -71,6 +71,10 @@
     "title": "Cash received",
     "text": "%s received LKR %s in cash for booking %s. Receipt %s. Still to pay: LKR %s."
   },
+  "CASH_CORRECTED": {
+    "title": "A cash record was corrected",
+    "text": "%s took back receipt %s, LKR %s in cash for booking %s. It no longer counts. Still to pay: LKR %s. If that is wrong, ask for help in the app."
+  },
   "MISSED": {
     "title": "It was recorded that you did not come",
     "text": "%s recorded that you did not come: %s, %s. Booking %s. If that is wrong, tell the driver or the company now."

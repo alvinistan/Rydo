@@ -168,6 +168,7 @@ export 'car_sharing_trips/models/shared_car_choice_problem.dart';
 export 'cash/cash_client.dart';
 export 'cash/models/booking_cash.dart';
 export 'cash/models/cash_agreement.dart';
+export 'cash/models/cash_correction.dart';
 export 'cash/models/cash_input.dart';
 export 'cash/models/cash_passenger.dart';
 export 'cash/models/cash_receipt.dart';

@@ -84,6 +84,7 @@ sequenceDiagram
 | P19 | What a passenger paid the driver in cash cannot be sent back from the admin page. The company gives it back |
 | P20 | A payment that is not in the bank after 7 days (`DEPOSIT_LATE_DAYS`) is shown to the admin as late. Comparing single payments with a statement of the payment company comes with the real gateway |
 | P21 | The money of a trip is shown together with the trips that its passengers were moved to or came from. What a passenger paid or got back counts at the company that sold the booking |
+| P22 | A company can take back a wrong cash record with a reason, until the cash is in a payout statement. The record stays readable, the passenger gets a message, and the right amount is recorded again |
 
 A Thursday trip that was paid for on Wednesday can miss the Friday payout, because its money may still be with the gateway. It is then paid the following Friday. The owner sees the expected date.
 

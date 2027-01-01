@@ -3571,6 +3571,33 @@ class TextsTa extends Texts {
       'உங்கள் ஓட்டுநர் ஓட்டுநர் செயலியில் பணத்தைப் பதிவு செய்கிறார். அது முடியாதபோது மட்டும் இங்கே பதிவு செய்யவும்.';
 
   @override
+  String get cashCorrect => 'திருத்து';
+
+  @override
+  String get cashCorrectHelp =>
+      'அதன் பிறகு இந்தப் பதிவு கணக்கில் வராது. பயணிக்கு ஒரு செய்தி செல்லும். பிறகு சரியான தொகையைப் பதிவு செய்யவும்.';
+
+  @override
+  String cashCorrectWhy(String receipt) {
+    return '$receipt ஏன் தவறானது?';
+  }
+
+  @override
+  String get cashCorrectYes => 'இந்தப் பதிவைத் திரும்பப் பெறு';
+
+  @override
+  String cashCorrected(String reason) {
+    return 'திருத்தப்பட்டது: $reason';
+  }
+
+  @override
+  String get errorCashReason => 'பதிவு ஏன் தவறானது என்று எழுதவும்.';
+
+  @override
+  String get errorCashSettled =>
+      'இந்தப் பணம் ஏற்கனவே ஒரு கொடுப்பனவில் உள்ளது. உதவிக் குழுவிடம் கேட்கவும்.';
+
+  @override
   String get cashShort =>
       'தரகுக் கட்டணம் அட்டைப் பணத்தை விட அதிகமானால், மீதி அடுத்த கொடுப்பனவிலிருந்து எடுக்கப்படும்.';
 

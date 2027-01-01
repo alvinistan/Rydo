@@ -102,7 +102,19 @@ test("a passenger pays the driver, and the commission comes from the next payout
   await shot(admin, "cash-admin");
   await expectToFitAPhone(admin, ADMIN, ["/payouts"]);
 
+  // The company takes back a wrong record and then records the right amount
   await owner.goto(`${OWNER}/trips/${trip.id}`);
+  await received.fill("1300");
+  await owner.getByRole("button", { name: "Record cash" }).click();
+  await expect(row).toContainText("LKR 500");
+  await owner.getByRole("button", { name: /^Correct, RC-/ }).last().click();
+  await owner.getByRole("button", { name: "Take back this record" }).click();
+  await expect(owner.getByLabel(/^Why is RC-.* wrong\?$/)).toHaveAttribute("aria-invalid", "true");
+  await owner.getByLabel(/^Why is RC-.* wrong\?$/).fill("I typed 1,300");
+  await shot(owner, "cash-correct");
+  await owner.getByRole("button", { name: "Take back this record" }).click();
+  await expect(row).toContainText("Corrected: I typed 1,300");
+  await expect(row).toContainText("LKR 1,800");
   await received.fill("1800");
   await owner.getByRole("button", { name: "Record cash" }).click();
   await expect(owner.getByRole("button", { name: "Record cash" })).toBeHidden();

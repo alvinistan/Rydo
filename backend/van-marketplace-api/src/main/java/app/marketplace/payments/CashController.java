@@ -1,6 +1,7 @@
 package app.marketplace.payments;
 
 import app.marketplace.payments.CashDto.Agreement;
+import app.marketplace.payments.CashDto.Correction;
 import app.marketplace.payments.CashDto.Input;
 import app.marketplace.payments.CashDto.Missing;
 import app.marketplace.payments.CashDto.Trip;
@@ -62,6 +63,12 @@ class CashController {
     @Operation(operationId = "collectTripCash", summary = "The company records cash that its driver took")
     Trip company(@PathVariable UUID id, @Valid @RequestBody Input input) {
         return cash.collect(id, false, input);
+    }
+
+    @PostMapping("/trips/{id}/cash/corrections")
+    @Operation(operationId = "correctTripCash", summary = "The company takes back a wrong record of cash, until it is in a payout")
+    Trip correct(@PathVariable UUID id, @Valid @RequestBody Correction input) {
+        return cash.correct(id, input);
     }
 
     @GetMapping("/admin/cash")

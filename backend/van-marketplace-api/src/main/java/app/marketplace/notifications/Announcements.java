@@ -30,6 +30,7 @@ import app.marketplace.owners.BankAccountSent;
 import app.marketplace.owners.OwnerChecked;
 import app.marketplace.owners.Owners;
 import app.marketplace.payments.CashCollected;
+import app.marketplace.payments.CashCorrected;
 import app.marketplace.privatehire.ChargeAnswered;
 import app.marketplace.privatehire.ChargeAsked;
 import app.marketplace.privatehire.HireAsked;
@@ -203,6 +204,12 @@ class Announcements {
     void on(CashCollected event) {
         person(event.passengerUserId(), PASSENGER, "CASH_TAKEN", Link.BOOKING, event.bookingId(), true, language -> new Object[] {
             event.company(), money(event.amount()), event.bookingReference(), event.receipt(), money(event.outstanding())});
+    }
+
+    @EventListener
+    void on(CashCorrected event) {
+        person(event.passengerUserId(), PASSENGER, "CASH_CORRECTED", Link.BOOKING, event.bookingId(), true, language -> new Object[] {
+            event.company(), event.receipt(), money(event.amount()), event.bookingReference(), money(event.outstanding())});
     }
 
     @EventListener

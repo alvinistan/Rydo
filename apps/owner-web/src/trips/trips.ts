@@ -70,6 +70,7 @@ export const tripErrors = {
   TOO_MANY_CHARGES_OPEN: "errorExtraMany",
   CHARGE_DECIDED: "extraGone",
   CASH_TOO_MUCH: "errorCashMuch",
+  CASH_SETTLED: "errorCashSettled",
   TRIP_NOT_STARTED: "cashLater",
 } as const satisfies Record<string, MessageKey>;
 
