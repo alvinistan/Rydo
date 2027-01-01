@@ -2,7 +2,8 @@ import { query } from "./people";
 
 /** An approved company with one van of 9 seats and its owner as the driver. Registration itself has its own test. */
 export function readyCompany(phone: string) {
-  const number = phone.slice(-4);
+  // Seven digits, because with four of them two companies of one run can get the same number plate.
+  const number = phone.slice(-7);
   const names = { company: `Trip Travels ${number}`, driver: `Trip Driver ${number}`, plate: `PY-${number}` };
   query(`
     DO $$
