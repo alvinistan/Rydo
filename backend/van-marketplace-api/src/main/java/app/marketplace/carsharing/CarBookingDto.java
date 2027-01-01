@@ -32,8 +32,7 @@ final class CarBookingDto {
     @Schema(name = "CarBookingInput")
     record Input(
             @NotNull UUID tripId, @NotNull UUID pickupStopId, @NotNull UUID dropoffStopId,
-            @Schema(description = "The price for a seat that the passenger saw. Refused when the owner has changed it") @NotNull BigDecimal seatPrice,
-            @Schema(description = "The accepted price offer to use. Its price and number of seats hold") UUID offerId,
+            @Schema(description = "The price for a seat that the passenger saw. It never sets the price: a booking is refused when this is not the published one") @NotNull BigDecimal seatPrice,
             @Schema(description = "Needed only when the owner takes women only") @NotNull Boolean allWomen,
             @Schema(description = "One for each seat") @NotEmpty @Size(max = 20) List<@Valid @NotNull PassengerInput> passengers) {}
 

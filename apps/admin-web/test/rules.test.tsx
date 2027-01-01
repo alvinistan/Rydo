@@ -21,7 +21,6 @@ const rules: Rule[] = [
   ...Object.entries({
     CS_SEAT_PRICE: {},
     CS_PASSENGER_FEE: { amount: 0 },
-    CS_NEGOTIATION: { enabled: true, lowestOfferPercent: 70, maxCounterOffers: 3, answerHours: 12 },
     CS_SEAT_HOLD: { minutes: 8 },
     CS_DETOUR: { maxKm: 20 },
   }).map(([key, value]): Rule => ({ ...current(key, value), productType: "CAR_SHARING" })),
@@ -123,14 +122,13 @@ describe("business rules", () => {
     expect(save.disabled).toBe(true);
     await user.clear(highest);
     expect(within(screen.getByTestId("changes")).getByText("From LKR 900")).toBeTruthy();
-    await user.click(screen.getByLabelText("Passengers can offer a lower price"));
+    expect(screen.queryByText(/offer|negotiat/i)).toBeNull();
     await user.click(save);
     await screen.findByText("Saved");
     expect(sent[0]?.body).toMatchObject({
       scope: "CAR_SHARING",
       changes: [
         { key: "CS_SEAT_PRICE", value: { minimum: 900 } },
-        { key: "CS_NEGOTIATION", value: { enabled: false, lowestOfferPercent: 70, maxCounterOffers: 3, answerHours: 12 } },
       ],
     });
   });

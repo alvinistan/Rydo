@@ -64,7 +64,6 @@ class ReportedPeopleTest extends CarBookingSteps {
         assertThat(told(passenger, "PASSENGER").stream().filter("CAR_PERSON_BARRED"::equals)).hasSize(1);
 
         book(passenger, key(), 2).andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("CAR_SHARING_BARRED"));
-        as(passenger, post("/api/v1/car-sharing/trips/" + trip + "/offers").content("{\"seats\": 1, \"seatPrice\": 4000}")).andExpect(jsonPath("$.code").value("CAR_SHARING_BARRED"));
         booking(passenger, booking).andExpect(jsonPath("$.status").value("CONFIRMED"));
         book(person("PASSENGER"), key(), 2).andExpect(status().isCreated());
 

@@ -172,7 +172,6 @@ class _RideFormScreenState extends ConsumerState<RideFormScreen> with Saving {
               error: _priceError(texts, price, choices),
             ),
             Note(texts.ridePriceHelp),
-            _tick(texts.rideNegotiable, _draft.negotiable, (on) => _draft.negotiable = on),
             if (choices != null && price != null && seats != null) ..._money(texts, earnings(price, seats, choices.commissionPercent), choices.commissionPercent),
           ],
         ),

@@ -50,57 +50,6 @@
         "required" : [ "createdAt", "departsAt", "from", "id", "owner", "passenger", "reference", "seatPrice", "seats", "status", "to", "total" ],
         "type" : "object"
       },
-      "AdminCarPriceOffer" : {
-        "properties" : {
-          "askedPrice" : {
-            "description" : "What the owner asks from everybody now",
-            "type" : "number"
-          },
-          "booking" : {
-            "description" : "The booking at this price",
-            "type" : "string"
-          },
-          "departsAt" : {
-            "format" : "date-time",
-            "type" : "string"
-          },
-          "from" : {
-            "$ref" : "#/components/schemas/PlaceName"
-          },
-          "id" : {
-            "format" : "uuid",
-            "type" : "string"
-          },
-          "owner" : {
-            "type" : "string"
-          },
-          "passenger" : {
-            "description" : "Empty when there is no name",
-            "type" : "string"
-          },
-          "seatPrice" : {
-            "type" : "number"
-          },
-          "seats" : {
-            "format" : "int32",
-            "type" : "integer"
-          },
-          "status" : {
-            "description" : "SENT: the owner has to answer. COUNTERED: the passenger has to answer. ACCEPTED: can be booked",
-            "enum" : [ "SENT", "COUNTERED", "ACCEPTED", "REFUSED", "WITHDRAWN", "EXPIRED" ],
-            "type" : "string"
-          },
-          "to" : {
-            "$ref" : "#/components/schemas/PlaceName"
-          },
-          "until" : {
-            "format" : "date-time",
-            "type" : "string"
-          }
-        },
-        "required" : [ "askedPrice", "departsAt", "from", "id", "owner", "passenger", "seatPrice", "seats", "status", "to", "until" ],
-        "type" : "object"
-      },
       "AdminCarReview" : {
         "properties" : {
           "about" : {
@@ -164,9 +113,6 @@
             "format" : "uuid",
             "type" : "string"
           },
-          "negotiable" : {
-            "type" : "boolean"
-          },
           "owner" : {
             "type" : "string"
           },
@@ -209,7 +155,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "bookedSeats", "departsAt", "from", "id", "negotiable", "owner", "ownerId", "reference", "registrationNumber", "seatPrice", "seats", "status", "to", "vehicle", "vehicleId", "weekly" ],
+        "required" : [ "bookedSeats", "departsAt", "from", "id", "owner", "ownerId", "reference", "registrationNumber", "seatPrice", "seats", "status", "to", "vehicle", "vehicleId", "weekly" ],
         "type" : "object"
       },
       "AdminDashboard" : {
@@ -1414,11 +1360,6 @@
             "format" : "uuid",
             "type" : "string"
           },
-          "offerId" : {
-            "description" : "The accepted price offer to use. Its price and number of seats hold",
-            "format" : "uuid",
-            "type" : "string"
-          },
           "passengers" : {
             "description" : "One for each seat",
             "items" : {
@@ -1433,7 +1374,7 @@
             "type" : "string"
           },
           "seatPrice" : {
-            "description" : "The price for a seat that the passenger saw. Refused when the owner has changed it",
+            "description" : "The price for a seat that the passenger saw. It never sets the price: a booking is refused when this is not the published one",
             "type" : "number"
           },
           "tripId" : {
@@ -1566,23 +1507,6 @@
         "required" : [ "at", "id", "place" ],
         "type" : "object"
       },
-      "CarCounterOfferInput" : {
-        "properties" : {
-          "message" : {
-            "maxLength" : 300,
-            "minLength" : 0,
-            "type" : "string"
-          },
-          "seatPrice" : {
-            "description" : "For one seat",
-            "maximum" : 1000000,
-            "minimum" : 1,
-            "type" : "number"
-          }
-        },
-        "required" : [ "seatPrice" ],
-        "type" : "object"
-      },
       "CarEarnings" : {
         "description" : "What an owner earns with shared seats, after the commission",
         "properties" : {
@@ -1651,10 +1575,6 @@
             "minimum" : 1,
             "type" : "integer"
           },
-          "negotiable" : {
-            "description" : "Passengers can offer a lower price",
-            "type" : "boolean"
-          },
           "seatPrice" : {
             "maximum" : 1000000,
             "minimum" : 1,
@@ -1692,7 +1612,7 @@
             "uniqueItems" : true
           }
         },
-        "required" : [ "detourKm", "fromId", "minutes", "negotiable", "seatPrice", "seats", "stops", "toId", "vehicleId", "wishes" ],
+        "required" : [ "detourKm", "fromId", "minutes", "seatPrice", "seats", "stops", "toId", "vehicleId", "wishes" ],
         "type" : "object"
       },
       "CarMessage" : {
@@ -1797,9 +1717,6 @@
             "format" : "int32",
             "type" : "integer"
           },
-          "negotiable" : {
-            "type" : "boolean"
-          },
           "owner" : {
             "type" : "string"
           },
@@ -1836,7 +1753,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "airConditioned", "car", "dropoff", "freeSeats", "from", "id", "negotiable", "owner", "pickup", "seatPrice", "seats", "to", "wishes" ],
+        "required" : [ "airConditioned", "car", "dropoff", "freeSeats", "from", "id", "owner", "pickup", "seatPrice", "seats", "to", "wishes" ],
         "type" : "object"
       },
       "CarOfferDetail" : {
@@ -1851,10 +1768,6 @@
               "$ref" : "#/components/schemas/CarFeature"
             },
             "type" : "array"
-          },
-          "lowestOffer" : {
-            "description" : "The lowest price that a passenger may offer for a seat. Missing when the price is fixed",
-            "type" : "number"
           },
           "offer" : {
             "$ref" : "#/components/schemas/CarOffer"
@@ -1977,11 +1890,6 @@
       },
       "CarOwnerProfile" : {
         "properties" : {
-          "answerMinutes" : {
-            "description" : "Usual time until an answer to a price offer. Missing with few answers",
-            "format" : "int32",
-            "type" : "integer"
-          },
           "name" : {
             "type" : "string"
           },
@@ -2130,150 +2038,6 @@
         "enum" : [ "SENT", "ACCEPTED", "REFUSED" ],
         "type" : "string"
       },
-      "CarPriceAcceptance" : {
-        "properties" : {
-          "seatPrice" : {
-            "description" : "The price for a seat that the person saw. Refused when it is not the last one",
-            "type" : "number"
-          }
-        },
-        "required" : [ "seatPrice" ],
-        "type" : "object"
-      },
-      "CarPriceOffer" : {
-        "properties" : {
-          "askedPrice" : {
-            "description" : "What the owner asks from everybody now",
-            "type" : "number"
-          },
-          "bookingId" : {
-            "description" : "The booking that uses the accepted price",
-            "format" : "uuid",
-            "type" : "string"
-          },
-          "car" : {
-            "type" : "string"
-          },
-          "commissionPercent" : {
-            "description" : "Only for the owner",
-            "type" : "number"
-          },
-          "departsAt" : {
-            "format" : "date-time",
-            "type" : "string"
-          },
-          "from" : {
-            "$ref" : "#/components/schemas/PlaceName"
-          },
-          "id" : {
-            "format" : "uuid",
-            "type" : "string"
-          },
-          "lowestPrice" : {
-            "description" : "Of a new price. Missing when no new price is possible",
-            "type" : "number"
-          },
-          "mayCounter" : {
-            "description" : "Whether the side that has to answer may name another price",
-            "type" : "boolean"
-          },
-          "owner" : {
-            "type" : "string"
-          },
-          "passenger" : {
-            "description" : "Empty when the passenger has not given a name yet",
-            "type" : "string"
-          },
-          "passengerRating" : {
-            "$ref" : "#/components/schemas/CarRating",
-            "description" : "Of the passenger, only for the owner. Missing without reviews"
-          },
-          "seatPrice" : {
-            "description" : "The last price for one seat",
-            "type" : "number"
-          },
-          "seats" : {
-            "format" : "int32",
-            "type" : "integer"
-          },
-          "status" : {
-            "description" : "SENT: the owner has to answer. COUNTERED: the passenger has to answer. ACCEPTED: can be booked",
-            "enum" : [ "SENT", "COUNTERED", "ACCEPTED", "REFUSED", "WITHDRAWN", "EXPIRED" ],
-            "type" : "string"
-          },
-          "steps" : {
-            "description" : "In order",
-            "items" : {
-              "$ref" : "#/components/schemas/CarPriceOfferStep"
-            },
-            "type" : "array"
-          },
-          "to" : {
-            "$ref" : "#/components/schemas/PlaceName"
-          },
-          "total" : {
-            "type" : "number"
-          },
-          "tripId" : {
-            "format" : "uuid",
-            "type" : "string"
-          },
-          "until" : {
-            "description" : "Until when to answer, or to book an accepted price. Missing for closed offers",
-            "format" : "date-time",
-            "type" : "string"
-          }
-        },
-        "required" : [ "askedPrice", "car", "departsAt", "from", "id", "mayCounter", "owner", "passenger", "seatPrice", "seats", "status", "steps", "to", "total", "tripId" ],
-        "type" : "object"
-      },
-      "CarPriceOfferInput" : {
-        "properties" : {
-          "message" : {
-            "maxLength" : 300,
-            "minLength" : 0,
-            "type" : "string"
-          },
-          "seatPrice" : {
-            "description" : "For one seat",
-            "maximum" : 1000000,
-            "minimum" : 1,
-            "type" : "number"
-          },
-          "seats" : {
-            "format" : "int32",
-            "maximum" : 20,
-            "minimum" : 1,
-            "type" : "integer"
-          }
-        },
-        "required" : [ "seatPrice", "seats" ],
-        "type" : "object"
-      },
-      "CarPriceOfferStep" : {
-        "properties" : {
-          "action" : {
-            "enum" : [ "OFFER", "COUNTER", "ACCEPT", "REFUSE", "WITHDRAW", "EXPIRE" ],
-            "type" : "string"
-          },
-          "at" : {
-            "format" : "date-time",
-            "type" : "string"
-          },
-          "byPassenger" : {
-            "description" : "False for the owner, and when the time ran out",
-            "type" : "boolean"
-          },
-          "message" : {
-            "type" : "string"
-          },
-          "seatPrice" : {
-            "type" : "number"
-          }
-        },
-        "required" : [ "action", "at", "byPassenger" ],
-        "type" : "object"
-      },
       "CarRating" : {
         "properties" : {
           "average" : {
@@ -2352,7 +2116,7 @@
         "type" : "object"
       },
       "CarRecordStep" : {
-        "enum" : [ "PRICE_OFFERED", "PRICE_COUNTERED", "PRICE_ACCEPTED", "PRICE_REFUSED", "OFFER_WITHDRAWN", "OFFER_EXPIRED", "SEATS_HELD", "PAID", "NOT_PAID", "CANCELLED", "TRAVELLED", "NOT_THERE", "COMMISSION", "EARNING", "MONEY_BACK", "COMMISSION_BACK", "EARNING_BACK", "COMPLAINT_PAID" ],
+        "enum" : [ "SEATS_HELD", "PAID", "NOT_PAID", "CANCELLED", "TRAVELLED", "NOT_THERE", "COMMISSION", "EARNING", "MONEY_BACK", "COMMISSION_BACK", "EARNING_BACK", "COMPLAINT_PAID" ],
         "type" : "string"
       },
       "CarRecordWho" : {
@@ -2427,16 +2191,13 @@
       },
       "CarSeatPriceInput" : {
         "properties" : {
-          "negotiable" : {
-            "type" : "boolean"
-          },
           "seatPrice" : {
             "maximum" : 1000000,
             "minimum" : 1,
             "type" : "number"
           }
         },
-        "required" : [ "negotiable", "seatPrice" ],
+        "required" : [ "seatPrice" ],
         "type" : "object"
       },
       "CarSeatsInput" : {
@@ -2760,9 +2521,6 @@
             "format" : "int32",
             "type" : "integer"
           },
-          "negotiable" : {
-            "type" : "boolean"
-          },
           "planId" : {
             "description" : "The weekly trip it belongs to",
             "format" : "uuid",
@@ -2834,7 +2592,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "arrivesAt", "bookedSeats", "commissionPercent", "departsAt", "detourKm", "from", "heldSeats", "id", "mostSeats", "negotiable", "reference", "registrationNumber", "seatPrice", "seats", "startsFrom", "status", "stops", "to", "vehicle", "vehicleId", "wishes" ],
+        "required" : [ "arrivesAt", "bookedSeats", "commissionPercent", "departsAt", "detourKm", "from", "heldSeats", "id", "mostSeats", "reference", "registrationNumber", "seatPrice", "seats", "startsFrom", "status", "stops", "to", "vehicle", "vehicleId", "wishes" ],
         "type" : "object"
       },
       "CarTripCancellation" : {
@@ -5768,7 +5526,7 @@
         "type" : "string"
       },
       "NotificationLink" : {
-        "enum" : [ "BOOKING", "HIRE_REQUEST", "CAR_BOOKINGS", "CAR_OFFERS", "CAR_TRIPS", "CAR_TRIP", "CAR_REVIEWS", "CAR_MESSAGES", "CAR_REGISTRATION", "TRIP", "HIRE_LEADS", "EARNINGS", "COMPANY", "BANK_ACCOUNT", "DRIVER", "VEHICLE", "DRIVER_TRIP", "DRIVER_PAPERS", "HELP" ],
+        "enum" : [ "BOOKING", "HIRE_REQUEST", "CAR_BOOKINGS", "CAR_TRIPS", "CAR_TRIP", "CAR_REVIEWS", "CAR_MESSAGES", "CAR_REGISTRATION", "TRIP", "HIRE_LEADS", "EARNINGS", "COMPANY", "BANK_ACCOUNT", "DRIVER", "VEHICLE", "DRIVER_TRIP", "DRIVER_PAPERS", "HELP" ],
         "type" : "string"
       },
       "NotificationsReadInput" : {
@@ -9565,37 +9323,6 @@
         "tags" : [ "Car Sharing, admin" ]
       }
     },
-    "/api/v1/admin/car-sharing/offers" : {
-      "get" : {
-        "operationId" : "listCarOffersAsAdmin",
-        "parameters" : [ {
-          "in" : "query",
-          "name" : "open",
-          "required" : false,
-          "schema" : {
-            "default" : false,
-            "type" : "boolean"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "items" : {
-                    "$ref" : "#/components/schemas/AdminCarPriceOffer"
-                  },
-                  "type" : "array"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Price offers, the newest first",
-        "tags" : [ "Car Sharing for the team" ]
-      }
-    },
     "/api/v1/admin/car-sharing/opening" : {
       "get" : {
         "operationId" : "getCarSharingOpening",
@@ -10145,7 +9872,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Stop new bookings and price offers. Passengers who have booked keep their seats",
+        "summary" : "Stop new bookings. Passengers who have booked keep their seats",
         "tags" : [ "Car Sharing for the team" ]
       }
     },
@@ -13409,188 +13136,6 @@
         "tags" : [ "Car Sharing, owner" ]
       }
     },
-    "/api/v1/car-sharing/offers" : {
-      "get" : {
-        "operationId" : "listMyCarPriceOffers",
-        "responses" : {
-          "200" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "items" : {
-                    "$ref" : "#/components/schemas/CarPriceOffer"
-                  },
-                  "type" : "array"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Offers that I made as a passenger, the open ones first",
-        "tags" : [ "Car Sharing, price offers" ]
-      }
-    },
-    "/api/v1/car-sharing/offers/{id}" : {
-      "get" : {
-        "operationId" : "getMyCarPriceOffer",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "format" : "uuid",
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CarPriceOffer"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "One of these offers with every step",
-        "tags" : [ "Car Sharing, price offers" ]
-      }
-    },
-    "/api/v1/car-sharing/offers/{id}/accept" : {
-      "post" : {
-        "operationId" : "acceptMyCarPriceOffer",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "format" : "uuid",
-            "type" : "string"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/CarPriceAcceptance"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CarPriceOffer"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Agree to the last price. The seats are booked only when the passenger pays",
-        "tags" : [ "Car Sharing, price offers" ]
-      }
-    },
-    "/api/v1/car-sharing/offers/{id}/counter" : {
-      "post" : {
-        "operationId" : "counterMyCarPriceOffer",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "format" : "uuid",
-            "type" : "string"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/CarCounterOfferInput"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CarPriceOffer"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Answer with another price",
-        "tags" : [ "Car Sharing, price offers" ]
-      }
-    },
-    "/api/v1/car-sharing/offers/{id}/refuse" : {
-      "post" : {
-        "operationId" : "refuseMyCarPriceOffer",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "format" : "uuid",
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CarPriceOffer"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "End the talks",
-        "tags" : [ "Car Sharing, price offers" ]
-      }
-    },
-    "/api/v1/car-sharing/offers/{id}/withdraw" : {
-      "post" : {
-        "operationId" : "withdrawMyCarPriceOffer",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "format" : "uuid",
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CarPriceOffer"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Take my offer back, also after the owner has agreed, until I book",
-        "tags" : [ "Car Sharing, price offers" ]
-      }
-    },
     "/api/v1/car-sharing/owner" : {
       "get" : {
         "operationId" : "getMyCarSharing",
@@ -13627,160 +13172,6 @@
         },
         "summary" : "What my shared trips bring me after the commission",
         "tags" : [ "Car Sharing, bookings" ]
-      }
-    },
-    "/api/v1/car-sharing/owner/offers" : {
-      "get" : {
-        "operationId" : "listReceivedCarPriceOffers",
-        "responses" : {
-          "200" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "items" : {
-                    "$ref" : "#/components/schemas/CarPriceOffer"
-                  },
-                  "type" : "array"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Offers for my trips, the open ones first",
-        "tags" : [ "Car Sharing, price offers" ]
-      }
-    },
-    "/api/v1/car-sharing/owner/offers/{id}" : {
-      "get" : {
-        "operationId" : "getReceivedCarPriceOffer",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "format" : "uuid",
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CarPriceOffer"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "One of these offers with every step",
-        "tags" : [ "Car Sharing, price offers" ]
-      }
-    },
-    "/api/v1/car-sharing/owner/offers/{id}/accept" : {
-      "post" : {
-        "operationId" : "acceptReceivedCarPriceOffer",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "format" : "uuid",
-            "type" : "string"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/CarPriceAcceptance"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CarPriceOffer"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Agree to the last price. The seats are booked only when the passenger pays",
-        "tags" : [ "Car Sharing, price offers" ]
-      }
-    },
-    "/api/v1/car-sharing/owner/offers/{id}/counter" : {
-      "post" : {
-        "operationId" : "counterReceivedCarPriceOffer",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "format" : "uuid",
-            "type" : "string"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/CarCounterOfferInput"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CarPriceOffer"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Answer with another price",
-        "tags" : [ "Car Sharing, price offers" ]
-      }
-    },
-    "/api/v1/car-sharing/owner/offers/{id}/refuse" : {
-      "post" : {
-        "operationId" : "refuseReceivedCarPriceOffer",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "format" : "uuid",
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CarPriceOffer"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "End the talks",
-        "tags" : [ "Car Sharing, price offers" ]
       }
     },
     "/api/v1/car-sharing/owner/payouts" : {
@@ -14956,44 +14347,6 @@
         },
         "summary" : "One shared car for passengers, with its stops, seats and features",
         "tags" : [ "Car Sharing, trips" ]
-      }
-    },
-    "/api/v1/car-sharing/trips/{id}/offers" : {
-      "post" : {
-        "operationId" : "offerCarSeatPrice",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "format" : "uuid",
-            "type" : "string"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/CarPriceOfferInput"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "201" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CarPriceOffer"
-                }
-              }
-            },
-            "description" : "Created"
-          }
-        },
-        "summary" : "Offer the owner a lower price. It holds no seats",
-        "tags" : [ "Car Sharing, price offers" ]
       }
     },
     "/api/v1/car-sharing/trips/{id}/owner" : {

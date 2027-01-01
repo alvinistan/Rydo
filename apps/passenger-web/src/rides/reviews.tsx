@@ -8,7 +8,6 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams, useSearchParams } from "react-router";
 import { Closed } from "./cars-page";
 import { OwnerFace } from "./photos";
-import { answerTime } from "./rides";
 
 type Rating = components["schemas"]["CarRating"];
 type Review = components["schemas"]["CarReview"];
@@ -49,7 +48,7 @@ function ReviewRow({ review }: { review: Review }) {
   return (
     <li className="flex flex-col gap-1 border-b border-line py-3 last:border-0">
       <span className="flex flex-wrap items-center justify-between gap-x-4">
-        <span className="font-semibold">{review.name || t("offerSomebody")}</span>
+        <span className="font-semibold">{review.name || t("rideSomebody")}</span>
         <Stars count={review.rating} />
       </span>
       {review.comment && <span className="wrap-anywhere whitespace-pre-line">{review.comment}</span>}
@@ -90,7 +89,7 @@ export function RatePage({ side }: { side: "passenger" | "owner" }) {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
       <h1 className="text-2xl font-bold">
-        {side === "owner" ? t("rateWho", { name: data.name || t("offerSomebody") }) : t("rateTitle")}
+        {side === "owner" ? t("rateWho", { name: data.name || t("rideSomebody") }) : t("rateTitle")}
         <span className="block text-base font-normal text-muted">
           {t("findTitle", { from: name(data.from), to: name(data.to) })}, {dayTime(data.departsAt)}
         </span>
@@ -238,11 +237,11 @@ export function MyReviewsPage() {
             {data.toRate.map((one) => (
               <li key={one.bookingId} className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-2 last:border-0">
                 <span className="flex flex-col">
-                  <span className="font-semibold">{one.name || t("offerSomebody")}</span>
+                  <span className="font-semibold">{one.name || t("rideSomebody")}</span>
                   <span className="text-sm text-muted">{dayTime(one.departsAt)}</span>
                 </span>
                 <Button asChild variant="outline">
-                  <Link to={`/share-your-car/reviews/${one.bookingId}`}>{t("rateWho", { name: one.name || t("offerSomebody") })}</Link>
+                  <Link to={`/share-your-car/reviews/${one.bookingId}`}>{t("rateWho", { name: one.name || t("rideSomebody") })}</Link>
                 </Button>
               </li>
             ))}
@@ -270,7 +269,6 @@ export function OwnerProfilePage() {
   });
   if (hasCode(error, "CAR_SHARING_CLOSED")) return <Closed />;
   if (!data) return <Waiting error={isFetching ? undefined : error} retry={refetch} own={{ TRIP_NOT_ON_SALE: "rideGone" }} />;
-  const time = data.answerMinutes === undefined ? undefined : answerTime(data.answerMinutes);
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
       <div className="flex items-center gap-4">
@@ -286,7 +284,6 @@ export function OwnerProfilePage() {
             [t("rateRating"), data.rating ? t("rateFrom", { average: data.rating.average.toFixed(1), count: data.rating.count }) : t("rateNone")],
             [t("profileFinished"), String(data.tripsFinished)],
             [t("profileCancelled"), String(data.tripsCancelled)],
-            [t("profileAnswers"), time && t(time.unit, { count: time.count })],
           ]}
         />
         <p>

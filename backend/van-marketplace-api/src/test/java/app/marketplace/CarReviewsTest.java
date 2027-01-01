@@ -73,10 +73,7 @@ class CarReviewsTest extends CarBookingSteps {
         var detail = "/api/v1/car-sharing/trips/" + trip;
         mvc.perform(get(detail)).andExpect(jsonPath("$.offer.rating.average").value(4.0)).andExpect(jsonPath("$.offer.rating.count").value(1));
         mvc.perform(get(detail + "/owner")).andExpect(status().isOk()).andExpect(jsonPath("$.tripsFinished").value(1)).andExpect(jsonPath("$.tripsCancelled").value(0))
-                .andExpect(jsonPath("$.reviews[0].comment").value("Safe driver")).andExpect(jsonPath("$.answerMinutes").doesNotExist());
-        // The owner sees how others rated somebody who offers a price, and the passenger does not.
-        var offer = id(as(passenger, post(detail + "/offers").content("{\"seats\":1,\"seatPrice\":4000}")).andExpect(status().isCreated()).andExpect(jsonPath("$.passengerRating").doesNotExist()));
-        as(owner, get("/api/v1/car-sharing/owner/offers/" + offer)).andExpect(jsonPath("$.passengerRating.average").value(5.0));
+                .andExpect(jsonPath("$.reviews[0].comment").value("Safe driver"));
         id = paid(person("PASSENGER"), 1);
         as(owner, post(MINE + "/" + trip + "/cancel").content("{\"refundPassengers\":true}")).andExpect(status().isOk());
         assertThat(jdbc.sql("SELECT let_down FROM cs_trips WHERE id = ?::uuid").param(trip).query(Boolean.class).single()).isTrue();

@@ -55,7 +55,7 @@ public class CarStanding {
         events.publishEvent(new CarPersonTold(person, asOwner, What.WARNED, text));
     }
 
-    /** Seats that are paid stay paid. Price offers that are open come to nothing. */
+    /** Seats that are paid stay paid. */
     public void bar(UUID person, String reason) {
         notMyself(person);
         if (jdbc.sql("INSERT INTO cs_barred_passengers (user_id, reason, barred_by) VALUES (?, ?, ?) ON CONFLICT DO NOTHING").params(person, reason, CurrentUser.id()).update() > 0) {

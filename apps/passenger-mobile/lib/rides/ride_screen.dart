@@ -46,7 +46,6 @@ class _Details extends ConsumerStatefulWidget {
 class _DetailsState extends ConsumerState<_Details> with Saving {
   late final _seats = TextEditingController(text: '${widget.ride.seats}');
   late final _price = TextEditingController(text: '${widget.ride.seatPrice}');
-  late bool _negotiable = widget.ride.negotiable;
 
   @override
   get changes => rideChanges;
@@ -62,7 +61,6 @@ class _DetailsState extends ConsumerState<_Details> with Saving {
     // Changed in the form.
     if (old.ride.seats != widget.ride.seats) _seats.text = '${widget.ride.seats}';
     if (old.ride.seatPrice != widget.ride.seatPrice) _price.text = '${widget.ride.seatPrice}';
-    if (old.ride.negotiable != widget.ride.negotiable) _negotiable = widget.ride.negotiable;
   }
 
   @override
@@ -194,18 +192,11 @@ class _DetailsState extends ConsumerState<_Details> with Saving {
           onChanged: () => setState(() {}),
           error: price == null ? texts.errorAmount : null,
         ),
-        CheckboxListTile(
-          contentPadding: EdgeInsets.zero,
-          controlAffinity: ListTileControlAffinity.leading,
-          value: _negotiable,
-          onChanged: (on) => setState(() => _negotiable = on!),
-          title: Text(texts.rideNegotiable),
-        ),
         Note(texts.ridePriceHelp),
         OutlinedButton(
-          onPressed: busy || price == null || (price == ride.seatPrice && _negotiable == ride.negotiable)
+          onPressed: busy || price == null || price == ride.seatPrice
               ? null
-              : () => run(() => _trips.changeCarTripPrice(id: ride.id, body: CarSeatPriceInput(seatPrice: price, negotiable: _negotiable))),
+              : () => run(() => _trips.changeCarTripPrice(id: ride.id, body: CarSeatPriceInput(seatPrice: price))),
           child: Text(texts.ridePriceSave),
         ),
       ],

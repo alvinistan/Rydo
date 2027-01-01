@@ -7,7 +7,7 @@ Usage: createdb car_sharing_check
 The database must be empty; the script loads schema.sql and car-sharing.sql.
 book() and pay() are the transactions that the Car Sharing service will run.
 """
-import datetime, itertools, pathlib, sys, threading
+import datetime, itertools, pathlib, sys, threading, uuid
 import psycopg
 from psycopg import errors
 from psycopg.types.json import Json
@@ -65,14 +65,14 @@ def race(n, work):
 
 
 # --- the transactions of the service --------------------------------------------
-def book(c, trip, passenger, seats, offer=None, minutes=8, price=None):
+def book(c, trip, passenger, seats, minutes=8, price=None, offer=None):
     """Holds seats for a passenger. Seats whose time has run out are free again."""
     c.execute("SELECT 1 FROM cs_trips WHERE id=%s FOR UPDATE", (trip,))
     b = one(c, """INSERT INTO cs_bookings(reference,trip_id,passenger_id,offer_id,seat_count,seat_price,fare_amount,passenger_fee,commission_rule_id,cancellation_rule_id,hold_expires_at)
                   SELECT %s,t.id,%s,%s,%s,p,p*%s,(cs_rule('CS_PASSENGER_FEE',t.owner_id)->>'amount')::numeric,(business_rule('COMMISSION',t.owner_id,'CAR_SHARING',now())).id,
                     (business_rule('CANCELLATION',t.owner_id,'CAR_SHARING',now())).id,now()+make_interval(secs=>%s)
-                  FROM cs_trips t, LATERAL (SELECT COALESCE(%s,(SELECT seat_price FROM cs_offers WHERE id=%s),t.seat_price)::numeric p) x WHERE t.id=%s RETURNING id""",
-            f"C{next(ids)}", passenger, offer, len(seats), len(seats), minutes * 60, price, offer, trip)
+                  FROM cs_trips t, LATERAL (SELECT COALESCE(%s,t.seat_price)::numeric p) x WHERE t.id=%s RETURNING id""",
+            f"C{next(ids)}", passenger, offer, len(seats), len(seats), minutes * 60, price, trip)
     got = c.execute("""UPDATE cs_trip_seats s SET booking_id=%s WHERE trip_id=%s AND seat_no=ANY(%s) AND NOT blocked AND (booking_id IS NULL OR EXISTS (
                          SELECT 1 FROM cs_bookings k WHERE k.id=s.booking_id AND (k.status IN ('EXPIRED','CANCELLED') OR (k.status='PENDING_PAYMENT' AND k.hold_expires_at<=now()))))""",
                     (b, trip, seats)).rowcount
@@ -91,18 +91,6 @@ def pay(c, b, amount=None):
                  SELECT b.id,t.owner_id,'BOOKING',b.fare_amount+b.passenger_fee,b.passenger_fee,round(b.fare_amount*(r.value->>'percent')::numeric/100,2)
                  FROM cs_bookings b JOIN cs_trips t ON t.id=b.trip_id JOIN business_rules r ON r.id=b.commission_rule_id WHERE b.id=%s""", (b,))
     return b
-
-
-def step(c, offer, action, actor, price=None):
-    c.execute("INSERT INTO cs_offer_steps(offer_id,step_no,action,actor_id,seat_price) SELECT %s,count(*)+1,%s,%s,%s FROM cs_offer_steps WHERE offer_id=%s",
-              (offer, action, actor, price, offer))
-    return c.execute("SELECT status, seat_price FROM cs_offers WHERE id=%s", (offer,)).fetchone()
-
-
-def offer(c, trip, passenger, price, seats=1):
-    f = one(c, "INSERT INTO cs_offers(trip_id,passenger_id,seat_count) VALUES (%s,%s,%s) RETURNING id", trip, passenger, seats)
-    step(c, f, "OFFER", passenger, price)
-    return f
 
 
 # --- fixtures --------------------------------------------------------------------
@@ -330,50 +318,27 @@ check("P8 the owner can lower and raise the price, and a booked seat keeps its o
 refused("P9 seats, car and route cannot change after publishing", "only the price can change", lambda c: c.execute("UPDATE cs_trips SET distance_m=1 WHERE id=%s", (s,)))
 refused("P10 a trip that somebody booked cannot become a draft again", "already asked for this trip", lambda c: c.execute("UPDATE cs_trips SET status='DRAFT' WHERE id=%s", (s,)))
 
-print("Negotiation")
+print("Fixed price")
 q = Owner(); t = publish(draft(q, 0)); a = person()
-with connect() as c:
-    f = offer(c, t, a, 3500)
-    check("N1 the offer goes to the owner", one(c, "SELECT status FROM cs_offers WHERE id=%s", f) == "SENT")
-refused("N2 a passenger cannot accept the own offer", "not your turn", lambda c: step(c, f, "ACCEPT", a))
-refused("N3 a stranger cannot answer", "only the passenger and the owner", lambda c: step(c, f, "ACCEPT", person()))
-refused("N4 not above the asked price", "outside the allowed range", lambda c: step(c, f, "COUNTER", q.user, 4501))
-refused("N5 not below 70% of the asked price", "outside the allowed range", lambda c: offer(c, t, person(), 3149))
-refused("N6 an open offer cannot be booked", "not agreed", lambda c: book(c, t, a, [1], f))
-with connect() as c:
-    check("N7 the owner answers with 4,000 and the passenger accepts",
-          step(c, f, "COUNTER", q.user, 4000)[0] == "COUNTERED" and step(c, f, "ACCEPT", a) == ("ACCEPTED", 4000))
-refused("N8 nobody else can use the agreed price", "violates foreign key", lambda c: book(c, t, person(), [1], f))
-refused("N9 a made-up price is refused", "neither the asked nor the agreed", lambda c: book(c, t, a, [1], f, price=3500))
-with connect() as c: b = book(c, t, a, [1], f)
+refused("N1 nobody can book below the published price", "exactly the published price", lambda c: book(c, t, a, [1], price=4499))
+refused("N2 nor above it", "exactly the published price", lambda c: book(c, t, a, [1], price=4501))
+refused("N3 no new price offer can be made", "closed record", lambda c: c.execute("INSERT INTO cs_offers(trip_id,passenger_id,seat_count) VALUES (%s,%s,1)", (t, a)))
+with connect() as c: b = book(c, t, a, [1, 2])
 with connect() as c: pay(c, b)
-check("N10 the agreed price is booked", one(root, "SELECT fare_amount FROM cs_bookings WHERE id=%s", b) == 4000)
-refused("N11 an agreed price is used once", "one_booking_per_offer", lambda c: book(c, t, a, [2], f))
-refused("N12 the price cannot change after confirmation", "cannot change", lambda c: c.execute("UPDATE cs_bookings SET seat_price=3000,fare_amount=3000 WHERE id=%s", (b,)))
-refused("N13 nobody can change an offer directly", "only through its steps", lambda c: c.execute("UPDATE cs_offers SET seat_price=1000 WHERE id=%s", (f,)))
-refused("N14 the history cannot be edited", "append-only", lambda c: c.execute("DELETE FROM cs_offer_steps WHERE offer_id=%s", (f,)))
-a = person()
+check("N4 two seats cost twice the published price", one(root, "SELECT fare_amount FROM cs_bookings WHERE id=%s", b) == 9000)
+refused("N5 the price cannot change after confirmation", "cannot change", lambda c: c.execute("UPDATE cs_bookings SET seat_price=3000,fare_amount=6000 WHERE id=%s", (b,)))
+# An agreed offer as it was kept from before the fixed price
+f = uuid.uuid4(); b = person()
 with connect() as c:
-    f = offer(c, t, a, 3200)
-    for who, price in ((q.user, 4400), (a, 3400), (q.user, 4200)):
-        step(c, f, "COUNTER", who, price)
-refused("N15 after 3 counter-offers only yes or no", "no more counter-offers", lambda c: step(c, f, "COUNTER", a, 3600))
-r = race(6, lambda c, i: step(c, f, "ACCEPT" if i % 2 else "REFUSE", a)[0])
-check("N16 of simultaneous answers one counts", sum(x in ("ACCEPTED", "REFUSED") for x in r) == 1, r)
-rule("CS_NEGOTIATION", {"enabled": True, "lowestOfferPercent": 70, "maxCounterOffers": 3, "answerHours": 0.0002})
-a = person()
-with connect() as c: f = offer(c, t, a, 4000)
-root.execute("SELECT pg_sleep(1)"); root.commit()
-refused("N17 a late answer is refused", "time to answer has passed", lambda c: step(c, f, "ACCEPT", q.user))
-with connect() as c:
-    c.execute("INSERT INTO cs_offer_steps(offer_id,step_no,action) VALUES (%s,2,'EXPIRE')", (f,))
-    check("N18 it is recorded as expired", one(c, "SELECT status FROM cs_offers WHERE id=%s", f) == "EXPIRED")
-rule("CS_NEGOTIATION", {"enabled": False, "lowestOfferPercent": 70, "maxCounterOffers": 3, "answerHours": 12})
-refused("N19 the admin can switch negotiation off", "takes no offer", lambda c: offer(c, t, person(), 4000))
-rule("CS_NEGOTIATION", {"enabled": True, "lowestOfferPercent": 70, "maxCounterOffers": 3, "answerHours": 12})
-a = person()
-with connect() as c: f = offer(c, t, a, 4000)
-with connect() as c: check("N20 a passenger can withdraw a waiting offer", step(c, f, "WITHDRAW", a)[0] == "WITHDRAWN")
+    for table in ("cs_offers", "cs_offer_steps"): c.execute(f"ALTER TABLE {table} DISABLE TRIGGER USER")
+    c.execute("INSERT INTO cs_offers(id,trip_id,passenger_id,seat_count,status,seat_price,valid_until) VALUES (%s,%s,%s,1,'ACCEPTED',4000,now()+interval '1 day')", (f, t, b))
+    c.execute("INSERT INTO cs_offer_steps(offer_id,step_no,action,actor_id,seat_price) VALUES (%s,1,'OFFER',%s,4000)", (f, b))
+    for table in ("cs_offers", "cs_offer_steps"): c.execute(f"ALTER TABLE {table} ENABLE TRIGGER USER")
+refused("N6 an old agreed offer cannot be booked", "exactly the published price", lambda c: book(c, t, b, [3], price=4000, offer=f))
+refused("N7 an old offer cannot change", "closed record", lambda c: c.execute("UPDATE cs_offers SET seat_price=1000 WHERE id=%s", (f,)))
+refused("N8 nor be deleted", "closed record", lambda c: c.execute("DELETE FROM cs_offers WHERE id=%s", (f,)))
+refused("N9 nor get an answer", "closed record", lambda c: c.execute("INSERT INTO cs_offer_steps(offer_id,step_no,action,actor_id) VALUES (%s,2,'ACCEPT',%s)", (f, q.user)))
+refused("N10 its steps cannot be edited", "append-only", lambda c: c.execute("DELETE FROM cs_offer_steps WHERE offer_id=%s", (f,)))
 
 print("Seats")
 q = Owner(); t = publish(draft(q, 0)); people = [person() for _ in range(50)]
@@ -409,7 +374,6 @@ root.commit()
 w = publish(draft(q, 2)); blocked = person()
 with connect() as c: c.execute("INSERT INTO cs_blocks VALUES (%s,%s)", (q.user, blocked))
 refused("S16 a blocked person cannot book", "cannot book this trip", lambda c: book(c, w, blocked, [1]))
-refused("S17 nor send an offer", "takes no offer", lambda c: offer(c, w, blocked, 4000))
 
 with connect() as c:
     barred = person()

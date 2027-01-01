@@ -13,12 +13,6 @@ type Entry = components["schemas"]["CarRecordEntry"];
 const errors = { FORBIDDEN: "errorAdminOnly", BOOKING_NOT_FOUND: "errorMoneyNone" } as const;
 
 const steps = {
-  PRICE_OFFERED: "deskDidOffer",
-  PRICE_COUNTERED: "deskDidCounter",
-  PRICE_ACCEPTED: "deskDidAccept",
-  PRICE_REFUSED: "deskDidRefuse",
-  OFFER_WITHDRAWN: "deskDidWithdraw",
-  OFFER_EXPIRED: "deskDidExpire",
   SEATS_HELD: "deskDidHold",
   PAID: "deskDidPay",
   NOT_PAID: "deskDidNotPay",

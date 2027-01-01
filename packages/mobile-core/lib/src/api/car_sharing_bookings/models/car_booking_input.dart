@@ -8,14 +8,11 @@ class CarBookingInput {
     required this.allWomen,
     required this.dropoffStopId,
 
-    /// The accepted price offer to use. Its price and number of seats hold
-    this.offerId,
-
     /// One for each seat
     required this.passengers,
     required this.pickupStopId,
 
-    /// The price for a seat that the passenger saw. Refused when the owner has changed it
+    /// The price for a seat that the passenger saw. It never sets the price: a booking is refused when this is not the published one
     required this.seatPrice,
     required this.tripId,
     this.additionalProperties = const {},
@@ -25,7 +22,6 @@ class CarBookingInput {
       CarBookingInput(
         allWomen: json["allWomen"] as bool,
         dropoffStopId: json["dropoffStopId"] as String,
-        offerId: json.containsKey("offerId") ? json["offerId"] as String : null,
         passengers: (json["passengers"] as List<Object?>)
             .map(
               (item) => CarBookingPassengerInput.fromJson(
@@ -47,15 +43,12 @@ class CarBookingInput {
 
   final String dropoffStopId;
 
-  /// The accepted price offer to use. Its price and number of seats hold
-  final String? offerId;
-
   /// One for each seat
   final List<CarBookingPassengerInput> passengers;
 
   final String pickupStopId;
 
-  /// The price for a seat that the passenger saw. Refused when the owner has changed it
+  /// The price for a seat that the passenger saw. It never sets the price: a booking is refused when this is not the published one
   final num seatPrice;
 
   final String tripId;
@@ -63,7 +56,6 @@ class CarBookingInput {
   static const _knownKeys = <String>{
     "allWomen",
     "dropoffStopId",
-    "offerId",
     "passengers",
     "pickupStopId",
     "seatPrice",
@@ -77,7 +69,6 @@ class CarBookingInput {
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "allWomen": this.allWomen,
     "dropoffStopId": this.dropoffStopId,
-    if (this.offerId != null) "offerId": this.offerId,
     "passengers": this.passengers.map((item) => item.toJson()).toList(),
     "pickupStopId": this.pickupStopId,
     "seatPrice": this.seatPrice,

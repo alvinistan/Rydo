@@ -58,7 +58,7 @@ test("an admin finds a shared trip, takes it off sale, and cancels it with refun
   await expect(admin.getByText("Commission taken, 10%")).toBeVisible();
   await expect(admin.getByText("Refund for the passenger")).toBeVisible();
   await shot(admin, "car-desk-record");
-  await expectToFitAPhone(admin, ADMIN, ["/car-sharing/trips", "/car-sharing/bookings", `/car-sharing/bookings/${booking}`, "/car-sharing/offers"]);
+  await expectToFitAPhone(admin, ADMIN, ["/car-sharing/trips", "/car-sharing/bookings", `/car-sharing/bookings/${booking}`]);
 
   await owner.goto(SITE + ride);
   await expect(owner.getByText("The car had an accident")).toBeVisible();

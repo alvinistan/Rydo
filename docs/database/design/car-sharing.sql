@@ -25,6 +25,7 @@ ALTER TABLE business_rules ADD CONSTRAINT rule_value_valid CHECK (COALESCE(CASE 
     WHEN 'CS_SEAT_PRICE' THEN COALESCE((value->>'minimum')::numeric, 1) > 0
                           AND COALESCE((value->>'maximum')::numeric, 'Infinity') >= COALESCE((value->>'minimum')::numeric, 1)
     WHEN 'CS_PASSENGER_FEE' THEN (value->>'amount')::numeric >= 0
+    -- Ended with V47. Its old rows stay.
     WHEN 'CS_NEGOTIATION' THEN jsonb_typeof(value->'enabled') = 'boolean' AND (value->>'lowestOfferPercent')::numeric BETWEEN 0 AND 100
                            AND (value->>'maxCounterOffers')::int >= 0 AND (value->>'answerHours')::numeric > 0
     WHEN 'CS_SEAT_HOLD' THEN (value->>'minutes')::numeric BETWEEN 1 AND 60
@@ -35,7 +36,6 @@ ALTER TABLE business_rules ADD CONSTRAINT rule_value_valid CHECK (COALESCE(CASE 
 INSERT INTO business_rules (rule_key, product_type, value, effective, reason) VALUES
   ('CS_SEAT_PRICE', 'CAR_SHARING', '{}', tstzrange(now(), NULL), 'Default: car owners decide'),
   ('CS_PASSENGER_FEE', 'CAR_SHARING', '{"amount": 0}', tstzrange(now(), NULL), 'Suggested: no fee'),
-  ('CS_NEGOTIATION', 'CAR_SHARING', '{"enabled": true, "lowestOfferPercent": 70, "maxCounterOffers": 3, "answerHours": 12}', tstzrange(now(), NULL), 'Suggested'),
   ('CS_SEAT_HOLD', 'CAR_SHARING', '{"minutes": 8}', tstzrange(now(), NULL), 'Suggested'),
   ('CS_DETOUR', 'CAR_SHARING', '{"maxKm": 20}', tstzrange(now(), NULL), 'Suggested');
 
@@ -252,7 +252,7 @@ CREATE TABLE cs_trips (
   path geography(LineString,4326),
   shared_seats smallint NOT NULL CHECK (shared_seats > 0),
   seat_price numeric(12,2) NOT NULL CHECK (seat_price > 0),
-  negotiable boolean NOT NULL DEFAULT true,
+  negotiable boolean NOT NULL DEFAULT false,
   max_detour_km numeric(5,1) NOT NULL DEFAULT 0 CHECK (max_detour_km >= 0),
   luggage_per_passenger smallint CHECK (luggage_per_passenger >= 0),
   luggage_kg smallint CHECK (luggage_kg > 0),
@@ -305,7 +305,7 @@ BEGIN
      ('PUBLISHED','IN_PROGRESS'),('PUBLISHED','CANCELLED'),('IN_PROGRESS','COMPLETED')) THEN
     RAISE EXCEPTION 'a trip cannot go from % to %', OLD.status, NEW.status USING ERRCODE = 'restrict_violation';
   END IF;
-  IF OLD.status = 'PUBLISHED' AND NEW.status = 'DRAFT' AND (EXISTS (SELECT 1 FROM cs_bookings WHERE trip_id = NEW.id) OR EXISTS (SELECT 1 FROM cs_offers WHERE trip_id = NEW.id)) THEN
+  IF OLD.status = 'PUBLISHED' AND NEW.status = 'DRAFT' AND cs_trip_has_requests(NEW.id) THEN
     RAISE EXCEPTION 'somebody has already asked for this trip' USING ERRCODE = 'restrict_violation';
   END IF;
   IF OLD.status <> 'DRAFT' AND ((NEW.owner_id, NEW.vehicle_id, NEW.driver_id, NEW.origin_id, NEW.destination_id, NEW.shared_seats, NEW.distance_m)
@@ -402,7 +402,8 @@ CREATE FUNCTION cs_may_travel(trip cs_trips, person uuid) RETURNS boolean LANGUA
     WHERE host.u = person OR cs_blocked(host.u, person))
 $$;
 
--- ===================================================================== 6. price offers
+-- ===================================================================== 6. old price offers
+-- Seats have a fixed price. Until V47 passengers could offer a lower one, and old bookings point to these records.
 CREATE TABLE cs_offers (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   trip_id uuid NOT NULL REFERENCES cs_trips,
@@ -416,12 +417,8 @@ CREATE TABLE cs_offers (
   UNIQUE (id, trip_id, passenger_id, seat_count),
   CHECK (status = 'NEW' OR (seat_price IS NOT NULL AND valid_until IS NOT NULL))
 );
-CREATE INDEX cs_offers_passenger_idx ON cs_offers (passenger_id, created_at DESC);
 CREATE INDEX cs_offers_trip_idx ON cs_offers (trip_id);
-CREATE INDEX cs_offers_expiry_idx ON cs_offers (valid_until) WHERE status IN ('SENT','COUNTERED','ACCEPTED');
 CREATE UNIQUE INDEX one_open_offer ON cs_offers (trip_id, passenger_id) WHERE status IN ('NEW','SENT','COUNTERED','ACCEPTED');
-COMMENT ON TABLE cs_offers IS 'One negotiation between a passenger and an owner. It holds no seats. Only cs_offer_steps changes it.';
-COMMENT ON COLUMN cs_offers.status IS 'SENT: the owner has to answer. COUNTERED: the passenger has to answer. ACCEPTED: can be booked at seat_price until valid_until.';
 
 CREATE TABLE cs_offer_steps (
   offer_id uuid NOT NULL REFERENCES cs_offers,
@@ -435,75 +432,17 @@ CREATE TABLE cs_offer_steps (
   CHECK ((action IN ('OFFER','COUNTER')) = (seat_price IS NOT NULL)),
   CHECK ((action = 'EXPIRE') = (actor_id IS NULL))
 );
-COMMENT ON TABLE cs_offer_steps IS 'Every move of a negotiation, in order. Append-only.';
 
-CREATE FUNCTION cs_take_step() RETURNS trigger LANGUAGE plpgsql AS $$
-DECLARE f cs_offers; t cs_trips; terms jsonb; limits jsonb; by_passenger boolean; next_status text;
+CREATE FUNCTION cs_price_is_fixed() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-  SELECT * INTO f FROM cs_offers WHERE id = NEW.offer_id FOR UPDATE;
-  SELECT * INTO t FROM cs_trips WHERE id = f.trip_id;
-  terms := cs_rule('CS_NEGOTIATION', t.owner_id);
-  by_passenger := NEW.actor_id = f.passenger_id;
-  IF NEW.step_no <> (SELECT count(*) + 1 FROM cs_offer_steps WHERE offer_id = f.id) THEN
-    RAISE EXCEPTION 'somebody else has already answered' USING ERRCODE = 'check_violation';
-  END IF;
-  IF NEW.action = 'EXPIRE' THEN
-    IF f.status NOT IN ('SENT','COUNTERED','ACCEPTED') OR (f.valid_until > now() AND t.status = 'PUBLISHED') OR EXISTS (
-       SELECT 1 FROM cs_bookings WHERE offer_id = f.id AND status IN ('PENDING_PAYMENT','CONFIRMED','COMPLETED','NO_SHOW')) THEN
-      RAISE EXCEPTION 'the offer is still open or already booked' USING ERRCODE = 'check_violation';
-    END IF;
-    UPDATE cs_offers SET status = 'EXPIRED' WHERE id = f.id;
-    RETURN NEW;
-  END IF;
-  IF NOT by_passenger AND NEW.actor_id IS DISTINCT FROM (SELECT user_id FROM owners WHERE id = t.owner_id) THEN
-    RAISE EXCEPTION 'only the passenger and the owner can negotiate' USING ERRCODE = 'check_violation';
-  END IF;
-  IF NEW.action = 'WITHDRAW' THEN
-    IF NOT by_passenger OR f.status NOT IN ('SENT','COUNTERED','ACCEPTED') OR EXISTS (
-       SELECT 1 FROM cs_bookings WHERE offer_id = f.id AND status IN ('PENDING_PAYMENT','CONFIRMED','COMPLETED','NO_SHOW')) THEN
-      RAISE EXCEPTION 'this offer cannot be withdrawn' USING ERRCODE = 'check_violation';
-    END IF;
-    UPDATE cs_offers SET status = 'WITHDRAWN' WHERE id = f.id;
-    RETURN NEW;
-  END IF;
-  IF f.status NOT IN ('NEW','SENT','COUNTERED') OR (NEW.action = 'OFFER') <> (f.status = 'NEW')
-     OR by_passenger <> (f.status IN ('NEW','COUNTERED')) THEN
-    RAISE EXCEPTION 'it is not your turn, or the offer is closed' USING ERRCODE = 'check_violation';
-  END IF;
-  IF f.valid_until <= now() THEN
-    RAISE EXCEPTION 'the time to answer has passed' USING ERRCODE = 'check_violation';
-  END IF;
-  IF NEW.action <> 'REFUSE' AND (t.status <> 'PUBLISHED' OR t.departs_at <= now()) THEN
-    RAISE EXCEPTION 'the trip is not on sale' USING ERRCODE = 'check_violation';
-  END IF;
-  IF NEW.action IN ('OFFER','COUNTER') THEN
-    limits := cs_rule('CS_SEAT_PRICE', t.owner_id);
-    IF NOT (t.negotiable AND (terms->>'enabled')::boolean) OR NOT cs_may_travel(t, f.passenger_id) OR f.seat_count > t.shared_seats THEN
-      RAISE EXCEPTION 'this trip takes no offer from you' USING ERRCODE = 'check_violation';
-    END IF;
-    IF NEW.seat_price > t.seat_price OR NEW.seat_price < GREATEST((limits->>'minimum')::numeric, t.seat_price * (terms->>'lowestOfferPercent')::numeric / 100) THEN
-      RAISE EXCEPTION 'the offer is outside the allowed range' USING ERRCODE = 'check_violation';
-    END IF;
-    IF NEW.action = 'COUNTER' AND f.counter_offers >= (terms->>'maxCounterOffers')::int THEN
-      RAISE EXCEPTION 'no more counter-offers, only yes or no' USING ERRCODE = 'check_violation';
-    END IF;
-  END IF;
-  next_status := CASE NEW.action WHEN 'ACCEPT' THEN 'ACCEPTED' WHEN 'REFUSE' THEN 'REFUSED' ELSE CASE WHEN by_passenger THEN 'SENT' ELSE 'COUNTERED' END END;
-  UPDATE cs_offers SET status = next_status, seat_price = COALESCE(NEW.seat_price, f.seat_price),
-      counter_offers = f.counter_offers + (NEW.action = 'COUNTER')::int,
-      valid_until = LEAST(now() + make_interval(secs => (terms->>'answerHours')::float8 * 3600), t.departs_at)
-    WHERE id = f.id;
-  RETURN NEW;
+  RAISE EXCEPTION 'the price of a seat is fixed, and the old offers are a closed record' USING ERRCODE = 'restrict_violation';
 END $$;
-CREATE TRIGGER cs_step BEFORE INSERT ON cs_offer_steps FOR EACH ROW EXECUTE FUNCTION cs_take_step();
-
-CREATE FUNCTION cs_protect_offer() RETURNS trigger LANGUAGE plpgsql AS $$
-BEGIN
-  IF TG_OP = 'INSERT' AND (NEW.status, NEW.counter_offers) = ('NEW', 0) AND NEW.seat_price IS NULL THEN RETURN NEW; END IF;
-  IF TG_OP = 'UPDATE' AND pg_trigger_depth() > 1 THEN RETURN NEW; END IF;
-  RAISE EXCEPTION 'an offer changes only through its steps' USING ERRCODE = 'restrict_violation';
-END $$;
-CREATE TRIGGER cs_offer_protected BEFORE INSERT OR UPDATE OR DELETE ON cs_offers FOR EACH ROW EXECUTE FUNCTION cs_protect_offer();
+CREATE TRIGGER closed_record BEFORE INSERT OR UPDATE OR DELETE ON cs_offers FOR EACH ROW EXECUTE FUNCTION cs_price_is_fixed();
+CREATE TRIGGER closed_record_truncate BEFORE TRUNCATE ON cs_offers EXECUTE FUNCTION cs_price_is_fixed();
+CREATE TRIGGER closed_record BEFORE INSERT ON cs_offer_steps FOR EACH ROW EXECUTE FUNCTION cs_price_is_fixed();
+COMMENT ON TABLE cs_offers IS 'Closed record. Until V47 passengers could offer a lower price. Nothing can be added or changed.';
+COMMENT ON COLUMN cs_offers.status IS 'As it was when price offers ended.';
+COMMENT ON TABLE cs_offer_steps IS 'Closed record of every move of the old price offers. Nothing can be added or changed.';
 
 -- ===================================================================== 7. bookings and seats
 CREATE TABLE cs_bookings (
@@ -533,7 +472,8 @@ CREATE TABLE cs_bookings (
 CREATE INDEX cs_bookings_trip_idx ON cs_bookings (trip_id);
 CREATE INDEX cs_bookings_passenger_idx ON cs_bookings (passenger_id, created_at DESC);
 CREATE INDEX cs_bookings_expiry_idx ON cs_bookings (hold_expires_at) WHERE status = 'PENDING_PAYMENT';
-CREATE UNIQUE INDEX one_booking_per_offer ON cs_bookings (offer_id) WHERE status IN ('PENDING_PAYMENT','CONFIRMED','COMPLETED','NO_SHOW');
+COMMENT ON COLUMN cs_bookings.offer_id IS 'Only on old bookings: the price offer that they used. New bookings never have one.';
+COMMENT ON COLUMN cs_trips.negotiable IS 'Not used since V47, because the price of a seat is fixed.';
 COMMENT ON COLUMN cs_bookings.passenger_fee IS 'Service fee of the platform for this booking, on top of the fare. The owner and the commission are not affected.';
 COMMENT ON TABLE cs_bookings IS 'Seats of one passenger account on one shared trip. While PENDING_PAYMENT it holds its seats until hold_expires_at.';
 
@@ -585,8 +525,13 @@ ALTER TABLE ledger_entries ADD CONSTRAINT entry_of_one_service CHECK (num_nonnul
 CREATE INDEX ledger_entries_cs_booking_idx ON ledger_entries (cs_booking_id) WHERE cs_booking_id IS NOT NULL;
 COMMENT ON COLUMN ledger_entries.cs_booking_id IS 'Set instead of booking_id for Car Sharing, so that both services can be reported apart.';
 
+CREATE FUNCTION cs_trip_has_requests(trip uuid) RETURNS boolean LANGUAGE sql STABLE AS $$
+  SELECT EXISTS (SELECT 1 FROM cs_bookings WHERE trip_id = trip) OR EXISTS (SELECT 1 FROM cs_offers WHERE trip_id = trip)
+$$;
+COMMENT ON FUNCTION cs_trip_has_requests IS 'Whether records point to this trip, so that it cannot become a draft again. Also those that have ended.';
+
 CREATE FUNCTION cs_check_booking() RETURNS trigger LANGUAGE plpgsql AS $$
-DECLARE t cs_trips; f cs_offers;
+DECLARE t cs_trips;
 BEGIN
   SELECT * INTO t FROM cs_trips WHERE id = NEW.trip_id FOR UPDATE;
   IF TG_OP = 'INSERT' THEN
@@ -596,14 +541,8 @@ BEGIN
     IF NOT cs_may_travel(t, NEW.passenger_id) THEN
       RAISE EXCEPTION 'this passenger cannot book this trip' USING ERRCODE = 'check_violation';
     END IF;
-    IF NEW.offer_id IS NOT NULL THEN
-      SELECT * INTO f FROM cs_offers WHERE id = NEW.offer_id FOR UPDATE;
-      IF f.status <> 'ACCEPTED' OR f.valid_until <= now() THEN
-        RAISE EXCEPTION 'the offer is not agreed, or no longer valid' USING ERRCODE = 'check_violation';
-      END IF;
-    END IF;
-    IF NEW.seat_price <> COALESCE(f.seat_price, t.seat_price) THEN
-      RAISE EXCEPTION 'the price is neither the asked nor the agreed one' USING ERRCODE = 'check_violation';
+    IF NEW.offer_id IS NOT NULL OR NEW.seat_price <> t.seat_price THEN
+      RAISE EXCEPTION 'a seat costs exactly the published price' USING ERRCODE = 'check_violation';
     END IF;
     IF NEW.passenger_fee <> (cs_rule('CS_PASSENGER_FEE', t.owner_id)->>'amount')::numeric THEN
       RAISE EXCEPTION 'the service fee is not the one in force' USING ERRCODE = 'check_violation';
@@ -1081,7 +1020,7 @@ CREATE TABLE cs_withdrawn_trips (
   reason text NOT NULL CHECK (length(reason) BETWEEN 1 AND 200),
   created_at timestamptz NOT NULL DEFAULT now()
 );
-COMMENT ON TABLE cs_withdrawn_trips IS 'The team has stopped new bookings and price offers for these trips. Passengers who have booked keep their seats, unless the trip is cancelled too.';
+COMMENT ON TABLE cs_withdrawn_trips IS 'The team has stopped new bookings for these trips. Passengers who have booked keep their seats, unless the trip is cancelled too.';
 
 -- After reports the team warns people, and stops passengers from booking.
 CREATE TABLE cs_warnings (

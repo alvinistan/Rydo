@@ -4,7 +4,9 @@ The third booking service, next to Seat Reservation and Full Van Hire. Private c
 
 **Status:** Phases 1 to 4 work from database to screen, on the website and in the Android app: approvals, opening and settings, registration of car owners and their cars, publishing, repeating and finding trips, and booking seats with a test payment. The Android app was tried against the real server, not yet on a real phone. No real money can be paid yet, and a paid booking cannot be cancelled yet. Car Sharing stays closed until [both approvals](legal-and-providers.md) are recorded and an admin opens it.
 
-**Decided by the project owner on 30 December 2026:** the car owner sets the price of a seat, and passengers can offer less. There is no cost sharing and no cost calculation. The normal vehicle insurance is enough to register a car. Passengers and owners see nothing about the approvals.
+**Decided by the project owner on 1 January 2027:** seats have a fixed price. The car owner sets it, and passengers book at that price or not at all. Price offers and negotiation, built as `V23`, were removed with `V47`.
+
+**Decided on 30 December 2026:** there is no cost sharing and no cost calculation. The normal vehicle insurance is enough to register a car. Passengers and owners see nothing about the approvals.
 
 ## 1. What exists and what is reused
 
@@ -28,7 +30,7 @@ One new backend module, `carsharing`, with its own tables. All their names start
 ```mermaid
 flowchart LR
   subgraph Own[Car Sharing only]
-    CS[carsharing<br/>approvals, trips, offers, seats,<br/>bookings, tracking, reviews, safety]
+    CS[carsharing<br/>approvals, trips, seats,<br/>bookings, tracking, reviews, safety]
   end
   subgraph Van[Van services, unchanged]
     T[trips, inventory, bookings,<br/>privatehire]
@@ -54,14 +56,11 @@ The two services never call each other. They meet only in the calendar, so that 
 |---|---|
 | Owner, car | PENDING, MORE_INFO, VERIFIED, REJECTED, SUSPENDED |
 | Trip | DRAFT, PUBLISHED, IN_PROGRESS, COMPLETED, CANCELLED |
-| Offer | SENT (owner answers), COUNTERED (passenger answers), ACCEPTED, REFUSED, WITHDRAWN, EXPIRED |
 | Booking | PENDING_PAYMENT (seats held), CONFIRMED, COMPLETED, CANCELLED, EXPIRED, NO_SHOW |
-
-An accepted offer is not a booking. It holds no seat until the passenger starts to pay.
 
 ## 3. Rules the database enforces
 
-Tested with `verify_car_sharing.py`: 98 checks, including 50 simultaneous attempts on one seat.
+Tested with `verify_car_sharing.py`: 129 checks, including 50 simultaneous attempts on one seat.
 
 | Group | Rule |
 |---|---|
@@ -69,9 +68,9 @@ Tested with `verify_car_sharing.py`: 98 checks, including 50 simultaneous attemp
 | Approval | An admin approves the owner and each car. The owner needs a verified identity, licence and bank account. A car needs its registration, normal vehicle insurance and revenue licence, valid until the trip ends. No extra passenger insurance is asked for |
 | Calendar | No overlapping trips for a car or driver across all three services, and none during leave |
 | Seat price | The owner sets it and can change it after publishing. Paid seats keep their price. An admin can set a lowest and a highest price, but does not have to |
-| Negotiation | The sides take turns. Offers stay between the lowest percentage and the asked price. Every move is kept. Only that passenger can use the agreed price, once |
+| Fixed price | A booking costs exactly the published price for each seat. The old price offers are a closed record: nothing can be added, changed or deleted |
 | Seats | One seat, one booking. A group gets all its seats or none. A hold ends by itself when the payment time is over |
-| Price | It never changes after booking. To change it, cancel and book again. This is stricter than the requirement, which allows a change when both sides agree |
+| Price | It never changes after booking |
 | Money | One commission per booking, on the seat prices, at the rate of the day it was booked. The service fee of the passenger goes to the platform. A refund gives back its part |
 | Privacy | Positions are stored only during the trip. A family link shows nothing before the start or after the end |
 | Reviews | Only people who travelled together, once each, within 7 days after the trip. Nobody sees a review before both have written or the 7 days are over. What was written never changes, and the team can hide it |
@@ -87,7 +86,6 @@ All are **suggested start values**, except the empty price limits, which follow 
 | Lowest and highest seat price | Empty, so no limit |
 | Service fee for passengers | LKR 0 for each booking |
 | Payouts | Every Friday, as for the vans. Can differ for Car Sharing |
-| Negotiation | On, at least 70% of the asked price, 3 counter-offers, 12 hours to answer |
 | Seat hold while paying | 8 minutes |
 | Longest detour | 20 km |
 
@@ -104,7 +102,7 @@ Written when their base tables exist. They take the next free number at the mome
 | Registration | Owner profiles, car approvals. Built as `V11` | 5 |
 | Trips | Plans, trips, stops, seats, and their place in the calendar `occupancies`. Built as `V14` | 7 and 8 |
 | Bookings | Bookings, passengers, one ticket for each booking, seats of a booking, `cs_booking_id` in `payments` and `ledger_entries`. Built as `V21` | 9 |
-| Offers | Offers and their steps, `offer_id` in bookings. Built as `V23` | After bookings |
+| Offers | Offers and their steps, `offer_id` in bookings. Built as `V23`, closed by `V47`. The rows stay, because old bookings and money point to them | After bookings |
 | Money | Money lines: commission and earnings of each booking, an account for service fees in the ledger. Built as `V26` | 12 |
 | Payouts | `settlement_id` in the money lines, `service` in `payout_files`. Statements and transfers are the shared tables. Built as `V31` | 12 |
 | Travel | Positions and family links, built as `V33`. Blocks, and shared cars in the help requests of the team, built as `V34`. Reviews, built as `V36`. Trips that the team stops, built as `V38`. Messages, built as `V42` | After bookings |
@@ -123,13 +121,11 @@ All under `/api/v1/car-sharing`, for admins under `/api/v1/admin/car-sharing`. O
 | Passenger | `GET /trips/{id}/owner-photo`, `GET /bookings/{id}/photos/{photo}` (built) |
 | Passenger | `GET` and `POST /trips/{id}/place-requests` (built) |
 | Owner | `GET /owner/trips/{id}/place-requests`, `POST …/{asked}/accept` and `/refuse`, `POST /owner/trips/{id}/stops` (built) |
-| Passenger | `POST /trips/{id}/offers`, `GET /offers`, `GET /offers/{id}`, `POST /offers/{id}/counter`, `/accept`, `/refuse`, `/withdraw` (built) |
-| Owner | `GET /owner/offers`, `GET /owner/offers/{id}`, `POST /owner/offers/{id}/counter`, `/accept`, `/refuse` (built) |
 | Passenger | `GET` and `POST /bookings`, `GET /bookings/{id}`, `POST /bookings/{id}/cancel`, `GET /bookings/{id}/refunds`, `GET /bookings/{id}/tracking`, `GET`, `POST` and `DELETE /bookings/{id}/share` (built). Paying uses the shared `POST /api/v1/payments/initialize` with `service: CAR_SHARING` (built) |
 | Passenger and owner | `GET` and `POST /bookings/{id}/review` (built) |
 | Owner | `GET /owner/reviews` (built) |
 | Admin | `GET /reviews`, `POST /reviews/{id}/hide` and `/show` (built) |
-| Admin | `GET /trips`, `POST /trips/{id}/hide`, `/show` and `/cancel`, `GET /bookings`, `GET /bookings/{reference}`, `GET /offers` (built) |
+| Admin | `GET /trips`, `POST /trips/{id}/hide`, `/show` and `/cancel`, `GET /bookings`, `GET /bookings/{reference}` (built) |
 | Passenger and owner | `GET` and `PUT /emergency-contact`, `POST /bookings/{id}/block`, `GET /blocks`, `DELETE /blocks/{personId}` (built). Reports and emergencies use the shared `POST /api/v1/help` and `/help/emergency`, with `carBookingId` or `carTripId` (built) |
 | Owner | `GET /owner`, `POST /owner/submit`, `PUT /emergency-contact`, `POST /cars/{vehicleId}/submit` (built). The person, licence, bank account and car use the endpoints of companies, drivers and vehicles |
 | Owner | `GET` and `POST /owner/trips`, `GET` and `PUT /owner/trips/{id}`, `POST /owner/trips/{id}/publish`, `/unpublish`, `/cancel`, `PUT /owner/trips/{id}/price`, `/seats`, `/passengers`, `GET /owner/trip-choices` (built) |
@@ -145,11 +141,11 @@ Live positions reach passengers over the shared WebSocket.
 
 | Phase | Backend | Screens | Can start |
 |---|---|---|---|
-| 1 Database and architecture | Tested design, module, negotiation rules, admin settings | | **Done now.** Migrations follow with their base tables |
+| 1 Database and architecture | Tested design, module, price rules, admin settings | | **Done now.** Migrations follow with their base tables |
 | 2 Registration and checks | Approvals and opening, owner, cars, admin approval | Owner and admin | **Done**, website and Android app |
 | 3 Trips and search | Create, repeat, return trip, search by place and date | Owner and passenger | **Done**, website and Android app |
 | 4 Seats and booking | Seat hold, booking, tickets, expiry | Passenger and owner | **Done** with a test payment, website and Android app |
-| 5 Negotiation and prices | Offers, answers, history | Passenger and owner | **Done**, website and Android app |
+| 5 Prices | Fixed price for each seat, checked by the server and the database | Passenger and owner | **Done**, website and Android app. Negotiation was built and then removed on 1 January 2027 |
 | 6 Payment and payouts | Real payments, refunds, earnings, statements | All | Cancelling, refunds, commission, earnings and payouts are **done** in test mode. Real payments need a payment company |
 | 7 Maps and tracking | Live position, family link, SOS | Passenger and owner | Starting, checking tickets, finishing, live position, family link and emergency button are **done**, website and Android app |
 | 8 Dashboards | Earnings, reviews, history | Passenger and owner | Earnings, reviews, the owner page and the owner dashboard are **done**, website and Android app |
@@ -163,12 +159,12 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 - The 7 days are one time for both: until then people write, and from then on everybody sees what was written. So nobody can answer a bad review with another one. The number stands in the approved screen, so it is not a setting.
 - Passengers rate the owner, not the driver, also when somebody else drives. A passenger who did not come and an owner cannot rate each other.
 - The rating is the average of all reviews that can be seen, with one decimal. Hidden reviews do not count.
-- Passengers see the rating of the owner in the search, and the owner sees the rating of a passenger who offers a price. Texts about passengers are seen only by that passenger and the team.
+- Passengers see the rating of the owner in the search. Texts about passengers are seen only by that passenger and the team.
 - Reviews show a first name and one letter, such as "Meena R."
 
 ### Contact between passenger and owner (`V42`)
 
-- After payment the two can call and write to each other, until the trip is over or the seats are given back. Before the payment there is nobody to write to; a price offer can carry a short message.
+- After payment the two can call and write to each other, until the trip is over or the seats are given back. Before the payment there is nobody to write to.
 - The phone number is shown for the same time as on the ticket. Messages stay readable for both, and nothing can be changed or deleted.
 - When one blocks the other, nobody can write any more. The page then says the same as after the trip, so that a blocked person is not told.
 - Each message makes a notification in the app. No text message is sent. The page looks for new messages every 5 seconds.
@@ -177,11 +173,11 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 ### Lists for the team (V38)
 
 - An admin can take one trip off sale or cancel it, always with a reason that the owner reads. For a weekly trip this works for each day. To stop all trips of an owner, reject the owner or the car.
-- A hidden trip takes no bookings and no answers to price offers. Seats that are already held can still be paid.
+- A hidden trip takes no bookings. Seats that are already held can still be paid.
 - When the team cancels, everybody gets everything back, passengers are told that Rydo cancelled, and it does not count against the owner on their page.
 - A trip that nobody started stays under "Under way" until its owner finishes it or an admin cancels it.
 - Drafts are not in the list, because the owner has not published them.
-- The record of a booking joins the offer, the states of the booking and the money lines. It is read only.
+- The record of a booking joins the published price, the states of the booking and the money lines. It is read only.
 
 ### Left out of phase 4 on purpose
 
@@ -196,13 +192,12 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 - Above the results stand the days with cars and the lowest price of each, for 30 days. Visitors see them without a login.
 - A passenger can name a place on the way, and how many large bags must fit.
 
-### How price offers work
+### How the fixed price works (`V47`)
 
-- An offer names a number of seats and a price for each. The passenger picks the exact seats when paying, and only that many.
-- Accepting names the price that the person saw. If the other side changed it in the meantime, the server refuses.
-- An offer ends by itself when the time to answer is over or when the trip is cancelled. A passenger can have 10 open offers and make 3 for one trip.
-- The other side gets an SMS for every step. SMS is pending until a provider is set up.
-- An owner sees "Passenger" instead of a name when the passenger has not given a name yet.
+- The app sends the price that the passenger saw. If the owner has changed it since, nothing is booked and the passenger looks again. The server never takes a price from the app: the total is the published price times the seats.
+- The owner can change the price of a trip on sale. The new price is for new bookings only. Seats that are paid or held keep theirs.
+- The old addresses for offers do not exist any more, and a test calls each of them.
+- Offers that were open when `V47` ran have ended. An offer that a booking used stays as it was agreed, and that booking keeps its price.
 
 ### How cancelling works
 
@@ -262,7 +257,7 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 - The team has one list for vans and shared cars, so that no emergency is missed in a second one. It sees the traveller, the car, its owner, and the last place of the car. Every look at the place is written to the audit log, and it is possible only while the emergency is open.
 - A traveller can name one emergency contact. This person gets an SMS with the car and the phone number of the traveller. If a passenger pressed the button, it also has a link to follow the car, which is made for this if there is none. SMS is pending until a provider is set up.
 - After a paid booking the passenger can report the owner, and the owner the passenger. Only the team sees who reported somebody. It also sees how many reports there are about that person.
-- People who blocked each other do not find, book or negotiate trips together. It works in both directions and nobody is told. Paid seats stay booked, and a block can be taken back.
+- People who blocked each other do not find or book trips together. It works in both directions and nobody is told. Paid seats stay booked, and a block can be taken back.
 - From the report about a car owner, the team opens the page where the owner can be suspended.
 
 ### Complaints, reported people and the overview (`V44`, `V45`)
@@ -270,5 +265,5 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 - After the trip an admin can send back all or a part of what the passenger paid, from the passenger's report. The owner pays it from the next payout, or the platform pays it. The commission stays. Both sides are told, and the record of the booking shows it. The database refuses a line without its refund.
 - An owner who reports a passenger gets no refund, because the owner has paid nothing.
 - The list of reported people shows the reasons, the number of reports and the warnings. A warning goes to the person and never says who wrote the report. It cannot be changed later.
-- A blocked passenger keeps paid seats, but cannot book or offer a price until an admin takes the block back. The passenger is told why. Car owners are suspended in their registration instead.
+- A blocked passenger keeps paid seats, but cannot book until an admin takes the block back. The passenger is told why. Car owners are suspended in their registration instead.
 - "Car Sharing today" shows what waits in Car Sharing alone. The approved screen also names cars whose insurance has ended. That line is left out, because a trip can be published only when the papers are valid on its day, and the owner is warned before they end.

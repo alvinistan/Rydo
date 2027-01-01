@@ -1,7 +1,7 @@
 import type { WebApp } from "@marketplace/web-core";
 import { AuditPage } from "./audit/page";
 import { ApprovalsPage } from "./car-sharing/approvals-page";
-import { BookingsPage, OffersPage } from "./car-sharing/bookings-page";
+import { BookingsPage } from "./car-sharing/bookings-page";
 import { RecordPage } from "./car-sharing/record-page";
 import { ReviewsPage as CarReviewsPage } from "./car-sharing/reviews-page";
 import { ReportedPage } from "./car-sharing/reported-page";
@@ -58,7 +58,6 @@ export const adminApp: WebApp = {
     { to: "/shared-cars", label: "adminSharedCars" },
     { to: "/car-sharing/trips", label: "deskTrips" },
     { to: "/car-sharing/bookings", label: "deskBookings" },
-    { to: "/car-sharing/offers", label: "deskOffers" },
     { to: "/car-sharing/reviews", label: "adminCarReviews" },
     { to: "/car-sharing/reported-people", label: "reportedTitle" },
     { to: "/car-sharing/payouts", label: "ruleOwnerPayout" },
@@ -101,7 +100,6 @@ export const adminApp: WebApp = {
     { path: "/car-sharing/trips", element: <TripsPage /> },
     { path: "/car-sharing/bookings", element: <BookingsPage /> },
     { path: "/car-sharing/bookings/:reference", element: <RecordPage /> },
-    { path: "/car-sharing/offers", element: <OffersPage /> },
     { path: "/car-sharing/reviews", element: <CarReviewsPage /> },
     { path: "/car-sharing/approvals", element: <ApprovalsPage /> },
   ],

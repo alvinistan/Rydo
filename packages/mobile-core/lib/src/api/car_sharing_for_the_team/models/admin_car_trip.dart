@@ -10,7 +10,6 @@ class AdminCarTrip {
     required this.departsAt,
     required this.from,
     required this.id,
-    required this.negotiable,
     required this.owner,
     required this.ownerId,
     required this.reference,
@@ -33,7 +32,6 @@ class AdminCarTrip {
     departsAt: DateTime.parse(json["departsAt"] as String).toUtc(),
     from: PlaceName.fromJson(json["from"] as Map<String, Object?>),
     id: json["id"] as String,
-    negotiable: json["negotiable"] as bool,
     owner: json["owner"] as String,
     ownerId: json["ownerId"] as String,
     reference: json["reference"] as String,
@@ -62,8 +60,6 @@ class AdminCarTrip {
   final PlaceName from;
 
   final String id;
-
-  final bool negotiable;
 
   final String owner;
 
@@ -95,7 +91,6 @@ class AdminCarTrip {
     "departsAt",
     "from",
     "id",
-    "negotiable",
     "owner",
     "ownerId",
     "reference",
@@ -119,7 +114,6 @@ class AdminCarTrip {
     "departsAt": this.departsAt.toUtc().toIso8601String(),
     "from": this.from.toJson(),
     "id": this.id,
-    "negotiable": this.negotiable,
     "owner": this.owner,
     "ownerId": this.ownerId,
     "reference": this.reference,

@@ -131,7 +131,7 @@ class CarBookingsTest extends CarBookingSteps {
         book(passenger, key(), 4).andExpect(jsonPath("$.code").value("SEATS_WRONG"));
         book(passenger, key(), 1, 1).andExpect(jsonPath("$.code").value("SEATS_WRONG"));
         send(passenger, key(), input(4500, 1).replace(stop(0), stop(2))).andExpect(jsonPath("$.code").value("STOPS_WRONG"));
-        as(owner, put(MINE + "/" + trip + "/price").content("{\"seatPrice\": 4800, \"negotiable\": true}")).andExpect(status().isOk());
+        as(owner, put(MINE + "/" + trip + "/price").content("{\"seatPrice\": 4800}")).andExpect(status().isOk());
         send(passenger, key(), input(4500, 1)).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("PRICE_CHANGED"));
         send(passenger, key(), input(4800, 1)).andExpect(status().isCreated());
         open(false);
@@ -174,7 +174,7 @@ class CarBookingsTest extends CarBookingSteps {
         held(person("PASSENGER"), 1);
         as(owner, put(MINE + "/" + trip + "/seats").content("{\"seats\": 1}")).andExpect(jsonPath("$.code").value("CAR_TRIP_SEATS_BOOKED"));
         as(owner, post(MINE + "/" + trip + "/unpublish")).andExpect(jsonPath("$.code").value("TRIP_HAS_BOOKINGS"));
-        as(owner, put(MINE + "/" + trip + "/price").content("{\"seatPrice\": 5000, \"negotiable\": true}")).andExpect(status().isOk());
+        as(owner, put(MINE + "/" + trip + "/price").content("{\"seatPrice\": 5000}")).andExpect(status().isOk());
         booking(passenger, paid).andExpect(jsonPath("$.seatPrice").value(4500));
     }
 

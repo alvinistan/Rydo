@@ -80,9 +80,6 @@ class SecurityConfig {
         "/api/v1/car-sharing/cars/**",
         "/api/v1/car-sharing/emergency-contact",
         "/api/v1/car-sharing/model-requests",
-        "/api/v1/car-sharing/offers",
-        "/api/v1/car-sharing/offers/**",
-        "/api/v1/car-sharing/trips/*/offers",
         "/api/v1/car-sharing/trips/*/owner-photo",
         "/api/v1/car-sharing/trips/*/place-requests",
     };

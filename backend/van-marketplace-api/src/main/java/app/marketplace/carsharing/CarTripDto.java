@@ -49,7 +49,7 @@ final class CarTripDto {
             @NotNull UUID fromId, @NotNull UUID toId, @Schema(description = "From departure to arrival") @NotNull @Min(1) @Max(2160) Integer minutes,
             @NotNull @Size(max = 20) List<@Valid @NotNull StopInput> stops, @NotNull UUID vehicleId, @Schema(description = "Seats on offer") @NotNull @Min(1) @Max(60) Integer seats,
             @NotNull @DecimalMin("1") @DecimalMax("1000000") @Digits(integer = 7, fraction = 2) BigDecimal seatPrice,
-            @Schema(description = "Passengers can offer a lower price") @NotNull Boolean negotiable, @NotNull @Min(0) @Max(1000) Integer detourKm,
+            @NotNull @Min(0) @Max(1000) Integer detourKm,
             @Schema(description = "Bags for each person") @Min(0) @Max(20) Integer bags, @Schema(description = "The most that one bag may weigh") @Min(1) @Max(100) Integer bagKg,
             @NotNull Set<@NotNull Wish> wishes) {}
 
@@ -64,7 +64,7 @@ final class CarTripDto {
     record CancelInput(@Schema(description = "Must be true for a trip with paid seats. Everybody gets everything back") Boolean refundPassengers) {}
 
     @Schema(name = "CarSeatPriceInput")
-    record PriceInput(@NotNull @DecimalMin("1") @DecimalMax("1000000") @Digits(integer = 7, fraction = 2) BigDecimal seatPrice, @NotNull Boolean negotiable) {}
+    record PriceInput(@NotNull @DecimalMin("1") @DecimalMax("1000000") @Digits(integer = 7, fraction = 2) BigDecimal seatPrice) {}
 
     @Schema(name = "CarSeatsInput")
     record SeatsInput(@NotNull @Min(1) @Max(60) Integer seats) {}
@@ -78,7 +78,7 @@ final class CarTripDto {
             @NotNull Instant arrivesAt, @Schema(description = "With the start and the end") @NotNull List<StopView> stops, @NotNull UUID vehicleId, @NotNull String vehicle,
             @NotNull String registrationNumber, @Schema(description = "Seats on offer") @NotNull Integer seats,
             @Schema(description = "The most that this trip may offer") @NotNull Integer mostSeats, @Schema(description = "Paid for") @NotNull Integer bookedSeats,
-            @Schema(description = "Somebody is paying for them at this moment") @NotNull Integer heldSeats, @NotNull BigDecimal seatPrice, @NotNull Boolean negotiable,
+            @Schema(description = "Somebody is paying for them at this moment") @NotNull Integer heldSeats, @NotNull BigDecimal seatPrice,
             @NotNull Integer detourKm, Integer bags, Integer bagKg, @NotNull List<Wish> wishes, @NotNull BigDecimal commissionPercent,
             @Schema(description = "The weekly trip it belongs to") UUID planId, @Schema(description = "The outward trip, when this is the way back") UUID returnOfId,
             @Schema(description = "Only for drafts") Problem problem, @Schema(description = "The owner can start it from this moment") @NotNull Instant startsFrom,
@@ -126,7 +126,7 @@ final class CarTripDto {
     record Offer(
             @NotNull UUID id, @NotNull String owner, @NotNull String car, Integer year, @NotNull Boolean airConditioned, String transmission, Integer largeBags,
             @NotNull Places.Name from, @NotNull Places.Name to, @Schema(description = "Where and when this passenger gets on") @NotNull StopView pickup,
-            @NotNull StopView dropoff, @NotNull Integer seats, @NotNull Integer freeSeats, @NotNull BigDecimal seatPrice, @NotNull Boolean negotiable,
+            @NotNull StopView dropoff, @NotNull Integer seats, @NotNull Integer freeSeats, @NotNull BigDecimal seatPrice,
             Integer bags, Integer bagKg, @NotNull List<Wish> wishes, @Schema(description = "Of the owner. Missing without reviews") CarReviewDto.Rating rating) {}
 
     @Schema(name = "CarSeat")
@@ -140,6 +140,5 @@ final class CarTripDto {
     @Schema(name = "CarOfferDetail")
     record OfferDetail(
             @NotNull Offer offer, @NotNull List<StopView> stops, @NotNull List<SeatView> seats, @NotNull List<FeatureView> features, @NotNull LocalDate ownerSince,
-            @Schema(description = "The lowest price that a passenger may offer for a seat. Missing when the price is fixed") BigDecimal lowestOffer,
             @Schema(description = "How much longer the way may get for another place") @NotNull Integer detourKm) {}
 }

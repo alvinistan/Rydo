@@ -119,8 +119,8 @@ class CarTripsTest extends CarTripSteps {
                 .andExpect(jsonPath("$.code").value("TRIP_STATUS_WRONG"));
         as(owner, put(MINE + "/" + id + "/seats").content("{\"seats\": 3}")).andExpect(jsonPath("$.seats").value(3));
         as(owner, put(MINE + "/" + id + "/seats").content("{\"seats\": 4}")).andExpect(jsonPath("$.code").value("CAR_TRIP_TOO_MANY_SEATS"));
-        as(owner, put(MINE + "/" + id + "/price").content("{\"seatPrice\": 4200.50, \"negotiable\": false}")).andExpect(jsonPath("$.seatPrice").value(4200.50));
-        find(3, 3).andExpect(jsonPath("$[0].seatPrice").value(4200.50)).andExpect(jsonPath("$[0].negotiable").value(false));
+        as(owner, put(MINE + "/" + id + "/price").content("{\"seatPrice\": 4200.50}")).andExpect(jsonPath("$.seatPrice").value(4200.50));
+        find(3, 3).andExpect(jsonPath("$[0].seatPrice").value(4200.50));
 
         as(owner, post(MINE + "/" + id + "/unpublish")).andExpect(jsonPath("$.status").value("DRAFT"));
         assertThat(occupancies(id)).isZero();

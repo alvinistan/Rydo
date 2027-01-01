@@ -78,7 +78,7 @@ function TripCard({ trip }: { trip: Trip }) {
       </div>
       <p>{[dayTime(trip.departsAt), t("deskBooked", { booked: trip.bookedSeats, count: trip.seats })].join(" · ")}</p>
       <p className="text-muted">
-        {[trip.reference, t("deskASeat", { amount: money(trip.seatPrice) }), t(trip.negotiable ? "deskOffersYes" : "deskOffersNo")].join(" · ")}
+        {[trip.reference, t("deskASeat", { amount: money(trip.seatPrice) })].join(" · ")}
       </p>
       <p className="flex flex-wrap gap-x-5">
         <Link to={`/car-owners/${trip.ownerId}`} className={linkStyle}>

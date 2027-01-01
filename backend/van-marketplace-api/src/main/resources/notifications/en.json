@@ -43,26 +43,6 @@
     "title": "Seats in your car are booked",
     "text": "Seats in your car are booked and paid: %s, pickup %s, seats %s. Booking %s."
   },
-  "OFFER_NEW": {
-    "title": "New price offer",
-    "text": "New price offer for %s, %s: %s seat(s) at LKR %s each. Answer by %s in the app."
-  },
-  "OFFER_COUNTERED": {
-    "title": "You got another price",
-    "text": "You got another price for %s, %s: %s seat(s) at LKR %s each. Answer by %s in the app."
-  },
-  "OFFER_ACCEPTED": {
-    "title": "Your price is accepted",
-    "text": "The owner accepts your price for %s, %s: %s seat(s) at LKR %s each. Book and pay by %s. Until then the seats stay open to others."
-  },
-  "OFFER_ACCEPTED_BY_PASSENGER": {
-    "title": "Your price is accepted",
-    "text": "The passenger accepts your price for %s, %s: %s seat(s) at LKR %s each. You get a message when they have paid."
-  },
-  "OFFER_REFUSED": {
-    "title": "Your price was refused",
-    "text": "Your price for %s, %s was refused: %s seat(s) at LKR %s each."
-  },
   "TRIP_CANCELLED": {
     "title": "Your trip was cancelled",
     "text": "%s cancelled your trip %s, %s. Booking %s: you get LKR %s back, the whole price."
@@ -254,7 +234,7 @@
   },
   "CAR_PERSON_ALLOWED": {
     "title": "You can book shared cars again",
-    "text": "You can book seats and offer prices again."
+    "text": "You can book seats again."
   },
   "COMPANY_ASKED": {
     "title": "Question about a complaint",

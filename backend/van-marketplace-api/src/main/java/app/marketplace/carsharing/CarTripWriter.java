@@ -99,9 +99,9 @@ class CarTripWriter {
                 () -> invalid("REGISTRATION_INCOMPLETE", "Send your details, licence, bank account and emergency contact first."));
         var id = jdbc.sql("""
                 INSERT INTO cs_trips (reference, owner_id, vehicle_id, driver_id, origin_id, destination_id, plan_id, service_date, return_of_id, departs_at,
-                  arrives_at, distance_m, shared_seats, seat_price, negotiable, max_detour_km, luggage_per_passenger, luggage_kg, preferences)
+                  arrives_at, distance_m, shared_seats, seat_price, max_detour_km, luggage_per_passenger, luggage_kg, preferences)
                 VALUES (:reference, :owner, :vehicle, :driver, :origin, :destination, :plan, :date, :returnOf, :departs, :arrives, :distance, :seats, :price,
-                  :negotiable, :detour, :bags, :bagKg, :wishes::jsonb)
+                  :detour, :bags, :bagKg, :wishes::jsonb)
                 RETURNING id
                 """).params(values(in, car, departsAt)).param("reference", reference()).param("owner", owner.id()).param("driver", driver.id())
                 .param("plan", day == null ? null : day.planId(), Types.OTHER).param("date", day == null ? null : day.date(), Types.DATE)
@@ -119,7 +119,7 @@ class CarTripWriter {
         jdbc.sql("DELETE FROM cs_trip_stops WHERE trip_id = ?").param(trip.id()).update();
         jdbc.sql("""
                 UPDATE cs_trips SET vehicle_id = :vehicle, origin_id = :origin, destination_id = :destination, departs_at = :departs, arrives_at = :arrives,
-                  distance_m = :distance, shared_seats = :seats, seat_price = :price, negotiable = :negotiable, max_detour_km = :detour,
+                  distance_m = :distance, shared_seats = :seats, seat_price = :price, max_detour_km = :detour,
                   luggage_per_passenger = :bags, luggage_kg = :bagKg, preferences = :wishes::jsonb WHERE id = :id
                 """).params(values(in, car, departsAt)).param("id", trip.id()).update();
         saveStops(trip.ownerId(), trip.id(), in, departsAt);
@@ -154,12 +154,12 @@ class CarTripWriter {
                 """).param("to", to.name()).param("down", letDown).param("id", trip.id()).update());
     }
 
-    void price(Trip trip, BigDecimal seatPrice, boolean negotiable) {
+    void price(Trip trip, BigDecimal seatPrice) {
         var problem = priceProblem(limits(trip.ownerId()), seatPrice);
         if (problem != null) {
             throw refused(problem);
         }
-        guarded(() -> jdbc.sql("UPDATE cs_trips SET seat_price = ?, negotiable = ? WHERE id = ?").params(seatPrice, negotiable, trip.id()).update());
+        guarded(() -> jdbc.sql("UPDATE cs_trips SET seat_price = ? WHERE id = ?").params(seatPrice, trip.id()).update());
     }
 
     void offer(Trip trip, int seats) {
@@ -292,7 +292,7 @@ class CarTripWriter {
         var stops = in.stops().reversed().stream()
                 .map(stop -> new StopInput(stop.placeId(), stop.dropoff(), stop.pickup(), in.minutes() - stop.minutes())).toList();
         return new Journey(
-                in.toId(), in.fromId(), in.minutes(), stops, in.vehicleId(), in.seats(), in.seatPrice(), in.negotiable(), in.detourKm(), in.bags(), in.bagKg(),
+                in.toId(), in.fromId(), in.minutes(), stops, in.vehicleId(), in.seats(), in.seatPrice(), in.detourKm(), in.bags(), in.bagKg(),
                 in.wishes());
     }
 
@@ -313,7 +313,6 @@ class CarTripWriter {
         values.put("distance", routes.between(in.fromId(), in.toId()).distanceM());
         values.put("seats", mostSeats(car));
         values.put("price", in.seatPrice());
-        values.put("negotiable", in.negotiable());
         values.put("detour", in.detourKm());
         values.put("bags", in.bags());
         values.put("bagKg", in.bagKg());

@@ -4,8 +4,6 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { RideCard } from "../rides/my-rides-page";
-import { usePriceOffers, waitsFor } from "../rides/offers";
-import { OffersToAnswer } from "../rides/price-offers-page";
 import { RatingText, useMyReviews } from "../rides/reviews";
 import { nextRide } from "../rides/rides";
 import { useCarPayouts, useCarSharingOpen, useRides } from "../rides/use-rides";
@@ -25,7 +23,6 @@ export function Dashboard({ registration }: { registration: Registration }) {
         </Button>
       </div>
       {open.data === false && <p className="rounded-2xl bg-orange/10 p-4 text-orange-text">{t("rideClosedOwner")}</p>}
-      <Offer />
       <NextTrip />
       <div className="grid gap-3 sm:grid-cols-2">
         <Payout />
@@ -44,35 +41,16 @@ export function Dashboard({ registration }: { registration: Registration }) {
   );
 }
 
-/** One offer is shown as it is. Several are counted. */
-function Offer() {
-  const { t } = useTranslation();
-  const { dayTime } = useDates();
-  const money = useMoney();
-  const [offer, ...more] = (usePriceOffers("owner").data ?? []).filter((one) => waitsFor(one, "owner"));
-  if (!offer) return null;
-  if (more.length > 0) return <OffersToAnswer />;
-  return (
-    <Link to={`/share-your-car/offers/${offer.id}`} className="flex flex-col gap-1 rounded-2xl bg-orange/10 p-4 text-orange-text">
-      <span className="font-bold underline">{t("dashOffer", { price: money(offer.seatPrice) })}</span>
-      <span>{t("dashOfferWho", { name: offer.passenger || t("offerSomebody"), count: offer.seats, time: dayTime(offer.departsAt) })}</span>
-      {offer.until && <span>{t("offerUntil", { time: dayTime(offer.until) })}</span>}
-    </Link>
-  );
-}
-
 function NextTrip() {
   const { t } = useTranslation();
   const { data, error, refetch } = useRides();
-  const offers = usePriceOffers("owner").data ?? [];
   const ride = data && nextRide(data, new Date());
-  const talks = offers.filter((one) => one.tripId === ride?.id && (one.status === "SENT" || one.status === "COUNTERED")).reduce((sum, one) => sum + one.seats, 0);
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-xl font-bold">{t("dashNext")}</h2>
       {!data && <Waiting part error={error} retry={refetch} />}
       {data && !ride && <p className="text-muted">{t("dashNone")}</p>}
-      {ride && <RideCard ride={ride}>{talks > 0 && <span className="text-muted">{t("dashTalks", { count: talks })}</span>}</RideCard>}
+      {ride && <RideCard ride={ride} />}
       <Link to="/share-your-car/trips" className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
         {t("rideMine")}
       </Link>

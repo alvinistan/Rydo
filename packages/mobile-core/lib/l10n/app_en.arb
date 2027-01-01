@@ -2179,7 +2179,6 @@
   "rideWomen": "Women passengers only",
   "ridePrice": "Your price for each seat",
   "ridePriceHelp": "You decide the price. You can change it later, but paid seats keep their price.",
-  "rideNegotiable": "Passengers can offer a lower price",
   "ridePublished": "Published",
   "rideDraftHelp": "Passengers do not see this trip yet, and the car is not reserved.",
   "rideEdit": "Change the trip",
@@ -2209,108 +2208,7 @@
       }
     }
   },
-  "offerMake": "Offer your own price",
-  "offerAsks": "Owner asks for a seat",
-  "offerPrice": "Your price for a seat, LKR",
-  "offerLess": "Less",
-  "offerMore": "More",
-  "offerRange": "You can offer between {low} and {high} for this trip.",
-  "@offerRange": {
-    "placeholders": {
-      "low": {
-        "type": "String"
-      },
-      "high": {
-        "type": "String"
-      }
-    }
-  },
-  "offerSeats": "Seats: {count}",
-  "@offerSeats": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "offerMessage": "Message, if you like",
-  "offerSeen": "The owner sees your name and your message, but not your number.",
-  "offerHow": "The owner can accept, refuse or answer with another price. Your seats are booked only when you both agree and you have paid.",
-  "offerOpen": "Until you pay, others can still book these seats.",
-  "offerSend": "Send my offer",
-  "offerMine": "My price offers",
-  "offerNone": "You have not made a price offer yet.",
-  "offerReceived": "Price offers for my trips",
-  "offerReceivedNone": "Nobody has made a price offer yet.",
-  "offerToAnswer": "Price offers that wait for your answer: {count}",
-  "@offerToAnswer": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "offerTitle": "Price offer",
-  "offerYourTurn": "Your turn to answer",
-  "offerWaiting": "Waiting for an answer",
-  "offerAgreed": "Price agreed",
-  "offerRefused": "Refused",
-  "offerWithdrawn": "Taken back",
-  "offerExpired": "Ended without an answer or a booking",
-  "offerUntil": "Answer by {time}",
-  "@offerUntil": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "offerBookUntil": "Book by {time}",
-  "@offerBookUntil": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "offerFirst": "First price",
-  "offerYou": "You",
-  "offerAccepted": "Accepted",
-  "offerEach": "{price} a seat",
-  "@offerEach": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "offerAccept": "Accept {price} a seat",
-  "@offerAccept": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "offerRefuse": "Refuse",
-  "offerRefuseSure": "Refuse this price? This ends the talks.",
-  "offerCounter": "Answer with another price",
-  "offerCounterSend": "Send this price",
-  "offerLastWord": "No other price is possible now. Accept or refuse.",
-  "offerTakeBack": "Take my offer back",
-  "offerTakeBackSure": "Take your offer back? This ends the talks.",
-  "offerChoose": "Choose seats and pay",
-  "offerExact": "Seats to choose for the agreed price: {count}",
-  "@offerExact": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "offerOwnerAgreed": "You both agree. You get a message when the passenger has paid.",
-  "offerKept": "We keep every offer. After payment, the price is fixed.",
-  "offerSomebody": "Passenger",
+  "rideSomebody": "Passenger",
   "errorRidePast": "The departure is in the past.",
   "errorRideClosed": "Car Sharing is not open for this day yet.",
   "errorRideOwner": "You are not approved as a car owner yet.",
@@ -2355,7 +2253,6 @@
   "rideNoneFound": "No cars with free seats on this day",
   "rideNoneHelp": "Try another day, or look for a van.",
   "rideNoneFiltered": "No car fits these filters",
-  "rideOffers": "Takes price offers",
   "rideClosedTitle": "Car Sharing opens soon",
   "rideClosedHelp": "You cannot book a car yet.",
   "rideVanInstead": "Book a van seat instead",
@@ -2490,17 +2387,6 @@
   "errorRideSold": "Passengers have already booked more seats than this.",
   "errorRideKept": "Passengers have asked for this trip, so it stays as it is.",
   "errorRidePaid": "Somebody has just paid for a seat. Look at the trip again before you cancel it.",
-  "errorOfferRange": "This price is not allowed for this trip. Choose one in the range.",
-  "errorOfferExists": "You already have a price offer for this trip. Look under My price offers.",
-  "errorOfferMany": "You have made too many offers. You can still book at the asked price.",
-  "errorOfferSeats": "This trip does not have so many free seats any more.",
-  "errorOfferTurn": "The other side has to answer first.",
-  "errorOfferOver": "This offer is over. The time has passed, or somebody has closed it.",
-  "errorOfferFixed": "This trip has a fixed price now.",
-  "errorOfferBooked": "You have already booked at this price. Look under My car rides.",
-  "errorOfferCount": "The price was agreed for another number of seats.",
-  "errorOfferChanged": "The offer has changed. Look at the last price again.",
-  "errorOfferOwn": "You cannot make an offer for your own car.",
   "refundOwner": "The trip was cancelled",
   "rideRefundShow": "See the refund",
   "rideEarnTitle": "Earnings with my car",
@@ -2666,23 +2552,6 @@
   "profileSee": "See the owner and the reviews",
   "profileFinished": "Trips finished",
   "profileCancelled": "Cancelled by owner",
-  "profileAnswers": "Usually answers in",
-  "profileMinutes": "{count} min",
-  "@profileMinutes": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "profileHours": "{count} h",
-  "@profileHours": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "profileBack": "Back to the car",
   "rideOffSale": "We took this trip off sale. Passengers who have booked keep their seats.",
   "rideStopped": "We cancelled this trip. Passengers get everything back.",
@@ -2762,37 +2631,7 @@
       }
     }
   },
-  "dashOffer": "New price offer: {price} a seat",
-  "@dashOffer": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "dashOfferWho": "{name}, seats: {count}, {time}",
-  "@dashOfferWho": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "count": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "dashNext": "Next trip",
-  "dashTalks": "Seats in talks: {count}",
-  "@dashTalks": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "dashNone": "No trip is planned yet.",
   "dashPayout": "Next payout",
   "dashPaperEnds": "{paper} ends on {day}. Send the new one before that day.",

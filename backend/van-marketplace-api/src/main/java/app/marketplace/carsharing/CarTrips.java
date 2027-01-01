@@ -41,7 +41,6 @@ class CarTrips {
     private final CarTripRepository trips;
     private final CarTripWriter writer;
     private final CarBookings bookings;
-    private final CarPriceOffers offers;
     private final Owners owners;
     private final Drivers drivers;
     private final TripVehicles vehicles;
@@ -50,13 +49,12 @@ class CarTrips {
     private final ApplicationEventPublisher events;
 
     CarTrips(
-            JdbcClient jdbc, CarTripRepository trips, CarTripWriter writer, CarBookings bookings, CarPriceOffers offers, Owners owners, Drivers drivers, TripVehicles vehicles, Places places,
+            JdbcClient jdbc, CarTripRepository trips, CarTripWriter writer, CarBookings bookings, Owners owners, Drivers drivers, TripVehicles vehicles, Places places,
             AuditRecorder audit, ApplicationEventPublisher events) {
         this.jdbc = jdbc;
         this.trips = trips;
         this.writer = writer;
         this.bookings = bookings;
-        this.offers = offers;
         this.owners = owners;
         this.drivers = drivers;
         this.vehicles = vehicles;
@@ -132,7 +130,7 @@ class CarTrips {
         require(trip.status() == Status.PUBLISHED);
         notPlanned(trip);
         if (trips.isAskedFor(id)) {
-            throw new ApiException(HttpStatus.CONFLICT, "TRIP_HAS_BOOKINGS", "Passengers have already booked this trip or made an offer for it.");
+            throw new ApiException(HttpStatus.CONFLICT, "TRIP_HAS_BOOKINGS", "Passengers have already booked this trip.");
         }
         writer.move(trip, Status.DRAFT);
         log(id, "UNPUBLISH");
@@ -152,7 +150,6 @@ class CarTrips {
         }
         bookings.endAll(trip, CarBookingCancelled.By.OWNER);
         writer.move(trip, Status.CANCELLED);
-        offers.endAll(id);
         log(id, "CANCEL");
         return get(id);
     }
@@ -169,7 +166,6 @@ class CarTrips {
         }
         bookings.started(trip);
         writer.move(trip, Status.IN_PROGRESS);
-        offers.endAll(id);
         log(id, "START");
         return get(id);
     }
@@ -190,7 +186,7 @@ class CarTrips {
 
     // ---- for the team
 
-    /** Nobody can book or offer a price any more. Whoever has booked keeps the seats. */
+    /** Nobody can book any more. Whoever has booked keeps the seats. */
     void hide(UUID id, String reason) {
         var trip = trips.lock(id).orElseThrow(CarTrips::notFound);
         require(changeable(trip) && trip.status() == Status.PUBLISHED && trip.withdrawnReason() == null);
@@ -211,7 +207,6 @@ class CarTrips {
         require(trip.status() == Status.PUBLISHED);
         bookings.endAll(trip, CarBookingCancelled.By.TEAM);
         writer.move(trip, Status.CANCELLED, false);
-        offers.endAll(id);
         withdraw(trip, reason);
         decided(trip, CarTripWithdrawn.Decision.CANCELLED, "CANCEL", reason);
     }
@@ -235,7 +230,7 @@ class CarTrips {
     View price(UUID id, PriceInput in) {
         var trip = lock(id);
         require(changeable(trip));
-        writer.price(trip, in.seatPrice(), in.negotiable());
+        writer.price(trip, in.seatPrice());
         audit.record(new AuditRecorder.Entry(
                 CurrentUser.id(), "OWNER", "PRICE", "CAR_TRIP", id, Map.of("seatPrice", trip.seatPrice()), Map.of("seatPrice", in.seatPrice())));
         return get(id);
@@ -293,7 +288,7 @@ class CarTrips {
             var car = cars.get(t.vehicleId());
             return new View(
                     t.id(), t.reference(), t.status(), names.get(t.originId()).name(), names.get(t.destinationId()).name(), t.departsAt(), t.arrivesAt(),
-                    stops.get(t.id()), car.id(), car.title(), car.registrationNumber(), t.openSeats(), t.sharedSeats(), t.bookedSeats(), t.heldSeats(), t.seatPrice(), t.negotiable(),
+                    stops.get(t.id()), car.id(), car.title(), car.registrationNumber(), t.openSeats(), t.sharedSeats(), t.bookedSeats(), t.heldSeats(), t.seatPrice(),
                     t.detourKm(), t.bags(), t.bagKg(), t.wishes(), commission, t.planId(), t.returnOfId(),
                     t.status() == Status.DRAFT ? writer.problem(t) : null, startsFrom(t), t.startedAt(), t.completedAt(), t.withdrawnReason());
         }).toList();

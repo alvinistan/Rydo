@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { answerTime, earnings, emptyRide, formOfPlan, groupRides, initials, journeyOf, nextRide, type Plan, type Ride, type RideForm, timesOf, whole } from "./rides";
+import { earnings, emptyRide, formOfPlan, groupRides, initials, journeyOf, nextRide, type Plan, type Ride, type RideForm, timesOf, whole } from "./rides";
 
 const zone = "Asia/Colombo";
 const colombo = { id: "c", nameEn: "Colombo" };
@@ -26,7 +26,7 @@ it("uses the road until the owner enters an arrival, and refuses what is not pos
 });
 
 it("reads a weekly trip back into the same journey", () => {
-  const journey = { fromId: "c", toId: "j", minutes: 450, stops: [{ placeId: "x", pickup: true, dropoff: false, minutes: 270 }], vehicleId: "v", seats: 2, seatPrice: 4500, negotiable: false, detourKm: 0, bags: 0, wishes: ["QUIET" as const] };
+  const journey = { fromId: "c", toId: "j", minutes: 450, stops: [{ placeId: "x", pickup: true, dropoff: false, minutes: 270 }], vehicleId: "v", seats: 2, seatPrice: 4500, detourKm: 0, bags: 0, wishes: ["QUIET" as const] };
   const plan: Plan = { id: "p", active: true, journey, places: [colombo, jaffna, { id: "x", nameEn: "Vavuniya" }], vehicle: "", weekdays: [6], leaves: "20:00", startsOn: "2027-01-09", days: [] };
   const read = formOfPlan(plan, zone);
   expect(journeyOf(read, timesOf(read, undefined, zone), 3, zone)).toEqual(journey);
@@ -58,10 +58,6 @@ it("shows a trip until its owner has finished it", () => {
 it("takes the commission from the whole sum and only reads whole numbers", () => {
   expect(earnings(4500, 3, 10)).toEqual({ sum: 13500, commission: 1350, rest: 12150 });
   expect([whole("3", 1, 3), whole("4", 1, 3), whole("", 0, 3), whole("1.5", 0, 3)]).toEqual([3, undefined, undefined, undefined]);
-});
-
-it("rounds long answer times to hours", () => {
-  expect([answerTime(0), answerTime(89), answerTime(90), answerTime(260)].map(({ unit, count }) => `${unit} ${count}`)).toEqual(["profileMinutes 1", "profileMinutes 89", "profileHours 2", "profileHours 4"]);
 });
 
 it("makes initials for an owner without a photo", () => {

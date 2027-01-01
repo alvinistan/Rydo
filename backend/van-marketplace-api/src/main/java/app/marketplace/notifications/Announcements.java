@@ -13,7 +13,6 @@ import app.marketplace.bookings.BookingNews;
 import app.marketplace.carsharing.CarBookingCancelled;
 import app.marketplace.carsharing.CarBookingConfirmed;
 import app.marketplace.carsharing.CarComplaintDecided;
-import app.marketplace.carsharing.CarOfferMoved;
 import app.marketplace.carsharing.CarMessageSent;
 import app.marketplace.carsharing.CarPersonTold;
 import app.marketplace.carsharing.CarPlaceMoved;
@@ -383,18 +382,6 @@ class Announcements {
         var code = event.answer() ? "REVIEWS_OPEN" : event.toOwner() ? "RATED_BY_PASSENGER" : "RATED_BY_OWNER";
         person(event.receiverUserId(), event.toOwner() ? CAR_OWNER : PASSENGER, code, event.toOwner() ? Link.CAR_REVIEWS : Link.CAR_BOOKINGS, null, false,
                 language -> new Object[] {event.route(language)});
-    }
-
-    @EventListener
-    void on(CarOfferMoved event) {
-        var code = switch (event.move()) {
-            case OFFER -> "OFFER_NEW";
-            case COUNTER -> "OFFER_COUNTERED";
-            case ACCEPT -> event.toOwner() ? "OFFER_ACCEPTED_BY_PASSENGER" : "OFFER_ACCEPTED";
-            case REFUSE -> "OFFER_REFUSED";
-        };
-        person(event.receiverUserId(), event.toOwner() ? CAR_OWNER : PASSENGER, code, Link.CAR_OFFERS, null, true, language -> new Object[] {
-            event.route(language), at(event.departsAt()), event.seats(), money(event.seatPrice()), at(event.until())});
     }
 
     // ----

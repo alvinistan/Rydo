@@ -127,7 +127,7 @@ class BusinessRulesTest {
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
         "CS_SEAT_PRICE|{\"minimum\": 900, \"maximum\": 800}", "CS_SEAT_PRICE|{\"minimum\": 0}", "CS_PASSENGER_FEE|{\"amount\": -1}",
-        "CS_SEAT_HOLD|{\"minutes\": 0}", "CS_NEGOTIATION|{\"enabled\": true, \"lowestOfferPercent\": 101, \"maxCounterOffers\": 3, \"answerHours\": 12}"
+        "CS_SEAT_HOLD|{\"minutes\": 0}", "CS_DETOUR|{\"maxKm\": -1}"
     })
     void wrongCarSharingValuesAreRefused(String key, String value) throws Exception {
         change("CAR_SHARING", 1, key, value).andExpect(status().is(422)).andExpect(jsonPath("$.code").value("RULE_VALUE_INVALID"));

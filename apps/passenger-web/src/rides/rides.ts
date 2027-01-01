@@ -34,10 +34,6 @@ export const problems = {
   PRICE_TOO_HIGH: "errorRideHigh",
 } as const satisfies Record<Problem, MessageKey>;
 
-/** Exact minutes say more than anybody promised, so long times are in hours. */
-export const answerTime = (minutes: number) =>
-  minutes < 90 ? ({ unit: "profileMinutes", count: Math.max(1, minutes) } as const) : ({ unit: "profileHours", count: Math.round(minutes / 60) } as const);
-
 export const rideErrors: Record<string, MessageKey> = {
   ...Object.fromEntries(Object.entries(problems).map(([problem, text]) => [`CAR_TRIP_${problem}`, text])),
   RETURN_TOO_EARLY: "errorRideBack",
@@ -80,10 +76,6 @@ export const carBookingErrors = {
   CAR_SHARING_BARRED: "errorRideBarred",
   OWN_TRIP: "errorRideOwn",
   PRICE_CHANGED: "errorRidePrice",
-  OFFER_NOT_AGREED: "errorOfferOver",
-  OFFER_NOT_FOUND: "errorOfferOver",
-  OFFER_BOOKED: "errorOfferBooked",
-  OFFER_SEATS_WRONG: "errorOfferCount",
   WOMEN_ONLY: "rideAllWomenNeeded",
   TOO_MANY_UNPAID: "errorManyUnpaid",
   PAYMENTS_NOT_AVAILABLE: "payNotYet",
@@ -144,7 +136,6 @@ export interface RideForm {
   bagKg: string;
   wishes: Wish[];
   price: string;
-  negotiable: boolean;
 }
 
 export const emptyRide: RideForm = {
@@ -166,7 +157,6 @@ export const emptyRide: RideForm = {
   bagKg: "20",
   wishes: [],
   price: "",
-  negotiable: true,
 };
 
 /** A whole number in this range, or undefined. */
@@ -207,7 +197,6 @@ export function journeyOf(form: RideForm, times: { departs: Date; arrives: Date 
     vehicleId: form.vehicleId,
     seats,
     seatPrice,
-    negotiable: form.negotiable,
     detourKm,
     bags,
     ...(bagKg && { bagKg }),
@@ -233,7 +222,6 @@ export function formOfRide(ride: Ride, day: string, timeZone: string): RideForm 
     bagKg: ride.bagKg?.toString() ?? "",
     wishes: ride.wishes,
     price: String(ride.seatPrice),
-    negotiable: ride.negotiable,
   };
 }
 
@@ -260,7 +248,6 @@ export function formOfPlan(plan: Plan, timeZone: string): RideForm {
     bagKg: journey.bagKg?.toString() ?? "",
     wishes: journey.wishes,
     price: String(journey.seatPrice),
-    negotiable: journey.negotiable,
   };
 }
 
@@ -275,14 +262,13 @@ export function earnings(price: number, seats: number, percent: number) {
 
 export interface OfferFilters {
   ac: boolean;
-  negotiable: boolean;
   noSmoking: boolean;
   /** Large bags that must fit into the car. */
   bags: number;
 }
 
 export const fitsOffer = (offer: Offer, filters: OfferFilters) =>
-  (!filters.ac || offer.airConditioned) && (!filters.negotiable || offer.negotiable) && (!filters.noSmoking || offer.wishes.includes("NO_SMOKING")) &&
+  (!filters.ac || offer.airConditioned) && (!filters.noSmoking || offer.wishes.includes("NO_SMOKING")) &&
   (filters.bags === 0 || (offer.largeBags ?? 0) >= filters.bags);
 
 export const carName = (offer: Offer) => (offer.year ? `${offer.car}, ${offer.year}` : offer.car);
