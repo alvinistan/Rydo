@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Test server</title>
+<style>
+body { font: 18px/1.5 sans-serif; max-width: 36rem; margin: 2rem auto; padding: 0 1rem; color: #12233f; }
+a { color: #2563eb; display: inline-block; padding: .4rem 0; }
+li { margin: .3rem 0; }
+</style>
+</head>
+<body>
+<h1>Test server</h1>
+<p>Nothing here is real: no money moves and no text message is sent. Please use test names and test papers only, never a real identity card.</p>
+<h2>Login codes</h2>
+<p><a href="/codes/">Open the login codes</a><br>Keep this page open while you log in.</p>
+<h2>Websites</h2>
+<ul>
+<li><a data-site="app">Passengers</a></li>
+<li><a data-site="company">Companies</a></li>
+<li><a data-site="admin">Admins</a></li>
+</ul>
+<h2>Android apps</h2>
+<ul>
+<li><a href="/apps/passenger.apk">Passenger app</a></li>
+<li><a href="/apps/driver.apk">Driver app</a></li>
+</ul>
+<p>Android asks once if this browser may install apps. Allow it for these two only, and switch it off afterwards.</p>
+<script>
+for (const link of document.querySelectorAll("[data-site]")) {
+  link.href = location.origin.replace("//start.", `//${link.dataset.site}.`);
+}
+</script>
+</body>
+</html>

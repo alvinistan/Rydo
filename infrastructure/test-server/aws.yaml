@@ -1,0 +1,234 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Private test server: one small machine that only testers with a WireGuard key can reach. Creating this stack costs money or
+  free credits. See infrastructure/test-server/README.md.
+
+Parameters:
+  Domain:
+    Type: String
+    Description: The websites get addresses below this name, such as app.test.example.lk
+    AllowedPattern: "[a-z0-9-]+(\\.[a-z0-9-]+)+"
+  HostedZone:
+    Type: AWS::Route53::HostedZone::Id
+    Description: The Route 53 zone of the domain
+  Email:
+    Type: String
+    Description: Gets the warnings about costs, and is the login of the first admin
+    AllowedPattern: "[^@\\s]+@[^@\\s]+"
+  TesterPhones:
+    Type: String
+    NoEcho: true
+    Description: Only these numbers can log in. Such as +94771234567,+94777654321
+    AllowedPattern: "\\+947\\d{8}(,\\+947\\d{8})*"
+  InstanceType:
+    Type: String
+    Default: t4g.small
+    AllowedValues: [t4g.small, t4g.medium]
+    Description: t4g.small (2 GB) is in the free tier of new customers, t4g.medium (4 GB) is not
+  GitHubRepository:
+    Type: String
+    Description: >-
+      Whose main branch may install new versions, as GitHub writes it for AWS. Repositories made after July 2026 need the
+      numbers of the owner and the repository, owner@1/repository@2
+    AllowedPattern: "[^/*?\\s]+/[^/*?\\s]+"
+  Ubuntu:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/canonical/ubuntu/server/24.04/stable/current/arm64/hvm/ebs-gp3/ami-id
+
+Resources:
+  Releases:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Status: Enabled
+            ExpirationInDays: 30
+
+  # The only open door. WireGuard does not answer anybody without a key. There is no SSH: work on the server goes through
+  # the Session Manager of AWS, with the login of the AWS account.
+  Door:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: WireGuard only
+      SecurityGroupIngress:
+        - IpProtocol: udp
+          FromPort: 51820
+          ToPort: 51820
+          CidrIp: 0.0.0.0/0
+
+  ServerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ec2.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore
+      Policies:
+        - PolicyName: releases-and-certificate
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub ${Releases.Arn}/*
+              # The certificate needs a record that proves the ownership of the domain.
+              - Effect: Allow
+                Action: [route53:ListHostedZones, route53:GetChange]
+                Resource: "*"
+              - Effect: Allow
+                Action: route53:ChangeResourceRecordSets
+                Resource: !Sub arn:${AWS::Partition}:route53:::hostedzone/${HostedZone}
+                Condition:
+                  ForAllValues:StringEquals:
+                    route53:ChangeResourceRecordSetsRecordTypes: [TXT]
+
+  ServerProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref ServerRole]
+
+  Server:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Ubuntu
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref ServerProfile
+      SecurityGroupIds: [!GetAtt Door.GroupId]
+      # Also keeps AWS from replacing the server, and with it the data, when this stack is changed.
+      DisableApiTermination: true
+      CreditSpecification: { CPUCredits: standard }
+      MetadataOptions: { HttpTokens: required, HttpEndpoint: enabled }
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: { VolumeSize: 40, VolumeType: gp3, Encrypted: true }
+      PropagateTagsToVolumeOnCreation: true
+      Tags:
+        - { Key: Name, Value: marketplace-test }
+        - { Key: Backup, Value: marketplace-test }
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          umask 077
+          mkdir -p /etc/marketplace
+          printf 'DOMAIN=%s\nEMAIL=%s\nTESTERS=%s\n' '${Domain}' '${Email}' '${TesterPhones}' > /etc/marketplace/server
+          snap install aws-cli --classic
+
+  Address:
+    Type: AWS::EC2::EIP
+    Properties:
+      InstanceId: !Ref Server
+
+  # An address inside the private connection, so it leads nowhere without a key.
+  Websites:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZone
+      Name: !Sub "*.${Domain}"
+      Type: A
+      TTL: "300"
+      ResourceRecords: [10.8.0.1]
+
+  DoorName:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZone
+      Name: !Sub "door.${Domain}"
+      Type: A
+      TTL: "300"
+      ResourceRecords: [!Ref Address]
+
+  BackupRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: dlm.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/service-role/AWSDataLifecycleManagerServiceRole
+
+  DailyDiskCopy:
+    Type: AWS::DLM::LifecyclePolicy
+    Properties:
+      Description: Daily copy of the disk of the test server
+      State: ENABLED
+      ExecutionRoleArn: !GetAtt BackupRole.Arn
+      PolicyDetails:
+        ResourceTypes: [VOLUME]
+        TargetTags: [{ Key: Backup, Value: marketplace-test }]
+        Schedules:
+          - Name: daily
+            CreateRule: { Interval: 24, IntervalUnit: HOURS, Times: ["21:00"] }
+            RetainRule: { Count: 7 }
+            CopyTags: true
+
+  # A warning only. It does not stop anything.
+  CostWarning:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: { Amount: 25, Unit: USD }
+        # Without credits in the sum, the free months would show 0.
+        CostTypes: { IncludeCredit: false }
+      NotificationsWithSubscribers:
+        - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 80 }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref Email }]
+        - Notification: { NotificationType: FORECASTED, ComparisonOperator: GREATER_THAN, Threshold: 120 }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref Email }]
+
+  GitHub:
+    Type: AWS::IAM::OIDCProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  # GitHub gets short access from AWS for each installation, so no AWS key exists that could be lost.
+  InstallRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Federated: !Ref GitHub }
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubRepository}:ref:refs/heads/main
+      Policies:
+        - PolicyName: install
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub ${Releases.Arn}/*
+              - Effect: Allow
+                Action: ssm:SendCommand
+                Resource:
+                  - !Sub arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/${Server}
+                  - !Sub arn:${AWS::Partition}:ssm:${AWS::Region}::document/AWS-RunShellScript
+              - Effect: Allow
+                Action: ssm:GetCommandInvocation
+                Resource: "*"
+
+Outputs:
+  InstallRole: { Value: !GetAtt InstallRole.Arn, Description: "GitHub variable TEST_SERVER_ROLE" }
+  Releases: { Value: !Ref Releases, Description: "GitHub variable TEST_SERVER_BUCKET" }
+  Server: { Value: !Ref Server, Description: "GitHub variable TEST_SERVER_ID" }
+  Region: { Value: !Ref AWS::Region, Description: "GitHub variable TEST_SERVER_REGION" }
+  Domain: { Value: !Ref Domain, Description: "GitHub variable TEST_SERVER_DOMAIN" }

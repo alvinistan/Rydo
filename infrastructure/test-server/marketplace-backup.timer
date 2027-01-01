@@ -1,0 +1,10 @@
+[Unit]
+Description=Backup of the test server every night
+
+[Timer]
+# 01:30 in Sri Lanka, before AWS copies the disk.
+OnCalendar=*-*-* 20:00:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target
