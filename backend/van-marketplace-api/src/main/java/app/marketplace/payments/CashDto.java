@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -30,7 +31,14 @@ final class CashDto {
             @Schema(description = "Who took the cash, one entry for each time") @NotNull List<Taken> taken) {}
 
     @Schema(name = "CashTaken")
-    record Taken(@NotNull String reference, @NotNull BigDecimal amount, @NotNull Instant at, @Schema(description = "Empty when this person has given no name") String by) {}
+    record Taken(@NotNull String reference, @NotNull BigDecimal amount, @NotNull Instant at, @Schema(description = "Empty when this person has given no name") String by,
+            @Schema(description = "Why the company took this record back. Then it does not count. Only for the company") String corrected,
+            @Schema(description = "Whether the company can still take it back. Only for the company") Boolean mayCorrect) {}
+
+    @Schema(name = "CashCorrection")
+    record Correction(
+            @Schema(description = "The receipt of the wrong record") @NotBlank String receipt,
+            @NotBlank @Size(max = 300) String reason) {}
 
     @Schema(name = "TripCash", description = "Cash of one trip")
     record Trip(

@@ -6,6 +6,7 @@ import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
 import 'models/booking_cash.dart' as models show BookingCash;
 import 'models/cash_agreement.dart' as models show CashAgreement;
+import 'models/cash_correction.dart' as models show CashCorrection;
 import 'models/cash_input.dart' as models show CashInput;
 import 'models/missing_cash.dart' as models show MissingCash;
 import 'models/trip_cash.dart' as models show TripCash;
@@ -235,6 +236,43 @@ class CashClient {
     );
     final response = await _transport.request<dynamic>(
       "/api/v1/trips/" + Uri.encodeComponent(id) + "/cash",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.TripCash.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// The company takes back a wrong record of cash, until it is in a payout
+  Future<models.TripCash> correctTripCash({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required models.CashCorrection body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/trips/" + Uri.encodeComponent(id) + "/cash/corrections",
       options: _options,
       data: convert.jsonEncode(body),
       cancelToken: cancelToken,

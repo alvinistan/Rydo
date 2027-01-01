@@ -112,6 +112,47 @@ class CashTest extends TravelSteps {
         }
     }
 
+    /** Typed 4,300 instead of 4,800: the wrong record stops counting, until the money is in a payout. */
+    @Test
+    void theCompanyCorrectsAWrongRecord() throws Exception {
+        var id = cash(priya, trip, 3);
+        finish(id);
+        daily(owner);
+        take(trip, id, 4300).andExpect(jsonPath("$.passengers[0].taken[0].mayCorrect").doesNotExist());
+        var receipt = read(as(owner, get("/api/v1/trips/" + trip + "/cash")).andExpect(jsonPath("$.passengers[0].taken[0].mayCorrect").value(true)),
+                "$.passengers[0].taken[0].reference");
+        var stranger = person("PASSENGER");
+        approvedCompany(stranger);
+        for (var other : List.of(stranger, priya, driverOf(trip))) {
+            correct(other, receipt, "Mine").andExpect(status().is4xxClientError());
+        }
+        correct(owner, receipt, " ").andExpect(status().isBadRequest());
+        correct(owner, "RC-UNKNOWN", "Typing mistake").andExpect(jsonPath("$.code").value("NO_RECEIPT"));
+        for (var again = 0; again < 2; again++) {
+            correct(owner, receipt, "Typing mistake").andExpect(status().isOk()).andExpect(jsonPath("$.outstanding").value(4800.0))
+                    .andExpect(jsonPath("$.passengers[0].taken[0].corrected").value("Typing mistake")).andExpect(jsonPath("$.passengers[0].taken[0].mayCorrect").value(false));
+        }
+        assertThat(ledger("CUSTOMER_PREPAYMENT", id)).isEqualTo(4800);
+        as(priya, get("/api/v1/bookings/" + id + "/cash")).andExpect(jsonPath("$.receipts", hasSize(0))).andExpect(jsonPath("$.outstanding").value(4800.0));
+        as(driverOf(trip), get("/api/v1/driver/trips/" + trip + "/cash")).andExpect(jsonPath("$.passengers[0].taken", hasSize(0)));
+        assertThat(jdbc.sql("SELECT count(*) FROM audit_logs WHERE action = 'CORRECT' AND entity_type = 'CASH_RECORD' AND actor_id = ?").param(owner.id())
+                .query(Integer.class).single()).isEqualTo(1);
+        payouts();
+        earnings(owner).andExpect(jsonPath("$.payouts", hasSize(0)));
+
+        take(trip, id, 4800).andExpect(status().isOk());
+        assertThat(ledger("CUSTOMER_PREPAYMENT", id)).isZero();
+        payouts();
+        earnings(owner).andExpect(jsonPath("$.payouts[0].amount").value(-480.0));
+        var right = jdbc.sql("SELECT receipt_reference FROM cash_collections WHERE booking_id = ?::uuid AND amount_collected = 4800").param(id).query(String.class).single();
+        correct(owner, right, "Too late").andExpect(jsonPath("$.code").value("CASH_SETTLED"));
+        as(owner, get("/api/v1/trips/" + trip + "/cash")).andExpect(jsonPath("$.passengers[0].taken[1].mayCorrect").value(false));
+    }
+
+    private ResultActions correct(Person person, String receipt, String reason) throws Exception {
+        return as(person, post("/api/v1/trips/" + trip + "/cash/corrections").content("{\"receipt\": \"%s\", \"reason\": \"%s\"}".formatted(receipt, reason)));
+    }
+
     @Test
     void nobodyElseSeesOrRecordsCash() throws Exception {
         var id = cash(priya, trip, 3);

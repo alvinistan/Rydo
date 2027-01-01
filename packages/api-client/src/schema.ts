@@ -4299,6 +4299,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trips/{id}/cash/corrections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The company takes back a wrong record of cash, until it is in a payout */
+        post: operations["correctTripCash"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/trips/{id}/complete": {
         parameters: {
             query?: never;
@@ -6072,6 +6089,11 @@ export interface components {
             /** @description For seats: the version of the notice that the van may change, which the passenger accepted */
             transferNotice?: string;
         };
+        CashCorrection: {
+            reason: string;
+            /** @description The receipt of the wrong record */
+            receipt: string;
+        };
         CashInput: {
             amount: number;
             /** @description The reference of the booking */
@@ -6105,6 +6127,10 @@ export interface components {
             at: string;
             /** @description Empty when this person has given no name */
             by?: string;
+            /** @description Why the company took this record back. Then it does not count. Only for the company */
+            corrected?: string;
+            /** @description Whether the company can still take it back. Only for the company */
+            mayCorrect?: boolean;
             reference: string;
         };
         Charge: {
@@ -15072,6 +15098,32 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CashInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripCash"];
+                };
+            };
+        };
+    };
+    correctTripCash: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashCorrection"];
             };
         };
         responses: {

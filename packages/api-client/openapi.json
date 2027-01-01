@@ -3116,6 +3116,22 @@
         },
         "type" : "object"
       },
+      "CashCorrection" : {
+        "properties" : {
+          "reason" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "receipt" : {
+            "description" : "The receipt of the wrong record",
+            "minLength" : 1,
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason", "receipt" ],
+        "type" : "object"
+      },
       "CashInput" : {
         "properties" : {
           "amount" : {
@@ -3196,6 +3212,14 @@
           "by" : {
             "description" : "Empty when this person has given no name",
             "type" : "string"
+          },
+          "corrected" : {
+            "description" : "Why the company took this record back. Then it does not count. Only for the company",
+            "type" : "string"
+          },
+          "mayCorrect" : {
+            "description" : "Whether the company can still take it back. Only for the company",
+            "type" : "boolean"
           },
           "reference" : {
             "type" : "string"
@@ -17569,6 +17593,44 @@
           }
         },
         "summary" : "The company records cash that its driver took",
+        "tags" : [ "Cash" ]
+      }
+    },
+    "/api/v1/trips/{id}/cash/corrections" : {
+      "post" : {
+        "operationId" : "correctTripCash",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CashCorrection"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TripCash"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The company takes back a wrong record of cash, until it is in a payout",
         "tags" : [ "Cash" ]
       }
     },

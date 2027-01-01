@@ -6384,6 +6384,48 @@ abstract class Texts {
   /// **'Your driver records cash in the driver app. Record it here only if that was not possible.'**
   String get cashRecordHelp;
 
+  /// No description provided for @cashCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get cashCorrect;
+
+  /// No description provided for @cashCorrectHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This record no longer counts after that. The passenger gets a message. Then record the right amount.'**
+  String get cashCorrectHelp;
+
+  /// No description provided for @cashCorrectWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Why is {receipt} wrong?'**
+  String cashCorrectWhy(String receipt);
+
+  /// No description provided for @cashCorrectYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Take back this record'**
+  String get cashCorrectYes;
+
+  /// No description provided for @cashCorrected.
+  ///
+  /// In en, this message translates to:
+  /// **'Corrected: {reason}'**
+  String cashCorrected(String reason);
+
+  /// No description provided for @errorCashReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Say why the record is wrong.'**
+  String get errorCashReason;
+
+  /// No description provided for @errorCashSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'This cash is already in a payout. Please ask for help.'**
+  String get errorCashSettled;
+
   /// No description provided for @cashShort.
   ///
   /// In en, this message translates to:

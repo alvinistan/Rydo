@@ -3,9 +3,11 @@ package app.marketplace.payments;
 import app.marketplace.bookings.BookingMissed;
 import app.marketplace.bookings.Bookings;
 import app.marketplace.bookings.Bookings.CashTrip;
+import app.marketplace.common.audit.AuditRecorder;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.common.security.CurrentUser;
 import app.marketplace.owners.Owners;
+import app.marketplace.payments.CashDto.Correction;
 import app.marketplace.payments.CashDto.Input;
 import app.marketplace.payments.CashDto.Missing;
 import app.marketplace.payments.CashDto.Passenger;
@@ -20,6 +22,7 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -42,7 +45,7 @@ class Cash {
 
     private record Balance(UUID bookingId, BigDecimal amountDue, BigDecimal amountCollected, BigDecimal outstanding) {}
 
-    private record Collected(UUID id, UUID bookingId, BigDecimal amountCollected, UUID collectedBy, Instant collectedAt, String receiptReference) {}
+    private record Collected(UUID id, UUID bookingId, BigDecimal amountCollected, UUID collectedBy, Instant collectedAt, String receiptReference, String corrected) {}
 
     private record Open(String reference, UUID ownerId, Instant departsAt, BigDecimal amountDue, BigDecimal outstanding) {}
 
@@ -52,15 +55,17 @@ class Cash {
     private final Accounts accounts;
     private final Ledger ledger;
     private final ApplicationEventPublisher events;
+    private final AuditRecorder audit;
     private final SecureRandom random = new SecureRandom();
 
-    Cash(JdbcClient jdbc, Bookings bookings, Owners owners, Accounts accounts, Ledger ledger, ApplicationEventPublisher events) {
+    Cash(JdbcClient jdbc, Bookings bookings, Owners owners, Accounts accounts, Ledger ledger, ApplicationEventPublisher events, AuditRecorder audit) {
         this.jdbc = jdbc;
         this.bookings = bookings;
         this.owners = owners;
         this.accounts = accounts;
         this.ledger = ledger;
         this.events = events;
+        this.audit = audit;
     }
 
     // ---- for the passenger
@@ -78,7 +83,7 @@ class Cash {
         if (balance == null) {
             throw new ApiException(HttpStatus.NOT_FOUND, "NO_CASH", "This booking is not paid in cash.");
         }
-        return new View(balance.amountDue(), balance.amountCollected(), balance.outstanding(), collections(List.of(bookingId)).getOrDefault(bookingId, List.of()).stream()
+        return new View(balance.amountDue(), balance.amountCollected(), balance.outstanding(), collections(List.of(bookingId)).getOrDefault(bookingId, List.of()).stream().filter(one -> one.corrected() == null)
                 .map(one -> new Receipt(one.receiptReference(), one.amountCollected(), one.collectedAt())).toList());
     }
 
@@ -87,7 +92,7 @@ class Cash {
     /** @param driver whether the driver of the trip asks, and not its company */
     @Transactional(readOnly = true)
     Trip ofTrip(UUID tripId, boolean driver) {
-        return view(bookings.cashOnTrip(tripId, driver));
+        return view(bookings.cashOnTrip(tripId, driver), driver);
     }
 
     Trip collect(UUID tripId, boolean driver, Input in) {
@@ -101,7 +106,7 @@ class Cash {
             if (!earlier.get().bookingId().equals(passenger.bookingId()) || earlier.get().amountCollected().compareTo(in.amount()) != 0) {
                 throw new ApiException(HttpStatus.CONFLICT, "KEY_REUSED", "This id was used for other cash.");
             }
-            return view(trip);
+            return view(trip, driver);
         }
         if (!trip.started()) {
             throw new ApiException(HttpStatus.CONFLICT, "TRIP_NOT_STARTED", "Start the trip first.");
@@ -119,7 +124,33 @@ class Cash {
                 new Ledger.Entry(Ledger.Account.CUSTOMER_PREPAYMENT, null, in.amount().negate())));
         events.publishEvent(new CashCollected(
                 passenger.passengerUserId(), passenger.bookingId(), passenger.reference(), trip.company(), in.amount(), receipt, before.outstanding().subtract(in.amount())));
-        return view(trip);
+        return view(trip, driver);
+    }
+
+    /** The wrong record stays readable but no longer counts. The company then records the right amount. */
+    Trip correct(UUID tripId, Correction in) {
+        var trip = bookings.cashOnTrip(tripId, false);
+        var ids = trip.passengers().stream().map(Bookings.CashPassenger::bookingId).toList();
+        var wrong = collections(ids).values().stream().flatMap(List::stream).filter(one -> one.receiptReference().equalsIgnoreCase(in.receipt().strip())).findFirst()
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NO_RECEIPT", "There is no such receipt on this trip."));
+        jdbc.sql("SELECT 1 FROM cash_dues WHERE booking_id = ? FOR UPDATE").param(wrong.bookingId()).query(Integer.class).single();
+        if (jdbc.sql("SELECT 1 FROM cash_corrections WHERE collection_id = ?").param(wrong.id()).query(Integer.class).optional().isPresent()) {
+            return view(trip, false);
+        }
+        if (settled(List.of(wrong.bookingId())).contains(wrong.bookingId())) {
+            throw new ApiException(HttpStatus.CONFLICT, "CASH_SETTLED", "This cash is already in a payout.");
+        }
+        jdbc.sql("INSERT INTO cash_corrections (collection_id, reason, corrected_by) VALUES (?, ?, ?)")
+                .params(wrong.id(), in.reason().strip(), CurrentUser.id()).update();
+        ledger.post(wrong.bookingId(), "Cash record taken back, " + wrong.receiptReference(), List.of(
+                new Ledger.Entry(Ledger.Account.CUSTOMER_PREPAYMENT, null, wrong.amountCollected()),
+                new Ledger.Entry(Ledger.Account.OWNER_PAYABLE, trip.ownerId(), wrong.amountCollected().negate())));
+        audit.record(new AuditRecorder.Entry(CurrentUser.id(), "OWNER", "CORRECT", "CASH_RECORD", wrong.id(),
+                Map.of("receipt", wrong.receiptReference(), "amount", wrong.amountCollected()), Map.of("reason", in.reason().strip())));
+        var passenger = trip.passengers().stream().filter(one -> one.bookingId().equals(wrong.bookingId())).findFirst().orElseThrow();
+        events.publishEvent(new CashCorrected(passenger.passengerUserId(), passenger.bookingId(), passenger.reference(), trip.company(),
+                wrong.amountCollected(), wrong.receiptReference(), balances(List.of(wrong.bookingId())).get(wrong.bookingId()).outstanding()));
+        return view(trip, false);
     }
 
     /** Who has paid the driver did come. */
@@ -147,18 +178,20 @@ class Cash {
 
     // ----
 
-    private Trip view(CashTrip trip) {
+    private Trip view(CashTrip trip, boolean driver) {
         var ids = trip.passengers().stream().map(Bookings.CashPassenger::bookingId).toList();
         var balances = balances(ids);
         var taken = collections(ids);
+        var settled = driver ? Set.<UUID>of() : settled(ids);
         var names = accounts.names(taken.values().stream().flatMap(List::stream).map(Collected::collectedBy).collect(Collectors.toSet()));
         return new Trip(
                 sum(balances, Balance::amountDue), sum(balances, Balance::amountCollected), sum(balances, Balance::outstanding), trip.started(),
                 trip.passengers().stream().map(one -> {
                     var balance = balances.get(one.bookingId());
                     return new Passenger(one.reference(), one.fullName(), one.seats(), balance.amountDue(), balance.amountCollected(), balance.outstanding(),
-                            taken.getOrDefault(one.bookingId(), List.of()).stream()
-                                    .map(c -> new Taken(c.receiptReference(), c.amountCollected(), c.collectedAt(), names.get(c.collectedBy()))).toList());
+                            taken.getOrDefault(one.bookingId(), List.of()).stream().filter(c -> !driver || c.corrected() == null)
+                                    .map(c -> new Taken(c.receiptReference(), c.amountCollected(), c.collectedAt(), names.get(c.collectedBy()), c.corrected(),
+                                            driver ? null : c.corrected() == null && !settled.contains(one.bookingId()))).toList());
                 }).toList());
     }
 
@@ -167,11 +200,18 @@ class Cash {
                 .param("ids", ids).query(Balance.class).list().stream().collect(Collectors.toMap(Balance::bookingId, one -> one));
     }
 
-    private static final String COLLECTIONS = "SELECT id, booking_id, amount_collected, collected_by, collected_at, receipt_reference FROM cash_collections ";
+    private static final String COLLECTIONS = "SELECT id, booking_id, amount_collected, collected_by, collected_at, receipt_reference, reason AS corrected "
+            + "FROM cash_collections LEFT JOIN cash_corrections ON collection_id = id ";
 
     private Map<UUID, List<Collected>> collections(Collection<UUID> ids) {
         return ids.isEmpty() ? Map.of() : jdbc.sql(COLLECTIONS + "WHERE booking_id IN (:ids) ORDER BY collected_at, id")
                 .param("ids", ids).query(Collected.class).list().stream().collect(Collectors.groupingBy(Collected::bookingId));
+    }
+
+    /** Bookings whose money is in a payout statement. */
+    private Set<UUID> settled(Collection<UUID> ids) {
+        return ids.isEmpty() ? Set.of() : Set.copyOf(jdbc.sql("SELECT booking_id FROM cash_dues WHERE booking_id IN (:ids) AND cash_is_settled(booking_id)")
+                .param("ids", ids).query(UUID.class).list());
     }
 
     private static BigDecimal sum(Map<UUID, Balance> balances, Function<Balance, BigDecimal> amount) {

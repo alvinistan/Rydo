@@ -3536,6 +3536,33 @@ class TextsEn extends Texts {
       'Your driver records cash in the driver app. Record it here only if that was not possible.';
 
   @override
+  String get cashCorrect => 'Correct';
+
+  @override
+  String get cashCorrectHelp =>
+      'This record no longer counts after that. The passenger gets a message. Then record the right amount.';
+
+  @override
+  String cashCorrectWhy(String receipt) {
+    return 'Why is $receipt wrong?';
+  }
+
+  @override
+  String get cashCorrectYes => 'Take back this record';
+
+  @override
+  String cashCorrected(String reason) {
+    return 'Corrected: $reason';
+  }
+
+  @override
+  String get errorCashReason => 'Say why the record is wrong.';
+
+  @override
+  String get errorCashSettled =>
+      'This cash is already in a payout. Please ask for help.';
+
+  @override
   String get cashShort =>
       'If the commission is more than the card money, the rest is taken from your next payout.';
 

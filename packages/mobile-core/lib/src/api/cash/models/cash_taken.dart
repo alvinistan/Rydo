@@ -7,6 +7,12 @@ class CashTaken {
 
     /// Empty when this person has given no name
     this.by,
+
+    /// Why the company took this record back. Then it does not count. Only for the company
+    this.corrected,
+
+    /// Whether the company can still take it back. Only for the company
+    this.mayCorrect,
     required this.reference,
     this.additionalProperties = const {},
   });
@@ -15,6 +21,12 @@ class CashTaken {
     amount: json["amount"] as num,
     at: DateTime.parse(json["at"] as String).toUtc(),
     by: json.containsKey("by") ? json["by"] as String : null,
+    corrected: json.containsKey("corrected")
+        ? json["corrected"] as String
+        : null,
+    mayCorrect: json.containsKey("mayCorrect")
+        ? json["mayCorrect"] as bool
+        : null,
     reference: json["reference"] as String,
     additionalProperties: {
       for (final entry in json.entries)
@@ -29,9 +41,22 @@ class CashTaken {
   /// Empty when this person has given no name
   final String? by;
 
+  /// Why the company took this record back. Then it does not count. Only for the company
+  final String? corrected;
+
+  /// Whether the company can still take it back. Only for the company
+  final bool? mayCorrect;
+
   final String reference;
 
-  static const _knownKeys = <String>{"amount", "at", "by", "reference"};
+  static const _knownKeys = <String>{
+    "amount",
+    "at",
+    "by",
+    "corrected",
+    "mayCorrect",
+    "reference",
+  };
 
   final Map<String, Object?> additionalProperties;
 
@@ -41,6 +66,8 @@ class CashTaken {
     "amount": this.amount,
     "at": this.at.toUtc().toIso8601String(),
     if (this.by != null) "by": this.by,
+    if (this.corrected != null) "corrected": this.corrected,
+    if (this.mayCorrect != null) "mayCorrect": this.mayCorrect,
     "reference": this.reference,
   };
 }

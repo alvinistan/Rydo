@@ -45,6 +45,7 @@ class AccessTest extends TravelSteps {
             Map.entry("/review", "{\"rating\": 5, \"praise\": [\"ON_TIME\"]}"),
             Map.entry("/additional-charges", "{\"type\": \"WAITING\", \"note\": \"Waited 1 hour\", \"amount\": 1500}"),
             Map.entry("/boarding", "{\"method\": \"SCAN\", \"ticket\": \"text\"}"),
+            Map.entry("/trips/{id}/cash/corrections", "{\"receipt\": \"RC-AAAAAAAA\", \"reason\": \"Wrong\"}"),
             Map.entry("/trips/{id}/cash", "{\"id\": \"" + NOBODY + "\", \"booking\": \"BK-AAAAA\", \"amount\": 100}"),
             Map.entry("/location", "{\"points\": [{\"ageMs\": 0, \"latitude\": 7, \"longitude\": 80}]}"),
             Map.entry("/missed", "{\"booking\": \"BK-AAAAA\"}"),

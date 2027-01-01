@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-104 tables, grouped by owning module. Only the owning module writes to a table.
+105 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -1172,6 +1172,19 @@ Append-only cash actually received, by whom and when.
 
 - Unique: `UNIQUE (receipt_reference)`
 - Check: `CHECK ((amount_collected > (0)::numeric))`
+
+### cash_corrections
+
+Append-only. A wrong cash record stays readable but no longer counts. The right amount is recorded again.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| collection_id | uuid | no |  | PK; FK cash_collections |  |
+| reason | text | no |  |  |  |
+| corrected_by | uuid | no |  | FK users |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK ((btrim(reason) <> ''::text))`
 
 ### ledger_entries
 
