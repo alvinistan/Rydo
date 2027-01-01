@@ -103,6 +103,11 @@ abstract class CompanySteps {
         return jdbc.sql("SELECT code FROM notifications WHERE user_id = ? AND audience = ? ORDER BY created_at, id").params(person.id(), audience).query(String.class).list();
     }
 
+    /** The admin lets the owner and the driver see who travels. */
+    ResultActions release(String service, String trip) throws Exception {
+        return as(admin, post("/api/v1/admin/passenger-releases/" + service + "/trips/" + trip));
+    }
+
     ResultActions upload(Person person, String url, byte[] file) throws Exception {
         return mvc.perform(multipart(url).file(new MockMultipartFile("file", "x.png", "image/png", file)).header("Authorization", "Bearer " + person.token));
     }

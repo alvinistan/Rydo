@@ -9,8 +9,8 @@ class CarMessages {
     required this.bookingId,
     required this.messages,
 
-    /// The name of the other person
-    required this.name,
+    /// The name of the other person. Missing for the owner before the passenger details are released
+    this.name,
 
     /// False when nobody can write any more
     required this.open,
@@ -27,7 +27,7 @@ class CarMessages {
     messages: (json["messages"] as List<Object?>)
         .map((item) => CarMessage.fromJson(item as Map<String, Object?>))
         .toList(),
-    name: json["name"] as String,
+    name: json.containsKey("name") ? json["name"] as String : null,
     open: json["open"] as bool,
     phone: json.containsKey("phone") ? json["phone"] as String : null,
     tripId: json["tripId"] as String,
@@ -43,8 +43,8 @@ class CarMessages {
 
   final List<CarMessage> messages;
 
-  /// The name of the other person
-  final String name;
+  /// The name of the other person. Missing for the owner before the passenger details are released
+  final String? name;
 
   /// False when nobody can write any more
   final bool open;
@@ -72,7 +72,7 @@ class CarMessages {
     "booking": this.booking,
     "bookingId": this.bookingId,
     "messages": this.messages.map((item) => item.toJson()).toList(),
-    "name": this.name,
+    if (this.name != null) "name": this.name,
     "open": this.open,
     if (this.phone != null) "phone": this.phone,
     "tripId": this.tripId,

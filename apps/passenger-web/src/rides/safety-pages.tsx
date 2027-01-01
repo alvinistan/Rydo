@@ -110,8 +110,8 @@ function Blocked() {
       <ul className="flex flex-col">
         {data.map((person) => (
           <li key={person.id} className="flex flex-wrap items-center justify-between gap-3 py-1">
-            <span className="font-semibold">{person.name}</span>
-            <Button variant="outline" aria-label={`${t("safeAllow")}, ${person.name}`} disabled={allow.isPending} onClick={() => allow.mutate(person.id)}>
+            <span className="font-semibold">{person.name || t("rideSomebody")}</span>
+            <Button variant="outline" aria-label={`${t("safeAllow")}, ${person.name || t("rideSomebody")}`} disabled={allow.isPending} onClick={() => allow.mutate(person.id)}>
               {t("safeAllow")}
             </Button>
           </li>

@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-107 tables, grouped by owning module. Only the owning module writes to a table.
+109 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -665,6 +665,43 @@ Short reservations while a passenger pays. Default length is 8 minutes, from con
 - Check: `CHECK ((hold_type = ANY (ARRAY['SEAT'::text, 'WHOLE_VEHICLE'::text])))`
 - Check: `CHECK ((status = ANY (ARRAY['ACTIVE'::text, 'CONVERTED'::text, 'EXPIRED'::text, 'RELEASED'::text])))`
 
+## releases
+
+### passenger_release_settings
+
+Append-only. The newest row counts: whether passenger details are released automatically, and how many hours before the departure.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | bigint | no |  | PK |  |
+| automatic | boolean | no |  |  |  |
+| hours_before | smallint | no |  |  |  |
+| changed_by | uuid | yes |  | FK users | Empty only for the start values. |
+| changed_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK (((hours_before >= 1) AND (hours_before <= 168)))`
+
+### passenger_releases
+
+Append-only. Since when the owner and the driver of a trip may see who travels. Without a row they see only numbers. One row for a trip, so it is never released twice.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| trip_id | uuid | yes |  | FK trips |  |
+| cs_trip_id | uuid | yes |  | FK cs_trips |  |
+| method | text | no |  |  |  |
+| released_by | uuid | yes |  | FK users |  |
+| scheduled_for | timestamp with time zone | yes |  |  | When the automatic release was due. Empty when it was switched off. Before a release this time is not stored, because it follows the departure and the setting. |
+| released_at | timestamp with time zone | no | `now()` |  |  |
+
+- Unique: `UNIQUE (cs_trip_id)`
+- Unique: `UNIQUE (trip_id)`
+- Check: `CHECK (((method = 'MANUAL'::text) = (released_by IS NOT NULL)))`
+- Check: `CHECK (((method = 'MANUAL'::text) OR (scheduled_for <= released_at)))`
+- Check: `CHECK ((method = ANY (ARRAY['MANUAL'::text, 'AUTOMATIC'::text])))`
+- Check: `CHECK ((num_nonnulls(trip_id, cs_trip_id) = 1))`
+
 ## trips
 
 ### trips
@@ -867,6 +904,8 @@ Seat and whole-vehicle bookings. Fare is calculated by the server and frozen whe
 | pickup_stop_id | uuid | yes |  | FK trip_stops |  |
 | dropoff_stop_id | uuid | yes |  | FK trip_stops |  |
 | passenger_count | smallint | yes |  |  | How many travel in a van that is booked as a whole. Its seats have no names. |
+| women_count | smallint | yes |  |  | Only for a van that is booked as a whole. What is missing to passenger_count was not stated. |
+| men_count | smallint | yes |  |  |  |
 | fare_amount | numeric(12,2) | no |  |  |  |
 | fare_breakdown | jsonb | no |  |  |  |
 | commission_rule_id | uuid | no |  | FK business_rules | The rule in force when the booking was made. Later rule changes do not affect the booking. |
@@ -881,17 +920,20 @@ Seat and whole-vehicle bookings. Fare is calculated by the server and frozen whe
 
 - Unique: `UNIQUE (id, trip_id)`
 - Unique: `UNIQUE (reference)`
+- Check: `CHECK (((COALESCE((women_count)::integer, 0) + COALESCE((men_count)::integer, 0)) <= COALESCE((passenger_count)::integer, 0)))`
 - Check: `CHECK (((booking_type <> 'SEAT'::text) OR (status = ANY (ARRAY['PENDING_PAYMENT'::text, 'CANCELLED'::text, 'EXPIRED'::text])) OR (transfer_notice_version IS NOT NULL)))`
 - Check: `CHECK (((booking_type = 'SEAT'::text) OR (passenger_count IS NOT NULL)))`
 - Check: `CHECK ((booking_type = ANY (ARRAY['SEAT'::text, 'WHOLE_VEHICLE'::text])))`
 - Check: `CHECK ((fare_amount > (0)::numeric))`
+- Check: `CHECK ((men_count >= 0))`
 - Check: `CHECK ((passenger_count > 0))`
 - Check: `CHECK ((payment_method = ANY (ARRAY['ONLINE'::text, 'CASH'::text])))`
 - Check: `CHECK ((status = ANY (ARRAY['PENDING_PAYMENT'::text, 'CONFIRMED'::text, 'COMPLETED'::text, 'CANCELLED'::text, 'EXPIRED'::text, 'NO_SHOW'::text])))`
+- Check: `CHECK ((women_count >= 0))`
 
 ### booking_passengers
 
-People travelling. Gender is asked only when a ladies-designated seat is chosen.
+People travelling.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
@@ -899,7 +941,7 @@ People travelling. Gender is asked only when a ladies-designated seat is chosen.
 | booking_id | uuid | no |  | FK bookings |  |
 | full_name | text | no |  |  |  |
 | phone | text | yes |  |  |  |
-| gender | text | yes |  |  |  |
+| gender | text | yes |  |  | Needed for the numbers of women and men that the company sees. Empty or UNDISCLOSED when it was not stated. |
 
 - Unique: `UNIQUE (id, booking_id)`
 - Check: `CHECK ((gender = ANY (ARRAY['FEMALE'::text, 'MALE'::text, 'OTHER'::text, 'UNDISCLOSED'::text])))`
@@ -1703,7 +1745,7 @@ One row per seat with room for one booking, so a seat cannot be sold twice. A se
 
 ### cs_booking_passengers
 
-Who travels on which seat. Kept after a cancellation. The owner sees phone numbers only from confirmation until the trip is finished.
+Who travels on which seat. Kept after a cancellation. The owner sees names only after a release in passenger_releases, and phone numbers then until the trip is finished.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
@@ -1711,6 +1753,9 @@ Who travels on which seat. Kept after a cancellation. The owner sees phone numbe
 | seat_no | smallint | no |  | PK |  |
 | full_name | text | no |  |  |  |
 | phone | text | yes |  |  |  |
+| gender | text | yes |  |  | Needed for the numbers of women and men that the company sees. Empty or UNDISCLOSED when it was not stated. |
+
+- Check: `CHECK ((gender = ANY (ARRAY['FEMALE'::text, 'MALE'::text, 'OTHER'::text, 'UNDISCLOSED'::text])))`
 
 ### cs_tickets
 

@@ -45,9 +45,9 @@ abstract class CarBookingSteps extends CarTripSteps {
 
     String input(int price, int... seats) {
         return """
-                {"tripId": "%s", "pickupStopId": "%s", "dropoffStopId": "%s", "seatPrice": %d, "allWomen": false, "passengers": [%s]}"""
+                {"tripId": "%s", "pickupStopId": "%s", "dropoffStopId": "%s", "seatPrice": %d, "passengers": [%s]}"""
                 .formatted(trip, stop(0), stop(2), price, Arrays.stream(seats).mapToObj("""
-                        {"seatNo": %1$d, "fullName": "Passenger %1$d", "phone": "+9477123450%1$d"}"""::formatted).collect(Collectors.joining(",")));
+                        {"seatNo": %1$d, "fullName": "Passenger %1$d", "phone": "+9477123450%1$d", "gender": "MALE"}"""::formatted).collect(Collectors.joining(",")));
     }
 
     ResultActions send(Person person, String key, String body) throws Exception {

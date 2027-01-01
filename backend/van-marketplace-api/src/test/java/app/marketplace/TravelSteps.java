@@ -52,7 +52,7 @@ abstract class TravelSteps extends CompanySteps {
     }
 
     String body(String trip, boolean woman, Integer... seats) {
-        var people = List.of(seats).stream().map(seat -> "{\"seatNo\": %d, \"fullName\": \"Test Passenger\", \"phone\": \"+94775550142\", \"woman\": %s}".formatted(seat, woman))
+        var people = List.of(seats).stream().map(seat -> "{\"seatNo\": %d, \"fullName\": \"Test Passenger\", \"phone\": \"+94775550142\", \"gender\": \"%s\"}".formatted(seat, woman ? "FEMALE" : "MALE"))
                 .collect(Collectors.joining(","));
         return "{\"tripId\": \"%s\", \"pickupStopId\": \"%s\", \"dropoffStopId\": \"%s\", \"passengers\": [%s]}".formatted(trip, stop(trip, true), stop(trip, false), people);
     }

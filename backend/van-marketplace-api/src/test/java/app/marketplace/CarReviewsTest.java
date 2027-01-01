@@ -25,6 +25,7 @@ class CarReviewsTest extends CarBookingSteps {
     void aPaidSeat() throws Exception {
         jdbc.sql("UPDATE users SET full_name = 'Meena Ravi' WHERE phone = ?").param(passenger.phone()).update();
         id = paid(passenger, 1);
+        release("CAR_SHARING", trip).andExpect(status().isOk());
     }
 
     @Test

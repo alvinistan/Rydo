@@ -22,7 +22,9 @@ class CarMessagesTest extends CarBookingSteps {
         read(passenger, booking).andExpect(status().isOk()).andExpect(jsonPath("$.open").value(true)).andExpect(jsonPath("$.phone").exists()).andExpect(jsonPath("$.messages", hasSize(0)));
         write(passenger, booking, " We are at the bus stop. ").andExpect(status().isCreated()).andExpect(jsonPath("$.messages[0].text").value("We are at the bus stop."))
                 .andExpect(jsonPath("$.messages[0].mine").value(true));
-        assertThat(told(owner, "CAR_OWNER")).endsWith("CAR_MESSAGE");
+        assertThat(told(owner, "CAR_OWNER")).endsWith("CAR_MESSAGE_OWNER");
+        read(owner, booking).andExpect(jsonPath("$.name").doesNotExist()).andExpect(jsonPath("$.phone").doesNotExist()).andExpect(jsonPath("$.messages", hasSize(1)));
+        release("CAR_SHARING", trip).andExpect(status().isOk());
         write(owner, booking, "Two minutes.").andExpect(status().isCreated()).andExpect(jsonPath("$.name").value("Passenger 1")).andExpect(jsonPath("$.phone").value("+94771234501"))
                 .andExpect(jsonPath("$.messages[0].mine").value(false)).andExpect(jsonPath("$.messages[1].mine").value(true));
         assertThat(told(passenger, "PASSENGER")).endsWith("CAR_MESSAGE");

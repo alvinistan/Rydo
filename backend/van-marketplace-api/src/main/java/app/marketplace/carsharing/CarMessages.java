@@ -5,6 +5,7 @@ import app.marketplace.carsharing.CarMessageDto.Talk;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.common.security.CurrentUser;
 import app.marketplace.drivers.Drivers;
+import app.marketplace.releases.PassengerReleases;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
@@ -27,13 +28,15 @@ class CarMessages {
     private final CarSafety safety;
     private final CarTripRepository trips;
     private final Drivers drivers;
+    private final PassengerReleases releases;
     private final ApplicationEventPublisher events;
 
-    CarMessages(JdbcClient jdbc, CarSafety safety, CarTripRepository trips, Drivers drivers, ApplicationEventPublisher events) {
+    CarMessages(JdbcClient jdbc, CarSafety safety, CarTripRepository trips, Drivers drivers, PassengerReleases releases, ApplicationEventPublisher events) {
         this.jdbc = jdbc;
         this.safety = safety;
         this.trips = trips;
         this.drivers = drivers;
+        this.releases = releases;
         this.events = events;
     }
 
@@ -45,9 +48,10 @@ class CarMessages {
         var underWay = booking.confirmed() && CarBookings.underWay(trip);
         // The same people as on the ticket and in the list of passengers.
         var other = party.owner() ? passenger(bookingId) : drivers.find(trip.driverId()).map(owner -> new Person(CarTripSearch.shortName(owner.fullName()), owner.phone())).orElseThrow();
+        var shown = !party.owner() || releases.shown(PassengerReleases.Service.CAR_SHARING, trip.id());
         var messages = jdbc.sql("SELECT id, sender_id = ? AS mine, text, created_at AS at FROM cs_messages WHERE booking_id = ? ORDER BY id")
                 .params(CurrentUser.id(), bookingId).query(Message.class).list();
-        return new Talk(bookingId, booking.reference(), booking.tripId(), other.fullName(), underWay ? other.phone() : null, underWay && !booking.blocked(), messages);
+        return new Talk(bookingId, booking.reference(), booking.tripId(), shown ? other.fullName() : null, shown && underWay ? other.phone() : null, underWay && !booking.blocked(), messages);
     }
 
     Talk send(UUID bookingId, String text) {
@@ -62,8 +66,10 @@ class CarMessages {
         }
         jdbc.sql("INSERT INTO cs_messages (booking_id, sender_id, text) VALUES (?, ?, ?)").params(bookingId, CurrentUser.id(), text.strip()).update();
         var trip = trips.find(party.tripId()).orElseThrow();
-        var me = party.owner() ? CarTripSearch.shortName(drivers.find(trip.driverId()).orElseThrow().fullName()) : passenger(bookingId).fullName();
-        events.publishEvent(new CarMessageSent(party.other(), !party.owner(), bookingId, me, text.strip()));
+        // The owner opens the app to see who wrote and what.
+        events.publishEvent(party.owner()
+                ? new CarMessageSent(party.other(), false, bookingId, booking(bookingId).reference(), CarTripSearch.shortName(drivers.find(trip.driverId()).orElseThrow().fullName()), text.strip())
+                : new CarMessageSent(party.other(), true, bookingId, booking(bookingId).reference(), null, null));
         return of(bookingId);
     }
 

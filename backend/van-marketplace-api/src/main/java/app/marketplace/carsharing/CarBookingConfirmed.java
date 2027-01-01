@@ -6,7 +6,7 @@ import java.util.UUID;
 
 /** Seats in a shared car have been paid. Published inside the transaction that confirms them. */
 public record CarBookingConfirmed(
-        String reference, UUID passengerUserId, UUID ownerUserId, Places.Name from, Places.Name to, Instant pickupAt, String registrationNumber, String seats) {
+        String reference, UUID passengerUserId, UUID ownerUserId, Places.Name from, Places.Name to, Instant departsAt, Instant pickupAt, String registrationNumber, String seats) {
 
     public String route(String language) {
         return route(from, to, language);

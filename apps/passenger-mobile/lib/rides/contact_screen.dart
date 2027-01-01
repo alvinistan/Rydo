@@ -81,7 +81,7 @@ class _ContactScreenState extends ConsumerState<ContactScreen> with Saving {
             spacing: 12,
             children: [
               Panel(
-                title: talk.name,
+                title: talk.name ?? texts.ticketPassenger,
                 children: [
                   if (talk.phone case final phone?)
                     FilledButton.icon(
@@ -107,7 +107,7 @@ class _ContactScreenState extends ConsumerState<ContactScreen> with Saving {
                           spacing: 4,
                           children: [
                             Text(
-                              '${message.mine ? texts.helpYou : talk.name}, ${format.dayTime(message.at)}',
+                              '${message.mine ? texts.helpYou : talk.name ?? texts.ticketPassenger}, ${format.dayTime(message.at)}',
                               style: const TextStyle(fontSize: 13, color: AppColors.muted),
                             ),
                             Text(message.text),

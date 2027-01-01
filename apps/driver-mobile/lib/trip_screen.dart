@@ -55,6 +55,7 @@ class _TripState extends ConsumerState<_Trip> {
     container
       ..invalidate(driverTripsProvider)
       ..invalidate(driverPassengersProvider(id))
+      ..invalidate(driverNumbersProvider(id))
       ..invalidate(boardingProvider(id))
       ..invalidate(tripCashProvider(id))
       ..invalidate(driverTripProvider(id));
@@ -127,7 +128,7 @@ class _TripState extends ConsumerState<_Trip> {
         Card(
           clipBehavior: Clip.antiAlias,
           child: ListTile(
-            title: Text(texts.goPassengersCount('${_people(passengers.value ?? const [])}')),
+            title: Text(texts.goPassengersCount('${ref.watch(driverNumbersProvider(trip.id)).value?.passengers ?? '…'}')),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/trips/${trip.id}/passengers'),
           ),
@@ -152,7 +153,7 @@ class _Stop extends StatelessWidget {
   final TripStop stop;
   final List<DriverPassenger>? passengers;
 
-  bool _same(BookingStop other) => other.at == stop.at && other.place.id == stop.place.id;
+  bool _same(BookingStop? other) => other != null && other.at == stop.at && other.place.id == stop.place.id;
 
   @override
   Widget build(BuildContext context) {

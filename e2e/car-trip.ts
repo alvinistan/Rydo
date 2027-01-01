@@ -10,6 +10,7 @@ export async function buy(page: Page, trip: string | undefined) {
   await page.getByRole("button", { name: ", Free" }).first().click();
   await page.getByRole("link", { name: "Book these seats" }).click();
   await page.getByLabel("Full name").fill("Priya Selvan");
+  await page.getByRole("radio", { name: "Woman", exact: true }).check();
   await page.getByRole("button", { name: "Continue to payment" }).click();
   await page.getByRole("button", { name: "Pay LKR 4,500" }).click();
   await page.getByRole("button", { name: "Payment works" }).click();

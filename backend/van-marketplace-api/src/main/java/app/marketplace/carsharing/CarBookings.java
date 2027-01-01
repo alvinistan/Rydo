@@ -16,6 +16,7 @@ import app.marketplace.carsharing.CarBookingDto.TripPassenger;
 import app.marketplace.carsharing.CarBookingDto.View;
 import app.marketplace.carsharing.CarTripDto.Wish;
 import app.marketplace.carsharing.CarTripRepository.Trip;
+import app.marketplace.common.Gender;
 import app.marketplace.common.audit.StatusHistory;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.common.idempotency.Idempotency;
@@ -27,6 +28,8 @@ import app.marketplace.owners.Owners;
 import app.marketplace.payments.CarBookingPayments;
 import app.marketplace.pricing.Pricing;
 import app.marketplace.refunds.CarRefunds;
+import app.marketplace.releases.PassengerReleases;
+import app.marketplace.releases.PassengerSummary;
 import app.marketplace.vehicles.TripVehicles;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -103,6 +106,7 @@ class CarBookings implements CarBookingPayments {
     private final CarRefunds refunds;
     private final CarMoney money;
     private final CarReviews reviews;
+    private final PassengerReleases releases;
     private final Idempotency idempotency;
     private final StatusHistory history;
     private final SecretBox secrets;
@@ -112,7 +116,7 @@ class CarBookings implements CarBookingPayments {
 
     CarBookings(
             JdbcClient jdbc, CarTripRepository trips, CarTripSearch search, Pricing pricing, BusinessRules rules, Owners owners, Drivers drivers,
-            TripVehicles vehicles, Places places, CarRefunds refunds, CarMoney money, CarReviews reviews, Idempotency idempotency, StatusHistory history, SecretBox secrets, ApplicationEventPublisher events,
+            TripVehicles vehicles, Places places, CarRefunds refunds, CarMoney money, CarReviews reviews, PassengerReleases releases, Idempotency idempotency, StatusHistory history, SecretBox secrets, ApplicationEventPublisher events,
             PlatformTransactionManager transactions) {
         this.jdbc = jdbc;
         this.trips = trips;
@@ -126,6 +130,7 @@ class CarBookings implements CarBookingPayments {
         this.refunds = refunds;
         this.money = money;
         this.reviews = reviews;
+        this.releases = releases;
         this.idempotency = idempotency;
         this.history = history;
         this.secrets = secrets;
@@ -153,7 +158,7 @@ class CarBookings implements CarBookingPayments {
         if (in.seatPrice().compareTo(trip.seatPrice()) != 0) {
             throw new ApiException(HttpStatus.CONFLICT, "PRICE_CHANGED", "This is no longer the price. Load the trip again.");
         }
-        if (trip.wishes().contains(Wish.WOMEN_ONLY) && !in.allWomen()) {
+        if (trip.wishes().contains(Wish.WOMEN_ONLY) && in.passengers().stream().anyMatch(one -> one.gender() != Gender.FEMALE)) {
             throw invalid("WOMEN_ONLY", "This trip is for women only.");
         }
         checkStops(trips.stops(List.of(trip.id())).get(trip.id()), in.pickupStopId(), in.dropoffStopId());
@@ -163,8 +168,8 @@ class CarBookings implements CarBookingPayments {
         }
         var id = insert(trip, in, user);
         for (var passenger : in.passengers()) {
-            jdbc.sql("INSERT INTO cs_booking_passengers (booking_id, seat_no, full_name, phone) VALUES (?, ?, ?, ?)")
-                    .params(id, passenger.seatNo(), passenger.fullName().strip(), passenger.phone()).update();
+            jdbc.sql("INSERT INTO cs_booking_passengers (booking_id, seat_no, full_name, phone, gender) VALUES (?, ?, ?, ?, ?)")
+                    .params(id, passenger.seatNo(), passenger.fullName().strip(), passenger.phone(), passenger.gender().name()).update();
         }
         if (!take(id, trip.id())) {
             throw new ApiException(HttpStatus.CONFLICT, "SEAT_TAKEN", "One of these seats is not free any more. Choose another one.");
@@ -342,10 +347,14 @@ class CarBookings implements CarBookingPayments {
         var owner = owners.currentForChange();
         var trip = trips.lock(tripId).filter(found -> found.ownerId().equals(owner.id()))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "TRIP_NOT_FOUND", "There is no such trip."));
-        if (trip.status() != CarTripDto.Status.IN_PROGRESS && (trip.status() != CarTripDto.Status.PUBLISHED || Instant.now().isBefore(CarTrips.startsFrom(trip)))) {
+        if (!boards(trip)) {
             throw new ApiException(HttpStatus.CONFLICT, "BOARDING_CLOSED", "Tickets can be checked from one hour before departure until the trip is finished.");
         }
         return trip;
+    }
+
+    private static boolean boards(Trip trip) {
+        return trip.status() == CarTripDto.Status.IN_PROGRESS || trip.status() == CarTripDto.Status.PUBLISHED && !Instant.now().isBefore(CarTrips.startsFrom(trip));
     }
 
     private Map<UUID, Ticket> tickets(Collection<UUID> bookings) {
@@ -404,12 +413,30 @@ class CarBookings implements CarBookingPayments {
         return people(List.of(bookingId)).get(bookingId).stream().map(Person::label).collect(Collectors.joining(", "));
     }
 
-    /** Who has paid for a seat on a trip of the owner who is logged in. */
+    /** The numbers of a trip of the owner who is logged in. */
+    @Transactional(readOnly = true)
+    PassengerSummary summary(UUID tripId) {
+        ownTrip(tripId);
+        return releases.summary(PassengerReleases.Service.CAR_SHARING, tripId, releases.shown(PassengerReleases.Service.CAR_SHARING, tripId));
+    }
+
+    private Trip ownTrip(UUID tripId) {
+        var owner = owners.current();
+        return trips.find(tripId).filter(found -> found.ownerId().equals(owner.id()))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "TRIP_NOT_FOUND", "There is no such trip."));
+    }
+
+    /**
+     * Who has paid for a seat on a trip of the owner who is logged in. Before the details are released there is nobody here,
+     * and from the time when people get on only the seats and booking numbers, which the owner needs for that.
+     */
     @Transactional(readOnly = true)
     List<TripPassenger> passengers(UUID tripId) {
-        var owner = owners.current();
-        var trip = trips.find(tripId).filter(found -> found.ownerId().equals(owner.id()))
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "TRIP_NOT_FOUND", "There is no such trip."));
+        var trip = ownTrip(tripId);
+        var shown = releases.shown(PassengerReleases.Service.CAR_SHARING, tripId);
+        if (!shown && trip.status() != CarTripDto.Status.COMPLETED && !boards(trip)) {
+            return List.of();
+        }
         var rows = jdbc.sql(SELECT + "WHERE b.trip_id = ? AND b.status IN ('CONFIRMED','COMPLETED','NO_SHOW')").param(tripId).query(Row.class).list().stream()
                 .collect(Collectors.toMap(Row::id, row -> row));
         var stops = trips.stops(List.of(tripId)).get(tripId);
@@ -417,8 +444,8 @@ class CarBookings implements CarBookingPayments {
         return people(rows.keySet()).values().stream().flatMap(List::stream).sorted(java.util.Comparator.comparingInt(Person::seatNo)).map(person -> {
             var row = rows.get(person.bookingId());
             return new TripPassenger(
-                    row.id(), row.reference(), person.label(), person.fullName(), underWay(trip) ? person.phone() : null, stop(stops, row.pickupStopId()),
-                    stop(stops, row.dropoffStopId()), row.seatPrice(), presence(row.status(), tickets.get(row.id())));
+                    row.id(), row.reference(), person.label(), shown ? person.fullName() : null, shown && underWay(trip) ? person.phone() : null,
+                    shown ? stop(stops, row.pickupStopId()) : null, shown ? stop(stops, row.dropoffStopId()) : null, row.seatPrice(), presence(row.status(), tickets.get(row.id())));
         }).toList();
     }
 
@@ -454,7 +481,7 @@ class CarBookings implements CarBookingPayments {
         var names = places.byId(List.of(trip.originId(), trip.destinationId()));
         events.publishEvent(new CarBookingConfirmed(
                 row.reference(), row.passengerId(), owners.find(trip.ownerId()).orElseThrow().userId(), names.get(trip.originId()).name(),
-                names.get(trip.destinationId()).name(), stop(trips.stops(List.of(trip.id())).get(trip.id()), row.pickupStopId()).at(),
+                names.get(trip.destinationId()).name(), trip.departsAt(), stop(trips.stops(List.of(trip.id())).get(trip.id()), row.pickupStopId()).at(),
                 vehicles.byId(List.of(trip.vehicleId())).get(trip.vehicleId()).registrationNumber(),
                 seats(bookingId)));
         return Confirmation.CONFIRMED;

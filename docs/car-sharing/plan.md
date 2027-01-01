@@ -164,11 +164,17 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 
 ### Contact between passenger and owner (`V42`)
 
-- After payment the two can call and write to each other, until the trip is over or the seats are given back. Before the payment there is nobody to write to.
+- After payment the two can write to each other, and the passenger can call. The owner can call after the release. This lasts until the trip is over or the seats are given back. Before the payment there is nobody to write to.
 - The phone number is shown for the same time as on the ticket. Messages stay readable for both, and nothing can be changed or deleted.
 - When one blocks the other, nobody can write any more. The page then says the same as after the trip, so that a blocked person is not told.
 - Each message makes a notification in the app. No text message is sent. The page looks for new messages every 5 seconds.
 - Admins do not see the messages, because the approved pages do not show them. They stay in the database.
+
+### Passenger details (V48)
+
+- The owner of a shared car sees only numbers until the release, as for vans. The rules are Q1 to Q11 in the [requirements](../SRS/seat-reservation-and-full-van-hire.md).
+- Before the release, a message or a request for another place comes from "Passenger". What passengers write in a message is shown as they wrote it.
+- The passenger sees the phone number of the owner after payment, as before.
 
 ### Lists for the team (V38)
 
@@ -181,7 +187,7 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 
 ### Left out of phase 4 on purpose
 
-- The owner and the passenger see each other's phone number after payment. Messages came later, see below.
+- The passenger sees the phone number of the owner after payment, and the owner that of the passenger after the release (V48). Messages came later, see below.
 
 ### Left out of phase 3 on purpose
 

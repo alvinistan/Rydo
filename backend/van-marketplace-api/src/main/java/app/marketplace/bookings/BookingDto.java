@@ -1,5 +1,6 @@
 package app.marketplace.bookings;
 
+import app.marketplace.common.Gender;
 import app.marketplace.locations.Places;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -26,7 +27,7 @@ final class BookingDto {
     record PassengerInput(
             @NotNull @Min(1) Integer seatNo, @NotBlank @Size(max = 100) String fullName,
             @Schema(description = "With the country, such as +94775550142") @NotNull @Pattern(regexp = "\\+[1-9]\\d{7,14}") String phone,
-            @Schema(description = "Needed only for a seat that is kept for women") @NotNull Boolean woman) {}
+            @Schema(description = "A seat that is kept for women needs FEMALE") @NotNull Gender gender) {}
 
     @Schema(name = "SeatBookingInput")
     record SeatInput(
@@ -43,7 +44,8 @@ final class BookingDto {
     record VanInput(
             @NotNull UUID tripId, @NotNull UUID pickupStopId, @NotNull UUID dropoffStopId, @NotNull @Min(1) @Max(100) Integer passengers,
             @Schema(description = "The person whom the driver can call") @NotBlank @Size(max = 100) String fullName,
-            @Schema(description = "With the country, such as +94775550142") @NotNull @Pattern(regexp = "\\+[1-9]\\d{7,14}") String phone) {}
+            @Schema(description = "With the country, such as +94775550142") @NotNull @Pattern(regexp = "\\+[1-9]\\d{7,14}") String phone,
+            @Schema(description = "How many of the passengers are women. Missing when it is not stated") @Min(0) Integer women, @Min(0) Integer men) {}
 
     @Schema(name = "BookingStop")
     record StopView(@NotNull Places.Name place, @NotNull Instant at) {}
@@ -71,18 +73,18 @@ final class BookingDto {
             @Schema(description = "Only while a paid booking can still be cancelled") Cancellation cancellation, @NotNull Instant createdAt,
             @Schema(description = "Only when the company or an admin moved this booking to another trip") TransferDto.Move move) {}
 
-    @Schema(name = "TripPassenger")
+    @Schema(name = "TripPassenger", description = "Before the passenger details are released, there is no name, phone, pickup and dropoff")
     record TripPassenger(
             @NotNull String booking, @Schema(description = "Empty for the contact person of a whole van") String seat, @NotNull Integer people,
-            @NotNull String fullName, String phone, @NotNull StopView pickup, @NotNull StopView dropoff,
+            String fullName, String phone, StopView pickup, StopView dropoff,
             @Schema(description = "The price of this seat or van. Empty for a passenger who was moved here from another trip") BigDecimal fare,
             @Schema(description = "The passenger pays the driver") @NotNull Boolean cash, @Schema(description = "Nobody of this booking came") @NotNull Boolean missed,
             @Schema(description = "What the company gets, after the commission") @NotNull BigDecimal companyGets,
             @Schema(description = "The answer of a passenger who was moved here") TransferDto.Answer moved,
             @Schema(description = "Until when a moved passenger can still refuse") Instant answerBy) {}
 
-    @Schema(name = "DriverPassenger")
+    @Schema(name = "DriverPassenger", description = "Before the passenger details are released, there is no name, phone, pickup and dropoff")
     record DriverPassenger(
             @NotNull String booking, @Schema(description = "Empty for the contact person of a whole van") String seat, @NotNull Integer people,
-            @NotNull String fullName, @Schema(description = "Empty when the trip is over") String phone, @NotNull StopView pickup, @NotNull StopView dropoff) {}
+            String fullName, @Schema(description = "Empty when the trip is over") String phone, StopView pickup, StopView dropoff) {}
 }

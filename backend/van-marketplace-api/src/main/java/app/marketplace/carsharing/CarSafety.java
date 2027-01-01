@@ -7,6 +7,7 @@ import app.marketplace.common.security.CurrentUser;
 import app.marketplace.drivers.Drivers;
 import app.marketplace.locations.Places;
 import app.marketplace.owners.Owners;
+import app.marketplace.releases.PassengerReleases;
 import app.marketplace.tracking.TrackingDto.State;
 import app.marketplace.users.Account;
 import app.marketplace.users.Accounts;
@@ -51,9 +52,10 @@ public class CarSafety {
     private final Places places;
     private final Accounts accounts;
     private final CarPeople people;
+    private final PassengerReleases releases;
 
     CarSafety(
-            JdbcClient jdbc, CarTripRepository trips, CarTracking tracking, Owners owners, Drivers drivers, TripVehicles vehicles, Places places, Accounts accounts, CarPeople people) {
+            JdbcClient jdbc, CarTripRepository trips, CarTracking tracking, Owners owners, Drivers drivers, TripVehicles vehicles, Places places, Accounts accounts, CarPeople people, PassengerReleases releases) {
         this.jdbc = jdbc;
         this.trips = trips;
         this.tracking = tracking;
@@ -63,6 +65,7 @@ public class CarSafety {
         this.places = places;
         this.accounts = accounts;
         this.people = people;
+        this.releases = releases;
     }
 
     // ---- for help and emergencies
@@ -148,7 +151,17 @@ public class CarSafety {
     List<BlockedPerson> blocked() {
         var ids = jdbc.sql("SELECT blocked_id FROM cs_blocks WHERE blocker_id = ? ORDER BY created_at DESC").param(CurrentUser.id()).query(UUID.class).list();
         var names = people.names(ids);
-        return ids.stream().map(id -> new BlockedPerson(id, CarTripSearch.shortName(names.getOrDefault(id, "")))).toList();
+        // A passenger is named only to an owner who was allowed to see them on a trip.
+        record Met(UUID person, UUID tripId) {}
+        var met = ids.isEmpty() ? List.<Met>of() : jdbc.sql("""
+                SELECT b.passenger_id AS person, b.trip_id FROM cs_bookings b JOIN cs_trips t ON t.id = b.trip_id JOIN owners o ON o.id = t.owner_id
+                WHERE o.user_id = :me AND b.passenger_id IN (:ids) AND b.confirmed_at IS NOT NULL
+                """).param("me", CurrentUser.id()).param("ids", ids).query(Met.class).list();
+        var shown = releases.shown(PassengerReleases.Service.CAR_SHARING, met.stream().map(Met::tripId).collect(java.util.stream.Collectors.toSet()));
+        var known = jdbc.sql("SELECT DISTINCT o.user_id FROM cs_bookings b JOIN cs_trips t ON t.id = b.trip_id JOIN owners o ON o.id = t.owner_id WHERE b.passenger_id = ? AND b.confirmed_at IS NOT NULL")
+                .param(CurrentUser.id()).query(UUID.class).set();
+        met.stream().filter(one -> shown.contains(one.tripId())).forEach(one -> known.add(one.person()));
+        return ids.stream().map(id -> new BlockedPerson(id, known.contains(id) ? CarTripSearch.shortName(names.getOrDefault(id, "")) : "")).toList();
     }
 
     void unblock(UUID person) {

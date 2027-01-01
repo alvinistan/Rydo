@@ -58,7 +58,7 @@ final class MoneyDto {
 
     @Schema(name = "CompanyBooking")
     record CompanyBooking(
-            @NotNull String reference, @Schema(description = "One of the travellers, or the contact person of a full van") @NotNull String passenger, @NotNull Integer people, @NotNull Boolean fullVan,
+            @NotNull String reference, @Schema(description = "One of the travellers, or the contact person of a full van. Missing while the passenger details are not released") String passenger, @NotNull Integer people, @NotNull Boolean fullVan,
             @Schema(description = "The own trip, also when the passenger was moved away from it") @NotNull UUID tripId, @NotNull Instant departsAt,
             @NotNull Places.Name from, @NotNull Places.Name to, @Schema(description = "What the passenger agreed to pay") @NotNull BigDecimal fare,
             @Schema(description = "What the platform keeps of the money of this company. Zero for a passenger who came from another company") @NotNull BigDecimal commission,

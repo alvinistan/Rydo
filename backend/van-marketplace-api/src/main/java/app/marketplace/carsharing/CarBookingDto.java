@@ -1,5 +1,6 @@
 package app.marketplace.carsharing;
 
+import app.marketplace.common.Gender;
 import app.marketplace.locations.Places;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -27,13 +28,13 @@ final class CarBookingDto {
     @Schema(name = "CarBookingPassengerInput")
     record PassengerInput(
             @NotNull @Min(1) Integer seatNo, @NotBlank @Size(max = 100) String fullName,
-            @Schema(description = "With the country, such as +94775550142") @NotNull @Pattern(regexp = "\\+[1-9]\\d{7,14}") String phone) {}
+            @Schema(description = "With the country, such as +94775550142") @NotNull @Pattern(regexp = "\\+[1-9]\\d{7,14}") String phone,
+            @NotNull Gender gender) {}
 
     @Schema(name = "CarBookingInput")
     record Input(
             @NotNull UUID tripId, @NotNull UUID pickupStopId, @NotNull UUID dropoffStopId,
             @Schema(description = "The price for a seat that the passenger saw. It never sets the price: a booking is refused when this is not the published one") @NotNull BigDecimal seatPrice,
-            @Schema(description = "Needed only when the owner takes women only") @NotNull Boolean allWomen,
             @Schema(description = "One for each seat") @NotEmpty @Size(max = 20) List<@Valid @NotNull PassengerInput> passengers) {}
 
     @Schema(name = "CarBookingStop")
@@ -65,10 +66,10 @@ final class CarBookingDto {
             @Schema(description = "Only while a paid booking can still be cancelled") Cancellation cancellation, @NotNull Instant createdAt,
             @Schema(description = "Until when the passenger can rate the owner. Missing before the trip has ended, and when it is done or too late") Instant rateUntil) {}
 
-    @Schema(name = "CarTripPassenger")
+    @Schema(name = "CarTripPassenger", description = "Before the passenger details are released, there is no name, phone, pickup and dropoff")
     record TripPassenger(
-            @NotNull UUID bookingId, @NotNull String booking, @NotNull String seat, @NotNull String fullName,
-            @Schema(description = "Until the trip is over") String phone, @NotNull StopView pickup, @NotNull StopView dropoff, @NotNull BigDecimal seatPrice,
+            @NotNull UUID bookingId, @NotNull String booking, @NotNull String seat, String fullName,
+            @Schema(description = "Until the trip is over") String phone, StopView pickup, StopView dropoff, @NotNull BigDecimal seatPrice,
             @NotNull Presence presence) {}
 
     @Schema(name = "BlockedPerson")

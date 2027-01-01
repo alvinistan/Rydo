@@ -193,7 +193,7 @@ class Hires {
                     quote.ownerId(), quote.vehicleId(), quote.driverId(), request.originId(), request.destinationId(), request.departsAt(),
                     arrival(request, quote.waitingHoursIncluded()), quote.totalAmount(), request.note()));
             jdbc.sql("UPDATE fare_quotes SET status = 'ACCEPTED', trip_id = ? WHERE id = ?").params(trip, quoteId).update();
-            return bookings.hire(trip, request.passengerCount(), in.fullName(), in.phone());
+            return bookings.hire(trip, new Bookings.Group(request.passengerCount(), in.women(), in.men()), in.fullName(), in.phone());
         } catch (ApiException e) {
             throw NOT_POSSIBLE_NOW.contains(e.code()) ? gone() : e;
         }

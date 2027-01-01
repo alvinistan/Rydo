@@ -138,10 +138,10 @@ class _BlockedState extends ConsumerState<_Blocked> with Saving {
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 12,
             children: [
-              Text(person.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+              Text(person.name.isEmpty ? texts.rideSomebody : person.name, style: const TextStyle(fontWeight: FontWeight.w600)),
               TextButton(
                 onPressed: busy ? null : () => run(() => ref.read(apiProvider).carSharingSafety.unblockPerson(personId: person.id)),
-                child: Text(texts.safeAllow, semanticsLabel: '${texts.safeAllow}, ${person.name}'),
+                child: Text(texts.safeAllow, semanticsLabel: '${texts.safeAllow}, ${person.name.isEmpty ? texts.rideSomebody : person.name}'),
               ),
             ],
           ),

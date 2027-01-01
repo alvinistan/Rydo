@@ -24,7 +24,7 @@ class CarPlacesTest extends CarBookingSteps {
         ask(passenger, "Kelaniya", true).andExpect(status().isCreated()).andExpect(jsonPath("$[0].status").value("SENT")).andExpect(jsonPath("$[0].extraKm", lessThanOrEqualTo(5)))
                 .andExpect(jsonPath("$[0].name").doesNotExist()).andExpect(jsonPath("$[0].stopId").doesNotExist());
         assertThat(told(owner, "CAR_OWNER")).endsWith("CAR_PLACE_ASKED");
-        var request = JsonPath.<String>read(ofTrip(owner).andExpect(status().isOk()).andExpect(jsonPath("$[0].name").value("Test Person")).andReturn().getResponse().getContentAsString(), "$[0].id");
+        var request = JsonPath.<String>read(ofTrip(owner).andExpect(status().isOk()).andExpect(jsonPath("$[0].name").doesNotExist()).andReturn().getResponse().getContentAsString(), "$[0].id");
 
         answer(owner, request, "accept").andExpect(status().isOk()).andExpect(jsonPath("$[0].status").value("ACCEPTED"));
         assertThat(told(passenger, "PASSENGER")).endsWith("CAR_PLACE_ADDED");

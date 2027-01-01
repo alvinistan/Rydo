@@ -123,7 +123,7 @@ class _MoveScreenState extends ConsumerState<MoveScreen> with Saving {
             title: texts.moveWho,
             children: [
               for (final (index, booking) in plan.bookings.indexed)
-                Line('${booking.passenger}, ${booking.reference}', '${booking.seats} → ${target.newSeats.elementAtOrNull(index) ?? ''}'),
+                Line([?booking.passenger, booking.reference].join(', '), '${booking.seats} → ${target.newSeats.elementAtOrNull(index) ?? ''}'),
             ],
           ),
           Panel(
@@ -170,7 +170,7 @@ class _Answers extends StatelessWidget {
         Text([texts.moveDone, if (open > 0) texts.moveOpen('$open')].join(' '), style: const TextStyle(color: AppColors.greenText, fontWeight: FontWeight.w600)),
         for (final booking in plan.moved) ...[
           const Divider(height: 1),
-          Text('${booking.passenger}, ${booking.reference}', style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text([?booking.passenger, booking.reference].join(', '), style: const TextStyle(fontWeight: FontWeight.w600)),
           if (booking.seats.isNotEmpty) Text(texts.moveCompanySeat(booking.company, booking.seats), style: _muted),
           Align(
             alignment: AlignmentDirectional.centerStart,

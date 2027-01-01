@@ -54,7 +54,7 @@ function Bookings() {
                 key: one.reference,
                 cells: [
                   one.reference,
-                  one.fullVan ? t("bookingsVan", { name: one.passenger }) : t("bookingsSeats", { name: one.passenger, count: one.people }),
+                  one.fullVan ? t("bookingsVan", { name: one.passenger ?? t("ticketPassenger") }) : t("bookingsSeats", { name: one.passenger ?? t("ticketPassenger"), count: one.people }),
                   <Link key="trip" to={`/trips/${one.tripId}`} className="inline-flex min-h-11 flex-col justify-center text-blue-dark underline">
                     <span className="font-semibold">{`${name(one.from)} – ${name(one.to)}`}</span>
                     <span>{dayTime(one.departsAt)}</span>

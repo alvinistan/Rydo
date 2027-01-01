@@ -1046,6 +1046,10 @@
             "minLength" : 0,
             "type" : "string"
           },
+          "gender" : {
+            "$ref" : "#/components/schemas/PassengerGender",
+            "description" : "A seat that is kept for women needs FEMALE"
+          },
           "phone" : {
             "description" : "With the country, such as +94775550142",
             "pattern" : "\\+[1-9]\\d{7,14}",
@@ -1055,13 +1059,9 @@
             "format" : "int32",
             "minimum" : 1,
             "type" : "integer"
-          },
-          "woman" : {
-            "description" : "Needed only for a seat that is kept for women",
-            "type" : "boolean"
           }
         },
-        "required" : [ "fullName", "phone", "seatNo", "woman" ],
+        "required" : [ "fullName", "gender", "phone", "seatNo" ],
         "type" : "object"
       },
       "BookingPayment" : {
@@ -1124,6 +1124,7 @@
       "BookingToMove" : {
         "properties" : {
           "passenger" : {
+            "description" : "For the company only after the passenger details are released",
             "type" : "string"
           },
           "people" : {
@@ -1137,7 +1138,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "passenger", "people", "reference", "seats" ],
+        "required" : [ "people", "reference", "seats" ],
         "type" : "object"
       },
       "BusinessRule" : {
@@ -1352,10 +1353,6 @@
       },
       "CarBookingInput" : {
         "properties" : {
-          "allWomen" : {
-            "description" : "Needed only when the owner takes women only",
-            "type" : "boolean"
-          },
           "dropoffStopId" : {
             "format" : "uuid",
             "type" : "string"
@@ -1382,7 +1379,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "allWomen", "dropoffStopId", "passengers", "pickupStopId", "seatPrice", "tripId" ],
+        "required" : [ "dropoffStopId", "passengers", "pickupStopId", "seatPrice", "tripId" ],
         "type" : "object"
       },
       "CarBookingPassenger" : {
@@ -1411,6 +1408,9 @@
             "minLength" : 0,
             "type" : "string"
           },
+          "gender" : {
+            "$ref" : "#/components/schemas/PassengerGender"
+          },
           "phone" : {
             "description" : "With the country, such as +94775550142",
             "pattern" : "\\+[1-9]\\d{7,14}",
@@ -1422,7 +1422,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "fullName", "phone", "seatNo" ],
+        "required" : [ "fullName", "gender", "phone", "seatNo" ],
         "type" : "object"
       },
       "CarBookingRecord" : {
@@ -1471,7 +1471,7 @@
             "$ref" : "#/components/schemas/CarReview"
           },
           "name" : {
-            "description" : "The other person, shortened. Empty when there is no name",
+            "description" : "The other person, shortened. Empty when there is no name, or when the owner may not see who travelled",
             "type" : "string"
           },
           "theirs" : {
@@ -1664,7 +1664,7 @@
             "type" : "array"
           },
           "name" : {
-            "description" : "The name of the other person",
+            "description" : "The name of the other person. Missing for the owner before the passenger details are released",
             "type" : "string"
           },
           "open" : {
@@ -1680,7 +1680,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "booking", "bookingId", "messages", "name", "open", "tripId" ],
+        "required" : [ "booking", "bookingId", "messages", "open", "tripId" ],
         "type" : "object"
       },
       "CarOffer" : {
@@ -2010,10 +2010,6 @@
           },
           "id" : {
             "format" : "uuid",
-            "type" : "string"
-          },
-          "name" : {
-            "description" : "Who asks. Only for the owner",
             "type" : "string"
           },
           "pickup" : {
@@ -2718,6 +2714,7 @@
         "type" : "object"
       },
       "CarTripPassenger" : {
+        "description" : "Before the passenger details are released, there is no name, phone, pickup and dropoff",
         "properties" : {
           "booking" : {
             "type" : "string"
@@ -2750,7 +2747,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "booking", "bookingId", "dropoff", "fullName", "pickup", "presence", "seat", "seatPrice" ],
+        "required" : [ "booking", "bookingId", "presence", "seat", "seatPrice" ],
         "type" : "object"
       },
       "CarTripPeriod" : {
@@ -2955,6 +2952,7 @@
             "type" : "number"
           },
           "fullName" : {
+            "description" : "Missing before the passenger details are released",
             "type" : "string"
           },
           "outstanding" : {
@@ -2972,7 +2970,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "booking", "collected", "due", "fullName", "outstanding", "seats", "taken" ],
+        "required" : [ "booking", "collected", "due", "outstanding", "seats", "taken" ],
         "type" : "object"
       },
       "CashReceipt" : {
@@ -3197,7 +3195,7 @@
             "type" : "boolean"
           },
           "passenger" : {
-            "description" : "One of the travellers, or the contact person of a full van",
+            "description" : "One of the travellers, or the contact person of a full van. Missing while the passenger details are not released",
             "type" : "string"
           },
           "people" : {
@@ -3220,7 +3218,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "cash", "commission", "departsAt", "earns", "fare", "from", "fullVan", "passenger", "people", "reference", "state", "to", "tripId" ],
+        "required" : [ "cash", "commission", "departsAt", "earns", "fare", "from", "fullVan", "people", "reference", "state", "to", "tripId" ],
         "type" : "object"
       },
       "CompanyBookingPage" : {
@@ -3982,6 +3980,7 @@
         "type" : "object"
       },
       "DriverPassenger" : {
+        "description" : "Before the passenger details are released, there is no name, phone, pickup and dropoff",
         "properties" : {
           "booking" : {
             "type" : "string"
@@ -4008,7 +4007,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "booking", "dropoff", "fullName", "people", "pickup" ],
+        "required" : [ "booking", "people" ],
         "type" : "object"
       },
       "DriverProfile" : {
@@ -4601,10 +4600,21 @@
             "minLength" : 0,
             "type" : "string"
           },
+          "men" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
           "phone" : {
             "description" : "With the country, such as +94775550142",
             "pattern" : "\\+[1-9]\\d{7,14}",
             "type" : "string"
+          },
+          "women" : {
+            "description" : "How many of the passengers are women. Missing when it is not stated",
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
           }
         },
         "required" : [ "fullName", "phone" ],
@@ -5402,6 +5412,7 @@
             "type" : "string"
           },
           "passenger" : {
+            "description" : "Only for admins",
             "type" : "string"
           },
           "people" : {
@@ -5416,7 +5427,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "answer", "answerBy", "company", "departsAt", "fromSeats", "movedAt", "passenger", "people", "reference", "seats" ],
+        "required" : [ "answer", "answerBy", "company", "departsAt", "fromSeats", "movedAt", "people", "reference", "seats" ],
         "type" : "object"
       },
       "NewCarPlaceRequest" : {
@@ -5616,6 +5627,245 @@
           }
         },
         "required" : [ "at", "praise", "rating" ],
+        "type" : "object"
+      },
+      "PassengerGender" : {
+        "description" : "UNDISCLOSED: the person would rather not say",
+        "enum" : [ "FEMALE", "MALE", "UNDISCLOSED" ],
+        "type" : "string"
+      },
+      "PassengerRelease" : {
+        "properties" : {
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "releasedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "releasedBy" : {
+            "description" : "The admin. Missing for an automatic release",
+            "type" : "string"
+          },
+          "scheduledFor" : {
+            "description" : "When the automatic release was due",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "service" : {
+            "$ref" : "#/components/schemas/TravelService"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/PassengerReleaseStatus"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "tripId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "departsAt", "from", "reference", "releasedAt", "service", "status", "to", "tripId" ],
+        "type" : "object"
+      },
+      "PassengerReleaseChange" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "automatic" : {
+            "type" : "boolean"
+          },
+          "by" : {
+            "type" : "string"
+          },
+          "hoursBefore" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "at", "automatic", "by", "hoursBefore" ],
+        "type" : "object"
+      },
+      "PassengerReleaseHistory" : {
+        "description" : "The newest first",
+        "properties" : {
+          "changes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PassengerReleaseChange"
+            },
+            "type" : "array"
+          },
+          "releases" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PassengerRelease"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "changes", "releases" ],
+        "type" : "object"
+      },
+      "PassengerReleaseSettings" : {
+        "properties" : {
+          "automatic" : {
+            "description" : "Whether details are released without an admin",
+            "type" : "boolean"
+          },
+          "hoursBefore" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "automatic", "hoursBefore" ],
+        "type" : "object"
+      },
+      "PassengerReleaseSettingsInput" : {
+        "properties" : {
+          "automatic" : {
+            "type" : "boolean"
+          },
+          "hoursBefore" : {
+            "description" : "Hours before the departure",
+            "format" : "int32",
+            "maximum" : 168,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "automatic", "hoursBefore" ],
+        "type" : "object"
+      },
+      "PassengerReleaseStatus" : {
+        "enum" : [ "NOT_RELEASED", "SCHEDULED", "MANUALLY_RELEASED", "AUTOMATICALLY_RELEASED" ],
+        "type" : "string"
+      },
+      "PassengerReleaseTrip" : {
+        "properties" : {
+          "bookings" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "men" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "notStated" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "owner" : {
+            "type" : "string"
+          },
+          "passengers" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "releasedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "releasedBy" : {
+            "description" : "The admin. Missing for an automatic release",
+            "type" : "string"
+          },
+          "releasesAt" : {
+            "description" : "When the details are released automatically, unless an admin does it before",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "seats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "service" : {
+            "$ref" : "#/components/schemas/TravelService"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/PassengerReleaseStatus"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "tripId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "women" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "bookings", "departsAt", "from", "men", "notStated", "owner", "passengers", "reference", "seats", "service", "status", "to", "tripId", "women" ],
+        "type" : "object"
+      },
+      "PassengerSummary" : {
+        "description" : "The numbers of a trip. They name nobody",
+        "properties" : {
+          "bookings" : {
+            "description" : "Confirmed bookings",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "men" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "notStated" : {
+            "description" : "Passengers who did not say whether they are a woman or a man",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "passengers" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "releasedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "releasesAt" : {
+            "description" : "When the details are released automatically, unless an admin does it before",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "seats" : {
+            "description" : "Booked seats",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "shown" : {
+            "description" : "Whether this person can see now who travels",
+            "type" : "boolean"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/PassengerReleaseStatus"
+          },
+          "women" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "bookings", "men", "notStated", "passengers", "seats", "shown", "status", "women" ],
         "type" : "object"
       },
       "Payment" : {
@@ -6972,6 +7222,10 @@
         "required" : [ "at", "latitude", "longitude", "place" ],
         "type" : "object"
       },
+      "TravelService" : {
+        "enum" : [ "VAN", "CAR_SHARING" ],
+        "type" : "string"
+      },
       "Trip" : {
         "properties" : {
           "acceptsTransfers" : {
@@ -7450,6 +7704,7 @@
         "type" : "object"
       },
       "TripPassenger" : {
+        "description" : "Before the passenger details are released, there is no name, phone, pickup and dropoff",
         "properties" : {
           "answerBy" : {
             "description" : "Until when a moved passenger can still refuse",
@@ -7501,7 +7756,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "booking", "cash", "companyGets", "dropoff", "fullName", "missed", "people", "pickup" ],
+        "required" : [ "booking", "cash", "companyGets", "missed", "people" ],
         "type" : "object"
       },
       "TripSeat" : {
@@ -7660,6 +7915,11 @@
             "minLength" : 0,
             "type" : "string"
           },
+          "men" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
           "passengers" : {
             "format" : "int32",
             "maximum" : 100,
@@ -7678,6 +7938,12 @@
           "tripId" : {
             "format" : "uuid",
             "type" : "string"
+          },
+          "women" : {
+            "description" : "How many of the passengers are women. Missing when it is not stated",
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
           }
         },
         "required" : [ "dropoffStopId", "fullName", "passengers", "phone", "pickupStopId", "tripId" ],
@@ -10450,6 +10716,153 @@
         },
         "summary" : "A paper of a company",
         "tags" : [ "Companies, admin" ]
+      }
+    },
+    "/api/v1/admin/passenger-releases/history" : {
+      "get" : {
+        "operationId" : "listPassengerReleaseHistory",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PassengerReleaseHistory"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Who released what and when, and every change of the settings",
+        "tags" : [ "Passenger information, admin" ]
+      }
+    },
+    "/api/v1/admin/passenger-releases/settings" : {
+      "get" : {
+        "operationId" : "getPassengerReleaseSettings",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PassengerReleaseSettings"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "When details are released automatically",
+        "tags" : [ "Passenger information, admin" ]
+      },
+      "put" : {
+        "operationId" : "changePassengerReleaseSettings",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PassengerReleaseSettingsInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PassengerReleaseSettings"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Switch the automatic release on or off, or change its hours. It counts at once for trips that are not released",
+        "tags" : [ "Passenger information, admin" ]
+      }
+    },
+    "/api/v1/admin/passenger-releases/{service}/trips" : {
+      "get" : {
+        "operationId" : "listPassengerReleases",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "service",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/TravelService"
+          }
+        }, {
+          "in" : "query",
+          "name" : "booked",
+          "required" : false,
+          "schema" : {
+            "default" : true,
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "text",
+          "required" : false,
+          "schema" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PassengerReleaseTrip"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Trips that have not ended, with the numbers of passengers and whether their details are released",
+        "tags" : [ "Passenger information, admin" ]
+      }
+    },
+    "/api/v1/admin/passenger-releases/{service}/trips/{id}" : {
+      "post" : {
+        "operationId" : "releasePassengers",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "service",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/TravelService"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PassengerReleaseTrip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Let the owner and the driver of this trip see now who travels",
+        "tags" : [ "Passenger information, admin" ]
       }
     },
     "/api/v1/admin/payout-files" : {
@@ -13734,6 +14147,34 @@
         "tags" : [ "Car Sharing, tracking" ]
       }
     },
+    "/api/v1/car-sharing/owner/trips/{id}/passenger-summary" : {
+      "get" : {
+        "operationId" : "getCarPassengerSummary",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PassengerSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "How many women and men travel on my trip, and since when I can see their details",
+        "tags" : [ "Car Sharing, bookings" ]
+      }
+    },
     "/api/v1/car-sharing/owner/trips/{id}/passengers" : {
       "get" : {
         "operationId" : "listCarTripPassengers",
@@ -15088,6 +15529,34 @@
         },
         "summary" : "Nobody of this booking came. A ticket that is scanned later takes it back",
         "tags" : [ "Tickets" ]
+      }
+    },
+    "/api/v1/driver/trips/{id}/passenger-summary" : {
+      "get" : {
+        "operationId" : "getDriverPassengerSummary",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PassengerSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "How many women and men travel on an own trip of the driver, and since when their details can be seen",
+        "tags" : [ "Bookings" ]
       }
     },
     "/api/v1/driver/trips/{id}/passengers" : {
@@ -17372,6 +17841,34 @@
         },
         "summary" : "One trip for passengers, with its stops and seats",
         "tags" : [ "Trips" ]
+      }
+    },
+    "/api/v1/trips/{id}/passenger-summary" : {
+      "get" : {
+        "operationId" : "getTripPassengerSummary",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PassengerSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "How many women and men travel on a trip of the own company, and since when their details can be seen",
+        "tags" : [ "Bookings" ]
       }
     },
     "/api/v1/trips/{id}/passengers" : {

@@ -309,6 +309,14 @@ refused("P4 the highest price is not below the lowest", "rule_value_valid", lamb
 rule("CS_SEAT_PRICE", {})
 q = Owner()
 refused("P7 a longer detour than allowed is refused", "detour", lambda c: c.execute(PUBLISH, (draft(q, 1, detour=21),)))
+print("Passenger details")
+OPEN_LIST = "INSERT INTO passenger_releases(cs_trip_id,method,scheduled_for) VALUES (%s,'AUTOMATIC',now())"
+planned = draft(q, 5)
+refused("ZA1 a trip that is not on sale is not released", "only a trip that is planned", lambda c: c.execute(OPEN_LIST, (planned,)))
+publish(planned)
+with connect() as c: check("ZA2 a shared trip is released", c.execute(OPEN_LIST, (planned,)).rowcount == 1)
+refused("ZA3 it is never released twice", "duplicate key", lambda c: c.execute(OPEN_LIST, (planned,)))
+
 s = publish(draft(q, 2))
 with connect() as c: held = book(c, s, person(), [1])
 for price in (4400, 4900):

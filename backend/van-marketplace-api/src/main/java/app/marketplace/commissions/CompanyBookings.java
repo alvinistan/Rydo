@@ -5,6 +5,7 @@ import app.marketplace.commissions.MoneyDto.CompanyBookingPage;
 import app.marketplace.commissions.MoneyDto.CompanyBookingState;
 import app.marketplace.locations.Places;
 import app.marketplace.owners.Owners;
+import app.marketplace.releases.PassengerReleases;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -24,15 +25,22 @@ class CompanyBookings {
 
     private record Row(
             long firstLine, String reference, String passenger, int people, boolean fullVan, UUID tripId, Instant departsAt, UUID originId, UUID destinationId,
-            BigDecimal fare, BigDecimal commission, BigDecimal earns, boolean cash, String state) {}
+            BigDecimal fare, BigDecimal commission, BigDecimal earns, boolean cash, String state) {
+
+        boolean travels() {
+            return !state.equals("MOVED_AWAY") && !state.equals("CANCELLED");
+        }
+    }
 
     private final JdbcClient jdbc;
     private final Owners owners;
+    private final PassengerReleases releases;
     private final Places places;
 
-    CompanyBookings(JdbcClient jdbc, Owners owners, Places places) {
+    CompanyBookings(JdbcClient jdbc, Owners owners, PassengerReleases releases, Places places) {
         this.jdbc = jdbc;
         this.owners = owners;
+        this.releases = releases;
         this.places = places;
     }
 
@@ -52,10 +60,12 @@ class CompanyBookings {
                 FROM mine c JOIN bookings b ON b.id = c.booking_id CROSS JOIN LATERAL (%s) t ORDER BY c.first_line DESC
                 """.formatted(Earnings.TRIP_OF_COMPANY))
                 .param("owner", owners.current().id()).param("before", before == null ? Long.MAX_VALUE : before).param("limit", PAGE + 1).query(Row.class).list();
+        // Who was moved away or has cancelled is no passenger of this company any more.
+        var shown = releases.shown(PassengerReleases.Service.VAN, rows.stream().filter(Row::travels).map(Row::tripId).collect(Collectors.toSet()));
         var page = rows.subList(0, Math.min(PAGE, rows.size()));
         var where = places.byId(page.stream().flatMap(row -> Stream.of(row.originId(), row.destinationId())).collect(Collectors.toSet()));
         return new CompanyBookingPage(page.stream().map(row -> new CompanyBooking(
-                row.reference(), row.passenger(), row.people(), row.fullVan(), row.tripId(), row.departsAt(),
+                row.reference(), row.travels() && shown.contains(row.tripId()) ? row.passenger() : null, row.people(), row.fullVan(), row.tripId(), row.departsAt(),
                 where.get(row.originId()).name(), where.get(row.destinationId()).name(), row.fare(), row.commission(), row.earns(), row.cash(),
                 CompanyBookingState.valueOf(row.state()))).toList(), rows.size() > PAGE ? page.getLast().firstLine() : null);
     }

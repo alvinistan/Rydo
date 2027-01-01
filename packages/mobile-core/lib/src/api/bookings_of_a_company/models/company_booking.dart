@@ -20,8 +20,8 @@ class CompanyBooking {
     required this.from,
     required this.fullVan,
 
-    /// One of the travellers, or the contact person of a full van
-    required this.passenger,
+    /// One of the travellers, or the contact person of a full van. Missing while the passenger details are not released
+    this.passenger,
     required this.people,
     required this.reference,
     required this.state,
@@ -40,7 +40,9 @@ class CompanyBooking {
     fare: json["fare"] as num,
     from: PlaceName.fromJson(json["from"] as Map<String, Object?>),
     fullVan: json["fullVan"] as bool,
-    passenger: json["passenger"] as String,
+    passenger: json.containsKey("passenger")
+        ? json["passenger"] as String
+        : null,
     people: json["people"] as int,
     reference: json["reference"] as String,
     state: CompanyBookingState.fromJson(json["state"]),
@@ -70,8 +72,8 @@ class CompanyBooking {
 
   final bool fullVan;
 
-  /// One of the travellers, or the contact person of a full van
-  final String passenger;
+  /// One of the travellers, or the contact person of a full van. Missing while the passenger details are not released
+  final String? passenger;
 
   final int people;
 
@@ -112,7 +114,7 @@ class CompanyBooking {
     "fare": this.fare,
     "from": this.from.toJson(),
     "fullVan": this.fullVan,
-    "passenger": this.passenger,
+    if (this.passenger != null) "passenger": this.passenger,
     "people": this.people,
     "reference": this.reference,
     "state": this.state.toJson(),

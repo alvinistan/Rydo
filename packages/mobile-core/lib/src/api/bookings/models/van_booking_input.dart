@@ -6,12 +6,16 @@ class VanBookingInput {
 
     /// The person whom the driver can call
     required this.fullName,
+    this.men,
     required this.passengers,
 
     /// With the country, such as +94775550142
     required this.phone,
     required this.pickupStopId,
     required this.tripId,
+
+    /// How many of the passengers are women. Missing when it is not stated
+    this.women,
     this.additionalProperties = const {},
   });
 
@@ -19,10 +23,12 @@ class VanBookingInput {
       VanBookingInput(
         dropoffStopId: json["dropoffStopId"] as String,
         fullName: json["fullName"] as String,
+        men: json.containsKey("men") ? json["men"] as int : null,
         passengers: json["passengers"] as int,
         phone: json["phone"] as String,
         pickupStopId: json["pickupStopId"] as String,
         tripId: json["tripId"] as String,
+        women: json.containsKey("women") ? json["women"] as int : null,
         additionalProperties: {
           for (final entry in json.entries)
             if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -34,6 +40,8 @@ class VanBookingInput {
   /// The person whom the driver can call
   final String fullName;
 
+  final int? men;
+
   final int passengers;
 
   /// With the country, such as +94775550142
@@ -43,13 +51,18 @@ class VanBookingInput {
 
   final String tripId;
 
+  /// How many of the passengers are women. Missing when it is not stated
+  final int? women;
+
   static const _knownKeys = <String>{
     "dropoffStopId",
     "fullName",
+    "men",
     "passengers",
     "phone",
     "pickupStopId",
     "tripId",
+    "women",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -59,9 +72,11 @@ class VanBookingInput {
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "dropoffStopId": this.dropoffStopId,
     "fullName": this.fullName,
+    if (this.men != null) "men": this.men,
     "passengers": this.passengers,
     "phone": this.phone,
     "pickupStopId": this.pickupStopId,
     "tripId": this.tripId,
+    if (this.women != null) "women": this.women,
   };
 }

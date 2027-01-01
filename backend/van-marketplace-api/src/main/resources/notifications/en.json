@@ -41,7 +41,7 @@
   },
   "SEATS_SOLD": {
     "title": "Seats in your car are booked",
-    "text": "Seats in your car are booked and paid: %s, pickup %s, seats %s. Booking %s."
+    "text": "Seats in your car are booked and paid: %s, %s, seats %s. Booking %s."
   },
   "TRIP_CANCELLED": {
     "title": "Your trip was cancelled",
@@ -279,6 +279,14 @@
   "CAR_MESSAGE": {
     "title": "Message from %s",
     "text": "%2$s"
+  },
+  "CAR_MESSAGE_OWNER": {
+    "title": "New message from a passenger",
+    "text": "A passenger of booking %s has written to you. Open the app to read it."
+  },
+  "PASSENGERS_RELEASED": {
+    "title": "Passenger details are available",
+    "text": "Passenger details are now available for your upcoming trip. %s, %s."
   },
   "CAR_PLACE_ASKED": {
     "title": "A passenger asks for another place",

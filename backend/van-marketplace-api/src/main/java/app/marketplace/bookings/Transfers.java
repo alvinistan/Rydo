@@ -15,6 +15,7 @@ import app.marketplace.common.security.CurrentUser;
 import app.marketplace.inventory.Seats;
 import app.marketplace.owners.Owners;
 import app.marketplace.pricing.Pricing;
+import app.marketplace.releases.PassengerReleases;
 import app.marketplace.trips.TripMoves;
 import app.marketplace.trips.TripSales;
 import java.math.BigDecimal;
@@ -68,13 +69,14 @@ class Transfers {
     private final Pricing pricing;
     private final BusinessRules rules;
     private final Owners owners;
+    private final PassengerReleases releases;
     private final AuditRecorder audit;
     private final ApplicationEventPublisher events;
     private final TransactionTemplate transaction;
     private final boolean enabled;
 
     Transfers(
-            JdbcClient jdbc, Bookings bookings, Moves moves, TripSales trips, TripMoves tripMoves, Seats seats, Pricing pricing, BusinessRules rules, Owners owners,
+            JdbcClient jdbc, Bookings bookings, Moves moves, TripSales trips, TripMoves tripMoves, Seats seats, Pricing pricing, BusinessRules rules, Owners owners, PassengerReleases releases,
             AuditRecorder audit, ApplicationEventPublisher events, PlatformTransactionManager transactions, @Value("${marketplace.transfers.enabled}") boolean enabled) {
         this.jdbc = jdbc;
         this.bookings = bookings;
@@ -85,6 +87,7 @@ class Transfers {
         this.pricing = pricing;
         this.rules = rules;
         this.owners = owners;
+        this.releases = releases;
         this.audit = audit;
         this.events = events;
         this.transaction = new TransactionTemplate(transactions);
@@ -152,16 +155,17 @@ class Transfers {
         } else if (targets.stream().noneMatch(Target::possible)) {
             problem = Problem.NO_TRIP;
         }
+        var shown = forAdmin || releases.shown(PassengerReleases.Service.VAN, trip.id());
         var count = seats.counts(List.of(trip.id())).get(trip.id());
         return new Plan(
                 trip.id(), trip.company(), trip.vehicle(), trip.from(), trip.to(), trip.departsAt(), count == null ? 0 : count.total(), sold,
                 people.stream().map(person -> new ToMove(
-                        person.reference(), person.fullName(), person.seats(), travellers.get(person.id()).stream().map(Person::label).collect(Collectors.joining(", ")))).toList(), problem,
+                        person.reference(), shown ? person.fullName() : null, person.seats(), travellers.get(person.id()).stream().map(Person::label).collect(Collectors.joining(", ")))).toList(), problem,
                 Moves.before(trip.departsAt(), hours), sum(people.stream().map(this::rest).toList()),
                 Moves.terms(rules.current("TRANSFER_REFUSAL", trip.ownerId(), trip.product())), targets, moved(trip, forAdmin));
     }
 
-    /** Who was moved away from this trip and what they said. */
+    /** Who was moved away from this trip and what they said. They no longer travel with this company, so it does not see names. */
     private List<Moved> moved(TripSales.Summary trip, boolean forAdmin) {
         var rows = moves.from(trip.id());
         if (rows.isEmpty()) {
@@ -177,7 +181,7 @@ class Transfers {
             var person = people.get(row.bookingId());
             var rest = row.providerAmount().add(row.differenceAmount());
             return new Moved(
-                    person.reference(), person.fullName(), row.seatCount(), seatsOf(seatsHad, row.bookingId(), row.fromTripId(), true), now.company(), now.departsAt(),
+                    person.reference(), forAdmin ? person.fullName() : null, row.seatCount(), seatsOf(seatsHad, row.bookingId(), row.fromTripId(), true), now.company(), now.departsAt(),
                     seatsOf(seatsHad, row.bookingId(), row.nowOnTripId(), false), row.createdAt(), Moves.answer(row, until), until,
                     !forAdmin || row.bookingStatus().equals("CANCELLED") ? null : new Money(row.customerAmount(), row.customerAmount().subtract(rest), row.providerAmount(), row.differenceAmount(),
                             toPlatform(row.differenceAmount(), row.differenceRuleId() == null ? null : rules.byId(row.differenceRuleId()))));

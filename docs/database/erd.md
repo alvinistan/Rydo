@@ -543,6 +543,8 @@ erDiagram
   private_hire_requests ||--o{ fare_quotes : "request_id"
   trips |o--o{ fare_quotes : "trip_id"
   vehicles ||--o{ fare_quotes : "vehicle_id, owner_id"
+  cs_trips |o--o{ passenger_releases : "cs_trip_id"
+  trips |o--o{ passenger_releases : "trip_id"
   owners ||--o{ private_hire_dismissals : "owner_id"
   private_hire_requests ||--o{ private_hire_dismissals : "request_id"
   locations ||--o{ private_hire_requests : "destination_id"
@@ -609,6 +611,8 @@ erDiagram
     uuid pickup_stop_id FK
     uuid dropoff_stop_id FK
     smallint passenger_count
+    smallint women_count
+    smallint men_count
     numeric fare_amount
     jsonb fare_breakdown
     uuid commission_rule_id FK
@@ -647,6 +651,22 @@ erDiagram
     text status
     uuid trip_id FK
     timestamptz created_at
+  }
+  passenger_release_settings {
+    bigint id PK
+    boolean automatic
+    smallint hours_before
+    uuid changed_by FK
+    timestamptz changed_at
+  }
+  passenger_releases {
+    uuid id PK
+    uuid trip_id FK
+    uuid cs_trip_id FK
+    text method
+    uuid released_by FK
+    timestamptz scheduled_for
+    timestamptz released_at
   }
   private_hire_dismissals {
     uuid request_id PK,FK
@@ -790,6 +810,7 @@ erDiagram
     smallint seat_no PK
     text full_name
     text phone
+    text gender
   }
   cs_bookings {
     uuid id PK

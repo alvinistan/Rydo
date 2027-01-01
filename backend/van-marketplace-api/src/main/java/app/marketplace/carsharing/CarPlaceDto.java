@@ -19,6 +19,5 @@ final class CarPlaceDto {
     @Schema(name = "CarPlaceRequest", description = "A passenger asks the owner to stop at another place")
     record View(
             @NotNull UUID id, @NotNull Places.Name place, @NotNull Boolean pickup, @NotNull Status status, @NotNull Integer extraKm, @NotNull Integer extraMinutes,
-            @NotNull Instant askedAt, @Schema(description = "Who asks. Only for the owner") String name,
-            @Schema(description = "The stop of the trip, after the owner has agreed") UUID stopId) {}
+            @NotNull Instant askedAt,            @Schema(description = "The stop of the trip, after the owner has agreed") UUID stopId) {}
 }

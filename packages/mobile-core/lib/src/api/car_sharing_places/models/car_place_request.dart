@@ -10,9 +10,6 @@ class CarPlaceRequest {
     required this.extraKm,
     required this.extraMinutes,
     required this.id,
-
-    /// Who asks. Only for the owner
-    this.name,
     required this.pickup,
     required this.place,
     required this.status,
@@ -28,7 +25,6 @@ class CarPlaceRequest {
         extraKm: json["extraKm"] as int,
         extraMinutes: json["extraMinutes"] as int,
         id: json["id"] as String,
-        name: json.containsKey("name") ? json["name"] as String : null,
         pickup: json["pickup"] as bool,
         place: PlaceName.fromJson(json["place"] as Map<String, Object?>),
         status: CarPlaceRequestStatus.fromJson(json["status"]),
@@ -47,9 +43,6 @@ class CarPlaceRequest {
 
   final String id;
 
-  /// Who asks. Only for the owner
-  final String? name;
-
   final bool pickup;
 
   final PlaceName place;
@@ -64,7 +57,6 @@ class CarPlaceRequest {
     "extraKm",
     "extraMinutes",
     "id",
-    "name",
     "pickup",
     "place",
     "status",
@@ -80,7 +72,6 @@ class CarPlaceRequest {
     "extraKm": this.extraKm,
     "extraMinutes": this.extraMinutes,
     "id": this.id,
-    if (this.name != null) "name": this.name,
     "pickup": this.pickup,
     "place": this.place.toJson(),
     "status": this.status.toJson(),

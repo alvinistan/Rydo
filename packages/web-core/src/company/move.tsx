@@ -114,7 +114,7 @@ export function MoveView({ plan, title, busy, onMove, failure, stay, about, afte
             <Panel title={t("moveWho")}>
               <MoveTable
                 head={["moveBooking", "ticketPassenger", "moveSeatNow", "moveSeatNew"]}
-                rows={plan.bookings.map((booking, index) => ({ key: booking.reference, cells: [booking.reference, booking.passenger, booking.seats, target?.newSeats[index] ?? ""] }))}
+                rows={plan.bookings.map((booking, index) => ({ key: booking.reference, cells: [booking.reference, booking.passenger ?? t("privHidden"), booking.seats, target?.newSeats[index] ?? ""] }))}
               />
             </Panel>
             {target && about?.(target)}
@@ -228,7 +228,7 @@ function Answers({ plan }: { plan: MovePlan }) {
             key: booking.reference,
             cells: [
               booking.reference,
-              booking.passenger,
+              booking.passenger ?? "–",
               t("moveCompanySeat", { company: plan.company, seat: booking.fromSeats }),
               booking.seats && t("moveCompanySeat", { company: booking.company, seat: booking.seats }),
               <AnswerPill key="answer" answer={booking.answer} until={booking.answerBy} />,

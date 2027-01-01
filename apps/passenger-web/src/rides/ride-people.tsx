@@ -1,14 +1,14 @@
 import type { components } from "@marketplace/api-client";
 import { Button, Panel, Pill } from "@marketplace/design-system";
 import type { MessageKey } from "@marketplace/localization";
-import { api, Failure, useChange, useDates, usePlaceName, Waiting } from "@marketplace/web-core";
+import { api, Failure, PassengerNumbers, useChange, useDates, usePlaceName, Waiting } from "@marketplace/web-core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Tick } from "./ride-form";
 import { isRunning, type Ride, rideErrors } from "./rides";
 import { Sure } from "./sure";
-import { useRidePeople } from "./use-rides";
+import { useRideNumbers, useRidePeople } from "./use-rides";
 
 type Person = components["schemas"]["CarTripPassenger"];
 
@@ -18,10 +18,14 @@ const presence = {
   ABSENT: { text: "boardMissed", tone: "bad" },
 } as const satisfies Partial<Record<Person["presence"], { text: MessageKey; tone: string }>>;
 
+/** Before the release there is only how many women and men travel, and from the boarding on the booking numbers. */
+const called = (person: Person) => person.fullName ?? person.booking;
+
 /** Who has paid for a seat. On the day of the trip the owner marks who gets on, starts and finishes. */
 export function People({ ride }: { ride: Ride }) {
   const { t } = useTranslation();
   const { data, error, refetch } = useRidePeople(ride.id);
+  const numbers = useRideNumbers(ride.id).data;
   const running = isRunning(ride, new Date());
   const board = useChange((booking: string) => api.POST("/api/v1/car-sharing/owner/trips/{id}/bookings/{booking}/board", { params: { path: { id: ride.id, booking } } }));
   const undo = useChange((booking: string) => api.DELETE("/api/v1/car-sharing/owner/trips/{id}/bookings/{booking}/board", { params: { path: { id: ride.id, booking } } }));
@@ -31,6 +35,7 @@ export function People({ ride }: { ride: Ride }) {
       <Panel title={t("ridePeople")}>
         <p className="font-semibold">{t("rideSold", { booked: ride.bookedSeats, count: ride.seats })}</p>
         {ride.heldSeats > 0 && <p className="text-muted">{t("ridePaying", { count: ride.heldSeats })}</p>}
+        {numbers && numbers.bookings > 0 && <PassengerNumbers numbers={numbers} />}
         <Failure error={board.error ?? undo.error} own={rideErrors} />
         {data ? (
           <ul className="flex flex-col">
@@ -40,7 +45,7 @@ export function People({ ride }: { ride: Ride }) {
                   <Button
                     variant="outline"
                     className="self-start"
-                    aria-label={t("rideBoardWho", { name: person.fullName })}
+                    aria-label={t("rideBoardWho", { name: called(person) })}
                     disabled={busy}
                     onClick={() => board.mutate(person.bookingId)}
                   >
@@ -55,7 +60,7 @@ export function People({ ride }: { ride: Ride }) {
                 {(ride.status === "PUBLISHED" || ride.status === "IN_PROGRESS") && (
                   <Link
                     to={`/share-your-car/messages/${person.bookingId}`}
-                    aria-label={`${t("msgPassenger")}, ${person.fullName}`}
+                    aria-label={`${t("msgPassenger")}, ${called(person)}`}
                     className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline"
                   >
                     {t("msgPassenger")}
@@ -63,14 +68,14 @@ export function People({ ride }: { ride: Ride }) {
                 )}
                 <Link
                   to={`/share-your-car/trips/${ride.id}/report/${person.bookingId}`}
-                  aria-label={`${t("safeReport")}, ${person.fullName}`}
+                  aria-label={`${t("safeReport")}, ${called(person)}`}
                   className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline"
                 >
                   {t("safeReport")}
                 </Link>
               </PersonRow>
             ))}
-            {data.length === 0 && <li className="text-muted">{t("ridePeopleNone")}</li>}
+            {data.length === 0 && numbers?.bookings === 0 && <li className="text-muted">{t("ridePeopleNone")}</li>}
           </ul>
         ) : (
           <Waiting part error={error} retry={refetch} />
@@ -89,7 +94,7 @@ function PersonRow({ person, children }: { person: Person; children: React.React
   return (
     <li className="flex flex-col gap-1 border-b border-line py-2 last:border-0">
       <span className="flex flex-wrap items-center justify-between gap-x-4">
-        <span className="font-semibold">{person.fullName}</span>
+        <span className="font-semibold">{called(person)}</span>
         {state && <Pill tone={state.tone}>{t(state.text)}</Pill>}
         {person.phone && (
           <a href={`tel:${person.phone}`} className="inline-flex min-h-11 items-center font-semibold text-blue-dark underline">
@@ -98,11 +103,13 @@ function PersonRow({ person, children }: { person: Person; children: React.React
         )}
       </span>
       <span className="text-muted">
-        {t("seatOne", { label: person.seat })}, {person.booking}
+        {[t("seatOne", { label: person.seat }), person.fullName && person.booking].filter(Boolean).join(", ")}
       </span>
-      <span className="text-muted">
-        {name(person.pickup.place)}, {time(person.pickup.at)} → {name(person.dropoff.place)}, {time(person.dropoff.at)}
-      </span>
+      {person.pickup && person.dropoff && (
+        <span className="text-muted">
+          {name(person.pickup.place)}, {time(person.pickup.at)} → {name(person.dropoff.place)}, {time(person.dropoff.at)}
+        </span>
+      )}
       {children}
     </li>
   );
@@ -120,7 +127,7 @@ function Run({ ride, people }: { ride: Ride; people: Person[] }) {
   const names = (booking: string) =>
     people
       .filter((person) => person.bookingId === booking)
-      .map((person) => person.fullName)
+      .map((person) => person.fullName ?? `${person.booking} (${person.seat})`)
       .join(", ");
   const now = new Date();
   if (ride.status !== "IN_PROGRESS") {
