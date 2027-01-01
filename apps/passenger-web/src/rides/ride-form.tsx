@@ -186,7 +186,6 @@ export function RideEditor({ ride, plan, onDone }: { ride?: Ride; plan?: Plan; o
       <Section title={t("ridePrice")}>
         <Field label={t("tripSeatPrice")} inputMode="decimal" value={form.price} onChange={(e) => set({ price: e.target.value })} error={priceError} />
         <p className="text-sm text-muted">{t("ridePriceHelp")}</p>
-        <Tick label={t("rideNegotiable")} on={form.negotiable} onChange={(negotiable) => set({ negotiable })} />
         {limits && price && <Money price={price} seats={whole(form.seats, 1, mostSeats)} percent={limits.commissionPercent} />}
       </Section>
 

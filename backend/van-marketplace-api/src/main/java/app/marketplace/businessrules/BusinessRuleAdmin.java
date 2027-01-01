@@ -16,6 +16,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -49,7 +50,6 @@ class BusinessRuleAdmin {
         TRANSFER_REFUSAL(Set.of("allowed", "refundPercent", "offerOtherTrip", "answerUntilHours", "withoutAnswer"), Set.of()),
         CS_SEAT_PRICE(Set.of(), Set.of("minimum", "maximum")),
         CS_PASSENGER_FEE(Set.of("amount"), Set.of()),
-        CS_NEGOTIATION(Set.of("enabled", "lowestOfferPercent", "maxCounterOffers", "answerHours"), Set.of()),
         CS_SEAT_HOLD(Set.of("minutes"), Set.of()),
         CS_DETOUR(Set.of("maxKm"), Set.of());
 
@@ -112,9 +112,11 @@ class BusinessRuleAdmin {
         this.zone = properties.timeZone();
     }
 
+    /** Settings that the platform no longer has stay in the table, but nobody needs to see them. */
     @Transactional(readOnly = true)
     List<RuleView> all() {
-        var rows = jdbc.sql(SELECT + "ORDER BY rule_key, product_type NULLS FIRST, lower(effective) DESC").query(BusinessRuleAdmin::row).list();
+        var rows = jdbc.sql(SELECT + "AND rule_key IN (:known) ORDER BY rule_key, product_type NULLS FIRST, lower(effective) DESC")
+                .param("known", Arrays.stream(Key.values()).map(Key::name).toList()).query(BusinessRuleAdmin::row).list();
         var names = accounts.names(rows.stream().map(Row::createdBy).filter(Objects::nonNull).distinct().toList());
         var now = Instant.now();
         return rows.stream().map(r -> new RuleView(
@@ -142,7 +144,7 @@ class BusinessRuleAdmin {
     /** A planned rule disappears. A running rule for one service ends now, and the general rule applies again. */
     void remove(UUID id) {
         lock();
-        var rule = jdbc.sql(SELECT + "AND id = ?").param(id).query(BusinessRuleAdmin::row).optional().orElseThrow(
+        var rule = jdbc.sql(SELECT + "AND id = ?").param(id).query(BusinessRuleAdmin::row).optional().filter(row -> isKnown(row.key())).orElseThrow(
                 () -> new ApiException(HttpStatus.NOT_FOUND, "RULE_NOT_FOUND", "There is no such rule."));
         var now = databaseTime();
         if (rule.startsAt().isAfter(now)) {
@@ -189,6 +191,10 @@ class BusinessRuleAdmin {
         audit.record(new AuditRecorder.Entry(
                 CurrentUser.id(), "ADMIN", "CHANGE", "BUSINESS_RULE", id, running.or(() -> replaced).map(this::state).orElse(null),
                 state(new Row(id, change.key(), product, json.writeValueAsString(change.value()), start, next, null, reason))));
+    }
+
+    private static boolean isKnown(String key) {
+        return Arrays.stream(Key.values()).anyMatch(known -> known.name().equals(key));
     }
 
     private java.util.Optional<Row> at(String key, String product, String edge, Instant moment) {

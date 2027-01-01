@@ -37,8 +37,6 @@ class CarReviews {
 
     private static final int MOST = 50;
     private static final int MOST_FOR_STAFF = 200;
-    /** Fewer answers say nothing about how fast somebody usually is. */
-    private static final int FEWEST_ANSWERS = 3;
 
     private record Booking(
             UUID passengerId, UUID ownerUserId, UUID originId, UUID destinationId, Instant departsAt, String status, Instant until, boolean open) {}
@@ -171,12 +169,7 @@ class CarReviews {
         var user = owners.find(ownerId).orElseThrow().userId();
         var trips = jdbc.sql("SELECT count(*) FILTER (WHERE status = 'COMPLETED')::int AS finished, count(*) FILTER (WHERE let_down)::int AS cancelled FROM cs_trips WHERE owner_id = ?")
                 .param(ownerId).query(Trips.class).single();
-        var minutes = jdbc.sql("""
-                SELECT ceil(percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM answer.created_at - before.created_at) / 60))::int AS minutes
-                FROM cs_offer_steps answer JOIN cs_offer_steps before ON before.offer_id = answer.offer_id AND before.step_no = answer.step_no - 1
-                WHERE answer.actor_id = ? HAVING count(*) >= ?
-                """).params(user, FEWEST_ANSWERS).query(Integer.class).optional().orElse(null);
-        return new Profile(name, since, ratings(About.OWNER, List.of(user)).get(user), trips.finished(), trips.cancelled(), minutes, about(user));
+        return new Profile(name, since, ratings(About.OWNER, List.of(user)).get(user), trips.finished(), trips.cancelled(), about(user));
     }
 
     /** Bookings that this passenger can still rate, and until when. */

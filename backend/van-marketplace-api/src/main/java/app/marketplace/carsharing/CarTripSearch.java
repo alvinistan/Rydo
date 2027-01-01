@@ -45,7 +45,6 @@ class CarTripSearch {
     private final JdbcClient jdbc;
     private final CarTripRepository trips;
     private final Approvals approvals;
-    private final CarOfferTerms terms;
     private final Places places;
     private final Owners owners;
     private final Drivers drivers;
@@ -54,12 +53,11 @@ class CarTripSearch {
     private final ZoneId zone;
 
     CarTripSearch(
-            JdbcClient jdbc, CarTripRepository trips, Approvals approvals, CarOfferTerms terms, Places places, Owners owners, Drivers drivers,
+            JdbcClient jdbc, CarTripRepository trips, Approvals approvals, Places places, Owners owners, Drivers drivers,
             TripVehicles vehicles, CarReviews reviews, MarketplaceProperties properties) {
         this.jdbc = jdbc;
         this.trips = trips;
         this.approvals = approvals;
-        this.terms = terms;
         this.places = places;
         this.owners = owners;
         this.drivers = drivers;
@@ -130,7 +128,7 @@ class CarTripSearch {
         return new OfferDetail(
                 offer, stops, trips.seats(id).stream().map(seat -> new SeatView(seat.seatNo(), seat.label(), seat.free(), !seat.blocked())).toList(),
                 vehicles.featureValues(trip.vehicleId()).entrySet().stream().map(value -> new FeatureView(value.getKey(), value.getValue())).toList(),
-                LocalDate.ofInstant(since, zone), terms.of(trip.ownerId()).on(trip).lowestOffer(), trip.detourKm());
+                LocalDate.ofInstant(since, zone), trip.detourKm());
     }
 
     /** Only while the trip can be booked, so that nobody can collect the people of this service. */
@@ -157,8 +155,7 @@ class CarTripSearch {
         var names = places.byId(found.values().stream().flatMap(t -> Stream.of(t.originId(), t.destinationId())).collect(Collectors.toSet()));
         var profiles = CheckRecords.owners(jdbc);
         var approvedCars = CheckRecords.cars(jdbc);
-        var settings = found.values().stream().map(Trip::ownerId).distinct().collect(Collectors.toMap(id -> id, terms::of));
-        var ratings = reviews.ofOwners(settings.keySet());
+        var ratings = reviews.ofOwners(found.values().stream().map(Trip::ownerId).collect(Collectors.toSet()));
         return matches.stream().filter(match -> {
             var trip = found.get(match.tripId());
             // The owner or the car may have been suspended after the trip went on sale.
@@ -171,7 +168,7 @@ class CarTripSearch {
                     t.id(), shortName(people.get(t.driverId()).fullName()), car.title(), car.year(), car.airConditioned(), car.transmission(), car.luggagePieces(),
                     names.get(t.originId()).name(), names.get(t.destinationId()).name(), stop(stops.get(t.id()), match.pickupId()),
                     stop(stops.get(t.id()), match.dropoffId()), t.openSeats(), t.freeSeats(), t.seatPrice(),
-                    settings.get(t.ownerId()).on(t).lowestOffer() != null, t.bags(), t.bagKg(), t.wishes(), ratings.get(t.ownerId()));
+                    t.bags(), t.bagKg(), t.wishes(), ratings.get(t.ownerId()));
         }).toList();
     }
 

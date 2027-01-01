@@ -2,14 +2,12 @@
 
 class CarSeatPriceInput {
   const CarSeatPriceInput({
-    required this.negotiable,
     required this.seatPrice,
     this.additionalProperties = const {},
   });
 
   factory CarSeatPriceInput.fromJson(Map<String, Object?> json) =>
       CarSeatPriceInput(
-        negotiable: json["negotiable"] as bool,
         seatPrice: json["seatPrice"] as num,
         additionalProperties: {
           for (final entry in json.entries)
@@ -17,18 +15,15 @@ class CarSeatPriceInput {
         },
       );
 
-  final bool negotiable;
-
   final num seatPrice;
 
-  static const _knownKeys = <String>{"negotiable", "seatPrice"};
+  static const _knownKeys = <String>{"seatPrice"};
 
   final Map<String, Object?> additionalProperties;
 
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
-    "negotiable": this.negotiable,
     "seatPrice": this.seatPrice,
   };
 }

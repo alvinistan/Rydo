@@ -15,9 +15,6 @@ class CarJourney {
 
     /// From departure to arrival
     required this.minutes,
-
-    /// Passengers can offer a lower price
-    required this.negotiable,
     required this.seatPrice,
 
     /// Seats on offer
@@ -35,7 +32,6 @@ class CarJourney {
     detourKm: json["detourKm"] as int,
     fromId: json["fromId"] as String,
     minutes: json["minutes"] as int,
-    negotiable: json["negotiable"] as bool,
     seatPrice: json["seatPrice"] as num,
     seats: json["seats"] as int,
     stops: (json["stops"] as List<Object?>)
@@ -65,9 +61,6 @@ class CarJourney {
   /// From departure to arrival
   final int minutes;
 
-  /// Passengers can offer a lower price
-  final bool negotiable;
-
   final num seatPrice;
 
   /// Seats on offer
@@ -87,7 +80,6 @@ class CarJourney {
     "detourKm",
     "fromId",
     "minutes",
-    "negotiable",
     "seatPrice",
     "seats",
     "stops",
@@ -106,7 +98,6 @@ class CarJourney {
     "detourKm": this.detourKm,
     "fromId": this.fromId,
     "minutes": this.minutes,
-    "negotiable": this.negotiable,
     "seatPrice": this.seatPrice,
     "seats": this.seats,
     "stops": this.stops.map((item) => item.toJson()).toList(),

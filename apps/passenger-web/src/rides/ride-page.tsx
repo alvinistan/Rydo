@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { OnTheWay } from "./car-track-pages";
 import { RidePill } from "./my-rides-page";
-import { RideEditor, Tick } from "./ride-form";
+import { RideEditor } from "./ride-form";
 import { People } from "./ride-people";
 import { RidePlaces } from "./places";
 import { problems, type Ride, rideErrors, whole, wishes } from "./rides";
@@ -169,20 +169,18 @@ function Price({ ride }: { ride: Ride }) {
   const { t } = useTranslation();
   const money = useMoney();
   const [text, setText] = useState(String(ride.seatPrice));
-  const [negotiable, setNegotiable] = useState(ride.negotiable);
   const price = amount(text);
-  const save = useChange((body: { seatPrice: number; negotiable: boolean }) => api.PUT("/api/v1/car-sharing/owner/trips/{id}/price", { params: { path: { id: ride.id } }, body }));
+  const save = useChange((body: { seatPrice: number }) => api.PUT("/api/v1/car-sharing/owner/trips/{id}/price", { params: { path: { id: ride.id } }, body }));
   return (
     <Panel title={`${t("ridePrice")}: ${money(ride.seatPrice)}`}>
       <Field label={t("tripSeatPrice")} inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} error={price ? undefined : t("errorAmount")} />
-      <Tick label={t("rideNegotiable")} on={negotiable} onChange={setNegotiable} />
       <p className="text-sm text-muted">{t("ridePriceHelp")}</p>
       <Failure error={save.error} own={rideErrors} />
       <Button
         variant="outline"
         className="self-start"
-        disabled={!price || (price === ride.seatPrice && negotiable === ride.negotiable) || save.isPending}
-        onClick={() => price && save.mutate({ seatPrice: price, negotiable })}
+        disabled={!price || price === ride.seatPrice || save.isPending}
+        onClick={() => price && save.mutate({ seatPrice: price })}
       >
         {t("ridePriceSave")}
       </Button>

@@ -82,18 +82,19 @@ class Inbox {
         });
     }
 
+    /** Without the old messages about price offers, which the app no longer has. They go like all others when they are old enough. */
     @Transactional(readOnly = true)
     List<NotificationDto.View> newest(Collection<NotificationDto.Audience> audiences, String language) {
         return jdbc.sql("""
                 SELECT id, audience, code, texts -> :language ->> 'title' AS title, texts -> :language ->> 'text' AS text, link, link_id, created_at, read_at IS NOT NULL AS read
-                FROM notifications WHERE user_id = :user AND audience IN (:audiences) ORDER BY created_at DESC, id LIMIT :most
+                FROM notifications WHERE user_id = :user AND audience IN (:audiences) AND link IS DISTINCT FROM 'CAR_OFFERS' ORDER BY created_at DESC, id LIMIT :most
                 """).param("language", language).param("user", CurrentUser.id()).param("audiences", names(audiences)).param("most", MOST_SHOWN)
                 .query(NotificationDto.View.class).list();
     }
 
     @Transactional(readOnly = true)
     int unread(Collection<NotificationDto.Audience> audiences) {
-        return jdbc.sql("SELECT count(*) FROM notifications WHERE user_id = ? AND read_at IS NULL AND audience = ANY (?)")
+        return jdbc.sql("SELECT count(*) FROM notifications WHERE user_id = ? AND read_at IS NULL AND audience = ANY (?) AND link IS DISTINCT FROM 'CAR_OFFERS'")
                 .params(CurrentUser.id(), names(audiences).toArray(String[]::new)).query(Integer.class).single();
     }
 

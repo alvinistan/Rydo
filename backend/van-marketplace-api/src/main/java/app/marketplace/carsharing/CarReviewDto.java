@@ -49,8 +49,7 @@ final class CarReviewDto {
     @Schema(name = "CarOwnerProfile")
     record Profile(
             @NotNull String name, @NotNull LocalDate since, @Schema(description = "Missing without reviews") Rating rating, @NotNull Integer tripsFinished,
-            @Schema(description = "Trips that the owner cancelled although passengers had paid") @NotNull Integer tripsCancelled,
-            @Schema(description = "Usual time until an answer to a price offer. Missing with few answers") Integer answerMinutes, @NotNull List<Review> reviews) {}
+            @Schema(description = "Trips that the owner cancelled although passengers had paid") @NotNull Integer tripsCancelled, @NotNull List<Review> reviews) {}
 
     @Schema(name = "AdminCarReview")
     record AdminView(

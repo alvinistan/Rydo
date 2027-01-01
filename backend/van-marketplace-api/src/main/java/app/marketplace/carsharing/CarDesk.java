@@ -3,7 +3,6 @@ package app.marketplace.carsharing;
 import app.marketplace.businessrules.BusinessRules;
 import app.marketplace.carsharing.CarDeskDto.BookingRow;
 import app.marketplace.carsharing.CarDeskDto.Money;
-import app.marketplace.carsharing.CarDeskDto.OfferRow;
 import app.marketplace.carsharing.CarDeskDto.Payout;
 import app.marketplace.carsharing.CarDeskDto.Period;
 import app.marketplace.carsharing.CarDeskDto.Step;
@@ -31,7 +30,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** What the team sees of all shared trips, bookings and price offers. */
+/** What the team sees of all shared trips and bookings. */
 @Service
 @Transactional(readOnly = true)
 class CarDesk {
@@ -52,11 +51,11 @@ class CarDesk {
     }
 
     private record Booked(
-            UUID id, String reference, CarBookingDto.Status status, UUID tripId, UUID passengerId, UUID offerId, UUID commissionRuleId, int seatCount, BigDecimal seatPrice,
+            UUID id, String reference, CarBookingDto.Status status, UUID tripId, UUID passengerId, UUID commissionRuleId, int seatCount, BigDecimal seatPrice,
             BigDecimal total, Instant createdAt) {}
 
     private static final String BOOKINGS = """
-            SELECT b.id, b.reference, b.status, b.trip_id, b.passenger_id, b.offer_id, b.commission_rule_id, b.seat_count::int, b.seat_price,
+            SELECT b.id, b.reference, b.status, b.trip_id, b.passenger_id, b.commission_rule_id, b.seat_count::int, b.seat_price,
                    b.fare_amount + b.passenger_fee AS total, b.created_at
             FROM cs_bookings b JOIN cs_trips t ON t.id = b.trip_id JOIN owners o ON o.id = t.owner_id JOIN users u ON u.id = b.passenger_id\s""";
 
@@ -95,7 +94,7 @@ class CarDesk {
         var cars = vehicles.byId(list.stream().map(Trip::vehicleId).collect(Collectors.toSet()));
         return list.stream().map(t -> new TripRow(
                 t.id(), t.reference(), t.status(), names.get(t.originId()), names.get(t.destinationId()), t.departsAt(), t.ownerId(), hosts.get(t.ownerId()).name(),
-                t.vehicleId(), cars.get(t.vehicleId()).title(), cars.get(t.vehicleId()).registrationNumber(), t.seatPrice(), t.negotiable(), t.openSeats(), t.bookedSeats(),
+                t.vehicleId(), cars.get(t.vehicleId()).title(), cars.get(t.vehicleId()).registrationNumber(), t.seatPrice(), t.openSeats(), t.bookedSeats(),
                 t.planId() != null, t.withdrawnReason())).toList();
     }
 
@@ -119,32 +118,6 @@ class CarDesk {
         }).toList();
     }
 
-    // ---- price offers
-
-    List<OfferRow> offers(boolean open) {
-        record Offered(
-                UUID id, CarPriceOfferDto.Status status, UUID tripId, UUID passengerId, int seatCount, BigDecimal seatPrice, Instant validUntil, String booking) {}
-        // An offer that nobody answered in time is closed soon after. Until then it does not count as open.
-        var list = jdbc.sql("""
-                SELECT f.id, CASE WHEN f.status IN ('SENT','COUNTERED','ACCEPTED') AND f.valid_until <= now() AND k.reference IS NULL THEN 'EXPIRED' ELSE f.status END AS status,
-                       f.trip_id, f.passenger_id, f.seat_count::int, f.seat_price, f.valid_until, k.reference AS booking
-                FROM cs_offers f
-                LEFT JOIN cs_bookings k ON k.offer_id = f.id AND k.status IN ('CONFIRMED','COMPLETED','NO_SHOW')
-                WHERE f.status <> 'NEW' AND (NOT :open OR f.status IN ('SENT','COUNTERED','ACCEPTED') AND f.valid_until > now() AND k.reference IS NULL)
-                ORDER BY f.created_at DESC LIMIT %d
-                """.formatted(MOST)).param("open", open).query(Offered.class).list();
-        var on = trips.byId(list.stream().map(Offered::tripId).collect(Collectors.toSet()));
-        var names = names(on.values());
-        var hosts = owners(on.values());
-        var travellers = people.names(list.stream().map(Offered::passengerId).collect(Collectors.toSet()));
-        return list.stream().map(f -> {
-            var trip = on.get(f.tripId());
-            return new OfferRow(
-                    f.id(), f.status(), travellers.getOrDefault(f.passengerId(), ""), hosts.get(trip.ownerId()).name(), names.get(trip.originId()),
-                    names.get(trip.destinationId()), trip.departsAt(), f.seatCount(), trip.seatPrice(), f.seatPrice(), f.validUntil(), f.booking());
-        }).toList();
-    }
-
     // ---- one booking
 
     Trail trail(String reference) {
@@ -153,17 +126,14 @@ class CarDesk {
         var trip = trips.find(booking.tripId()).orElseThrow();
         var owner = owners(List.of(trip)).get(trip.ownerId());
         record Move(Instant at, String step, UUID actor, BigDecimal amount) {}
-        var moves = jdbc.sql("SELECT created_at AS at, action AS step, actor_id AS actor, seat_price AS amount FROM cs_offer_steps WHERE offer_id = :offer::uuid ORDER BY step_no")
-                .param("offer", booking.offerId(), java.sql.Types.OTHER).query(Move.class).list();
         var states = jdbc.sql("""
                 SELECT created_at AS at, to_status AS step, actor_id AS actor, CASE to_status WHEN 'CONFIRMED' THEN :total::numeric END AS amount
                 FROM status_history WHERE entity_type = 'CAR_BOOKING' AND entity_id = :id ORDER BY id
                 """).param("id", booking.id()).param("total", booking.total()).query(Move.class).list();
-        var names = people.names(Stream.concat(moves.stream(), states.stream()).map(Move::actor).filter(java.util.Objects::nonNull).collect(Collectors.toSet()));
+        var names = people.names(states.stream().map(Move::actor).filter(java.util.Objects::nonNull).collect(Collectors.toSet()));
         Function<Move, Who> who = move -> move.actor() == null ? Who.SYSTEM
                 : move.actor().equals(booking.passengerId()) ? Who.PASSENGER : move.actor().equals(owner.userId()) ? Who.OWNER : Who.TEAM;
         var steps = new ArrayList<Step>();
-        moves.forEach(move -> steps.add(new Step(move.at(), offerStep(move.step()), who.apply(move), names.get(move.actor()), move.amount())));
         states.forEach(move -> steps.add(new Step(move.at(), bookingStep(move.step()), who.apply(move), names.get(move.actor()), move.amount())));
         record Line(Instant at, String entry, BigDecimal customer, BigDecimal fee, BigDecimal commission, BigDecimal owner) {
 
@@ -200,17 +170,6 @@ class CarDesk {
                 new BigDecimal(rules.byId(booking.commissionRuleId()).value().get("percent").toString()), steps,
                 lines.isEmpty() ? null : new Money(sum(lines, Line::customer), sum(fares, Line::fee), sum(lines, Line::commission), sum(lines, Line::owner),
                         sum(complaints, Line::fee).negate()), payout);
-    }
-
-    private static What offerStep(String action) {
-        return switch (action) {
-            case "OFFER" -> What.PRICE_OFFERED;
-            case "COUNTER" -> What.PRICE_COUNTERED;
-            case "ACCEPT" -> What.PRICE_ACCEPTED;
-            case "REFUSE" -> What.PRICE_REFUSED;
-            case "WITHDRAW" -> What.OFFER_WITHDRAWN;
-            default -> What.OFFER_EXPIRED;
-        };
     }
 
     private static What bookingStep(String status) {

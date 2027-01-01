@@ -3,7 +3,6 @@ import { useDates, usePlaceName, Waiting } from "@marketplace/web-core";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { OffersToAnswer } from "./price-offers-page";
 import { groupRides, isRunning, problems, type Plan, type Ride } from "./rides";
 import { useCarSharingOpen, usePlans, useRides } from "./use-rides";
 
@@ -24,7 +23,6 @@ export function MyRidesPage() {
         </Button>
       </div>
       {open.data === false && <p className="rounded-2xl bg-orange/10 p-4 text-orange-text">{t("rideClosedOwner")}</p>}
-      <OffersToAnswer />
       {coming.length + finished.length + plans.data.length === 0 && <p className="text-muted">{t("rideNone")}</p>}
       {coming.length > 0 && (
         <Group title={t("tripComing")}>
@@ -47,9 +45,6 @@ export function MyRidesPage() {
           ))}
         </Group>
       )}
-      <Link to="/share-your-car/offers" className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
-        {t("offerReceived")}
-      </Link>
       <Link to="/share-your-car/reviews" className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
         {t("rateReviews")}
       </Link>
@@ -87,7 +82,7 @@ function Row({ to, title, pill, route, children }: { to: string; title: string; 
   );
 }
 
-export function RideCard({ ride, finished = false, children }: { ride: Ride; finished?: boolean; children?: ReactNode }) {
+export function RideCard({ ride, finished = false }: { ride: Ride; finished?: boolean }) {
   const { t } = useTranslation();
   const { dayTime } = useDates();
   const { name } = usePlaceName();
@@ -99,7 +94,6 @@ export function RideCard({ ride, finished = false, children }: { ride: Ride; fin
       route={t("findTitle", { from: name(ride.from), to: name(ride.to) })}
     >
       <span className="text-muted">{`${ride.vehicle}, ${t("rideSold", { booked: ride.bookedSeats, count: ride.seats })}`}</span>
-      {children}
       {ride.problem && <span className="text-orange-text">{t(problems[ride.problem])}</span>}
       {isRunning(ride, new Date()) && new Date(ride.arrivesAt) < new Date() && <span className="text-orange-text">{t("rideToFinish")}</span>}
     </Row>

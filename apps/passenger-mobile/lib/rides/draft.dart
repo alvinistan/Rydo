@@ -24,8 +24,7 @@ class RideDraft {
       day = DateUtils.dateOnly(Format.there(ride.departsAt)),
       leaves = clock(ride.departsAt),
       arrives = clock(ride.arrivesAt),
-      vehicleId = ride.vehicleId,
-      negotiable = ride.negotiable {
+      vehicleId = ride.vehicleId {
     // The start and the end are not stops on the way.
     for (final stop in ride.stops.sublist(1, ride.stops.length - 1)) {
       stops.add(StopRow(place: stop.place, time: clock(stop.at), pickup: stop.pickup, dropoff: stop.dropoff));
@@ -38,8 +37,7 @@ class RideDraft {
       day = DateTime.parse(plan.startsOn),
       until = DateTime.tryParse(plan.endsOn ?? ''),
       leaves = clockOf(plan.leaves),
-      vehicleId = plan.journey.vehicleId,
-      negotiable = plan.journey.negotiable {
+      vehicleId = plan.journey.vehicleId {
     final departs = Format.moment(day!, leaves!);
     TimeOfDay after(int minutes) => clock(departs.add(Duration(minutes: minutes)));
     PlaceName? place(String id) => plan.places.where((place) => place.id == id).firstOrNull;
@@ -72,7 +70,6 @@ class RideDraft {
   DateTime? until;
   String? vehicleId;
   final wishes = <CarJourneyWishesItem>{};
-  bool negotiable = true;
 
   bool get samePlace => from != null && from!.id == to?.id;
 
@@ -109,7 +106,6 @@ class RideDraft {
       vehicleId: vehicleId!,
       seats: seats,
       seatPrice: price,
-      negotiable: negotiable,
       detourKm: detour,
       bags: bags,
       bagKg: bagKg,

@@ -144,12 +144,6 @@ function RulesForm({ rules, timeZone }: { rules: Rule[]; timeZone: string }) {
                 {number("highestPrice", "ruleHighestPrice")}
               </Part>
               <Part title="ruleFee">{number("passengerFee", "ruleFeeField")}</Part>
-              <Part title="ruleOffers">
-                {tick("offers", "ruleOffersField")}
-                {number("lowestOffer", "ruleLowestOffer")}
-                {number("counterOffers", "ruleCounterOffers")}
-                {number("offerHours", "ruleOfferHours")}
-              </Part>
               <Part title="ruleHold">{number("holdMinutes", "ruleHoldField")}</Part>
               <Part title="ruleDetour">{number("detour", "ruleDetourField")}</Part>
             </>

@@ -53,7 +53,7 @@ abstract class CarTripSteps extends CompanySteps {
     String journey(int seats, int price) {
         return """
                 {"fromId": "%s", "toId": "%s", "minutes": 450, "stops": [{"placeId": "%s", "pickup": true, "dropoff": true, "minutes": 270}], "vehicleId": "%s",
-                 "seats": %d, "seatPrice": %d, "negotiable": true, "detourKm": 5, "bags": 1, "bagKg": 20, "wishes": ["NO_SMOKING"]}"""
+                 "seats": %d, "seatPrice": %d, "detourKm": 5, "bags": 1, "bagKg": 20, "wishes": ["NO_SMOKING"]}"""
                 .formatted(place("Colombo"), place("Jaffna"), place("Vavuniya"), car, seats, price);
     }
 

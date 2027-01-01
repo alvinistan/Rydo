@@ -33,7 +33,7 @@ final _profileProvider = FutureProvider.autoDispose.family<CarOwnerProfile, Stri
 
 String _rating(Texts texts, CarRating? rating) => rating == null ? texts.rateNone : texts.rateFrom(rating.average.toStringAsFixed(1), '${rating.count}');
 
-String _name(Texts texts, String name) => name.isEmpty ? texts.offerSomebody : name;
+String _name(Texts texts, String name) => name.isEmpty ? texts.rideSomebody : name;
 
 class RatingLine extends StatelessWidget {
   const RatingLine(this.rating, {super.key});
@@ -289,10 +289,6 @@ class OwnerProfileScreen extends ConsumerWidget {
 
   final String trip;
 
-  /// Exact minutes say more than anybody promised, so long times are in hours.
-  static String _time(Texts texts, int minutes) =>
-      minutes < 90 ? texts.profileMinutes('${minutes < 1 ? 1 : minutes}') : texts.profileHours('${(minutes / 60).round()}');
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = Texts.of(context);
@@ -324,7 +320,6 @@ class OwnerProfileScreen extends ConsumerWidget {
                   Line(texts.rateRating, _rating(texts, owner.rating)),
                   Line(texts.profileFinished, '${owner.tripsFinished}'),
                   Line(texts.profileCancelled, '${owner.tripsCancelled}'),
-                  if (owner.answerMinutes case final minutes?) Line(texts.profileAnswers, _time(texts, minutes)),
                   Fact(texts.rideCheckedByUs, texts.rideCheckedList),
                 ],
               ),

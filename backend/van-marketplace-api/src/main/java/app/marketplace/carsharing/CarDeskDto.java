@@ -23,7 +23,7 @@ final class CarDeskDto {
     record TripRow(
             @NotNull UUID id, @NotNull String reference, @NotNull CarTripDto.Status status, @NotNull Places.Name from, @NotNull Places.Name to,
             @NotNull Instant departsAt, @NotNull UUID ownerId, @NotNull String owner, @NotNull UUID vehicleId, @NotNull String vehicle,
-            @NotNull String registrationNumber, @NotNull BigDecimal seatPrice, @NotNull Boolean negotiable, @NotNull Integer seats,
+            @NotNull String registrationNumber, @NotNull BigDecimal seatPrice, @NotNull Integer seats,
             @Schema(description = "Paid for") @NotNull Integer bookedSeats, @NotNull Boolean weekly,
             @Schema(description = "Why the team took it off sale or cancelled it. The owner sees it") String withdrawnReason) {}
 
@@ -37,23 +37,15 @@ final class CarDeskDto {
             @NotNull Places.Name to, @NotNull Instant departsAt, @NotNull Integer seats, @NotNull BigDecimal seatPrice,
             @Schema(description = "With the service fee") @NotNull BigDecimal total, @NotNull Instant createdAt) {}
 
-    @Schema(name = "AdminCarPriceOffer")
-    record OfferRow(
-            @NotNull UUID id, @NotNull CarPriceOfferDto.Status status, @Schema(description = "Empty when there is no name") @NotNull String passenger,
-            @NotNull String owner, @NotNull Places.Name from, @NotNull Places.Name to, @NotNull Instant departsAt, @NotNull Integer seats,
-            @Schema(description = "What the owner asks from everybody now") @NotNull BigDecimal askedPrice, @NotNull BigDecimal seatPrice,
-            @NotNull Instant until, @Schema(description = "The booking at this price") String booking) {}
-
     @Schema(name = "CarRecordWho", enumAsRef = true)
     enum Who { PASSENGER, OWNER, TEAM, SYSTEM }
 
     @Schema(name = "CarRecordStep", enumAsRef = true)
     enum What {
-        PRICE_OFFERED, PRICE_COUNTERED, PRICE_ACCEPTED, PRICE_REFUSED, OFFER_WITHDRAWN, OFFER_EXPIRED, SEATS_HELD, PAID, NOT_PAID, CANCELLED, TRAVELLED, NOT_THERE,
+        SEATS_HELD, PAID, NOT_PAID, CANCELLED, TRAVELLED, NOT_THERE,
         COMMISSION, EARNING, MONEY_BACK, COMMISSION_BACK, EARNING_BACK, COMPLAINT_PAID
     }
 
-    /** @param amount for offers the price of one seat, otherwise the whole sum */
     @Schema(name = "CarRecordEntry")
     record Step(@NotNull Instant at, @NotNull What what, @NotNull Who who, @Schema(description = "Missing when there is no name") String name, BigDecimal amount) {}
 

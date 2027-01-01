@@ -28,7 +28,7 @@ class CarDeskTest extends CarBookingSteps {
 
     @Test
     void theListsAreOnlyForAdmins() throws Exception {
-        for (var path : List.of("trips?period=PLANNED", "bookings?period=PLANNED", "bookings/CS-1", "offers")) {
+        for (var path : List.of("trips?period=PLANNED", "bookings?period=PLANNED", "bookings/CS-1")) {
             as(passenger, get(DESK + path)).andExpect(status().isForbidden());
         }
         as(owner, post(DESK + "trips/" + trip + "/hide").content(because("Mine"))).andExpect(status().isForbidden());
@@ -78,29 +78,19 @@ class CarDeskTest extends CarBookingSteps {
     }
 
     @Test
-    void theRecordShowsTheNegotiationAndTheMoney() throws Exception {
-        var offer = id(as(passenger, post("/api/v1/car-sharing/trips/" + trip + "/offers").content("{\"seats\": 1, \"seatPrice\": 4000}")).andExpect(status().isCreated()));
-        as(admin, get(DESK + "offers?open=true")).andExpect(jsonPath("$[?(@.id == '" + offer + "')].status").value("SENT"))
-                .andExpect(jsonPath("$[?(@.id == '" + offer + "')].askedPrice").value(4500.0));
-        as(owner, post("/api/v1/car-sharing/owner/offers/" + offer + "/counter").content("{\"seatPrice\": 4200}")).andExpect(status().isOk());
-        as(passenger, post("/api/v1/car-sharing/offers/" + offer + "/accept").content("{\"seatPrice\": 4200}")).andExpect(status().isOk());
-        var booking = id(send(passenger, key(), input(4200, 1).replaceFirst("\\{", "{\"offerId\": \"" + offer + "\", ")).andExpect(status().isCreated()));
-        finish(passenger, pay(passenger, booking), true).andExpect(jsonPath("$.status").value("SUCCESS"));
+    void theRecordShowsEveryStepAndTheMoney() throws Exception {
+        var booking = paid(passenger, 1);
 
         as(admin, get(DESK + "bookings/" + reference(booking).toLowerCase()))
                 .andExpect(jsonPath("$.booking.passenger").value("Meena Ravi"))
                 .andExpect(jsonPath("$.tripReference").value(number))
                 .andExpect(jsonPath("$.commissionPercent").value(10))
-                .andExpect(jsonPath("$.steps[*].what").value(org.hamcrest.Matchers.contains(
-                        "PRICE_OFFERED", "PRICE_COUNTERED", "PRICE_ACCEPTED", "SEATS_HELD", "PAID", "COMMISSION", "EARNING")))
+                .andExpect(jsonPath("$.steps[*].what").value(org.hamcrest.Matchers.contains("SEATS_HELD", "PAID", "COMMISSION", "EARNING")))
                 .andExpect(jsonPath("$.steps[0].name").value("Meena Ravi"))
-                .andExpect(jsonPath("$.steps[1].who").value("OWNER"))
-                .andExpect(jsonPath("$.steps[1].amount").value(4200.0))
-                .andExpect(jsonPath("$.money.commission").value(420.0))
-                .andExpect(jsonPath("$.money.ownerGets").value(3780.0))
+                .andExpect(jsonPath("$.steps[1].amount").value(4500.0))
+                .andExpect(jsonPath("$.money.commission").value(450.0))
+                .andExpect(jsonPath("$.money.ownerGets").value(4050.0))
                 .andExpect(jsonPath("$.payout").doesNotExist());
-        as(admin, get(DESK + "offers?open=true")).andExpect(jsonPath("$[?(@.id == '" + offer + "')]").isEmpty());
-        as(admin, get(DESK + "offers")).andExpect(jsonPath("$[?(@.id == '" + offer + "')].booking").value(reference(booking)));
         as(admin, get(DESK + "bookings/CS-NONE")).andExpect(status().isNotFound());
     }
 

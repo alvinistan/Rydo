@@ -5,7 +5,6 @@ import 'dart:convert' as convert;
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
 import 'models/admin_car_booking.dart' as models show AdminCarBooking;
-import 'models/admin_car_price_offer.dart' as models show AdminCarPriceOffer;
 import 'models/admin_car_trip.dart' as models show AdminCarTrip;
 import 'models/car_booking_record.dart' as models show CarBookingRecord;
 import 'models/car_trip_period.dart' as models show CarTripPeriod;
@@ -85,38 +84,6 @@ class CarSharingForTheTeamClient {
     );
   }
 
-  /// Price offers, the newest first
-  Future<List<models.AdminCarPriceOffer>> listCarOffersAsAdmin({
-    Map<String, Object?> extra = const {
-      "openapi.servers": [
-        {"url": "/"},
-      ],
-    },
-    CancelToken? cancelToken,
-    Options? options,
-    bool? open,
-  }) async {
-    final _options = (options ?? Options()).copyWith(
-      method: "GET",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/api/v1/admin/car-sharing/offers",
-      options: _options,
-      queryParameters: <String, Object?>{if (open != null) "open": open},
-      cancelToken: cancelToken,
-    );
-    return (response.data as List<Object?>)
-        .map(
-          (item) =>
-              models.AdminCarPriceOffer.fromJson(item as Map<String, Object?>),
-        )
-        .toList();
-  }
-
   /// Published trips. The text is a part of the trip number, the owner's name or the number plate
   Future<List<models.AdminCarTrip>> listCarTrips({
     Map<String, Object?> extra = const {
@@ -189,7 +156,7 @@ class CarSharingForTheTeamClient {
     return models.AdminCarTrip.fromJson(response.data as Map<String, Object?>);
   }
 
-  /// Stop new bookings and price offers. Passengers who have booked keep their seats
+  /// Stop new bookings. Passengers who have booked keep their seats
   Future<models.AdminCarTrip> hideCarTrip({
     Map<String, Object?> extra = const {
       "openapi.servers": [

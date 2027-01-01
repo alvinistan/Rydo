@@ -31,9 +31,6 @@ export function CarRidesPage() {
       )}
       <List title={t("mineComing")} bookings={coming} />
       <List title={t("minePast")} bookings={past} />
-      <Link to="/car-offers" className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
-        {t("offerMine")}
-      </Link>
       <Link to="/my-trips" className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
         {t("rideVanTrips")}
       </Link>

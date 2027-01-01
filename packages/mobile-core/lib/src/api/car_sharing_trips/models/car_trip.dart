@@ -26,7 +26,6 @@ class CarTrip {
 
     /// The most that this trip may offer
     required this.mostSeats,
-    required this.negotiable,
 
     /// The weekly trip it belongs to
     this.planId,
@@ -75,7 +74,6 @@ class CarTrip {
     heldSeats: json["heldSeats"] as int,
     id: json["id"] as String,
     mostSeats: json["mostSeats"] as int,
-    negotiable: json["negotiable"] as bool,
     planId: json.containsKey("planId") ? json["planId"] as String : null,
     problem: json.containsKey("problem")
         ? CarTripProblem.fromJson(json["problem"])
@@ -137,8 +135,6 @@ class CarTrip {
   /// The most that this trip may offer
   final int mostSeats;
 
-  final bool negotiable;
-
   /// The weekly trip it belongs to
   final String? planId;
 
@@ -191,7 +187,6 @@ class CarTrip {
     "heldSeats",
     "id",
     "mostSeats",
-    "negotiable",
     "planId",
     "problem",
     "reference",
@@ -228,7 +223,6 @@ class CarTrip {
     "heldSeats": this.heldSeats,
     "id": this.id,
     "mostSeats": this.mostSeats,
-    "negotiable": this.negotiable,
     if (this.planId != null) "planId": this.planId,
     if (this.problem != null) "problem": this.problem?.toJson(),
     "reference": this.reference,

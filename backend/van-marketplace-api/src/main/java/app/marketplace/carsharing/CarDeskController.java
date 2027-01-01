@@ -1,7 +1,6 @@
 package app.marketplace.carsharing;
 
 import app.marketplace.carsharing.CarDeskDto.BookingRow;
-import app.marketplace.carsharing.CarDeskDto.OfferRow;
 import app.marketplace.carsharing.CarDeskDto.Period;
 import app.marketplace.carsharing.CarDeskDto.Trail;
 import app.marketplace.carsharing.CarDeskDto.TripRow;
@@ -40,7 +39,7 @@ class CarDeskController {
     }
 
     @PostMapping("/trips/{id}/hide")
-    @Operation(operationId = "hideCarTrip", summary = "Stop new bookings and price offers. Passengers who have booked keep their seats")
+    @Operation(operationId = "hideCarTrip", summary = "Stop new bookings. Passengers who have booked keep their seats")
     TripRow hide(@PathVariable UUID id, @Valid @RequestBody WithdrawInput input) {
         trips.hide(id, input.reason().strip());
         return desk.trip(id);
@@ -70,11 +69,5 @@ class CarDeskController {
     @Operation(operationId = "getCarBookingRecord", summary = "Every step of a booking and its money, the oldest first")
     Trail trail(@PathVariable String reference) {
         return desk.trail(reference);
-    }
-
-    @GetMapping("/offers")
-    @Operation(operationId = "listCarOffersAsAdmin", summary = "Price offers, the newest first")
-    List<OfferRow> offers(@RequestParam(defaultValue = "false") boolean open) {
-        return desk.offers(open);
     }
 }

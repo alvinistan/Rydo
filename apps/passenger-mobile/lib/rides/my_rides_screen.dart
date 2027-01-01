@@ -7,7 +7,6 @@ import '../share/parts.dart';
 import 'data.dart';
 import 'draft.dart';
 import 'parts.dart';
-import 'price_screens.dart' show OffersToAnswer;
 import 'words.dart';
 
 class MyRidesScreen extends ConsumerWidget {
@@ -21,7 +20,6 @@ class MyRidesScreen extends ConsumerWidget {
       children: [
         if (ref.watch(carSharingOpenProvider).value == false) Warning(texts.rideClosedOwner),
         FilledButton.icon(onPressed: () => context.push('/share/trips/new'), icon: const Icon(Icons.add), label: Text(texts.rideNew)),
-        const OffersToAnswer(),
         Loaded(ref.watch(ridesProvider), retry: () => ref.invalidate(ridesProvider), explain: rideErrorText, builder: (mine) => _list(context, texts, mine)),
       ],
     );
@@ -84,11 +82,10 @@ class _Row extends StatelessWidget {
 }
 
 class RideCard extends StatelessWidget {
-  const RideCard(this.ride, {super.key, this.finished = false, this.more = const []});
+  const RideCard(this.ride, {super.key, this.finished = false});
 
   final CarTrip ride;
   final bool finished;
-  final List<Widget> more;
 
   @override
   Widget build(BuildContext context) {
@@ -100,7 +97,6 @@ class RideCard extends StatelessWidget {
       route: journeyText(context, ride.from, ride.to),
       children: [
         Note('${ride.vehicle}, ${texts.rideSold('${ride.bookedSeats}', '${ride.seats}')}'),
-        ...more,
         if (ride.problem case final problem?) Warning(problemText(texts, problem.value)),
         if (isRunning(ride, DateTime.now()) && ride.arrivesAt.isBefore(DateTime.now())) Warning(texts.rideToFinish),
       ],

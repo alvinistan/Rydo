@@ -458,7 +458,7 @@ void main() {
     backend.alerts.addAll([
       newest,
       backend.alert('SOMETHING_NEW', ago: const Duration(hours: 3)),
-      backend.alert('OFFER_NEW', audience: 'CAR_OWNER', link: 'CAR_OFFERS', read: true, ago: const Duration(days: 3)),
+      backend.alert('CAR_BOOKED', audience: 'CAR_OWNER', link: 'CAR_TRIP', read: true, ago: const Duration(days: 3)),
     ]);
     await open(tester, language: 'ta');
     expect(find.bySemanticsLabel(RegExp('2 புதியவை')), findsOneWidget);
@@ -481,8 +481,6 @@ void main() {
     expect(opens(NotificationLink.booking), '/bookings/x1');
     expect(opens(NotificationLink.hireRequest), '/hire/x1');
     expect(opens(NotificationLink.earnings, NotificationAudience.carOwner), '/share/payouts');
-    expect(opens(NotificationLink.carOffers), '/car-offers');
-    expect(opens(NotificationLink.carOffers, NotificationAudience.carOwner), '/share/offers');
     expect(opens(NotificationLink.vehicle), isNull);
   });
 

@@ -13,7 +13,7 @@ import { RatingText } from "./reviews";
 import { carName, fitsOffer, type Offer, type OfferFilters, rideErrors, wishes } from "./rides";
 import { useCarSharingOpen } from "./use-rides";
 
-const noFilters: OfferFilters = { ac: false, negotiable: false, noSmoking: false, bags: 0 };
+const noFilters: OfferFilters = { ac: false, noSmoking: false, bags: 0 };
 
 /** Search for shared cars. Until Car Sharing is open, nobody can search or book here. */
 export function CarsPage() {
@@ -102,7 +102,6 @@ function Results({ asked, via }: { asked: string; via: string }) {
             <fieldset className="flex flex-wrap items-center gap-x-6">
               <legend className="sr-only">{t("findFilters")}</legend>
               <Tick label={t("findAc")} on={filters.ac} onChange={(ac) => setFilters({ ...filters, ac })} />
-              <Tick label={t("rideOffers")} on={filters.negotiable} onChange={(negotiable) => setFilters({ ...filters, negotiable })} />
               <Tick label={t("rideNoSmoking")} on={filters.noSmoking} onChange={(noSmoking) => setFilters({ ...filters, noSmoking })} />
               <Field
                 label={t("rideBagsNeeded")}
@@ -179,7 +178,6 @@ function OfferCard({ offer, asked }: { offer: Offer; asked: string }) {
         <span className="text-xl font-bold">{money(offer.seatPrice)}</span>
         <span className="text-sm text-muted">{t("findPerSeat")}</span>
         <span className="text-sm font-semibold text-green-text">{t("rideSeatsLeft", { free: offer.freeSeats, count: offer.seats })}</span>
-        {offer.negotiable && <Pill tone="plain">{t("rideOffers")}</Pill>}
       </div>
     </Link>
   );

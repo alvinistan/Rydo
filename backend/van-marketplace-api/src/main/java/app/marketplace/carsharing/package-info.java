@@ -1,5 +1,5 @@
 /**
- * The whole Car Sharing service: approvals, trips, offers, seats, bookings, money lines, tracking, reviews and
+ * The whole Car Sharing service: approvals, trips, seats, bookings, money lines, tracking, reviews and
  * safety. It shares people, vehicles, payments and settings with the van services, but no trips or bookings.
  */
 @ApplicationModule(allowedDependencies = {

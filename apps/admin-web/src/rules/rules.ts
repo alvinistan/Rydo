@@ -29,10 +29,6 @@ export interface RuleForm {
   lowestPrice: string;
   highestPrice: string;
   passengerFee: string;
-  offers: boolean;
-  lowestOffer: string;
-  counterOffers: string;
-  offerHours: string;
   holdMinutes: string;
   detour: string;
 }
@@ -61,7 +57,6 @@ export const ruleNames: Record<string, MessageKey> = {
   TRANSFER_DIFFERENCE: "ruleDifference",
   CS_SEAT_PRICE: "ruleSeatPrice",
   CS_PASSENGER_FEE: "ruleFee",
-  CS_NEGOTIATION: "ruleOffers",
   CS_SEAT_HOLD: "ruleHold",
   CS_DETOUR: "ruleDetour",
 };
@@ -131,10 +126,6 @@ export function toForm(values: Record<string, Value>): RuleForm {
     lowestPrice: text("CS_SEAT_PRICE", "minimum"),
     highestPrice: text("CS_SEAT_PRICE", "maximum"),
     passengerFee: text("CS_PASSENGER_FEE", "amount"),
-    offers: values.CS_NEGOTIATION?.enabled === true,
-    lowestOffer: text("CS_NEGOTIATION", "lowestOfferPercent"),
-    counterOffers: text("CS_NEGOTIATION", "maxCounterOffers"),
-    offerHours: text("CS_NEGOTIATION", "answerHours"),
     holdMinutes: text("CS_SEAT_HOLD", "minutes"),
     detour: text("CS_DETOUR", "maxKm"),
   };
@@ -170,12 +161,6 @@ export function toValues(form: RuleForm): Record<string, Value> {
       ...(form.highestPrice.trim() ? { maximum: Number(form.highestPrice) } : {}),
     },
     CS_PASSENGER_FEE: { amount: Number(form.passengerFee) },
-    CS_NEGOTIATION: {
-      enabled: form.offers,
-      lowestOfferPercent: Number(form.lowestOffer),
-      maxCounterOffers: Number(form.counterOffers),
-      answerHours: Number(form.offerHours),
-    },
     CS_SEAT_HOLD: { minutes: Number(form.holdMinutes) },
     CS_DETOUR: { maxKm: Number(form.detour) },
   };
@@ -202,13 +187,10 @@ const ranges: Partial<Record<keyof RuleForm, [rule: string, least: number, most:
   lowestPrice: ["CS_SEAT_PRICE", 1, 1_000_000],
   highestPrice: ["CS_SEAT_PRICE", 1, 1_000_000],
   passengerFee: ["CS_PASSENGER_FEE", 0, 100_000],
-  lowestOffer: ["CS_NEGOTIATION", 0, 100],
-  counterOffers: ["CS_NEGOTIATION", 0, 20],
-  offerHours: ["CS_NEGOTIATION", 1, 720],
   holdMinutes: ["CS_SEAT_HOLD", 1, 60],
   detour: ["CS_DETOUR", 0, 500],
 };
-const whole = new Set<string>(["dayOfMonth", "counterOffers"]);
+const whole = new Set<string>(["dayOfMonth"]);
 const optional = new Set<string>(["lowestPrice", "highestPrice"]);
 
 export function invalidFields(form: RuleForm, scope: Scope): (keyof RuleForm)[] {
@@ -260,10 +242,6 @@ export function describe(key: string, value: Value, t: Translate, language: stri
     }
     case "CS_PASSENGER_FEE":
       return t("valueFee", { amount: v("amount") });
-    case "CS_NEGOTIATION":
-      return value.enabled
-        ? t("valueOffers", { percent: v("lowestOfferPercent"), count: v("maxCounterOffers"), hours: v("answerHours") })
-        : t("valueOff");
     case "CS_SEAT_HOLD":
       return t("valueMinutes", { minutes: v("minutes") });
     case "CS_DETOUR":

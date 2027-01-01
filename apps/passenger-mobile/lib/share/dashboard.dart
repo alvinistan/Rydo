@@ -7,7 +7,6 @@ import '../rides/data.dart';
 import '../rides/draft.dart';
 import '../rides/my_rides_screen.dart' show RideCard;
 import '../rides/parts.dart';
-import '../rides/price_screens.dart' show OffersToAnswer, waitsFor;
 import '../rides/review_screens.dart' show RatingLine, carReviewsProvider;
 import '../rides/words.dart';
 import 'registration.dart';
@@ -30,7 +29,6 @@ class Dashboard extends ConsumerWidget {
         Text(texts.dashHello(registration.driver?.fullName ?? ''), style: Theme.of(context).textTheme.headlineSmall),
         if (ref.watch(carSharingOpenProvider).value == false) Warning(texts.rideClosedOwner),
         FilledButton.icon(onPressed: () => context.push('/share/trips/new'), icon: const Icon(Icons.add), label: Text(texts.rideNew)),
-        const _Offer(),
         Heading(texts.dashNext),
         const _NextTrip(),
         OutlinedButton(onPressed: () => context.push('/share/trips'), child: Text(texts.rideMine)),
@@ -82,37 +80,12 @@ String _paper(Texts texts, String type) => switch (type) {
   _ => texts.docOther,
 };
 
-/// One offer is shown as it is. Several are counted.
-class _Offer extends ConsumerWidget {
-  const _Offer();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final texts = Texts.of(context);
-    final format = Format.of(context);
-    final waiting = (ref.watch(priceOffersProvider(true)).value ?? const []).where((offer) => waitsFor(offer, owner: true)).toList();
-    if (waiting.isEmpty) return const SizedBox.shrink();
-    if (waiting.length > 1) return const OffersToAnswer();
-    final offer = waiting.single;
-    return _Notice(
-      path: '/share/offers/${offer.id}',
-      color: AppColors.orangeText,
-      lines: [
-        texts.dashOffer(format.money(offer.seatPrice)),
-        texts.dashOfferWho(offer.passenger.isEmpty ? texts.offerSomebody : offer.passenger, '${offer.seats}', format.dayTime(offer.departsAt)),
-        if (offer.until case final until?) texts.offerUntil(format.dayTime(until)),
-      ],
-    );
-  }
-}
-
 class _NextTrip extends ConsumerWidget {
   const _NextTrip();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = Texts.of(context);
-    final offers = ref.watch(priceOffersProvider(true)).value ?? const [];
     return Loaded(
       ref.watch(ridesProvider),
       retry: () => ref.invalidate(ridesProvider),
@@ -120,10 +93,7 @@ class _NextTrip extends ConsumerWidget {
       builder: (mine) {
         final ride = nextRide(mine.rides, DateTime.now());
         if (ride == null) return Note(texts.dashNone);
-        final talks = offers
-            .where((offer) => offer.tripId == ride.id && (offer.status == CarPriceOfferStatus.sent || offer.status == CarPriceOfferStatus.countered))
-            .fold(0, (sum, offer) => sum + offer.seats);
-        return RideCard(ride, more: [if (talks > 0) Note(texts.dashTalks('$talks'))]);
+        return RideCard(ride);
       },
     );
   }

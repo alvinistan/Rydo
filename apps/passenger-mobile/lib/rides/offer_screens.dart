@@ -46,7 +46,6 @@ class CarsScreen extends ConsumerStatefulWidget {
 
 class _CarsScreenState extends ConsumerState<CarsScreen> {
   bool _ac = false;
-  bool _negotiable = false;
   bool _noSmoking = false;
   int _bags = 0;
   PlaceName? _via;
@@ -54,7 +53,6 @@ class _CarsScreenState extends ConsumerState<CarsScreen> {
 
   bool _fits(CarOffer offer) =>
       (!_ac || offer.airConditioned) &&
-      (!_negotiable || offer.negotiable) &&
       (!_noSmoking || offer.wishes.contains(CarOfferWishesItem.noSmoking)) &&
       (_bags == 0 || (offer.largeBags ?? 0) >= _bags);
 
@@ -124,7 +122,6 @@ class _CarsScreenState extends ConsumerState<CarsScreen> {
             runSpacing: 4,
             children: [
               chip(texts.findAc, _ac, (on) => _ac = on),
-              chip(texts.rideOffers, _negotiable, (on) => _negotiable = on),
               chip(texts.rideNoSmoking, _noSmoking, (on) => _noSmoking = on),
             ],
           ),
@@ -253,7 +250,6 @@ class _OfferCard extends StatelessWidget {
                   ),
                 ],
               ),
-              if (offer.negotiable) Align(alignment: AlignmentDirectional.centerStart, child: Pill(texts.rideOffers, AppColors.muted)),
             ],
           ),
         ),
@@ -271,8 +267,6 @@ class CarOfferScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final detail = ref.watch(carOfferProvider(id));
-    final offer = query['offer'] == null ? null : ref.watch(priceOfferProvider((id: query['offer']!, owner: false))).value;
-    final agreed = offer != null && offer.tripId == id && isAgreed(offer) ? offer : null;
     return StepScaffold(
       title: Texts.of(context).tripDetailsTitle,
       children: [
@@ -283,13 +277,13 @@ class CarOfferScreen extends ConsumerWidget {
             detail,
             retry: () => ref.invalidate(carOfferProvider(id)),
             explain: rideErrorText,
-            builder: (detail) => _details(context, detail, agreed, ref.watch(catalogueProvider).value?.comforts ?? const []),
+            builder: (detail) => _details(context, detail, ref.watch(catalogueProvider).value?.comforts ?? const []),
           ),
       ],
     );
   }
 
-  Widget _details(BuildContext context, CarOfferDetail detail, CarPriceOffer? agreed, List<VehicleFeature> catalogue) {
+  Widget _details(BuildContext context, CarOfferDetail detail, List<VehicleFeature> catalogue) {
     final texts = Texts.of(context);
     final format = Format.of(context);
     final CarOfferDetail(:offer, :stops) = detail;
@@ -328,14 +322,10 @@ class CarOfferScreen extends ConsumerWidget {
         Panel(
           title: texts.findPrice,
           children: [
-            Text(format.money(agreed?.seatPrice ?? offer.seatPrice), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),
-            if (agreed != null)
-              Align(alignment: AlignmentDirectional.centerStart, child: Pill(texts.offerAgreed, AppColors.greenText))
-            else if (offer.negotiable)
-              Align(alignment: AlignmentDirectional.centerStart, child: Pill(texts.rideOffers, AppColors.muted)),
+            Text(format.money(offer.seatPrice), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),
           ],
         ),
-        SeatPicker(detail, query, agreed: agreed),
+        SeatPicker(detail, query),
         Panel(
           title: texts.rideInCar,
           children: [

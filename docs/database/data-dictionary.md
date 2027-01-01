@@ -1550,7 +1550,7 @@ One dated journey of one private car. Locking this row serializes bookings of th
 | path | geography(LineString,4326) | yes |  |  |  |
 | shared_seats | smallint | no |  |  | Passenger seats that the car may share. The owner keeps some of them back by blocking them in cs_trip_seats, also while the trip is on sale. |
 | seat_price | numeric(12,2) | no |  |  | What the owner asks for each seat. The owner decides it. |
-| negotiable | boolean | no | `true` |  |  |
+| negotiable | boolean | no | `false` |  | Not used since V47, because the price of a seat is fixed. |
 | max_detour_km | numeric(5,1) | no | `0` |  |  |
 | luggage_per_passenger | smallint | yes |  |  |  |
 | luggage_kg | smallint | yes |  |  | The most that one bag may weigh. |
@@ -1598,7 +1598,7 @@ Pickup, drop-off and passing points in driving order. A point that allows neithe
 
 ### cs_offers
 
-One negotiation between a passenger and an owner. It holds no seats. Only cs_offer_steps changes it.
+Closed record. Until V47 passengers could offer a lower price. Nothing can be added or changed.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
@@ -1606,7 +1606,7 @@ One negotiation between a passenger and an owner. It holds no seats. Only cs_off
 | trip_id | uuid | no |  | FK cs_trips |  |
 | passenger_id | uuid | no |  | FK users |  |
 | seat_count | smallint | no |  |  |  |
-| status | text | no | `'NEW'::text` |  | SENT: the owner has to answer. COUNTERED: the passenger has to answer. ACCEPTED: can be booked at seat_price until valid_until. |
+| status | text | no | `'NEW'::text` |  | As it was when price offers ended. |
 | seat_price | numeric(12,2) | yes |  |  |  |
 | counter_offers | smallint | no | `0` |  |  |
 | valid_until | timestamp with time zone | yes |  |  |  |
@@ -1620,7 +1620,7 @@ One negotiation between a passenger and an owner. It holds no seats. Only cs_off
 
 ### cs_offer_steps
 
-Every move of a negotiation, in order. Append-only.
+Closed record of every move of the old price offers. Nothing can be added or changed.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
@@ -1648,7 +1648,7 @@ Seats of one passenger account on one shared trip. While PENDING_PAYMENT it hold
 | reference | text | no |  |  |  |
 | trip_id | uuid | no |  | FK cs_offers; FK cs_trip_stops; FK cs_trips |  |
 | passenger_id | uuid | no |  | FK cs_offers; FK users |  |
-| offer_id | uuid | yes |  | FK cs_offers |  |
+| offer_id | uuid | yes |  | FK cs_offers | Only on old bookings: the price offer that they used. New bookings never have one. |
 | seat_count | smallint | no |  | FK cs_offers |  |
 | seat_price | numeric(12,2) | no |  |  |  |
 | fare_amount | numeric(12,2) | no |  |  |  |
@@ -1818,7 +1818,7 @@ After a finished trip the passenger rates the owner and the owner rates the pass
 
 ### cs_withdrawn_trips
 
-The team has stopped new bookings and price offers for these trips. Passengers who have booked keep their seats, unless the trip is cancelled too.
+The team has stopped new bookings for these trips. Passengers who have booked keep their seats, unless the trip is cancelled too.
 
 | Column | Type | Null | Default | Key | Notes |
 |---|---|---|---|---|---|
