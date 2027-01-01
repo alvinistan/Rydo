@@ -13,6 +13,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import '../../../packages/mobile-core/test/accessible.dart';
+
 typedef Json = Map<String, Object?>;
 
 /// Keeps one car owner, like the real backend does.
@@ -227,7 +229,7 @@ void main() {
     await tap(tester, find.text('Choose a photo'));
   }
 
-  testWidgets('a person registers with a car and sends everything for the check', (tester) async {
+  testScreen('a person registers with a car and sends everything for the check', (tester) async {
     await open(tester);
     await tap(tester, find.text('Car Sharing'));
     await tap(tester, find.text('Share your car'));
@@ -299,7 +301,7 @@ void main() {
     expect(find.text('Share your car'), findsOneWidget);
   });
 
-  testWidgets('every step fits a small phone in every language', (tester) async {
+  testScreen('every step fits a small phone in every language', (tester) async {
     backend._answer(RequestOptions(method: 'POST', path: '/api/v1/owner', data: '{"fullName": "R. Nathan", "carSharingOnly": true}'));
     backend._answer(RequestOptions(method: 'POST', path: '/api/v1/drivers', data: '{"fullName": "R. Nathan", "phone": "+94771234567"}'));
     backend._answer(

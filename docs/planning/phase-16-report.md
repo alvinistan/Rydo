@@ -98,8 +98,16 @@ The code of the websites and apps has not changed since the last pull request.
 
 Every page that the browser tests visit is now checked against the rules of WCAG 2.2 AA that a program can check, and for sideways scrolling on a small phone. The first run found tables that could not be moved with the keyboard, and names of seats and payout links that differed from the text on the screen. All are fixed, and a new problem makes the test fail.
 
+## Accessibility of the Android apps
+
+`packages/mobile-core/test/accessible.dart` checks the screen where an app test ends, and every screen that the tests open in Tamil, Sinhala and English on a small phone. It uses the rules that come with Flutter: contrast, at least 48 by 48 for anything to tap, and a name for screen readers.
+
+One problem was found and fixed: blue labels such as "On the road" had a contrast of 4.20 instead of 4.5. Their text now has the darker blue that the websites use for links.
+
+Two things are left out of the size rule: a button that is partly scrolled out of sight, because only the part in sight is measured, and a phone number that can only be selected to copy it. The ticket scanner is checked as on a phone that does not allow the camera.
+
 ## Not done yet
 
 - Tests on real Android phones, which need a server on the internet
 - A real payment gateway and SMS company
-- A check of accessibility in the Android apps and by people who use a screen reader, and of the Tamil and Sinhala texts by native speakers
+- A check of accessibility by people who use a screen reader, and of the Tamil and Sinhala texts by native speakers
