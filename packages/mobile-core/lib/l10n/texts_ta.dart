@@ -4363,6 +4363,10 @@ class TextsTa extends Texts {
       'உங்கள் சொந்தக் காரில் இருக்கையை முன்பதிவு செய்ய முடியாது.';
 
   @override
+  String get errorRideBarred =>
+      'இப்போது நீங்கள் பகிர்வு கார்களை முன்பதிவு செய்ய முடியாது. எங்கள் குழுவின் செய்தியைப் பாருங்கள்.';
+
+  @override
   String get errorRidePrice =>
       'உரிமையாளர் விலையை மாற்றியுள்ளார். பயணத்தை மீண்டும் பார்க்கவும்.';
 
@@ -4893,4 +4897,26 @@ class TextsTa extends Texts {
   String dashPaperOver(String paper, String day) {
     return '$paper: $day அன்று முடிந்துவிட்டது. புதியதை இப்போதே அனுப்புங்கள்.';
   }
+
+  @override
+  String get rideDays => 'கார்கள் உள்ள நாட்கள்';
+
+  @override
+  String rideDayCars(String count) {
+    return 'கார்கள்: $count';
+  }
+
+  @override
+  String rideDayFrom(String price) {
+    return '$price முதல்';
+  }
+
+  @override
+  String get rideVia => 'வழியில் நிறுத்தம், தேவைப்பட்டால்';
+
+  @override
+  String get rideViaRemove => 'இந்த நிறுத்தம் இல்லாமல்';
+
+  @override
+  String get rideBagsNeeded => 'பெரிய பைகள்';
 }

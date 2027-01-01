@@ -5,6 +5,7 @@ import 'dart:convert' as convert;
 import 'package:dio/dio.dart'
     show Dio, Options, ResponseType, CancelToken, ListParam, ListFormat;
 
+import '../car_sharing_admin/models/help_side.dart' as models show HelpSide;
 import 'models/company_case.dart' as models show CompanyCase;
 import 'models/complaint_input.dart' as models show ComplaintInput;
 import 'models/emergency_input.dart' as models show EmergencyInput;
@@ -13,7 +14,6 @@ import 'models/help_case.dart' as models show HelpCase;
 import 'models/help_case_row.dart' as models show HelpCaseRow;
 import 'models/help_input.dart' as models show HelpInput;
 import 'models/help_message_input.dart' as models show HelpMessageInput;
-import 'models/help_side.dart' as models show HelpSide;
 import 'models/help_status.dart' as models show HelpStatus;
 import 'models/help_ticket.dart' as models show HelpTicket;
 import 'models/help_van_place.dart' as models show HelpVanPlace;

@@ -251,7 +251,8 @@ public class Help {
         var person = accounts.find(row.aboutUserId()).orElseThrow();
         return new HelpDto.About(
                 cars.names(List.of(person.id())).getOrDefault(person.id(), ""), person.phone(),
-                jdbc.sql("SELECT count(*) FROM support_tickets WHERE about_user_id = ?").param(row.aboutUserId()).query(Integer.class).single());
+                jdbc.sql("SELECT count(*) FROM support_tickets WHERE about_user_id = ?").param(row.aboutUserId()).query(Integer.class).single(),
+                cars.carOwner(row.aboutUserId()).orElse(null));
     }
 
     private HelpDto.Trip vanTrip(UUID id) {
@@ -269,13 +270,18 @@ public class Help {
     }
 
     private Complaint complaint(Row row) {
-        if (row.bookingId() == null) {
+        if (row.bookingId() == null && !ofSharedCar(row)) {
             return null;
         }
-        var possible = complaints.possible(row.bookingId());
+        var possible = row.bookingId() != null ? complaints.possible(row.bookingId()) : complaints.possibleOfCar(row.csBookingId());
         return new Complaint(
                 possible.state(), possible.paid(), possible.back(), possible.left(), row.refundId() == null ? null : complaints.amount(row.refundId()),
                 row.refundPayer());
+    }
+
+    /** Only what the passenger writes. An owner who complains has nothing to get back. */
+    private static boolean ofSharedCar(Row row) {
+        return row.csBookingId() != null && row.side() == Side.PASSENGER;
     }
 
     Case answer(UUID id, String text, Reader to) {
@@ -311,10 +317,10 @@ public class Help {
     Case refund(UUID id, BigDecimal amount, Complaints.Payer payer) {
         var row = find(id, " FOR UPDATE").orElseThrow(Help::notFound);
         requireOpen(row);
-        if (row.bookingId() == null) {
+        if (row.bookingId() == null && !ofSharedCar(row)) {
             throw new ApiException(HttpStatus.CONFLICT, "NO_COMPANY_TO_ASK", "This conversation is not about a booking.");
         }
-        var refund = complaints.refund(row.bookingId(), amount, payer);
+        var refund = row.bookingId() != null ? complaints.refund(row.bookingId(), amount, payer) : complaints.refundOfCar(row.csBookingId(), amount, payer);
         jdbc.sql("UPDATE support_tickets SET status = 'CLOSED', refund_id = ?, refund_payer = ?, updated_at = now() WHERE id = ?").params(refund, payer.name(), id).update();
         record("COMPLAINT_REFUND", row, Map.of("status", Status.CLOSED.name(), "amount", amount, "payer", payer.name()));
         return one(id);

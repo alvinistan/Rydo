@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-105 tables, grouped by owning module. Only the owning module writes to a table.
+107 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -1741,7 +1741,7 @@ What each booking brings to the owner and the platform. Kept apart from the comm
 | entry | text | no |  |  |  |
 | refund_id | uuid | yes |  | FK refunds |  |
 | customer_amount | numeric(12,2) | no |  |  |  |
-| fee_amount | numeric(12,2) | no | `0` |  | The part of customer_amount that is the service fee. It belongs to the platform. |
+| fee_amount | numeric(12,2) | no | `0` |  | The part of customer_amount that is the service fee. It belongs to the platform. In a COMPLAINT line: everything when the platform pays, 0 when the owner does. |
 | commission_amount | numeric(12,2) | no |  |  |  |
 | owner_amount | numeric(12,2) | yes | `((customer_amount - fee_amount) - commission_amount)` |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
@@ -1751,9 +1751,10 @@ What each booking brings to the owner and the platform. Kept apart from the comm
 - Check: `CHECK (
 CASE entry
     WHEN 'BOOKING'::text THEN ((customer_amount > (0)::numeric) AND (commission_amount >= (0)::numeric) AND (fee_amount >= (0)::numeric) AND (refund_id IS NULL))
-    ELSE ((customer_amount < (0)::numeric) AND (commission_amount <= (0)::numeric) AND (fee_amount <= (0)::numeric) AND (refund_id IS NOT NULL))
+    WHEN 'REFUND'::text THEN ((customer_amount < (0)::numeric) AND (commission_amount <= (0)::numeric) AND (fee_amount <= (0)::numeric) AND (refund_id IS NOT NULL))
+    ELSE ((customer_amount < (0)::numeric) AND (commission_amount = (0)::numeric) AND ((fee_amount = (0)::numeric) OR (fee_amount = customer_amount)) AND (refund_id IS NOT NULL))
 END)`
-- Check: `CHECK ((entry = ANY (ARRAY['BOOKING'::text, 'REFUND'::text])))`
+- Check: `CHECK ((entry = ANY (ARRAY['BOOKING'::text, 'REFUND'::text, 'COMPLAINT'::text])))`
 
 ### cs_locations
 
@@ -1839,6 +1840,36 @@ The team has stopped new bookings and price offers for these trips. Passengers w
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
 - Check: `CHECK (((length(reason) >= 1) AND (length(reason) <= 200)))`
+
+### cs_warnings
+
+What the team wrote to somebody after reports. Append-only.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| user_id | uuid | no |  | FK users |  |
+| as_owner | boolean | no |  |  |  |
+| body | text | no |  |  |  |
+| warned_by | uuid | no |  | FK users |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK (((length(body) >= 1) AND (length(body) <= 500)))`
+- Check: `CHECK ((user_id <> warned_by))`
+
+### cs_barred_passengers
+
+People who cannot ask for seats in shared cars. Seats that are paid stay paid. Owners are suspended in their registration instead. The audit log keeps what was before.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| user_id | uuid | no |  | PK; FK users |  |
+| reason | text | no |  |  |  |
+| barred_by | uuid | no |  | FK users |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK (((length(reason) >= 1) AND (length(reason) <= 500)))`
+- Check: `CHECK ((user_id <> barred_by))`
 
 ### cs_messages
 
@@ -2008,7 +2039,7 @@ What passengers ask, what drivers report on a trip, and emergencies.
 | trip_id | uuid | yes |  | FK trips |  |
 | status | text | no | `'OPEN'::text` |  |  |
 | refund_id | uuid | yes |  | FK refunds |  |
-| refund_payer | text | yes |  |  |  |
+| refund_payer | text | yes |  |  | COMPANY: the company of the van, or the owner of the shared car. |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 | updated_at | timestamp with time zone | no | `now()` |  |  |
 | cs_booking_id | uuid | yes |  | FK cs_bookings |  |
@@ -2017,7 +2048,7 @@ What passengers ask, what drivers report on a trip, and emergencies.
 
 - Unique: `UNIQUE (reference)`
 - Unique: `UNIQUE (refund_id)`
-- Check: `CHECK ((((refund_id IS NULL) = (refund_payer IS NULL)) AND ((refund_id IS NULL) OR ((booking_id IS NOT NULL) AND (status = 'CLOSED'::text)))))`
+- Check: `CHECK ((((refund_id IS NULL) = (refund_payer IS NULL)) AND ((refund_id IS NULL) OR ((status = 'CLOSED'::text) AND ((booking_id IS NOT NULL) OR ((cs_booking_id IS NOT NULL) AND (side = 'PASSENGER'::text)))))))`
 - Check: `CHECK (((about_user_id IS NULL) OR ((cs_booking_id IS NOT NULL) AND (about_user_id <> opened_by))))`
 - Check: `CHECK (((booking_id IS NULL) OR (trip_id IS NOT NULL)))`
 - Check: `CHECK (((cs_booking_id IS NULL) OR (cs_trip_id IS NOT NULL)))`

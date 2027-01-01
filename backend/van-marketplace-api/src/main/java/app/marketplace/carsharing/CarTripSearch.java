@@ -3,6 +3,7 @@ package app.marketplace.carsharing;
 import static app.marketplace.carsharing.CarTripRepository.time;
 
 import app.marketplace.carsharing.CarOwnerDto.CheckStatus;
+import app.marketplace.carsharing.CarTripDto.Day;
 import app.marketplace.carsharing.CarTripDto.FeatureView;
 import app.marketplace.carsharing.CarTripDto.Offer;
 import app.marketplace.carsharing.CarTripDto.OfferDetail;
@@ -20,7 +21,9 @@ import app.marketplace.vehicles.TripVehicles;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.Comparator;
 import java.util.List;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -35,6 +38,7 @@ import org.springframework.transaction.annotation.Transactional;
 class CarTripSearch {
 
     private static final int MOST = 100;
+    private static final int DAYS = 30;
 
     private record Match(UUID tripId, UUID pickupId, UUID dropoffId) {}
 
@@ -64,14 +68,33 @@ class CarTripSearch {
         this.zone = properties.timeZone();
     }
 
-    /** Trips on which this many people can get on near one place and off near another. The day is that of the pickup. */
-    List<Offer> search(UUID from, UUID to, LocalDate day, int passengers) {
+    /**
+     * Trips on which this many people can get on near one place and off near another. The day is that of the pickup.
+     *
+     * @param via a place between the two where the car must stop, or null
+     */
+    List<Offer> search(UUID from, UUID to, UUID via, LocalDate day, int passengers) {
+        return find(from, to, via, day, day, passengers, MOST);
+    }
+
+    /** The days from this one on that have cars. Days without a car are left out. */
+    List<Day> days(UUID from, UUID to, UUID via, LocalDate first, int passengers) {
+        var byDay = find(from, to, via, first, first.plusDays(DAYS - 1), passengers, MOST * 5).stream()
+                .collect(Collectors.groupingBy(offer -> LocalDate.ofInstant(offer.pickup().at(), zone), TreeMap::new, Collectors.toList()));
+        return byDay.entrySet().stream().map(day -> new Day(
+                day.getKey(), day.getValue().size(), day.getValue().stream().map(Offer::seatPrice).min(Comparator.naturalOrder()).orElseThrow())).toList();
+    }
+
+    private List<Offer> find(UUID from, UUID to, UUID via, LocalDate first, LocalDate last, int passengers, int most) {
         requireOpen();
         if (from.equals(to)) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "SAME_PLACE", "Choose two different places.");
         }
         places.usable(from);
         places.usable(to);
+        if (via != null) {
+            places.usable(via);
+        }
         var matches = jdbc.sql("""
                 SELECT t.id AS trip_id, p.id AS pickup_id, d.id AS dropoff_id FROM cs_trips t
                 CROSS JOIN LATERAL (SELECT * FROM cs_trip_stops s WHERE s.trip_id = t.id AND s.allows_pickup AND s.location_id IN (:from) ORDER BY s.stop_no LIMIT 1) p
@@ -80,11 +103,13 @@ class CarTripSearch {
                 WHERE t.status = 'PUBLISHED' AND t.departs_at > now() AND t.departs_at < :end AND t.arrives_at > :start
                   AND t.id IN (SELECT s.trip_id FROM cs_trip_stops s WHERE s.allows_pickup AND s.location_id IN (:from) AND s.planned_at >= :start AND s.planned_at < :end)
                   AND p.planned_at >= :start AND p.planned_at < :end AND cs_open(t.departs_at)
+                  AND (:anyWay OR EXISTS (SELECT 1 FROM cs_trip_stops s WHERE s.trip_id = t.id AND s.stop_no > p.stop_no AND s.stop_no < d.stop_no AND s.location_id IN (:via)))
                   AND NOT EXISTS (SELECT 1 FROM cs_withdrawn_trips w WHERE w.trip_id = t.id)
                   AND NOT EXISTS (SELECT 1 FROM owners o WHERE o.id = t.owner_id AND cs_blocked(o.user_id, :me::uuid))
                 ORDER BY p.planned_at, t.id LIMIT :most
                 """).param("from", places.around(from)).param("to", places.around(to))
-                .param("start", day.atStartOfDay(zone).toOffsetDateTime()).param("end", day.plusDays(1).atStartOfDay(zone).toOffsetDateTime()).param("most", MOST)
+                .param("anyWay", via == null).param("via", via == null ? List.of(from) : places.around(via))
+                .param("start", first.atStartOfDay(zone).toOffsetDateTime()).param("end", last.plusDays(1).atStartOfDay(zone).toOffsetDateTime()).param("most", most)
                 .param("me", CurrentUser.ifLoggedIn().orElse(null), java.sql.Types.OTHER)
                 .query(Match.class).list();
         return offers(matches).stream().filter(offer -> offer.freeSeats() >= passengers).toList();

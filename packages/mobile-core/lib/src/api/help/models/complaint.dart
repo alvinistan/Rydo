@@ -15,6 +15,8 @@ class Complaint {
     /// The most that can go back now
     required this.left,
     required this.paid,
+
+    /// COMPANY: the company of the van, or the owner of the shared car
     this.payer,
 
     /// Whether money can go back. PAID_IN_CASH: the driver has it, so it cannot be sent from here
@@ -48,6 +50,7 @@ class Complaint {
 
   final num paid;
 
+  /// COMPANY: the company of the van, or the owner of the shared car
   final ComplaintPayer? payer;
 
   /// Whether money can go back. PAID_IN_CASH: the driver has it, so it cannot be sent from here

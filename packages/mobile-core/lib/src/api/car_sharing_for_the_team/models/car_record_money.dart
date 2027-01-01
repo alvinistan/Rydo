@@ -10,6 +10,9 @@ class CarRecordMoney {
 
     /// What stays paid after refunds
     required this.paid,
+
+    /// What the platform paid after complaints
+    required this.platformPaid,
     this.additionalProperties = const {},
   });
 
@@ -18,6 +21,7 @@ class CarRecordMoney {
     fee: json["fee"] as num,
     ownerGets: json["ownerGets"] as num,
     paid: json["paid"] as num,
+    platformPaid: json["platformPaid"] as num,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -34,7 +38,16 @@ class CarRecordMoney {
   /// What stays paid after refunds
   final num paid;
 
-  static const _knownKeys = <String>{"commission", "fee", "ownerGets", "paid"};
+  /// What the platform paid after complaints
+  final num platformPaid;
+
+  static const _knownKeys = <String>{
+    "commission",
+    "fee",
+    "ownerGets",
+    "paid",
+    "platformPaid",
+  };
 
   final Map<String, Object?> additionalProperties;
 
@@ -45,5 +58,6 @@ class CarRecordMoney {
     "fee": this.fee,
     "ownerGets": this.ownerGets,
     "paid": this.paid,
+    "platformPaid": this.platformPaid,
   };
 }

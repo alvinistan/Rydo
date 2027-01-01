@@ -119,6 +119,9 @@ final class CarTripDto {
 
     // ---- for passengers
 
+    @Schema(name = "CarTripDay", description = "A day on which somebody can get on")
+    record Day(@NotNull LocalDate date, @NotNull Integer cars, @NotNull BigDecimal lowestPrice) {}
+
     @Schema(name = "CarOffer")
     record Offer(
             @NotNull UUID id, @NotNull String owner, @NotNull String car, Integer year, @NotNull Boolean airConditioned, String transmission, Integer largeBags,

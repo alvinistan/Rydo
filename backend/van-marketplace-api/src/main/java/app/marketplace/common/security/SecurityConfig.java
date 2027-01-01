@@ -40,6 +40,7 @@ class SecurityConfig {
         "/api/v1/trips/*/offer",
         "/api/v1/car-sharing/status",
         "/api/v1/car-sharing/trips",
+        "/api/v1/car-sharing/trip-days",
         "/api/v1/car-sharing/trips/*",
         "/api/v1/trips/*/reviews",
         "/api/v1/car-sharing/trips/*/owner",

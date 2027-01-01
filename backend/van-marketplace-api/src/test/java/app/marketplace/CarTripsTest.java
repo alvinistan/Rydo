@@ -78,6 +78,21 @@ class CarTripsTest extends CarTripSteps {
     }
 
     @Test
+    void theDaysWithCarsShowTheLowestPrice() throws Exception {
+        publish(draft(2, 3)).andExpect(status().isOk());
+        String cheap = com.jayway.jsonpath.JsonPath.read(create(journey(2, 4000), at(5)).andReturn().getResponse().getContentAsString(), "$[0].id");
+        publish(cheap).andExpect(status().isOk());
+        draft(6, 3);
+        var ask = get("/api/v1/car-sharing/trip-days").param("from", place("Colombo")).param("to", place("Jaffna"));
+        mvc.perform(ask.param("date", day(1).toString())).andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].date").value(day(2).toString())).andExpect(jsonPath("$[0].cars").value(1)).andExpect(jsonPath("$[0].lowestPrice").value(4500))
+                .andExpect(jsonPath("$[1].date").value(day(5).toString())).andExpect(jsonPath("$[1].lowestPrice").value(4000));
+        mvc.perform(ask.param("passengers", "3").param("via", place("Vavuniya"))).andExpect(jsonPath("$", hasSize(1)));
+        mvc.perform(get(SEARCH).param("from", place("Colombo")).param("to", place("Jaffna")).param("date", day(2).toString()).param("via", place("Kandy")))
+                .andExpect(jsonPath("$", empty()));
+    }
+
+    @Test
     void oneCarAndDriverAreNeverOnTwoTripsAtOnce() throws Exception {
         publish(draft(2, 3)).andExpect(status().isOk());
         publish(draft(2, 3)).andExpect(jsonPath("$.code").value("CAR_TRIP_BUSY"));

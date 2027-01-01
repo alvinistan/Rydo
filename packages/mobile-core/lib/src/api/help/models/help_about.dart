@@ -2,6 +2,8 @@
 
 class HelpAbout {
   const HelpAbout({
+    /// Where the team can suspend this person. Only for somebody who shares a car
+    this.carOwnerId,
     required this.name,
     this.phone,
     required this.reports,
@@ -9,6 +11,9 @@ class HelpAbout {
   });
 
   factory HelpAbout.fromJson(Map<String, Object?> json) => HelpAbout(
+    carOwnerId: json.containsKey("carOwnerId")
+        ? json["carOwnerId"] as String
+        : null,
     name: json["name"] as String,
     phone: json.containsKey("phone") ? json["phone"] as String : null,
     reports: json["reports"] as int,
@@ -18,19 +23,23 @@ class HelpAbout {
     },
   );
 
+  /// Where the team can suspend this person. Only for somebody who shares a car
+  final String? carOwnerId;
+
   final String name;
 
   final String? phone;
 
   final int reports;
 
-  static const _knownKeys = <String>{"name", "phone", "reports"};
+  static const _knownKeys = <String>{"carOwnerId", "name", "phone", "reports"};
 
   final Map<String, Object?> additionalProperties;
 
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
+    if (this.carOwnerId != null) "carOwnerId": this.carOwnerId,
     "name": this.name,
     if (this.phone != null) "phone": this.phone,
     "reports": this.reports,

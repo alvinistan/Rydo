@@ -517,6 +517,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/car-sharing/reported-people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People of shared cars with reports about them, those with open reports first */
+        get: operations["listReportedPeople"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/reported-people/{userId}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop a passenger from booking shared cars. Paid seats stay */
+        post: operations["blockReportedPassenger"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/reported-people/{userId}/unblock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Let a passenger book shared cars again */
+        post: operations["unblockReportedPassenger"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/reported-people/{userId}/warning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write a warning to a car owner or a passenger. It does not say who wrote a report */
+        post: operations["warnReportedPerson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/car-sharing/reviews": {
         parameters: {
             query?: never;
@@ -2904,6 +2972,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/car-sharing/trip-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The days with shared cars in the 30 days from this one, with the lowest price of each */
+        get: operations["listCarTripDays"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/car-sharing/trips": {
         parameters: {
             query?: never;
@@ -5042,6 +5127,9 @@ export interface components {
             sentAt: string;
             status: string;
         };
+        BlockPassengerInput: {
+            reason: string;
+        };
         BlockedPerson: {
             /** Format: uuid */
             id: string;
@@ -5735,6 +5823,8 @@ export interface components {
             ownerGets: number;
             /** @description What stays paid after refunds */
             paid: number;
+            /** @description What the platform paid after complaints */
+            platformPaid: number;
         };
         CarRecordPayout: {
             /** Format: uuid */
@@ -5744,7 +5834,7 @@ export interface components {
             paid: boolean;
         };
         /** @enum {string} */
-        CarRecordStep: "PRICE_OFFERED" | "PRICE_COUNTERED" | "PRICE_ACCEPTED" | "PRICE_REFUSED" | "OFFER_WITHDRAWN" | "OFFER_EXPIRED" | "SEATS_HELD" | "PAID" | "NOT_PAID" | "CANCELLED" | "TRAVELLED" | "NOT_THERE" | "COMMISSION" | "EARNING" | "MONEY_BACK" | "COMMISSION_BACK" | "EARNING_BACK";
+        CarRecordStep: "PRICE_OFFERED" | "PRICE_COUNTERED" | "PRICE_ACCEPTED" | "PRICE_REFUSED" | "OFFER_WITHDRAWN" | "OFFER_EXPIRED" | "SEATS_HELD" | "PAID" | "NOT_PAID" | "CANCELLED" | "TRAVELLED" | "NOT_THERE" | "COMMISSION" | "EARNING" | "MONEY_BACK" | "COMMISSION_BACK" | "EARNING_BACK" | "COMPLAINT_PAID";
         /** @enum {string} */
         CarRecordWho: "PASSENGER" | "OWNER" | "TEAM" | "SYSTEM";
         CarReview: {
@@ -5981,6 +6071,14 @@ export interface components {
             lowestPrice?: number;
             /** Format: int32 */
             mostDetourKm: number;
+        };
+        /** @description A day on which somebody can get on */
+        CarTripDay: {
+            /** Format: int32 */
+            cars: number;
+            /** Format: date */
+            date: string;
+            lowestPrice: number;
         };
         CarTripEarnings: {
             commission: number;
@@ -6372,7 +6470,10 @@ export interface components {
             /** @description The most that can go back now */
             left: number;
             paid: number;
-            /** @enum {string} */
+            /**
+             * @description COMPANY: the company of the van, or the owner of the shared car
+             * @enum {string}
+             */
             payer?: "COMPANY" | "PLATFORM";
             /**
              * @description Whether money can go back. PAID_IN_CASH: the driver has it, so it cannot be sent from here
@@ -6623,6 +6724,11 @@ export interface components {
             trip: components["schemas"]["TripEarning"];
         };
         HelpAbout: {
+            /**
+             * Format: uuid
+             * @description Where the team can suspend this person. Only for somebody who shares a car
+             */
+            carOwnerId?: string;
             name: string;
             phone?: string;
             /** Format: int32 */
@@ -6638,7 +6744,7 @@ export interface components {
             bookingReference?: string;
             /** @description A shared car, not a van */
             carSharing: boolean;
-            /** @description Only for a booking of a van */
+            /** @description Only for what a passenger writes about a booking */
             complaint?: components["schemas"]["Complaint"];
             /** Format: date-time */
             createdAt: string;
@@ -7443,6 +7549,37 @@ export interface components {
         RefundArrival: {
             /** @description The number of the bank or the payment company */
             reference: string;
+        };
+        ReportedPerson: {
+            /** @description A suspended car owner, or a passenger who cannot book */
+            blocked: boolean;
+            blockedReason?: string;
+            /**
+             * Format: uuid
+             * @description Where a car owner is suspended
+             */
+            carOwnerId?: string;
+            /** Format: date-time */
+            lastAt: string;
+            /** Format: uuid */
+            lastReportId: string;
+            /** @description Empty when there is no name */
+            name: string;
+            phone?: string;
+            /** Format: int32 */
+            reports: number;
+            /** @description CAR_OWNER or PASSENGER */
+            role: components["schemas"]["HelpSide"];
+            topics: components["schemas"]["HelpTopic"][];
+            /** Format: uuid */
+            userId: string;
+            /**
+             * Format: int32
+             * @description Of the reports
+             */
+            waiting: number;
+            /** Format: int32 */
+            warnings: number;
         };
         /** @description Without the family name of the passenger */
         Review: {
@@ -8380,6 +8517,11 @@ export interface components {
             refunded: boolean;
             test: boolean;
         };
+        WarningInput: {
+            /** @description CAR_OWNER or PASSENGER */
+            role: components["schemas"]["HelpSide"];
+            text: string;
+        };
         WithdrawCarTripInput: {
             reason: string;
         };
@@ -9141,6 +9283,94 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PayoutHold"][];
                 };
+            };
+        };
+    };
+    listReportedPeople: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportedPerson"][];
+                };
+            };
+        };
+    };
+    blockReportedPassenger: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlockPassengerInput"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    unblockReportedPassenger: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    warnReportedPerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WarningInput"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -12833,11 +13063,38 @@ export interface operations {
             };
         };
     };
+    listCarTripDays: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                via?: string;
+                date: string;
+                passengers?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTripDay"][];
+                };
+            };
+        };
+    };
     searchCarTrips: {
         parameters: {
             query: {
                 from: string;
                 to: string;
+                via?: string;
                 date: string;
                 passengers?: number;
             };

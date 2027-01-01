@@ -2,6 +2,7 @@ package app.marketplace.carsharing;
 
 import app.marketplace.carsharing.CarTripDto.CancelInput;
 import app.marketplace.carsharing.CarTripDto.Choices;
+import app.marketplace.carsharing.CarTripDto.Day;
 import app.marketplace.carsharing.CarTripDto.EndInput;
 import app.marketplace.carsharing.CarTripDto.NewTrip;
 import app.marketplace.carsharing.CarTripDto.Offer;
@@ -51,8 +52,17 @@ class CarTripController {
     @GetMapping("/trips")
     @Operation(operationId = "searchCarTrips", summary = "Shared cars that can be booked now, by time of pickup. Refused while Car Sharing is closed")
     List<Offer> search(
-            @RequestParam UUID from, @RequestParam UUID to, @RequestParam LocalDate date, @RequestParam(defaultValue = "1") @Min(1) @Max(20) int passengers) {
-        return search.search(from, to, date, passengers);
+            @RequestParam UUID from, @RequestParam UUID to, @RequestParam(required = false) UUID via, @RequestParam LocalDate date,
+            @RequestParam(defaultValue = "1") @Min(1) @Max(20) int passengers) {
+        return search.search(from, to, via, date, passengers);
+    }
+
+    @GetMapping("/trip-days")
+    @Operation(operationId = "listCarTripDays", summary = "The days with shared cars in the 30 days from this one, with the lowest price of each")
+    List<Day> days(
+            @RequestParam UUID from, @RequestParam UUID to, @RequestParam(required = false) UUID via, @RequestParam LocalDate date,
+            @RequestParam(defaultValue = "1") @Min(1) @Max(20) int passengers) {
+        return search.days(from, to, via, date, passengers);
     }
 
     @GetMapping("/trips/{id}")

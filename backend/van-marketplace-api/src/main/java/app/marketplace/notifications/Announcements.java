@@ -12,8 +12,10 @@ import app.marketplace.bookings.BookingMoved;
 import app.marketplace.bookings.BookingNews;
 import app.marketplace.carsharing.CarBookingCancelled;
 import app.marketplace.carsharing.CarBookingConfirmed;
+import app.marketplace.carsharing.CarComplaintDecided;
 import app.marketplace.carsharing.CarOfferMoved;
 import app.marketplace.carsharing.CarMessageSent;
+import app.marketplace.carsharing.CarPersonTold;
 import app.marketplace.carsharing.CarPlaceMoved;
 import app.marketplace.carsharing.CarReviewed;
 import app.marketplace.carsharing.CarTripMoved;
@@ -334,6 +336,20 @@ class Announcements {
             person(event.ownerUserId(), CAR_OWNER, "SEATS_GIVEN_UP", Link.CAR_TRIPS, null, true,
                     language -> new Object[] {event.route(language), at(event.departsAt()), event.seats(), event.reference()});
         }
+    }
+
+    @EventListener
+    void on(CarComplaintDecided event) {
+        person(event.passengerUserId(), PASSENGER, "COMPLAINT_REFUND", Link.CAR_BOOKINGS, null, false,
+                language -> new Object[] {money(event.amount()), event.reference()});
+        person(event.ownerUserId(), CAR_OWNER, event.byOwner() ? "COMPLAINT_YOU_PAY" : "COMPLAINT_WE_PAY", Link.CAR_TRIPS, null, false,
+                language -> new Object[] {event.reference(), event.route(language), at(event.departsAt()), money(event.amount())});
+    }
+
+    @EventListener
+    void on(CarPersonTold event) {
+        person(event.userId(), event.asOwner() ? CAR_OWNER : PASSENGER, "CAR_PERSON_" + event.what(), event.asOwner() ? Link.CAR_TRIPS : Link.CAR_BOOKINGS, null, false,
+                language -> event.text() == null ? new Object[] {} : new Object[] {event.text()});
     }
 
     @EventListener

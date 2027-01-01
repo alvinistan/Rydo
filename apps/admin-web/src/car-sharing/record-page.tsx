@@ -28,6 +28,7 @@ const steps = {
   COMMISSION: "deskDidCommission",
   EARNING: "deskDidEarn",
   MONEY_BACK: "deskDidRefund",
+  COMPLAINT_PAID: "deskDidComplaint",
   COMMISSION_BACK: "deskDidLessCommission",
   EARNING_BACK: "deskDidLessEarn",
 } as const satisfies Record<Entry["what"], MessageKey>;
@@ -91,6 +92,7 @@ export function RecordPage() {
               [t("deskFee"), money(data.money.fee)],
               [t("earnCommission"), money(data.money.commission)],
               [t("deskOwnerGets"), money(data.money.ownerGets)],
+              ...(data.money.platformPaid > 0 ? [[t("deskPlatformPaid"), money(data.money.platformPaid)] as [string, string]] : []),
             ]}
           />
           {payout ? (

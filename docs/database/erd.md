@@ -717,6 +717,7 @@ erDiagram
 
 ```mermaid
 erDiagram
+  users ||--o{ cs_barred_passengers : "user_id"
   users ||--o{ cs_blocks : "blocked_id"
   cs_bookings ||--o{ cs_booking_passengers : "booking_id"
   business_rules ||--o{ cs_bookings : "cancellation_rule_id"
@@ -758,6 +759,7 @@ erDiagram
   locations ||--o{ cs_trips : "destination_id"
   vehicles ||--o{ cs_trips : "vehicle_id, owner_id"
   vehicles ||--o{ cs_vehicle_approvals : "vehicle_id, owner_id"
+  users ||--o{ cs_warnings : "user_id"
   cs_trips ||--o{ cs_withdrawn_trips : "trip_id"
   cs_approvals {
     uuid id PK
@@ -771,6 +773,12 @@ erDiagram
     timestamptz ended_at
     uuid ended_by FK
     text end_reason
+  }
+  cs_barred_passengers {
+    uuid user_id PK,FK
+    text reason
+    uuid barred_by FK
+    timestamptz created_at
   }
   cs_blocks {
     uuid blocker_id PK,FK
@@ -1007,6 +1015,14 @@ erDiagram
     uuid decided_by FK
     timestamptz decided_at
     timestamptz submitted_at
+  }
+  cs_warnings {
+    uuid id PK
+    uuid user_id FK
+    boolean as_owner
+    text body
+    uuid warned_by FK
+    timestamptz created_at
   }
   cs_withdrawn_trips {
     uuid trip_id PK,FK

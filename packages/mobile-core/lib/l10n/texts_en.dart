@@ -4311,6 +4311,10 @@ class TextsEn extends Texts {
   String get errorRideOwn => 'You cannot book a seat in your own car.';
 
   @override
+  String get errorRideBarred =>
+      'You cannot book shared cars at the moment. See the message from our team.';
+
+  @override
   String get errorRidePrice =>
       'The owner has changed the price. Look at the trip again.';
 
@@ -4837,4 +4841,26 @@ class TextsEn extends Texts {
   String dashPaperOver(String paper, String day) {
     return '$paper ended on $day. Send the new one now.';
   }
+
+  @override
+  String get rideDays => 'Days with cars';
+
+  @override
+  String rideDayCars(String count) {
+    return 'Cars: $count';
+  }
+
+  @override
+  String rideDayFrom(String price) {
+    return 'from $price';
+  }
+
+  @override
+  String get rideVia => 'Stop on the way, if you need one';
+
+  @override
+  String get rideViaRemove => 'Without this stop';
+
+  @override
+  String get rideBagsNeeded => 'Large bags';
 }

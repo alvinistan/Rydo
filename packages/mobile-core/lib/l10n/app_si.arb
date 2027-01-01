@@ -1275,6 +1275,7 @@
   "ridePeopleNone": "තවම කිසිවෙකු ආසනයකට ගෙවා නැත.",
   "ridePaying": "දැන් කෙනෙකු ගෙවමින් සිටින ආසන: {count}",
   "errorRideOwn": "ඔබේම කාරයේ ආසනයක් වෙන් කළ නොහැක.",
+  "errorRideBarred": "ඔබට දැන් හවුල් කාර් වෙන් කළ නොහැක. අපේ කණ්ඩායමේ පණිවිඩය බලන්න.",
   "errorRidePrice": "හිමිකරු මිල වෙනස් කර ඇත. ගමන නැවත බලන්න.",
   "errorRideSold": "මගීන් දැනටමත් මෙයට වඩා ආසන වෙන් කර ඇත.",
   "errorRideKept": "මගීන් මෙම ගමන ඉල්ලා ඇත, එබැවින් එය එලෙසම පවතී.",
@@ -1424,5 +1425,11 @@
   "dashNone": "තවම ගමනක් සැලසුම් කර නැත.",
   "dashPayout": "ඊළඟ ගෙවීම",
   "dashPaperEnds": "{paper}: {day} දින අවසන් වේ. ඊට පෙර අලුත් එක එවන්න.",
-  "dashPaperOver": "{paper}: {day} දින අවසන් විය. අලුත් එක දැන් එවන්න."
+  "dashPaperOver": "{paper}: {day} දින අවසන් විය. අලුත් එක දැන් එවන්න.",
+  "rideDays": "රථ ඇති දින",
+  "rideDayCars": "රථ: {count}",
+  "rideDayFrom": "{price} සිට",
+  "rideVia": "අතරමග නැවතුම, අවශ්‍ය නම්",
+  "rideViaRemove": "මෙම නැවතුම නැතිව",
+  "rideBagsNeeded": "විශාල බෑග්"
 }

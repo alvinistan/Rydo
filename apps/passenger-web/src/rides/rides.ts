@@ -77,6 +77,7 @@ export const carBookingErrors = {
   SEAT_TAKEN: "errorSeatTaken",
   TRIP_NOT_ON_SALE: "rideGone",
   CAR_SHARING_CLOSED: "rideClosedTitle",
+  CAR_SHARING_BARRED: "errorRideBarred",
   OWN_TRIP: "errorRideOwn",
   PRICE_CHANGED: "errorRidePrice",
   OFFER_NOT_AGREED: "errorOfferOver",
@@ -276,10 +277,13 @@ export interface OfferFilters {
   ac: boolean;
   negotiable: boolean;
   noSmoking: boolean;
+  /** Large bags that must fit into the car. */
+  bags: number;
 }
 
 export const fitsOffer = (offer: Offer, filters: OfferFilters) =>
-  (!filters.ac || offer.airConditioned) && (!filters.negotiable || offer.negotiable) && (!filters.noSmoking || offer.wishes.includes("NO_SMOKING"));
+  (!filters.ac || offer.airConditioned) && (!filters.negotiable || offer.negotiable) && (!filters.noSmoking || offer.wishes.includes("NO_SMOKING")) &&
+  (filters.bags === 0 || (offer.largeBags ?? 0) >= filters.bags);
 
 export const carName = (offer: Offer) => (offer.year ? `${offer.car}, ${offer.year}` : offer.car);
 
