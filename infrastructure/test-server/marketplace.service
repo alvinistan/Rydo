@@ -1,0 +1,25 @@
+[Unit]
+Description=Marketplace server for testers
+After=network-online.target postgresql.service redis-server.service
+Wants=network-online.target
+Requires=postgresql.service
+
+[Service]
+User=marketplace
+Group=marketplace
+EnvironmentFile=/etc/marketplace/settings
+EnvironmentFile=/etc/marketplace/secrets
+EnvironmentFile=/etc/marketplace/testers
+EnvironmentFile=-/etc/marketplace/first-admin
+ExecStart=/usr/bin/java -Xmx512m -jar /opt/marketplace/current/server.jar
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/marketplace/files /var/lib/marketplace/codes
+
+[Install]
+WantedBy=multi-user.target

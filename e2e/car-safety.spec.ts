@@ -75,7 +75,7 @@ test("a passenger of a shared car raises an emergency, and reports and blocks th
     UPDATE cs_trips SET status = 'COMPLETED', completed_at = now() WHERE id = '${trip}'; UPDATE cs_bookings SET status = 'COMPLETED' WHERE trip_id = '${trip}' AND status = 'CONFIRMED';
     ALTER TABLE cs_trips ENABLE TRIGGER USER; ALTER TABLE cs_bookings ENABLE TRIGGER USER`);
   await admin.goto(ADMIN + report);
-  await admin.getByLabel("How much goes back?").fill("500");
+  await admin.getByLabel("Refund, LKR").fill("500");
   await admin.getByLabel("Who pays for it?").selectOption({ label: "The car owner, from the next payout" });
   await shot(admin, "car-complaint");
   await admin.getByRole("button", { name: "Refund and close" }).click();

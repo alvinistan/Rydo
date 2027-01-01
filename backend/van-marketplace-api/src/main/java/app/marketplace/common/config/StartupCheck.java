@@ -56,6 +56,13 @@ class StartupCheck implements InitializingBean {
         if (value("marketplace.sms.provider").equals("file")) {
             problems.add("SMS_PROVIDER=file would write login codes to a file");
         }
+        if (value("marketplace.sms.provider").equals("testers")) {
+            if (name.equals("production")) {
+                problems.add("SMS_PROVIDER=testers would show login codes on a page");
+            } else if (value("marketplace.sms.tester-phones").isBlank()) {
+                problems.add("TESTER_PHONES is missing, so nobody could log in");
+            }
+        }
         if (name.equals("production") && value("springdoc.api-docs.enabled").equals("true")) {
             problems.add("API_DOCS_ENABLED must be off");
         }

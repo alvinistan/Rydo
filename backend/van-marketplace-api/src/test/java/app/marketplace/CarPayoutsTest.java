@@ -241,6 +241,8 @@ class CarPayoutsTest extends CarBookingSteps {
         jdbc.sql("DELETE FROM payout_runs").update();
         context.getBeansOfType(ScheduledTaskHolder.class).values().stream().flatMap(holder -> holder.getScheduledTasks().stream())
                 .filter(task -> task.toString().endsWith("Payouts.run")).findFirst().orElseThrow().getTask().getRunnable().run();
+        // On a Friday the run also pays people of other tests.
+        jdbc.sql("UPDATE payouts SET status = 'RETURNED', failure_reason = 'Test' WHERE status = 'CREATED' AND owner_id <> ?").param(company()).update();
     }
 
     private ResultActions payouts() throws Exception {

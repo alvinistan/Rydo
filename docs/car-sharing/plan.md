@@ -189,7 +189,12 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 
 ### Left out of phase 3 on purpose
 
-- No overview of the cheapest price of each day.
+- No filter for women drivers. The registration does not ask for the gender of a driver.
+
+### Days and prices in the search
+
+- Above the results stand the days with cars and the lowest price of each, for 30 days. Visitors see them without a login.
+- A passenger can name a place on the way, and how many large bags must fit.
 
 ### How price offers work
 
@@ -259,3 +264,11 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 - After a paid booking the passenger can report the owner, and the owner the passenger. Only the team sees who reported somebody. It also sees how many reports there are about that person.
 - People who blocked each other do not find, book or negotiate trips together. It works in both directions and nobody is told. Paid seats stay booked, and a block can be taken back.
 - From the report about a car owner, the team opens the page where the owner can be suspended.
+
+### Complaints, reported people and the overview (`V44`, `V45`)
+
+- After the trip an admin can send back all or a part of what the passenger paid, from the passenger's report. The owner pays it from the next payout, or the platform pays it. The commission stays. Both sides are told, and the record of the booking shows it. The database refuses a line without its refund.
+- An owner who reports a passenger gets no refund, because the owner has paid nothing.
+- The list of reported people shows the reasons, the number of reports and the warnings. A warning goes to the person and never says who wrote the report. It cannot be changed later.
+- A blocked passenger keeps paid seats, but cannot book or offer a price until an admin takes the block back. The passenger is told why. Car owners are suspended in their registration instead.
+- "Car Sharing today" shows what waits in Car Sharing alone. The approved screen also names cars whose insurance has ended. That line is left out, because a trip can be published only when the papers are valid on its day, and the owner is warned before they end.
