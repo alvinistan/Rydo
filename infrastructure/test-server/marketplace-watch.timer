@@ -1,0 +1,9 @@
+[Unit]
+Description=Looks every 5 minutes whether the test server is well
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target

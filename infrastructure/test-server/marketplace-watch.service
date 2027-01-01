@@ -1,0 +1,6 @@
+[Unit]
+Description=Looks whether the test server is well and tells AWS
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/marketplace-test watch report

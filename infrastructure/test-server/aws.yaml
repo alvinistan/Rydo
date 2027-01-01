@@ -6,11 +6,10 @@ Description: >-
 Parameters:
   Domain:
     Type: String
-    Description: The websites get addresses below this name, such as app.test.example.lk
+    Description: >-
+      A name of its own for the test server, such as test.example.lk. The websites are below it, such as app.test.example.lk.
+      The domain itself stays where it is
     AllowedPattern: "[a-z0-9-]+(\\.[a-z0-9-]+)+"
-  HostedZone:
-    Type: AWS::Route53::HostedZone::Id
-    Description: The Route 53 zone of the domain
   Email:
     Type: String
     Description: Gets the warnings about costs, and is the login of the first admin
@@ -24,7 +23,7 @@ Parameters:
     Type: String
     Default: t4g.small
     AllowedValues: [t4g.small, t4g.medium]
-    Description: t4g.small (2 GB) is in the free tier of new customers, t4g.medium (4 GB) is not
+    Description: t4g.small (2 GB) is allowed on the free plan of AWS, t4g.medium (4 GB) needs the paid plan
   GitHubRepository:
     Type: String
     Description: >-
@@ -36,6 +35,12 @@ Parameters:
     Default: /aws/service/canonical/ubuntu/server/24.04/stable/current/arm64/hvm/ebs-gp3/ami-id
 
 Resources:
+  # Only the name of the test server. Whoever runs the DNS of the domain points to the name servers of this zone once.
+  Zone:
+    Type: AWS::Route53::HostedZone
+    Properties:
+      Name: !Ref Domain
+
   Releases:
     Type: AWS::S3::Bucket
     Properties:
@@ -49,8 +54,8 @@ Resources:
           - Status: Enabled
             ExpirationInDays: 30
 
-  # The only open door. WireGuard does not answer anybody without a key. There is no SSH: work on the server goes through
-  # the Session Manager of AWS, with the login of the AWS account.
+  # The only open door. WireGuard does not answer anybody without a key. SSH is open only inside that connection. Without a
+  # WireGuard key, work on the server goes through the Session Manager of AWS, with the login of the AWS account.
   Door:
     Type: AWS::EC2::SecurityGroup
     Properties:
@@ -86,10 +91,15 @@ Resources:
                 Resource: "*"
               - Effect: Allow
                 Action: route53:ChangeResourceRecordSets
-                Resource: !Sub arn:${AWS::Partition}:route53:::hostedzone/${HostedZone}
+                Resource: !Sub arn:${AWS::Partition}:route53:::hostedzone/${Zone}
                 Condition:
                   ForAllValues:StringEquals:
                     route53:ChangeResourceRecordSetsRecordTypes: [TXT]
+              - Effect: Allow
+                Action: cloudwatch:PutMetricData
+                Resource: "*"
+                Condition:
+                  StringEquals: { cloudwatch:namespace: MarketplaceTest }
 
   ServerProfile:
     Type: AWS::IAM::InstanceProfile
@@ -103,8 +113,8 @@ Resources:
       InstanceType: !Ref InstanceType
       IamInstanceProfile: !Ref ServerProfile
       SecurityGroupIds: [!GetAtt Door.GroupId]
-      # Also keeps AWS from replacing the server, and with it the data, when this stack is changed.
-      DisableApiTermination: true
+      # aws.sh turns on the protection against deletion after the stack is complete. Here it would keep a server running,
+      # and costing money, when the rest of the stack fails.
       CreditSpecification: { CPUCredits: standard }
       MetadataOptions: { HttpTokens: required, HttpEndpoint: enabled }
       BlockDeviceMappings:
@@ -113,7 +123,6 @@ Resources:
       PropagateTagsToVolumeOnCreation: true
       Tags:
         - { Key: Name, Value: marketplace-test }
-        - { Key: Backup, Value: marketplace-test }
       UserData:
         Fn::Base64: !Sub |
           #!/bin/bash
@@ -131,7 +140,7 @@ Resources:
   Websites:
     Type: AWS::Route53::RecordSet
     Properties:
-      HostedZoneId: !Ref HostedZone
+      HostedZoneId: !Ref Zone
       Name: !Sub "*.${Domain}"
       Type: A
       TTL: "300"
@@ -140,7 +149,7 @@ Resources:
   DoorName:
     Type: AWS::Route53::RecordSet
     Properties:
-      HostedZoneId: !Ref HostedZone
+      HostedZoneId: !Ref Zone
       Name: !Sub "door.${Domain}"
       Type: A
       TTL: "300"
@@ -153,25 +162,87 @@ Resources:
         Version: "2012-10-17"
         Statement:
           - Effect: Allow
-            Principal: { Service: dlm.amazonaws.com }
+            Principal: { Service: backup.amazonaws.com }
             Action: sts:AssumeRole
       ManagedPolicyArns:
-        - !Sub arn:${AWS::Partition}:iam::aws:policy/service-role/AWSDataLifecycleManagerServiceRole
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForBackup
+
+  Backups:
+    Type: AWS::Backup::BackupVault
+    Properties:
+      BackupVaultName: !Sub ${AWS::StackName}
 
   DailyDiskCopy:
-    Type: AWS::DLM::LifecyclePolicy
+    Type: AWS::Backup::BackupPlan
     Properties:
-      Description: Daily copy of the disk of the test server
-      State: ENABLED
-      ExecutionRoleArn: !GetAtt BackupRole.Arn
-      PolicyDetails:
-        ResourceTypes: [VOLUME]
-        TargetTags: [{ Key: Backup, Value: marketplace-test }]
-        Schedules:
-          - Name: daily
-            CreateRule: { Interval: 24, IntervalUnit: HOURS, Times: ["21:00"] }
-            RetainRule: { Count: 7 }
-            CopyTags: true
+      BackupPlan:
+        BackupPlanName: !Sub ${AWS::StackName}-daily
+        BackupPlanRule:
+          - RuleName: daily
+            TargetBackupVault: !Ref Backups
+            # 02:30 in Sri Lanka, after the backup of the server itself.
+            ScheduleExpression: cron(0 21 * * ? *)
+            Lifecycle: { DeleteAfterDays: 7 }
+
+  WhatToCopy:
+    Type: AWS::Backup::BackupSelection
+    Properties:
+      BackupPlanId: !Ref DailyDiskCopy
+      BackupSelection:
+        SelectionName: server
+        IamRoleArn: !GetAtt BackupRole.Arn
+        Resources: [!Sub "arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/${Server}"]
+
+  # Sends an email when something is wrong. AWS asks once by email whether these are wanted.
+  Warnings:
+    Type: AWS::SNS::Topic
+    Properties:
+      Subscription: [{ Protocol: email, Endpoint: !Ref Email }]
+
+  ServerDown:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: The test server does not answer AWS
+      Namespace: AWS/EC2
+      MetricName: StatusCheckFailed
+      Dimensions: [{ Name: InstanceId, Value: !Ref Server }]
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 2
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      AlarmActions: [!Ref Warnings]
+      OKActions: [!Ref Warnings]
+
+  ServerBusy:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: The processors of the test server were busy for half an hour
+      Namespace: AWS/EC2
+      MetricName: CPUUtilization
+      Dimensions: [{ Name: InstanceId, Value: !Ref Server }]
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 6
+      Threshold: 85
+      ComparisonOperator: GreaterThanThreshold
+      AlarmActions: [!Ref Warnings]
+
+  # marketplace-watch on the server counts what is wrong: the program, the database, the disk, the memory, the backup.
+  ServerProblems:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Something on the test server is wrong. "marketplace-test watch" on the server says what.
+      Namespace: MarketplaceTest
+      MetricName: Problems
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 3
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: missing
+      AlarmActions: [!Ref Warnings]
+      OKActions: [!Ref Warnings]
 
   # A warning only. It does not stop anything.
   CostWarning:
@@ -227,8 +298,10 @@ Resources:
                 Resource: "*"
 
 Outputs:
-  InstallRole: { Value: !GetAtt InstallRole.Arn, Description: "GitHub variable TEST_SERVER_ROLE" }
-  Releases: { Value: !Ref Releases, Description: "GitHub variable TEST_SERVER_BUCKET" }
-  Server: { Value: !Ref Server, Description: "GitHub variable TEST_SERVER_ID" }
-  Region: { Value: !Ref AWS::Region, Description: "GitHub variable TEST_SERVER_REGION" }
-  Domain: { Value: !Ref Domain, Description: "GitHub variable TEST_SERVER_DOMAIN" }
+  NameServers: { Value: !Join [" ", !GetAtt Zone.NameServers], Description: "For the DNS of the domain: NS records of the test name" }
+  Server: { Value: !Ref Server, Description: The server }
+  # One GitHub variable with everything the installation needs. None of it is a password.
+  GitHubVariable:
+    Description: Value of the GitHub variable TEST_SERVER
+    Value: !Sub >-
+      {"role":"${InstallRole.Arn}","bucket":"${Releases}","server":"${Server}","region":"${AWS::Region}","domain":"${Domain}"}

@@ -11,11 +11,14 @@ here=$(cd "$(dirname "$0")" && pwd)
 
 echo "== Programs"
 packages=(openjdk-21-jre-headless postgresql-16 postgresql-16-postgis-3 redis-server nginx-light certbot python3-certbot-dns-route53
-  wireguard-tools qrencode ufw unattended-upgrades)
+  wireguard-tools qrencode ufw unattended-upgrades git curl)
 if ! dpkg -s "${packages[@]}" > /dev/null 2>&1; then
   apt-get update -qq
   DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "${packages[@]}" > /dev/null
 fi
+
+# For work on the server itself. The websites are built by GitHub and need no Node.js here.
+snap list node > /dev/null 2>&1 || snap install node --classic --channel=22/stable > /dev/null
 
 echo "== Memory"
 if [ ! -f /swapfile ]; then
@@ -36,7 +39,12 @@ systemctl enable --now wg-quick@wg0
 ufw default deny incoming > /dev/null
 ufw allow 51820/udp > /dev/null
 ufw allow in on wg0 to any port 443 proto tcp > /dev/null
+ufw allow in on wg0 to any port 22 proto tcp > /dev/null
 ufw --force enable > /dev/null
+# SSH only inside the private connection, only with a key, and never as root. "marketplace-test add-ssh-key" adds a key.
+printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin no\nAllowUsers ubuntu\n' > /etc/ssh/sshd_config.d/10-marketplace.conf
+sshd -t
+systemctl try-reload-or-restart ssh
 
 echo "== Folders"
 id marketplace > /dev/null 2>&1 || useradd --system --home-dir /var/lib/marketplace --shell /usr/sbin/nologin marketplace
@@ -84,12 +92,13 @@ SMS_PROVIDER=testers
 SMS_FILE=/var/lib/marketplace/codes/index.html
 SETTINGS
 [ -f /etc/marketplace/testers ] || (umask 077; echo "TESTER_PHONES=$TESTERS" > /etc/marketplace/testers)
-install -m 644 "$here/marketplace.service" "$here/marketplace-backup.service" "$here/marketplace-backup.timer" /etc/systemd/system/
+install -m 644 "$here/marketplace.service" "$here/marketplace-backup.service" "$here/marketplace-backup.timer" \
+  "$here/marketplace-watch.service" "$here/marketplace-watch.timer" /etc/systemd/system/
 install -m 755 "$here/marketplace-test" /usr/local/sbin/marketplace-test
 install -m 755 "$here/backup.sh" /opt/marketplace/backup.sh
 systemctl daemon-reload
 systemctl enable marketplace > /dev/null
-systemctl enable --now marketplace-backup.timer
+systemctl enable --now marketplace-backup.timer marketplace-watch.timer
 
 echo "== Certificate and web server"
 if [ ! -f "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" ]; then
