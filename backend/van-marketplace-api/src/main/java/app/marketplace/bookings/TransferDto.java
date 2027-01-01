@@ -50,11 +50,11 @@ final class TransferDto {
 
     @Schema(name = "BookingToMove")
     record ToMove(
-            @NotNull String reference, @Schema(description = "For the company only after the passenger details are released") String passenger, @NotNull Integer people, @NotNull String seats) {}
+            @Schema(description = "For the company only after the passenger details are released") String reference, @Schema(description = "For the company only after the passenger details are released") String passenger, @NotNull Integer people, @NotNull String seats) {}
 
     @Schema(name = "MovedBooking")
     record Moved(
-            @NotNull String reference, @Schema(description = "Only for admins") String passenger, @NotNull Integer people, @NotNull String fromSeats,
+            @Schema(description = "For the company only after the passenger details are released") String reference, @Schema(description = "Only for admins") String passenger, @NotNull Integer people, @NotNull String fromSeats,
             @Schema(description = "Where the booking is now, also after the passenger chose another trip") @NotNull String company, @NotNull Instant departsAt,
             @Schema(description = "Empty after a refusal") @NotNull String seats, @NotNull Instant movedAt, @NotNull Answer answer, @NotNull Instant answerBy,
             @Schema(description = "For the trip it is on now. Empty after a refusal") Money money) {}

@@ -56,16 +56,27 @@ class PassengerPrivacyTest extends TravelSteps {
             as(person, get(path + trip + "/passengers")).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(0)));
         }
         for (var path : List.of("/api/v1/trips/" + trip + "/transfers", "/api/v1/owner/bookings", "/api/v1/trips/" + trip + "/cash", "/api/v1/trips/" + trip)) {
-            secret(as(owner, get(path)));
+            var answer = as(owner, get(path));
+            secret(answer);
+            assertThat(answer.andReturn().getResponse().getContentAsString()).doesNotContain(references());
         }
+        assertThat(heard(driver)).doesNotContain(references());
         // On the road the seats and booking numbers are needed, and still nobody has a name.
         leavesInMinutes(20);
         as(driver, post("/api/v1/driver/trips/" + trip + "/start")).andExpect(status().isOk());
         for (var path : List.of("/api/v1/trips/", "/api/v1/driver/trips/")) {
             secret(as(path.contains("driver") ? driver : owner, get(path + trip + "/passengers")).andExpect(jsonPath("$", hasSize(3))).andExpect(jsonPath("$[0].pickup").doesNotExist()));
         }
-        assertThat(jdbc.sql("SELECT string_agg(n::text, ' ') FROM notifications n WHERE user_id IN (?, ?)").params(owner.id(), driver.id()).query(String.class).single())
-                .doesNotContain("Test Passenger", "775550142");
+        assertThat(heard(driver)).doesNotContain("Test Passenger", "775550142");
+    }
+
+    /** What the company and the driver were told. */
+    private String heard(Person driver) {
+        return jdbc.sql("SELECT string_agg(n::text, ' ') FROM notifications n WHERE user_id IN (?, ?)").params(owner.id(), driver.id()).query(String.class).single();
+    }
+
+    private String[] references() {
+        return jdbc.sql("SELECT reference FROM bookings WHERE trip_id = ?::uuid").param(trip).query(String.class).list().toArray(String[]::new);
     }
 
     @Test
@@ -87,7 +98,7 @@ class PassengerPrivacyTest extends TravelSteps {
         as(owner, get("/api/v1/trips/" + trip + "/passengers")).andExpect(jsonPath("$[0].fullName").value("Test Passenger")).andExpect(jsonPath("$[0].phone").value("+94775550142"))
                 .andExpect(jsonPath("$[0].pickup.place.nameEn").value("Colombo"));
         as(driver, get("/api/v1/driver/trips/" + trip + "/passengers")).andExpect(jsonPath("$[0].fullName").value("Test Passenger"));
-        as(owner, get("/api/v1/owner/bookings")).andExpect(jsonPath("$.bookings[0].passenger").value("Test Passenger"));
+        as(owner, get("/api/v1/owner/bookings")).andExpect(jsonPath("$.bookings[0].passenger").value("Test Passenger")).andExpect(jsonPath("$.bookings[0].reference").exists());
         // Nobody else sees them, and the other trip stays closed.
         for (var stranger : List.of(driverOf(other), priya)) {
             as(stranger, get("/api/v1/driver/trips/" + trip + "/passengers")).andExpect(status().isNotFound());

@@ -41,7 +41,7 @@
   },
   "SEATS_SOLD": {
     "title": "Seats in your car are booked",
-    "text": "Seats in your car are booked and paid: %s, %s, seats %s. Booking %s."
+    "text": "Seats in your car are booked and paid: %s, %s, seats %s."
   },
   "TRIP_CANCELLED": {
     "title": "Your trip was cancelled",
@@ -61,7 +61,7 @@
   },
   "SEATS_GIVEN_UP": {
     "title": "A passenger cancelled",
-    "text": "A passenger cancelled: %s, %s, seats %s, booking %s. These seats are on sale again."
+    "text": "A passenger cancelled: %s, %s, seats %s. These seats are on sale again."
   },
   "CASH_TRIP_CANCELLED": {
     "title": "Your trip was cancelled",
@@ -85,19 +85,19 @@
   },
   "SEATS_BOOKED": {
     "title": "New booking",
-    "text": "%s, %s: seats %s are booked. Booking %s."
+    "text": "%s, %s: seats %s are booked."
   },
   "VAN_HIRED": {
     "title": "Your van is hired",
-    "text": "%s, %s: the full van is booked. Booking %4$s."
+    "text": "%s, %s: the full van is booked."
   },
   "PASSENGERS_JOINED": {
     "title": "Passengers of another van join your trip",
-    "text": "%s, %s: seats %s. Booking %s."
+    "text": "%s, %s: seats %s."
   },
   "BOOKING_GIVEN_UP": {
     "title": "A booking was cancelled",
-    "text": "%s, %s: booking %s has ended. What was reserved is free again."
+    "text": "%s, %s: a booking has ended. What was reserved is free again."
   },
   "HIRE_REQUEST": {
     "title": "Somebody needs a van",
@@ -282,7 +282,7 @@
   },
   "CAR_MESSAGE_OWNER": {
     "title": "New message from a passenger",
-    "text": "A passenger of booking %s has written to you. Open the app to read it."
+    "text": "A passenger has written to you. Open the app to read it."
   },
   "PASSENGERS_RELEASED": {
     "title": "Passenger details are available",

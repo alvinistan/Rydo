@@ -21,7 +21,9 @@ class MovedBooking {
     /// Only for admins
     this.passenger,
     required this.people,
-    required this.reference,
+
+    /// For the company only after the passenger details are released
+    this.reference,
 
     /// Empty after a refusal
     required this.seats,
@@ -42,7 +44,9 @@ class MovedBooking {
         ? json["passenger"] as String
         : null,
     people: json["people"] as int,
-    reference: json["reference"] as String,
+    reference: json.containsKey("reference")
+        ? json["reference"] as String
+        : null,
     seats: json["seats"] as String,
     additionalProperties: {
       for (final entry in json.entries)
@@ -72,7 +76,8 @@ class MovedBooking {
 
   final int people;
 
-  final String reference;
+  /// For the company only after the passenger details are released
+  final String? reference;
 
   /// Empty after a refusal
   final String seats;
@@ -105,7 +110,7 @@ class MovedBooking {
     "movedAt": this.movedAt.toUtc().toIso8601String(),
     if (this.passenger != null) "passenger": this.passenger,
     "people": this.people,
-    "reference": this.reference,
+    if (this.reference != null) "reference": this.reference,
     "seats": this.seats,
   };
 }

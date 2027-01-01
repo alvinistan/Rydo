@@ -1132,13 +1132,14 @@
             "type" : "integer"
           },
           "reference" : {
+            "description" : "For the company only after the passenger details are released",
             "type" : "string"
           },
           "seats" : {
             "type" : "string"
           }
         },
-        "required" : [ "people", "reference", "seats" ],
+        "required" : [ "people", "seats" ],
         "type" : "object"
       },
       "BusinessRule" : {
@@ -1651,6 +1652,7 @@
         "description" : "What the passenger and the owner of one booking wrote to each other",
         "properties" : {
           "booking" : {
+            "description" : "Missing for the owner before the passenger details are released",
             "type" : "string"
           },
           "bookingId" : {
@@ -1680,7 +1682,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "booking", "bookingId", "messages", "open", "tripId" ],
+        "required" : [ "bookingId", "messages", "open", "tripId" ],
         "type" : "object"
       },
       "CarOffer" : {
@@ -3203,6 +3205,7 @@
             "type" : "integer"
           },
           "reference" : {
+            "description" : "Missing while the passenger details are not released",
             "type" : "string"
           },
           "state" : {
@@ -3218,7 +3221,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "cash", "commission", "departsAt", "earns", "fare", "from", "fullVan", "people", "reference", "state", "to", "tripId" ],
+        "required" : [ "cash", "commission", "departsAt", "earns", "fare", "from", "fullVan", "people", "state", "to", "tripId" ],
         "type" : "object"
       },
       "CompanyBookingPage" : {
@@ -5420,6 +5423,7 @@
             "type" : "integer"
           },
           "reference" : {
+            "description" : "For the company only after the passenger details are released",
             "type" : "string"
           },
           "seats" : {
@@ -5427,7 +5431,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "answer", "answerBy", "company", "departsAt", "fromSeats", "movedAt", "people", "reference", "seats" ],
+        "required" : [ "answer", "answerBy", "company", "departsAt", "fromSeats", "movedAt", "people", "seats" ],
         "type" : "object"
       },
       "NewCarPlaceRequest" : {

@@ -5198,7 +5198,8 @@ export interface components {
             passenger?: string;
             /** Format: int32 */
             people: number;
-            reference: string;
+            /** @description For the company only after the passenger details are released */
+            reference?: string;
             seats: string;
         };
         BusinessRule: {
@@ -5419,7 +5420,8 @@ export interface components {
         };
         /** @description What the passenger and the owner of one booking wrote to each other */
         CarMessages: {
-            booking: string;
+            /** @description Missing for the owner before the passenger details are released */
+            booking?: string;
             /** Format: uuid */
             bookingId: string;
             messages: components["schemas"]["CarMessage"][];
@@ -6088,7 +6090,8 @@ export interface components {
             passenger?: string;
             /** Format: int32 */
             people: number;
-            reference: string;
+            /** @description Missing while the passenger details are not released */
+            reference?: string;
             /** @enum {string} */
             state: "CONFIRMED" | "COMPLETED" | "CANCELLED" | "NO_SHOW" | "MOVED_AWAY";
             to: components["schemas"]["PlaceName"];
@@ -7003,7 +7006,8 @@ export interface components {
             passenger?: string;
             /** Format: int32 */
             people: number;
-            reference: string;
+            /** @description For the company only after the passenger details are released */
+            reference?: string;
             /** @description Empty after a refusal */
             seats: string;
         };

@@ -160,13 +160,13 @@ class Transfers {
         return new Plan(
                 trip.id(), trip.company(), trip.vehicle(), trip.from(), trip.to(), trip.departsAt(), count == null ? 0 : count.total(), sold,
                 people.stream().map(person -> new ToMove(
-                        person.reference(), shown ? person.fullName() : null, person.seats(), travellers.get(person.id()).stream().map(Person::label).collect(Collectors.joining(", ")))).toList(), problem,
+                        shown ? person.reference() : null, shown ? person.fullName() : null, person.seats(), travellers.get(person.id()).stream().map(Person::label).collect(Collectors.joining(", ")))).toList(), problem,
                 Moves.before(trip.departsAt(), hours), sum(people.stream().map(this::rest).toList()),
-                Moves.terms(rules.current("TRANSFER_REFUSAL", trip.ownerId(), trip.product())), targets, moved(trip, forAdmin));
+                Moves.terms(rules.current("TRANSFER_REFUSAL", trip.ownerId(), trip.product())), targets, moved(trip, forAdmin, shown));
     }
 
     /** Who was moved away from this trip and what they said. They no longer travel with this company, so it does not see names. */
-    private List<Moved> moved(TripSales.Summary trip, boolean forAdmin) {
+    private List<Moved> moved(TripSales.Summary trip, boolean forAdmin, boolean shown) {
         var rows = moves.from(trip.id());
         if (rows.isEmpty()) {
             return List.of();
@@ -181,7 +181,7 @@ class Transfers {
             var person = people.get(row.bookingId());
             var rest = row.providerAmount().add(row.differenceAmount());
             return new Moved(
-                    person.reference(), forAdmin ? person.fullName() : null, row.seatCount(), seatsOf(seatsHad, row.bookingId(), row.fromTripId(), true), now.company(), now.departsAt(),
+                    shown ? person.reference() : null, forAdmin ? person.fullName() : null, row.seatCount(), seatsOf(seatsHad, row.bookingId(), row.fromTripId(), true), now.company(), now.departsAt(),
                     seatsOf(seatsHad, row.bookingId(), row.nowOnTripId(), false), row.createdAt(), Moves.answer(row, until), until,
                     !forAdmin || row.bookingStatus().equals("CANCELLED") ? null : new Money(row.customerAmount(), row.customerAmount().subtract(rest), row.providerAmount(), row.differenceAmount(),
                             toPlatform(row.differenceAmount(), row.differenceRuleId() == null ? null : rules.byId(row.differenceRuleId()))));

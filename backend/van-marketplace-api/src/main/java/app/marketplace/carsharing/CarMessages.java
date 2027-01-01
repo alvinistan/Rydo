@@ -51,7 +51,7 @@ class CarMessages {
         var shown = !party.owner() || releases.shown(PassengerReleases.Service.CAR_SHARING, trip.id());
         var messages = jdbc.sql("SELECT id, sender_id = ? AS mine, text, created_at AS at FROM cs_messages WHERE booking_id = ? ORDER BY id")
                 .params(CurrentUser.id(), bookingId).query(Message.class).list();
-        return new Talk(bookingId, booking.reference(), booking.tripId(), shown ? other.fullName() : null, shown && underWay ? other.phone() : null, underWay && !booking.blocked(), messages);
+        return new Talk(bookingId, shown ? booking.reference() : null, booking.tripId(), shown ? other.fullName() : null, shown && underWay ? other.phone() : null, underWay && !booking.blocked(), messages);
     }
 
     Talk send(UUID bookingId, String text) {
@@ -68,8 +68,8 @@ class CarMessages {
         var trip = trips.find(party.tripId()).orElseThrow();
         // The owner opens the app to see who wrote and what.
         events.publishEvent(party.owner()
-                ? new CarMessageSent(party.other(), false, bookingId, booking(bookingId).reference(), CarTripSearch.shortName(drivers.find(trip.driverId()).orElseThrow().fullName()), text.strip())
-                : new CarMessageSent(party.other(), true, bookingId, booking(bookingId).reference(), null, null));
+                ? new CarMessageSent(party.other(), false, bookingId, CarTripSearch.shortName(drivers.find(trip.driverId()).orElseThrow().fullName()), text.strip())
+                : new CarMessageSent(party.other(), true, bookingId, null, null));
         return of(bookingId);
     }
 

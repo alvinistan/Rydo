@@ -27,7 +27,7 @@ class CompanyBookingsTest extends TravelSteps {
         hold(person("PASSENGER"), from, false, 5);
         list(owner).andExpect(jsonPath("$.bookings", hasSize(0)));
         var moved = reference(paid(priya, from, false, 3, 4));
-        list(owner).andExpect(jsonPath("$.bookings[0].reference").value(moved)).andExpect(jsonPath("$.bookings[0].passenger").doesNotExist());
+        list(owner).andExpect(jsonPath("$.bookings[0].reference").doesNotExist()).andExpect(jsonPath("$.bookings[0].passenger").doesNotExist());
         release("VAN", from).andExpect(status().isOk());
         list(owner).andExpect(jsonPath("$.bookings", hasSize(1))).andExpect(jsonPath("$.bookings[0].reference").value(moved))
                 .andExpect(jsonPath("$.bookings[0].passenger").value("Test Passenger")).andExpect(jsonPath("$.bookings[0].people").value(2)).andExpect(jsonPath("$.bookings[0].fullVan").value(false))
@@ -51,6 +51,7 @@ class CompanyBookingsTest extends TravelSteps {
         var first = paid(priya, trip, false, 1);
         var second = reference(paid(person("PASSENGER"), trip, false, 2));
         as(priya, post("/api/v1/bookings/" + first + "/cancel").content("{\"refund\": 4800}")).andExpect(status().isOk());
+        release("VAN", trip).andExpect(status().isOk());
         list(owner).andExpect(jsonPath("$.bookings[*].state").value(org.hamcrest.Matchers.contains("CONFIRMED", "CANCELLED")))
                 .andExpect(jsonPath("$.bookings[1].fare").value(4800.0)).andExpect(jsonPath("$.bookings[1].commission").value(0.0))
                 .andExpect(jsonPath("$.bookings[1].earns").value(0.0));

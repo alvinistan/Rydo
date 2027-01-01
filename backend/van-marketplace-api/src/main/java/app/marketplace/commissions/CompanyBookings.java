@@ -60,12 +60,12 @@ class CompanyBookings {
                 FROM mine c JOIN bookings b ON b.id = c.booking_id CROSS JOIN LATERAL (%s) t ORDER BY c.first_line DESC
                 """.formatted(Earnings.TRIP_OF_COMPANY))
                 .param("owner", owners.current().id()).param("before", before == null ? Long.MAX_VALUE : before).param("limit", PAGE + 1).query(Row.class).list();
-        // Who was moved away or has cancelled is no passenger of this company any more.
-        var shown = releases.shown(PassengerReleases.Service.VAN, rows.stream().filter(Row::travels).map(Row::tripId).collect(Collectors.toSet()));
+        var shown = releases.shown(PassengerReleases.Service.VAN, rows.stream().map(Row::tripId).collect(Collectors.toSet()));
         var page = rows.subList(0, Math.min(PAGE, rows.size()));
         var where = places.byId(page.stream().flatMap(row -> Stream.of(row.originId(), row.destinationId())).collect(Collectors.toSet()));
         return new CompanyBookingPage(page.stream().map(row -> new CompanyBooking(
-                row.reference(), row.travels() && shown.contains(row.tripId()) ? row.passenger() : null, row.people(), row.fullVan(), row.tripId(), row.departsAt(),
+                // Who was moved away or has cancelled is no passenger of this company any more.
+                shown.contains(row.tripId()) ? row.reference() : null, row.travels() && shown.contains(row.tripId()) ? row.passenger() : null, row.people(), row.fullVan(), row.tripId(), row.departsAt(),
                 where.get(row.originId()).name(), where.get(row.destinationId()).name(), row.fare(), row.commission(), row.earns(), row.cash(),
                 CompanyBookingState.valueOf(row.state()))).toList(), rows.size() > PAGE ? page.getLast().firstLine() : null);
     }

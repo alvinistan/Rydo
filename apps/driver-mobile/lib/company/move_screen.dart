@@ -123,7 +123,7 @@ class _MoveScreenState extends ConsumerState<MoveScreen> with Saving {
             title: texts.moveWho,
             children: [
               for (final (index, booking) in plan.bookings.indexed)
-                Line([?booking.passenger, booking.reference].join(', '), '${booking.seats} → ${target.newSeats.elementAtOrNull(index) ?? ''}'),
+                Line(_who(texts, booking.passenger, booking.reference), '${booking.seats} → ${target.newSeats.elementAtOrNull(index) ?? ''}'),
             ],
           ),
           Panel(
@@ -154,6 +154,10 @@ class _MoveScreenState extends ConsumerState<MoveScreen> with Saving {
   }
 }
 
+/// Neither is known before the passenger details are released.
+String _who(Texts texts, String? passenger, String? reference) =>
+    passenger == null && reference == null ? texts.privHidden : [?passenger, ?reference].join(', ');
+
 class _Answers extends StatelessWidget {
   const _Answers(this.plan);
 
@@ -170,7 +174,7 @@ class _Answers extends StatelessWidget {
         Text([texts.moveDone, if (open > 0) texts.moveOpen('$open')].join(' '), style: const TextStyle(color: AppColors.greenText, fontWeight: FontWeight.w600)),
         for (final booking in plan.moved) ...[
           const Divider(height: 1),
-          Text([?booking.passenger, booking.reference].join(', '), style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text(_who(texts, booking.passenger, booking.reference), style: const TextStyle(fontWeight: FontWeight.w600)),
           if (booking.seats.isNotEmpty) Text(texts.moveCompanySeat(booking.company, booking.seats), style: _muted),
           Align(
             alignment: AlignmentDirectional.centerStart,

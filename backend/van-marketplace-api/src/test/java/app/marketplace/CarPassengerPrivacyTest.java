@@ -24,7 +24,8 @@ class CarPassengerPrivacyTest extends CarBookingSteps {
         departs("30 minutes");
         as(owner, post(MINE + "/" + trip + "/bookings/" + id + "/board")).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(2))).andExpect(jsonPath("$[0].fullName").doesNotExist())
                 .andExpect(jsonPath("$[0].phone").doesNotExist()).andExpect(jsonPath("$[0].pickup").doesNotExist()).andExpect(jsonPath("$[0].presence").value("ON_BOARD"));
-        assertThat(jdbc.sql("SELECT string_agg(n::text, ' ') FROM notifications n WHERE user_id = ?").param(owner.id()).query(String.class).single()).doesNotContain("Passenger 1", "77123450");
+        assertThat(jdbc.sql("SELECT string_agg(n::text, ' ') FROM notifications n WHERE user_id = ?").param(owner.id()).query(String.class).single())
+                .doesNotContain("Passenger 1", "77123450", jdbc.sql("SELECT min(reference) FROM cs_bookings WHERE trip_id = ?::uuid").param(trip).query(String.class).single());
 
         run();
         numbers().andExpect(jsonPath("$.status").value("AUTOMATICALLY_RELEASED")).andExpect(jsonPath("$.shown").value(true));

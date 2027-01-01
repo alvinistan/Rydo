@@ -157,7 +157,7 @@ Q1 to Q5 are the rule of the project owner of 1 January 2027 for all three servi
 
 | Rule | |
 |---|---|
-| Q1 | Before the release, the company and the driver see only how many people travel, how many of them are women and men, the seats and the state of the bookings. The server leaves out everything else, so it is in no answer, list or notification |
+| Q1 | Before the release, the company and the driver see only how many people travel, how many of them are women and men, the seats and the state of the bookings. Booking numbers are hidden too. The server leaves out everything else, so it is in no answer, list or notification |
 | Q2 | An admin releases one trip by hand, or it happens by itself some hours before the departure. The start value is 4 hours. An admin can change it from 1 to 168 hours, or switch it off |
 | Q3 | After the release, the company and the driver of the trip see names, phone numbers, places, seats and booking numbers. Nobody else does |
 | Q4 | A trip is released once. Who did it, how and when is kept and cannot be changed |
@@ -167,7 +167,7 @@ Q1 to Q5 are the rule of the project owner of 1 January 2027 for all three servi
 | Q8 | A trip that starts without a release shows the driver only seats and booking numbers, so that tickets can be checked |
 | Q9 | A trip that ended without a release stays closed |
 | Q10 | A release cannot be taken back |
-| Q11 | Notifications to companies, drivers and car owners name no passenger, also after the release |
+| Q11 | Notifications to companies, drivers and car owners name no passenger, also after the release. News of a booking or of a message has no booking number |
 
 ## Live tracking
 

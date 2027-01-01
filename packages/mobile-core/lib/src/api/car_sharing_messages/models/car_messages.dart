@@ -5,7 +5,8 @@ import 'car_message.dart';
 /// What the passenger and the owner of one booking wrote to each other
 class CarMessages {
   const CarMessages({
-    required this.booking,
+    /// Missing for the owner before the passenger details are released
+    this.booking,
     required this.bookingId,
     required this.messages,
 
@@ -22,7 +23,7 @@ class CarMessages {
   });
 
   factory CarMessages.fromJson(Map<String, Object?> json) => CarMessages(
-    booking: json["booking"] as String,
+    booking: json.containsKey("booking") ? json["booking"] as String : null,
     bookingId: json["bookingId"] as String,
     messages: (json["messages"] as List<Object?>)
         .map((item) => CarMessage.fromJson(item as Map<String, Object?>))
@@ -37,7 +38,8 @@ class CarMessages {
     },
   );
 
-  final String booking;
+  /// Missing for the owner before the passenger details are released
+  final String? booking;
 
   final String bookingId;
 
@@ -69,7 +71,7 @@ class CarMessages {
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
-    "booking": this.booking,
+    if (this.booking != null) "booking": this.booking,
     "bookingId": this.bookingId,
     "messages": this.messages.map((item) => item.toJson()).toList(),
     if (this.name != null) "name": this.name,
