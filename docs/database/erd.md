@@ -381,6 +381,7 @@ erDiagram
   drivers ||--o{ trip_assignments : "driver_id, owner_id"
   trips ||--o{ trip_assignments : "trip_id, occupied"
   trips ||--o{ trip_mode_overrides : "trip_id"
+  trips ||--o{ trip_seat_changes : "trip_id"
   locations ||--o{ trip_stops : "location_id"
   trips ||--o{ trip_stops : "trip_id"
   locations ||--o{ trips : "destination_id"
@@ -479,6 +480,15 @@ erDiagram
     xid8 transaction_id
     timestamptz created_at
   }
+  trip_seat_changes {
+    bigint id PK
+    uuid trip_id FK
+    text_array closed_before
+    text_array closed_after
+    boolean on_sale
+    uuid changed_by FK
+    timestamptz created_at
+  }
   trip_stops {
     uuid id PK
     uuid trip_id FK
@@ -508,6 +518,8 @@ erDiagram
     text locked_mode
     smallint passenger_seats
     uuid layout_id FK
+    text_array closed_seats
+    boolean own_seats
     numeric seat_price
     numeric whole_vehicle_price
     text luggage_note

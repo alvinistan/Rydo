@@ -6,6 +6,8 @@ import app.marketplace.trips.TripDto.Offer;
 import app.marketplace.trips.TripDto.OfferDetail;
 import app.marketplace.trips.TripDto.Product;
 import app.marketplace.trips.TripDto.Replacement;
+import app.marketplace.trips.TripDto.SeatsInput;
+import app.marketplace.trips.TripDto.SeatsView;
 import app.marketplace.trips.TripDto.TripInput;
 import app.marketplace.trips.TripDto.VanChoice;
 import app.marketplace.trips.TripDto.View;
@@ -88,6 +90,18 @@ class TripController {
     @Operation(operationId = "updateTrip", summary = "Change a draft")
     View update(@PathVariable UUID id, @Valid @RequestBody TripInput input) {
         return trips.update(id, input);
+    }
+
+    @GetMapping("/{id}/seats")
+    @Operation(operationId = "getTripSeats", summary = "The seats of an own trip: for sale, not for sale, booked")
+    SeatsView seats(@PathVariable UUID id) {
+        return trips.seats(id);
+    }
+
+    @PutMapping("/{id}/seats")
+    @Operation(operationId = "changeTripSeats", summary = "Choose the seats for sale on this trip only. Seats with a passenger cannot be taken off sale")
+    SeatsView changeSeats(@PathVariable UUID id, @Valid @RequestBody SeatsInput input) {
+        return trips.changeSeats(id, input.closedSeats());
     }
 
     @PostMapping("/{id}/publish")

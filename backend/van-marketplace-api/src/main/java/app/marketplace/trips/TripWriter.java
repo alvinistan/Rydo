@@ -16,6 +16,7 @@ import app.marketplace.routes.Routes;
 import app.marketplace.trips.TripDto.DriverChoice;
 import app.marketplace.trips.TripDto.DriverProblem;
 import app.marketplace.trips.TripDto.Mode;
+import app.marketplace.trips.TripDto.PlanSeat;
 import app.marketplace.trips.TripDto.Product;
 import app.marketplace.trips.TripDto.Status;
 import app.marketplace.trips.TripDto.StopInput;
@@ -135,12 +136,17 @@ class TripWriter {
             var usual = vehicles.usualDrivers(van.id(), departsAt);
             var problem = !van.onSale() ? VanProblem.NOT_APPROVED
                     : !vehicles.papersValidOn(van.id(), lastDay) ? VanProblem.PAPERS_END
+                    : van.wholeOnly() && product == Product.SCHEDULED ? VanProblem.NO_SEATS
                     : busy.contains(van.id()) ? VanProblem.BUSY : null;
             var choices = people.stream()
                     .map(d -> new DriverChoice(d.id(), d.fullName(), usual.get(d.id()), problem(d, lastDay, away, busy)))
                     .sorted(Comparator.comparing((DriverChoice d) -> "PRIMARY".equals(d.role()) ? 0 : "BACKUP".equals(d.role()) ? 1 : 2)
                             .thenComparing(DriverChoice::fullName)).toList();
-            return new VanChoice(van.id(), van.registrationNumber(), van.title(), vehicles.seats(van.layoutId()).size(), percent, problem, choices);
+            var plan = vehicles.seats(van.layoutId());
+            return new VanChoice(
+                    van.id(), van.registrationNumber(), van.title(), plan.size() - closed(plan).size(),
+                    plan.stream().map(seat -> new PlanSeat(seat.label(), seat.row(), seat.column(), seat.ladies(), seat.closed())).toList(),
+                    van.wholeOnly(), percent, problem, choices);
         }).toList();
     }
 
@@ -159,16 +165,19 @@ class TripWriter {
         var id = jdbc.sql("""
                 INSERT INTO trips (reference, owner_id, product_type, scheduled_service_id, service_date, created_by, vehicle_id, route_id, origin_id,
                   destination_id, departs_at, arrives_at, turnaround, occupied, declared_mode, passenger_seats, layout_id, seat_price,
-                  whole_vehicle_price, accepts_transfers, description)
+                  whole_vehicle_price, accepts_transfers, description, closed_seats, own_seats)
                 VALUES (:reference, :owner, :product, :service, :date, :user, :vehicle, :route, :origin,
                   :destination, :departs, :arrives, :turnaround::interval, tstzrange(:departs, :until), :mode, :seats, :layout, :seatPrice,
-                  :wholePrice, :transfers, :description)
+                  :wholePrice, :transfers, :description, :closed::text[], :ownSeats)
                 RETURNING id
                 """).params(values(owner, van, in)).param("reference", reference()).param("product", product.name())
                 .param("service", day == null ? null : day.serviceId(), Types.OTHER).param("date", day == null ? null : day.date(), Types.DATE)
                 .param("user", actor.userId()).query(UUID.class).single();
         saveStops(owner, id, in);
         record(id, null, Status.DRAFT, "CREATE", null, actor);
+        if (in.closedSeats() != null) {
+            remember(id, null, ordered(vehicles.seats(van.layoutId()), in.closedSeats()), false, actor);
+        }
         return id;
     }
 
@@ -180,12 +189,69 @@ class TripWriter {
         jdbc.sql("""
                 UPDATE trips SET vehicle_id = :vehicle, route_id = :route, origin_id = :origin, destination_id = :destination, departs_at = :departs,
                   arrives_at = :arrives, occupied = tstzrange(:departs, :until), declared_mode = :mode, passenger_seats = :seats, layout_id = :layout,
-                  seat_price = :seatPrice, whole_vehicle_price = :wholePrice, accepts_transfers = :transfers, description = :description, updated_at = now()
+                  seat_price = :seatPrice, whole_vehicle_price = :wholePrice, accepts_transfers = :transfers, description = :description,
+                  closed_seats = :closed::text[], own_seats = :ownSeats, updated_at = now()
                 WHERE id = :id AND owner_id = :owner
                 """).params(values(trip.ownerId(), van, in)).param("id", trip.id()).update();
         jdbc.sql("DELETE FROM trip_stops WHERE trip_id = ?").param(trip.id()).update();
         saveStops(trip.ownerId(), trip.id(), in);
         log(trip.id(), "UPDATE", null, actor);
+        var closed = trips.find(trip.id()).orElseThrow().closedSeats();
+        if (in.closedSeats() != null && !closed.equals(trip.closedSeats())) {
+            remember(trip.id(), trip.closedSeats(), closed, false, actor);
+        }
+    }
+
+    /** Whether the seats that the company chose for this trip still fit the van. */
+    boolean keepsOwnSeats(Trip trip, UUID vehicleId) {
+        return trip.ownSeats() && trip.vehicleId().equals(vehicleId) && vehicles.byId(List.of(vehicleId)).get(vehicleId).layoutId().equals(trip.layoutId());
+    }
+
+    /** Opens and closes seats for this trip only. Once it is on sale, seats with a passenger stay as they are. */
+    void changeSeats(Trip trip, Set<String> closed, Actor actor) {
+        var draft = trip.status() == Status.DRAFT;
+        if (!trip.canChangeSeats()) {
+            throw conflict("SEATS_FIXED", "The seats of this trip cannot be changed any more.");
+        }
+        var layout = draft ? vehicles.byId(List.of(trip.vehicleId())).get(trip.vehicleId()).layoutId() : trip.layoutId();
+        var plan = vehicles.seats(layout);
+        var labels = ordered(plan, closed);
+        if (!draft) {
+            seats.block(trip.id(), closed);
+        }
+        jdbc.sql("UPDATE trips SET closed_seats = :closed::text[], own_seats = true, layout_id = :layout, passenger_seats = :seats, updated_at = now() WHERE id = :id")
+                .param("closed", array(labels)).param("layout", layout).param("seats", plan.size()).param("id", trip.id()).update();
+        if (!labels.equals(trip.closedSeats())) {
+            remember(trip.id(), trip.closedSeats(), labels, !draft, actor);
+        }
+    }
+
+    private void remember(UUID id, List<String> before, List<String> after, boolean onSale, Actor actor) {
+        jdbc.sql("INSERT INTO trip_seat_changes (trip_id, closed_before, closed_after, on_sale, changed_by) VALUES (?, ?::text[], ?::text[], ?, ?)")
+                .params(id, before == null ? null : array(before), array(after), onSale, actor.userId()).update();
+        audit.record(new AuditRecorder.Entry(
+                actor.recorded(), actor.system() ? "SYSTEM" : "OWNER", "CHANGE_SEATS", "TRIP", id,
+                before == null ? null : Map.of("notForSale", String.join(", ", before)), Map.of("notForSale", String.join(", ", after))));
+    }
+
+    /** Checked against the van, in the order of its seats. */
+    private static List<String> ordered(List<TripVehicles.Seat> plan, Set<String> closed) {
+        var labels = plan.stream().map(TripVehicles.Seat::label).filter(closed::contains).toList();
+        if (labels.size() != closed.size()) {
+            throw invalid("SEATS_WRONG", "The van has no such seat. Choose its seats again.");
+        }
+        if (labels.size() == plan.size()) {
+            throw invalid("NO_SEATS_OPEN", "At least one seat must be for sale.");
+        }
+        return labels;
+    }
+
+    private static List<String> closed(List<TripVehicles.Seat> plan) {
+        return plan.stream().filter(TripVehicles.Seat::closed).map(TripVehicles.Seat::label).toList();
+    }
+
+    private static String array(List<String> labels) {
+        return "{" + String.join(",", labels) + "}";
     }
 
     /** Puts a draft on sale. From now on the van and the driver are taken for that time. */
@@ -198,14 +264,22 @@ class TripWriter {
         }
         // The seats may have changed since the draft was written.
         var plan = vehicles.seats(van.layoutId());
-        jdbc.sql("UPDATE trips SET passenger_seats = ?, layout_id = ? WHERE id = ?").params(plan.size(), van.layoutId(), trip.id()).update();
+        if (trip.ownSeats() && !van.layoutId().equals(trip.layoutId())) {
+            throw conflict("SEATS_CHANGED", "The seats of the van have changed. Choose the seats of this trip again.");
+        }
+        if (van.wholeOnly() && trip.mode() != Mode.PRIVATE_ONLY) {
+            throw noSeats();
+        }
+        var closed = trip.ownSeats() ? trip.closedSeats() : closed(plan);
+        jdbc.sql("UPDATE trips SET passenger_seats = ?, layout_id = ?, closed_seats = ?::text[] WHERE id = ?")
+                .params(plan.size(), van.layoutId(), array(closed), trip.id()).update();
         assign(trip, driverId, "ASSIGN", null, null, actor);
         try {
             jdbc.sql("UPDATE trips SET status = 'PUBLISHED', updated_at = now() WHERE id = ?").param(trip.id()).update();
         } catch (DataIntegrityViolationException e) {
             throw conflict("VEHICLE_BUSY", "This vehicle has another trip at that time.");
         }
-        seats.create(trip.id(), plan.stream().map(seat -> new Seats.NewSeat(seat.label(), seat.ladies(), seat.closed())).toList());
+        seats.create(trip.id(), plan.stream().map(seat -> new Seats.NewSeat(seat.label(), seat.ladies(), closed.contains(seat.label()))).toList());
         record(trip.id(), Status.DRAFT, Status.PUBLISHED, "PUBLISH", null, actor);
     }
 
@@ -297,6 +371,9 @@ class TripWriter {
         if (van == null || !van.ownerId().equals(owner)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "VEHICLE_NOT_FOUND", "There is no such vehicle.");
         }
+        if (van.wholeOnly() && in.mode() != Mode.PRIVATE_ONLY) {
+            throw noSeats();
+        }
         checkStops(in);
         return van;
     }
@@ -339,7 +416,10 @@ class TripWriter {
         values.put("until", time(in.arrivesAt().plus(TURNAROUND)));
         values.put("turnaround", TURNAROUND.toString());
         values.put("mode", in.mode().name());
-        values.put("seats", vehicles.seats(van.layoutId()).size());
+        var plan = vehicles.seats(van.layoutId());
+        values.put("seats", plan.size());
+        values.put("closed", array(in.closedSeats() == null ? closed(plan) : ordered(plan, in.closedSeats())));
+        values.put("ownSeats", in.closedSeats() != null);
         values.put("layout", van.layoutId());
         // A price that is not offered is not kept, so that nobody sells by it later.
         values.put("seatPrice", in.mode() == Mode.PRIVATE_ONLY ? null : in.seatPrice());
@@ -378,6 +458,10 @@ class TripWriter {
     /** Short enough to read out on the phone, without letters that look alike. */
     private String reference() {
         return "TR-" + random.ints(7, 0, LETTERS.length()).mapToObj(i -> String.valueOf(LETTERS.charAt(i))).collect(Collectors.joining());
+    }
+
+    private static ApiException noSeats() {
+        return conflict("NO_SEATS", "This van has no seats to sell one by one. Sell it as a whole.");
     }
 
     private static ApiException conflict(String code, String message) {

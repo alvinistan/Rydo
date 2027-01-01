@@ -218,6 +218,29 @@ These rules are the choice of Claude. Kani has not confirmed them.
 | R4 | A company without a rating is shown as "new owner" |
 | R5 | An admin can hide a rating with a reason, and show it again. Its text never changes. A hidden one does not count. Both are in the audit log |
 
+## Seat layouts and seats for sale
+
+Requirements from the project owner, 1 January 2027. The front seat beside the driver can be booked in every layout. The driver's seat is never a passenger seat.
+
+| Layout | Passenger seats | On sale |
+|---|---|---|
+| Standard van | 10 | 10: the front seat and three rows of three |
+| Bus-style van | 10 | 7: the last row of three is unavailable |
+| No seats | 1 | Only the front seat is drawn. The van is sold as a full van only |
+| Own layout | As on the registration | The company places each seat and says which are available |
+
+| No. | Rule |
+|---|---|
+| S1 | A van has one current layout. A change makes a new version, and trips on sale keep the layout they were sold with |
+| S2 | For each trip the company can make seats unavailable or available, before and after publishing. The layout of the van stays the same |
+| S3 | A booked seat, or one that somebody is paying for, cannot be made unavailable. At least one seat stays available |
+| S4 | An unavailable seat cannot be held or booked. The server refuses it, and so does the database itself |
+| S5 | The number of seats that passengers see is the number of available seats. Empty and unavailable seats cost no commission: it is counted only on paid, confirmed bookings |
+| S6 | Every change of the seats of a trip is kept with its time and person. An admin sees the layouts of a van, the seats of a trip and all changes, but cannot change the seats, so no booking loses its seat |
+| S7 | Trips of a daily service follow the layout of the van until the company chooses other seats for one of them |
+
+A van with another number of seats gets the same pattern: rows of three, and the seats that do not fill a row sit beside the driver. This pattern, the "No seats" reading of the drawing, and S6 for admins are choices of the developer.
+
 ## 4. Where it is built
 
 | Part | Phase |

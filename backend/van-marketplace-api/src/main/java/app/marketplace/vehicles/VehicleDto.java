@@ -44,7 +44,17 @@ public final class VehicleDto {
             @NotNull Boolean airConditioned, @Size(max = 30) String fuelType, @Size(max = 30) String transmission, @Size(max = 30) String colour,
             @Min(0) @Max(100) Integer luggagePieces, @Size(max = 200) String luggageNote,
             @Schema(description = "Feature id and value. The value is true for features without a number or text") @NotNull @Size(max = 60)
-            Map<UUID, @NotBlank String> features) {}
+            Map<UUID, @NotBlank String> features,
+            @Schema(description = "Where the seats are to begin with. Without it a new vehicle gets STANDARD, and a saved one keeps its layout")
+            SeatPlan.Template seatTemplate) {}
+
+    @Schema(name = "SeatTemplateView")
+    record TemplateView(@NotNull SeatPlan.Template template, @NotNull List<Seat> seats) {}
+
+    @Schema(name = "SeatLayoutVersion", description = "A layout that the vehicle has or had")
+    public record LayoutVersion(
+            @NotNull Integer version, @NotNull Instant at, @Schema(description = "Missing when nobody is known") String by, @NotNull SeatPlan.Template template,
+            @NotNull List<Seat> seats) {}
 
     @Schema(name = "VehicleSeat")
     public record Seat(@NotNull String label, @NotNull Integer row, @NotNull Integer column, @NotNull String kind) {}
@@ -76,6 +86,7 @@ public final class VehicleDto {
             @Schema(allowableValues = {"ACTIVE", "UNAVAILABLE", "SUSPENDED", "RETIRED"}) @NotNull String operatingStatus,
             @Schema(description = "New papers of an approved vehicle wait for a check") @NotNull Boolean renewal,
             @Schema(description = "What the last check said") String message, Instant submittedAt, @NotNull List<Seat> seats,
+            @Schema(description = "What the layout looks like") @NotNull SeatPlan.Template seatTemplate,
             @NotNull List<DocumentView> documents, @Schema(description = "Papers that are still needed") @NotNull Set<String> missingDocuments,
             @NotNull Set<PhotoView> photos, @Schema(description = "Main and backup drivers, also earlier ones") @NotNull List<DriverView> drivers,
             @Schema(description = "Approved, in use and with valid insurance and revenue licence today") @NotNull Boolean canTravel) {}

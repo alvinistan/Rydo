@@ -31,6 +31,9 @@ class _SellScreenState extends ConsumerState<SellScreen> with Saving {
   String? _driverId;
   bool _checked = false;
 
+  /// Numbers of the seats that are not for sale on this trip. Null: as in the van.
+  Set<String>? _closed;
+
   /// A trip that was saved but could not go on sale is changed the next time, not written twice.
   String? _savedId;
 
@@ -92,6 +95,8 @@ class _SellScreenState extends ConsumerState<SellScreen> with Saving {
     setState(() => _checked = true);
     final (from, to) = (_from, _to);
     if (from == null || to == null || _samePlace || times == null || !_pricesFine || van == null || van.problem != null || driver == null) return;
+    final plan = _plan(van);
+    if (plan.every((seat) => seat.state == TripSeatState.blocked)) return;
     final trips = ref.read(apiProvider).trips;
     final container = ProviderScope.containerOf(context, listen: false);
     final messenger = ScaffoldMessenger.of(context);
@@ -107,6 +112,7 @@ class _SellScreenState extends ConsumerState<SellScreen> with Saving {
       seatPrice: _seatPrice,
       wholeVehiclePrice: _vanPrice,
       acceptsTransfers: _transfers,
+      closedSeats: _closed == null ? null : [for (final seat in plan) if (seat.state == TripSeatState.blocked) seat.label],
     );
     final sold = await run(() async {
       final trip = await (_savedId == null ? trips.createTrip(body: body) : trips.updateTrip(id: _savedId!, body: body));
@@ -211,6 +217,7 @@ class _SellScreenState extends ConsumerState<SellScreen> with Saving {
               onChanged: (id) => setState(() => _driverId = id),
               error: _checked && driver == null ? texts.errorTripDriver : null,
             ),
+          ..._seats(texts, van),
           _money(texts, format, van.commissionPercent),
         ],
       ],
@@ -222,6 +229,7 @@ class _SellScreenState extends ConsumerState<SellScreen> with Saving {
     onChanged: (id) => setState(() {
       _vehicleId = id;
       _driverId = null;
+      _closed = null;
     }),
     child: Card(
       clipBehavior: Clip.antiAlias,
@@ -237,12 +245,44 @@ class _SellScreenState extends ConsumerState<SellScreen> with Saving {
                 TripVanChoiceProblem.notApproved => Text(texts.tripVanNotApproved),
                 TripVanChoiceProblem.papersEnd => Text(texts.tripVanPapers),
                 TripVanChoiceProblem.busy => Text(texts.tripBusy),
+                TripVanChoiceProblem.noSeats => Text(texts.errorNoSeats),
               },
             ),
         ],
       ),
     ),
   );
+
+  /// The van as this trip sells it.
+  List<TripSeat> _plan(TripVanChoice van) => [
+    for (final (index, seat) in van.layout.indexed)
+      TripSeat(
+        seatNo: index + 1,
+        label: seat.label,
+        row: seat.row,
+        column: seat.column,
+        ladies: seat.ladies,
+        state: (_closed?.contains(seat.label) ?? seat.closed) ? TripSeatState.blocked : TripSeatState.available,
+      ),
+  ];
+
+  List<Widget> _seats(Texts texts, TripVanChoice van) {
+    final plan = _plan(van);
+    final closed = {for (final seat in plan) if (seat.state == TripSeatState.blocked) seat.label};
+    return [
+      Heading(texts.openSeatsTitle),
+      if (van.wholeOnly && _mode != TripInputMode.privateOnly) _problem(texts.errorNoSeats),
+      Text(texts.openSeatsHelp, style: const TextStyle(color: AppColors.muted)),
+      SeatPlan(
+        seats: plan,
+        canPick: (_) => true,
+        onPick: (seat) => setState(() => _closed = closed.contains(seat.label) ? closed.difference({seat.label}) : {...closed, seat.label}),
+      ),
+      Semantics(liveRegion: true, child: Text(seatSum(texts, plan), textAlign: TextAlign.center)),
+      if (closed.length == plan.length) _problem(texts.errorNoSeatsOpen),
+      if (_closed != null) OutlinedButton(onPressed: () => setState(() => _closed = null), child: Text(texts.openSeatsAsVan)),
+    ];
+  }
 
   Widget _money(Texts texts, Format format, num percent) {
     final (seat, van) = (_seatPrice, _vanPrice);

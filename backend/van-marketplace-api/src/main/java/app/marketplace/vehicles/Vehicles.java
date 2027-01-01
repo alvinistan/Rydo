@@ -12,18 +12,21 @@ import app.marketplace.common.security.CurrentUser;
 import app.marketplace.drivers.Drivers;
 import app.marketplace.owners.Owners;
 import app.marketplace.vehiclecatalog.Catalogue;
+import app.marketplace.vehicles.SeatPlan.Place;
+import app.marketplace.vehicles.SeatPlan.Template;
 import app.marketplace.vehicles.VehicleDto.DocumentType;
 import app.marketplace.vehicles.VehicleDto.DriverView;
 import app.marketplace.vehicles.VehicleDto.Input;
+import app.marketplace.vehicles.VehicleDto.LayoutVersion;
 import app.marketplace.vehicles.VehicleDto.OperatingStatus;
 import app.marketplace.vehicles.VehicleDto.PhotoView;
 import app.marketplace.vehicles.VehicleDto.Seat;
+import app.marketplace.vehicles.VehicleDto.TemplateView;
 import app.marketplace.vehicles.VehicleDto.View;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -34,6 +37,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -114,7 +119,7 @@ public class Vehicles {
             throw numberInUse();
         }
         saveFeatures(id, input.features());
-        saveLayout(id, SeatPlan.usual(input.passengerSeats()));
+        saveLayout(id, SeatPlan.of(input.seatTemplate() == null ? Template.STANDARD : input.seatTemplate(), input.passengerSeats()));
         log(id, "CREATE");
         return view(id);
     }
@@ -142,8 +147,11 @@ public class Vehicles {
             throw numberInUse();
         }
         saveFeatures(id, input.features());
-        if (vehicle.declaredPassengerSeats() != input.passengerSeats()) {
-            saveLayout(id, SeatPlan.usual(input.passengerSeats()));
+        var places = places(id);
+        var template = SeatPlan.template(places, vehicle.seatLimit());
+        var wanted = input.seatTemplate() == null ? template : input.seatTemplate();
+        if (vehicle.declaredPassengerSeats() != input.passengerSeats() || wanted != template && wanted != Template.CUSTOM) {
+            change(id, places, SeatPlan.of(wanted, status == Status.VERIFIED ? vehicle.seatLimit() : input.passengerSeats()));
         }
         log(id, "UPDATE");
         return view(id);
@@ -192,7 +200,7 @@ public class Vehicles {
         log(id, "RETIRE");
     }
 
-    View changeLayout(UUID id, List<SeatPlan.Place> seats) {
+    View changeLayout(UUID id, List<Place> seats) {
         var vehicle = ownForChange(id);
         var places = new HashSet<List<Integer>>();
         var driver = List.of(1, SeatPlan.COLUMNS);
@@ -205,28 +213,72 @@ public class Vehicles {
         if (seats.size() > vehicle.seatLimit()) {
             throw invalid("TOO_MANY_SEATS", "This vehicle may have " + vehicle.seatLimit() + " passenger seats at most.");
         }
-        saveLayout(id, seats);
-        log(id, "CHANGE_LAYOUT");
+        if (seats.stream().allMatch(seat -> seat.kind() == SeatPlan.Kind.CLOSED)) {
+            throw invalid("NO_SEATS_OPEN", "At least one seat must be for sale.");
+        }
+        change(id, places(id), seats);
         return view(id);
     }
 
+    /** What an owner can start from with this many passenger seats. */
+    static List<TemplateView> templates(int seats) {
+        return Stream.of(Template.STANDARD, Template.BUS, Template.NO_SEATS)
+                .map(one -> new TemplateView(one, numbered(SeatPlan.of(one, seats))))
+                .filter(one -> one.template() == Template.STANDARD || one.seats().stream().anyMatch(seat -> seat.kind().equals("NORMAL")) && seats > 1)
+                .toList();
+    }
+
+    private void change(UUID id, List<Place> before, List<Place> after) {
+        saveLayout(id, after);
+        log(id, "CHANGE_LAYOUT", seatsOf(before), seatsOf(after));
+    }
+
+    private static Map<String, ?> seatsOf(List<Place> places) {
+        var closed = numbered(places).stream().filter(seat -> seat.kind().equals("CLOSED")).map(Seat::label).collect(Collectors.joining(", "));
+        return Map.of("seats", places.size(), "notForSale", closed);
+    }
+
+    /** Seats have their numbers from the front to the back and from left to right. */
+    private static List<Seat> numbered(List<Place> places) {
+        var sorted = places.stream().sorted(Comparator.comparing(Place::row).thenComparing(Place::column)).toList();
+        return IntStream.range(0, sorted.size()).mapToObj(i -> new Seat(
+                String.valueOf(i + 1), sorted.get(i).row(), sorted.get(i).column(), sorted.get(i).kind().name())).toList();
+    }
+
+    private List<Place> places(UUID id) {
+        return places(seats(id));
+    }
+
+    private static List<Place> places(List<Seat> seats) {
+        return seats.stream().map(seat -> new Place(seat.row(), seat.column(), SeatPlan.Kind.valueOf(seat.kind()))).toList();
+    }
+
+    /** The newest versions of the layout, for the admin. */
+    List<LayoutVersion> layouts(UUID id) {
+        record Row(UUID id, int version, OffsetDateTime createdAt, String name) {}
+        int limit = core(id).orElseThrow(Vehicles::notFound).seatLimit();
+        return jdbc.sql("""
+                SELECT l.id, l.version, l.created_at, coalesce(u.full_name, u.email) AS name FROM vehicle_seat_layouts l LEFT JOIN users u ON u.id = l.created_by
+                WHERE l.vehicle_id = ? ORDER BY l.version DESC LIMIT 20
+                """).param(id).query(Row.class).list().stream().map(row -> {
+                    var seats = seatsIn(row.id);
+                    return new LayoutVersion(row.version, row.createdAt.toInstant(), row.name, SeatPlan.template(places(seats), limit), seats);
+                }).toList();
+    }
+
     /** Always a new version, so that a trip keeps the seats it was sold with. */
-    void saveLayout(UUID id, List<SeatPlan.Place> seats) {
+    void saveLayout(UUID id, List<Place> seats) {
         jdbc.sql("SELECT 1 FROM vehicles WHERE id = ? FOR UPDATE").param(id).query(Integer.class).single();
         jdbc.sql("UPDATE vehicle_seat_layouts SET is_current = false WHERE vehicle_id = ? AND is_current").param(id).update();
         var layout = jdbc.sql("""
                 INSERT INTO vehicle_seat_layouts (vehicle_id, version, row_count, column_count, is_current, created_by)
                 SELECT :id, coalesce(max(version), 0) + 1, :rows, :columns, true, :user FROM vehicle_seat_layouts WHERE vehicle_id = :id RETURNING id
                 """)
-                .param("id", id).param("rows", seats.stream().mapToInt(SeatPlan.Place::row).max().orElseThrow())
+                .param("id", id).param("rows", seats.stream().mapToInt(Place::row).max().orElseThrow())
                 .param("columns", SeatPlan.COLUMNS).param("user", CurrentUser.id()).query(UUID.class).single();
-        var sorted = new ArrayList<>(seats);
-        sorted.sort(Comparator.comparing(SeatPlan.Place::row).thenComparing(SeatPlan.Place::column));
-        for (int i = 0; i < sorted.size(); i++) {
-            var seat = sorted.get(i);
+        for (var seat : numbered(seats)) {
             jdbc.sql("INSERT INTO vehicle_seats (layout_id, label, row_no, column_no, ladies_designated, closed) VALUES (?, ?, ?, ?, ?, ?)")
-                    .params(layout, String.valueOf(i + 1), seat.row(), seat.column(), seat.kind() == SeatPlan.Kind.LADIES, seat.kind() == SeatPlan.Kind.CLOSED)
-                    .update();
+                    .params(layout, seat.label(), seat.row(), seat.column(), seat.kind().equals("LADIES"), seat.kind().equals("CLOSED")).update();
         }
     }
 
@@ -335,6 +387,8 @@ public class Vehicles {
             var valid = documents.valid(id, LocalDate.now(zone));
             var submitted = row.getObject("submitted_at", OffsetDateTime.class);
             var variant = row.getObject("variant_id", UUID.class);
+            var seats = seats(id);
+            var limit = row.getObject("verified_passenger_seats", Integer.class);
             return new View(
                     id, ownerId, variant, "", null, "", row.getString("body_type"), row.getString("roof_type"), row.getObject("category_id", UUID.class),
                     row.getString("registration_number"), row.getInt("manufacture_year"), row.getInt("declared_passenger_seats"),
@@ -342,7 +396,8 @@ public class Vehicles {
                     row.getBoolean("air_conditioned"), row.getString("fuel_type"), row.getString("transmission"), row.getString("colour"),
                     row.getObject("luggage_pieces", Integer.class), row.getString("luggage_capacity_note"), features(id), status, operating,
                     status.equals("VERIFIED") && papers.stream().anyMatch(d -> d.status() == DocumentView.Status.PENDING), row.getString("check_message"),
-                    submitted == null ? null : submitted.toInstant(), seats(id), papers, documents.missing(id, NEEDED), photos(id),
+                    submitted == null ? null : submitted.toInstant(), seats,
+                    SeatPlan.template(places(seats), limit == null ? row.getInt("declared_passenger_seats") : limit), papers, documents.missing(id, NEEDED), photos(id),
                     driversOf(id, ownerId), status.equals("VERIFIED") && operating.equals("ACTIVE") && valid.containsAll(NEEDED));
         }).list();
         var models = catalogue.models(rows.stream().map(View::variantId).collect(Collectors.toSet()));
@@ -354,7 +409,7 @@ public class Vehicles {
                 v.id(), v.companyId(), v.variantId(), m.title(), m.code(), m.variant(), v.bodyType(), v.roofType(), v.categoryId(), v.registrationNumber(),
                 v.manufactureYear(), v.declaredSeats(), v.documentSeats(), v.verifiedSeats(), v.airConditioned(), v.fuelType(), v.transmission(),
                 v.colour(), v.luggagePieces(), v.luggageNote(), v.features(), v.verificationStatus(), v.operatingStatus(), v.renewal(), v.message(),
-                v.submittedAt(), v.seats(), v.documents(), v.missingDocuments(), v.photos(), v.drivers(), v.canTravel());
+                v.submittedAt(), v.seats(), v.seatTemplate(), v.documents(), v.missingDocuments(), v.photos(), v.drivers(), v.canTravel());
     }
 
     private Map<UUID, String> features(UUID id) {
@@ -364,12 +419,14 @@ public class Vehicles {
     }
 
     private List<Seat> seats(UUID id) {
-        return jdbc.sql("""
-                SELECT s.* FROM vehicle_seats s JOIN vehicle_seat_layouts l ON l.id = s.layout_id WHERE l.vehicle_id = ? AND l.is_current
-                ORDER BY s.row_no, s.column_no
-                """).param(id).query((row, n) -> new Seat(
-                        row.getString("label"), row.getInt("row_no"), row.getInt("column_no"),
-                        (row.getBoolean("closed") ? SeatPlan.Kind.CLOSED : row.getBoolean("ladies_designated") ? SeatPlan.Kind.LADIES : SeatPlan.Kind.NORMAL).name()))
+        return jdbc.sql("SELECT id FROM vehicle_seat_layouts WHERE vehicle_id = ? AND is_current").param(id).query(UUID.class).optional().map(this::seatsIn)
+                .orElse(List.of());
+    }
+
+    private List<Seat> seatsIn(UUID layout) {
+        return jdbc.sql("SELECT * FROM vehicle_seats WHERE layout_id = ? ORDER BY row_no, column_no").param(layout).query((row, n) -> new Seat(
+                row.getString("label"), row.getInt("row_no"), row.getInt("column_no"),
+                (row.getBoolean("closed") ? SeatPlan.Kind.CLOSED : row.getBoolean("ladies_designated") ? SeatPlan.Kind.LADIES : SeatPlan.Kind.NORMAL).name()))
                 .list();
     }
 
@@ -397,7 +454,11 @@ public class Vehicles {
     }
 
     private void log(UUID id, String action) {
-        audit.record(new AuditRecorder.Entry(CurrentUser.id(), "OWNER", action, "VEHICLE", id, null, null));
+        log(id, action, null, null);
+    }
+
+    private void log(UUID id, String action, Map<String, ?> before, Map<String, ?> after) {
+        audit.record(new AuditRecorder.Entry(CurrentUser.id(), "OWNER", action, "VEHICLE", id, before, after));
     }
 
     static ApiException notFound() {

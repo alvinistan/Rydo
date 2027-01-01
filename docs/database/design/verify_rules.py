@@ -423,6 +423,23 @@ print("Booking engine")
 t, _, _ = published(100)
 r = race(50, lambda c, i: hold(c, t, user, [5]))
 check("6  50 simultaneous holds of one seat: one wins", sum(isinstance(x, uuid.UUID) for x in r) == 1, f"{r.count('TAKEN')} refused")
+
+# Seats that a company does not sell on one trip
+shut, _, _ = published(3000)
+with connect() as c:
+    c.execute("UPDATE trip_seats SET state='BLOCKED' WHERE trip_id=%s AND seat_no IN (12,13,14)", (shut,))
+    hold(c, shut, user, [1])
+refused("   a seat that is not for sale cannot be held", errors.CheckViolation,
+        ("INSERT INTO seat_holds(trip_id,user_id,hold_type,expires_at) VALUES (%s,%s,'SEAT',now()+interval '8 minutes')", shut, user),
+        ("UPDATE trip_seats SET state='HELD', hold_id=(SELECT id FROM seat_holds WHERE trip_id=%s LIMIT 1) WHERE trip_id=%s AND seat_no=12", shut, shut))
+refused("   a seat that somebody is paying for cannot be closed", errors.CheckViolation,
+        ("UPDATE trip_seats SET state='BLOCKED', hold_id=NULL WHERE trip_id=%s AND seat_no=1", shut))
+with connect() as c:
+    c.execute("UPDATE trip_seats SET state='AVAILABLE' WHERE trip_id=%s AND seat_no=12", (shut,))
+    c.execute("INSERT INTO trip_seat_changes(trip_id,closed_before,closed_after,on_sale,changed_by) VALUES (%s,'{12,13,14}','{13,14}',true,%s)", (shut, user))
+    check("   a closed seat can be opened again", one(c, "SELECT count(*) FROM trip_seats WHERE trip_id=%s AND state='BLOCKED'", shut) == 2)
+refused("   the history of seat changes cannot be rewritten", errors.RestrictViolation, ("DELETE FROM trip_seat_changes WHERE trip_id=%s", shut))
+
 bad = 0
 for k in range(10):
     t, _, _ = published(100)

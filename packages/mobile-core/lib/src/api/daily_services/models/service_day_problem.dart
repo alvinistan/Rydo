@@ -5,7 +5,8 @@ enum ServiceDayProblem {
   vanNotApproved("VAN_NOT_APPROVED"),
   vanPapersEnd("VAN_PAPERS_END"),
   vanBusy("VAN_BUSY"),
-  noDriver("NO_DRIVER");
+  noDriver("NO_DRIVER"),
+  noSeats("NO_SEATS");
 
   const ServiceDayProblem(this.value);
 

@@ -6,6 +6,7 @@ import { Link, useParams } from "react-router";
 import { TripCash } from "./trip-cash";
 import { TripExtras } from "./trip-extras";
 import { TripEditor } from "./trip-form";
+import { TripSeatsPanel } from "./trip-seats";
 import { TripPassengers } from "./trip-passengers";
 import { TripPill, useRouteName } from "./trip-table";
 import { driverProblems, isHired, tripErrors } from "./trips";
@@ -69,6 +70,7 @@ function Details({ trip }: { trip: Trip }) {
           </ol>
         </Panel>
       </div>
+      <TripSeatsPanel trip={trip} />
       {!draft && trip.driver && <Driver trip={trip} />}
       {(trip.status === "IN_PROGRESS" || (trip.status === "PUBLISHED" && trip.seatsBooked > 0)) && <Run trip={trip} />}
       {trip.seatsBooked > 0 && <TripPassengers trip={trip.id} />}

@@ -9,6 +9,7 @@ import 'company/home.dart';
 import 'company/move_screen.dart';
 import 'company/registration.dart';
 import 'company/requests.dart';
+import 'company/seats_screen.dart';
 import 'company/sell_screen.dart';
 import 'earnings.dart';
 import 'gps_screen.dart';
@@ -50,6 +51,7 @@ final app = MobileApp(
     GoRoute(path: '/company/requests', builder: (_, _) => const RequestsScreen()),
     GoRoute(path: '/company/requests/:id', builder: (_, state) => RequestScreen(state.pathParameters['id']!)),
     GoRoute(path: '/company/trips/:id/move', builder: (_, state) => MoveScreen(state.pathParameters['id']!)),
+    GoRoute(path: '/company/trips/:id/seats', builder: (_, state) => TripSeatsScreen(state.pathParameters['id']!)),
     GoRoute(path: '/papers', builder: (_, _) => const PapersScreen()),
     GoRoute(path: '/earnings', builder: (_, _) => const EarningsScreen()),
     GoRoute(path: '/earnings/:id', builder: (_, state) => PayoutScreen(state.pathParameters['id']!)),

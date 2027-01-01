@@ -6,6 +6,8 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Where the passenger seats are, seen from above with the front at the top. Four columns; the driver sits in row 1,
@@ -21,12 +23,41 @@ final class SeatPlan {
     @Schema(name = "VehicleSeatInput")
     record Place(@NotNull @Min(1) @Max(20) Integer row, @NotNull @Min(1) @Max(COLUMNS) Integer column, @NotNull Kind kind) {}
 
+    /** Arrangements that an owner can start from. All of them are made here, so this is the place to change one. */
+    @Schema(name = "SeatTemplate", enumAsRef = true, description = """
+            STANDARD: every seat is for sale. BUS: the last row is not for sale. NO_SEATS: only the front seat, for vans that are hired as a whole. \
+            CUSTOM: the owner has placed the seats or closed others""")
+    public enum Template { STANDARD, BUS, NO_SEATS, CUSTOM }
+
     private SeatPlan() {}
 
-    /** A usual arrangement to start from. The owner moves the seats to fit the vehicle. */
-    static List<Place> usual(int seats) {
+    static List<Place> of(Template template, int seats) {
+        var standard = standard(seats);
+        return switch (template) {
+            case STANDARD, CUSTOM -> standard;
+            case BUS -> {
+                int last = standard.getLast().row();
+                yield standard.stream().map(place -> new Place(place.row(), place.column(), place.row() == last && last > 1 ? Kind.CLOSED : Kind.NORMAL)).toList();
+            }
+            case NO_SEATS -> standard.subList(0, 1);
+        };
+    }
+
+    /** What a layout still looks like. Seats for ladies are for sale and make no difference. */
+    static Template template(List<Place> places, int seats) {
+        var now = forSale(places);
+        return List.of(Template.STANDARD, Template.BUS, Template.NO_SEATS).stream().filter(one -> forSale(of(one, seats)).equals(now)).findFirst()
+                .orElse(Template.CUSTOM);
+    }
+
+    private static Map<List<Integer>, Boolean> forSale(List<Place> places) {
+        return places.stream().collect(Collectors.toMap(place -> List.of(place.row(), place.column()), place -> place.kind() != Kind.CLOSED));
+    }
+
+    /** At least one seat beside the driver, then rows of three. With 10 seats: one in front and three full rows. */
+    private static List<Place> standard(int seats) {
         var places = new ArrayList<Place>();
-        int front = seats > 4 ? 2 : 1;
+        int front = seats > 4 && seats % 3 != 1 ? 2 : 1;
         for (int column = 1; column <= Math.min(front, seats); column++) {
             places.add(new Place(1, column, Kind.NORMAL));
         }

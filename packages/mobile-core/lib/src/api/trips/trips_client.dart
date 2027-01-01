@@ -4,6 +4,7 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
+import '../trips_admin/models/trip_seats.dart' as models show TripSeats;
 import 'models/search_trips_product.dart' as models show SearchTripsProduct;
 import 'models/trip.dart' as models show Trip;
 import 'models/trip_cancellation.dart' as models show TripCancellation;
@@ -14,6 +15,7 @@ import 'models/trip_driver_replacement.dart'
 import 'models/trip_input.dart' as models show TripInput;
 import 'models/trip_offer.dart' as models show TripOffer;
 import 'models/trip_offer_detail.dart' as models show TripOfferDetail;
+import 'models/trip_seats_input.dart' as models show TripSeatsInput;
 import 'models/trip_van_choice.dart' as models show TripVanChoice;
 
 class TripsClient {
@@ -392,6 +394,72 @@ class TripsClient {
       cancelToken: cancelToken,
     );
     return models.Trip.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// The seats of an own trip: for sale, not for sale, booked
+  Future<models.TripSeats> getTripSeats({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/trips/" + Uri.encodeComponent(id) + "/seats",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.TripSeats.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Choose the seats for sale on this trip only. Seats with a passenger cannot be taken off sale
+  Future<models.TripSeats> changeTripSeats({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required models.TripSeatsInput body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "PUT",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/trips/" + Uri.encodeComponent(id) + "/seats",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.TripSeats.fromJson(response.data as Map<String, Object?>);
   }
 
   /// Start a trip instead of its driver, from one hour before departure

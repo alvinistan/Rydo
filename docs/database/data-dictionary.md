@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-109 tables, grouped by owning module. Only the owning module writes to a table.
+110 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -728,6 +728,8 @@ One dated journey of one vehicle, for all three products. The row is also the lo
 | locked_mode | text | yes |  |  | Set by the first confirmed booking and kept after cancellation. Clearing it needs a trip_mode_overrides row. |
 | passenger_seats | smallint | no |  |  | Seats on sale, copied from the verified capacity or lower. |
 | layout_id | uuid | yes |  | FK vehicle_seat_layouts |  |
+| closed_seats | text[] | no | `'{}'::text[]` |  | Labels of the seats in the layout of the trip that are not for sale. |
+| own_seats | boolean | no | `false` |  | True when the company chose the seats for this trip. Otherwise they follow the van until the trip goes on sale. |
 | seat_price | numeric(12,2) | yes |  |  |  |
 | whole_vehicle_price | numeric(12,2) | yes |  |  |  |
 | luggage_note | text | yes |  |  |  |
@@ -820,6 +822,20 @@ Authorization for the rare case of reopening a locked mode. It must be written i
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
 - Check: `CHECK ((length(TRIM(BOTH FROM reason)) >= 10))`
+
+### trip_seat_changes
+
+Append-only history of the seats that a company put on and off sale for one trip.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | bigint | no |  | PK |  |
+| trip_id | uuid | no |  | FK trips |  |
+| closed_before | text[] | yes |  |  | Empty when the trip was written with its own seats. |
+| closed_after | text[] | no |  |  |  |
+| on_sale | boolean | no |  |  | Whether passengers could already book the trip. |
+| changed_by | uuid | no |  | FK users |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
 
 ### driver_assignment_history
 

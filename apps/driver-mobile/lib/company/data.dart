@@ -50,6 +50,11 @@ final hireVansProvider = FutureProvider.autoDispose.family<List<HireVanChoice>, 
   retry: (_, _) => null,
 );
 
+final tripSeatsProvider = FutureProvider.autoDispose.family<TripSeats, String>(
+  (ref, trip) => ref.watch(apiProvider).trips.getTripSeats(id: trip),
+  retry: (_, _) => null,
+);
+
 final roadProvider = FutureProvider.autoDispose.family<RoadTravel, (String, String)>(
   (ref, places) => ref.watch(apiProvider).routes.getRoadTravel(from: places.$1, to: places.$2),
   retry: (_, _) => null,
@@ -115,5 +120,10 @@ String companyError(Texts texts, Object error) => switch (errorCode(error)) {
   'TRANSFERS_OFF' => texts.moveOff,
   'NO_PASSENGERS' => texts.moveNobody,
   'TOO_LATE' => texts.moveTooLate,
+  'SEAT_IN_USE' => texts.errorSeatInUse,
+  'SEATS_CHANGED' || 'SEATS_WRONG' => texts.errorSeatsChanged,
+  'SEATS_FIXED' => texts.errorSeatsFixed,
+  'NO_SEATS_OPEN' => texts.errorNoSeatsOpen,
+  'NO_SEATS' => texts.errorNoSeats,
   _ => errorText(texts, error),
 };

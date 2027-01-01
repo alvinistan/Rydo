@@ -8,7 +8,6 @@ import 'parts.dart';
 import 'rating_screens.dart';
 import 'results_screen.dart';
 import 'search.dart';
-import 'seat_map.dart';
 
 /// Shows a trip once it is loaded.
 class TripLoader extends ConsumerWidget {
@@ -151,7 +150,11 @@ class _SeatsScreenState extends ConsumerState<SeatsScreen> {
         ),
       ],
       children: [
-        SeatMap(seats: seats, chosen: kept, onPick: (seat) => setState(() => _chosen = pick(kept, seat, search.people))),
+        SeatPlan(
+          seats: seats,
+          chosen: kept,
+          onPick: (seat) => setState(() => _chosen = pick(kept, seat.seatNo, search.people)),
+        ),
         if (seats.any((seat) => seat.state == TripSeatState.held)) _note(texts.seatHoldNote),
         if (seats.any((seat) => seat.ladies)) _note(texts.seatWomenNote),
       ],

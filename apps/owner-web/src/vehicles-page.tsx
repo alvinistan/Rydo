@@ -32,8 +32,8 @@ function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
   const { t } = useTranslation();
   const driver = vehicle.drivers.find((d) => d.role === "PRIMARY" && d.current);
   return (
-    <Card className="p-0">
-      <li className="list-none">
+    <li>
+      <Card className="p-0">
         <Link to={`/vehicles/${vehicle.id}`} className="flex flex-col gap-1.5 rounded-2xl p-5">
           <span className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-lg font-bold">{vehicle.registrationNumber}</span>
@@ -43,8 +43,8 @@ function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
           <span className="text-muted">{vehicle.verifiedSeats ? t("ownSeatsVerified", { count: vehicle.verifiedSeats }) : t("ownSeatsNotVerified")}</span>
           <span className="text-muted">{driver ? t("ownDriverIs", { name: driver.name }) : t("ownNoDriver")}</span>
         </Link>
-      </li>
-    </Card>
+      </Card>
+    </li>
   );
 }
 

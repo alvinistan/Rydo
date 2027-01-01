@@ -90,6 +90,12 @@ public class VehicleReview {
         return vehicles.view(id);
     }
 
+    /** The layout of the vehicle and those before it, newest first. */
+    @Transactional(readOnly = true)
+    public List<VehicleDto.LayoutVersion> layouts(UUID id) {
+        return vehicles.layouts(id);
+    }
+
     @Transactional(readOnly = true)
     public String company(View vehicle) {
         return owners.find(vehicle.companyId()).orElseThrow().displayName();
@@ -127,7 +133,7 @@ public class VehicleReview {
                   verified_passenger_seats = ?, category_id = ?, check_message = NULL, updated_at = now() WHERE id = ?
                 """).params(documentSeats, printedNumberCountsDriver, verifiedSeats, catalogue.categoryFor(before.variantId(), verifiedSeats), id).update();
         if (before.seats().size() > verifiedSeats) {
-            vehicles.saveLayout(id, SeatPlan.usual(verifiedSeats));
+            vehicles.saveLayout(id, SeatPlan.of(before.seatTemplate(), verifiedSeats));
         }
         return vehicles.view(id);
     }

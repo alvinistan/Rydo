@@ -1,5 +1,5 @@
 import { Button, Card, Facts, MessagePage, Panel, Pill } from "@marketplace/design-system";
-import { useDates, useMoney, Waiting } from "@marketplace/web-core";
+import { SeatPlan, useDates, useMoney, Waiting } from "@marketplace/web-core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
@@ -7,7 +7,6 @@ import { bookingErrors, chosenStops, type Detail, useOffer } from "./api";
 import { RatedCompany } from "./ratings";
 import { RouteLine } from "./route-line";
 import { pick, readSearch, writeSearch } from "./search";
-import { SeatMap } from "./seat-map";
 
 export function TripPage() {
   const { id = "" } = useParams();
@@ -52,7 +51,12 @@ function Trip({ detail }: { detail: Detail }) {
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
         <Card className="flex flex-1 flex-col gap-4 px-3 sm:px-6">
           <h1 className="text-2xl font-bold">{t("seatChoose", { count: search.people })}</h1>
-          <SeatMap seats={seats} chosen={kept} onPick={(seat) => setChosen(pick(kept, seat, search.people))} />
+          <SeatPlan
+            seats={seats}
+            isChosen={(seat) => kept.includes(seat.seatNo)}
+            canPick={(seat) => seat.state === "AVAILABLE" || kept.includes(seat.seatNo)}
+            onPick={(seat) => setChosen(pick(kept, seat.seatNo, search.people))}
+          />
           {seats.some((seat) => seat.state === "HELD") && <p className="text-sm text-muted">{t("seatHoldNote")}</p>}
           {seats.some((seat) => seat.ladies) && <p className="text-sm text-muted">{t("seatWomenNote")}</p>}
           {untouched && offer.wholeVehiclePrice !== undefined && <p className="text-sm text-muted">{t("seatFirstNote")}</p>}

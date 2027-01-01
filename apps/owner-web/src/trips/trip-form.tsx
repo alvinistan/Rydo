@@ -1,13 +1,13 @@
 import { Button, Card, Facts } from "@marketplace/design-system";
 import type { MessageKey } from "@marketplace/localization";
 import { amount } from "@marketplace/shared-types";
-import { api, Failure, Field, PlaceField, type Trip, type TripInput, useChange, useCompany, useDates, useMoney, useRoad, useVansForTrip, type VanChoice, Waiting } from "@marketplace/web-core";
+import { api, Failure, Field, PlaceField, SeatPlan, type Trip, type TripInput, useChange, useCompany, useDates, useMoney, useRoad, useVansForTrip, type VanChoice, Waiting } from "@marketplace/web-core";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { NoCompany } from "../no-company";
 import { StopsEditor } from "./stops-editor";
-import { driverProblems, earnings, emptyForm, formOf, inputOf, timesOf, tripErrors, type TripForm, vanProblems } from "./trips";
+import { closedIn, driverProblems, earnings, emptyForm, formOf, inputOf, planOf, timesOf, tripErrors, type TripForm, vanProblems } from "./trips";
 
 const modes = [
   ["FLEXIBLE", "tripBoth", "tripBothHelp"],
@@ -45,7 +45,11 @@ export function TripEditor({ trip, onDone }: { trip?: Trip; onDone?: () => void 
   const van = vans.data?.find((v) => v.id === form.vehicleId);
   const driverId = form.driverId || van?.drivers.find((d) => d.role && !d.problem)?.id || "";
   const driver = van?.drivers.find((d) => d.id === driverId);
-  const input = inputOf(form, times, dates.timeZone);
+  const plan = van && planOf(form, van);
+  const closed = plan ? closedIn(plan) : [];
+  const open = plan ? plan.length - closed.length : 0;
+  const filled = inputOf(form, times, dates.timeZone);
+  const input = filled && form.closed && plan ? { ...filled, closedSeats: closed } : filled;
 
   const save = useChange(async (body: TripInput) => {
     const { data } = savedId
@@ -61,7 +65,7 @@ export function TripEditor({ trip, onDone }: { trip?: Trip; onDone?: () => void 
   const finish = async (sell: boolean) => {
     setChecked(true);
     publish.reset();
-    if (!input || (sell && (!driver || driver.problem || van?.problem))) return;
+    if (!input || (plan && open === 0) || (sell && (!driver || driver.problem || van?.problem))) return;
     try {
       const id = await save.mutateAsync(input);
       if (!id) return;
@@ -159,7 +163,7 @@ export function TripEditor({ trip, onDone }: { trip?: Trip; onDone?: () => void 
                   key={v.id}
                   name="van"
                   checked={form.vehicleId === v.id}
-                  onChange={() => set({ vehicleId: v.id, driverId: "" })}
+                  onChange={() => set({ vehicleId: v.id, driverId: "", closed: undefined })}
                   title={t("tripVanSeats", { vehicle: `${v.registrationNumber}, ${v.title}`, count: v.seats })}
                   note={vanNote(v)}
                   problem={Boolean(v.problem)}
@@ -183,11 +187,31 @@ export function TripEditor({ trip, onDone }: { trip?: Trip; onDone?: () => void 
             </Field>
           )}
         </Section>
+
+        {plan && !van?.problem && (
+          <Section title={t("openSeatsTitle")}>
+            {van?.wholeOnly && form.mode !== "PRIVATE_ONLY" && <Problem>{t("errorNoSeats")}</Problem>}
+            <p className="text-sm text-muted">{t("openSeatsHelp")}</p>
+            <SeatPlan
+              seats={plan}
+              onPick={(seat) => set({ closed: closed.includes(seat.label) ? closed.filter((label) => label !== seat.label) : [...closed, seat.label] })}
+            />
+            <p aria-live="polite" className="text-center font-semibold">
+              {t("layoutCounts", { open, closed: closed.length })}
+            </p>
+            {open === 0 && <Problem>{t("errorNoSeatsOpen")}</Problem>}
+            {form.closed && (
+              <Button variant="outline" className="self-center" onClick={() => set({ closed: undefined })}>
+                {t("openSeatsAsVan")}
+              </Button>
+            )}
+          </Section>
+        )}
       </div>
 
       <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-5">
-        <Preview form={form} times={times} van={van} />
-        <Money form={form} van={van} />
+        <Preview form={form} times={times} van={van} open={open} />
+        <Money form={form} van={van} open={open} />
         <Card className="flex flex-col gap-3 p-5">
           <Failure error={save.error ?? publish.error} own={tripErrors} />
           {publish.error && <p className="text-muted">{t("tripSavedOnly")}</p>}
@@ -209,7 +233,7 @@ export function TripEditor({ trip, onDone }: { trip?: Trip; onDone?: () => void 
   );
 }
 
-function Preview({ form, times, van }: { form: TripForm; times: { departs: Date; arrives: Date } | undefined; van: VanChoice | undefined }) {
+function Preview({ form, times, van, open }: { form: TripForm; times: { departs: Date; arrives: Date } | undefined; van: VanChoice | undefined; open: number }) {
   const { t } = useTranslation();
   const { dayTime } = useDates();
   const money = useMoney();
@@ -223,7 +247,7 @@ function Preview({ form, times, van }: { form: TripForm; times: { departs: Date;
           [t("tripLeaves"), times && dayTime(times.departs)],
           [t("tripArrives"), times && dayTime(times.arrives)],
           [t("ownVan"), van?.title],
-          [t("tripSeats"), van && t("ownSeatsVerified", { count: van.seats })],
+          [t("tripSeats"), van && t("layoutCounts", { open, closed: van.layout.length - open })],
           [t("tripSeat"), form.mode !== "PRIVATE_ONLY" && seat ? money(seat) : undefined],
           [t("tripFullVan"), form.mode !== "SEAT_ONLY" && whole ? money(whole) : undefined],
         ]}
@@ -232,11 +256,11 @@ function Preview({ form, times, van }: { form: TripForm; times: { departs: Date;
   );
 }
 
-function Money({ form, van }: { form: TripForm; van: VanChoice | undefined }) {
+function Money({ form, van, open }: { form: TripForm; van: VanChoice | undefined; open: number }) {
   const { t } = useTranslation();
   const money = useMoney();
   if (!van) return null;
-  const { sum, commission, rest } = earnings(form, van.seats, van.commissionPercent);
+  const { sum, commission, rest } = earnings(form, open, van.commissionPercent);
   if (!sum) return null;
   return (
     <Card className="p-5">

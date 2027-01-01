@@ -22,6 +22,7 @@ export 'src/place_screen.dart';
 export 'src/route_map.dart';
 export 'src/saving.dart';
 export 'src/screens.dart';
+export 'src/seat_plan.dart';
 export 'src/session.dart' show sessionProvider, sessionStoreProvider;
 export 'src/session_store.dart';
 export 'src/theme.dart' show AppColors;

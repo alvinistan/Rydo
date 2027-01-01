@@ -1,19 +1,19 @@
 import { Button, cn, Panel, Status } from "@marketplace/design-system";
 import type { MessageKey } from "@marketplace/localization";
-import { api, Failure, type SeatPlace, useChange, type Vehicle } from "@marketplace/web-core";
+import { api, Cross, Failure, type SeatPlace, templateNames, useChange, useSeatTemplates, type Vehicle } from "@marketplace/web-core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 type Kind = SeatPlace["kind"];
 const COLUMNS = [1, 2, 3, 4];
 const next = { NORMAL: "LADIES", LADIES: "CLOSED", CLOSED: "NORMAL" } as const satisfies Record<Kind, Kind>;
-const names = { NORMAL: "seatNormal", LADIES: "seatLadies", CLOSED: "seatClosed" } as const satisfies Record<Kind, MessageKey>;
+const names = { NORMAL: "seatNormal", LADIES: "seatLadies", CLOSED: "seatNotSold" } as const satisfies Record<Kind, MessageKey>;
 const looks = {
   NORMAL: "border-muted bg-surface",
   LADIES: "border-green-text bg-green/10",
   CLOSED: "border-line bg-line text-muted",
 } satisfies Record<Kind, string>;
-const errors = { TOO_MANY_SEATS: "errorManySeats" } as const;
+const errors = { TOO_MANY_SEATS: "errorManySeats", NO_SEATS_OPEN: "errorNoSeatsOpen" } as const;
 
 const at = (seats: SeatPlace[], row: number, column: number) => seats.find((s) => s.row === row && s.column === column);
 
@@ -30,6 +30,7 @@ export function SeatLayout({ vehicle }: { vehicle: Vehicle }) {
     setSeats(list);
   };
   const limit = vehicle.verifiedSeats ?? vehicle.declaredSeats;
+  const templates = useSeatTemplates(limit).data ?? [];
   const lastRow = Math.max(1, ...seats.map((s) => s.row));
   const rows = Array.from({ length: Math.min(20, lastRow + (moving ? 1 : 0)) }, (_, i) => i + 1);
   // Numbered like the server does it: row by row, from the left.
@@ -70,8 +71,8 @@ export function SeatLayout({ vehicle }: { vehicle: Vehicle }) {
         onClick={() => change(moving ? seats.filter((s) => s !== seat) : seats.map((s) => (s === seat ? { ...s, kind: next[s.kind] } : s)))}
         className={cn("flex h-14 w-16 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-lg border-2", looks[seat.kind])}
       >
-        <span className="leading-tight font-bold">{label}</span>
-        <span className="max-w-full truncate px-0.5 text-xs leading-tight">{t(names[seat.kind])}</span>
+        <span className="leading-tight font-bold">{label}</span>{" "}
+        {seat.kind === "CLOSED" ? <Cross /> : <span className="max-w-full truncate px-0.5 text-xs leading-tight">{t(names[seat.kind])}</span>}
       </button>
     );
   };
@@ -79,6 +80,16 @@ export function SeatLayout({ vehicle }: { vehicle: Vehicle }) {
   return (
     <Panel title={t("ownLayout")}>
       <p className="text-sm text-muted">{t(moving ? "ownLayoutMoveHelp" : "ownLayoutHelp")}</p>
+      {templates.length > 1 && (
+        <div role="group" aria-label={t("layoutStartFrom")} className="flex flex-wrap items-center gap-2">
+          <span className="text-sm text-muted">{t("layoutStartFrom")}</span>
+          {templates.map(({ template, seats: places }) => (
+            <Button key={template} variant="outline" onClick={() => change(places.map(({ row, column, kind }) => ({ row, column, kind: kind as Kind })))}>
+              {t(templateNames[template][0])}
+            </Button>
+          ))}
+        </div>
+      )}
       <div className="flex flex-col gap-2 self-center">
         {rows.map((row) => (
           <div key={row} className="flex gap-2">
@@ -86,11 +97,12 @@ export function SeatLayout({ vehicle }: { vehicle: Vehicle }) {
           </div>
         ))}
       </div>
+      <p className="text-center text-muted">{t("layoutCounts", { open: open.length, closed: seats.length - open.length })}</p>
       <p className="text-center font-semibold">{t("ownLayoutSum", { count: open.length, ladies: open.filter((s) => s.kind === "LADIES").length })}</p>
       <Failure error={save.error} own={errors} />
       <div aria-live="polite">{save.isSuccess && <Status tone="success">{t("saved")}</Status>}</div>
       <div className="flex flex-wrap gap-3">
-        <Button disabled={seats.length === 0 || moving || save.isPending} onClick={() => save.mutate(order)}>
+        <Button disabled={open.length === 0 || moving || save.isPending} onClick={() => save.mutate(order)}>
           {t("ownLayoutSave")}
         </Button>
         <Button variant="outline" onClick={() => setMoving(!moving)}>

@@ -28,14 +28,32 @@ class TripRepository {
             UUID id, String reference, UUID ownerId, UUID vehicleId, UUID originId, UUID destinationId, Product product, Instant departsAt,
             Instant arrivesAt, Mode mode, Mode lockedMode, int passengerSeats, UUID layoutId, BigDecimal seatPrice, BigDecimal wholeVehiclePrice,
             String description, Status status, boolean acceptsTransfers, LocalDate serviceDate, Instant startedAt,
-            Instant completedAt) {}
+            Instant completedAt, String closed, boolean ownSeats) {
+
+        /** Labels of the seats that are not for sale. */
+        List<String> closedSeats() {
+            return closed.isEmpty() ? List.of() : List.of(closed.split(","));
+        }
+
+        /** How many passenger seats are for sale or sold. */
+        int openSeats() {
+            return passengerSeats - closedSeats().size();
+        }
+
+        /** Until the trip leaves, unless a group has or wants the whole van. */
+        boolean canChangeSeats() {
+            return status == Status.DRAFT || status == Status.PUBLISHED && product != Product.PRIVATE_HIRE && lockedMode != Mode.PRIVATE_ONLY
+                    && departsAt.isAfter(Instant.now());
+        }
+    }
 
     record Assignment(UUID id, UUID tripId, UUID driverId, String status) {}
 
     static final String SELECT = """
             SELECT t.id, t.reference, t.owner_id, t.vehicle_id, t.origin_id, t.destination_id, t.product_type AS product, t.departs_at, t.arrives_at,
                    t.declared_mode AS mode, t.locked_mode, t.passenger_seats, t.layout_id, t.seat_price, t.whole_vehicle_price, t.description,
-                   t.status, t.accepts_transfers, t.service_date, t.actual_started_at AS started_at, t.actual_completed_at AS completed_at
+                   t.status, t.accepts_transfers, t.service_date, t.actual_started_at AS started_at, t.actual_completed_at AS completed_at,
+                   array_to_string(t.closed_seats, ',') AS closed, t.own_seats
             FROM trips t\s""";
 
     private final JdbcClient jdbc;

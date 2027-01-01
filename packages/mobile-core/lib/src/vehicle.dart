@@ -9,6 +9,7 @@ import 'forms.dart';
 import 'papers.dart';
 import 'saving.dart';
 import 'screens.dart';
+import 'seat_plan.dart';
 import 'theme.dart';
 
 extension VehicleState on Vehicle {
@@ -39,6 +40,12 @@ final variantsProvider = FutureProvider.autoDispose<List<VehicleVariant>>(
   retry: (_, _) => null,
 );
 
+/// Seat layouts to start from, for a van with this many passenger seats.
+final seatTemplatesProvider = FutureProvider.autoDispose.family<List<SeatTemplateView>, int>(
+  (ref, seats) => ref.watch(apiProvider).vehicles.listSeatTemplates(seats: seats),
+  retry: (_, _) => null,
+);
+
 /// What is printed on the registration certificate.
 class VehicleForm extends ConsumerStatefulWidget {
   const VehicleForm({super.key, this.vehicle, required this.changes, required this.onDone, this.countsDriver = false});
@@ -63,6 +70,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> with Saving {
   late bool _air = widget.vehicle?.airConditioned ?? true;
   late String? _model = widget.vehicle?.title;
   late String? _variant = widget.vehicle?.variantId;
+  late SeatTemplate _template = widget.vehicle?.seatTemplate ?? SeatTemplate.standard;
   bool _checked = false;
 
   @override
@@ -100,6 +108,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> with Saving {
       'manufactureYear': int.parse(_year.text.trim()),
       'passengerSeats': int.parse(_seats.text.trim()) - _driver,
       'airConditioned': _air,
+      if (!widget.countsDriver) 'seatTemplate': _template.toJson(),
     });
     late Vehicle saved;
     final done = await run(() async => saved = await (vehicle == null ? vehicles.addVehicle(body: body) : vehicles.updateVehicle(id: vehicle.id, body: body)));
@@ -167,6 +176,7 @@ class _VehicleFormState extends ConsumerState<VehicleForm> with Saving {
           error: _checked && !_seatsFine ? texts.errorSeats : null,
         ),
         Text(widget.countsDriver ? texts.shareSeatsHint : texts.ownSeatsHint, style: const TextStyle(color: AppColors.muted)),
+        if (!widget.countsDriver && _seatsFine) _layout(texts, int.parse(_seats.text.trim())),
         if (!widget.countsDriver)
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
@@ -175,6 +185,38 @@ class _VehicleFormState extends ConsumerState<VehicleForm> with Saving {
             onChanged: (on) => setState(() => _air = on),
           ),
         FilledButton(onPressed: busy ? null : _save, child: Text(texts.save)),
+      ],
+    );
+  }
+
+  Widget _layout(Texts texts, int seats) {
+    final templates = ref.watch(seatTemplatesProvider(seats)).value ?? const <SeatTemplateView>[];
+    if (templates.isEmpty) return const SizedBox.shrink();
+    final shown = templates.where((one) => one.template == _template).firstOrNull;
+    final plan = shown == null ? null : vanPlan(shown.seats);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        Heading(texts.layoutChoose),
+        RadioGroup<SeatTemplate>(
+          groupValue: shown?.template ?? SeatTemplate.custom,
+          onChanged: (template) => setState(() => _template = template!),
+          child: Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (final template in [for (final one in templates) one.template, SeatTemplate.custom])
+                  RadioListTile<SeatTemplate>(
+                    value: template,
+                    title: Text(templateName(texts, template).$1),
+                    subtitle: Text(template == SeatTemplate.custom ? texts.layoutCustomApp : templateName(texts, template).$2),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        if (plan != null) ...[SeatPlan(seats: plan), Text(seatSum(texts, plan), textAlign: TextAlign.center)],
       ],
     );
   }

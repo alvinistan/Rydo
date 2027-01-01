@@ -13,6 +13,8 @@ export type CarOwner = Schemas["CarOwner"];
 export type Paper = Schemas["Document"];
 export type SeatPlace = Schemas["VehicleSeatInput"];
 export type Trip = Schemas["Trip"];
+export type TripSeats = Schemas["TripSeats"];
+export type SeatTemplate = Schemas["SeatTemplate"];
 export type TripInput = Schemas["TripInput"];
 export type VanChoice = Schemas["TripVanChoice"];
 export type DriverChoice = Schemas["TripDriverChoice"];
@@ -102,6 +104,23 @@ export const useVansForTrip = (times: { departsAt: string; arrivesAt: string } |
     retry: false,
     enabled: Boolean(times),
     placeholderData: (before) => before,
+  });
+
+export const useTripSeats = (id: string) =>
+  useQuery<TripSeats | undefined>({
+    queryKey: [...TRIPS, id, "seats"],
+    queryFn: async ({ signal }) => (await api.GET("/api/v1/trips/{id}/seats", { params: { path: { id } }, signal })).data,
+    retry: false,
+  });
+
+/** Seat layouts to start from, for a van with this many passenger seats. */
+export const useSeatTemplates = (seats: number | undefined) =>
+  useQuery({
+    queryKey: ["seat-templates", seats],
+    queryFn: async ({ signal }) => (seats ? ((await api.GET("/api/v1/vehicles/seat-templates", { params: { query: { seats } }, signal })).data ?? []) : []),
+    retry: false,
+    enabled: Boolean(seats),
+    staleTime: Number.POSITIVE_INFINITY,
   });
 
 export const useRoad = (from: string | undefined, to: string | undefined) =>

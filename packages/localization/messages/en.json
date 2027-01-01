@@ -147,7 +147,7 @@
   "seatYours": "Yours",
   "seatBooked": "Booked",
   "seatHeld": "On hold",
-  "seatNotSold": "Not for sale",
+  "seatNotSold": "Unavailable",
   "seatWomen": "Ladies",
   "seatOne": "Seat {label}",
   "seatMany": "Seats {labels}",
