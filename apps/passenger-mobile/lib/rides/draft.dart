@@ -160,13 +160,23 @@ num? amount(String text) {
 bool isRunning(CarTrip ride, DateTime now) =>
     ride.status == CarTripStatus.inProgress || (ride.status == CarTripStatus.published && ride.bookedSeats > 0 && !ride.startsFrom.isAfter(now));
 
+/// The trip that the owner thinks of next, also a day of a weekly trip.
+CarTrip? nextRide(List<CarTrip> rides, DateTime now) => rides
+    .where(
+      (ride) => ride.status == CarTripStatus.inProgress || (ride.status == CarTripStatus.published && (isRunning(ride, now) || ride.departsAt.isAfter(now))),
+    )
+    .firstOrNull;
+
 /// Days of a weekly trip are on the page of that trip. Only when they are running or over do they stand on their own.
 ({List<CarTrip> coming, List<CarTrip> finished}) groupRides(List<CarTrip> rides, DateTime now) {
   bool over(CarTrip ride) =>
       !isRunning(ride, now) && (ride.status == CarTripStatus.completed || (ride.status != CarTripStatus.draft && ride.arrivesAt.isBefore(now)));
   final open = rides.where((ride) => ride.status != CarTripStatus.cancelled).toList();
   return (
-    coming: [for (final ride in open) if (!over(ride) && (ride.planId == null || isRunning(ride, now))) ride],
+    coming: [
+      for (final ride in open)
+        if (!over(ride) && (ride.planId == null || isRunning(ride, now))) ride,
+    ],
     finished: open.where(over).toList().reversed.toList(),
   );
 }

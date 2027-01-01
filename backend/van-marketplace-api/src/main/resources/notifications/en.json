@@ -283,5 +283,17 @@
   "CAR_MESSAGE": {
     "title": "Message from %s",
     "text": "%2$s"
+  },
+  "CAR_PLACE_ASKED": {
+    "title": "A passenger asks for another place",
+    "text": "%2$s, on your trip %1$s. About %3$s km and %4$s minutes more. Please answer."
+  },
+  "CAR_PLACE_ADDED": {
+    "title": "The car stops at %2$s",
+    "text": "The owner added the place to the trip %1$s. You can book it now."
+  },
+  "CAR_PLACE_REFUSED": {
+    "title": "The car does not stop at %2$s",
+    "text": "The owner said no for the trip %1$s. You can choose one of the other places."
   }
 }

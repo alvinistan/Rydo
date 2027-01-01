@@ -54,6 +54,13 @@ export const rideErrors: Record<string, MessageKey> = {
   REGISTRATION_INCOMPLETE: "errorRideUnregistered",
   NO_COMPANY: "errorRideUnregistered",
   COMPANY_SUSPENDED: "errorSuspended",
+  PLACE_TOO_FAR: "errorPlaceFar",
+  PLACE_THERE: "errorPlaceThere",
+  PLACE_ASKED: "errorPlaceAsked",
+  TOO_MANY_PLACES: "errorPlaceMany",
+  PLACE_ANSWERED: "errorPlaceAnswered",
+  TRIP_NOT_ON_SALE: "rideGone",
+  OWN_TRIP: "errorRideOwn",
   CAR_TRIP_SEATS_BOOKED: "errorRideSold",
   TRIP_HAS_BOOKINGS: "errorRideKept",
   TRIP_HAS_PASSENGERS: "errorRidePaid",
@@ -99,6 +106,10 @@ export function groupRides(rides: Ride[], now: Date) {
     finished: open.filter(over).reverse(),
   };
 }
+
+/** The trip that the owner thinks of next, also a day of a weekly trip. */
+export const nextRide = (rides: Ride[], now: Date) =>
+  rides.find((ride) => ride.status === "IN_PROGRESS" || (ride.status === "PUBLISHED" && (isRunning(ride, now) || new Date(ride.departsAt) > now)));
 
 // ---- the form
 

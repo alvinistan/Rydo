@@ -13,6 +13,7 @@ import 'exports.dart'
         CarSharingForTheTeamClient,
         CarSharingMessagesClient,
         CarSharingPhotosClient,
+        CarSharingPlacesClient,
         CarSharingReviewsClient,
         CarSharingSafetyClient,
         CarSharingAdminClient,
@@ -83,6 +84,8 @@ final class MarketplaceApi {
       clients.CarSharingMessagesClient(_client);
   late final clients.CarSharingPhotosClient carSharingPhotos =
       clients.CarSharingPhotosClient(_client);
+  late final clients.CarSharingPlacesClient carSharingPlaces =
+      clients.CarSharingPlacesClient(_client);
   late final clients.CarSharingReviewsClient carSharingReviews =
       clients.CarSharingReviewsClient(_client);
   late final clients.CarSharingSafetyClient carSharingSafety =

@@ -511,6 +511,16 @@ with connect() as c:
     c.rollback()
 refused("W4 the owner is told a reason", "violates check", lambda c: c.execute("INSERT INTO cs_withdrawn_trips(trip_id,reason) VALUES (%s,'')", (far,)))
 
+print("Other places to get on and off")
+ASK = """INSERT INTO cs_place_requests(trip_id,passenger_id,location_id,pickup,extra_m,extra_minutes)
+         VALUES (%s,%s,(SELECT id FROM locations ORDER BY id OFFSET %s LIMIT 1),true,%s,5) RETURNING id"""
+YES = "UPDATE cs_place_requests SET status='ACCEPTED',answered_at=now() WHERE id=%s"
+with connect() as c: c.execute("UPDATE cs_trips SET max_detour_km=5 WHERE id=%s", (far,))
+refused("P1 not further than the owner allows", "longer than the owner allows", lambda c: c.execute(ASK, (far, person(), 0, 5001)))
+refused("P2 all detours together count", "longer than the owner allows", lambda c: [c.execute(YES, (i,)) for i in [one(c, ASK, far, person(), n, 3000) for n in (0, 1)]])
+refused("P3 an answer stays", "answered once", lambda c: (c.execute(YES, (i := one(c, ASK, far, person(), 0, 3000),)), c.execute("UPDATE cs_place_requests SET status='REFUSED' WHERE id=%s", (i,))))
+refused("P4 not for a trip that is over", "while the trip is on sale", lambda c: c.execute(ASK, (one(c, "SELECT id FROM cs_trips WHERE status='COMPLETED' LIMIT 1"), person(), 0, 0)))
+
 print("Payouts to car owners")
 def statement(c, service="CAR_SHARING", owner=None):
     return one(c, """INSERT INTO settlements(owner_id,service,period,payout_rule_id,payout_on)

@@ -7,6 +7,8 @@ import 'car_trip_stop.dart';
 
 class CarOfferDetail {
   const CarOfferDetail({
+    /// How much longer the way may get for another place
+    required this.detourKm,
     required this.features,
 
     /// The lowest price that a passenger may offer for a seat. Missing when the price is fixed
@@ -19,6 +21,7 @@ class CarOfferDetail {
   });
 
   factory CarOfferDetail.fromJson(Map<String, Object?> json) => CarOfferDetail(
+    detourKm: json["detourKm"] as int,
     features: (json["features"] as List<Object?>)
         .map((item) => CarFeature.fromJson(item as Map<String, Object?>))
         .toList(),
@@ -39,6 +42,9 @@ class CarOfferDetail {
     },
   );
 
+  /// How much longer the way may get for another place
+  final int detourKm;
+
   final List<CarFeature> features;
 
   /// The lowest price that a passenger may offer for a seat. Missing when the price is fixed
@@ -53,6 +59,7 @@ class CarOfferDetail {
   final List<CarTripStop> stops;
 
   static const _knownKeys = <String>{
+    "detourKm",
     "features",
     "lowestOffer",
     "offer",
@@ -66,6 +73,7 @@ class CarOfferDetail {
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
+    "detourKm": this.detourKm,
     "features": this.features.map((item) => item.toJson()).toList(),
     if (this.lowestOffer != null) "lowestOffer": this.lowestOffer,
     "offer": this.offer.toJson(),

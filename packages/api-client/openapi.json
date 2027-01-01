@@ -1830,6 +1830,11 @@
       },
       "CarOfferDetail" : {
         "properties" : {
+          "detourKm" : {
+            "description" : "How much longer the way may get for another place",
+            "format" : "int32",
+            "type" : "integer"
+          },
           "features" : {
             "items" : {
               "$ref" : "#/components/schemas/CarFeature"
@@ -1860,7 +1865,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "features", "offer", "ownerSince", "seats", "stops" ],
+        "required" : [ "detourKm", "features", "offer", "ownerSince", "seats", "stops" ],
         "type" : "object"
       },
       "CarOwner" : {
@@ -2068,6 +2073,51 @@
         },
         "required" : [ "bookingId", "departsAt", "name", "until" ],
         "type" : "object"
+      },
+      "CarPlaceRequest" : {
+        "description" : "A passenger asks the owner to stop at another place",
+        "properties" : {
+          "askedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "extraKm" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "extraMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "description" : "Who asks. Only for the owner",
+            "type" : "string"
+          },
+          "pickup" : {
+            "type" : "boolean"
+          },
+          "place" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/CarPlaceRequestStatus"
+          },
+          "stopId" : {
+            "description" : "The stop of the trip, after the owner has agreed",
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "askedAt", "extraKm", "extraMinutes", "id", "pickup", "place", "status" ],
+        "type" : "object"
+      },
+      "CarPlaceRequestStatus" : {
+        "enum" : [ "SENT", "ACCEPTED", "REFUSED" ],
+        "type" : "string"
       },
       "CarPriceAcceptance" : {
         "properties" : {
@@ -5548,6 +5598,36 @@
         "required" : [ "answer", "answerBy", "company", "departsAt", "fromSeats", "movedAt", "passenger", "people", "reference", "seats" ],
         "type" : "object"
       },
+      "NewCarPlaceRequest" : {
+        "properties" : {
+          "pickup" : {
+            "description" : "To get on there, or else to get off",
+            "type" : "boolean"
+          },
+          "placeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "pickup", "placeId" ],
+        "type" : "object"
+      },
+      "NewCarStop" : {
+        "properties" : {
+          "dropoff" : {
+            "type" : "boolean"
+          },
+          "pickup" : {
+            "type" : "boolean"
+          },
+          "placeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "dropoff", "pickup", "placeId" ],
+        "type" : "object"
+      },
       "NewCarTrip" : {
         "properties" : {
           "departsAt" : {
@@ -5625,7 +5705,7 @@
         "type" : "string"
       },
       "NotificationLink" : {
-        "enum" : [ "BOOKING", "HIRE_REQUEST", "CAR_BOOKINGS", "CAR_OFFERS", "CAR_TRIPS", "CAR_REVIEWS", "CAR_MESSAGES", "CAR_REGISTRATION", "TRIP", "HIRE_LEADS", "EARNINGS", "COMPANY", "BANK_ACCOUNT", "DRIVER", "VEHICLE", "DRIVER_TRIP", "DRIVER_PAPERS", "HELP" ],
+        "enum" : [ "BOOKING", "HIRE_REQUEST", "CAR_BOOKINGS", "CAR_OFFERS", "CAR_TRIPS", "CAR_TRIP", "CAR_REVIEWS", "CAR_MESSAGES", "CAR_REGISTRATION", "TRIP", "HIRE_LEADS", "EARNINGS", "COMPANY", "BANK_ACCOUNT", "DRIVER", "VEHICLE", "DRIVER_TRIP", "DRIVER_PAPERS", "HELP" ],
         "type" : "string"
       },
       "NotificationsReadInput" : {
@@ -14051,6 +14131,115 @@
         "tags" : [ "Car Sharing, bookings" ]
       }
     },
+    "/api/v1/car-sharing/owner/trips/{id}/place-requests" : {
+      "get" : {
+        "operationId" : "listCarPlaceRequests",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CarPlaceRequest"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What passengers asked for on my trip",
+        "tags" : [ "Car Sharing places" ]
+      }
+    },
+    "/api/v1/car-sharing/owner/trips/{id}/place-requests/{asked}/accept" : {
+      "post" : {
+        "operationId" : "acceptCarPlace",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "asked",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CarPlaceRequest"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Add the place to my trip",
+        "tags" : [ "Car Sharing places" ]
+      }
+    },
+    "/api/v1/car-sharing/owner/trips/{id}/place-requests/{asked}/refuse" : {
+      "post" : {
+        "operationId" : "refuseCarPlace",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "asked",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CarPlaceRequest"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Say no to the place",
+        "tags" : [ "Car Sharing places" ]
+      }
+    },
     "/api/v1/car-sharing/owner/trips/{id}/price" : {
       "put" : {
         "operationId" : "changeCarTripPrice",
@@ -14181,6 +14370,44 @@
         },
         "summary" : "Start the trip, from one hour before departure. Ends booking and cancelling",
         "tags" : [ "Car Sharing, trips" ]
+      }
+    },
+    "/api/v1/car-sharing/owner/trips/{id}/stops" : {
+      "post" : {
+        "operationId" : "addCarStop",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewCarStop"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarTrip"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Add a stop to my trip while it is on sale",
+        "tags" : [ "Car Sharing places" ]
       }
     },
     "/api/v1/car-sharing/owner/trips/{id}/tickets" : {
@@ -14544,6 +14771,76 @@
         },
         "summary" : "A photo of the car of a trip on sale, without the number plate",
         "tags" : [ "Car Sharing photos" ]
+      }
+    },
+    "/api/v1/car-sharing/trips/{id}/place-requests" : {
+      "get" : {
+        "operationId" : "listMyCarPlaceRequests",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CarPlaceRequest"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The places that I asked the owner of this trip for",
+        "tags" : [ "Car Sharing places" ]
+      },
+      "post" : {
+        "operationId" : "askForCarPlace",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewCarPlaceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CarPlaceRequest"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Ask the owner to stop at another place, within the longest detour",
+        "tags" : [ "Car Sharing places" ]
       }
     },
     "/api/v1/config" : {

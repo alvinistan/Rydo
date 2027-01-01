@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-103 tables, grouped by owning module. Only the owning module writes to a table.
+104 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -1840,6 +1840,29 @@ Messages between the passenger and the owner of one paid booking. Append-only.
 | created_at | timestamp with time zone | no | `now()` |  |  |
 
 - Check: `CHECK (((length(btrim(text)) > 0) AND (length(text) <= 500)))`
+
+### cs_place_requests
+
+Another pickup or drop-off place that a passenger asked for. When the owner agrees, it becomes a stop of the trip.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| trip_id | uuid | no |  | FK cs_trips |  |
+| passenger_id | uuid | no |  | FK users |  |
+| location_id | uuid | no |  | FK locations |  |
+| pickup | boolean | no |  |  |  |
+| extra_m | integer | no |  |  | How much longer the way gets, by estimate. |
+| extra_minutes | integer | no |  |  |  |
+| status | text | no | `'SENT'::text` |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+| answered_at | timestamp with time zone | yes |  |  |  |
+
+- Unique: `UNIQUE (trip_id, passenger_id, location_id, pickup)`
+- Check: `CHECK (((status = 'SENT'::text) = (answered_at IS NULL)))`
+- Check: `CHECK ((extra_m >= 0))`
+- Check: `CHECK ((extra_minutes >= 0))`
+- Check: `CHECK ((status = ANY (ARRAY['SENT'::text, 'ACCEPTED'::text, 'REFUSED'::text])))`
 
 ### cs_status_history
 
