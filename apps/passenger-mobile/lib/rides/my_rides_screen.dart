@@ -35,11 +35,11 @@ class MyRidesScreen extends ConsumerWidget {
       children: [
         if (coming.isEmpty && finished.isEmpty && mine.plans.isEmpty) Note(texts.rideNone),
         if (coming.isNotEmpty) Heading(texts.tripComing),
-        for (final ride in coming) _RideCard(ride),
+        for (final ride in coming) RideCard(ride),
         if (mine.plans.isNotEmpty) Heading(texts.rideWeekly),
         for (final plan in mine.plans) _PlanCard(plan),
         if (finished.isNotEmpty) Heading(texts.tripFinished),
-        for (final ride in finished) _RideCard(ride, finished: true),
+        for (final ride in finished) RideCard(ride, finished: true),
         OutlinedButton(onPressed: () => context.push('/share/reviews'), child: Text(texts.rateReviews, textAlign: TextAlign.center)),
         OutlinedButton(onPressed: () => context.push('/share/earnings'), child: Text(texts.rideEarnTitle, textAlign: TextAlign.center)),
       ],
@@ -83,11 +83,12 @@ class _Row extends StatelessWidget {
   );
 }
 
-class _RideCard extends StatelessWidget {
-  const _RideCard(this.ride, {this.finished = false});
+class RideCard extends StatelessWidget {
+  const RideCard(this.ride, {super.key, this.finished = false, this.more = const []});
 
   final CarTrip ride;
   final bool finished;
+  final List<Widget> more;
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +100,7 @@ class _RideCard extends StatelessWidget {
       route: journeyText(context, ride.from, ride.to),
       children: [
         Note('${ride.vehicle}, ${texts.rideSold('${ride.bookedSeats}', '${ride.seats}')}'),
+        ...more,
         if (ride.problem case final problem?) Warning(problemText(texts, problem.value)),
         if (isRunning(ride, DateTime.now()) && ride.arrivesAt.isBefore(DateTime.now())) Warning(texts.rideToFinish),
       ],

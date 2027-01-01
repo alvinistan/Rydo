@@ -4665,4 +4665,114 @@ class TextsSi extends Texts {
   @override
   String get errorMsgMany =>
       'ඔබ පණිවිඩ ඉතා බොහෝ ගණනක් ලියා ඇත. කරුණාකර අමතන්න.';
+
+  @override
+  String get askPlace => 'වෙනත් ස්ථානයක්';
+
+  @override
+  String get askPlaceLink => 'වෙනත් ස්ථානයක් ඉල්ලන්න';
+
+  @override
+  String askPlaceHelp(String km) {
+    return 'වෙන් කිරීමට පෙර වෙනත් ස්ථානයක නවත්වන ලෙස හිමිකරුගෙන් ඉල්ලන්න. ගමන වැඩිම වශයෙන් කි.මී. $km කින් දිගු විය හැක.';
+  }
+
+  @override
+  String get askPlaceOn => 'එතැනින් නගිනවා';
+
+  @override
+  String get askPlaceOff => 'එතැනින් බහිනවා';
+
+  @override
+  String get askPlaceSend => 'හිමිකරුගෙන් ඉල්ලන්න';
+
+  @override
+  String get askPlaceSent => 'පිළිතුරක් බලාපොරොත්තුවෙන්';
+
+  @override
+  String get askPlaceYes => 'මෝටර් රථය එහි නවතියි';
+
+  @override
+  String get askPlaceNo => 'හිමිකරු එකඟ වුණේ නැහැ';
+
+  @override
+  String askPlaceMore(String km, String minutes) {
+    return 'තව කි.මී. $km ක් සහ මිනිත්තු $minutes ක් පමණ';
+  }
+
+  @override
+  String get askPlaceUse => 'මෙම ස්ථානය සමඟ වෙන් කරන්න';
+
+  @override
+  String get askPlaceOwner => 'මගීන් වෙනත් ස්ථානයක් ඉල්ලයි';
+
+  @override
+  String askPlaceWhoOn(String name) {
+    return '$name මෙතැනින් නගින්න කැමතියි';
+  }
+
+  @override
+  String askPlaceWhoOff(String name) {
+    return '$name මෙතැනින් බහින්න කැමතියි';
+  }
+
+  @override
+  String get askPlaceAdd => 'ස්ථානයක් එක් කරන්න';
+
+  @override
+  String get askPlaceTimes => 'අනෙක් නැවතුම්වල වේලාවන් වෙනස් වෙන්නේ නැහැ.';
+
+  @override
+  String get errorPlaceFar => 'මෙම ස්ථානය මෝටර් රථයේ මාර්ගයෙන් ඉතා දුරයි.';
+
+  @override
+  String get errorPlaceThere => 'මෝටර් රථය දැනටමත් එහි නවතියි.';
+
+  @override
+  String get errorPlaceAsked => 'ඔබ දැනටමත් මෙම ස්ථානය ඉල්ලා ඇත.';
+
+  @override
+  String get errorPlaceMany => 'එක් ගමනකට ස්ථාන තුනක් ඉල්ලිය හැක.';
+
+  @override
+  String get errorPlaceAnswered => 'මෙම ඉල්ලීමට දැනටමත් පිළිතුරක් ඇත.';
+
+  @override
+  String dashHello(String name) {
+    return 'ආයුබෝවන්, $name';
+  }
+
+  @override
+  String dashOffer(String price) {
+    return 'නව මිල යෝජනාවක්: එක් ආසනයකට $price';
+  }
+
+  @override
+  String dashOfferWho(String name, String count, String time) {
+    return '$name, ආසන: $count, $time';
+  }
+
+  @override
+  String get dashNext => 'ඊළඟ ගමන';
+
+  @override
+  String dashTalks(String count) {
+    return 'සාකච්ඡා වෙමින් පවතින ආසන: $count';
+  }
+
+  @override
+  String get dashNone => 'තවම ගමනක් සැලසුම් කර නැත.';
+
+  @override
+  String get dashPayout => 'ඊළඟ ගෙවීම';
+
+  @override
+  String dashPaperEnds(String paper, String day) {
+    return '$paper: $day දින අවසන් වේ. ඊට පෙර අලුත් එක එවන්න.';
+  }
+
+  @override
+  String dashPaperOver(String paper, String day) {
+    return '$paper: $day දින අවසන් විය. අලුත් එක දැන් එවන්න.';
+  }
 }

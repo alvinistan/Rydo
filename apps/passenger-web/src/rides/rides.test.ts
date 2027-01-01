@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { answerTime, earnings, emptyRide, formOfPlan, groupRides, initials, journeyOf, type Plan, type Ride, type RideForm, timesOf, whole } from "./rides";
+import { answerTime, earnings, emptyRide, formOfPlan, groupRides, initials, journeyOf, nextRide, type Plan, type Ride, type RideForm, timesOf, whole } from "./rides";
 
 const zone = "Asia/Colombo";
 const colombo = { id: "c", nameEn: "Colombo" };
@@ -66,4 +66,14 @@ it("rounds long answer times to hours", () => {
 
 it("makes initials for an owner without a photo", () => {
   expect(["K. Aravinthan", "Priya", "க. யாழினி", ""].map(initials)).toEqual(["KA", "P", "கயா", ""]);
+});
+
+it("finds the next trip, also a day of a weekly one", () => {
+  const now = new Date("2027-01-05T06:30:00Z");
+  const ride = (id: string, status: string, departsAt: string) => ({ id, status, departsAt, startsFrom: departsAt, bookedSeats: 0, planId: "p" }) as Ride;
+  const missed = ride("missed", "PUBLISHED", "2027-01-05T06:00:00Z");
+  const next = ride("next", "PUBLISHED", "2027-01-06T06:00:00Z");
+  expect(nextRide([ride("draft", "DRAFT", "2027-01-06T05:00:00Z"), missed, next], now)?.id).toBe("next");
+  expect(nextRide([ride("road", "IN_PROGRESS", "2027-01-05T01:00:00Z"), next], now)?.id).toBe("road");
+  expect(nextRide([missed], now)).toBeUndefined();
 });

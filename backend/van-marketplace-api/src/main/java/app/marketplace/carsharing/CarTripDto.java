@@ -40,6 +40,9 @@ final class CarTripDto {
     record StopInput(
             @NotNull UUID placeId, @NotNull Boolean pickup, @NotNull Boolean dropoff, @Schema(description = "After the departure") @NotNull @Min(0) @Max(2160) Integer minutes) {}
 
+    @Schema(name = "NewCarStop")
+    record NewStop(@NotNull UUID placeId, @NotNull Boolean pickup, @NotNull Boolean dropoff) {}
+
     /** Everything about a trip but its day. Weekly trips keep this and repeat it. */
     @Schema(name = "CarJourney")
     record Journey(
@@ -134,5 +137,6 @@ final class CarTripDto {
     @Schema(name = "CarOfferDetail")
     record OfferDetail(
             @NotNull Offer offer, @NotNull List<StopView> stops, @NotNull List<SeatView> seats, @NotNull List<FeatureView> features, @NotNull LocalDate ownerSince,
-            @Schema(description = "The lowest price that a passenger may offer for a seat. Missing when the price is fixed") BigDecimal lowestOffer) {}
+            @Schema(description = "The lowest price that a passenger may offer for a seat. Missing when the price is fixed") BigDecimal lowestOffer,
+            @Schema(description = "How much longer the way may get for another place") @NotNull Integer detourKm) {}
 }

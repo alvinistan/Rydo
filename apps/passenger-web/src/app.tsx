@@ -27,6 +27,7 @@ import { CarRidesPage } from "./rides/car-rides-page";
 import { CarOfferPage } from "./rides/car-offer-page";
 import { MakeOfferPage } from "./rides/make-offer-page";
 import { PayoutPage, PayoutsPage } from "./rides/payout-pages";
+import { AskPlacePage } from "./rides/places";
 import { PriceOfferPage } from "./rides/price-offer-page";
 import { PriceOffersPage } from "./rides/price-offers-page";
 import { FollowCarPage, TrackCarPage } from "./rides/car-track-pages";
@@ -60,6 +61,8 @@ export function opens({ link, linkId, audience }: Alert): string | undefined {
       return audience === "CAR_OWNER" ? "/share-your-car/offers" : "/car-offers";
     case "CAR_TRIPS":
       return "/share-your-car/trips";
+    case "CAR_TRIP":
+      return audience === "CAR_OWNER" ? `/share-your-car/trips/${linkId}` : `/cars/${linkId}`;
     case "CAR_REVIEWS":
       return "/share-your-car/reviews";
     case "CAR_MESSAGES":
@@ -118,6 +121,7 @@ export const passengerApp: WebApp = {
     { path: "/cars/:id/owner", element: <OwnerProfilePage /> },
     { path: "/cars/:id/book", element: own(<CarCheckoutPage />) },
     { path: "/cars/:id/offer", element: own(<MakeOfferPage />) },
+    { path: "/cars/:id/place", element: own(<AskPlacePage />) },
     { path: "/car-offers", element: own(<PriceOffersPage side="passenger" />) },
     { path: "/car-offers/:id", element: own(<PriceOfferPage key="passenger" side="passenger" />) },
     { path: "/share-your-car/offers", element: own(<PriceOffersPage side="owner" />) },

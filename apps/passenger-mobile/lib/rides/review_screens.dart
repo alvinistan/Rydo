@@ -21,7 +21,7 @@ final _ofBookingProvider = FutureProvider.autoDispose.family<CarBookingReviews, 
   return ref.watch(apiProvider).carSharingReviews.getCarBookingReviews(id: id);
 }, retry: (_, _) => null);
 
-final _mineProvider = FutureProvider.autoDispose<CarOwnerReviews>((ref) {
+final carReviewsProvider = FutureProvider.autoDispose<CarOwnerReviews>((ref) {
   ref.watch(_reviewChanges);
   return ref.watch(apiProvider).carSharingReviews.getMyCarReviews();
 }, retry: (_, _) => null);
@@ -245,8 +245,8 @@ class MyReviewsScreen extends ConsumerWidget {
       title: texts.rateReviews,
       children: [
         Loaded(
-          ref.watch(_mineProvider),
-          retry: () => ref.invalidate(_mineProvider),
+          ref.watch(carReviewsProvider),
+          retry: () => ref.invalidate(carReviewsProvider),
           explain: rideErrorText,
           builder: (mine) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

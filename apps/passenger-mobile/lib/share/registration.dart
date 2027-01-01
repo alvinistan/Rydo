@@ -38,6 +38,28 @@ class Registration {
     return shared(car)?.status.value ?? 'DRAFT';
   }
 
+  /// Papers that end within a month or have ended, while no newer one was sent. The first to end stands first.
+  List<EndingPaper> endingPapers(String today) {
+    final limit = Format.isoDay(DateTime.parse(today).add(const Duration(days: 30)));
+    final found = <EndingPaper>[];
+    void look(String path, String of, List<Document> papers) {
+      final last = <String, String>{};
+      for (final paper in papers) {
+        final ends = paper.expiresOn;
+        if (ends != null && paper.status != DocumentStatus.rejected && ends.compareTo(last[paper.type] ?? '') > 0) last[paper.type] = ends;
+      }
+      for (final MapEntry(key: type, value: on) in last.entries) {
+        if (on.compareTo(limit) <= 0) found.add((path: path, of: of, type: type, on: on, over: on.compareTo(today) < 0));
+      }
+    }
+
+    look('/share/licence', '', driver?.documents ?? const []);
+    for (final car in vehicles) {
+      look('/share/cars/${car.id}', car.registrationNumber, car.documents);
+    }
+    return found..sort((a, b) => a.on.compareTo(b.on));
+  }
+
   /// What can be sent for a check now, in the order that the server needs. Nothing while a part is missing.
   List<Step> toSend([Vehicle? car]) {
     if (missing.isNotEmpty || (car != null && !car.complete)) return const [];
@@ -63,6 +85,8 @@ class Registration {
     }
   }
 }
+
+typedef EndingPaper = ({String path, String of, String type, String on, bool over});
 
 enum Part {
   about,

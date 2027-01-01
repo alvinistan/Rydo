@@ -4700,4 +4700,114 @@ class TextsEn extends Texts {
   @override
   String get errorMsgMany =>
       'You have written very many messages. Please call.';
+
+  @override
+  String get askPlace => 'Another place';
+
+  @override
+  String get askPlaceLink => 'Ask for another place';
+
+  @override
+  String askPlaceHelp(String km) {
+    return 'Ask the owner to stop at another place before you book. The way may get at most $km km longer.';
+  }
+
+  @override
+  String get askPlaceOn => 'Get on there';
+
+  @override
+  String get askPlaceOff => 'Get off there';
+
+  @override
+  String get askPlaceSend => 'Ask the owner';
+
+  @override
+  String get askPlaceSent => 'Waiting for an answer';
+
+  @override
+  String get askPlaceYes => 'The car stops there';
+
+  @override
+  String get askPlaceNo => 'The owner said no';
+
+  @override
+  String askPlaceMore(String km, String minutes) {
+    return 'About $km km and $minutes minutes more';
+  }
+
+  @override
+  String get askPlaceUse => 'Book with this place';
+
+  @override
+  String get askPlaceOwner => 'Passengers ask for another place';
+
+  @override
+  String askPlaceWhoOn(String name) {
+    return '$name wants to get on here';
+  }
+
+  @override
+  String askPlaceWhoOff(String name) {
+    return '$name wants to get off here';
+  }
+
+  @override
+  String get askPlaceAdd => 'Add a place';
+
+  @override
+  String get askPlaceTimes => 'The times of the other stops stay as they are.';
+
+  @override
+  String get errorPlaceFar => 'This place is too far from the way of the car.';
+
+  @override
+  String get errorPlaceThere => 'The car already stops there.';
+
+  @override
+  String get errorPlaceAsked => 'You have already asked for this place.';
+
+  @override
+  String get errorPlaceMany => 'You can ask for three places on one trip.';
+
+  @override
+  String get errorPlaceAnswered => 'This request has an answer already.';
+
+  @override
+  String dashHello(String name) {
+    return 'Hello, $name';
+  }
+
+  @override
+  String dashOffer(String price) {
+    return 'New price offer: $price a seat';
+  }
+
+  @override
+  String dashOfferWho(String name, String count, String time) {
+    return '$name, seats: $count, $time';
+  }
+
+  @override
+  String get dashNext => 'Next trip';
+
+  @override
+  String dashTalks(String count) {
+    return 'Seats in talks: $count';
+  }
+
+  @override
+  String get dashNone => 'No trip is planned yet.';
+
+  @override
+  String get dashPayout => 'Next payout';
+
+  @override
+  String dashPaperEnds(String paper, String day) {
+    return '$paper ends on $day. Send the new one before that day.';
+  }
+
+  @override
+  String dashPaperOver(String paper, String day) {
+    return '$paper ended on $day. Send the new one now.';
+  }
 }

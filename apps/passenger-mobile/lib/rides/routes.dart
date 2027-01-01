@@ -11,6 +11,7 @@ import 'form_screen.dart';
 import 'my_rides_screen.dart';
 import 'offer_screens.dart';
 import 'payout_screens.dart';
+import 'place_screens.dart';
 import 'price_screens.dart';
 import 'refund_screens.dart';
 import 'review_screens.dart';
@@ -36,6 +37,7 @@ final rideRoutes = [
   GoRoute(path: '/cars/:id/owner', builder: (_, state) => OwnerProfileScreen(state.pathParameters['id']!)),
   _booked('/cars/:id/book', CarCheckoutScreen.new),
   _booked('/cars/:id/offer', MakeOfferScreen.new),
+  _booked('/cars/:id/place', AskPlaceScreen.new),
   _booked('/car-offers', (_, _) => const PriceOffersScreen(owner: false)),
   _booked('/car-offers/:id', (id, _) => PriceOfferScreen(id, owner: false)),
   _booked('/car-bookings/:id', (id, _) => CarBookingLoader(id, CarBookedScreen.new)),

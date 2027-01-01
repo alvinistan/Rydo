@@ -16,7 +16,7 @@ public record CarBookingConfirmed(
         return name(from, language) + " - " + name(to, language);
     }
 
-    private static String name(Places.Name place, String language) {
+    static String name(Places.Name place, String language) {
         var own = language.equals("ta") ? place.nameTa() : language.equals("si") ? place.nameSi() : null;
         return own == null ? place.nameEn() : own;
     }

@@ -49,3 +49,24 @@ export function toSend(state: Registration, car?: Vehicle): Step[] {
   if (car && isOpen(shared(car, sharing)?.status ?? "DRAFT")) steps.push("car");
   return steps;
 }
+
+const WARN_DAYS = 30;
+
+/** Papers that end within a month or have ended, while no newer one was sent. The first to end stands first. */
+export function endingPapers({ driver, vehicles }: Registration, today: string) {
+  const limit = new Date(Date.parse(today) + WARN_DAYS * 86_400_000).toISOString().slice(0, 10);
+  const owners = [
+    { path: "/share-your-car/licence", of: "", papers: driver?.documents ?? [] },
+    ...vehicles.map((car) => ({ path: `/share-your-car/cars/${car.id}`, of: car.registrationNumber, papers: car.documents })),
+  ];
+  return owners
+    .flatMap(({ path, of, papers }) => {
+      const last = new Map<string, string>();
+      for (const { type, status, expiresOn } of papers) {
+        if (expiresOn && status !== "REJECTED" && expiresOn > (last.get(type) ?? "")) last.set(type, expiresOn);
+      }
+      return [...last].map(([type, on]) => ({ path, of, type, on, over: on < today }));
+    })
+    .filter(({ on }) => on <= limit)
+    .sort((a, b) => a.on.localeCompare(b.on));
+}

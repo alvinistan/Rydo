@@ -11,6 +11,7 @@ import 'data.dart';
 import 'draft.dart';
 import 'form_screen.dart';
 import 'parts.dart';
+import 'place_screens.dart';
 import 'ride_people.dart';
 import 'words.dart';
 
@@ -132,6 +133,7 @@ class _DetailsState extends ConsumerState<_Details> with Saving {
         ),
         if (!draft && ride.status != CarTripStatus.cancelled) RidePeople(ride),
         if (draft || onSale) ...[
+          if (onSale) RidePlaces(ride),
           _seatsPanel(texts, ride),
           _pricePanel(texts, format, ride),
           Panel(

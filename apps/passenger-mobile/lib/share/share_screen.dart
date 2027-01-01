@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
+import 'dashboard.dart';
 import 'parts.dart';
 import 'registration.dart';
 
@@ -76,10 +77,13 @@ class _OverviewState extends ConsumerState<_Overview> with Saving {
       (Part.licence, '/share/licence', driver?.state == DriverProfileState.suspended ? 'SUSPENDED' : driver?.verificationStatus, driver?.message),
       (Part.bank, '/share/licence', bank?.status.value, bank?.reason),
     ];
+    final drives = vehicles.isNotEmpty && (driver?.joined ?? false);
+    final dashboard = drives && sharing.status == CarOwnerStatus.verified;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 20,
       children: [
+        if (dashboard) Dashboard(registration),
         Text(texts.shareStatus, style: Theme.of(context).textTheme.headlineSmall),
         if (sharing.message case final message?) AdminMessage(message),
         if (sharing.status == CarOwnerStatus.verified) Text(texts.shareApproved),
@@ -107,7 +111,7 @@ class _OverviewState extends ConsumerState<_Overview> with Saving {
         if (vehicles.isEmpty) Text(texts.ownVehicleNone),
         for (final car in vehicles) _Car(registration, car),
         if (company != null) OutlinedButton(onPressed: () => context.push('/share/cars/new'), child: Text(texts.shareAddCar)),
-        if (vehicles.isNotEmpty && (driver?.joined ?? false))
+        if (drives && !dashboard)
           FilledButton(onPressed: () => context.push('/share/trips'), child: Text(texts.rideMine)),
       ],
     );

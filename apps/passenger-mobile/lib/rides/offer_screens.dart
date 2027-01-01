@@ -242,6 +242,11 @@ class CarOfferScreen extends ConsumerWidget {
             Fact(texts.tripSeats, texts.rideSeatsLeft('${offer.freeSeats}', '${offer.seats}')),
             Fact(texts.rideLuggage, luggageText(texts, offer.bags, offer.bagKg)),
             Fact(texts.rideOwnerWishes, wishesText(texts, offer.wishes.map((wish) => wish.value))),
+            if (detail.detourKm > 0)
+              TextButton(
+                onPressed: () => context.push(address('/cars/${offer.id}/place', query)),
+                child: Text(texts.askPlaceLink, textAlign: TextAlign.center),
+              ),
           ],
         ),
         Panel(

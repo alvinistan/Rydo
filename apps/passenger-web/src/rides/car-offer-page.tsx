@@ -62,6 +62,11 @@ function Details({ detail }: { detail: OfferDetail }) {
                 [t("rideOwnerWishes"), offer.wishes.map((wish) => t(wishes[wish])).join(", ") || t("ownNone")],
               ]}
             />
+            {detail.detourKm > 0 && (
+              <Link to={`/cars/${offer.id}/place?${params}`} className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
+                {t("askPlaceLink")}
+              </Link>
+            )}
           </Panel>
           <Panel title={t("rideInCar")}>
             <Facts
