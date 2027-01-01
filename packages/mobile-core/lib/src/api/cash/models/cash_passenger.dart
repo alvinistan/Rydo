@@ -7,7 +7,9 @@ class CashPassenger {
     required this.booking,
     required this.collected,
     required this.due,
-    required this.fullName,
+
+    /// Missing before the passenger details are released
+    this.fullName,
     required this.outstanding,
 
     /// Empty for a whole van
@@ -22,7 +24,7 @@ class CashPassenger {
     booking: json["booking"] as String,
     collected: json["collected"] as num,
     due: json["due"] as num,
-    fullName: json["fullName"] as String,
+    fullName: json.containsKey("fullName") ? json["fullName"] as String : null,
     outstanding: json["outstanding"] as num,
     seats: json["seats"] as String,
     taken: (json["taken"] as List<Object?>)
@@ -40,7 +42,8 @@ class CashPassenger {
 
   final num due;
 
-  final String fullName;
+  /// Missing before the passenger details are released
+  final String? fullName;
 
   final num outstanding;
 
@@ -68,7 +71,7 @@ class CashPassenger {
     "booking": this.booking,
     "collected": this.collected,
     "due": this.due,
-    "fullName": this.fullName,
+    if (this.fullName != null) "fullName": this.fullName,
     "outstanding": this.outstanding,
     "seats": this.seats,
     "taken": this.taken.map((item) => item.toJson()).toList(),

@@ -92,6 +92,7 @@ class BookingsTest extends CompanySteps {
         assertThat(jdbc.sql("SELECT count(*) FROM tickets WHERE token_hash LIKE '%' || ? || '%'").param(qr.substring(3)).query(Integer.class).single())
                 .as("the code itself is not stored").isZero();
 
+        release("VAN", trip).andExpect(status().isOk());
         as(owner, get("/api/v1/trips/" + trip + "/passengers")).andExpect(jsonPath("$", hasSize(2))).andExpect(jsonPath("$[0].fare").value(4800)).andExpect(jsonPath("$[0].companyGets").value(4320.0))
                 .andExpect(jsonPath("$[0].moved").doesNotExist());
         as(passenger, post("/api/v1/bookings/" + id + "/cancel")).andExpect(jsonPath("$.code").value("REFUND_CHANGED"));
@@ -238,7 +239,7 @@ class BookingsTest extends CompanySteps {
         send(passenger, body(2).replace(trip, UUID.randomUUID().toString())).andExpect(status().isNotFound());
         mvc.perform(post("/api/v1/bookings")).andExpect(status().isUnauthorized());
         assertThat(jdbc.sql("SELECT count(*) FROM bookings WHERE trip_id = ?::uuid").param(trip).query(Integer.class).single()).isZero();
-        send(passenger, body(1).replace("\"woman\": false", "\"woman\": true")).andExpect(status().isCreated());
+        send(passenger, body(1).replace("\"MALE\"", "\"FEMALE\"")).andExpect(status().isCreated());
     }
 
     @Test
@@ -269,7 +270,7 @@ class BookingsTest extends CompanySteps {
     // ---- steps
 
     private String body(Integer... seats) {
-        var people = List.of(seats).stream().map(seat -> "{\"seatNo\": %d, \"fullName\": \"Test Passenger\", \"phone\": \"+94775550142\", \"woman\": false}".formatted(seat))
+        var people = List.of(seats).stream().map(seat -> "{\"seatNo\": %d, \"fullName\": \"Test Passenger\", \"phone\": \"+94775550142\", \"gender\": \"MALE\"}".formatted(seat))
                 .collect(Collectors.joining(","));
         return """
                 {"tripId": "%s", "pickupStopId": "%s", "dropoffStopId": "%s", "passengers": [%s]}"""

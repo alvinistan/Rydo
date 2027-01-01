@@ -2,16 +2,17 @@
 
 import 'booking_stop.dart';
 
+/// Before the passenger details are released, there is no name, phone, pickup and dropoff
 class DriverPassenger {
   const DriverPassenger({
     required this.booking,
-    required this.dropoff,
-    required this.fullName,
+    this.dropoff,
+    this.fullName,
     required this.people,
 
     /// Empty when the trip is over
     this.phone,
-    required this.pickup,
+    this.pickup,
 
     /// Empty for the contact person of a whole van
     this.seat,
@@ -21,11 +22,17 @@ class DriverPassenger {
   factory DriverPassenger.fromJson(Map<String, Object?> json) =>
       DriverPassenger(
         booking: json["booking"] as String,
-        dropoff: BookingStop.fromJson(json["dropoff"] as Map<String, Object?>),
-        fullName: json["fullName"] as String,
+        dropoff: json.containsKey("dropoff")
+            ? BookingStop.fromJson(json["dropoff"] as Map<String, Object?>)
+            : null,
+        fullName: json.containsKey("fullName")
+            ? json["fullName"] as String
+            : null,
         people: json["people"] as int,
         phone: json.containsKey("phone") ? json["phone"] as String : null,
-        pickup: BookingStop.fromJson(json["pickup"] as Map<String, Object?>),
+        pickup: json.containsKey("pickup")
+            ? BookingStop.fromJson(json["pickup"] as Map<String, Object?>)
+            : null,
         seat: json.containsKey("seat") ? json["seat"] as String : null,
         additionalProperties: {
           for (final entry in json.entries)
@@ -35,16 +42,16 @@ class DriverPassenger {
 
   final String booking;
 
-  final BookingStop dropoff;
+  final BookingStop? dropoff;
 
-  final String fullName;
+  final String? fullName;
 
   final int people;
 
   /// Empty when the trip is over
   final String? phone;
 
-  final BookingStop pickup;
+  final BookingStop? pickup;
 
   /// Empty for the contact person of a whole van
   final String? seat;
@@ -65,11 +72,11 @@ class DriverPassenger {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "booking": this.booking,
-    "dropoff": this.dropoff.toJson(),
-    "fullName": this.fullName,
+    if (this.dropoff != null) "dropoff": this.dropoff?.toJson(),
+    if (this.fullName != null) "fullName": this.fullName,
     "people": this.people,
     if (this.phone != null) "phone": this.phone,
-    "pickup": this.pickup.toJson(),
+    if (this.pickup != null) "pickup": this.pickup?.toJson(),
     if (this.seat != null) "seat": this.seat,
   };
 }

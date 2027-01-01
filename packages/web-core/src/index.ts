@@ -53,6 +53,7 @@ export { useDates, useMoney } from "./dates";
 export { FileButton, fileBody, Picture, PrivateFile, saveFile, tableFile, toJpeg } from "./files";
 export { HomePage } from "./pages";
 export { CheckPill, paperNames, PaperPill, PaperRow } from "./papers";
+export { PassengerNumbers } from "./passenger-numbers";
 export { type Place, PlaceField, usePlaceName } from "./place-field";
 export { Failure, Private, Waiting } from "./private";
 export { Cross, type PlanSeat, SeatPlan, templateNames, vanPlan } from "./seat-plan";

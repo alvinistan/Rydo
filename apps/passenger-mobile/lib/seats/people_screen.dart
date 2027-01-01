@@ -30,7 +30,7 @@ class _Traveller {
 
   final TextEditingController name;
   final TextEditingController phone;
-  bool woman = false;
+  PassengerGender? gender;
 }
 
 class _People extends ConsumerStatefulWidget {
@@ -69,12 +69,17 @@ class _PeopleState extends ConsumerState<_People> with Saving {
 
   void _changed() => setState(() => _key = newKey());
 
-  bool _needsWoman(int i) => _seats[i].ladies && !_people[i].woman;
+  String? _genderError(Texts texts, int i) => switch (_people[i].gender) {
+    null => texts.errorGender,
+    final gender when _seats[i].ladies && gender != PassengerGender.female => texts.whoWomanNeeded,
+    _ => null,
+  };
 
   Future<void> _book() async {
     setState(() => _checked = true);
+    final texts = Texts.of(context);
     for (final (i, person) in _people.indexed) {
-      if (person.name.text.trim().isEmpty || parseMobileNumber(person.phone.text) == null || _needsWoman(i)) return;
+      if (person.name.text.trim().isEmpty || parseMobileNumber(person.phone.text) == null || _genderError(texts, i) != null) return;
     }
     late Booking booking;
     final booked = await run(() async {
@@ -91,7 +96,7 @@ class _PeopleState extends ConsumerState<_People> with Saving {
                   seatNo: _seats[i].seatNo,
                   fullName: person.name.text.trim(),
                   phone: parseMobileNumber(person.phone.text)!,
-                  woman: person.woman,
+                  gender: person.gender!,
                 ),
             ],
           ),
@@ -136,18 +141,14 @@ class _PeopleState extends ConsumerState<_People> with Saving {
                 onChanged: _changed,
                 error: _checked && parseMobileNumber(person.phone.text) == null ? texts.errorPhone : null,
               ),
-              if (_seats[i].ladies)
-                CheckboxListTile(
-                  value: person.woman,
-                  onChanged: (woman) {
-                    person.woman = woman!;
-                    _changed();
-                  },
-                  controlAffinity: ListTileControlAffinity.leading,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(texts.whoWoman),
-                  subtitle: _checked && _needsWoman(i) ? Text(texts.whoWomanNeeded, style: const TextStyle(color: AppColors.danger)) : null,
-                ),
+              GenderChoice(
+                value: person.gender,
+                onChanged: (gender) {
+                  person.gender = gender;
+                  _changed();
+                },
+                error: _checked ? _genderError(texts, i) : null,
+              ),
             ],
           ),
         Text(texts.whoPrivacy, style: const TextStyle(color: AppColors.muted)),

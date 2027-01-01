@@ -3,6 +3,7 @@
 import 'booking_stop.dart';
 import 'trip_passenger_moved.dart';
 
+/// Before the passenger details are released, there is no name, phone, pickup and dropoff
 class TripPassenger {
   const TripPassenger({
     /// Until when a moved passenger can still refuse
@@ -14,11 +15,11 @@ class TripPassenger {
 
     /// What the company gets, after the commission
     required this.companyGets,
-    required this.dropoff,
+    this.dropoff,
 
     /// The price of this seat or van. Empty for a passenger who was moved here from another trip
     this.fare,
-    required this.fullName,
+    this.fullName,
 
     /// Nobody of this booking came
     required this.missed,
@@ -27,7 +28,7 @@ class TripPassenger {
     this.moved,
     required this.people,
     this.phone,
-    required this.pickup,
+    this.pickup,
 
     /// Empty for the contact person of a whole van
     this.seat,
@@ -41,16 +42,20 @@ class TripPassenger {
     booking: json["booking"] as String,
     cash: json["cash"] as bool,
     companyGets: json["companyGets"] as num,
-    dropoff: BookingStop.fromJson(json["dropoff"] as Map<String, Object?>),
+    dropoff: json.containsKey("dropoff")
+        ? BookingStop.fromJson(json["dropoff"] as Map<String, Object?>)
+        : null,
     fare: json.containsKey("fare") ? json["fare"] as num : null,
-    fullName: json["fullName"] as String,
+    fullName: json.containsKey("fullName") ? json["fullName"] as String : null,
     missed: json["missed"] as bool,
     moved: json.containsKey("moved")
         ? TripPassengerMoved.fromJson(json["moved"])
         : null,
     people: json["people"] as int,
     phone: json.containsKey("phone") ? json["phone"] as String : null,
-    pickup: BookingStop.fromJson(json["pickup"] as Map<String, Object?>),
+    pickup: json.containsKey("pickup")
+        ? BookingStop.fromJson(json["pickup"] as Map<String, Object?>)
+        : null,
     seat: json.containsKey("seat") ? json["seat"] as String : null,
     additionalProperties: {
       for (final entry in json.entries)
@@ -69,12 +74,12 @@ class TripPassenger {
   /// What the company gets, after the commission
   final num companyGets;
 
-  final BookingStop dropoff;
+  final BookingStop? dropoff;
 
   /// The price of this seat or van. Empty for a passenger who was moved here from another trip
   final num? fare;
 
-  final String fullName;
+  final String? fullName;
 
   /// Nobody of this booking came
   final bool missed;
@@ -86,7 +91,7 @@ class TripPassenger {
 
   final String? phone;
 
-  final BookingStop pickup;
+  final BookingStop? pickup;
 
   /// Empty for the contact person of a whole van
   final String? seat;
@@ -117,14 +122,14 @@ class TripPassenger {
     "booking": this.booking,
     "cash": this.cash,
     "companyGets": this.companyGets,
-    "dropoff": this.dropoff.toJson(),
+    if (this.dropoff != null) "dropoff": this.dropoff?.toJson(),
     if (this.fare != null) "fare": this.fare,
-    "fullName": this.fullName,
+    if (this.fullName != null) "fullName": this.fullName,
     "missed": this.missed,
     if (this.moved != null) "moved": this.moved?.toJson(),
     "people": this.people,
     if (this.phone != null) "phone": this.phone,
-    "pickup": this.pickup.toJson(),
+    if (this.pickup != null) "pickup": this.pickup?.toJson(),
     if (this.seat != null) "seat": this.seat,
   };
 }

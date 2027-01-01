@@ -960,5 +960,28 @@ refused("   one open link for each booking", errors.UniqueViolation, SHARE)
 root.execute("UPDATE trip_assignments SET status='COMPLETED' WHERE id=%s", (a,)); root.commit()
 refused("15 no tracking after completion", errors.CheckViolation, POINT)
 
+# --- passenger details -----------------------------------------------------------
+print("Passenger details")
+RELEASED = "INSERT INTO passenger_releases(trip_id,method,released_by,scheduled_for) VALUES (%s,%s,%s,now() + %s * interval '1 hour')"
+t, v, d = published()
+refused("Q1 a release by hand names the admin", errors.CheckViolation, (RELEASED, t, "MANUAL", None, 1))
+refused("Q1 an automatic release names nobody", errors.CheckViolation, (RELEASED, t, "AUTOMATIC", user, 0))
+refused("Q2 no automatic release before its time", errors.CheckViolation, (RELEASED, t, "AUTOMATIC", None, 1))
+refused("Q3 a trip that is not on sale is not released", errors.CheckViolation, (RELEASED, draft(vehicle()), "MANUAL", user, 1))
+
+
+def release(c, i):
+    try:
+        return c.execute(RELEASED, (t, "MANUAL", user, 1)).rowcount
+    except errors.UniqueViolation:
+        c.rollback()
+        return 0
+
+
+check("Q4 20 simultaneous releases of one trip: one counts", sum(race(20, release)) == 1)
+refused("Q5 a release stays on record", errors.RestrictViolation, ("DELETE FROM passenger_releases WHERE trip_id=%s", t))
+refused("Q5 a setting stays on record", errors.RestrictViolation, ("UPDATE passenger_release_settings SET hours_before=2",))
+check("Q6 it starts at 4 hours before the departure", root.execute("SELECT automatic,hours_before FROM passenger_release_settings").fetchall() == [(True, 4)]); root.commit()
+
 print(f"\n{failures} failed")
 sys.exit(bool(failures))

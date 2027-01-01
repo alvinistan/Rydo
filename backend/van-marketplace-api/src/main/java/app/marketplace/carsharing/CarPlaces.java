@@ -49,11 +49,10 @@ class CarPlaces {
     private final Routes routes;
     private final Owners owners;
     private final Drivers drivers;
-    private final CarPeople people;
     private final ApplicationEventPublisher events;
 
     CarPlaces(
-            JdbcClient jdbc, CarTripRepository trips, CarTripSearch search, Places places, Routes routes, Owners owners, Drivers drivers, CarPeople people,
+            JdbcClient jdbc, CarTripRepository trips, CarTripSearch search, Places places, Routes routes, Owners owners, Drivers drivers,
             ApplicationEventPublisher events) {
         this.jdbc = jdbc;
         this.trips = trips;
@@ -62,7 +61,6 @@ class CarPlaces {
         this.routes = routes;
         this.owners = owners;
         this.drivers = drivers;
-        this.people = people;
         this.events = events;
     }
 
@@ -72,7 +70,7 @@ class CarPlaces {
     List<View> mine(UUID tripId) {
         search.detail(tripId);
         return views(tripId, jdbc.sql("SELECT * FROM cs_place_requests WHERE trip_id = ? AND passenger_id = ? ORDER BY created_at").params(tripId, CurrentUser.id())
-                .query(Row.class).list(), false);
+                .query(Row.class).list());
     }
 
     List<View> ask(UUID tripId, Input in) {
@@ -106,7 +104,7 @@ class CarPlaces {
     @Transactional(readOnly = true)
     List<View> ofTrip(UUID tripId) {
         own(tripId);
-        return views(tripId, jdbc.sql("SELECT * FROM cs_place_requests WHERE trip_id = ? ORDER BY status = 'SENT' DESC, created_at").param(tripId).query(Row.class).list(), true);
+        return views(tripId, jdbc.sql("SELECT * FROM cs_place_requests WHERE trip_id = ? ORDER BY status = 'SENT' DESC, created_at").param(tripId).query(Row.class).list());
     }
 
     List<View> answer(UUID tripId, UUID id, boolean yes) {
@@ -210,16 +208,15 @@ class CarPlaces {
                 receiver, trip.id(), place.name(), names.get(trip.originId()).name(), names.get(trip.destinationId()).name(), kilometres(metres), minutes, accepted));
     }
 
-    private List<View> views(UUID tripId, List<Row> rows, boolean owner) {
+    private List<View> views(UUID tripId, List<Row> rows) {
         if (rows.isEmpty()) {
             return List.of();
         }
         var found = places.byId(rows.stream().map(Row::locationId).collect(Collectors.toSet()));
-        var names = people.names(rows.stream().map(Row::passengerId).collect(Collectors.toSet()));
         var stops = trips.stops(List.of(tripId)).get(tripId).stream().collect(Collectors.toMap(stop -> stop.place().id(), StopView::id, (a, b) -> a));
         return rows.stream().map(row -> new View(
                 row.id(), found.get(row.locationId()).name(), row.pickup(), row.status(), kilometres(row.extraM()), row.extraMinutes(), row.createdAt(),
-                owner ? names.get(row.passengerId()) : null, row.status() == Status.ACCEPTED ? stops.get(row.locationId()) : null)).toList();
+                row.status() == Status.ACCEPTED ? stops.get(row.locationId()) : null)).toList();
     }
 
     private static int kilometres(int metres) {

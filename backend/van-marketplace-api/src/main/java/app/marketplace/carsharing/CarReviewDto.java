@@ -31,7 +31,7 @@ final class CarReviewDto {
 
     @Schema(name = "CarBookingReviews")
     record OfBooking(
-            @Schema(description = "The other person, shortened. Empty when there is no name") @NotNull String name, @NotNull Places.Name from, @NotNull Places.Name to,
+            @Schema(description = "The other person, shortened. Empty when there is no name, or when the owner may not see who travelled") @NotNull String name, @NotNull Places.Name from, @NotNull Places.Name to,
             @NotNull Instant departsAt, @Schema(description = "Until when I can write. Missing when I have written, or cannot any more") Instant until, Review mine,
             @Schema(description = "Missing until both have written or the time is over") Review theirs) {}
 

@@ -176,6 +176,7 @@ class SeatChoiceTest extends TravelSteps {
         choose(id, "").andExpect(jsonPath("$.code").value("SEAT_IN_USE"));
         pay(group, booking);
         assertThat(booked(id)).isEqualTo(9);
+        assertThat(jdbc.sql("SELECT seats FROM trip_passenger_counts WHERE trip_id = ?::uuid").param(id).query(Integer.class).single()).isEqualTo(9);
         choose(id, "").andExpect(jsonPath("$.code").value("SEATS_FIXED"));
     }
 

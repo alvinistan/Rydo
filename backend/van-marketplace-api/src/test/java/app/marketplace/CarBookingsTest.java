@@ -41,6 +41,8 @@ class CarBookingsTest extends CarBookingSteps {
                 .andExpect(jsonPath("$.ownerPhone").value(owner.phone())).andExpect(jsonPath("$.ticket.qr", startsWith("C1.")))
                 .andExpect(jsonPath("$.ticket.status").value("ISSUED")).andExpect(jsonPath("$.heldUntil").doesNotExist());
         trip(trip).andExpect(jsonPath("$.heldSeats").value(0)).andExpect(jsonPath("$.bookedSeats").value(2));
+        as(owner, get(MINE + "/" + trip + "/passengers")).andExpect(jsonPath("$", hasSize(0)));
+        release("CAR_SHARING", trip).andExpect(status().isOk());
         as(owner, get(MINE + "/" + trip + "/passengers")).andExpect(jsonPath("$", hasSize(2))).andExpect(jsonPath("$[0].fullName").value("Passenger 1"))
                 .andExpect(jsonPath("$[0].phone").value("+94771234501")).andExpect(jsonPath("$[0].pickup.place.nameEn").value("Colombo"));
         assertThat(jdbc.sql("SELECT count(*) FROM payments WHERE cs_booking_id = ?::uuid AND booking_id IS NULL AND status = 'SUCCESS'").param(id)
@@ -145,7 +147,7 @@ class CarBookingsTest extends CarBookingSteps {
         trip = JsonPath.read(create(journey(3, 4500).replace("NO_SMOKING", "WOMEN_ONLY"), at(5)).andReturn().getResponse().getContentAsString(), "$[0].id");
         publish(trip).andExpect(status().isOk());
         send(passenger, key(), input(4500, 1)).andExpect(jsonPath("$.code").value("WOMEN_ONLY"));
-        send(passenger, key(), input(4500, 1).replace("\"allWomen\": false", "\"allWomen\": true")).andExpect(status().isCreated());
+        send(passenger, key(), input(4500, 1).replace("MALE", "FEMALE")).andExpect(status().isCreated());
     }
 
     @Test

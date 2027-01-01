@@ -48,13 +48,13 @@ function Bookings() {
         ) : (
           <MoveTable
             head={["moveBooking", "bookingsWho", "earnTrip", "cashFare", "earnCommission", "earnYouGet", "earnState"]}
-            rows={bookings.map((one) => {
+            rows={bookings.map((one, index) => {
               const [state, tone] = states[one.state];
               return {
-                key: one.reference,
+                key: String(index),
                 cells: [
-                  one.reference,
-                  one.fullVan ? t("bookingsVan", { name: one.passenger }) : t("bookingsSeats", { name: one.passenger, count: one.people }),
+                  one.reference ?? "–",
+                  one.fullVan ? t("bookingsVan", { name: one.passenger ?? t("ticketPassenger") }) : t("bookingsSeats", { name: one.passenger ?? t("ticketPassenger"), count: one.people }),
                   <Link key="trip" to={`/trips/${one.tripId}`} className="inline-flex min-h-11 flex-col justify-center text-blue-dark underline">
                     <span className="font-semibold">{`${name(one.from)} – ${name(one.to)}`}</span>
                     <span>{dayTime(one.departsAt)}</span>

@@ -37,3 +37,14 @@ BEGIN
   RETURN NEW;
 END $$;
 CREATE TRIGGER blocked_seat_protected BEFORE UPDATE OF state ON trip_seats FOR EACH ROW EXECUTE FUNCTION protect_blocked_seat();
+
+-- A van that is booked as a whole has the seats that are for sale, not the closed ones.
+CREATE OR REPLACE VIEW trip_passenger_counts AS
+  SELECT b.trip_id, count(*)::int AS bookings, sum(CASE WHEN b.booking_type = 'SEAT' THEN p.people ELSE t.passenger_seats - cardinality(t.closed_seats) END)::int AS seats,
+         sum(COALESCE(b.passenger_count, p.people))::int AS passengers,
+         sum(CASE WHEN b.booking_type = 'SEAT' THEN p.women ELSE COALESCE(b.women_count, 0) END)::int AS women,
+         sum(CASE WHEN b.booking_type = 'SEAT' THEN p.men ELSE COALESCE(b.men_count, 0) END)::int AS men
+  FROM bookings b JOIN trips t ON t.id = b.trip_id
+  CROSS JOIN LATERAL (SELECT count(*) AS people, count(*) FILTER (WHERE gender = 'FEMALE') AS women, count(*) FILTER (WHERE gender = 'MALE') AS men
+                      FROM booking_passengers WHERE booking_id = b.id) p
+  WHERE b.status IN ('CONFIRMED','COMPLETED','NO_SHOW') GROUP BY b.trip_id;

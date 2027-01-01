@@ -43,7 +43,8 @@ final class HireDto {
     @Schema(name = "HireAcceptance")
     record AcceptInput(
             @Schema(description = "The person whom the driver can call") @NotBlank @Size(max = 100) String fullName,
-            @Schema(description = "With the country, such as +94775550142") @NotNull @Pattern(regexp = "\\+[1-9]\\d{7,14}") String phone) {}
+            @Schema(description = "With the country, such as +94775550142") @NotNull @Pattern(regexp = "\\+[1-9]\\d{7,14}") String phone,
+            @Schema(description = "How many of the passengers are women. Missing when it is not stated") @Min(0) Integer women, @Min(0) Integer men) {}
 
     @Schema(name = "HireBooking")
     record Accepted(@NotNull UUID bookingId) {}

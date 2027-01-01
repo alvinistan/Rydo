@@ -16,6 +16,7 @@ async function book(page: Page, trip: string) {
   await loginWithSms(page);
   await page.goto(`${PASSENGER}/trips/${trip}/book?seats=3`);
   await page.getByLabel("Full name").fill("Paying Person");
+  await page.getByRole("radio", { name: "Man", exact: true }).check();
   await page.getByRole("button", { name: "Continue to payment" }).click();
   await page.getByRole("checkbox", { name: "I understand that my van may change" }).check();
   await page.getByRole("button", { name: "Pay LKR 4,800" }).click();

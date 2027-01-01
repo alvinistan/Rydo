@@ -37,6 +37,8 @@ import app.marketplace.privatehire.HireAsked;
 import app.marketplace.privatehire.HirePriced;
 import app.marketplace.refunds.ComplaintRefunded;
 import app.marketplace.refunds.RefundPaid;
+import app.marketplace.releases.PassengerDetailsReleased;
+import app.marketplace.releases.PassengerReleases;
 import app.marketplace.settlements.PayoutHeld;
 import app.marketplace.settlements.PayoutPaid;
 import app.marketplace.support.CompanyAsked;
@@ -109,7 +111,7 @@ class Announcements {
         var seats = seats(event.travellers());
         person(event.passengerUserId(), PASSENGER, seats.isEmpty() ? "VAN_BOOKED" : "BOOKED", Link.BOOKING, event.bookingId(), true, language -> new Object[] {
             event.reference(), event.trip().route(language), at(event.pickupAt()), event.trip().registrationNumber(), seats});
-        company(event.trip(), seats.isEmpty() ? "VAN_HIRED" : "SEATS_BOOKED", seats, event.reference());
+        company(event.trip(), seats.isEmpty() ? "VAN_HIRED" : "SEATS_BOOKED", seats);
     }
 
     /** Somebody who chose the other trip sees it in the app at once and gets the usual confirmation. */
@@ -124,11 +126,11 @@ class Announcements {
                 event.reference(), event.trip().route(language), event.trip().company(), event.trip().registrationNumber(), at(event.pickupAt()), seats,
                 at(event.answerBy())});
         }
-        company(event.trip(), "PASSENGERS_JOINED", seats, event.reference());
+        company(event.trip(), "PASSENGERS_JOINED", seats);
     }
 
-    private void company(TripSales.Summary trip, String code, String seats, String reference) {
-        owner(trip.ownerId(), code, Link.TRIP, trip.id(), false, language -> new Object[] {trip.route(language), at(trip.departsAt()), seats, reference});
+    private void company(TripSales.Summary trip, String code, String seats) {
+        owner(trip.ownerId(), code, Link.TRIP, trip.id(), false, language -> new Object[] {trip.route(language), at(trip.departsAt()), seats});
     }
 
     /** Passengers who cancel see the refund in the app. When the company cancels they do not know yet, and the other way round. */
@@ -140,7 +142,7 @@ class Announcements {
                     language -> new Object[] {trip.company(), trip.route(language), at(trip.departsAt()), event.reference(), money(event.refund())});
         } else {
             owner(trip.ownerId(), "BOOKING_GIVEN_UP", Link.TRIP, trip.id(), false,
-                    language -> new Object[] {trip.route(language), at(trip.departsAt()), event.reference()});
+                    language -> new Object[] {trip.route(language), at(trip.departsAt())});
         }
     }
 
@@ -322,7 +324,16 @@ class Announcements {
         person(event.passengerUserId(), PASSENGER, "CAR_BOOKED", Link.CAR_BOOKINGS, null, true, language -> new Object[] {
             event.reference(), event.route(language), at(event.pickupAt()), event.registrationNumber(), event.seats()});
         person(event.ownerUserId(), CAR_OWNER, "SEATS_SOLD", Link.CAR_TRIPS, null, true,
-                language -> new Object[] {event.route(language), at(event.pickupAt()), event.seats(), event.reference()});
+                language -> new Object[] {event.route(language), at(event.departsAt()), event.seats()});
+    }
+
+    /** It says that there is something to see, and not who travels. */
+    @EventListener
+    void on(PassengerDetailsReleased event) {
+        Function<String, Object[]> values = language -> new Object[] {TripDriverChanged.route(event.from(), event.to(), language), at(event.departsAt())};
+        boolean car = event.service() == PassengerReleases.Service.CAR_SHARING;
+        person(event.ownerUserId(), car ? CAR_OWNER : COMPANY, "PASSENGERS_RELEASED", car ? Link.CAR_TRIPS : Link.TRIP, car ? null : event.tripId(), false, values);
+        event.driverUserIds().forEach(user -> person(user, DRIVER, "PASSENGERS_RELEASED", Link.DRIVER_TRIP, event.tripId(), false, values));
     }
 
     @EventListener
@@ -333,7 +344,7 @@ class Announcements {
                     language -> new Object[] {event.route(language), at(event.departsAt()), event.reference(), money(event.refund())});
         } else {
             person(event.ownerUserId(), CAR_OWNER, "SEATS_GIVEN_UP", Link.CAR_TRIPS, null, true,
-                    language -> new Object[] {event.route(language), at(event.departsAt()), event.seats(), event.reference()});
+                    language -> new Object[] {event.route(language), at(event.departsAt()), event.seats()});
         }
     }
 
@@ -365,8 +376,8 @@ class Announcements {
 
     @EventListener
     void on(CarMessageSent event) {
-        person(event.receiverUserId(), event.toOwner() ? CAR_OWNER : PASSENGER, "CAR_MESSAGE", Link.CAR_MESSAGES, event.bookingId(), false,
-                language -> new Object[] {event.from(), event.text()});
+        person(event.receiverUserId(), event.toOwner() ? CAR_OWNER : PASSENGER, event.toOwner() ? "CAR_MESSAGE_OWNER" : "CAR_MESSAGE", Link.CAR_MESSAGES, event.bookingId(), false,
+                language -> event.toOwner() ? new Object[] {} : new Object[] {event.from(), event.text()});
     }
 
     @EventListener

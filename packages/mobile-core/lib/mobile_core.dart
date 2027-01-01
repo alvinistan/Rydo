@@ -16,6 +16,7 @@ export 'src/language.dart' show localeProvider, onTheRoadKey, preferencesProvide
 export 'src/live.dart';
 export 'src/location.dart';
 export 'src/papers.dart';
+export 'src/passengers.dart';
 export 'src/phone.dart';
 export 'src/place_screen.dart';
 export 'src/route_map.dart';

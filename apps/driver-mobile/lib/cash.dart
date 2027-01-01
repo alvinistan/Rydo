@@ -71,7 +71,7 @@ class CashScreen extends ConsumerWidget {
               ),
               for (final one in cash.passengers)
                 Panel(
-                  title: one.fullName,
+                  title: one.fullName ?? one.booking,
                   children: [
                     Text([if (one.seats.isNotEmpty) texts.seatOne(one.seats), one.booking].join(' · '), style: _muted),
                     Line(one.outstanding > 0 ? texts.cashOpen : texts.cashDone, format.money(one.outstanding > 0 ? one.outstanding : one.collected), big: true),
@@ -171,7 +171,7 @@ class _TakeState extends ConsumerState<_Take> with Saving {
     final tooMuch = amount != null && amount > passenger.outstanding;
     return StepScaffold(
       title: texts.cashFrom,
-      subtitle: [if (passenger.seats.isNotEmpty) texts.seatOne(passenger.seats), passenger.fullName].join(', '),
+      subtitle: [if (passenger.seats.isNotEmpty) texts.seatOne(passenger.seats), passenger.fullName ?? passenger.booking].join(', '),
       footer: [
         FilledButton(
           onPressed: busy || amount == null || amount <= 0 || tooMuch ? null : () => _save(amount),

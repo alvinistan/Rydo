@@ -4,6 +4,7 @@
  */
 @ApplicationModule(allowedDependencies = {
     "common",
+    "releases",
     "users",
     "owners",
     "drivers",

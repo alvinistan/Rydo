@@ -39,6 +39,7 @@ const _payout = {
 /// Keeps the trips of one owner, like the real backend does.
 class FakeBackend implements HttpClientAdapter {
   bool open = true;
+  bool released = true;
   final rides = <String, Json>{};
   final plans = <String, Json>{};
   Json? booking;
@@ -404,6 +405,14 @@ class FakeBackend implements HttpClientAdapter {
         });
         rides['r1']!['bookedSeats'] = taken.length;
         return (200, _payment('SUCCESS'));
+      case ('GET', '/car-sharing/owner/trips/r1/passenger-summary'):
+        final people = booking?['status'] == 'CONFIRMED' ? (booking!['passengers'] as List).length : 0;
+        return (200, {
+          'status': released ? 'AUTOMATICALLY_RELEASED' : 'NOT_RELEASED', 'shown': released,
+          'bookings': people == 0 ? 0 : 1, 'seats': people, 'passengers': people, 'women': people, 'men': 0, 'notStated': 0,
+        });
+      case ('GET', '/car-sharing/owner/trips/r1/passengers') when !released:
+        return (200, const <Json>[]);
       case ('GET', '/car-sharing/owner/trips/r1/passengers'):
         return (200, [
           if (booking case {'status': 'CONFIRMED' || 'COMPLETED' || 'NO_SHOW', 'passengers': final List<Object?> people})
@@ -758,11 +767,15 @@ void main() {
     await tap(tester, find.text('Vavuniya').first);
     await tap(tester, find.text('Continue to payment'));
     expect(find.text('Enter the full name.'), findsOneWidget);
-    expect(find.textContaining('This owner takes women only.'), findsOneWidget);
+    expect(find.text('Choose one.'), findsNWidgets(2));
     expect(backend.booking, isNull);
     await tester.enterText(find.widgetWithText(TextField, 'Full name').last, 'Meena Raj');
     await tester.enterText(find.widgetWithText(TextField, 'Mobile number').last, '0777654321');
-    await tap(tester, find.text('All passengers are women'));
+    await tap(tester, find.text('Woman').first);
+    await tap(tester, find.text('Man').last);
+    await tap(tester, find.text('Continue to payment'));
+    expect(find.textContaining('This owner takes women only.'), findsOneWidget);
+    await tap(tester, find.text('Woman').last);
 
     // The owner changes the price at the last moment.
     backend.refusal = 'PRICE_CHANGED';
@@ -790,7 +803,13 @@ void main() {
 
     await open(tester, '/share/trips');
     expect(find.text('Toyota Prius, 2 of 3 seats booked'), findsOneWidget);
+    backend.released = false;
     await tap(tester, find.text('Colombo to Jaffna'));
+    expect(find.text('Women'), findsOneWidget);
+    expect(find.textContaining('until our team releases them'), findsOneWidget);
+    expect(find.text('Meena Raj'), findsNothing);
+    backend.released = true;
+    await open(tester, '/share/trips/r1');
     expect(find.text('Meena Raj'), findsOneWidget);
     expect(find.text('+94777654321'), findsOneWidget);
     await type(tester, 'Up to 3', '1');
@@ -801,6 +820,7 @@ void main() {
     onSale();
     Future<void> book() async {
       await open(tester, '/cars/r1/book?seats=1');
+      await tap(tester, find.text('Woman'));
       await tap(tester, find.text('Continue to payment'));
     }
 
@@ -1139,10 +1159,10 @@ void main() {
     expect(find.text('Waiting for an answer'), findsOneWidget);
 
     await open(tester, '/share/trips/r1');
-    expect(find.text('Priya Kumar wants to get on here'), findsOneWidget);
+    expect(find.text('Passenger wants to get on here'), findsOneWidget);
     expect(find.text('About 3 km and 8 minutes more'), findsOneWidget);
     await tap(tester, find.text('Yes'));
-    expect(find.text('Priya Kumar wants to get on here'), findsNothing);
+    expect(find.text('Passenger wants to get on here'), findsNothing);
 
     await open(tester, '/cars/r1/place');
     expect(find.text('The car stops there'), findsOneWidget);

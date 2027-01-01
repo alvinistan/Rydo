@@ -28,4 +28,10 @@ Migration V49 adds `trips.closed_seats`, `trips.own_seats` and the table `trip_s
 
 ## Tests
 
-TESTS
+| Check | Result |
+|---|---|
+| Backend on PostgreSQL and Redis | 441 passed, 11 of them for the seats |
+| Browser tests with the real backend and database | 52, one of them from registering a van to the admin pages |
+| Website code | 95 passed |
+| Database design rules | 170 passed for vans, 132 for Car Sharing |
+| Android code | 83 passed, analysis clean. Not tried on a real phone |

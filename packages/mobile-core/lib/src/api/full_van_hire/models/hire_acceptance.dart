@@ -4,15 +4,21 @@ class HireAcceptance {
   const HireAcceptance({
     /// The person whom the driver can call
     required this.fullName,
+    this.men,
 
     /// With the country, such as +94775550142
     required this.phone,
+
+    /// How many of the passengers are women. Missing when it is not stated
+    this.women,
     this.additionalProperties = const {},
   });
 
   factory HireAcceptance.fromJson(Map<String, Object?> json) => HireAcceptance(
     fullName: json["fullName"] as String,
+    men: json.containsKey("men") ? json["men"] as int : null,
     phone: json["phone"] as String,
+    women: json.containsKey("women") ? json["women"] as int : null,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -22,10 +28,15 @@ class HireAcceptance {
   /// The person whom the driver can call
   final String fullName;
 
+  final int? men;
+
   /// With the country, such as +94775550142
   final String phone;
 
-  static const _knownKeys = <String>{"fullName", "phone"};
+  /// How many of the passengers are women. Missing when it is not stated
+  final int? women;
+
+  static const _knownKeys = <String>{"fullName", "men", "phone", "women"};
 
   final Map<String, Object?> additionalProperties;
 
@@ -33,6 +44,8 @@ class HireAcceptance {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "fullName": this.fullName,
+    if (this.men != null) "men": this.men,
     "phone": this.phone,
+    if (this.women != null) "women": this.women,
   };
 }

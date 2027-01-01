@@ -129,7 +129,7 @@ export function RidePlaces({ ride }: { ride: Ride }) {
       {open.map((request) => (
         <div key={request.id} className="flex flex-col gap-1 border-b border-line pb-3">
           <span className="font-semibold">{name(request.place)}</span>
-          <span>{t(request.pickup ? "askPlaceWhoOn" : "askPlaceWhoOff", { name: request.name ?? t("rideSomebody") })}</span>
+          <span>{t(request.pickup ? "askPlaceWhoOn" : "askPlaceWhoOff", { name: t("rideSomebody") })}</span>
           <More request={request} />
           <span className="flex gap-3 pt-1">
             {[false, true].map((yes) => (

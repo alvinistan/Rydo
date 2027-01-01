@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { test } from "./accessible";
-import { loginWithSms, query } from "./people";
+import { loginWithSms, query, release } from "./people";
 import { close, day, open, place, readyCar } from "./ready-car";
 import { expectToFitAPhone } from "./registration";
 
@@ -32,6 +32,7 @@ test("a passenger books seats in a shared car, pays and gets one ticket", async 
   await page.getByRole("button", { name: ", Free" }).first().click();
   await page.getByRole("link", { name: "Book these seats" }).click();
   await page.getByLabel("Full name").fill("Test Owner");
+  await page.getByRole("radio", { name: "Man", exact: true }).check();
   await page.getByRole("button", { name: "Continue to payment" }).click();
   await expect(page.getByText("You cannot book a seat in your own car.")).toBeVisible();
 
@@ -48,6 +49,7 @@ test("a passenger books seats in a shared car, pays and gets one ticket", async 
   await choose(1);
   const checkout = new URL(guest.url());
   await guest.getByLabel("Full name").fill("First Passenger");
+  await guest.getByRole("radio", { name: "Man", exact: true }).check();
   await guest.getByRole("button", { name: "Continue to payment" }).click();
   await expect(guest.getByText("LKR 4,500").first()).toBeVisible();
   await page.goto(PASSENGER + ride);
@@ -63,6 +65,8 @@ test("a passenger books seats in a shared car, pays and gets one ticket", async 
   await guest.getByLabel("Full name").first().fill("First Passenger");
   await guest.getByLabel("Full name").nth(1).fill("Second Passenger");
   await guest.getByLabel("Mobile number").nth(1).fill("0771234567");
+  await guest.getByRole("radio", { name: "Man", exact: true }).nth(0).check();
+  await guest.getByRole("radio", { name: "Man", exact: true }).nth(1).check();
   await guest.getByRole("button", { name: "Continue to payment" }).click();
   await expect(guest.getByText("LKR 9,000").first()).toBeVisible();
   const pay = new URL(guest.url()).pathname;
@@ -78,6 +82,10 @@ test("a passenger books seats in a shared car, pays and gets one ticket", async 
   // The owner sees who comes, and cannot take the trip away from them
   await page.goto(PASSENGER + ride);
   await expect(page.getByText("2 of 3 seats booked")).toBeVisible();
+  await expect(page.getByText("Second Passenger")).toHaveCount(0);
+  await expect(page.getByText("You see names, phone numbers and places from", { exact: false })).toBeVisible();
+  release(trip ?? "", "cs_trip_id");
+  await page.reload();
   await expect(page.getByText("Second Passenger")).toBeVisible();
   await page.getByLabel("Up to 3").fill("1");
   await expect(page.getByRole("button", { name: "Change the seats" })).toBeDisabled();

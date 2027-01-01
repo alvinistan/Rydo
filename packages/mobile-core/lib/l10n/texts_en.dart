@@ -570,15 +570,12 @@ class TextsEn extends Texts {
   String get whoYou => 'You';
 
   @override
-  String get whoWoman => 'This seat is for a woman';
-
-  @override
   String get whoWomanNeeded =>
-      'This seat can be booked for a woman only. Tick the box or choose another seat.';
+      'This seat can be booked for a woman only. Choose another seat.';
 
   @override
   String get whoPrivacy =>
-      'Only the company and the driver of this trip see names and numbers.';
+      'The company and the driver see only how many women and men travel. Our team shows them names, numbers and places before the trip.';
 
   @override
   String get whoPay => 'Continue to payment';
@@ -2094,6 +2091,58 @@ class TextsEn extends Texts {
 
   @override
   String get companyIfNeeded => 'if your van needs it';
+
+  @override
+  String get genderTitle => 'Woman or man?';
+
+  @override
+  String get genderWoman => 'Woman';
+
+  @override
+  String get genderMan => 'Man';
+
+  @override
+  String get genderNone => 'Prefer not to say';
+
+  @override
+  String get errorGender => 'Choose one.';
+
+  @override
+  String get hireWomen => 'How many are women (you can leave this empty)';
+
+  @override
+  String get hireMen => 'How many are men (you can leave this empty)';
+
+  @override
+  String get errorGroup =>
+      'Women and men together cannot be more than the passengers.';
+
+  @override
+  String get privWomen => 'Women';
+
+  @override
+  String get privMen => 'Men';
+
+  @override
+  String get privNotStated => 'Not stated';
+
+  @override
+  String get privSeats => 'Booked seats';
+
+  @override
+  String get privBookings => 'Bookings';
+
+  @override
+  String get privHidden => 'Not released yet';
+
+  @override
+  String get privWaits =>
+      'Names, phone numbers and places stay hidden until our team releases them.';
+
+  @override
+  String privFrom(String time) {
+    return 'You see names, phone numbers and places from $time.';
+  }
 
   @override
   String get fileOpen => 'Open full size';
@@ -4188,15 +4237,12 @@ class TextsEn extends Texts {
       'Your seats are held for a few minutes while you pay.';
 
   @override
-  String get rideAllWomen => 'All passengers are women';
-
-  @override
   String get rideAllWomenNeeded =>
-      'This owner takes women only. Tick the box, or look for another car.';
+      'This owner takes women only. Look for another car.';
 
   @override
   String get rideNames =>
-      'Only the owner of this car sees names and numbers, and only after you have paid.';
+      'The owner of this car sees only how many women and men travel. Our team shows the owner names, numbers and places before the trip.';
 
   @override
   String get rideFee => 'Service fee';

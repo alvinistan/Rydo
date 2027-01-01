@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 import { test } from "./accessible";
 import { buy, publishTrip } from "./car-trip";
-import { loginWithSms, query } from "./people";
+import { loginWithSms, query, release } from "./people";
 import { close } from "./ready-car";
 import { expectToFitAPhone } from "./registration";
 
@@ -27,6 +27,7 @@ test("an owner marks who gets on, starts and finishes the trip", async ({ page: 
   await owner.goto(SITE + ride);
   await expect(owner.getByText("You can start it from", { exact: false })).toBeVisible();
   departs("30 minutes");
+  release(trip ?? "", "cs_trip_id");
   await owner.reload();
   await owner.getByRole("button", { name: "Priya Selvan has got on" }).first().click();
   await expect(owner.getByText("On board", { exact: true })).toBeVisible();

@@ -59,6 +59,7 @@ class FullVanHireTest extends CompanySteps {
         paid(passenger, id).andExpect(jsonPath("$.status").value("SUCCESS"));
         as(passenger, get("/api/v1/bookings/" + id)).andExpect(jsonPath("$.status").value("CONFIRMED")).andExpect(jsonPath("$.registrationNumber").exists());
         as(passenger, get("/api/v1/bookings/" + id + "/tickets")).andExpect(jsonPath("$", hasSize(1))).andExpect(jsonPath("$[0].seatNo").doesNotExist());
+        release("VAN", trip).andExpect(status().isOk());
         as(owner, get("/api/v1/trips/" + trip + "/passengers")).andExpect(jsonPath("$", hasSize(1))).andExpect(jsonPath("$[0].people").value(8))
                 .andExpect(jsonPath("$[0].fare").value(65000));
         assertThat(jdbc.sql("SELECT locked_mode FROM trips WHERE id = ?::uuid").param(trip).query(String.class).single()).isEqualTo("PRIVATE_ONLY");
@@ -422,7 +423,7 @@ class FullVanHireTest extends CompanySteps {
     private ResultActions bookSeat(Person person, String trip) throws Exception {
         return as(person, post("/api/v1/bookings").header("Idempotency-Key", UUID.randomUUID().toString()).content("""
                 {"tripId": "%s", "pickupStopId": "%s", "dropoffStopId": "%s",
-                 "passengers": [{"seatNo": 1, "fullName": "Test Passenger", "phone": "+94775550142", "woman": false}]}"""
+                 "passengers": [{"seatNo": 1, "fullName": "Test Passenger", "phone": "+94775550142", "gender": "MALE"}]}"""
                 .formatted(trip, stop(trip, true), stop(trip, false))));
     }
 

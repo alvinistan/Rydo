@@ -19,6 +19,7 @@ test("a passenger rates a trip, others read it, and an admin hides it", async ({
   await expect(passenger.getByText(/, new owner$/)).toBeVisible();
   await passenger.goto(`${PASSENGER}/trips/${trip.id}/book?seats=3`);
   await passenger.getByLabel("Full name").fill("Priya Selvan");
+  await passenger.getByRole("radio", { name: "Man", exact: true }).check();
   await passenger.getByRole("button", { name: "Continue to payment" }).click();
   await passenger.getByRole("checkbox", { name: "I understand that my van may change" }).check();
   await passenger.getByRole("button", { name: /^Pay/ }).click();

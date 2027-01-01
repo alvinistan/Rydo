@@ -5,13 +5,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type SyntheticEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router";
+import { type Gender, GenderChoice } from "./gender-choice";
 import { bookingErrors, chosenStops, type Detail, type Seat, useOffer } from "./api";
 import { readSearch, writeSearch } from "./search";
 
 interface Traveller {
   name: string;
   phone: string;
-  woman: boolean;
+  gender?: Gender;
 }
 
 /** Where the passengers get on and off, and who they are. After this the seats are held. */
@@ -24,7 +25,7 @@ export function CheckoutPage() {
   const asked = (params.get("seats") ?? "").split(",").map(Number);
   const seats = data.seats.filter((seat) => asked.includes(seat.seatNo));
   if (seats.length === 0) return <Navigate to={`/trips/${id}?${params}`} replace />;
-  return <Checkout detail={data} seats={seats} me={{ name: me.data.fullName ?? "", phone: me.data.phone ?? "", woman: false }} />;
+  return <Checkout detail={data} seats={seats} me={{ name: me.data.fullName ?? "", phone: me.data.phone ?? "" }} />;
 }
 
 function Checkout({ detail, seats, me }: { detail: Detail; seats: Seat[]; me: Traveller }) {
@@ -38,7 +39,7 @@ function Checkout({ detail, seats, me }: { detail: Detail; seats: Seat[]; me: Tr
   const start = chosenStops(detail, params);
   const [on, setOn] = useState(start.on.id);
   const [off, setOff] = useState(start.off.id);
-  const [people, setPeople] = useState<Traveller[]>(() => seats.map((_, i) => (i === 0 ? me : { name: "", phone: "", woman: false })));
+  const [people, setPeople] = useState<Traveller[]>(() => seats.map((_, i) => (i === 0 ? me : { name: "", phone: "" })));
   const [checked, setChecked] = useState(false);
   // One key for each version of the form, so that a second click or a lost answer cannot book twice.
   const [key, setKey] = useState(() => crypto.randomUUID());
@@ -51,7 +52,7 @@ function Checkout({ detail, seats, me }: { detail: Detail; seats: Seat[]; me: Tr
             tripId: detail.offer.id,
             pickupStopId: on,
             dropoffStopId: off,
-            passengers: seats.map((seat, i) => ({ seatNo: seat.seatNo, fullName: people[i]?.name.trim() ?? "", phone: parseMobileNumber(people[i]?.phone ?? "") ?? "", woman: people[i]?.woman ?? false })),
+            passengers: seats.map((seat, i) => ({ seatNo: seat.seatNo, fullName: people[i]?.name.trim() ?? "", phone: parseMobileNumber(people[i]?.phone ?? "") ?? "", gender: people[i]?.gender ?? "UNDISCLOSED" })),
           },
         })
       ).data,
@@ -70,7 +71,7 @@ function Checkout({ detail, seats, me }: { detail: Detail; seats: Seat[]; me: Tr
     setKey(crypto.randomUUID());
     setPeople(people.map((person, i) => (i === index ? { ...person, ...part } : person)));
   };
-  const wrong = people.some((person, i) => !person.name.trim() || !parseMobileNumber(person.phone) || (seats[i]?.ladies && !person.woman));
+  const wrong = people.some((person, i) => !person.name.trim() || !parseMobileNumber(person.phone) || !person.gender || (seats[i]?.ladies && person.gender !== "FEMALE"));
   const submit = (event: SyntheticEvent) => {
     event.preventDefault();
     setChecked(true);
@@ -88,19 +89,12 @@ function Checkout({ detail, seats, me }: { detail: Detail; seats: Seat[]; me: Tr
           <Panel key={seat.seatNo} title={t("seatOne", { label: seat.label })}>
             <Field label={t("fullName")} autoComplete={i === 0 ? "name" : "off"} maxLength={100} value={person.name} onChange={(event) => change(i, { name: event.target.value })} error={checked && !person.name.trim() ? t("errorFullName") : undefined} />
             <Field label={t("phoneNumber")} type="tel" autoComplete={i === 0 ? "tel" : "off"} value={person.phone} onChange={(event) => change(i, { phone: event.target.value })} error={checked && !parseMobileNumber(person.phone) ? t("errorPhone") : undefined} />
-            {seat.ladies && (
-              <div className="flex flex-col gap-1">
-                <label className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold">
-                  <input type="checkbox" checked={person.woman} onChange={(event) => change(i, { woman: event.target.checked })} className="size-6 shrink-0 accent-blue" />
-                  {t("whoWoman")}
-                </label>
-                {checked && !person.woman && (
-                  <p role="alert" className="text-sm text-danger">
-                    {t("whoWomanNeeded")}
-                  </p>
-                )}
-              </div>
-            )}
+            <GenderChoice
+              name={`gender-${seat.seatNo}`}
+              value={person.gender}
+              onChange={(gender) => change(i, { gender })}
+              error={!checked ? undefined : !person.gender ? t("errorGender") : seat.ladies && person.gender !== "FEMALE" ? t("whoWomanNeeded") : undefined}
+            />
           </Panel>
         );
       })}

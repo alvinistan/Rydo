@@ -1,6 +1,6 @@
 import { type Browser, expect } from "@playwright/test";
 import { test } from "./accessible";
-import { loginAsAdmin, loginWithSms, query } from "./people";
+import { loginAsAdmin, loginWithSms, query, release } from "./people";
 import { ADMIN, expectToFitAPhone } from "./registration";
 import { day, shot, tripOnSale } from "./trip-on-sale";
 
@@ -22,6 +22,7 @@ test("a passenger pays the driver, and the commission comes from the next payout
   await loginWithSms(passenger);
   await passenger.goto(`${PASSENGER}/trips/${trip.id}/book?seats=3`);
   await passenger.getByLabel("Full name").fill("Paying Person");
+  await passenger.getByRole("radio", { name: "Man", exact: true }).check();
   await passenger.getByRole("button", { name: "Continue to payment" }).click();
   await expect(passenger.getByRole("button", { name: "Tick the box above to pay" })).toBeVisible();
   await expect(passenger.getByText("Cash to the driver")).toBeHidden();
@@ -53,6 +54,7 @@ test("a passenger pays the driver, and the commission comes from the next payout
   await loginWithSms(absent);
   await absent.goto(`${PASSENGER}/trips/${trip.id}/book?seats=5`);
   await absent.getByLabel("Full name").fill("Absent Person");
+  await absent.getByRole("radio", { name: "Man", exact: true }).check();
   await absent.getByRole("button", { name: "Continue to payment" }).click();
   await absent.getByRole("radio", { name: "Cash to the driver" }).check();
   await absent.getByRole("checkbox", { name: "I understand that my van may change" }).check();
@@ -60,6 +62,7 @@ test("a passenger pays the driver, and the commission comes from the next payout
   await expect(absent.getByRole("heading", { name: "Bring LKR 4,800 in cash" })).toBeVisible();
 
   // The company records what its driver could not
+  release(trip.id);
   await owner.goto(`${OWNER}/trips/${trip.id}`);
   await expect(owner.getByText("Pays cash", { exact: true })).toHaveCount(2);
   await expect(owner.getByText("You can record cash when the trip has started.")).toBeVisible();

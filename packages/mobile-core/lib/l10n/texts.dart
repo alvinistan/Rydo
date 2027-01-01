@@ -1116,22 +1116,16 @@ abstract class Texts {
   /// **'You'**
   String get whoYou;
 
-  /// No description provided for @whoWoman.
-  ///
-  /// In en, this message translates to:
-  /// **'This seat is for a woman'**
-  String get whoWoman;
-
   /// No description provided for @whoWomanNeeded.
   ///
   /// In en, this message translates to:
-  /// **'This seat can be booked for a woman only. Tick the box or choose another seat.'**
+  /// **'This seat can be booked for a woman only. Choose another seat.'**
   String get whoWomanNeeded;
 
   /// No description provided for @whoPrivacy.
   ///
   /// In en, this message translates to:
-  /// **'Only the company and the driver of this trip see names and numbers.'**
+  /// **'The company and the driver see only how many women and men travel. Our team shows them names, numbers and places before the trip.'**
   String get whoPrivacy;
 
   /// No description provided for @whoPay.
@@ -3815,6 +3809,102 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'if your van needs it'**
   String get companyIfNeeded;
+
+  /// No description provided for @genderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Woman or man?'**
+  String get genderTitle;
+
+  /// No description provided for @genderWoman.
+  ///
+  /// In en, this message translates to:
+  /// **'Woman'**
+  String get genderWoman;
+
+  /// No description provided for @genderMan.
+  ///
+  /// In en, this message translates to:
+  /// **'Man'**
+  String get genderMan;
+
+  /// No description provided for @genderNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer not to say'**
+  String get genderNone;
+
+  /// No description provided for @errorGender.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one.'**
+  String get errorGender;
+
+  /// No description provided for @hireWomen.
+  ///
+  /// In en, this message translates to:
+  /// **'How many are women (you can leave this empty)'**
+  String get hireWomen;
+
+  /// No description provided for @hireMen.
+  ///
+  /// In en, this message translates to:
+  /// **'How many are men (you can leave this empty)'**
+  String get hireMen;
+
+  /// No description provided for @errorGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Women and men together cannot be more than the passengers.'**
+  String get errorGroup;
+
+  /// No description provided for @privWomen.
+  ///
+  /// In en, this message translates to:
+  /// **'Women'**
+  String get privWomen;
+
+  /// No description provided for @privMen.
+  ///
+  /// In en, this message translates to:
+  /// **'Men'**
+  String get privMen;
+
+  /// No description provided for @privNotStated.
+  ///
+  /// In en, this message translates to:
+  /// **'Not stated'**
+  String get privNotStated;
+
+  /// No description provided for @privSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked seats'**
+  String get privSeats;
+
+  /// No description provided for @privBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookings'**
+  String get privBookings;
+
+  /// No description provided for @privHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Not released yet'**
+  String get privHidden;
+
+  /// No description provided for @privWaits.
+  ///
+  /// In en, this message translates to:
+  /// **'Names, phone numbers and places stay hidden until our team releases them.'**
+  String get privWaits;
+
+  /// No description provided for @privFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'You see names, phone numbers and places from {time}.'**
+  String privFrom(String time);
 
   /// No description provided for @fileOpen.
   ///
@@ -7548,22 +7638,16 @@ abstract class Texts {
   /// **'Your seats are held for a few minutes while you pay.'**
   String get rideHoldNote;
 
-  /// No description provided for @rideAllWomen.
-  ///
-  /// In en, this message translates to:
-  /// **'All passengers are women'**
-  String get rideAllWomen;
-
   /// No description provided for @rideAllWomenNeeded.
   ///
   /// In en, this message translates to:
-  /// **'This owner takes women only. Tick the box, or look for another car.'**
+  /// **'This owner takes women only. Look for another car.'**
   String get rideAllWomenNeeded;
 
   /// No description provided for @rideNames.
   ///
   /// In en, this message translates to:
-  /// **'Only the owner of this car sees names and numbers, and only after you have paid.'**
+  /// **'The owner of this car sees only how many women and men travel. Our team shows the owner names, numbers and places before the trip.'**
   String get rideNames;
 
   /// No description provided for @rideFee.

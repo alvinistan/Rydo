@@ -17,9 +17,13 @@ class MovedBooking {
     /// For the trip it is on now. Empty after a refusal
     this.money,
     required this.movedAt,
-    required this.passenger,
+
+    /// Only for admins
+    this.passenger,
     required this.people,
-    required this.reference,
+
+    /// For the company only after the passenger details are released
+    this.reference,
 
     /// Empty after a refusal
     required this.seats,
@@ -36,9 +40,13 @@ class MovedBooking {
         ? MoveMoney.fromJson(json["money"] as Map<String, Object?>)
         : null,
     movedAt: DateTime.parse(json["movedAt"] as String).toUtc(),
-    passenger: json["passenger"] as String,
+    passenger: json.containsKey("passenger")
+        ? json["passenger"] as String
+        : null,
     people: json["people"] as int,
-    reference: json["reference"] as String,
+    reference: json.containsKey("reference")
+        ? json["reference"] as String
+        : null,
     seats: json["seats"] as String,
     additionalProperties: {
       for (final entry in json.entries)
@@ -63,11 +71,13 @@ class MovedBooking {
 
   final DateTime movedAt;
 
-  final String passenger;
+  /// Only for admins
+  final String? passenger;
 
   final int people;
 
-  final String reference;
+  /// For the company only after the passenger details are released
+  final String? reference;
 
   /// Empty after a refusal
   final String seats;
@@ -98,9 +108,9 @@ class MovedBooking {
     "fromSeats": this.fromSeats,
     if (this.money != null) "money": this.money?.toJson(),
     "movedAt": this.movedAt.toUtc().toIso8601String(),
-    "passenger": this.passenger,
+    if (this.passenger != null) "passenger": this.passenger,
     "people": this.people,
-    "reference": this.reference,
+    if (this.reference != null) "reference": this.reference,
     "seats": this.seats,
   };
 }

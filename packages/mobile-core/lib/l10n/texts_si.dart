@@ -568,14 +568,12 @@ class TextsSi extends Texts {
   String get whoYou => 'ඔබ';
 
   @override
-  String get whoWoman => 'මෙම ආසනය කාන්තාවකට';
-
-  @override
   String get whoWomanNeeded =>
-      'මෙම ආසනය කාන්තාවකට පමණක් වෙන් කළ හැක. කොටුව සලකුණු කරන්න, නැතහොත් වෙනත් ආසනයක් තෝරන්න.';
+      'මෙම ආසනය වෙන් කළ හැක්කේ කාන්තාවකට පමණි. වෙනත් ආසනයක් තෝරන්න.';
 
   @override
-  String get whoPrivacy => 'නම් සහ අංක දකින්නේ මෙම ගමනේ සමාගම සහ රියදුරු පමණි.';
+  String get whoPrivacy =>
+      'සමාගමට සහ රියදුරාට පෙනෙන්නේ ගමන් කරන කාන්තාවන් සහ පිරිමින් ගණන පමණි. ගමනට පෙර අපේ කණ්ඩායම ඔවුන්ට නම්, අංක සහ ස්ථාන පෙන්වයි.';
 
   @override
   String get whoPay => 'ගෙවීමට ඉදිරියට';
@@ -2087,6 +2085,58 @@ class TextsSi extends Texts {
 
   @override
   String get companyIfNeeded => 'ඔබේ වෑන් රථයට අවශ්‍ය නම්';
+
+  @override
+  String get genderTitle => 'කාන්තාවක්ද, පිරිමියෙක්ද?';
+
+  @override
+  String get genderWoman => 'කාන්තාවක්';
+
+  @override
+  String get genderMan => 'පිරිමියෙක්';
+
+  @override
+  String get genderNone => 'කියන්න කැමති නැත';
+
+  @override
+  String get errorGender => 'එකක් තෝරන්න.';
+
+  @override
+  String get hireWomen => 'කාන්තාවන් කී දෙනෙක්ද (හිස්ව තැබිය හැක)';
+
+  @override
+  String get hireMen => 'පිරිමින් කී දෙනෙක්ද (හිස්ව තැබිය හැක)';
+
+  @override
+  String get errorGroup =>
+      'කාන්තාවන් සහ පිරිමින් එකතුව මගීන් ගණනට වඩා වැඩි විය නොහැක.';
+
+  @override
+  String get privWomen => 'කාන්තාවන්';
+
+  @override
+  String get privMen => 'පිරිමින්';
+
+  @override
+  String get privNotStated => 'සඳහන් කර නැත';
+
+  @override
+  String get privSeats => 'වෙන් කළ ආසන';
+
+  @override
+  String get privBookings => 'වෙන්කිරීම්';
+
+  @override
+  String get privHidden => 'තවම නිකුත් කර නැත';
+
+  @override
+  String get privWaits =>
+      'නම්, දුරකථන අංක සහ ස්ථාන අපේ කණ්ඩායම නිකුත් කරන තුරු සඟවා ඇත.';
+
+  @override
+  String privFrom(String time) {
+    return 'නම්, දුරකථන අංක සහ ස්ථාන $time සිට ඔබට පෙනේ.';
+  }
 
   @override
   String get fileOpen => 'සම්පූර්ණ ප්‍රමාණයෙන් විවෘත කරන්න';
@@ -4159,15 +4209,12 @@ class TextsSi extends Texts {
   String get rideHoldNote => 'ඔබ ගෙවන අතර මිනිත්තු කිහිපයකට ඔබේ ආසන රඳවා තබයි.';
 
   @override
-  String get rideAllWomen => 'සියලු මගීන් කාන්තාවන්ය';
-
-  @override
   String get rideAllWomenNeeded =>
-      'මෙම හිමිකරු කාන්තාවන් පමණක් රැගෙන යයි. කොටුව සලකුණු කරන්න, නැතහොත් වෙනත් කාරයක් සොයන්න.';
+      'මෙම හිමිකරු රැගෙන යන්නේ කාන්තාවන් පමණි. වෙනත් කාරයක් සොයන්න.';
 
   @override
   String get rideNames =>
-      'නම් සහ අංක දකින්නේ මෙම කාරයේ හිමිකරු පමණි, ඒ ද ඔබ ගෙවූ පසුව පමණි.';
+      'මෙම කාරයේ හිමිකරුට පෙනෙන්නේ ගමන් කරන කාන්තාවන් සහ පිරිමින් ගණන පමණි. ගමනට පෙර අපේ කණ්ඩායම හිමිකරුට නම්, අංක සහ ස්ථාන පෙන්වයි.';
 
   @override
   String get rideFee => 'සේවා ගාස්තුව';
