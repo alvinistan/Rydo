@@ -18,6 +18,7 @@ No payment company and no SMS company is connected. Everything here works with a
 - **Passenger**, on the website and in the Android app: chooses "Cash to the driver", pays the same price, and gets the ticket at once. At most 3 open cash bookings for each person. Cancelling costs nothing, because nothing was paid
 - **Driver app:** what is to collect, by passenger. The driver records what was received, also in parts, and never more than the fare. A request that is sent twice counts once
 - **Company website:** what each passenger owes, who took the money and when. The company can record cash when its driver could not
+- **A wrong record** (V46): the company takes it back on its website with a reason, until the cash is in a payout. The passenger gets a message, and the right amount is recorded again. New table `cash_corrections`, new API `/trips/{id}/cash/corrections`
 - **Admin website:** cash of finished trips that nobody has recorded
 - **Money:** cash that is due is not counted as collected. A trip joins a payout only when all its cash is recorded. The commission is the same as online. The company keeps the cash, so its payout shrinks by it. If the commission is more than its card money, the rest is taken from the next payouts
 
@@ -29,7 +30,6 @@ A cash passenger who did not come: see [ticket scanning](phase-13-report.md).
 
 - A real payment company, and the bank list in the layout of the real bank
 - Extra charges are not in the earnings and payouts. It is not decided whether commission applies to them. They can be paid online only
-- A wrong cash record cannot be corrected in the app
 - The screens of the Android apps for cash were tested with a stand-in for the server, not on a real phone
 - Tamil and Sinhala texts need a check by a native speaker
 

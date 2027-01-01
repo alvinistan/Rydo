@@ -146,7 +146,7 @@ class _Row extends StatelessWidget {
   }
 
   static final _kinds = [
-    (RegExp(r'^CASH_TAKEN$'), Icons.payments_outlined, AppColors.greenText),
+    (RegExp(r'^CASH_(TAKEN|CORRECTED)$'), Icons.payments_outlined, AppColors.greenText),
     (
       RegExp(r'CANCELLED|GIVEN_UP|MISSED|REFUSED|REJECTED|SUSPENDED|MORE_INFO|ENDING|TAKEN$'),
       Icons.error_outline,

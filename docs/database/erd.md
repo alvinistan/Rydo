@@ -1036,6 +1036,7 @@ erDiagram
 ```mermaid
 erDiagram
   cash_dues ||--o{ cash_collections : "booking_id"
+  cash_collections ||--o{ cash_corrections : "collection_id"
   bookings ||--o{ cash_dues : "booking_id"
   booking_transfers |o--o{ commissions : "booking_transfer_id"
   bookings ||--o{ commissions : "booking_id"
@@ -1066,6 +1067,12 @@ erDiagram
     uuid collected_by FK
     timestamptz collected_at
     text receipt_reference
+    timestamptz created_at
+  }
+  cash_corrections {
+    uuid collection_id PK,FK
+    text reason
+    uuid corrected_by FK
     timestamptz created_at
   }
   cash_dues {

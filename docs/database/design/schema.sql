@@ -1079,10 +1079,18 @@ CREATE TABLE cash_collections (
 CREATE INDEX cash_collections_booking_idx ON cash_collections (booking_id);
 COMMENT ON TABLE cash_collections IS 'Append-only cash actually received, by whom and when.';
 
+CREATE TABLE cash_corrections (
+  collection_id uuid PRIMARY KEY REFERENCES cash_collections,
+  reason text NOT NULL CHECK (btrim(reason) <> ''),
+  corrected_by uuid NOT NULL REFERENCES users,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+COMMENT ON TABLE cash_corrections IS 'Append-only. A wrong cash record stays readable but no longer counts. The right amount is recorded again.';
+
 CREATE VIEW cash_balances AS
   SELECT d.booking_id, d.amount_due, COALESCE(sum(c.amount_collected), 0) AS amount_collected,
          d.amount_due - COALESCE(sum(c.amount_collected), 0) AS outstanding
-  FROM cash_dues d LEFT JOIN cash_collections c USING (booking_id)
+  FROM cash_dues d LEFT JOIN (SELECT * FROM cash_collections x WHERE NOT EXISTS (SELECT 1 FROM cash_corrections k WHERE k.collection_id = x.id)) c USING (booking_id)
   GROUP BY d.booking_id, d.amount_due;
 
 CREATE TABLE settlements (
@@ -1467,7 +1475,7 @@ DO $$
 DECLARE t text;
 BEGIN
   FOREACH t IN ARRAY ARRAY['owner_verification_history','driver_verification_history','vehicle_verification_history',
-    'driver_assignment_history','trip_mode_overrides','trip_transfers','booking_transfers','difference_decisions','transfer_responses','payment_events','cash_dues','cash_collections','ledger_entries',
+    'driver_assignment_history','trip_mode_overrides','trip_transfers','booking_transfers','difference_decisions','transfer_responses','payment_events','cash_dues','cash_collections','cash_corrections','ledger_entries',
     'ticket_scans','status_history','audit_logs'] LOOP
     EXECUTE format('CREATE TRIGGER append_only BEFORE UPDATE OR DELETE ON %I FOR EACH ROW EXECUTE FUNCTION forbid_change()', t);
     EXECUTE format('CREATE TRIGGER append_only_truncate BEFORE TRUNCATE ON %I EXECUTE FUNCTION forbid_change()', t);
@@ -1674,7 +1682,7 @@ CREATE FUNCTION check_cash_collection() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE due numeric;
 BEGIN
   SELECT amount_due INTO due FROM cash_dues WHERE booking_id = NEW.booking_id FOR UPDATE;
-  IF NEW.amount_collected + (SELECT COALESCE(sum(amount_collected), 0) FROM cash_collections WHERE booking_id = NEW.booking_id) > due THEN
+  IF NEW.amount_collected + (SELECT amount_collected FROM cash_balances WHERE booking_id = NEW.booking_id) > due THEN
     RAISE EXCEPTION 'more cash than is due' USING ERRCODE = 'check_violation';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM bookings b JOIN trips t ON t.id = b.trip_id WHERE b.id = NEW.booking_id AND b.status IN ('CONFIRMED','COMPLETED')
@@ -1684,6 +1692,23 @@ BEGIN
   RETURN NEW;
 END $$;
 CREATE TRIGGER cash_collection_allowed BEFORE INSERT ON cash_collections FOR EACH ROW EXECUTE FUNCTION check_cash_collection();
+-- Money in a payout statement is closed.
+CREATE FUNCTION cash_is_settled(of_booking uuid) RETURNS boolean LANGUAGE sql STABLE AS $$
+  SELECT EXISTS (SELECT 1 FROM commissions WHERE booking_id = of_booking AND settlement_id IS NOT NULL)
+$$;
+CREATE FUNCTION check_cash_correction() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE of_booking uuid;
+BEGIN
+  SELECT booking_id INTO of_booking FROM cash_collections WHERE id = NEW.collection_id;
+  PERFORM 1 FROM cash_dues WHERE booking_id = of_booking FOR UPDATE;
+  -- A payout that is being made at this moment comes first or sees the correction.
+  PERFORM 1 FROM commissions WHERE booking_id = of_booking ORDER BY id FOR UPDATE;
+  IF cash_is_settled(of_booking) THEN
+    RAISE EXCEPTION 'this cash is already in a statement' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER cash_correction_allowed BEFORE INSERT ON cash_corrections FOR EACH ROW EXECUTE FUNCTION check_cash_correction();
 
 -- The confirmed price and the original booking never change. Only a recorded transfer moves a booking.
 CREATE FUNCTION protect_booking() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -1958,7 +1983,7 @@ BEGIN
     RAISE EXCEPTION 'did not come needs a trip that is on the road' USING ERRCODE = 'check_violation';
   END IF;
   IF EXISTS (SELECT 1 FROM tickets WHERE booking_id = NEW.id AND status = 'BOARDED')
-     OR EXISTS (SELECT 1 FROM cash_collections WHERE booking_id = NEW.id) THEN
+     OR EXISTS (SELECT 1 FROM cash_balances WHERE booking_id = NEW.id AND amount_collected > 0) THEN
     RAISE EXCEPTION 'who boarded or paid the driver did come' USING ERRCODE = 'check_violation';
   END IF;
   RETURN NEW;

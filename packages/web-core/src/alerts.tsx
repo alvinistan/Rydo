@@ -147,7 +147,7 @@ const paths = {
 };
 
 const kinds: [RegExp, keyof typeof paths, string][] = [
-  [/^CASH_TAKEN$/, "money", "bg-green/10 text-green-text"],
+  [/^CASH_(TAKEN|CORRECTED)$/, "money", "bg-green/10 text-green-text"],
   [/CANCELLED|GIVEN_UP|MISSED|REFUSED|REJECTED|SUSPENDED|MORE_INFO|ENDING|TAKEN$/, "stop", "bg-orange/15 text-orange-text"],
   [/^MOVED|CHANGED|JOINED/, "swap", "bg-orange/15 text-orange-text"],
   [/CHARGE|OFFER|PRICE|REFUND|PAYOUT|BANK/, "money", "bg-green/10 text-green-text"],

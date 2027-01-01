@@ -14,6 +14,7 @@ export function TripCash({ trip }: { trip: string }) {
   const { t } = useTranslation();
   const { dayTime } = useDates();
   const money = useMoney();
+  const [wrong, setWrong] = useState("");
   const path = { params: { path: { id: trip } } };
   const { data, error, refetch } = useQuery({
     // Below the key of trips, so that every change of a trip loads it again.
@@ -41,16 +42,71 @@ export function TripCash({ trip }: { trip: string }) {
             <strong key="open">{money(one.outstanding)}</strong>,
             <ul key="taken">
               {one.taken.map((taken) => (
-                <li key={taken.reference}>{[taken.by, money(taken.amount), dayTime(taken.at), taken.reference].filter(Boolean).join(", ")}</li>
+                <li key={taken.reference}>
+                  <span className={taken.corrected ? "text-muted line-through" : undefined}>
+                    {[taken.by, money(taken.amount), dayTime(taken.at), taken.reference].filter(Boolean).join(", ")}
+                  </span>
+                  {taken.corrected && <span className="block text-sm">{t("cashCorrected", { reason: taken.corrected })}</span>}
+                  {taken.mayCorrect && (
+                    <button
+                      type="button"
+                      className="block min-h-11 font-semibold text-blue-dark underline"
+                      aria-label={`${t("cashCorrect")}, ${taken.reference}`}
+                      onClick={() => setWrong(taken.reference)}
+                    >
+                      {t("cashCorrect")}
+                    </button>
+                  )}
+                </li>
               ))}
             </ul>,
           ],
         }))}
       />
+      {data.passengers.some((one) => one.taken.some((taken) => taken.reference === wrong && taken.mayCorrect)) && (
+        <Correct key={wrong} trip={trip} receipt={wrong} close={() => setWrong("")} />
+      )}
       <p className="text-sm text-muted">{t("cashShort")}</p>
       {open.length > 0 && !data.mayCollect && <p>{t("cashLater")}</p>}
       {open.length > 0 && data.mayCollect && <Record key={open.map((one) => one.booking).join()} trip={trip} open={open} />}
     </Panel>
+  );
+}
+
+/** The wrong record stays in the list. The right amount is recorded after that. */
+function Correct({ trip, receipt, close }: { trip: string; receipt: string; close: () => void }) {
+  const { t } = useTranslation();
+  const [reason, setReason] = useState("");
+  const [checked, setChecked] = useState(false);
+  const save = useChange((body: components["schemas"]["CashCorrection"]) =>
+    api.POST("/api/v1/trips/{id}/cash/corrections", { params: { path: { id: trip } }, body }),
+  );
+  const submit = (event: SyntheticEvent) => {
+    event.preventDefault();
+    setChecked(true);
+    if (reason.trim()) save.mutate({ receipt, reason: reason.trim() }, { onSuccess: close });
+  };
+  return (
+    <form noValidate onSubmit={submit} className="flex flex-col gap-3 rounded-xl bg-canvas p-4">
+      <p className="text-muted">{t("cashCorrectHelp")}</p>
+      <Field
+        label={t("cashCorrectWhy", { receipt })}
+        maxLength={300}
+        autoFocus
+        value={reason}
+        onChange={(event) => setReason(event.target.value)}
+        error={checked && !reason.trim() ? t("errorCashReason") : undefined}
+      />
+      <Failure error={save.error} own={tripErrors} />
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" disabled={save.isPending}>
+          {t("cashCorrectYes")}
+        </Button>
+        <Button type="button" variant="outline" disabled={save.isPending} onClick={close}>
+          {t("ownCancel")}
+        </Button>
+      </div>
+    </form>
   );
 }
 
