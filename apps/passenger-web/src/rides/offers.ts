@@ -82,6 +82,7 @@ export const offerErrors = {
   PRICE_CHANGED: "errorOfferChanged",
   OWN_TRIP: "errorOfferOwn",
   TRIP_NOT_ON_SALE: "rideGone",
+  CAR_SHARING_BARRED: "errorRideBarred",
   CAR_SHARING_CLOSED: "rideClosedTitle",
   COMPANY_SUSPENDED: "errorSuspended",
 } as const satisfies Record<string, MessageKey>;

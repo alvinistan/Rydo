@@ -4,6 +4,7 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
+import 'models/block_passenger_input.dart' as models show BlockPassengerInput;
 import 'models/car_owner_check.dart' as models show CarOwnerCheck;
 import 'models/car_owner_decision_input.dart'
     as models
@@ -22,11 +23,13 @@ import 'models/car_sharing_opening_input.dart'
     show CarSharingOpeningInput;
 import 'models/model_request.dart' as models show ModelRequest;
 import 'models/model_request_decision.dart' as models show ModelRequestDecision;
+import 'models/reported_person.dart' as models show ReportedPerson;
 import 'models/shared_car_check.dart' as models show SharedCarCheck;
 import 'models/shared_car_decision_input.dart'
     as models
     show SharedCarDecisionInput;
 import 'models/shared_car_summary.dart' as models show SharedCarSummary;
+import 'models/warning_input.dart' as models show WarningInput;
 
 class CarSharingAdminClient {
   CarSharingAdminClient(this._transport);
@@ -437,5 +440,141 @@ class CarSharingAdminClient {
       cancelToken: cancelToken,
     );
     return models.CarOwnerCheck.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// People of shared cars with reports about them, those with open reports first
+  Future<List<models.ReportedPerson>> listReportedPeople({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/car-sharing/reported-people",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map(
+          (item) =>
+              models.ReportedPerson.fromJson(item as Map<String, Object?>),
+        )
+        .toList();
+  }
+
+  /// Stop a passenger from booking shared cars. Paid seats stay
+  Future<void> blockReportedPassenger({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String userId,
+    required models.BlockPassengerInput body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(userId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 204),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/admin/car-sharing/reported-people/" +
+          Uri.encodeComponent(userId) +
+          "/block",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+  }
+
+  /// Let a passenger book shared cars again
+  Future<void> unblockReportedPassenger({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String userId,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(userId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 204),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/admin/car-sharing/reported-people/" +
+          Uri.encodeComponent(userId) +
+          "/unblock",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+  }
+
+  /// Write a warning to a car owner or a passenger. It does not say who wrote a report
+  Future<void> warnReportedPerson({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String userId,
+    required models.WarningInput body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(userId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 204),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/admin/car-sharing/reported-people/" +
+          Uri.encodeComponent(userId) +
+          "/warning",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
   }
 }

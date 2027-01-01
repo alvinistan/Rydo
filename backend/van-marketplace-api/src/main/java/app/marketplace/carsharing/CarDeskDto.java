@@ -50,7 +50,7 @@ final class CarDeskDto {
     @Schema(name = "CarRecordStep", enumAsRef = true)
     enum What {
         PRICE_OFFERED, PRICE_COUNTERED, PRICE_ACCEPTED, PRICE_REFUSED, OFFER_WITHDRAWN, OFFER_EXPIRED, SEATS_HELD, PAID, NOT_PAID, CANCELLED, TRAVELLED, NOT_THERE,
-        COMMISSION, EARNING, MONEY_BACK, COMMISSION_BACK, EARNING_BACK
+        COMMISSION, EARNING, MONEY_BACK, COMMISSION_BACK, EARNING_BACK, COMPLAINT_PAID
     }
 
     /** @param amount for offers the price of one seat, otherwise the whole sum */
@@ -60,7 +60,8 @@ final class CarDeskDto {
     @Schema(name = "CarRecordMoney")
     record Money(
             @Schema(description = "What stays paid after refunds") @NotNull BigDecimal paid, @Schema(description = "The part of it that is the service fee") @NotNull BigDecimal fee,
-            @NotNull BigDecimal commission, @NotNull BigDecimal ownerGets) {}
+            @NotNull BigDecimal commission, @NotNull BigDecimal ownerGets,
+            @Schema(description = "What the platform paid after complaints") @NotNull BigDecimal platformPaid) {}
 
     @Schema(name = "CarRecordPayout")
     record Payout(@NotNull UUID id, @NotNull LocalDate on, @NotNull Boolean paid) {}

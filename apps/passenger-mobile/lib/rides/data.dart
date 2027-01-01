@@ -54,11 +54,21 @@ final roadProvider = FutureProvider.autoDispose.family<RoadTravel, ({String from
   retry: (_, _) => null,
 );
 
-final carOffersProvider = FutureProvider.autoDispose.family<List<CarOffer>, Search>(
-  (ref, search) => ref
+final carOffersProvider = FutureProvider.autoDispose.family<List<CarOffer>, ({Search search, String? via})>(
+  (ref, asked) => ref
       .watch(apiProvider)
       .carSharingTrips
-      .searchCarTrips(from: search.from, to: search.to, date: Format.isoDay(search.day), passengers: search.people),
+      .searchCarTrips(
+        from: asked.search.from, to: asked.search.to, via: asked.via, date: Format.isoDay(asked.search.day), passengers: asked.search.people),
+  retry: (_, _) => null,
+);
+
+/// The days of the next month that have cars, with the lowest price of each.
+final carDaysProvider = FutureProvider.autoDispose.family<List<CarTripDay>, ({String from, String to, String? via, int people})>(
+  (ref, way) => ref
+      .watch(apiProvider)
+      .carSharingTrips
+      .listCarTripDays(from: way.from, to: way.to, via: way.via, date: Format.isoDay(Format.today()), passengers: way.people),
   retry: (_, _) => null,
 );
 

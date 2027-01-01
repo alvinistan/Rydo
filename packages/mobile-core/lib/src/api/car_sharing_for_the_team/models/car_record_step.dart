@@ -17,7 +17,8 @@ enum CarRecordStep {
   earning("EARNING"),
   moneyBack("MONEY_BACK"),
   commissionBack("COMMISSION_BACK"),
-  earningBack("EARNING_BACK");
+  earningBack("EARNING_BACK"),
+  complaintPaid("COMPLAINT_PAID");
 
   const CarRecordStep(this.value);
 

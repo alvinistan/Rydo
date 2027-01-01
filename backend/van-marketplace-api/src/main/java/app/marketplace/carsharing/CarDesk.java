@@ -165,18 +165,30 @@ class CarDesk {
         var steps = new ArrayList<Step>();
         moves.forEach(move -> steps.add(new Step(move.at(), offerStep(move.step()), who.apply(move), names.get(move.actor()), move.amount())));
         states.forEach(move -> steps.add(new Step(move.at(), bookingStep(move.step()), who.apply(move), names.get(move.actor()), move.amount())));
-        record Line(Instant at, boolean refund, BigDecimal customer, BigDecimal fee, BigDecimal commission, BigDecimal owner) {}
+        record Line(Instant at, String entry, BigDecimal customer, BigDecimal fee, BigDecimal commission, BigDecimal owner) {
+
+            boolean complaint() {
+                return entry.equals("COMPLAINT");
+            }
+        }
         var lines = jdbc.sql("""
-                SELECT created_at AS at, entry = 'REFUND' AS refund, customer_amount AS customer, fee_amount AS fee, commission_amount AS commission, owner_amount AS owner
+                SELECT created_at AS at, entry, customer_amount AS customer, fee_amount AS fee, commission_amount AS commission, owner_amount AS owner
                 FROM cs_money_lines WHERE booking_id = ? ORDER BY entry, created_at
                 """).param(booking.id()).query(Line.class).list();
         for (var line : lines) {
-            if (line.refund()) {
-                steps.add(new Step(line.at(), What.MONEY_BACK, Who.SYSTEM, null, line.customer().negate()));
+            var back = !line.entry().equals("BOOKING");
+            if (back) {
+                steps.add(new Step(line.at(), line.complaint() ? What.COMPLAINT_PAID : What.MONEY_BACK, Who.SYSTEM, null, line.customer().negate()));
             }
-            steps.add(new Step(line.at(), line.refund() ? What.COMMISSION_BACK : What.COMMISSION, Who.SYSTEM, null, line.commission().abs()));
-            steps.add(new Step(line.at(), line.refund() ? What.EARNING_BACK : What.EARNING, Who.SYSTEM, null, line.owner().abs()));
+            if (!line.complaint()) {
+                steps.add(new Step(line.at(), back ? What.COMMISSION_BACK : What.COMMISSION, Who.SYSTEM, null, line.commission().abs()));
+            }
+            if (!line.complaint() || line.owner().signum() != 0) {
+                steps.add(new Step(line.at(), back ? What.EARNING_BACK : What.EARNING, Who.SYSTEM, null, line.owner().abs()));
+            }
         }
+        var complaints = lines.stream().filter(Line::complaint).toList();
+        var fares = lines.stream().filter(line -> !line.complaint()).toList();
         // Steps of the same moment stay in the order in which they were added.
         steps.sort(Comparator.comparing(Step::at));
         var payout = jdbc.sql("""
@@ -186,7 +198,8 @@ class CarDesk {
         return new Trail(
                 bookings(List.of(booking)).getFirst(), trip.ownerId(), trip.reference(),
                 new BigDecimal(rules.byId(booking.commissionRuleId()).value().get("percent").toString()), steps,
-                lines.isEmpty() ? null : new Money(sum(lines, Line::customer), sum(lines, Line::fee), sum(lines, Line::commission), sum(lines, Line::owner)), payout);
+                lines.isEmpty() ? null : new Money(sum(lines, Line::customer), sum(fares, Line::fee), sum(lines, Line::commission), sum(lines, Line::owner),
+                        sum(complaints, Line::fee).negate()), payout);
     }
 
     private static What offerStep(String action) {

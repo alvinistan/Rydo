@@ -2464,6 +2464,7 @@
     }
   },
   "errorRideOwn": "You cannot book a seat in your own car.",
+  "errorRideBarred": "You cannot book shared cars at the moment. See the message from our team.",
   "errorRidePrice": "The owner has changed the price. Look at the trip again.",
   "errorRideSold": "Passengers have already booked more seats than this.",
   "errorRideKept": "Passengers have asked for this trip, so it stays as it is.",
@@ -2794,5 +2795,25 @@
         "type": "String"
       }
     }
-  }
+  },
+  "rideDays": "Days with cars",
+  "rideDayCars": "Cars: {count}",
+  "@rideDayCars": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rideDayFrom": "from {price}",
+  "@rideDayFrom": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "rideVia": "Stop on the way, if you need one",
+  "rideViaRemove": "Without this stop",
+  "rideBagsNeeded": "Large bags"
 }

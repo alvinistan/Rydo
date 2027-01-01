@@ -725,6 +725,17 @@
         "required" : [ "bankName", "company", "id", "lastDigits", "sentAt", "status" ],
         "type" : "object"
       },
+      "BlockPassengerInput" : {
+        "properties" : {
+          "reason" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ],
+        "type" : "object"
+      },
       "BlockedPerson" : {
         "properties" : {
           "id" : {
@@ -2314,9 +2325,13 @@
           "paid" : {
             "description" : "What stays paid after refunds",
             "type" : "number"
+          },
+          "platformPaid" : {
+            "description" : "What the platform paid after complaints",
+            "type" : "number"
           }
         },
-        "required" : [ "commission", "fee", "ownerGets", "paid" ],
+        "required" : [ "commission", "fee", "ownerGets", "paid", "platformPaid" ],
         "type" : "object"
       },
       "CarRecordPayout" : {
@@ -2337,7 +2352,7 @@
         "type" : "object"
       },
       "CarRecordStep" : {
-        "enum" : [ "PRICE_OFFERED", "PRICE_COUNTERED", "PRICE_ACCEPTED", "PRICE_REFUSED", "OFFER_WITHDRAWN", "OFFER_EXPIRED", "SEATS_HELD", "PAID", "NOT_PAID", "CANCELLED", "TRAVELLED", "NOT_THERE", "COMMISSION", "EARNING", "MONEY_BACK", "COMMISSION_BACK", "EARNING_BACK" ],
+        "enum" : [ "PRICE_OFFERED", "PRICE_COUNTERED", "PRICE_ACCEPTED", "PRICE_REFUSED", "OFFER_WITHDRAWN", "OFFER_EXPIRED", "SEATS_HELD", "PAID", "NOT_PAID", "CANCELLED", "TRAVELLED", "NOT_THERE", "COMMISSION", "EARNING", "MONEY_BACK", "COMMISSION_BACK", "EARNING_BACK", "COMPLAINT_PAID" ],
         "type" : "string"
       },
       "CarRecordWho" : {
@@ -2856,6 +2871,24 @@
           }
         },
         "required" : [ "cars", "commissionPercent", "mostDetourKm" ],
+        "type" : "object"
+      },
+      "CarTripDay" : {
+        "description" : "A day on which somebody can get on",
+        "properties" : {
+          "cars" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "lowestPrice" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "cars", "date", "lowestPrice" ],
         "type" : "object"
       },
       "CarTripEarnings" : {
@@ -3813,6 +3846,7 @@
             "type" : "number"
           },
           "payer" : {
+            "description" : "COMPANY: the company of the van, or the owner of the shared car",
             "enum" : [ "COMPANY", "PLATFORM" ],
             "type" : "string"
           },
@@ -4434,6 +4468,11 @@
       },
       "HelpAbout" : {
         "properties" : {
+          "carOwnerId" : {
+            "description" : "Where the team can suspend this person. Only for somebody who shares a car",
+            "format" : "uuid",
+            "type" : "string"
+          },
           "name" : {
             "type" : "string"
           },
@@ -4477,7 +4516,7 @@
           },
           "complaint" : {
             "$ref" : "#/components/schemas/Complaint",
-            "description" : "Only for a booking of a van"
+            "description" : "Only for what a passenger writes about a booking"
           },
           "createdAt" : {
             "format" : "date-time",
@@ -6372,6 +6411,66 @@
           }
         },
         "required" : [ "reference" ],
+        "type" : "object"
+      },
+      "ReportedPerson" : {
+        "properties" : {
+          "blocked" : {
+            "description" : "A suspended car owner, or a passenger who cannot book",
+            "type" : "boolean"
+          },
+          "blockedReason" : {
+            "type" : "string"
+          },
+          "carOwnerId" : {
+            "description" : "Where a car owner is suspended",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lastAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "lastReportId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "description" : "Empty when there is no name",
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "reports" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "role" : {
+            "$ref" : "#/components/schemas/HelpSide",
+            "description" : "CAR_OWNER or PASSENGER"
+          },
+          "topics" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HelpTopic"
+            },
+            "type" : "array"
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "waiting" : {
+            "description" : "Of the reports",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "warnings" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "blocked", "lastAt", "lastReportId", "name", "reports", "role", "topics", "userId", "waiting", "warnings" ],
         "type" : "object"
       },
       "Review" : {
@@ -8649,6 +8748,21 @@
         "required" : [ "amount", "booking", "id", "late", "paidAt", "refunded", "test" ],
         "type" : "object"
       },
+      "WarningInput" : {
+        "properties" : {
+          "role" : {
+            "$ref" : "#/components/schemas/HelpSide",
+            "description" : "CAR_OWNER or PASSENGER"
+          },
+          "text" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "role", "text" ],
+        "type" : "object"
+      },
       "WithdrawCarTripInput" : {
         "properties" : {
           "reason" : {
@@ -9691,6 +9805,111 @@
         },
         "summary" : "Let the payouts of a car owner go on",
         "tags" : [ "Payouts" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/reported-people" : {
+      "get" : {
+        "operationId" : "listReportedPeople",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ReportedPerson"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "People of shared cars with reports about them, those with open reports first",
+        "tags" : [ "Car Sharing, admin" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/reported-people/{userId}/block" : {
+      "post" : {
+        "operationId" : "blockReportedPassenger",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BlockPassengerInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Stop a passenger from booking shared cars. Paid seats stay",
+        "tags" : [ "Car Sharing, admin" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/reported-people/{userId}/unblock" : {
+      "post" : {
+        "operationId" : "unblockReportedPassenger",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Let a passenger book shared cars again",
+        "tags" : [ "Car Sharing, admin" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/reported-people/{userId}/warning" : {
+      "post" : {
+        "operationId" : "warnReportedPerson",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WarningInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Write a warning to a car owner or a passenger. It does not say who wrote a report",
+        "tags" : [ "Car Sharing, admin" ]
       }
     },
     "/api/v1/admin/car-sharing/reviews" : {
@@ -14555,6 +14774,72 @@
         "tags" : [ "Car Sharing" ]
       }
     },
+    "/api/v1/car-sharing/trip-days" : {
+      "get" : {
+        "operationId" : "listCarTripDays",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "via",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "date",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "passengers",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "format" : "int32",
+            "maximum" : 20,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CarTripDay"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The days with shared cars in the 30 days from this one, with the lowest price of each",
+        "tags" : [ "Car Sharing, trips" ]
+      }
+    },
     "/api/v1/car-sharing/trips" : {
       "get" : {
         "operationId" : "searchCarTrips",
@@ -14570,6 +14855,14 @@
           "in" : "query",
           "name" : "to",
           "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "via",
+          "required" : false,
           "schema" : {
             "format" : "uuid",
             "type" : "string"

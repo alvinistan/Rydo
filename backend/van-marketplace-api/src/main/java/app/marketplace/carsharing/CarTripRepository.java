@@ -3,6 +3,7 @@ package app.marketplace.carsharing;
 import app.marketplace.carsharing.CarTripDto.Status;
 import app.marketplace.carsharing.CarTripDto.StopView;
 import app.marketplace.carsharing.CarTripDto.Wish;
+import app.marketplace.common.error.ApiException;
 import app.marketplace.locations.Places;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -16,6 +17,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -93,6 +95,13 @@ class CarTripRepository {
     /** Not when the team has stopped the trip, not the owner or the driver, and nobody who blocked them or was blocked by them. */
     boolean mayTravel(UUID tripId, UUID person) {
         return jdbc.sql("SELECT cs_may_travel(t, ?) FROM cs_trips t WHERE t.id = ?").params(person, tripId).query(Boolean.class).single();
+    }
+
+    /** Unlike a block between two people this one is no secret: the team has told the passenger. */
+    void requireNotBarred(UUID person) {
+        if (jdbc.sql("SELECT EXISTS (SELECT 1 FROM cs_barred_passengers WHERE user_id = ?)").param(person).query(Boolean.class).single()) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "CAR_SHARING_BARRED", "You cannot book shared cars at the moment.");
+        }
     }
 
     Map<UUID, List<StopView>> stops(Collection<UUID> tripIds) {

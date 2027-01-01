@@ -4256,6 +4256,10 @@ class TextsSi extends Texts {
   String get errorRideOwn => 'ඔබේම කාරයේ ආසනයක් වෙන් කළ නොහැක.';
 
   @override
+  String get errorRideBarred =>
+      'ඔබට දැන් හවුල් කාර් වෙන් කළ නොහැක. අපේ කණ්ඩායමේ පණිවිඩය බලන්න.';
+
+  @override
   String get errorRidePrice => 'හිමිකරු මිල වෙනස් කර ඇත. ගමන නැවත බලන්න.';
 
   @override
@@ -4775,4 +4779,26 @@ class TextsSi extends Texts {
   String dashPaperOver(String paper, String day) {
     return '$paper: $day දින අවසන් විය. අලුත් එක දැන් එවන්න.';
   }
+
+  @override
+  String get rideDays => 'රථ ඇති දින';
+
+  @override
+  String rideDayCars(String count) {
+    return 'රථ: $count';
+  }
+
+  @override
+  String rideDayFrom(String price) {
+    return '$price සිට';
+  }
+
+  @override
+  String get rideVia => 'අතරමග නැවතුම, අවශ්‍ය නම්';
+
+  @override
+  String get rideViaRemove => 'මෙම නැවතුම නැතිව';
+
+  @override
+  String get rideBagsNeeded => 'විශාල බෑග්';
 }

@@ -59,6 +59,18 @@ class CarMoney {
         write(booking, "REFUND", refund, fareBack.negate(), feeBack.negate(), less, "Booking cancelled");
     }
 
+    /** The commission stays. What the platform pays leaves the earning of the owner as it is. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    void complained(UUID booking, UUID ownerId, UUID refund, BigDecimal amount, boolean byOwner) {
+        jdbc.sql("""
+                INSERT INTO cs_money_lines (booking_id, owner_id, entry, refund_id, customer_amount, fee_amount, commission_amount)
+                VALUES (?, ?, 'COMPLAINT', ?, ?, ?, 0)
+                """).params(booking, ownerId, refund, amount.negate(), byOwner ? BigDecimal.ZERO : amount.negate()).update();
+        ledger.postCar(booking, "Refund after a complaint", List.of(
+                new Ledger.Entry(Ledger.Account.CUSTOMER_PREPAYMENT, null, amount.negate()),
+                new Ledger.Entry(byOwner ? Ledger.Account.OWNER_PAYABLE : Ledger.Account.COMPLAINT_COSTS, byOwner ? ownerId : null, amount)));
+    }
+
     private void write(Booking booking, String entry, UUID refund, BigDecimal fare, BigDecimal fee, BigDecimal commission, String text) {
         jdbc.sql("""
                 INSERT INTO cs_money_lines (booking_id, owner_id, entry, refund_id, customer_amount, fee_amount, commission_amount)
@@ -86,7 +98,7 @@ class CarMoney {
                 FROM cs_trips t JOIN (
                   SELECT b.trip_id, sum(l.customer_amount - l.fee_amount) AS fares, sum(l.commission_amount) AS commission, sum(l.owner_amount) AS earns
                   FROM cs_money_lines l JOIN cs_bookings b ON b.id = l.booking_id WHERE l.owner_id = ? GROUP BY b.trip_id) m ON m.trip_id = t.id
-                WHERE m.fares > 0 ORDER BY t.departs_at DESC LIMIT 200
+                WHERE m.fares > 0 OR m.earns <> 0 ORDER BY t.departs_at DESC LIMIT 200
                 """).param(owners.current().id()).query(Row.class).list();
         var names = places.byId(rows.stream().flatMap(row -> Stream.of(row.originId(), row.destinationId())).collect(Collectors.toSet()));
         return new Earnings(

@@ -78,7 +78,7 @@ public class CarEarnings {
     /** What will be in later statements. */
     public List<OfTrip> waiting(UUID ownerId, BigDecimal hoursAfterTrip) {
         return views(jdbc.sql(BY_TRIP.formatted("cs_earning_state(b.id, :hours, now())", "l.settlement_id IS NULL AND l.owner_id = :owner"))
-                .param("owner", ownerId).param("hours", hoursAfterTrip).query(Row.class).list().stream().filter(row -> row.fares().signum() != 0).toList());
+                .param("owner", ownerId).param("hours", hoursAfterTrip).query(Row.class).list().stream().filter(row -> row.fares().signum() != 0 || row.earns().signum() != 0).toList());
     }
 
     private List<OfTrip> views(List<Row> rows) {

@@ -411,6 +411,12 @@ with connect() as c: c.execute("INSERT INTO cs_blocks VALUES (%s,%s)", (q.user, 
 refused("S16 a blocked person cannot book", "cannot book this trip", lambda c: book(c, w, blocked, [1]))
 refused("S17 nor send an offer", "takes no offer", lambda c: offer(c, w, blocked, 4000))
 
+with connect() as c:
+    barred = person()
+    c.execute("INSERT INTO cs_barred_passengers(user_id,reason,barred_by) VALUES (%s,'Test',%s)", (barred, q.user))
+refused("S20 a passenger whom the team stopped cannot book", "cannot book this trip", lambda c: book(c, w, barred, [1]))
+refused("S21 a warning stays as it was sent", "append-only", lambda c: (c.execute(
+    "INSERT INTO cs_warnings(user_id,as_owner,body,warned_by) VALUES (%s,false,'Test',%s)", (barred, q.user)), c.execute("DELETE FROM cs_warnings")))
 refused("S18 a report about a person names the person", "support_tickets_report_check", lambda c: c.execute(
     "INSERT INTO support_tickets(reference,opened_by,side,topic) VALUES ('HP-1',%s,'PASSENGER','RUDE')", (blocked,)))
 refused("S19 a request is about a van or a shared car, not both", "support_tickets_one_service", lambda c: c.execute(
@@ -454,6 +460,20 @@ with connect() as c:
     check("M12 and then nobody keeps anything", c.execute(LINE, (k,)).fetchone() == (0, 0, 0))
     c.rollback()
 rule("CS_PASSENGER_FEE", {"amount": 0})
+def complaint(c, amount, line, fee=0, reason="COMPLAINT"):
+    r = one(c, "INSERT INTO refunds(payment_id,amount,reason) SELECT id,%s,%s FROM payments WHERE cs_booking_id=%s RETURNING id", amount, reason, k)
+    c.execute("INSERT INTO cs_money_lines(booking_id,owner_id,entry,refund_id,customer_amount,fee_amount,commission_amount) VALUES (%s,%s,'COMPLAINT',%s,%s,%s,0)", (k, q.id, r, -line, -fee))
+refused("M13 a complaint matches its refund", "do not match the booking", lambda c: complaint(c, 1000, 900))
+refused("M14 and only a refund after a complaint", "do not match the booking", lambda c: complaint(c, 1000, 1000, reason="TRIP_CANCELLED"))
+refused("M15 one side pays all of it", "cs_money_lines_check", lambda c: complaint(c, 1000, 1000, 500))
+with connect() as c:
+    complaint(c, 1000, 1000); c.execute("SET CONSTRAINTS ALL IMMEDIATE")
+    check("M16 the owner pays and the commission stays", c.execute(LINE, (k,)).fetchone() == (3600, 450, 3050))
+    c.rollback()
+with connect() as c:
+    complaint(c, 1000, 1000, 1000); c.execute("SET CONSTRAINTS ALL IMMEDIATE")
+    check("M17 the platform pays and the owner keeps the earning", c.execute(LINE, (k,)).fetchone() == (3600, 450, 4050))
+    c.rollback()
 refused("M8 a payment belongs to one service", "payment_of_one_service", lambda c: c.execute("INSERT INTO payments(provider,amount) VALUES ('X',1)"))
 
 print("On the road")

@@ -20,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(propagation = Propagation.MANDATORY)
 public class Complaints {
 
-    @Schema(name = "ComplaintPayer")
+    @Schema(name = "ComplaintPayer", description = "COMPANY: the company of the van, or the owner of the shared car")
     public enum Payer { COMPANY, PLATFORM }
 
     @Schema(name = "ComplaintState", description = "Whether money can go back. PAID_IN_CASH: the driver has it, so it cannot be sent from here")
@@ -67,7 +67,26 @@ public class Complaints {
     public UUID refund(UUID bookingId, BigDecimal amount, Payer payer) {
         var booking = booking(bookingId);
         // Two admins at the same moment wait for each other here.
-        var paid = payments.fareOf(bookingId, true).orElse(null);
+        var id = send(booking, payments.fareOf(bookingId, true).orElse(null), amount);
+        events.publishEvent(new ComplaintRefunded(
+                bookingId, booking.reference(), booking.passengerId(), trips.summaries(List.of(booking.tripId())).get(booking.tripId()), booking.commissionRuleId(), amount,
+                payer == Payer.COMPANY));
+        return id;
+    }
+
+    /** The same for seats in a shared car. */
+    @Transactional(readOnly = true)
+    public Possible possibleOfCar(UUID csBookingId) {
+        return possible(carBooking(csBookingId), payments.fareOfCar(csBookingId, false).orElse(null));
+    }
+
+    public UUID refundOfCar(UUID csBookingId, BigDecimal amount, Payer payer) {
+        var id = send(carBooking(csBookingId), payments.fareOfCar(csBookingId, true).orElse(null), amount);
+        events.publishEvent(new CarComplaintRefunded(csBookingId, id, amount, payer == Payer.COMPANY));
+        return id;
+    }
+
+    private UUID send(Booking booking, PaidMoney.Fare paid, BigDecimal amount) {
         var possible = possible(booking, paid);
         if (possible.state() != State.POSSIBLE) {
             throw new ApiException(HttpStatus.CONFLICT, "COMPLAINT_" + possible.state(), "No money can be sent back for this booking now.");
@@ -75,11 +94,7 @@ public class Complaints {
         if (amount.compareTo(possible.left()) > 0) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "COMPLAINT_TOO_MUCH", "This is more than the passenger paid.");
         }
-        var id = refunds.decided(paid.id(), amount, Reason.COMPLAINT);
-        events.publishEvent(new ComplaintRefunded(
-                bookingId, booking.reference(), booking.passengerId(), trips.summaries(List.of(booking.tripId())).get(booking.tripId()), booking.commissionRuleId(), amount,
-                payer == Payer.COMPANY));
-        return id;
+        return refunds.decided(paid.id(), amount, Reason.COMPLAINT);
     }
 
     private Possible possible(Booking booking, PaidMoney.Fare paid) {
@@ -102,6 +117,14 @@ public class Complaints {
                 SELECT b.passenger_id, b.reference, b.trip_id, b.commission_rule_id, b.payment_method = 'CASH' AS cash,
                   b.status = 'CANCELLED' OR (b.status IN ('COMPLETED','NO_SHOW') AND t.actual_completed_at IS NOT NULL) AS over
                 FROM bookings b JOIN trips t ON t.id = b.trip_id WHERE b.id = ?
+                """).param(id).query(Booking.class).single();
+    }
+
+    private Booking carBooking(UUID id) {
+        return jdbc.sql("""
+                SELECT b.passenger_id, b.reference, b.trip_id, b.commission_rule_id, false AS cash,
+                  b.status = 'CANCELLED' OR (b.status IN ('COMPLETED','NO_SHOW') AND t.completed_at IS NOT NULL) AS over
+                FROM cs_bookings b JOIN cs_trips t ON t.id = b.trip_id WHERE b.id = ?
                 """).param(id).query(Booking.class).single();
     }
 }

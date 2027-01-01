@@ -11,6 +11,7 @@ import 'models/car_seats_input.dart' as models show CarSeatsInput;
 import 'models/car_trip.dart' as models show CarTrip;
 import 'models/car_trip_cancellation.dart' as models show CarTripCancellation;
 import 'models/car_trip_choices.dart' as models show CarTripChoices;
+import 'models/car_trip_day.dart' as models show CarTripDay;
 import 'models/car_trip_end.dart' as models show CarTripEnd;
 import 'models/car_trip_input.dart' as models show CarTripInput;
 import 'models/car_trip_plan.dart' as models show CarTripPlan;
@@ -578,6 +579,45 @@ class CarSharingTripsClient {
     return models.CarTrip.fromJson(response.data as Map<String, Object?>);
   }
 
+  /// The days with shared cars in the 30 days from this one, with the lowest price of each
+  Future<List<models.CarTripDay>> listCarTripDays({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String from,
+    required String to,
+    String? via,
+    required String date,
+    int? passengers,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/car-sharing/trip-days",
+      options: _options,
+      queryParameters: <String, Object?>{
+        "from": from,
+        "to": to,
+        if (via != null) "via": via,
+        "date": date,
+        if (passengers != null) "passengers": passengers,
+      },
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map((item) => models.CarTripDay.fromJson(item as Map<String, Object?>))
+        .toList();
+  }
+
   /// Shared cars that can be booked now, by time of pickup. Refused while Car Sharing is closed
   Future<List<models.CarOffer>> searchCarTrips({
     Map<String, Object?> extra = const {
@@ -589,6 +629,7 @@ class CarSharingTripsClient {
     Options? options,
     required String from,
     required String to,
+    String? via,
     required String date,
     int? passengers,
   }) async {
@@ -605,6 +646,7 @@ class CarSharingTripsClient {
       queryParameters: <String, Object?>{
         "from": from,
         "to": to,
+        if (via != null) "via": via,
         "date": date,
         if (passengers != null) "passengers": passengers,
       },

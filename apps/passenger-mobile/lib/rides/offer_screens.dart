@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
 import '../seats/data.dart' show catalogueProvider;
+import '../seats/parts.dart' show Counter;
 import '../seats/results_screen.dart' show journeyName;
 import '../seats/search.dart';
 import 'booking_screens.dart';
@@ -47,17 +48,21 @@ class _CarsScreenState extends ConsumerState<CarsScreen> {
   bool _ac = false;
   bool _negotiable = false;
   bool _noSmoking = false;
+  int _bags = 0;
+  PlaceName? _via;
+  late DateTime _day = widget.search.day;
 
   bool _fits(CarOffer offer) =>
       (!_ac || offer.airConditioned) &&
       (!_negotiable || offer.negotiable) &&
-      (!_noSmoking || offer.wishes.contains(CarOfferWishesItem.noSmoking));
+      (!_noSmoking || offer.wishes.contains(CarOfferWishesItem.noSmoking)) &&
+      (_bags == 0 || (offer.largeBags ?? 0) >= _bags);
 
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final search = widget.search;
-    final provider = carOffersProvider(search);
+    final search = Search(from: widget.search.from, to: widget.search.to, day: _day, people: widget.search.people);
+    final provider = carOffersProvider((search: search, via: _via?.id));
     final offers = ref.watch(provider);
     return Scaffold(
       appBar: AppBar(
@@ -80,19 +85,39 @@ class _CarsScreenState extends ConsumerState<CarsScreen> {
                 offers,
                 retry: () => ref.invalidate(provider),
                 explain: rideErrorText,
-                builder: (offers) => RefreshIndicator(onRefresh: () => ref.refresh(provider.future), child: _list(texts, offers)),
+                builder: (offers) => RefreshIndicator(onRefresh: () => ref.refresh(provider.future), child: _list(texts, search, offers)),
               ),
       ),
     );
   }
 
-  Widget _list(Texts texts, List<CarOffer> offers) {
+  Future<void> _chooseVia(String title) async {
+    final place = await Navigator.of(context).push<PlaceName>(MaterialPageRoute(builder: (_) => PlaceScreen(title)));
+    if (place != null && mounted) setState(() => _via = place);
+  }
+
+  Widget _list(Texts texts, Search search, List<CarOffer> offers) {
     final shown = offers.where(_fits).toList();
     Widget chip(String label, bool on, ValueChanged<bool> change) =>
         FilterChip(label: Text(label), selected: on, onSelected: (on) => setState(() => change(on)));
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        _Days(
+          ref.watch(carDaysProvider((from: search.from, to: search.to, via: _via?.id, people: search.people))).value ?? const [],
+          chosen: Format.isoDay(search.day),
+          onChoose: (day) => setState(() => _day = DateTime.parse(day)),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: InputChip(
+            avatar: const Icon(Icons.add_location_alt_outlined),
+            label: Text(_via == null ? texts.rideVia : Format.of(context).place(_via!)),
+            onPressed: () => _chooseVia(texts.rideVia),
+            onDeleted: _via == null ? null : () => setState(() => _via = null),
+            deleteButtonTooltipMessage: texts.rideViaRemove,
+          ),
+        ),
         if (offers.isNotEmpty)
           Wrap(
             spacing: 8,
@@ -103,17 +128,68 @@ class _CarsScreenState extends ConsumerState<CarsScreen> {
               chip(texts.rideNoSmoking, _noSmoking, (on) => _noSmoking = on),
             ],
           ),
+        if (offers.isNotEmpty) Counter(Icons.luggage_outlined, texts.rideBagsNeeded, _bags, 0, 9, (bags) => setState(() => _bags = bags)),
         const SizedBox(height: 12),
         Semantics(
           liveRegion: true,
           child: shown.isEmpty
               ? Heading(offers.isEmpty ? texts.rideNoneFound : texts.rideNoneFiltered)
-              : Note(texts.rideCount('${widget.search.people}', '${shown.length}')),
+              : Note(texts.rideCount('${search.people}', '${shown.length}')),
         ),
         const SizedBox(height: 12),
         if (offers.isEmpty) Text(texts.rideNoneHelp),
-        for (final offer in shown) Padding(padding: const EdgeInsets.only(bottom: 12), child: _OfferCard(offer, widget.search)),
+        for (final offer in shown) Padding(padding: const EdgeInsets.only(bottom: 12), child: _OfferCard(offer, search)),
       ],
+    );
+  }
+}
+
+/// Other days may be cheaper.
+class _Days extends StatelessWidget {
+  const _Days(this.days, {required this.chosen, required this.onChoose});
+
+  final List<CarTripDay> days;
+  final String chosen;
+  final ValueChanged<String> onChoose;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    final format = Format.of(context);
+    if (days.isEmpty) return const SizedBox.shrink();
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        spacing: 8,
+        children: [
+          for (final day in days)
+            Semantics(
+              selected: day.date == chosen,
+              child: Card(
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(color: day.date == chosen ? AppColors.blue : AppColors.line, width: day.date == chosen ? 2 : 1),
+                ),
+                child: InkWell(
+                  onTap: () => onChoose(day.date),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(format.day(DateTime.parse(day.date)), style: const TextStyle(fontWeight: FontWeight.w600)),
+                        Note(texts.rideDayCars('${day.cars}')),
+                        Text(texts.rideDayFrom(format.money(day.lowestPrice))),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

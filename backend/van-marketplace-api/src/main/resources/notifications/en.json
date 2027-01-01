@@ -240,6 +240,18 @@
     "title": "A complaint is decided",
     "text": "Booking %s, %s, %s: LKR %s goes back to the passenger. The platform pays it, not you."
   },
+  "CAR_PERSON_WARNED": {
+    "title": "A warning from our team",
+    "text": "%s"
+  },
+  "CAR_PERSON_BARRED": {
+    "title": "You cannot book shared cars now",
+    "text": "Seats that you have paid for stay yours. Reason: %s"
+  },
+  "CAR_PERSON_ALLOWED": {
+    "title": "You can book shared cars again",
+    "text": "You can book seats and offer prices again."
+  },
   "COMPANY_ASKED": {
     "title": "Question about a complaint",
     "text": "Booking %s: %s"

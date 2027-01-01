@@ -140,6 +140,7 @@ class CarBookings implements CarBookingPayments {
         if (earlier.isPresent()) {
             return get(earlier.get());
         }
+        trips.requireNotBarred(user);
         mayHoldMore(user);
         trips.lock(in.tripId()).orElseThrow(CarBookings::notOnSale);
         // The same checks as on the page of the trip: still on sale, and the owner and the car still approved.
