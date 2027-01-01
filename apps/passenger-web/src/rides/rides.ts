@@ -276,10 +276,13 @@ export interface OfferFilters {
   ac: boolean;
   negotiable: boolean;
   noSmoking: boolean;
+  /** Large bags that must fit into the car. */
+  bags: number;
 }
 
 export const fitsOffer = (offer: Offer, filters: OfferFilters) =>
-  (!filters.ac || offer.airConditioned) && (!filters.negotiable || offer.negotiable) && (!filters.noSmoking || offer.wishes.includes("NO_SMOKING"));
+  (!filters.ac || offer.airConditioned) && (!filters.negotiable || offer.negotiable) && (!filters.noSmoking || offer.wishes.includes("NO_SMOKING")) &&
+  (filters.bags === 0 || (offer.largeBags ?? 0) >= filters.bags);
 
 export const carName = (offer: Offer) => (offer.year ? `${offer.car}, ${offer.year}` : offer.car);
 

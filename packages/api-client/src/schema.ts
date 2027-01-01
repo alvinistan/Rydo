@@ -2904,6 +2904,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/car-sharing/trip-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The days with shared cars in the 30 days from this one, with the lowest price of each */
+        get: operations["listCarTripDays"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/car-sharing/trips": {
         parameters: {
             query?: never;
@@ -5964,6 +5981,14 @@ export interface components {
             lowestPrice?: number;
             /** Format: int32 */
             mostDetourKm: number;
+        };
+        /** @description A day on which somebody can get on */
+        CarTripDay: {
+            /** Format: int32 */
+            cars: number;
+            /** Format: date */
+            date: string;
+            lowestPrice: number;
         };
         CarTripEarnings: {
             commission: number;
@@ -12812,11 +12837,38 @@ export interface operations {
             };
         };
     };
+    listCarTripDays: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                via?: string;
+                date: string;
+                passengers?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarTripDay"][];
+                };
+            };
+        };
+    };
     searchCarTrips: {
         parameters: {
             query: {
                 from: string;
                 to: string;
+                via?: string;
                 date: string;
                 passengers?: number;
             };

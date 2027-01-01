@@ -2858,6 +2858,24 @@
         "required" : [ "cars", "commissionPercent", "mostDetourKm" ],
         "type" : "object"
       },
+      "CarTripDay" : {
+        "description" : "A day on which somebody can get on",
+        "properties" : {
+          "cars" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "lowestPrice" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "cars", "date", "lowestPrice" ],
+        "type" : "object"
+      },
       "CarTripEarnings" : {
         "properties" : {
           "commission" : {
@@ -14560,6 +14578,72 @@
         "tags" : [ "Car Sharing" ]
       }
     },
+    "/api/v1/car-sharing/trip-days" : {
+      "get" : {
+        "operationId" : "listCarTripDays",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "via",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "date",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "passengers",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "format" : "int32",
+            "maximum" : 20,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CarTripDay"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The days with shared cars in the 30 days from this one, with the lowest price of each",
+        "tags" : [ "Car Sharing, trips" ]
+      }
+    },
     "/api/v1/car-sharing/trips" : {
       "get" : {
         "operationId" : "searchCarTrips",
@@ -14575,6 +14659,14 @@
           "in" : "query",
           "name" : "to",
           "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "via",
+          "required" : false,
           "schema" : {
             "format" : "uuid",
             "type" : "string"

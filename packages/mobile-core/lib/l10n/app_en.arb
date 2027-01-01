@@ -2794,5 +2794,25 @@
         "type": "String"
       }
     }
-  }
+  },
+  "rideDays": "Days with cars",
+  "rideDayCars": "Cars: {count}",
+  "@rideDayCars": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rideDayFrom": "from {price}",
+  "@rideDayFrom": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "rideVia": "Stop on the way, if you need one",
+  "rideViaRemove": "Without this stop",
+  "rideBagsNeeded": "Large bags"
 }

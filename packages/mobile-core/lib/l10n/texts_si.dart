@@ -4775,4 +4775,26 @@ class TextsSi extends Texts {
   String dashPaperOver(String paper, String day) {
     return '$paper: $day දින අවසන් විය. අලුත් එක දැන් එවන්න.';
   }
+
+  @override
+  String get rideDays => 'රථ ඇති දින';
+
+  @override
+  String rideDayCars(String count) {
+    return 'රථ: $count';
+  }
+
+  @override
+  String rideDayFrom(String price) {
+    return '$price සිට';
+  }
+
+  @override
+  String get rideVia => 'අතරමග නැවතුම, අවශ්‍ය නම්';
+
+  @override
+  String get rideViaRemove => 'මෙම නැවතුම නැතිව';
+
+  @override
+  String get rideBagsNeeded => 'විශාල බෑග්';
 }

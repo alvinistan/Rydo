@@ -236,6 +236,11 @@ class FakeBackend implements HttpClientAdapter {
       case ('POST', '/car-sharing/owner/plans/w1/end'):
         plans.clear();
         return (204, null);
+      case ('GET', '/car-sharing/trip-days'):
+        return (200, [
+          {'date': '2027-01-09', 'cars': 4, 'lowestPrice': 3900},
+          {'date': '2027-01-10', 'cars': 2, 'lowestPrice': 4100},
+        ]);
       case ('GET', '/car-sharing/trips'):
         if (!open) return (409, {'code': 'CAR_SHARING_CLOSED'});
         return (200, [for (final ride in rides.values) if (ride['status'] == 'PUBLISHED') _offer(ride)]);
@@ -740,6 +745,11 @@ void main() {
     expect(find.text('Colombo to Jaffna'), findsOneWidget);
     expect(find.text('Cars with room for 2: 1'), findsOneWidget);
     await tap(tester, find.widgetWithText(FilterChip, 'No smoking'));
+    await tap(tester, find.byTooltip('Large bags: 1'));
+    expect(find.text('Toyota Prius, 2016'), findsOneWidget);
+    expect(find.text('from LKR 3,900'), findsOneWidget);
+    await tap(tester, find.text('Cars: 2'));
+    expect(find.text('Sun, Jan 10 · Passengers: 2'), findsOneWidget);
     await tap(tester, find.text('Toyota Prius, 2016'));
     for (final text in ['LKR 4,500', 'R. Nathan', 'Automatic', '3 of 3 seats left', 'Not offered']) {
       expect(find.text(text), findsOneWidget);

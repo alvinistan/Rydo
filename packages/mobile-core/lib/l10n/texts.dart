@@ -8603,6 +8603,42 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'{paper} ended on {day}. Send the new one now.'**
   String dashPaperOver(String paper, String day);
+
+  /// No description provided for @rideDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days with cars'**
+  String get rideDays;
+
+  /// No description provided for @rideDayCars.
+  ///
+  /// In en, this message translates to:
+  /// **'Cars: {count}'**
+  String rideDayCars(String count);
+
+  /// No description provided for @rideDayFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'from {price}'**
+  String rideDayFrom(String price);
+
+  /// No description provided for @rideVia.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop on the way, if you need one'**
+  String get rideVia;
+
+  /// No description provided for @rideViaRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Without this stop'**
+  String get rideViaRemove;
+
+  /// No description provided for @rideBagsNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Large bags'**
+  String get rideBagsNeeded;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

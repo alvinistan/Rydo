@@ -74,6 +74,16 @@ test("an owner prepares trips while Car Sharing is closed and sells them when it
   const offer = visitor.locator(`a[href*="${trip}"]`);
   await expect(offer).toContainText("LKR 4,200");
   await expect(offer).toContainText("2 of 2 seats left");
+  await expect(visitor.getByRole("navigation", { name: "Days with cars" }).locator("[aria-current=date]")).toContainText("Cars: 1from LKR 4,200");
+  await visitor.getByLabel("Large bags").fill("9");
+  await expect(offer).toBeHidden();
+  await visitor.getByLabel("Large bags").fill("0");
+  await place(visitor, "Stop on the way, if you need one", "Kandy");
+  await expect(visitor.getByText("No cars with free seats on this day")).toBeVisible();
+  if (process.env.SHOTS) await visitor.screenshot({ path: `${process.env.SHOTS}/car-days-none.png`, fullPage: true });
+  await visitor.getByRole("link", { name: "Without this stop" }).click();
+  await expect(offer).toBeVisible();
+  if (process.env.SHOTS) await visitor.screenshot({ path: `${process.env.SHOTS}/car-days.png`, fullPage: true });
   const results = visitor.url();
   await offer.click();
   await expect(visitor.getByText("This is a private car, not a taxi.", { exact: false })).toBeVisible();

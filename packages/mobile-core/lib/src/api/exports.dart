@@ -155,6 +155,7 @@ export 'car_sharing_trips/models/car_stop_input.dart';
 export 'car_sharing_trips/models/car_trip.dart';
 export 'car_sharing_trips/models/car_trip_cancellation.dart';
 export 'car_sharing_trips/models/car_trip_choices.dart';
+export 'car_sharing_trips/models/car_trip_day.dart';
 export 'car_sharing_trips/models/car_trip_end.dart';
 export 'car_sharing_trips/models/car_trip_input.dart';
 export 'car_sharing_trips/models/car_trip_plan.dart';

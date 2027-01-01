@@ -4810,4 +4810,26 @@ class TextsEn extends Texts {
   String dashPaperOver(String paper, String day) {
     return '$paper ended on $day. Send the new one now.';
   }
+
+  @override
+  String get rideDays => 'Days with cars';
+
+  @override
+  String rideDayCars(String count) {
+    return 'Cars: $count';
+  }
+
+  @override
+  String rideDayFrom(String price) {
+    return 'from $price';
+  }
+
+  @override
+  String get rideVia => 'Stop on the way, if you need one';
+
+  @override
+  String get rideViaRemove => 'Without this stop';
+
+  @override
+  String get rideBagsNeeded => 'Large bags';
 }

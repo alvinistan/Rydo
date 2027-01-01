@@ -349,5 +349,11 @@
   "dashNone": "No trip is planned yet.",
   "dashPayout": "Next payout",
   "dashPaperEnds": "{paper} ends on {day}. Send the new one before that day.",
-  "dashPaperOver": "{paper} ended on {day}. Send the new one now."
+  "dashPaperOver": "{paper} ended on {day}. Send the new one now.",
+  "rideDays": "Days with cars",
+  "rideDayCars": "Cars: {count}",
+  "rideDayFrom": "from {price}",
+  "rideVia": "Stop on the way, if you need one",
+  "rideViaRemove": "Without this stop",
+  "rideBagsNeeded": "Large bags"
 }
