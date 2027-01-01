@@ -4256,6 +4256,10 @@ class TextsSi extends Texts {
   String get errorRideOwn => 'ඔබේම කාරයේ ආසනයක් වෙන් කළ නොහැක.';
 
   @override
+  String get errorRideBarred =>
+      'ඔබට දැන් හවුල් කාර් වෙන් කළ නොහැක. අපේ කණ්ඩායමේ පණිවිඩය බලන්න.';
+
+  @override
   String get errorRidePrice => 'හිමිකරු මිල වෙනස් කර ඇත. ගමන නැවත බලන්න.';
 
   @override

@@ -707,20 +707,22 @@ CREATE TABLE cs_money_lines (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   booking_id uuid NOT NULL REFERENCES cs_bookings,
   owner_id uuid NOT NULL REFERENCES owners,
-  entry text NOT NULL CHECK (entry IN ('BOOKING','REFUND')),
+  entry text NOT NULL CHECK (entry IN ('BOOKING','REFUND','COMPLAINT')),
   refund_id uuid UNIQUE REFERENCES refunds,
   customer_amount numeric(12,2) NOT NULL,
   fee_amount numeric(12,2) NOT NULL DEFAULT 0,
   commission_amount numeric(12,2) NOT NULL,
   owner_amount numeric(12,2) GENERATED ALWAYS AS (customer_amount - fee_amount - commission_amount) STORED,
   created_at timestamptz NOT NULL DEFAULT now(),
-  CHECK (CASE entry WHEN 'BOOKING' THEN customer_amount > 0 AND commission_amount >= 0 AND fee_amount >= 0 AND refund_id IS NULL
-                    ELSE customer_amount < 0 AND commission_amount <= 0 AND fee_amount <= 0 AND refund_id IS NOT NULL END)
+  CHECK (CASE entry
+    WHEN 'BOOKING' THEN customer_amount > 0 AND commission_amount >= 0 AND fee_amount >= 0 AND refund_id IS NULL
+    WHEN 'REFUND' THEN customer_amount < 0 AND commission_amount <= 0 AND fee_amount <= 0 AND refund_id IS NOT NULL
+    ELSE customer_amount < 0 AND commission_amount = 0 AND fee_amount IN (0, customer_amount) AND refund_id IS NOT NULL END)
 );
 CREATE UNIQUE INDEX cs_one_commission_per_booking ON cs_money_lines (booking_id) WHERE entry = 'BOOKING';
 CREATE INDEX cs_money_lines_owner_idx ON cs_money_lines (owner_id);
 CREATE INDEX cs_money_lines_booking_idx ON cs_money_lines (booking_id);
-COMMENT ON COLUMN cs_money_lines.fee_amount IS 'The part of customer_amount that is the service fee. It belongs to the platform.';
+COMMENT ON COLUMN cs_money_lines.fee_amount IS 'The part of customer_amount that is the service fee. It belongs to the platform. In a COMPLAINT line: everything when the platform pays, 0 when the owner does.';
 COMMENT ON TABLE cs_money_lines IS 'What each booking brings to the owner and the platform. Kept apart from the commissions of the van services. Append-only.';
 
 CREATE FUNCTION cs_check_money() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -728,11 +730,12 @@ DECLARE k cs_bookings; percent numeric; fare numeric; fee numeric; commission nu
 BEGIN
   SELECT * INTO k FROM cs_bookings WHERE id = NEW.booking_id;
   SELECT (value->>'percent')::numeric INTO percent FROM business_rules WHERE id = k.commission_rule_id;
-  SELECT sum(customer_amount - fee_amount), sum(fee_amount), sum(commission_amount) INTO fare, fee, commission FROM cs_money_lines WHERE booking_id = k.id;
+  SELECT sum(customer_amount - fee_amount), sum(fee_amount), sum(commission_amount) INTO fare, fee, commission
+    FROM cs_money_lines WHERE booking_id = k.id AND entry <> 'COMPLAINT';
   IF NEW.owner_id <> (SELECT owner_id FROM cs_trips WHERE id = k.trip_id) OR fare < 0 OR fee < 0 OR commission <> round(fare * percent / 100, 2)
      OR NOT EXISTS (SELECT 1 FROM cs_money_lines WHERE booking_id = k.id AND entry = 'BOOKING' AND fee_amount = k.passenger_fee AND customer_amount = k.fare_amount + k.passenger_fee)
-     OR (NEW.entry = 'REFUND' AND NOT EXISTS (SELECT 1 FROM refunds r JOIN payments p ON p.id = r.payment_id
-         WHERE r.id = NEW.refund_id AND p.cs_booking_id = k.id AND r.amount = -NEW.customer_amount)) THEN
+     OR (NEW.entry <> 'BOOKING' AND NOT EXISTS (SELECT 1 FROM refunds r JOIN payments p ON p.id = r.payment_id
+         WHERE r.id = NEW.refund_id AND p.cs_booking_id = k.id AND r.amount = -NEW.customer_amount AND (r.reason = 'COMPLAINT') = (NEW.entry = 'COMPLAINT'))) THEN
     RAISE EXCEPTION 'the money lines do not match the booking' USING ERRCODE = 'check_violation';
   END IF;
   RETURN NULL;
@@ -925,6 +928,7 @@ ALTER TABLE support_tickets
   DROP CONSTRAINT support_tickets_side_check,
   DROP CONSTRAINT support_tickets_topic_check,
   DROP CONSTRAINT support_tickets_check1,
+  DROP CONSTRAINT support_tickets_check3,
   ADD CONSTRAINT support_tickets_side_check CHECK (side IN ('PASSENGER','DRIVER','CAR_OWNER')),
   ADD CONSTRAINT support_tickets_topic_check CHECK (topic IN ('EMERGENCY','BOOKING','PAYMENT','DRIVER_OR_VAN','LOST_ITEM','OTHER','BREAKDOWN','LATE','ROAD_CLOSED',
     'CANNOT_DRIVE','UNSAFE_DRIVING','RUDE','DIFFERENT_CAR','MORE_MONEY')),
@@ -933,7 +937,10 @@ ALTER TABLE support_tickets
   ADD CONSTRAINT support_tickets_one_service CHECK (cs_trip_id IS NULL OR (trip_id IS NULL AND side <> 'DRIVER')),
   ADD CONSTRAINT support_tickets_shared_check CHECK (cs_booking_id IS NULL OR cs_trip_id IS NOT NULL),
   ADD CONSTRAINT support_tickets_about_check CHECK (about_user_id IS NULL OR (cs_booking_id IS NOT NULL AND about_user_id <> opened_by)),
-  ADD CONSTRAINT support_tickets_report_check CHECK (topic NOT IN ('UNSAFE_DRIVING','RUDE','DIFFERENT_CAR','MORE_MONEY') OR about_user_id IS NOT NULL);
+  ADD CONSTRAINT support_tickets_report_check CHECK (topic NOT IN ('UNSAFE_DRIVING','RUDE','DIFFERENT_CAR','MORE_MONEY') OR about_user_id IS NOT NULL),
+  ADD CONSTRAINT support_tickets_refund_check CHECK ((refund_id IS NULL) = (refund_payer IS NULL)
+    AND (refund_id IS NULL OR (status = 'CLOSED' AND (booking_id IS NOT NULL OR (cs_booking_id IS NOT NULL AND side = 'PASSENGER')))));
+COMMENT ON COLUMN support_tickets.refund_payer IS 'COMPANY: the company of the van, or the owner of the shared car.';
 CREATE INDEX support_tickets_about_idx ON support_tickets (about_user_id) WHERE about_user_id IS NOT NULL;
 CREATE INDEX support_tickets_shared_trip_idx ON support_tickets (cs_trip_id) WHERE cs_trip_id IS NOT NULL;
 
@@ -1076,9 +1083,35 @@ CREATE TABLE cs_withdrawn_trips (
 );
 COMMENT ON TABLE cs_withdrawn_trips IS 'The team has stopped new bookings and price offers for these trips. Passengers who have booked keep their seats, unless the trip is cancelled too.';
 
+-- After reports the team warns people, and stops passengers from booking.
+CREATE TABLE cs_warnings (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES users,
+  -- Whether the person was warned as the owner of a car or as a passenger.
+  as_owner boolean NOT NULL,
+  body text NOT NULL CHECK (length(body) BETWEEN 1 AND 500),
+  warned_by uuid NOT NULL REFERENCES users,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (user_id <> warned_by)
+);
+CREATE INDEX cs_warnings_user_idx ON cs_warnings (user_id, created_at DESC);
+COMMENT ON TABLE cs_warnings IS 'What the team wrote to somebody after reports. Append-only.';
+CREATE TRIGGER append_only BEFORE UPDATE OR DELETE ON cs_warnings FOR EACH ROW EXECUTE FUNCTION forbid_change();
+CREATE TRIGGER append_only_truncate BEFORE TRUNCATE ON cs_warnings EXECUTE FUNCTION forbid_change();
+
+CREATE TABLE cs_barred_passengers (
+  user_id uuid PRIMARY KEY REFERENCES users,
+  reason text NOT NULL CHECK (length(reason) BETWEEN 1 AND 500),
+  barred_by uuid NOT NULL REFERENCES users,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (user_id <> barred_by)
+);
+COMMENT ON TABLE cs_barred_passengers IS 'People who cannot ask for seats in shared cars. Seats that are paid stay paid. Owners are suspended in their registration instead. The audit log keeps what was before.';
+
 CREATE OR REPLACE FUNCTION cs_may_travel(trip cs_trips, person uuid) RETURNS boolean LANGUAGE sql STABLE AS $$
-  SELECT NOT EXISTS (SELECT 1 FROM cs_withdrawn_trips w WHERE w.trip_id = trip.id) AND NOT EXISTS (
+  SELECT NOT EXISTS (SELECT 1 FROM cs_withdrawn_trips w WHERE w.trip_id = trip.id) AND NOT EXISTS (SELECT 1 FROM cs_barred_passengers p WHERE p.user_id = person)
+    AND NOT EXISTS (
     SELECT 1 FROM (SELECT user_id u FROM owners WHERE id = trip.owner_id UNION SELECT user_id FROM drivers WHERE id = trip.driver_id) host
     WHERE host.u = person OR cs_blocked(host.u, person))
 $$;
-COMMENT ON FUNCTION cs_may_travel IS 'Whether this person may ask for seats: the team has not stopped the trip, and the person is not its owner or driver and not blocked by them or blocking them.';
+COMMENT ON FUNCTION cs_may_travel IS 'Whether this person may ask for seats: the team has stopped neither the trip nor the person, and the person is not its owner or driver and not blocked by them or blocking them.';

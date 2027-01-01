@@ -49,7 +49,7 @@ export function HelpCasesPage() {
         <ul className="flex flex-col gap-3">
           {data.map((one) => (
             <li key={one.id}>
-              <Row one={one} />
+              <CaseLink one={one} />
             </li>
           ))}
         </ul>
@@ -58,7 +58,7 @@ export function HelpCasesPage() {
   );
 }
 
-function Row({ one }: { one: HelpCaseRow }) {
+export function CaseLink({ one }: { one: HelpCaseRow }) {
   const { t } = useTranslation();
   const { dayTime } = useDates();
   const [state, tone] = states[one.status];
@@ -91,13 +91,13 @@ export function HelpCasePage() {
       <div className="grid items-start gap-5 lg:grid-cols-[3fr_2fr]">
         <div className="flex min-w-0 flex-col gap-5">
           <Conversation one={one} />
-          {one.status !== "CLOSED" && <Answer id={id} booking={one.complaint !== undefined} />}
+          {one.status !== "CLOSED" && <Answer id={id} booking={one.complaint !== undefined && !one.carSharing} />}
         </div>
         <div className="flex min-w-0 flex-col gap-5">
           <Who one={one} />
           {one.about && <About about={one.about} />}
           {urgent && one.trip && <VanPlace id={id} car={one.carSharing} />}
-          {one.complaint && <Decide key={one.complaint.left} id={id} closed={one.status === "CLOSED"} complaint={one.complaint} />}
+          {one.complaint && <Decide key={one.complaint.left} id={id} closed={one.status === "CLOSED"} car={one.carSharing} complaint={one.complaint} />}
           {one.status !== "CLOSED" && <Close id={id} />}
         </div>
       </div>
@@ -262,7 +262,7 @@ function Answer({ id, booking }: { id: string; /** Only then there is a company 
 type Payer = NonNullable<NonNullable<HelpCase["complaint"]>["payer"]>;
 
 /** What goes back to the passenger, and who pays for it. */
-function Decide({ id, closed, complaint }: { id: string; closed: boolean; complaint: NonNullable<HelpCase["complaint"]> }) {
+function Decide({ id, closed, car, complaint }: { id: string; closed: boolean; car: boolean; complaint: NonNullable<HelpCase["complaint"]> }) {
   const { t } = useTranslation();
   const money = useMoney();
   const [amount, setAmount] = useState(String(complaint.left));
@@ -271,7 +271,7 @@ function Decide({ id, closed, complaint }: { id: string; closed: boolean; compla
   if (complaint.decided !== undefined) {
     return (
       <Panel title={t("caseDecide")}>
-        <p className="font-semibold">{t("caseDecided", { amount: money(complaint.decided), payer: t(complaint.payer === "COMPANY" ? "caseByCompany" : "caseByPlatform") })}</p>
+        <p className="font-semibold">{t("caseDecided", { amount: money(complaint.decided), payer: t(complaint.payer === "PLATFORM" ? "caseByPlatform" : car ? "caseByOwner" : "caseByCompany") })}</p>
       </Panel>
     );
   }
@@ -298,7 +298,7 @@ function Decide({ id, closed, complaint }: { id: string; closed: boolean; compla
         <Field label={t("casePayer")}>
           {(props) => (
             <select {...props} value={payer} onChange={(event) => setPayer(event.target.value as Payer)}>
-              <option value="COMPANY">{t("casePayCompany")}</option>
+              <option value="COMPANY">{t(car ? "casePayOwner" : "casePayCompany")}</option>
               <option value="PLATFORM">{t("casePayPlatform")}</option>
             </select>
           )}

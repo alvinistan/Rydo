@@ -4,6 +4,8 @@ import { ApprovalsPage } from "./car-sharing/approvals-page";
 import { BookingsPage, OffersPage } from "./car-sharing/bookings-page";
 import { RecordPage } from "./car-sharing/record-page";
 import { ReviewsPage as CarReviewsPage } from "./car-sharing/reviews-page";
+import { ReportedPage } from "./car-sharing/reported-page";
+import { TodayPage } from "./car-sharing/today-page";
 import { TripsPage } from "./car-sharing/trips-page";
 import { CataloguePage } from "./catalogue/catalogue-page";
 import { BankAccountPage } from "./checks/bank-account-page";
@@ -51,12 +53,14 @@ export const adminApp: WebApp = {
     { to: "/vehicle-catalogue", label: "adminCatalogue" },
     { to: "/places", label: "adminPlaces" },
     { to: "/business-rules", label: "rules" },
+    { to: "/car-sharing/today", label: "todayTitle" },
     { to: "/car-owners", label: "adminCarOwners" },
     { to: "/shared-cars", label: "adminSharedCars" },
     { to: "/car-sharing/trips", label: "deskTrips" },
     { to: "/car-sharing/bookings", label: "deskBookings" },
     { to: "/car-sharing/offers", label: "deskOffers" },
     { to: "/car-sharing/reviews", label: "adminCarReviews" },
+    { to: "/car-sharing/reported-people", label: "reportedTitle" },
     { to: "/car-sharing/payouts", label: "ruleOwnerPayout" },
     { to: "/car-sharing/approvals", label: "adminCarSharingApprovals" },
     { to: "/audit-log", label: "adminAudit" },
@@ -92,6 +96,8 @@ export const adminApp: WebApp = {
     { path: "/business-rules", element: <RulesPage /> },
     { path: "/business-rules/history", element: <RulesHistoryPage /> },
     { path: "/audit-log", element: <AuditPage /> },
+    { path: "/car-sharing/today", element: <TodayPage /> },
+    { path: "/car-sharing/reported-people", element: <ReportedPage /> },
     { path: "/car-sharing/trips", element: <TripsPage /> },
     { path: "/car-sharing/bookings", element: <BookingsPage /> },
     { path: "/car-sharing/bookings/:reference", element: <RecordPage /> },

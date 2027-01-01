@@ -77,6 +77,7 @@ export const carBookingErrors = {
   SEAT_TAKEN: "errorSeatTaken",
   TRIP_NOT_ON_SALE: "rideGone",
   CAR_SHARING_CLOSED: "rideClosedTitle",
+  CAR_SHARING_BARRED: "errorRideBarred",
   OWN_TRIP: "errorRideOwn",
   PRICE_CHANGED: "errorRidePrice",
   OFFER_NOT_AGREED: "errorOfferOver",

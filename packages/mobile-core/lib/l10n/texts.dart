@@ -7704,6 +7704,12 @@ abstract class Texts {
   /// **'You cannot book a seat in your own car.'**
   String get errorRideOwn;
 
+  /// No description provided for @errorRideBarred.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot book shared cars at the moment. See the message from our team.'**
+  String get errorRideBarred;
+
   /// No description provided for @errorRidePrice.
   ///
   /// In en, this message translates to:

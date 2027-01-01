@@ -88,7 +88,20 @@ final class HelpDto {
             @NotNull UUID id, @NotNull String reference, @NotNull Side side, @NotNull Topic topic, @NotNull Status status, @NotNull Instant createdAt,
             String name, String phone, String bookingReference,
             @NotNull @Schema(description = "A shared car, not a van") Boolean carSharing, About about, Trip trip,
-            @Schema(description = "Only for a booking of a van") Complaint complaint, @NotNull List<Note> messages) {}
+            @Schema(description = "Only for what a passenger writes about a booking") Complaint complaint, @NotNull List<Note> messages) {}
+
+    @Schema(name = "ReportedPerson")
+    record ReportedPerson(
+            @NotNull UUID userId, @NotNull @Schema(description = "CAR_OWNER or PASSENGER") Side role, @Schema(description = "Empty when there is no name") @NotNull String name,
+            String phone, @NotNull Integer reports, @Schema(description = "Of the reports") @NotNull Integer waiting, @NotNull Instant lastAt, @NotNull UUID lastReportId,
+            @NotNull List<Topic> topics, @NotNull Integer warnings, @Schema(description = "Where a car owner is suspended") UUID carOwnerId,
+            @Schema(description = "A suspended car owner, or a passenger who cannot book") @NotNull Boolean blocked, String blockedReason) {}
+
+    @Schema(name = "WarningInput")
+    record WarningInput(@Schema(description = "CAR_OWNER or PASSENGER") @NotNull Side role, @NotBlank @Size(max = 500) String text) {}
+
+    @Schema(name = "BlockPassengerInput")
+    record ReasonInput(@NotBlank @Size(max = 500) String reason) {}
 
     @Schema(name = "HelpCaseRow")
     record CaseRow(

@@ -26,6 +26,7 @@ String rideErrorText(Texts texts, Object error) {
     final code? when code.startsWith(refused) => problemText(texts, code.substring(refused.length)),
     'CAR_SHARING_CLOSED' => texts.rideClosedTitle,
     'TRIP_NOT_ON_SALE' => texts.rideGone,
+    'CAR_SHARING_BARRED' => texts.errorRideBarred,
     'PLACE_TOO_FAR' => texts.errorPlaceFar,
     'PLACE_THERE' => texts.errorPlaceThere,
     'PLACE_ASKED' => texts.errorPlaceAsked,

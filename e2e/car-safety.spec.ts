@@ -54,9 +54,33 @@ test("a passenger of a shared car raises an emergency, and reports and blocks th
   await admin.goto(`${ADMIN}/help`);
   await admin.getByRole("link", { name: /LKR 500 more at the end/ }).first().click();
   await expect(admin.getByText("Reports about this person")).toBeVisible();
+  const report = new URL(admin.url()).pathname;
   await expectToFitAPhone(admin, ADMIN, [new URL(admin.url()).pathname]);
   await admin.getByRole("link", { name: "Look at the car owner or suspend" }).click();
   await expect(admin.getByRole("radio", { name: "Suspend" })).toBeVisible();
+
+  // The overview of Car Sharing, a warning, and money back from the next payout of the owner
+  await admin.goto(`${ADMIN}/car-sharing/today`);
+  await expect(admin.getByRole("link", { name: /LKR 500 more at the end/ }).first()).toBeVisible();
+  await expect(admin.getByRole("heading", { name: "Trips on the road" })).toBeVisible();
+  await shot(admin, "car-today");
+  await admin.goto(`${ADMIN}/car-sharing/reported-people`);
+  const card = admin.getByRole("listitem").filter({ has: admin.locator(`a[href="${report}"]`) });
+  await card.getByRole("button", { name: /^Warn/ }).click();
+  await card.getByLabel("What should this person read? Do not name who reported them.").fill("Ask only for the agreed price");
+  await card.getByRole("button", { name: "Send warning" }).click();
+  await expect(card.getByText("Warnings: 1", { exact: false })).toBeVisible();
+  await shot(admin, "car-reported");
+  query(`ALTER TABLE cs_trips DISABLE TRIGGER USER; ALTER TABLE cs_bookings DISABLE TRIGGER USER;
+    UPDATE cs_trips SET status = 'COMPLETED', completed_at = now() WHERE id = '${trip}'; UPDATE cs_bookings SET status = 'COMPLETED' WHERE trip_id = '${trip}' AND status = 'CONFIRMED';
+    ALTER TABLE cs_trips ENABLE TRIGGER USER; ALTER TABLE cs_bookings ENABLE TRIGGER USER`);
+  await admin.goto(ADMIN + report);
+  await admin.getByLabel("How much goes back?").fill("500");
+  await admin.getByLabel("Who pays for it?").selectOption({ label: "The car owner, from the next payout" });
+  await shot(admin, "car-complaint");
+  await admin.getByRole("button", { name: "Refund and close" }).click();
+  await expect(admin.getByText("The car owner pays", { exact: false })).toBeVisible();
+  await expectToFitAPhone(admin, ADMIN, ["/car-sharing/today", "/car-sharing/reported-people", report]);
 
   await passenger.goto(`${SITE}${booking}/safety`);
   await expectToFitAPhone(passenger, SITE, [`${booking}/safety`, `${booking}/report`]);

@@ -33,7 +33,7 @@ export function TripsPage() {
   );
 }
 
-function State({ trip }: { trip: Trip }) {
+export function State({ trip }: { trip: Trip }) {
   const { t } = useTranslation();
   if (trip.status === "CANCELLED") return <Pill tone="bad">{t("tripCancelled")}</Pill>;
   if (trip.status === "COMPLETED") return <Pill tone="plain">{t("tripFinished")}</Pill>;

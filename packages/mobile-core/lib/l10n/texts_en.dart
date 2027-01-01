@@ -4284,6 +4284,10 @@ class TextsEn extends Texts {
   String get errorRideOwn => 'You cannot book a seat in your own car.';
 
   @override
+  String get errorRideBarred =>
+      'You cannot book shared cars at the moment. See the message from our team.';
+
+  @override
   String get errorRidePrice =>
       'The owner has changed the price. Look at the trip again.';
 
