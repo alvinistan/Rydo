@@ -168,8 +168,9 @@ class CarRefundsTest extends CarBookingSteps {
         publish(trip).andExpect(status().isOk());
     }
 
-    /** Another trip of the same owner. */
+    /** Another trip of the same owner, instead of the first one: at some times of the day the two would be on the road together. */
     private void inHours(int hours) throws Exception {
+        cancelTrip(false).andExpect(status().isOk());
         trip = com.jayway.jsonpath.JsonPath.read(create(journey(3, 4500), Instant.now().plus(hours, ChronoUnit.HOURS).truncatedTo(ChronoUnit.MINUTES))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$[0].id");
         publish(trip).andExpect(status().isOk());
