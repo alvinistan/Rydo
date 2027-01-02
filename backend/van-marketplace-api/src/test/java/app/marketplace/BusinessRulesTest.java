@@ -53,10 +53,13 @@ class BusinessRulesTest {
     @Test
     void theStartValuesAreTheOnesFromTheRequirements() {
         assertThat(rule("COMMISSION", null, TODAY.plusDays(1), "percent")).isEqualTo("10");
-        assertThat(rule("CANCELLATION", null, TODAY.plusDays(1), "freeUntilHours")).isEqualTo("24");
+        assertThat(rule("CANCELLATION", null, TODAY.plusDays(1), "steps")).contains("72", "100", "48", "80", "12", "70", "50");
         assertThat(rule("PAYOUT", null, TODAY.plusDays(1), "weekday")).isEqualTo("5");
         assertThat(rule("CASH_PAYMENT", null, TODAY.plusDays(1), "enabled")).isEqualTo("false");
-        assertThat(rule("TRANSFER_DEADLINE", null, TODAY.plusDays(1), "hoursBeforeDeparture")).isEqualTo("3");
+        assertThat(rule("TRANSFER_DEADLINE", null, TODAY.plusDays(1), "hoursBeforeDeparture")).isEqualTo("6");
+        assertThat(rule("TRANSFER_REFUSAL", null, TODAY.plusDays(1), "answerUntilHours")).isEqualTo("3");
+        assertThat(rule("TRANSFER_REFUSAL", null, TODAY.plusDays(1), "withoutAnswer")).isEqualTo("ACCEPT");
+        assertThat(rule("EXTRA_CHARGES", null, TODAY.plusDays(1), "enabled")).isEqualTo("false");
         assertThat(rule("TRANSFER_DIFFERENCE", null, TODAY.plusDays(1), "platformPercent")).isEqualTo("100");
     }
 
@@ -68,6 +71,17 @@ class BusinessRulesTest {
         assertThat(rule("COMMISSION", null, TODAY.plusDays(5), "percent")).isEqualTo("12.5");
         assertThat(jdbc.sql("SELECT (before_state->'value'->>'percent') || ' to ' || (after_state->'value'->>'percent') FROM audit_logs WHERE actor_id = ?")
                 .param(admin).query(String.class).list()).containsExactly("10 to 12.5");
+    }
+
+    @Test
+    void theRefundGetsSmallerTowardsTheDeparture() throws Exception {
+        for (var wrong : List.of("[]", "[{\"hoursBefore\": 24, \"percent\": 100}]", "[{\"hoursBefore\": 24, \"percent\": 50}, {\"hoursBefore\": 0, \"percent\": 60}]",
+                "[{\"hoursBefore\": 24, \"percent\": 100}, {\"hoursBefore\": 24, \"percent\": 50}, {\"hoursBefore\": 0, \"percent\": 0}]",
+                "[{\"hoursBefore\": 0, \"percent\": 101}]", "[{\"hoursBefore\": 0}]", "{\"hoursBefore\": 0, \"percent\": 10}", "[{\"hoursBefore\": 1.5, \"percent\": 100}, {\"hoursBefore\": 0, \"percent\": 10}]")) {
+            assertThat(jdbc.sql("SELECT COALESCE(valid_refund_steps(?::jsonb), false)").param("{\"steps\": " + wrong + "}").query(Boolean.class).single()).as(wrong).isFalse();
+        }
+        change("CAR_SHARING", 3, "CANCELLATION", "{\"steps\": [{\"hoursBefore\": 24, \"percent\": 90}, {\"hoursBefore\": 0, \"percent\": 0}]}").andExpect(status().isOk());
+        change("EVERYONE", 3, "CANCELLATION", "{\"steps\": []}").andExpect(jsonPath("$.code").value("RULE_VALUE_INVALID"));
     }
 
     @Test
@@ -97,6 +111,28 @@ class BusinessRulesTest {
         assertThat(rule("COMMISSION", "PRIVATE_HIRE", TODAY.plusDays(2), "percent")).isEqualTo("10");
         change("SEAT_RESERVATION", 2, "PAYOUT", "{\"frequency\": \"DAILY\", \"minimumAmount\": 0, \"hoursAfterTrip\": 0, \"automatic\": true}")
                 .andExpect(status().is(422)).andExpect(jsonPath("$.code").value("RULE_SCOPE_INVALID"));
+    }
+
+    @Test
+    void whoIsMovedAlwaysHasTimeToAnswer() throws Exception {
+        change("EVERYONE", 1, "TRANSFER_DEADLINE", "{\"hoursBeforeDeparture\": 3}")
+                .andExpect(status().is(422)).andExpect(jsonPath("$.code").value("RULE_NO_TIME_TO_ANSWER"));
+        change("SEAT_RESERVATION", 1, "TRANSFER_DEADLINE", "{\"hoursBeforeDeparture\": 4}").andExpect(status().isOk());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "{\"enabled\": true, \"limits\": {}}", "{\"enabled\": true, \"limits\": {\"GIFT\": 100}}", "{\"enabled\": true, \"limits\": {\"TOLL\": 0}}",
+        "{\"enabled\": true, \"limits\": {\"TOLL\": \"many\"}}", "{\"enabled\": true, \"limits\": 5}", "{\"enabled\": true}"
+    })
+    void extraChargesNeedAKindWithALimit(String value) throws Exception {
+        change("EVERYONE", 1, "EXTRA_CHARGES", value).andExpect(status().is(422)).andExpect(jsonPath("$.code").value("RULE_VALUE_INVALID"));
+    }
+
+    @Test
+    void extraChargesAreSwitchedOnForEverybody() throws Exception {
+        change("SEAT_RESERVATION", 1, "EXTRA_CHARGES", "{\"enabled\": false, \"limits\": {}}").andExpect(jsonPath("$.code").value("RULE_SCOPE_INVALID"));
+        change("EVERYONE", 1, "EXTRA_CHARGES", "{\"enabled\": true, \"limits\": {\"TOLL\": 2500.5}}").andExpect(status().isOk());
     }
 
     @Test

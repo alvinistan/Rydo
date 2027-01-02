@@ -545,8 +545,31 @@ class TextsTa extends Texts {
   String get tripCancelling => 'ரத்து செய்தல்';
 
   @override
-  String tripCancelTerms(String hours, String percent) {
-    return 'புறப்படுவதற்கு $hours மணி நேரம் முன்பு வரை முழுப் பணமும் திரும்பக் கிடைக்கும். அதன் பின் கட்டணத்தில் $percent%. வேன் புறப்பட்ட பின் பணம் திரும்பக் கிடைக்காது.';
+  String refundStepDays(String days, String percent) {
+    return 'புறப்படுவதற்கு $days நாட்கள் அல்லது அதற்கு முன்பு: $percent% திரும்பக் கிடைக்கும்';
+  }
+
+  @override
+  String refundStepHours(String hours, String percent) {
+    return 'புறப்படுவதற்கு $hours மணி நேரம் அல்லது அதற்கு முன்பு: $percent% திரும்பக் கிடைக்கும்';
+  }
+
+  @override
+  String refundStepLast(String percent) {
+    return 'அதன் பின், புறப்படும் வரை: $percent% திரும்பக் கிடைக்கும்';
+  }
+
+  @override
+  String refundStepAll(String percent) {
+    return 'புறப்படும் வரை: $percent% திரும்பக் கிடைக்கும்';
+  }
+
+  @override
+  String get refundStepNone => 'புறப்பட்ட பின் பணம் திரும்பக் கிடைக்காது.';
+
+  @override
+  String cancelNow(String percent, String time) {
+    return '$time வரை ரத்து செய்தால் $percent% திரும்பக் கிடைக்கும்.';
   }
 
   @override
@@ -1153,16 +1176,6 @@ class TextsTa extends Texts {
 
   @override
   String get cancelLink => 'இந்த முன்பதிவை ரத்து செய்';
-
-  @override
-  String cancelFree(String time) {
-    return '$time க்கு முன்பு என்பதால் கட்டணம் இல்லை.';
-  }
-
-  @override
-  String cancelLate(String time) {
-    return 'இலவசமாக ரத்து செய்யும் நேரம் $time அன்று முடிந்தது.';
-  }
 
   @override
   String get cancelBackTo => 'நீங்கள் செலுத்திய வழியிலேயே பணம் திரும்ப வரும்.';
@@ -3373,6 +3386,21 @@ class TextsTa extends Texts {
       'மற்ற கட்டணங்களுக்குப் பயணி பதிலளிக்கும் வரை காத்திருக்கவும்.';
 
   @override
+  String extraMost(String kind, String amount) {
+    return '$kind, அதிகபட்சம் $amount';
+  }
+
+  @override
+  String get errorExtraOff => 'கூடுதல் கட்டணங்கள் தற்போது நிறுத்தப்பட்டுள்ளன.';
+
+  @override
+  String get errorExtraKind => 'இந்த வகைக் கூடுதல் கட்டணத்திற்கு அனுமதி இல்லை.';
+
+  @override
+  String get errorExtraHigh =>
+      'இந்த வகைக்கு அனுமதிக்கப்பட்டதை விடத் தொகை அதிகம்.';
+
+  @override
   String get moveTitle => 'பயணிகளை வேறு வேனுக்கு மாற்றவும்';
 
   @override
@@ -4085,8 +4113,7 @@ class TextsTa extends Texts {
       'பயணத்தை வெளியிடும் முன் விலையைச் சரிபார்க்கவும். பின்னர் அதை மாற்ற முடியாது.';
 
   @override
-  String get ridePriceFixed =>
-      'இந்தப் பயணம் ஏற்கனவே வெளியிடப்பட்டதால், அதன் விலையை மாற்ற முடியாது.';
+  String get ridePriceFixed => 'நீங்கள் பணம் செலுத்திய பிறகு விலை மாறாது.';
 
   @override
   String get ridePricePlan => 'ஏற்கனவே வெளியிடப்பட்ட நாட்களின் விலை மாறாது.';
@@ -4316,11 +4343,6 @@ class TextsTa extends Texts {
 
   @override
   String get rideFee => 'சேவைக் கட்டணம்';
-
-  @override
-  String rideCancelTerms(String hours, String percent) {
-    return 'புறப்படுவதற்கு $hours மணி நேரம் முன்பு வரை முழுப் பணமும் திரும்பக் கிடைக்கும். அதன் பிறகு கட்டணத்தில் $percent%.';
-  }
 
   @override
   String rideBookedCar(String plate, String owner) {

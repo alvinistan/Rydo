@@ -121,7 +121,7 @@ class PassengerPrivacyTest extends TravelSteps {
         var late = person("PASSENGER");
         var booking = paid(late, trip, true, 7);
         as(driver, get("/api/v1/driver/trips/" + trip + "/passengers")).andExpect(jsonPath("$", hasSize(2)));
-        as(late, post("/api/v1/bookings/" + booking + "/cancel").content("{\"refund\": 4800}")).andExpect(status().isOk());
+        as(late, post("/api/v1/bookings/" + booking + "/cancel").content("{\"refund\": 3840}")).andExpect(status().isOk());
         as(driver, get("/api/v1/driver/trips/" + trip + "/passengers")).andExpect(jsonPath("$", hasSize(1)));
         as(driver, get("/api/v1/driver/trips/" + trip + "/passenger-summary")).andExpect(jsonPath("$.women").value(0)).andExpect(jsonPath("$.men").value(1)).andExpect(jsonPath("$.shown").value(true));
     }

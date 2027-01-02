@@ -186,7 +186,7 @@ class _PayScreenState extends ConsumerState<PayScreen> with Saving {
             Line(texts.payTotal, amount, big: true),
             if (_booking.cashPossible) Text(texts.cashSame, style: const TextStyle(color: AppColors.muted)),
             Text(texts.payNoChange, style: const TextStyle(color: AppColors.muted)),
-            if (!_cash) CancelTerms(_booking.freeCancellationHours, _booking.lateRefundPercent),
+            if (!_cash) CancelTerms(_booking.refundSteps),
           ],
         ),
         if (_payment == null && _booking.cashPossible) ...[

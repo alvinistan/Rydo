@@ -100,7 +100,7 @@ class TripScreen extends StatelessWidget {
           children: [if (untouched && offer.wholeVehiclePrice != null) Text(texts.seatFirstNote, style: const TextStyle(color: AppColors.muted))],
         ),
         ...vanFacts(texts, trip),
-        Panel(title: texts.tripCancelling, children: [CancelTerms(offer.freeCancellationHours, offer.lateRefundPercent)]),
+        Panel(title: texts.tripCancelling, children: [CancelTerms(offer.refundSteps)]),
       ],
     );
   }

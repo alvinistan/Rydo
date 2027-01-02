@@ -539,7 +539,8 @@ Percentages, fees, deadlines and schedules that admins change. Each change is a 
 - Check: `CHECK (COALESCE(
 CASE rule_key
     WHEN 'COMMISSION'::text THEN ((((value ->> 'percent'::text))::numeric >= (0)::numeric) AND (((value ->> 'percent'::text))::numeric <= (100)::numeric))
-    WHEN 'CANCELLATION'::text THEN ((((value ->> 'freeUntilHours'::text))::numeric >= (0)::numeric) AND ((((value ->> 'lateRefundPercent'::text))::numeric >= (0)::numeric) AND (((value ->> 'lateRefundPercent'::text))::numeric <= (100)::numeric)))
+    WHEN 'CANCELLATION'::text THEN valid_refund_steps(value)
+    WHEN 'EXTRA_CHARGES'::text THEN valid_extra_charges(value)
     WHEN 'PAYOUT'::text THEN ((((value ->> 'frequency'::text) = 'DAILY'::text) OR (((value ->> 'frequency'::text) = ANY (ARRAY['WEEKLY'::text, 'FORTNIGHTLY'::text])) AND ((((value ->> 'weekday'::text))::integer >= 1) AND (((value ->> 'weekday'::text))::integer <= 7))) OR (((value ->> 'frequency'::text) = 'MONTHLY'::text) AND ((((value ->> 'dayOfMonth'::text))::integer >= 1) AND (((value ->> 'dayOfMonth'::text))::integer <= 28)))) AND (((value ->> 'minimumAmount'::text))::numeric >= (0)::numeric) AND (((value ->> 'hoursAfterTrip'::text))::numeric >= (0)::numeric) AND (jsonb_typeof((value -> 'automatic'::text)) = 'boolean'::text))
     WHEN 'CASH_PAYMENT'::text THEN (jsonb_typeof((value -> 'enabled'::text)) = 'boolean'::text)
     WHEN 'TRANSFER_DEADLINE'::text THEN (((value ->> 'hoursBeforeDeparture'::text))::numeric >= (0)::numeric)

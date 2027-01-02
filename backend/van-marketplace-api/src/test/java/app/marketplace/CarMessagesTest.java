@@ -69,7 +69,7 @@ class CarMessagesTest extends CarBookingSteps {
 
         var other = person("PASSENGER");
         var cancelled = paid(other, 2);
-        as(other, post(BOOKINGS + "/" + cancelled + "/cancel").content("{\"refund\": 4500}")).andExpect(status().isOk());
+        giveBack(other, cancelled).andExpect(status().isOk());
         read(other, cancelled).andExpect(jsonPath("$.open").value(false)).andExpect(jsonPath("$.phone").doesNotExist());
         write(other, cancelled, "Hello").andExpect(status().isConflict());
     }

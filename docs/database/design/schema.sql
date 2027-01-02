@@ -506,6 +506,28 @@ CREATE TABLE route_stops (
 COMMENT ON TABLE route_stops IS 'Ordered default stops of a route.';
 
 -- ===================================================================== business rules
+CREATE FUNCTION valid_extra_charges(value jsonb) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$
+  SELECT jsonb_typeof(value->'enabled') = 'boolean' AND jsonb_typeof(value->'limits') = 'object'
+     AND (SELECT COALESCE(bool_and(kind IN ('WAITING','EXTRA_STOP','ROUTE_CHANGE','NIGHT','TOLL','PARKING','OTHER')
+                                   AND jsonb_typeof(most) = 'number' AND (most#>>'{}')::numeric BETWEEN 1 AND 1000000), true)
+                 AND (NOT (value->>'enabled')::boolean OR count(*) > 0)
+          FROM jsonb_each(CASE WHEN jsonb_typeof(value->'limits') = 'object' THEN value->'limits' ELSE '{}' END) AS x(kind, most))
+$$;
+COMMENT ON FUNCTION valid_extra_charges(jsonb) IS 'Which kinds of extra charge a company or driver may ask for, and the most for one charge. Kinds without a limit cannot be asked for.';
+
+CREATE FUNCTION valid_refund_steps(value jsonb) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$
+  SELECT CASE
+    WHEN NOT value ? 'steps' THEN (value->>'freeUntilHours')::numeric >= 0 AND (value->>'lateRefundPercent')::numeric BETWEEN 0 AND 100
+    WHEN jsonb_typeof(value->'steps') <> 'array' OR jsonb_array_length(value->'steps') NOT BETWEEN 1 AND 10 THEN false
+    ELSE (SELECT bool_and(COALESCE(hours = trunc(hours) AND hours <= 8760 AND percent BETWEEN 0 AND 100 AND (hours < hours_before OR n = 1)
+                                   AND (percent <= percent_before OR n = 1), false)) AND min(hours) = 0
+          FROM (SELECT n, hours, percent, lag(hours) OVER w AS hours_before, lag(percent) OVER w AS percent_before
+                FROM (SELECT n, (step->>'hoursBefore')::numeric AS hours, (step->>'percent')::numeric AS percent
+                      FROM jsonb_array_elements(value->'steps') WITH ORDINALITY AS x(step, n)) s WINDOW w AS (ORDER BY n)) s)
+  END
+$$;
+COMMENT ON FUNCTION valid_refund_steps(jsonb) IS 'The refund gets smaller step by step towards the departure, and the last step counts until the departure. Rules from before the steps have one free time and one percentage.';
+
 CREATE TABLE business_rules (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   rule_key text NOT NULL,
@@ -518,7 +540,8 @@ CREATE TABLE business_rules (
   created_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT rule_value_valid CHECK (COALESCE(CASE rule_key
     WHEN 'COMMISSION' THEN (value->>'percent')::numeric BETWEEN 0 AND 100
-    WHEN 'CANCELLATION' THEN (value->>'freeUntilHours')::numeric >= 0 AND (value->>'lateRefundPercent')::numeric BETWEEN 0 AND 100
+    WHEN 'CANCELLATION' THEN valid_refund_steps(value)
+    WHEN 'EXTRA_CHARGES' THEN valid_extra_charges(value)
     WHEN 'PAYOUT' THEN (value->>'frequency' = 'DAILY'
                      OR (value->>'frequency' IN ('WEEKLY','FORTNIGHTLY') AND (value->>'weekday')::int BETWEEN 1 AND 7)
                      OR (value->>'frequency' = 'MONTHLY' AND (value->>'dayOfMonth')::int BETWEEN 1 AND 28))
@@ -544,16 +567,17 @@ COMMENT ON COLUMN business_rules.owner_id IS 'Set when the rule is for one compa
 COMMENT ON COLUMN business_rules.product_type IS 'Set when the rule is for one product only.';
 COMMENT ON COLUMN business_rules.effective IS 'From and until when the rule applies. Never starts in the past.';
 
--- The defaults given by the project owner on 30 December 2026. In TRANSFER_REFUSAL the right to refuse is
--- theirs; the other values are suggested start values.
+-- The defaults given by the project owner on 30 December 2026 and 2 January 2027. The refund after refusing a move and the limits
+-- of extra charges are suggested start values.
 INSERT INTO business_rules (rule_key, value, effective, reason) VALUES
   ('COMMISSION', '{"percent": 10}', tstzrange(now(), NULL), 'Default'),
-  ('CANCELLATION', '{"freeUntilHours": 24, "lateRefundPercent": 50}', tstzrange(now(), NULL), 'Default'),
+  ('CANCELLATION', '{"steps": [{"hoursBefore": 72, "percent": 100}, {"hoursBefore": 48, "percent": 80}, {"hoursBefore": 12, "percent": 70}, {"hoursBefore": 0, "percent": 50}]}', tstzrange(now(), NULL), 'Default'),
   ('PAYOUT', '{"frequency": "WEEKLY", "weekday": 5, "minimumAmount": 0, "hoursAfterTrip": 0, "automatic": true}', tstzrange(now(), NULL), 'Default: every Friday'),
   ('CASH_PAYMENT', '{"enabled": false}', tstzrange(now(), NULL), 'Default: customers pay through the platform'),
-  ('TRANSFER_DEADLINE', '{"hoursBeforeDeparture": 3}', tstzrange(now(), NULL), 'Default'),
+  ('TRANSFER_DEADLINE', '{"hoursBeforeDeparture": 6}', tstzrange(now(), NULL), 'Default'),
   ('TRANSFER_DIFFERENCE', '{"method": "SHARE", "platformPercent": 100, "firstCompanyPercent": 0}', tstzrange(now(), NULL), 'Default: the platform receives the difference'),
-  ('TRANSFER_REFUSAL', '{"allowed": true, "refundPercent": 100, "offerOtherTrip": true, "answerUntilHours": 1, "withoutAnswer": "ACCEPT"}', tstzrange(now(), NULL), 'Default, everything except the right to refuse is suggested');
+  ('TRANSFER_REFUSAL', '{"allowed": true, "refundPercent": 100, "offerOtherTrip": true, "answerUntilHours": 3, "withoutAnswer": "ACCEPT"}', tstzrange(now(), NULL), 'Default'),
+  ('EXTRA_CHARGES', '{"enabled": false, "limits": {"WAITING": 1500, "EXTRA_STOP": 1500, "TOLL": 2000, "PARKING": 2000}}', tstzrange(now(), NULL), 'Default: off until an admin switches it on');
 
 CREATE FUNCTION business_rule(wanted_key text, for_owner uuid, for_product text, moment timestamptz) RETURNS business_rules
 LANGUAGE sql STABLE AS $$

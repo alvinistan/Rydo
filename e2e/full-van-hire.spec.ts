@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { test } from "./accessible";
-import { loginWithSms, query } from "./people";
+import { loginAsAdmin, loginWithSms, query } from "./people";
 import { choose, day, shot, tripOnSale } from "./trip-on-sale";
 
 const PASSENGER = "http://localhost:5173";
@@ -165,10 +165,25 @@ test("a passenger asks for a price, a company answers, and its unsold seat trip 
   const booking = new URL(page.url()).pathname;
   const hired = query(`SELECT trip_id FROM bookings WHERE id = '${booking.split("/").at(-1)}'`);
   await company.goto(`${OWNER}/trips/${hired}`);
+  await expect(company.getByRole("button", { name: "Cancel trip" })).toBeVisible();
+  await expect(company.getByRole("button", { name: "Extra charge" })).toHaveCount(0);
+
+  // They are off until an admin switches them on
+  const admin = await (await browser.newContext()).newPage();
+  await loginAsAdmin(admin);
+  await admin.getByRole("link", { name: "Extra charges", exact: true }).click();
+  await expect(admin.getByText("Now: Off")).toBeVisible();
+  await admin.getByRole("switch", { name: "Companies and drivers can ask for extra charges" }).check();
+  await admin.getByLabel("Extra stop: at most, LKR").fill("2,000");
+  await shot(admin, "admin-extra-charges");
+  await admin.getByRole("button", { name: "Save changes" }).click();
+  await expect(admin.getByText("Now: On")).toBeVisible();
+  await fitsPhone(admin, "http://localhost:5175", ["/extra-charges"]);
+  await company.reload();
   await company.getByRole("button", { name: "Extra charge" }).click();
   await company.getByRole("button", { name: "Send to the passenger" }).click();
   await expect(company.getByText("Choose what it is for", { exact: false })).toBeVisible();
-  await company.getByLabel("Extra stop").check();
+  await company.getByLabel("Extra stop, at most LKR 2,000").check();
   await company.getByLabel("Amount, LKR").fill("1,500");
   await company.getByLabel("Short note for the passenger").fill("One more stop, at Anuradhapura");
   await shot(company, "extra-ask");

@@ -2,6 +2,7 @@ package app.marketplace.carsharing;
 
 import app.marketplace.common.Gender;
 import app.marketplace.locations.Places;
+import app.marketplace.pricing.Pricing;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
@@ -48,7 +49,9 @@ final class CarBookingDto {
 
     @Schema(name = "CarBookingCancellation", description = "What a passenger who cancels now gets back")
     record Cancellation(
-            @NotNull BigDecimal refund, @Schema(description = "What the passenger does not get back") @NotNull BigDecimal fee, @NotNull Instant freeUntil) {}
+            @NotNull BigDecimal refund, @Schema(description = "What the passenger does not get back") @NotNull BigDecimal fee, 
+            @Schema(description = "The part of the price that comes back") @NotNull BigDecimal percent,
+            @Schema(description = "Until when this part comes back") @NotNull Instant until) {}
 
     @Schema(name = "CarBookingCancellationInput")
     record CancelInput(@Schema(description = "For a paid booking: the refund that the passenger was shown") BigDecimal refund) {}
@@ -61,8 +64,7 @@ final class CarBookingDto {
             @NotNull Instant departsAt, @NotNull Instant arrivesAt, @NotNull StopView pickup, @NotNull StopView dropoff,
             @NotNull List<PassengerView> passengers, @NotNull BigDecimal seatPrice, @NotNull BigDecimal fare,
             @Schema(description = "Service fee of the platform") @NotNull BigDecimal fee, @NotNull BigDecimal total,
-            @Schema(description = "Until when the seats are kept for the payment") Instant heldUntil, @NotNull Integer freeCancellationHours,
-            @NotNull BigDecimal lateRefundPercent, @Schema(description = "Only for a paid booking") TicketView ticket,
+            @Schema(description = "Until when the seats are kept for the payment") Instant heldUntil, @NotNull List<Pricing.Step> refundSteps, @Schema(description = "Only for a paid booking") TicketView ticket,
             @Schema(description = "Only while a paid booking can still be cancelled") Cancellation cancellation, @NotNull Instant createdAt,
             @Schema(description = "Until when the passenger can rate the owner. Missing before the trip has ended, and when it is done or too late") Instant rateUntil) {}
 

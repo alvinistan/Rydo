@@ -60,7 +60,8 @@ class _CancelScreenState extends ConsumerState<CancelScreen> {
       route: RouteLines.booking(booking),
       refund: terms.refund,
       fee: terms.fee,
-      freeUntil: terms.freeUntil,
+      percent: terms.percent,
+      until: terms.until,
       cash: booking.paymentMethod == BookingPaymentMethod.cash,
       onCancel: _busy ? null : () => _cancel(terms.refund),
       onKeep: _busy ? null : () => context.go('/bookings/${booking.id}'),
@@ -76,7 +77,8 @@ class CancelQuestion extends StatelessWidget {
     required this.route,
     required this.refund,
     required this.fee,
-    required this.freeUntil,
+    required this.percent,
+    required this.until,
     this.cash = false,
     required this.onCancel,
     required this.onKeep,
@@ -86,7 +88,8 @@ class CancelQuestion extends StatelessWidget {
   final Widget route;
   final num refund;
   final num fee;
-  final DateTime freeUntil;
+  final num percent;
+  final DateTime until;
   final bool cash;
   final VoidCallback? onCancel;
   final VoidCallback? onKeep;
@@ -95,7 +98,6 @@ class CancelQuestion extends StatelessWidget {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final format = Format.of(context);
-    final free = format.dayTime(freeUntil);
     return StepScaffold(
       title: texts.cancelTitle,
       subtitle: texts.bookedReference(reference),
@@ -124,7 +126,7 @@ class CancelQuestion extends StatelessWidget {
                   const Divider(height: 1),
                   Line(texts.movedBack, format.money(refund), big: true),
                   Text(
-                    [fee == 0 ? texts.cancelFree(free) : texts.cancelLate(free), if (refund > 0) texts.cancelBackTo].join(' '),
+                    [texts.cancelNow('$percent', format.dayTime(until)), if (refund > 0) texts.cancelBackTo].join(' '),
                     style: _muted,
                   ),
                 ],

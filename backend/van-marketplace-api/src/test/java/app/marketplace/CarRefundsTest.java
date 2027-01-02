@@ -29,6 +29,7 @@ class CarRefundsTest extends CarBookingSteps {
 
     @Test
     void inTheFreeTimeEverythingComesBack() throws Exception {
+        inFiveDays();
         var id = paid(passenger, 1, 2);
         assertMoney(id, 9000, 0, 900, 8100);
         booking(passenger, id).andExpect(jsonPath("$.cancellation.refund").value(9000.0)).andExpect(jsonPath("$.cancellation.fee").value(0.0));
@@ -57,8 +58,17 @@ class CarRefundsTest extends CarBookingSteps {
     }
 
     @Test
-    void afterTheFreeTimeHalfComesBackAndTheCommissionShrinks() throws Exception {
-        soon();
+    void lessThanThreeDaysBeforeEightyPercentComesBack() throws Exception {
+        inHours(60);
+        var id = paid(passenger, 1, 2);
+        booking(passenger, id).andExpect(jsonPath("$.cancellation.percent").value(80)).andExpect(jsonPath("$.cancellation.refund").value(7200.0)).andExpect(jsonPath("$.refundSteps", hasSize(4)));
+        cancel(passenger, id, "7200").andExpect(status().isOk());
+        assertMoney(id, 1800, 0, 180, 1620);
+    }
+
+    @Test
+    void inTheLastHoursHalfComesBackAndTheCommissionShrinks() throws Exception {
+        inHours(10);
         var id = paid(passenger, 1);
         booking(passenger, id).andExpect(jsonPath("$.cancellation.refund").value(2250.0)).andExpect(jsonPath("$.cancellation.fee").value(2250.0));
         cancel(passenger, id, "4500").andExpect(jsonPath("$.code").value("REFUND_CHANGED"));
@@ -78,7 +88,7 @@ class CarRefundsTest extends CarBookingSteps {
                 INSERT INTO business_rules (rule_key, owner_id, product_type, value, effective, reason)
                 SELECT 'CS_PASSENGER_FEE', owner_id, 'CAR_SHARING', '{"amount": 100}', tstzrange(now(), NULL), 'Test' FROM cs_trips WHERE id = ?::uuid
                 """).param(trip).update();
-        soon();
+        inHours(10);
         var id = paid(passenger, 1);
         assertMoney(id, 4600, 100, 450, 4050);
         assertThat(account(id, "SERVICE_FEES")).isEqualTo(-100);
@@ -102,6 +112,7 @@ class CarRefundsTest extends CarBookingSteps {
 
     @Test
     void tenCancellationsAtOnceMakeOneRefund() throws Exception {
+        inFiveDays();
         var id = paid(passenger, 1);
         Callable<Integer> cancel = () -> cancel(passenger, id, "4500").andReturn().getResponse().getStatus();
         try (var pool = Executors.newFixedThreadPool(10)) {
@@ -117,7 +128,7 @@ class CarRefundsTest extends CarBookingSteps {
 
     @Test
     void whenTheOwnerCancelsEverybodyGetsEverythingBack() throws Exception {
-        soon();
+        inHours(10);
         var first = paid(passenger, 1);
         var other = person("PASSENGER");
         var second = paid(other, 2);
@@ -152,9 +163,15 @@ class CarRefundsTest extends CarBookingSteps {
         ReflectionTestUtils.invokeMethod(context.getBean("refunds"), "send");
     }
 
-    /** Another trip of the same owner, in ten hours. */
-    private void soon() throws Exception {
-        trip = com.jayway.jsonpath.JsonPath.read(create(journey(3, 4500), Instant.now().plus(10, ChronoUnit.HOURS).truncatedTo(ChronoUnit.MINUTES))
+    private void inFiveDays() throws Exception {
+        trip = draft(5, 3);
+        publish(trip).andExpect(status().isOk());
+    }
+
+    /** Another trip of the same owner, instead of the first one: at some times of the day the two would be on the road together. */
+    private void inHours(int hours) throws Exception {
+        cancelTrip(false).andExpect(status().isOk());
+        trip = com.jayway.jsonpath.JsonPath.read(create(journey(3, 4500), Instant.now().plus(hours, ChronoUnit.HOURS).truncatedTo(ChronoUnit.MINUTES))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$[0].id");
         publish(trip).andExpect(status().isOk());
     }

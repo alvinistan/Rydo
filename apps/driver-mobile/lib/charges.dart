@@ -14,6 +14,12 @@ final driverChargesProvider = FutureProvider.autoDispose.family<List<Charge>, St
   return ref.watch(apiProvider).extraCharges.listDriverCharges(id: trip);
 }, retry: (_, _) => null);
 
+/// What the admin allows. Empty while extra charges are switched off.
+final chargeLimitsProvider = FutureProvider.autoDispose.family<List<ChargeLimit>, String>(
+  (ref, trip) async => (await ref.watch(apiProvider).extraCharges.getChargeSettings(id: trip)).kinds,
+  retry: (_, _) => null,
+);
+
 /// The driver asks the group that hired the van. Nothing is payable before the passenger approves it.
 class ExtraChargeScreen extends ConsumerStatefulWidget {
   const ExtraChargeScreen(this.trip, {super.key});
@@ -27,7 +33,7 @@ class ExtraChargeScreen extends ConsumerStatefulWidget {
 class _ExtraChargeScreenState extends ConsumerState<ExtraChargeScreen> with Saving {
   final _amount = TextEditingController();
   final _note = TextEditingController();
-  var _type = ChargeType.waiting;
+  ChargeType? _type;
 
   @override
   get changes => driverChargesProvider(widget.trip);
@@ -39,11 +45,13 @@ class _ExtraChargeScreenState extends ConsumerState<ExtraChargeScreen> with Savi
     super.dispose();
   }
 
+  static ChargeType _typeOf(ChargeLimit limit) => ChargeType.fromJson(limit.type.toJson());
+
   Future<void> _send(num amount) async {
     final sent = await run(
       () => ref.read(apiProvider).extraCharges.askForDriverCharge(
         id: widget.trip,
-        body: DriverChargeInput(type: DriverChargeInputType.fromJson(_type.toJson()), note: _note.text.trim(), amount: amount),
+        body: DriverChargeInput(type: DriverChargeInputType.fromJson(_type!.toJson()), note: _note.text.trim(), amount: amount),
       ),
     );
     if (sent) {
@@ -56,6 +64,7 @@ class _ExtraChargeScreenState extends ConsumerState<ExtraChargeScreen> with Savi
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final charges = ref.watch(driverChargesProvider(widget.trip));
+    final limits = ref.watch(chargeLimitsProvider(widget.trip));
     return StepScaffold(
       title: texts.extraTitle,
       footer: [
@@ -63,7 +72,8 @@ class _ExtraChargeScreenState extends ConsumerState<ExtraChargeScreen> with Savi
           listenable: Listenable.merge([_amount, _note]),
           builder: (_, _) {
             final amount = amountOf(_amount.text);
-            final ready = amount != null && amount >= 1 && _note.text.trim().isNotEmpty;
+            final most = limits.value?.where((limit) => _typeOf(limit) == _type).firstOrNull?.maximum;
+            final ready = amount != null && amount >= 1 && most != null && amount <= most && _note.text.trim().isNotEmpty;
             return FilledButton(onPressed: busy || !ready ? null : () => _send(amount), child: Text(texts.extraSend));
           },
         ),
@@ -81,12 +91,16 @@ class _ExtraChargeScreenState extends ConsumerState<ExtraChargeScreen> with Savi
         Heading(texts.extraWhat),
         RadioGroup<ChargeType>(
           groupValue: _type,
-          onChanged: (type) => setState(() => _type = type!),
+          onChanged: (type) => setState(() => _type = type),
           child: Card(
             clipBehavior: Clip.antiAlias,
             child: Column(
               children: [
-                for (final type in ChargeType.values) RadioListTile<ChargeType>(value: type, title: Text(chargeName(texts, type))),
+                for (final limit in limits.value ?? const <ChargeLimit>[])
+                  RadioListTile<ChargeType>(
+                    value: _typeOf(limit),
+                    title: Text(texts.extraMost(chargeName(texts, _typeOf(limit)), Format.of(context).money(limit.maximum))),
+                  ),
               ],
             ),
           ),
@@ -134,16 +148,18 @@ class _Asked extends StatelessWidget {
   }
 }
 
-/// On the page of a trip on the road, only when one group has the whole van.
-class ExtraChargeButton extends StatelessWidget {
+/// On the page of a trip on the road, only when one group has the whole van and the admin allows extra charges.
+class ExtraChargeButton extends ConsumerWidget {
   const ExtraChargeButton(this.trip, {super.key});
 
   final String trip;
 
   @override
-  Widget build(BuildContext context) => OutlinedButton.icon(
-    onPressed: () => context.push('/trips/$trip/extra-charge'),
-    icon: const Icon(Icons.payments_outlined),
-    label: Text(Texts.of(context).extraTitle),
-  );
+  Widget build(BuildContext context, WidgetRef ref) => ref.watch(chargeLimitsProvider(trip)).value?.isNotEmpty ?? false
+      ? OutlinedButton.icon(
+          onPressed: () => context.push('/trips/$trip/extra-charge'),
+          icon: const Icon(Icons.payments_outlined),
+          label: Text(Texts.of(context).extraTitle),
+        )
+      : const SizedBox.shrink();
 }

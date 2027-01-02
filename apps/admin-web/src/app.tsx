@@ -30,6 +30,7 @@ import { PlacesPage } from "./places/places-page";
 import { DifferencesPage } from "./differences-page";
 import { RefundsPage } from "./refunds-page";
 import { ReviewsPage } from "./reviews-page";
+import { ExtraChargesPage } from "./rules/extra-charges-page";
 import { RulesHistoryPage } from "./rules/history-page";
 import { RulesPage } from "./rules/rules-page";
 import { StaffLogin } from "./staff-login";
@@ -58,6 +59,7 @@ export const adminApp: WebApp = {
     { to: "/vehicle-catalogue", label: "adminCatalogue" },
     { to: "/places", label: "adminPlaces" },
     { to: "/business-rules", label: "rules" },
+    { to: "/extra-charges", label: "extraMany" },
     { to: "/car-sharing/today", label: "todayTitle" },
     { to: "/car-owners", label: "adminCarOwners" },
     { to: "/shared-cars", label: "adminSharedCars" },
@@ -101,6 +103,7 @@ export const adminApp: WebApp = {
     { path: "/vehicle-catalogue", element: <CataloguePage /> },
     { path: "/places", element: <PlacesPage /> },
     { path: "/business-rules", element: <RulesPage /> },
+    { path: "/extra-charges", element: <ExtraChargesPage /> },
     { path: "/business-rules/history", element: <RulesHistoryPage /> },
     { path: "/audit-log", element: <AuditPage /> },
     { path: "/car-sharing/today", element: <TodayPage /> },

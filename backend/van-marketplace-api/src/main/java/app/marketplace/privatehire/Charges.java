@@ -2,12 +2,15 @@ package app.marketplace.privatehire;
 
 import app.marketplace.bookings.Bookings;
 import app.marketplace.bookings.Bookings.HiredVan;
+import app.marketplace.businessrules.BusinessRules;
 import app.marketplace.common.audit.StatusHistory;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.common.security.CurrentUser;
 import app.marketplace.owners.Owners;
 import app.marketplace.privatehire.ChargeDto.DriverInput;
 import app.marketplace.privatehire.ChargeDto.Input;
+import app.marketplace.privatehire.ChargeDto.Limit;
+import app.marketplace.privatehire.ChargeDto.Settings;
 import app.marketplace.privatehire.ChargeDto.Status;
 import app.marketplace.privatehire.ChargeDto.Type;
 import app.marketplace.privatehire.ChargeDto.View;
@@ -15,7 +18,9 @@ import app.marketplace.trips.TripSales;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
@@ -46,16 +51,39 @@ public class Charges {
     private final Bookings bookings;
     private final Owners owners;
     private final TripSales trips;
+    private final BusinessRules rules;
     private final StatusHistory history;
     private final ApplicationEventPublisher events;
 
-    Charges(JdbcClient jdbc, Bookings bookings, Owners owners, TripSales trips, StatusHistory history, ApplicationEventPublisher events) {
+    Charges(JdbcClient jdbc, Bookings bookings, Owners owners, TripSales trips, BusinessRules rules, StatusHistory history, ApplicationEventPublisher events) {
         this.jdbc = jdbc;
         this.bookings = bookings;
         this.owners = owners;
         this.trips = trips;
+        this.rules = rules;
         this.history = history;
         this.events = events;
+    }
+
+    // ---- what the admin allows
+
+    @Transactional(readOnly = true)
+    Settings settings(UUID tripId) {
+        var trip = trips.summaries(List.of(tripId)).get(tripId);
+        if (trip == null || !trips.drives(tripId, CurrentUser.id()) && !owners.find(trip.ownerId()).filter(owner -> owner.userId().equals(CurrentUser.id())).isPresent()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "TRIP_NOT_FOUND", "There is no such trip.");
+        }
+        return allowed(trip.ownerId());
+    }
+
+    private Settings allowed(UUID ownerId) {
+        var value = rules.current("EXTRA_CHARGES", ownerId, "PRIVATE_HIRE").value();
+        if (!(Boolean) value.get("enabled")) {
+            return new Settings(false, List.of());
+        }
+        var limits = (Map<?, ?>) value.get("limits");
+        return new Settings(true, Arrays.stream(Type.values()).filter(type -> limits.containsKey(type.name()))
+                .map(type -> new Limit(type, new BigDecimal(limits.get(type.name()).toString()))).toList());
     }
 
     // ---- the company
@@ -71,6 +99,15 @@ public class Charges {
     }
 
     private View send(HiredVan van, Type type, String note, BigDecimal amount) {
+        var allowed = allowed(van.trip().ownerId());
+        if (!allowed.enabled()) {
+            throw conflict("EXTRA_CHARGES_OFF", "Extra charges are switched off.");
+        }
+        var limit = allowed.kinds().stream().filter(kind -> kind.type() == type).findFirst()
+                .orElseThrow(() -> conflict("CHARGE_KIND_OFF", "This kind of extra charge is not allowed."));
+        if (amount.compareTo(limit.maximum()) > 0) {
+            throw conflict("CHARGE_TOO_HIGH", "This is more than the most that is allowed for this kind of extra charge.");
+        }
         // One after the other, so that the limit holds.
         jdbc.sql("SELECT 1 FROM owners WHERE id = ? FOR UPDATE").param(van.trip().ownerId()).query(Integer.class).single();
         if (jdbc.sql("SELECT count(*) FROM additional_charges WHERE booking_id = ? AND status = 'PENDING_APPROVAL'").param(van.bookingId())

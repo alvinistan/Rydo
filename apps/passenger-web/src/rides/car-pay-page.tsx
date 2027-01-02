@@ -8,6 +8,7 @@ import { TestPayment, usePayment } from "../payment";
 import { RouteLine } from "../route-line";
 import { type CarBooking, carBookingErrors } from "./rides";
 import { useCarBooking } from "./use-rides";
+import { RefundSteps } from "../refunds";
 
 export function CarPayPage() {
   const { id = "" } = useParams();
@@ -58,7 +59,7 @@ function Pay({ booking, heldUntil }: { booking: CarBooking; heldUntil: string })
           ]}
         />
         <p className="text-sm text-muted">{t("ridePriceFixed")}</p>
-        <p className="text-sm text-muted">{t("rideCancelTerms", { hours: booking.freeCancellationHours, percent: booking.lateRefundPercent })}</p>
+        <RefundSteps steps={booking.refundSteps} />
       </Card>
       {payment?.test ? (
         <TestPayment id={payment.id} finish={finish} />

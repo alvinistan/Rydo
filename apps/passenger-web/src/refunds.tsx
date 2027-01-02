@@ -98,7 +98,7 @@ export function CancelQuestion({
             ]}
           />
           <p className="text-sm text-muted">
-            {t(terms.fee === 0 ? "cancelFree" : "cancelLate", { time: dayTime(terms.freeUntil) })} {terms.refund > 0 && t("cancelBackTo")}
+            {t("cancelNow", { percent: terms.percent, time: dayTime(terms.until) })} {terms.refund > 0 && t("cancelBackTo")}
           </p>
         </Card>
       )}
@@ -112,6 +112,25 @@ export function CancelQuestion({
           <Link to={back}>{t("cancelKeep")}</Link>
         </Button>
       </div>
+    </div>
+  );
+}
+
+/** What comes back after cancelling, from early to late. */
+export function RefundSteps({ steps }: { steps: Booking["refundSteps"] }) {
+  const { t } = useTranslation();
+  const line = ({ hoursBefore: hours, percent }: Booking["refundSteps"][number]) => {
+    if (hours === 0) return t(steps.length === 1 ? "refundStepAll" : "refundStepLast", { percent });
+    return hours >= 48 && hours % 24 === 0 ? t("refundStepDays", { days: hours / 24, percent }) : t("refundStepHours", { hours, percent });
+  };
+  return (
+    <div className="text-sm text-muted">
+      <ul className="flex flex-col gap-1">
+        {steps.map((step) => (
+          <li key={step.hoursBefore}>{line(step)}</li>
+        ))}
+      </ul>
+      <p className="mt-1">{t("refundStepNone")}</p>
     </div>
   );
 }

@@ -63,7 +63,8 @@ class _CarCancelScreenState extends ConsumerState<CarCancelScreen> {
       route: carRoute(booking),
       refund: terms.refund,
       fee: terms.fee,
-      freeUntil: terms.freeUntil,
+      percent: terms.percent,
+      until: terms.until,
       onCancel: _busy ? null : () => _cancel(terms.refund),
       onKeep: _busy ? null : () => context.go('/car-bookings/${booking.id}'),
     );

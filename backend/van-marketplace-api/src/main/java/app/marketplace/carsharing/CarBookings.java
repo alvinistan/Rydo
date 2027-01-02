@@ -431,17 +431,15 @@ class CarBookings implements CarBookingPayments {
         if (row.status() != Status.CONFIRMED || trip.status() != CarTripDto.Status.PUBLISHED || !trip.departsAt().isAfter(Instant.now())) {
             return null;
         }
-        var percent = percentBack(row, trip);
+        var terms = pricing.cancellation(row.cancellationRuleId());
+        var now = Instant.now();
+        var percent = terms.percentAt(trip.departsAt(), now);
         var refund = part(row.fareAmount(), percent).add(part(row.passengerFee(), percent));
-        return new Cancellation(refund, row.total().subtract(refund), freeUntil(row, trip));
+        return new Cancellation(refund, row.total().subtract(refund), percent, terms.until(trip.departsAt(), now));
     }
 
     private BigDecimal percentBack(Row row, Trip trip) {
-        return Instant.now().isAfter(freeUntil(row, trip)) ? pricing.cancellation(row.cancellationRuleId()).lateRefundPercent() : BigDecimal.valueOf(100);
-    }
-
-    private Instant freeUntil(Row row, Trip trip) {
-        return trip.departsAt().minus(Duration.ofHours(pricing.cancellation(row.cancellationRuleId()).freeUntilHours()));
+        return pricing.cancellation(row.cancellationRuleId()).percentAt(trip.departsAt(), Instant.now());
     }
 
     private static BigDecimal part(BigDecimal amount, BigDecimal percent) {
@@ -618,7 +616,7 @@ class CarBookings implements CarBookingPayments {
                     stop(stops.get(trip.id()), row.dropoffStopId()),
                     people.get(row.id()).stream().map(p -> new PassengerView(p.seatNo(), p.label(), p.fullName(), p.phone())).toList(), row.seatPrice(),
                     row.fareAmount(), row.passengerFee(), row.total(), row.status() == Status.PENDING_PAYMENT ? row.holdExpiresAt() : null,
-                    terms.freeUntilHours(), terms.lateRefundPercent(), tickets.get(row.id()), cancellation(row, trip), row.createdAt(), toRate.get(row.id()));
+                    terms.steps(), tickets.get(row.id()), cancellation(row, trip), row.createdAt(), toRate.get(row.id()));
         }).toList();
     }
 

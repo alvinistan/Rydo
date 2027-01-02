@@ -270,7 +270,31 @@ class FullVanHireTest extends CompanySteps {
     // ---- extra charges
 
     @Test
+    void nobodyAsksForMoreThanTheAdminAllows() throws Exception {
+        var trip = seatTrip("PRIVATE_ONLY");
+        paid(passenger, read(bookVan(passenger, trip, 8), "$.id"));
+        var settings = "/api/v1/trips/" + trip + "/additional-charges/settings";
+        for (var one : List.of(owner, driverPerson)) {
+            as(one, get(settings)).andExpect(jsonPath("$.enabled").value(false)).andExpect(jsonPath("$.kinds", hasSize(0)));
+        }
+        as(passenger, get(settings)).andExpect(status().isNotFound());
+        extra(owner, trip, 100).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("EXTRA_CHARGES_OFF"));
+        jdbc.sql("UPDATE trips SET status = 'IN_PROGRESS', actual_started_at = now() WHERE id = ?::uuid").param(trip).update();
+        as(driverPerson, post("/api/v1/driver/trips/" + trip + "/additional-charges").content("{\"type\": \"WAITING\", \"note\": \"Waited\", \"amount\": 100}"))
+                .andExpect(jsonPath("$.code").value("EXTRA_CHARGES_OFF"));
+
+        allowExtras();
+        as(owner, get(settings)).andExpect(jsonPath("$.enabled").value(true)).andExpect(jsonPath("$.kinds", hasSize(2)))
+                .andExpect(jsonPath("$.kinds[1].type").value("EXTRA_STOP")).andExpect(jsonPath("$.kinds[1].maximum").value(1500));
+        extra(owner, trip, 1501).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CHARGE_TOO_HIGH"));
+        as(owner, post("/api/v1/additional-charges").content("{\"tripId\": \"%s\", \"type\": \"TOLL\", \"note\": \"Toll\", \"amount\": 100}".formatted(trip)))
+                .andExpect(jsonPath("$.code").value("CHARGE_KIND_OFF"));
+        extra(owner, trip, 1500).andExpect(status().isCreated());
+    }
+
+    @Test
     void anExtraChargeIsPaidOnlyAfterTheApproval() throws Exception {
+        allowExtras();
         var trip = seatTrip("PRIVATE_ONLY");
         extra(owner, trip, 1500).andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("NO_HIRE"));
         var booking = read(bookVan(passenger, trip, 8), "$.id");
@@ -304,6 +328,7 @@ class FullVanHireTest extends CompanySteps {
 
     @Test
     void anExtraChargeIsRefusedOrTakenBack() throws Exception {
+        allowExtras();
         var trip = seatTrip("PRIVATE_ONLY");
         var booking = read(bookVan(passenger, trip, 8), "$.id");
         paid(passenger, booking);
@@ -337,6 +362,7 @@ class FullVanHireTest extends CompanySteps {
 
     @Test
     void theDriverAsksForAnExtraChargeOnTheRoad() throws Exception {
+        allowExtras();
         var trip = seatTrip("PRIVATE_ONLY");
         var booking = read(bookVan(passenger, trip, 8), "$.id");
         paid(passenger, booking);
@@ -357,6 +383,11 @@ class FullVanHireTest extends CompanySteps {
     }
 
     // ---- steps
+
+    private void allowExtras() {
+        jdbc.sql("INSERT INTO business_rules (rule_key, owner_id, value, effective) VALUES ('EXTRA_CHARGES', ?::uuid, ?::jsonb, tstzrange(now(), NULL))")
+                .params(companyId(owner), "{\"enabled\": true, \"limits\": {\"WAITING\": 1500, \"EXTRA_STOP\": 1500}}").update();
+    }
 
     private ResultActions extra(Person person, String trip, int amount) throws Exception {
         return as(person, post("/api/v1/additional-charges").content("""

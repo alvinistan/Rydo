@@ -385,13 +385,13 @@ public class Bookings {
             return null;
         }
         var terms = pricing.cancellation(row.cancellationRuleId());
-        var freeUntil = trip.departsAt().minus(Duration.ofHours(terms.freeUntilHours()));
+        var now = Instant.now();
+        var until = terms.until(trip.departsAt(), now);
         if (row.cash()) {
-            return new Cancellation(BigDecimal.ZERO, BigDecimal.ZERO, freeUntil);
+            return new Cancellation(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, until);
         }
-        var refund = !Instant.now().isAfter(freeUntil) ? row.fareAmount()
-                : row.fareAmount().multiply(terms.lateRefundPercent()).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
-        return new Cancellation(refund, row.fareAmount().subtract(refund), freeUntil);
+        var refund = terms.refund(row.fareAmount(), trip.departsAt(), now);
+        return new Cancellation(refund, row.fareAmount().subtract(refund), terms.percentAt(trip.departsAt(), now), until);
     }
 
     private void endPaid(Row row, TripSales.Summary trip, BigDecimal refund, UUID actor, BookingCancelled.Reason reason) {
@@ -815,7 +815,7 @@ public class Bookings {
                     travellers.stream().map(p -> new PassengerView(p.seatNo(), p.label(), p.fullName(), p.phone())).toList(),
                     row.passengerCount() == null ? travellers.size() : row.passengerCount(), seatPrice(row, travellers), row.fareAmount(), row.paymentMethod(),
                     row.status() == Status.PENDING_PAYMENT && pricing.cashAllowed(trip.ownerId(), trip.product()), row.status() == Status.PENDING_PAYMENT ? row.heldUntil() : null,
-                    terms.freeUntilHours(), terms.lateRefundPercent(), cancellation(row, trip), row.createdAt(), moved.get(row.id()));
+                    terms.steps(), cancellation(row, trip), row.createdAt(), moved.get(row.id()));
         }).toList();
     }
 

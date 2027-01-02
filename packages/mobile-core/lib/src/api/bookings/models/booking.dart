@@ -8,6 +8,7 @@ import 'booking_payment_method.dart';
 import 'booking_status.dart';
 import 'booking_stop.dart';
 import 'booking_type.dart';
+import 'refund_step.dart';
 
 class Booking {
   const Booking({
@@ -26,13 +27,11 @@ class Booking {
     this.driver,
     required this.dropoff,
     required this.fare,
-    required this.freeCancellationHours,
     required this.from,
 
     /// Until when the seats are kept for the payment
     this.heldUntil,
     required this.id,
-    required this.lateRefundPercent,
 
     /// Only when the company or an admin moved this booking to another trip
     this.move,
@@ -44,6 +43,7 @@ class Booking {
     required this.pickup,
     required this.product,
     required this.reference,
+    required this.refundSteps,
 
     /// Only for a confirmed booking
     this.registrationNumber,
@@ -72,13 +72,11 @@ class Booking {
     driver: json.containsKey("driver") ? json["driver"] as String : null,
     dropoff: BookingStop.fromJson(json["dropoff"] as Map<String, Object?>),
     fare: json["fare"] as num,
-    freeCancellationHours: json["freeCancellationHours"] as int,
     from: PlaceName.fromJson(json["from"] as Map<String, Object?>),
     heldUntil: json.containsKey("heldUntil")
         ? DateTime.parse(json["heldUntil"] as String).toUtc()
         : null,
     id: json["id"] as String,
-    lateRefundPercent: json["lateRefundPercent"] as num,
     move: json.containsKey("move")
         ? BookingMove.fromJson(json["move"] as Map<String, Object?>)
         : null,
@@ -90,6 +88,9 @@ class Booking {
     pickup: BookingStop.fromJson(json["pickup"] as Map<String, Object?>),
     product: json["product"] as String,
     reference: json["reference"] as String,
+    refundSteps: (json["refundSteps"] as List<Object?>)
+        .map((item) => RefundStep.fromJson(item as Map<String, Object?>))
+        .toList(),
     registrationNumber: json.containsKey("registrationNumber")
         ? json["registrationNumber"] as String
         : null,
@@ -126,16 +127,12 @@ class Booking {
 
   final num fare;
 
-  final int freeCancellationHours;
-
   final PlaceName from;
 
   /// Until when the seats are kept for the payment
   final DateTime? heldUntil;
 
   final String id;
-
-  final num lateRefundPercent;
 
   /// Only when the company or an admin moved this booking to another trip
   final BookingMove? move;
@@ -152,6 +149,8 @@ class Booking {
   final String product;
 
   final String reference;
+
+  final List<RefundStep> refundSteps;
 
   /// Only for a confirmed booking
   final String? registrationNumber;
@@ -179,11 +178,9 @@ class Booking {
     "driver",
     "dropoff",
     "fare",
-    "freeCancellationHours",
     "from",
     "heldUntil",
     "id",
-    "lateRefundPercent",
     "move",
     "passengerCount",
     "passengers",
@@ -191,6 +188,7 @@ class Booking {
     "pickup",
     "product",
     "reference",
+    "refundSteps",
     "registrationNumber",
     "seatPrice",
     "status",
@@ -214,12 +212,10 @@ class Booking {
     if (this.driver != null) "driver": this.driver,
     "dropoff": this.dropoff.toJson(),
     "fare": this.fare,
-    "freeCancellationHours": this.freeCancellationHours,
     "from": this.from.toJson(),
     if (this.heldUntil != null)
       "heldUntil": this.heldUntil?.toUtc().toIso8601String(),
     "id": this.id,
-    "lateRefundPercent": this.lateRefundPercent,
     if (this.move != null) "move": this.move?.toJson(),
     "passengerCount": this.passengerCount,
     "passengers": this.passengers.map((item) => item.toJson()).toList(),
@@ -227,6 +223,7 @@ class Booking {
     "pickup": this.pickup.toJson(),
     "product": this.product,
     "reference": this.reference,
+    "refundSteps": this.refundSteps.map((item) => item.toJson()).toList(),
     if (this.registrationNumber != null)
       "registrationNumber": this.registrationNumber,
     if (this.seatPrice != null) "seatPrice": this.seatPrice,

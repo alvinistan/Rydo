@@ -1056,11 +1056,41 @@ abstract class Texts {
   /// **'Cancelling'**
   String get tripCancelling;
 
-  /// No description provided for @tripCancelTerms.
+  /// No description provided for @refundStepDays.
   ///
   /// In en, this message translates to:
-  /// **'Full refund until {hours} hours before departure. After that, {percent}% of the fare. No refund once the van leaves.'**
-  String tripCancelTerms(String hours, String percent);
+  /// **'{days} days or more before departure: {percent}% back'**
+  String refundStepDays(String days, String percent);
+
+  /// No description provided for @refundStepHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hours or more before departure: {percent}% back'**
+  String refundStepHours(String hours, String percent);
+
+  /// No description provided for @refundStepLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Later, until departure: {percent}% back'**
+  String refundStepLast(String percent);
+
+  /// No description provided for @refundStepAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Until departure: {percent}% back'**
+  String refundStepAll(String percent);
+
+  /// No description provided for @refundStepNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing comes back after the departure.'**
+  String get refundStepNone;
+
+  /// No description provided for @cancelNow.
+  ///
+  /// In en, this message translates to:
+  /// **'You get {percent}% back if you cancel until {time}.'**
+  String cancelNow(String percent, String time);
 
   /// No description provided for @payEachSeat.
   ///
@@ -2111,18 +2141,6 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Cancel this booking'**
   String get cancelLink;
-
-  /// No description provided for @cancelFree.
-  ///
-  /// In en, this message translates to:
-  /// **'Free, because it is before {time}.'**
-  String cancelFree(String time);
-
-  /// No description provided for @cancelLate.
-  ///
-  /// In en, this message translates to:
-  /// **'Free cancelling ended on {time}.'**
-  String cancelLate(String time);
 
   /// No description provided for @cancelBackTo.
   ///
@@ -6054,6 +6072,30 @@ abstract class Texts {
   /// **'Wait until the passenger has answered the other charges.'**
   String get errorExtraMany;
 
+  /// No description provided for @extraMost.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}, at most {amount}'**
+  String extraMost(String kind, String amount);
+
+  /// No description provided for @errorExtraOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra charges are switched off at the moment.'**
+  String get errorExtraOff;
+
+  /// No description provided for @errorExtraKind.
+  ///
+  /// In en, this message translates to:
+  /// **'This kind of extra charge is not allowed.'**
+  String get errorExtraKind;
+
+  /// No description provided for @errorExtraHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount is higher than allowed for this kind.'**
+  String get errorExtraHigh;
+
   /// No description provided for @moveTitle.
   ///
   /// In en, this message translates to:
@@ -7317,7 +7359,7 @@ abstract class Texts {
   /// No description provided for @ridePriceFixed.
   ///
   /// In en, this message translates to:
-  /// **'This trip was already published, so its price cannot be changed.'**
+  /// **'After you pay, the price is fixed.'**
   String get ridePriceFixed;
 
   /// No description provided for @ridePricePlan.
@@ -7697,12 +7739,6 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Service fee'**
   String get rideFee;
-
-  /// No description provided for @rideCancelTerms.
-  ///
-  /// In en, this message translates to:
-  /// **'Full refund until {hours} hours before departure. After that, {percent}% of the fare.'**
-  String rideCancelTerms(String hours, String percent);
 
   /// No description provided for @rideBookedCar.
   ///

@@ -80,6 +80,7 @@ class FakeBackend implements HttpClientAdapter {
   };
   final cashKeys = <String>[];
   bool hired = false;
+  bool extras = false;
   final charges = <Map<String, Object?>>[];
   num collected = 0;
 
@@ -209,6 +210,14 @@ class FakeBackend implements HttpClientAdapter {
           throw DioException.connectionError(requestOptions: options, reason: 'lost');
         }
         return (200, cash);
+      case ('GET', '/api/v1/trips/t1/additional-charges/settings'):
+        return (200, {
+          'enabled': extras,
+          'kinds': [
+            if (extras)
+              for (final type in ['WAITING', 'EXTRA_STOP']) {'type': type, 'maximum': 1500},
+          ],
+        });
       case ('GET', '/api/v1/driver/trips/t1/additional-charges'):
         return (200, charges);
       case ('POST', '/api/v1/driver/trips/t1/additional-charges'):
@@ -636,9 +645,17 @@ void main() {
     expect(find.text('Extra charge'), findsNothing, reason: 'seats are sold one by one');
     backend.hired = true;
     await open(tester, location: '/trips/t1');
+    expect(find.text('Extra charge'), findsNothing, reason: 'the admin has not switched it on');
+    backend.extras = true;
+    await open(tester, location: '/trips/t1');
     await tap(tester, find.text('Extra charge'));
-    await tap(tester, find.text('Extra stop'));
+    await tap(tester, find.text('Extra stop, at most LKR 1,500'));
     final send = find.widgetWithText(FilledButton, 'Send to the passenger');
+    await tester.enterText(find.widgetWithText(TextField, 'Amount, LKR'), '1,501');
+    await tester.enterText(find.widgetWithText(TextField, 'Short note for the passenger'), 'One more stop');
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(send).onPressed, isNull, reason: 'more than allowed');
+    await tester.enterText(find.widgetWithText(TextField, 'Short note for the passenger'), '');
     await tester.enterText(find.widgetWithText(TextField, 'Amount, LKR'), '1,500');
     await tester.pumpAndSettle();
     expect(tester.widget<FilledButton>(send).onPressed, isNull, reason: 'the note is missing');

@@ -66,6 +66,12 @@ abstract class CarBookingSteps extends CarTripSteps {
         return as(person, get(BOOKINGS + "/" + id));
     }
 
+    /** Cancels with the refund that is right at this moment. */
+    ResultActions giveBack(Person person, String id) throws Exception {
+        Number refund = JsonPath.read(booking(person, id).andReturn().getResponse().getContentAsString(), "$.cancellation.refund");
+        return as(person, post(BOOKINGS + "/" + id + "/cancel").content("{\"refund\": %s}".formatted(refund)));
+    }
+
     static String payFor(String booking) {
         return "{\"bookingId\": \"%s\", \"service\": \"CAR_SHARING\"}".formatted(booking);
     }

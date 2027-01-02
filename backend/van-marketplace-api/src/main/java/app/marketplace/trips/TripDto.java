@@ -2,6 +2,7 @@ package app.marketplace.trips;
 
 import app.marketplace.locations.Places;
 import app.marketplace.owners.CompanyRatings;
+import app.marketplace.pricing.Pricing;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
@@ -128,7 +129,7 @@ final class TripDto {
             @NotNull StopView dropoff, @NotNull Integer seats, @NotNull Integer freeSeats,
             @Schema(description = "Empty when single seats are not for sale") BigDecimal seatPrice,
             @Schema(description = "Empty when the whole van is not for sale, or not any more") BigDecimal wholeVehiclePrice,
-            @NotNull Integer freeCancellationHours, @NotNull BigDecimal lateRefundPercent,
+            @Schema(description = "What comes back after cancelling") @NotNull List<Pricing.Step> refundSteps,
             @Schema(description = "Empty when nobody has rated the company yet") CompanyRatings.Rating rating) {}
 
     @Schema(name = "TripSeatState")

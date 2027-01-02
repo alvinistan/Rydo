@@ -129,8 +129,8 @@ class FakeBackend implements HttpClientAdapter {
     'id': 'b1', 'reference': 'BK-VAN', 'tripId': 't1', 'product': 'PRIVATE_HIRE', 'type': 'WHOLE_VEHICLE', 'passengerCount': people,
     'status': 'PENDING_PAYMENT', 'company': 'Nila Travels', 'vehicle': 'Toyota Hiace', 'from': colombo, 'to': jaffna, 'pickup': _on, 'dropoff': _off,
     'departsAt': _on['at'], 'arrivesAt': _off['at'], 'createdAt': DateTime.now().toUtc().toIso8601String(),
-    'heldUntil': DateTime.now().add(const Duration(minutes: 8)).toUtc().toIso8601String(), 'fare': fare, 'cashPossible': cashPossible, 'paymentMethod': 'ONLINE', 'freeCancellationHours': 24,
-    'lateRefundPercent': 50, 'passengers': [{'fullName': 'Priya Test', 'phone': '+94771234567'}],
+    'heldUntil': DateTime.now().add(const Duration(minutes: 8)).toUtc().toIso8601String(), 'fare': fare, 'cashPossible': cashPossible, 'paymentMethod': 'ONLINE', 
+    'refundSteps': [{'hoursBefore': 72, 'percent': 100}, {'hoursBefore': 48, 'percent': 80}, {'hoursBefore': 12, 'percent': 70}, {'hoursBefore': 0, 'percent': 50}], 'passengers': [{'fullName': 'Priya Test', 'phone': '+94771234567'}],
   };
 
   Json get _on => {'id': 's1', 'latitude': 6.93, 'longitude': 79.86, 'kind': 'PICKUP', 'at': leaves.toIso8601String(), 'place': colombo};
@@ -139,7 +139,7 @@ class FakeBackend implements HttpClientAdapter {
   Json _offer(String id, {String product = 'RETURN_TRIP', bool ac = true, int price = 4800}) => {
     'id': id, 'product': product, 'vehicle': 'Toyota Hiace $id', 'brand': 'Toyota', 'categoryId': 'k1', 'company': 'Nila Travels',
     'airConditioned': ac, 'features': <Object?>[], 'seats': 5, 'freeSeats': 3, 'luggagePieces': 4, if (seatsSold) 'seatPrice': price, 'wholeVehiclePrice': 65000,
-    'from': colombo, 'to': jaffna, 'pickup': _on, 'dropoff': _off, 'freeCancellationHours': 24, 'lateRefundPercent': 50, if (id == 't1') 'rating': {'average': 4.8, 'reviews': 62},
+    'from': colombo, 'to': jaffna, 'pickup': _on, 'dropoff': _off, 'refundSteps': [{'hoursBefore': 72, 'percent': 100}, {'hoursBefore': 48, 'percent': 80}, {'hoursBefore': 12, 'percent': 70}, {'hoursBefore': 0, 'percent': 50}], if (id == 't1') 'rating': {'average': 4.8, 'reviews': 62},
   };
 
   @override
@@ -225,7 +225,7 @@ class FakeBackend implements HttpClientAdapter {
           'company': 'Nila Travels', 'vehicle': 'Toyota Hiace', 'from': colombo, 'to': jaffna, 'pickup': _on, 'dropoff': _off,
           'departsAt': _on['at'], 'arrivesAt': _off['at'], 'createdAt': DateTime.now().toUtc().toIso8601String(),
           'heldUntil': DateTime.now().add(const Duration(minutes: 8)).toUtc().toIso8601String(), 'seatPrice': 4800, 'type': 'SEAT', 'passengerCount': 2, 'fare': 9600, 'cashPossible': cashPossible, 'paymentMethod': 'ONLINE',
-          'freeCancellationHours': 24, 'lateRefundPercent': 50,
+          'refundSteps': [{'hoursBefore': 72, 'percent': 100}, {'hoursBefore': 48, 'percent': 80}, {'hoursBefore': 12, 'percent': 70}, {'hoursBefore': 0, 'percent': 50}],
           'passengers': [
             for (final person in input['passengers']! as List)
               {...person as Json, 'seat': '${person['seatNo']}'}..remove('gender'),
@@ -700,12 +700,12 @@ void main() {
     backend.moved();
     backend.booking!
       ..remove('move')
-      ..['cancellation'] = {'refund': 4800, 'fee': 4800, 'freeUntil': DateTime.now().toUtc().toIso8601String()};
+      ..['cancellation'] = {'refund': 4800, 'fee': 4800, 'percent': 50, 'until': DateTime.now().toUtc().toIso8601String()};
     await open(tester, location: '/my-trips');
     await tap(tester, find.text('Details'));
     await tap(tester, find.text('Cancel this booking'));
     expect(find.text('LKR 9,600'), findsOneWidget);
-    expect(find.textContaining('Free cancelling ended on'), findsOneWidget);
+    expect(find.textContaining('You get 50% back if you cancel until'), findsOneWidget);
     await tap(tester, button('Cancel and refund LKR 4,800'));
     expect(find.text('Cancelled'), findsOneWidget);
     expect(find.text('On its way to you'), findsOneWidget);
@@ -736,7 +736,7 @@ void main() {
     expect(find.text('Bring LKR 4,600 in cash'), findsOneWidget);
     expect(find.textContaining('Receipt RC-TEST: LKR 5,000'), findsOneWidget);
 
-    backend.booking!['cancellation'] = {'refund': 0, 'fee': 0, 'freeUntil': DateTime.now().toUtc().toIso8601String()};
+    backend.booking!['cancellation'] = {'refund': 0, 'fee': 0, 'percent': 100, 'until': DateTime.now().toUtc().toIso8601String()};
     await open(tester, location: '/bookings/b1/cancel');
     expect(find.textContaining('You pay nothing'), findsOneWidget);
     expect(find.text('You get back'), findsNothing);
@@ -971,7 +971,7 @@ void main() {
         await open(tester, language: language, location: path);
         await checkScreen(tester, '$language $path');
       }
-      backend.booking!['cancellation'] = {'refund': 4800, 'fee': 4800, 'freeUntil': DateTime.now().toUtc().toIso8601String()};
+      backend.booking!['cancellation'] = {'refund': 4800, 'fee': 4800, 'percent': 50, 'until': DateTime.now().toUtc().toIso8601String()};
       await open(tester, language: language, location: '/bookings/b1/cancel');
       await checkScreen(tester, '$language cancel');
       backend.payCash();

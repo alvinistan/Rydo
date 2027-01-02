@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 final class ChargeDto {
@@ -19,6 +20,14 @@ final class ChargeDto {
 
     @Schema(name = "ChargeStatus")
     enum Status { PENDING_APPROVAL, APPROVED, REJECTED, WITHDRAWN, PAID }
+
+    @Schema(name = "ChargeLimit")
+    record Limit(@NotNull Type type, @Schema(description = "The most for one charge") @NotNull BigDecimal maximum) {}
+
+    @Schema(name = "ChargeSettings")
+    record Settings(
+            @Schema(description = "While this is off nobody can ask for an extra charge") @NotNull boolean enabled,
+            @Schema(description = "What can be asked for. Empty while it is off") @NotNull List<Limit> kinds) {}
 
     @Schema(name = "ChargeInput")
     record Input(

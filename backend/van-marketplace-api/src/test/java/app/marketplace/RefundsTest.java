@@ -1,5 +1,6 @@
 package app.marketplace;
 
+import static org.hamcrest.Matchers.contains;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -11,6 +12,7 @@ import app.marketplace.common.security.SecretBox;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -70,7 +72,7 @@ class RefundsTest extends TravelSteps {
     }
 
     @Test
-    void afterTheFreeTimeHalfComesBackAndTheCommissionShrinks() throws Exception {
+    void inTheLastHoursHalfComesBackAndTheCommissionShrinks() throws Exception {
         var id = paid(priya, trip(owner, SOON, 4800, true, "Colombo", "Jaffna"), false, 3);
         cancel(priya, id, "2400").andExpect(status().isOk());
         assertMoney(id, 2400, 240, 0, 2160);
@@ -79,6 +81,33 @@ class RefundsTest extends TravelSteps {
         assertThat(account(id, "PROVIDER_CLEARING")).isEqualTo(2400);
         assertThat(account(id, "OWNER_PAYABLE")).isEqualTo(-2160);
         assertThat(account(id, "PLATFORM_COMMISSION")).isEqualTo(-240);
+    }
+
+    @Test
+    void theEarlierSomebodyCancelsTheMoreComesBack() throws Exception {
+        var id = paid(priya, trip(owner, LATER, 4800, true, "Colombo", "Jaffna"), false, 3);
+        as(priya, get("/api/v1/bookings/" + id)).andExpect(jsonPath("$.refundSteps[*].hoursBefore", contains(72, 48, 12, 0))).andExpect(jsonPath("$.refundSteps[*].percent", contains(100, 80, 70, 50)));
+        for (var step : List.of(new int[] {73, 4800}, new int[] {71, 3840}, new int[] {49, 3840}, new int[] {47, 3360}, new int[] {13, 3360}, new int[] {11, 2400}, new int[] {1, 2400})) {
+            leavesIn(id, step[0] * 60);
+            as(priya, get("/api/v1/bookings/" + id)).andExpect(jsonPath("$.cancellation.refund").value((double) step[1])).andExpect(jsonPath("$.cancellation.percent").value(step[1] / 48));
+        }
+        leavesIn(id, 49 * 60);
+        cancel(priya, id, "3840").andExpect(status().isOk());
+        assertMoney(id, 960, 96, 0, 864);
+    }
+
+    @Test
+    void aBookingKeepsTheRuleItWasMadeUnder() throws Exception {
+        var id = paid(priya, trip(owner, LATER, 4800, true, "Colombo", "Jaffna"), false, 3);
+        // The start value from before the steps, which has ended.
+        var old = jdbc.sql("SELECT id FROM business_rules WHERE rule_key = 'CANCELLATION' AND NOT jsonb_exists(value, 'steps')").query(UUID.class).single();
+        jdbc.sql("ALTER TABLE bookings DISABLE TRIGGER USER").update();
+        jdbc.sql("UPDATE bookings SET cancellation_rule_id = ? WHERE id = ?::uuid").params(old, id).update();
+        jdbc.sql("ALTER TABLE bookings ENABLE TRIGGER USER").update();
+        leavesIn(id, 25 * 60);
+        as(priya, get("/api/v1/bookings/" + id)).andExpect(jsonPath("$.cancellation.percent").value(100)).andExpect(jsonPath("$.refundSteps", hasSize(2)));
+        leavesIn(id, 23 * 60);
+        as(priya, get("/api/v1/bookings/" + id)).andExpect(jsonPath("$.cancellation.refund").value(2400.0));
     }
 
     @Test

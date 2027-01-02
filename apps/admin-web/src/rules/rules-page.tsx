@@ -7,11 +7,11 @@ import { Link, useSearchParams } from "react-router";
 import { useChangeRules, useRules } from "./api";
 import {
   allowed, changedRules, currentValues, describe, frequencies, invalidFields, type Rule, type RuleForm, ruleNames, type Scope, scopes, toForm,
-  weekdayName,
+  type RefundStep, weekdayName,
   type Translate,
 } from "./rules";
 
-const errors = { RULE_IN_THE_PAST: "errorPast", RULE_VALUE_INVALID: "errorNumber" } as const;
+const errors = { RULE_IN_THE_PAST: "errorPast", RULE_VALUE_INVALID: "errorNumber", RULE_NO_TIME_TO_ANSWER: "errorAnswerTime" } as const;
 
 export function RulesPage() {
   const { t } = useTranslation();
@@ -30,7 +30,7 @@ export function RulesPage() {
 }
 
 /** The date in the marketplace's time zone, whatever the computer is set to. */
-const dateIn = (timeZone: string, moment: number) => new Intl.DateTimeFormat("sv", { timeZone }).format(moment);
+export const dateIn = (timeZone: string, moment: number) => new Intl.DateTimeFormat("sv", { timeZone }).format(moment);
 
 function RulesForm({ rules, timeZone }: { rules: Rule[]; timeZone: string }) {
   const { t, i18n } = useTranslation();
@@ -57,7 +57,7 @@ function RulesForm({ rules, timeZone }: { rules: Rule[]; timeZone: string }) {
       inputMode="decimal"
       value={String(form[name])}
       onChange={(e) => set({ [name]: e.target.value })}
-      error={invalid.includes(name) ? t("errorNumber") : undefined}
+      error={invalid.includes(name) ? t(name === "answerHours" && Number(form.answerHours) >= Number(form.transferHours) ? "errorAnswerTime" : "errorNumber") : undefined}
     />
   );
   const tick = (name: keyof RuleForm, label: MessageKey) => (
@@ -116,8 +116,7 @@ function RulesForm({ rules, timeZone }: { rules: Rule[]; timeZone: string }) {
         <div className="gap-5 md:columns-2 *:mb-5 *:break-inside-avoid">
           <Part title="ruleCommission">{number("percent", "ruleCommissionField")}</Part>
           <Part title="ruleCancelling">
-            {number("freeUntilHours", "ruleFreeHours")}
-            {number("lateRefundPercent", "ruleLateRefund")}
+            <RefundSteps steps={form.steps} wrong={invalid.includes("steps")} onChange={(steps) => set({ steps })} />
           </Part>
           {allowed("PAYOUT", scope) && (
             <Part title={scope === "CAR_SHARING" ? "ruleOwnerPayout" : "rulePayout"}>
@@ -216,7 +215,42 @@ function RulesForm({ rules, timeZone }: { rules: Rule[]; timeZone: string }) {
   );
 }
 
-function Part({ title, children }: { title: MessageKey; children: ReactNode }) {
+/** How much comes back, from early to late. The last step counts until the departure. */
+function RefundSteps({ steps, wrong, onChange }: { steps: RefundStep[]; wrong: boolean; onChange: (steps: RefundStep[]) => void }) {
+  const { t } = useTranslation();
+  const change = (index: number, part: Partial<RefundStep>) => onChange(steps.map((step, i) => (i === index ? { ...step, ...part } : step)));
+  const last = steps.length - 1;
+  return (
+    <>
+      <p className="text-sm text-muted">{t("ruleStepNote")}</p>
+      {steps.map((step, i) =>
+        i === last ? (
+          <Field key="last" label={t("ruleStepLast")} inputMode="decimal" value={step.percent} onChange={(e) => change(i, { percent: e.target.value })} />
+        ) : (
+          <div key={i} className="grid grid-cols-2 items-end gap-3 border-b border-line pb-4">
+            <Field label={t("ruleStepHours")} inputMode="numeric" value={step.hours} onChange={(e) => change(i, { hours: e.target.value })} />
+            <Field label={t("ruleStepPercent")} inputMode="decimal" value={step.percent} onChange={(e) => change(i, { percent: e.target.value })} />
+            <Button variant="outline" className="col-span-2 justify-self-start" onClick={() => onChange(steps.filter((_, other) => other !== i))}>
+              {t("ruleStepRemove", { number: i + 1 })}
+            </Button>
+          </div>
+        ),
+      )}
+      {wrong && (
+        <p role="alert" className="text-sm text-danger">
+          {t("errorSteps")}
+        </p>
+      )}
+      {steps.length < 10 && (
+        <Button variant="outline" className="self-start" onClick={() => onChange([...steps.slice(0, last), { hours: "", percent: "" }, ...steps.slice(last)])}>
+          {t("ruleStepAdd")}
+        </Button>
+      )}
+    </>
+  );
+}
+
+export function Part({ title, children }: { title: MessageKey; children: ReactNode }) {
   const { t } = useTranslation();
   return (
     <Card className="flex flex-col gap-4 p-5">

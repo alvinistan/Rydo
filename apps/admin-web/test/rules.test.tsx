@@ -12,12 +12,13 @@ import type { Rule } from "../src/rules/rules";
 const current = (key: string, value: Rule["value"]): Rule => ({ id: key, key, value, status: "CURRENT", startsAt: "2026-12-30T00:00:00Z" });
 const rules: Rule[] = [
   current("COMMISSION", { percent: 10 }),
-  current("CANCELLATION", { freeUntilHours: 24, lateRefundPercent: 50 }),
+  current("CANCELLATION", { steps: [{ hoursBefore: 72, percent: 100 }, { hoursBefore: 48, percent: 80 }, { hoursBefore: 12, percent: 70 }, { hoursBefore: 0, percent: 50 }] }),
   current("PAYOUT", { frequency: "WEEKLY", weekday: 5, minimumAmount: 0, hoursAfterTrip: 0, automatic: true }),
   current("CASH_PAYMENT", { enabled: false }),
-  current("TRANSFER_DEADLINE", { hoursBeforeDeparture: 3 }),
+  current("EXTRA_CHARGES", { enabled: false, limits: { WAITING: 1500, TOLL: 2000 } }),
+  current("TRANSFER_DEADLINE", { hoursBeforeDeparture: 6 }),
   current("TRANSFER_DIFFERENCE", { method: "SHARE", platformPercent: 100, firstCompanyPercent: 0 }),
-  current("TRANSFER_REFUSAL", { allowed: true, refundPercent: 100, offerOtherTrip: true, answerUntilHours: 1, withoutAnswer: "ACCEPT" }),
+  current("TRANSFER_REFUSAL", { allowed: true, refundPercent: 100, offerOtherTrip: true, answerUntilHours: 3, withoutAnswer: "ACCEPT" }),
   ...Object.entries({
     CS_SEAT_PRICE: {},
     CS_PASSENGER_FEE: { amount: 0 },
@@ -101,6 +102,22 @@ describe("business rules", () => {
     ]);
   });
 
+  it("changes the steps of the refund and refuses steps in the wrong order", async () => {
+    const user = await open("/business-rules");
+    const save = await screen.findByRole<HTMLButtonElement>("button", { name: "Save changes" });
+    await user.click(screen.getByRole("button", { name: "Remove step 2" }));
+    expect(within(screen.getByTestId("changes")).getByText("72 h: 100%, 12 h: 70%, 0 h: 50%")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Add a step" }));
+    expect(screen.getByText(/Each step needs fewer hours/)).toBeTruthy();
+    expect(save.disabled).toBe(true);
+    await user.type(screen.getAllByLabelText("Hours before departure, at least")[2]!, "6");
+    await user.type(screen.getAllByLabelText("Refund, percent")[2]!, "60");
+    await user.click(save);
+    await screen.findByText("Saved");
+    const steps = [[72, 100], [12, 70], [6, 60], [0, 50]].map(([hoursBefore, percent]) => ({ hoursBefore, percent }));
+    expect(sent[0]?.body).toMatchObject({ changes: [{ key: "CANCELLATION", value: { steps } }] });
+  });
+
   it("offers for one service only the rules that can differ there", async () => {
     const user = await open("/business-rules");
     await user.selectOptions(await screen.findByLabelText("Who is it for?"), "Full Van Hire");
@@ -142,6 +159,30 @@ describe("business rules", () => {
     expect(screen.getAllByRole("button", { name: /Cancel plan|End now/ })).toHaveLength(1);
     await user.click(within(plan).getByRole("button"));
     expect(sent).toEqual([{ method: "DELETE", path: "/admin/business-rules/plan" }]);
+  });
+
+  it("gives who is moved time to answer", async () => {
+    await open("/business-rules");
+    const answer = await screen.findByLabelText("Answer until this many hours before departure");
+    await userEvent.clear(answer);
+    await userEvent.type(answer, "6");
+    screen.getByText(/Passengers need time to answer/);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Save changes" }).disabled).toBe(true);
+  });
+
+  it("switches extra charges on with a limit for each kind", async () => {
+    await open("/extra-charges");
+    await screen.findByText("Now: Off");
+    const on = screen.getByRole<HTMLInputElement>("switch");
+    expect(on.checked).toBe(false);
+    await userEvent.click(on);
+    await userEvent.click(screen.getByLabelText("Toll"));
+    await userEvent.click(screen.getByLabelText("Night charge"));
+    const save = screen.getByRole<HTMLButtonElement>("button", { name: "Save changes" });
+    expect(save.disabled).toBe(true);
+    await userEvent.type(screen.getByLabelText("Night charge: at most, LKR"), "1,200");
+    await userEvent.click(save);
+    expect(sent.at(-1)?.body).toMatchObject({ scope: "EVERYONE", changes: [{ key: "EXTRA_CHARGES", value: { enabled: true, limits: { WAITING: 1500, NIGHT: 1200 } } }] });
   });
 });
 
