@@ -29,7 +29,7 @@ export interface WebApp {
   alerts?: Alerts;
 }
 
-export function appRoutes({ name, welcome, navigation, layout = "top", routes, gate, home, alerts }: WebApp): RouteObject[] {
+export function appRoutes({ id, name, welcome, navigation, layout = "top", routes, gate, home, alerts }: WebApp): RouteObject[] {
   return [
     {
       element: <Shell appName={name} layout={layout} gate={gate} alerts={alerts} navigation={[{ to: "/", label: "home" }, ...navigation]} />,
@@ -39,7 +39,7 @@ export function appRoutes({ name, welcome, navigation, layout = "top", routes, g
           errorElement: <ErrorPage />,
           children: [
             { index: true, element: home ?? <HomePage welcome={welcome} /> },
-            { path: "/account", element: <AccountPage /> },
+            { path: "/account", element: <AccountPage nic={id === "PASSENGER_WEB"} /> },
             ...(gate ? [] : [{ path: "/login", element: <LoginPage /> }]),
             ...(alerts ? [{ path: "/alerts", element: <Private><AlertsPage alerts={alerts} /></Private> }] : []),
             ...routes,

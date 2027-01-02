@@ -2416,6 +2416,27 @@ class TextsTa extends Texts {
   String get mineMoved => 'மாற்றப்பட்டது';
 
   @override
+  String get nicNumber => 'தேசிய அடையாள அட்டை (NIC) எண்';
+
+  @override
+  String get nicHelp =>
+      'இதைத் தவிர்க்கலாம். வேறு தொலைபேசியிலிருந்து நீங்கள் அழைத்தால், இந்த எண்ணால் எங்கள் குழு உங்கள் முன்பதிவுகளைக் கண்டுபிடிக்கும். இதை மறையாக்கம் செய்து சேமிக்கிறோம், கடைசி எழுத்துகளை மட்டும் காட்டுகிறோம்.';
+
+  @override
+  String nicSaved(String ending) {
+    return 'சேமிக்கப்பட்டது, முடிவு $ending';
+  }
+
+  @override
+  String get nicSave => 'NIC எண்ணைச் சேமிக்க';
+
+  @override
+  String get nicRemove => 'NIC எண்ணை நீக்க';
+
+  @override
+  String get nicWrong => 'இது இலங்கை அடையாள அட்டை எண் அல்ல.';
+
+  @override
   String get fileOpen => 'முழு அளவில் திற';
 
   @override

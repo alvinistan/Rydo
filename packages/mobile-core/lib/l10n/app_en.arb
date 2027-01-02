@@ -1365,6 +1365,19 @@
   "errorTokenUsed": "This token was used already.",
   "errorTokenOver": "This token is no longer valid.",
   "mineMoved": "Moved",
+  "nicNumber": "NIC number",
+  "nicHelp": "You can leave this out. With this number our team can find your bookings when you call from another phone. We store it encrypted and show only the last characters.",
+  "nicSaved": "Saved, ending with {ending}",
+  "@nicSaved": {
+    "placeholders": {
+      "ending": {
+        "type": "String"
+      }
+    }
+  },
+  "nicSave": "Save the NIC number",
+  "nicRemove": "Remove the NIC number",
+  "nicWrong": "This is not a number of a Sri Lankan identity card.",
   "fileOpen": "Open full size",
   "fileFailed": "The file cannot be shown.",
   "ownDashboard": "Dashboard",

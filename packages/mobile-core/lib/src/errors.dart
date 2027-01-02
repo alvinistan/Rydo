@@ -9,6 +9,7 @@ String errorText(Texts texts, Object error) {
   return switch (errorCode(error)) {
     'CODE_WRONG' => texts.errorCode,
     'TOO_MANY_ATTEMPTS' => texts.errorTooMany,
+    'NIC_WRONG' => texts.nicWrong,
     'SMS_NOT_AVAILABLE' => texts.errorSms,
     'ACCOUNT_SUSPENDED' => texts.errorSuspended,
     'FILE_TYPE_REFUSED' || 'FILE_DAMAGED' => texts.errorFileType,

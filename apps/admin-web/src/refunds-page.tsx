@@ -12,7 +12,7 @@ type Refund = components["schemas"]["AdminRefund"];
 
 const errors = { FORBIDDEN: "errorAdminOnly", REFUND_NOT_FOUND: "notFoundTitle", REFUND_STATUS_WRONG: "errorRefundState" } as const;
 
-const reasons = {
+export const refundReasons = {
   PASSENGER_CANCELLED: "refundReasonCancelled",
   MOVE_REFUSED: "refundReasonMove",
   TRIP_CANCELLED: "refundReasonCompany",
@@ -25,7 +25,7 @@ const reasons = {
   TOKEN_REFUNDED: "refundReasonToken",
 } as const satisfies Record<Refund["reason"], MessageKey>;
 
-const states = {
+export const refundStates = {
   REQUESTED: ["refundCheck", "wait"],
   APPROVED: ["refundApproved", "plain"],
   SENT: ["refundSent", "plain"],
@@ -79,7 +79,7 @@ function Item({ refund }: { refund: Refund }) {
   const onSettled = () => queries.invalidateQueries({ queryKey: ["refunds"] });
   const approve = useMutation({ mutationFn: () => api.POST("/api/v1/admin/refunds/{id}/approve", path), onSettled });
   const arrived = useMutation({ mutationFn: () => api.POST("/api/v1/admin/refunds/{id}/arrived", { ...path, body: { reference: reference.trim() } }), onSettled });
-  const [text, tone] = states[refund.status];
+  const [text, tone] = refundStates[refund.status];
   return (
     <Card className="flex flex-col gap-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -92,7 +92,7 @@ function Item({ refund }: { refund: Refund }) {
         </span>
       </div>
       <p className="font-semibold">{refund.amount === refund.paid ? money(refund.amount) : t("refundsOf", { amount: money(refund.amount), paid: money(refund.paid) })}</p>
-      <p className="text-sm text-muted">{[refund.passenger, t(reasons[refund.reason]), dayTime(refund.createdAt), refund.bankReference].filter(Boolean).join(" · ")}</p>
+      <p className="text-sm text-muted">{[refund.passenger, t(refundReasons[refund.reason]), dayTime(refund.createdAt), refund.bankReference].filter(Boolean).join(" · ")}</p>
       <Failure error={approve.error ?? arrived.error} own={errors} />
       {(refund.status === "REQUESTED" || refund.status === "FAILED") && (
         <Button className="self-start" disabled={approve.isPending} onClick={() => approve.mutate()}>

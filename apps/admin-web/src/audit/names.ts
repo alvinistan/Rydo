@@ -108,6 +108,14 @@ const actions: Record<string, MessageKey> = {
   SESSION_TOKEN_REUSED: "auditDidTokenReused",
   FIRST_ADMIN_CREATED: "auditDidAdminSet",
   ADMIN_RECOVERED: "auditDidAdminSet",
+  PERSON_SEARCHED: "auditDidSearchPerson",
+  BOOKINGS_SEEN: "auditDidSeeBookings",
+  BOOKING_OPENED: "auditDidOpen",
+  BOOKING_CANCELLED: "auditDidCancel",
+  BOOKING_MOVED: "auditDidMoveBooking",
+  TICKET_HELD: "auditDidHoldTicket",
+  TOKEN_USED: "auditDidUseToken",
+  TOKEN_REFUNDED: "auditDidPayOutToken",
   STATUS: "auditDidStatus",
 };
 

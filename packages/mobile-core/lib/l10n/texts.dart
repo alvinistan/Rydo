@@ -4338,6 +4338,42 @@ abstract class Texts {
   /// **'Moved'**
   String get mineMoved;
 
+  /// No description provided for @nicNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'NIC number'**
+  String get nicNumber;
+
+  /// No description provided for @nicHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You can leave this out. With this number our team can find your bookings when you call from another phone. We store it encrypted and show only the last characters.'**
+  String get nicHelp;
+
+  /// No description provided for @nicSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved, ending with {ending}'**
+  String nicSaved(String ending);
+
+  /// No description provided for @nicSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the NIC number'**
+  String get nicSave;
+
+  /// No description provided for @nicRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the NIC number'**
+  String get nicRemove;
+
+  /// No description provided for @nicWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a number of a Sri Lankan identity card.'**
+  String get nicWrong;
+
   /// No description provided for @fileOpen.
   ///
   /// In en, this message translates to:

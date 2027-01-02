@@ -2386,6 +2386,27 @@ class TextsSi extends Texts {
   String get mineMoved => 'මාරු කළා';
 
   @override
+  String get nicNumber => 'ජාතික හැඳුනුම්පත් (NIC) අංකය';
+
+  @override
+  String get nicHelp =>
+      'මෙය හිස්ව තැබිය හැක. ඔබ වෙනත් දුරකථනයකින් ඇමතූ විට මෙම අංකයෙන් අපේ කණ්ඩායමට ඔබේ වෙන්කිරීම් සොයාගත හැක. අපි එය සංකේතනය කර ගබඩා කරන අතර අවසාන අකුරු පමණක් පෙන්වමු.';
+
+  @override
+  String nicSaved(String ending) {
+    return 'සුරකින ලදි, අවසානය $ending';
+  }
+
+  @override
+  String get nicSave => 'NIC අංකය සුරකින්න';
+
+  @override
+  String get nicRemove => 'NIC අංකය ඉවත් කරන්න';
+
+  @override
+  String get nicWrong => 'මෙය ශ්‍රී ලංකා හැඳුනුම්පත් අංකයක් නොවේ.';
+
+  @override
   String get fileOpen => 'සම්පූර්ණ ප්‍රමාණයෙන් විවෘත කරන්න';
 
   @override

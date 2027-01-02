@@ -2391,6 +2391,27 @@ class TextsEn extends Texts {
   String get mineMoved => 'Moved';
 
   @override
+  String get nicNumber => 'NIC number';
+
+  @override
+  String get nicHelp =>
+      'You can leave this out. With this number our team can find your bookings when you call from another phone. We store it encrypted and show only the last characters.';
+
+  @override
+  String nicSaved(String ending) {
+    return 'Saved, ending with $ending';
+  }
+
+  @override
+  String get nicSave => 'Save the NIC number';
+
+  @override
+  String get nicRemove => 'Remove the NIC number';
+
+  @override
+  String get nicWrong => 'This is not a number of a Sri Lankan identity card.';
+
+  @override
   String get fileOpen => 'Open full size';
 
   @override

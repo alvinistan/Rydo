@@ -12,9 +12,10 @@ import 'session.dart';
 final meProvider = FutureProvider.autoDispose<Me>((ref) => ref.watch(apiProvider).myAccount.getMe(), retry: (_, _) => null);
 
 class AccountScreen extends ConsumerWidget {
-  const AccountScreen({super.key, this.help});
+  const AccountScreen({super.key, this.help, this.identityNumber = false});
 
   final String? help;
+  final bool identityNumber;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,7 +28,7 @@ class AccountScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(texts.account)),
       body: SafeArea(
         child: switch (ref.watch(meProvider)) {
-          AsyncData(:final value) => _AccountForm(value, help),
+          AsyncData(:final value) => _AccountForm(value, help, identityNumber: identityNumber),
           AsyncError(:final error) => Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
@@ -49,9 +50,10 @@ class AccountScreen extends ConsumerWidget {
 }
 
 class _AccountForm extends ConsumerStatefulWidget {
-  const _AccountForm(this.me, this.help);
+  const _AccountForm(this.me, this.help, {required this.identityNumber});
 
   final String? help;
+  final bool identityNumber;
 
   final Me me;
 
@@ -121,6 +123,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
         ),
         const SizedBox(height: 24),
         FilledButton(onPressed: _busy ? null : _save, child: Text(texts.save)),
+        if (widget.identityNumber) _IdentityNumber(widget.me.nicEnding),
         const SizedBox(height: 12),
         if (widget.help case final help?) ...[
           OutlinedButton(onPressed: () => context.push(help), child: Text(texts.helpTitle)),
@@ -131,6 +134,82 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
           child: Text(texts.signOut),
         ),
       ],
+    );
+  }
+}
+
+/// Only the last characters ever come back from the server.
+class _IdentityNumber extends ConsumerStatefulWidget {
+  const _IdentityNumber(this.ending);
+
+  final String? ending;
+
+  @override
+  ConsumerState<_IdentityNumber> createState() => _IdentityNumberState();
+}
+
+class _IdentityNumberState extends ConsumerState<_IdentityNumber> {
+  late String? _ending = widget.ending;
+  final _number = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _number.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send(Future<Me> Function(MyAccountClient) change) async {
+    final texts = Texts.of(context);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final me = await change(ref.read(apiProvider).myAccount);
+      _ending = me.nicEnding;
+      _number.clear();
+    } catch (e) {
+      _error = errorText(texts, e);
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  void _save() {
+    final number = _number.text.trim();
+    if (number.isNotEmpty) _send((account) => account.saveMyNic(body: NicInput(nic: number)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    final ending = _ending;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          Text(texts.nicNumber, style: Theme.of(context).textTheme.titleMedium),
+          Text(texts.nicHelp),
+          if (ending != null) ...[
+            Semantics(liveRegion: true, child: Text(texts.nicSaved(ending), style: const TextStyle(fontWeight: FontWeight.w600))),
+            if (_error case final error?) Text(error),
+            OutlinedButton(onPressed: _busy ? null : () => _send((account) => account.removeMyNic()), child: Text(texts.nicRemove)),
+          ] else ...[
+            TextField(
+              controller: _number,
+              maxLength: 20,
+              autocorrect: false,
+              enableSuggestions: false,
+              textCapitalization: TextCapitalization.characters,
+              decoration: InputDecoration(labelText: texts.nicNumber, errorText: _error, errorMaxLines: 3),
+            ),
+            OutlinedButton(onPressed: _busy ? null : _save, child: Text(texts.nicSave)),
+          ],
+        ],
+      ),
     );
   }
 }
