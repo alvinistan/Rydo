@@ -1944,6 +1944,9 @@ class TextsEn extends Texts {
   String get refundComplaint => 'Decided after your complaint';
 
   @override
+  String get refundTeam => 'We cancelled your booking';
+
+  @override
   String earnComplaints(String amount) {
     return '$amount went back after a complaint';
   }

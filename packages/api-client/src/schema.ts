@@ -4959,7 +4959,7 @@ export interface components {
             paid: number;
             passenger: string;
             /** @enum {string} */
-            reason: "PASSENGER_CANCELLED" | "MOVE_REFUSED" | "TRIP_CANCELLED" | "PAID_TWICE" | "PAID_TOO_LATE" | "WRONG_AMOUNT" | "COMPLAINT";
+            reason: "PASSENGER_CANCELLED" | "MOVE_REFUSED" | "TRIP_CANCELLED" | "PAID_TWICE" | "PAID_TOO_LATE" | "WRONG_AMOUNT" | "COMPLAINT" | "TEAM_CANCELLED";
             /** Format: date-time */
             sentAt?: string;
             /** @enum {string} */
@@ -7603,7 +7603,7 @@ export interface components {
             id: string;
             paid: number;
             /** @enum {string} */
-            reason: "PASSENGER_CANCELLED" | "MOVE_REFUSED" | "TRIP_CANCELLED" | "PAID_TWICE" | "PAID_TOO_LATE" | "WRONG_AMOUNT" | "COMPLAINT";
+            reason: "PASSENGER_CANCELLED" | "MOVE_REFUSED" | "TRIP_CANCELLED" | "PAID_TWICE" | "PAID_TOO_LATE" | "WRONG_AMOUNT" | "COMPLAINT" | "TEAM_CANCELLED";
             /** Format: date-time */
             sentAt?: string;
             /** @enum {string} */

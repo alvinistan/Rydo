@@ -3546,6 +3546,12 @@ abstract class Texts {
   /// **'Decided after your complaint'**
   String get refundComplaint;
 
+  /// No description provided for @refundTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'We cancelled your booking'**
+  String get refundTeam;
+
   /// No description provided for @earnComplaints.
   ///
   /// In en, this message translates to:

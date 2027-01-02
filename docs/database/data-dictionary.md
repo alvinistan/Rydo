@@ -1288,7 +1288,7 @@ Full or partial refunds. Together they cannot exceed the payment.
 
 - Check: `CHECK (((status = 'SUCCEEDED'::text) = (finished_at IS NOT NULL)))`
 - Check: `CHECK ((amount > (0)::numeric))`
-- Check: `CHECK ((reason = ANY (ARRAY['PASSENGER_CANCELLED'::text, 'MOVE_REFUSED'::text, 'TRIP_CANCELLED'::text, 'PAID_TWICE'::text, 'PAID_TOO_LATE'::text, 'WRONG_AMOUNT'::text, 'COMPLAINT'::text])))`
+- Check: `CHECK ((reason = ANY (ARRAY['PASSENGER_CANCELLED'::text, 'MOVE_REFUSED'::text, 'TRIP_CANCELLED'::text, 'PAID_TWICE'::text, 'PAID_TOO_LATE'::text, 'WRONG_AMOUNT'::text, 'COMPLAINT'::text, 'TEAM_CANCELLED'::text])))`
 - Check: `CHECK ((status = ANY (ARRAY['REQUESTED'::text, 'APPROVED'::text, 'SENT'::text, 'SUCCEEDED'::text, 'FAILED'::text, 'REJECTED'::text])))`
 
 ## commissions
