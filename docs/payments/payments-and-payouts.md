@@ -85,6 +85,8 @@ sequenceDiagram
 | P20 | A payment that is not in the bank after 7 days (`DEPOSIT_LATE_DAYS`) is shown to the admin as late. Comparing single payments with a statement of the payment company comes with the real gateway |
 | P21 | The money of a trip is shown together with the trips that its passengers were moved to or came from. What a passenger paid or got back counts at the company that sold the booking |
 | P22 | A company can take back a wrong cash record with a reason, until the cash is in a payout statement. The record stays readable, the passenger gets a message, and the right amount is recorded again |
+| P23 | A booking that takes the place of an earlier one is paid with the value of that one. Later refunds go back to the payments behind it, the newest first, and never add up to more than was paid |
+| P24 | Nobody earns anything from a held ticket. When it is used, the commission and the earnings belong to the new booking. When an admin pays it out with less than its value, the kept part is divided like after a late cancellation |
 
 A Thursday trip that was paid for on Wednesday can miss the Friday payout, because its money may still be with the gateway. It is then paid the following Friday. The owner sees the expected date.
 

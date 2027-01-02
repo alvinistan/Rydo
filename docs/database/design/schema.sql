@@ -515,6 +515,13 @@ CREATE FUNCTION valid_extra_charges(value jsonb) RETURNS boolean LANGUAGE sql IM
 $$;
 COMMENT ON FUNCTION valid_extra_charges(jsonb) IS 'Which kinds of extra charge a company or driver may ask for, and the most for one charge. Kinds without a limit cannot be asked for.';
 
+CREATE FUNCTION valid_passenger_changes(value jsonb) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$
+  SELECT jsonb_typeof(value->'moveAllowed') = 'boolean' AND jsonb_typeof(value->'holdAllowed') = 'boolean'
+     AND (value->>'moveUntilHours')::int BETWEEN 0 AND 168 AND (value->>'holdUntilHours')::int BETWEEN 0 AND 168
+     AND (value->>'tokenMonths')::int BETWEEN 1 AND 36
+$$;
+COMMENT ON FUNCTION valid_passenger_changes(jsonb) IS 'Whether passengers may move their seats or hold a ticket, until how many hours before the departure, and how many months a token is valid.';
+
 CREATE FUNCTION valid_refund_steps(value jsonb) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$
   SELECT CASE
     WHEN NOT value ? 'steps' THEN (value->>'freeUntilHours')::numeric >= 0 AND (value->>'lateRefundPercent')::numeric BETWEEN 0 AND 100
@@ -542,6 +549,7 @@ CREATE TABLE business_rules (
     WHEN 'COMMISSION' THEN (value->>'percent')::numeric BETWEEN 0 AND 100
     WHEN 'CANCELLATION' THEN valid_refund_steps(value)
     WHEN 'EXTRA_CHARGES' THEN valid_extra_charges(value)
+    WHEN 'PASSENGER_CHANGES' THEN valid_passenger_changes(value)
     WHEN 'PAYOUT' THEN (value->>'frequency' = 'DAILY'
                      OR (value->>'frequency' IN ('WEEKLY','FORTNIGHTLY') AND (value->>'weekday')::int BETWEEN 1 AND 7)
                      OR (value->>'frequency' = 'MONTHLY' AND (value->>'dayOfMonth')::int BETWEEN 1 AND 28))
@@ -577,7 +585,8 @@ INSERT INTO business_rules (rule_key, value, effective, reason) VALUES
   ('TRANSFER_DEADLINE', '{"hoursBeforeDeparture": 6}', tstzrange(now(), NULL), 'Default'),
   ('TRANSFER_DIFFERENCE', '{"method": "SHARE", "platformPercent": 100, "firstCompanyPercent": 0}', tstzrange(now(), NULL), 'Default: the platform receives the difference'),
   ('TRANSFER_REFUSAL', '{"allowed": true, "refundPercent": 100, "offerOtherTrip": true, "answerUntilHours": 3, "withoutAnswer": "ACCEPT"}', tstzrange(now(), NULL), 'Default'),
-  ('EXTRA_CHARGES', '{"enabled": false, "limits": {"WAITING": 1500, "EXTRA_STOP": 1500, "TOLL": 2000, "PARKING": 2000}}', tstzrange(now(), NULL), 'Default: off until an admin switches it on');
+  ('EXTRA_CHARGES', '{"enabled": false, "limits": {"WAITING": 1500, "EXTRA_STOP": 1500, "TOLL": 2000, "PARKING": 2000}}', tstzrange(now(), NULL), 'Default: off until an admin switches it on'),
+  ('PASSENGER_CHANGES', '{"moveAllowed": true, "moveUntilHours": 3, "holdAllowed": true, "holdUntilHours": 3, "tokenMonths": 6}', tstzrange(now(), NULL), 'Default');
 
 CREATE FUNCTION business_rule(wanted_key text, for_owner uuid, for_product text, moment timestamptz) RETURNS business_rules
 LANGUAGE sql STABLE AS $$
@@ -833,6 +842,7 @@ CREATE TABLE bookings (
   fare_breakdown jsonb NOT NULL,
   commission_rule_id uuid NOT NULL REFERENCES business_rules,
   cancellation_rule_id uuid NOT NULL REFERENCES business_rules,
+  refund_cap numeric(5,2) CHECK (refund_cap BETWEEN 0 AND 100),
   transfer_notice_version text,
   status text NOT NULL DEFAULT 'PENDING_PAYMENT'
     CHECK (status IN ('PENDING_PAYMENT','CONFIRMED','COMPLETED','CANCELLED','EXPIRED','NO_SHOW')),
@@ -855,6 +865,7 @@ COMMENT ON COLUMN bookings.trip_id IS 'The trip the customer will travel on. A t
 COMMENT ON COLUMN bookings.transfer_notice_version IS 'Which wording of "your booking may be transferred" the customer accepted, before paying. A seat cannot be confirmed without it.';
 COMMENT ON COLUMN bookings.passenger_count IS 'How many travel in a van that is booked as a whole. Its seats have no names.';
 COMMENT ON COLUMN bookings.women_count IS 'Only for a van that is booked as a whole. What is missing to passenger_count was not stated.';
+COMMENT ON COLUMN bookings.refund_cap IS 'Most percent that comes back after cancelling. Set for a booking that replaces an earlier one, so that moving never raises the refund.';
 COMMENT ON COLUMN bookings.original_trip_id IS 'The trip that was booked. Never changes.';
 COMMENT ON COLUMN bookings.commission_rule_id IS 'The rule in force when the booking was made. Later rule changes do not affect the booking.';
 
@@ -1072,6 +1083,58 @@ COMMENT ON TABLE transfer_responses IS 'The customer answer to a transfer: agree
 COMMENT ON COLUMN transfer_responses.responded_by IS 'Null when the time ran out and the terms say that silence means a refund.';
 COMMENT ON COLUMN transfer_responses.replacement_id IS 'The move to the trip that the customer chose instead.';
 
+CREATE TABLE ticket_holds (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  booking_id uuid NOT NULL UNIQUE REFERENCES bookings,
+  passenger_id uuid NOT NULL REFERENCES users,
+  token text NOT NULL UNIQUE CHECK (token ~ '^RH-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$'),
+  value numeric(12,2) NOT NULL CHECK (value > 0),
+  refund_percent numeric(5,2) NOT NULL CHECK (refund_percent BETWEEN 0 AND 100),
+  rule_id uuid NOT NULL REFERENCES business_rules,
+  valid_until timestamptz NOT NULL,
+  status text NOT NULL DEFAULT 'HELD' CHECK (status IN ('HELD','USED','REFUNDED')),
+  created_by uuid NOT NULL REFERENCES users,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  ended_at timestamptz,
+  CHECK (valid_until > created_at),
+  CHECK ((status = 'HELD') = (ended_at IS NULL))
+);
+CREATE INDEX ticket_holds_passenger_idx ON ticket_holds (passenger_id, created_at DESC);
+COMMENT ON TABLE ticket_holds IS 'Tickets that wait for another date. The token works once, and only for the passenger who held the ticket.';
+COMMENT ON COLUMN ticket_holds.refund_percent IS 'What the passenger would have got back when the ticket was held. An admin who pays the token out follows it.';
+COMMENT ON COLUMN ticket_holds.status IS 'A token past valid_until stays HELD until an admin decides about its money.';
+
+CREATE TABLE booking_changes (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  kind text NOT NULL CHECK (kind IN ('MOVE','TOKEN')),
+  from_booking_id uuid NOT NULL REFERENCES bookings,
+  hold_id uuid REFERENCES ticket_holds,
+  to_booking_id uuid NOT NULL UNIQUE REFERENCES bookings,
+  credit numeric(12,2) NOT NULL CHECK (credit > 0),
+  price numeric(12,2) NOT NULL CHECK (price > 0),
+  status text NOT NULL DEFAULT 'WAITING' CHECK (status IN ('WAITING','DONE','ENDED')),
+  requested_by uuid NOT NULL REFERENCES users,
+  requested_as text NOT NULL CHECK (requested_as IN ('CUSTOMER','ADMIN')),
+  reason text CHECK (length(reason) <= 300),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  ended_at timestamptz,
+  CHECK (from_booking_id <> to_booking_id),
+  CHECK ((kind = 'TOKEN') = (hold_id IS NOT NULL)),
+  CHECK ((status = 'WAITING') = (ended_at IS NULL)),
+  CHECK (requested_as = 'CUSTOMER' OR reason IS NOT NULL)
+);
+CREATE UNIQUE INDEX booking_changes_one_idx ON booking_changes (from_booking_id) WHERE status = 'DONE';
+CREATE UNIQUE INDEX booking_changes_waiting_idx ON booking_changes (from_booking_id) WHERE status = 'WAITING';
+COMMENT ON TABLE booking_changes IS 'A new booking that takes the place of an earlier one. It waits while the passenger still has to pay the rest of a higher price.';
+COMMENT ON COLUMN booking_changes.credit IS 'What the earlier booking is worth. More is paid by the passenger, and what is left goes back.';
+
+CREATE FUNCTION booking_sources(of_booking uuid) RETURNS SETOF uuid LANGUAGE sql STABLE AS $$
+  WITH RECURSIVE source(id) AS (
+    SELECT of_booking UNION SELECT c.from_booking_id FROM booking_changes c JOIN source s ON c.to_booking_id = s.id WHERE c.status = 'DONE')
+  SELECT id FROM source
+$$;
+COMMENT ON FUNCTION booking_sources(uuid) IS 'A booking and those before it whose payments also pay for it.';
+
 CREATE TABLE additional_charges (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   booking_id uuid NOT NULL REFERENCES bookings,
@@ -1157,8 +1220,10 @@ COMMENT ON TABLE payment_events IS 'Append-only webhook log. The unique key make
 CREATE TABLE refunds (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   payment_id uuid NOT NULL REFERENCES payments,
+  booking_id uuid REFERENCES bookings,
   amount numeric(12,2) NOT NULL CHECK (amount > 0),
-  reason text NOT NULL CHECK (reason IN ('PASSENGER_CANCELLED','MOVE_REFUSED','TRIP_CANCELLED','PAID_TWICE','PAID_TOO_LATE','WRONG_AMOUNT','COMPLAINT')),
+  reason text NOT NULL CHECK (reason IN ('PASSENGER_CANCELLED','MOVE_REFUSED','TRIP_CANCELLED','PAID_TWICE','PAID_TOO_LATE','WRONG_AMOUNT','COMPLAINT',
+                                         'TEAM_CANCELLED','PRICE_DIFFERENCE','TOKEN_REFUNDED')),
   status text NOT NULL DEFAULT 'REQUESTED' CHECK (status IN ('REQUESTED','APPROVED','SENT','SUCCEEDED','FAILED','REJECTED')),
   provider_reference text,
   requested_by uuid REFERENCES users, approved_by uuid REFERENCES users,
@@ -1170,6 +1235,8 @@ CREATE TABLE refunds (
 CREATE INDEX refunds_payment_idx ON refunds (payment_id);
 CREATE INDEX refunds_open_idx ON refunds (created_at) WHERE status NOT IN ('SUCCEEDED','REJECTED');
 COMMENT ON TABLE refunds IS 'Full or partial refunds. Together they cannot exceed the payment.';
+CREATE INDEX refunds_booking_idx ON refunds (booking_id) WHERE booking_id IS NOT NULL;
+COMMENT ON COLUMN refunds.booking_id IS 'The booking that the money comes back from, when the payment was made for an earlier one that it replaced.';
 COMMENT ON COLUMN refunds.approved_by IS 'Null when the terms of the booking say what goes back. Then nobody has to approve it.';
 
 CREATE TABLE cash_dues (
@@ -2016,7 +2083,7 @@ BEGIN
   END IF;
   -- What went back after a complaint: exactly those refunds, paid by the company that made the trip or by the platform.
   IF (SELECT COALESCE(-sum(customer_amount), 0) FROM commissions WHERE booking_id = k.id AND entry = 'COMPLAINT')
-       <> (SELECT COALESCE(sum(r.amount), 0) FROM refunds r JOIN payments p ON p.id = r.payment_id WHERE p.booking_id = k.id AND r.reason = 'COMPLAINT')
+       <> (SELECT COALESCE(sum(r.amount), 0) FROM refunds r JOIN payments p ON p.id = r.payment_id WHERE COALESCE(r.booking_id, p.booking_id) = k.id AND r.reason = 'COMPLAINT')
      OR EXISTS (SELECT 1 FROM commissions WHERE booking_id = k.id AND entry = 'COMPLAINT' AND owner_id <> now_with) THEN
     RAISE EXCEPTION 'a complaint does not match its refund' USING ERRCODE = 'check_violation';
   END IF;
@@ -2105,13 +2172,14 @@ CREATE TRIGGER no_show_allowed BEFORE UPDATE ON bookings FOR EACH ROW
 
 CREATE FUNCTION earning_state(of_booking uuid, hours_after_trip numeric, moment timestamptz) RETURNS text LANGUAGE sql STABLE AS $$
   SELECT CASE
-    WHEN b.status NOT IN ('COMPLETED','NO_SHOW','CANCELLED') OR (b.status <> 'CANCELLED' AND (t.actual_completed_at IS NULL
+    WHEN EXISTS (SELECT 1 FROM ticket_holds h WHERE h.booking_id = b.id AND h.status = 'HELD')
+      OR b.status NOT IN ('COMPLETED','NO_SHOW','CANCELLED') OR (b.status <> 'CANCELLED' AND (t.actual_completed_at IS NULL
       OR t.actual_completed_at + make_interval(secs => hours_after_trip::float8 * 3600) > moment)) THEN 'TRIP_NOT_FINISHED'
     WHEN b.payment_method = 'CASH' AND b.status NOT IN ('CANCELLED','NO_SHOW')
       AND COALESCE((SELECT outstanding FROM cash_balances c WHERE c.booking_id = b.id), 1) > 0 THEN 'CASH_OPEN'
-    WHEN EXISTS (SELECT 1 FROM payments p WHERE p.booking_id = b.id AND p.gateway_deposit_id IS NULL
+    WHEN EXISTS (SELECT 1 FROM payments p WHERE p.booking_id IN (SELECT booking_sources(b.id)) AND p.gateway_deposit_id IS NULL
                  AND p.status IN ('SUCCESS','REFUND_PENDING','PARTIALLY_REFUNDED'))
-      OR (b.payment_method = 'ONLINE' AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.booking_id = b.id
+      OR (b.payment_method = 'ONLINE' AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.booking_id IN (SELECT booking_sources(b.id))
                  AND p.status IN ('SUCCESS','REFUND_PENDING','PARTIALLY_REFUNDED','REFUNDED'))) THEN 'MONEY_ON_THE_WAY'
     ELSE 'READY' END
   FROM bookings b JOIN trips t ON t.id = b.trip_id WHERE b.id = of_booking
@@ -2267,3 +2335,62 @@ BEGIN
   RETURN NEW;
 END $$;
 CREATE TRIGGER transfer_response_allowed BEFORE INSERT ON transfer_responses FOR EACH ROW EXECUTE FUNCTION check_transfer_response();
+
+CREATE TRIGGER refund_cap_fixed BEFORE UPDATE ON bookings FOR EACH ROW WHEN (NEW.refund_cap IS DISTINCT FROM OLD.refund_cap) EXECUTE FUNCTION forbid_change();
+
+CREATE FUNCTION protect_ticket_hold() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE b bookings;
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'held tickets are kept on record' USING ERRCODE = 'restrict_violation';
+  END IF;
+  IF TG_OP = 'INSERT' THEN
+    SELECT * INTO b FROM bookings WHERE id = NEW.booking_id FOR UPDATE;
+    IF b.status <> 'CONFIRMED' OR b.booking_type <> 'SEAT' OR b.payment_method <> 'ONLINE' OR b.passenger_id <> NEW.passenger_id
+       OR b.fare_amount <> NEW.value OR NEW.status <> 'HELD' OR (SELECT departs_at FROM trips WHERE id = b.trip_id) <= now() THEN
+      RAISE EXCEPTION 'only a paid seat booking can be held before its trip leaves' USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF OLD.status <> 'HELD' OR to_jsonb(NEW) - 'status' - 'ended_at' <> to_jsonb(OLD) - 'status' - 'ended_at' THEN
+    RAISE EXCEPTION 'a held ticket cannot be changed' USING ERRCODE = 'restrict_violation';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER ticket_hold_protected BEFORE INSERT OR UPDATE OR DELETE ON ticket_holds FOR EACH ROW EXECUTE FUNCTION protect_ticket_hold();
+
+CREATE FUNCTION protect_booking_change() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE b bookings; n bookings; h ticket_holds;
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'changes of bookings are kept on record' USING ERRCODE = 'restrict_violation';
+  END IF;
+  IF TG_OP = 'INSERT' THEN
+    SELECT * INTO b FROM bookings WHERE id = NEW.from_booking_id;
+    SELECT * INTO n FROM bookings WHERE id = NEW.to_booking_id;
+    SELECT * INTO h FROM ticket_holds WHERE id = NEW.hold_id;
+    IF NEW.status <> 'WAITING' OR b.passenger_id <> n.passenger_id OR b.booking_type <> 'SEAT' OR n.booking_type <> 'SEAT' OR b.payment_method <> 'ONLINE'
+       OR n.status <> 'PENDING_PAYMENT' OR b.trip_id = n.trip_id OR NEW.credit <> b.fare_amount OR NEW.price <> n.fare_amount OR n.refund_cap IS NULL
+       OR (NEW.kind = 'MOVE' AND b.status <> 'CONFIRMED') OR (NEW.kind = 'TOKEN' AND (h.booking_id <> b.id OR h.status <> 'HELD' OR h.valid_until <= now())) THEN
+      RAISE EXCEPTION 'this booking cannot take the place of the other' USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF OLD.status <> 'WAITING' OR to_jsonb(NEW) - 'status' - 'ended_at' <> to_jsonb(OLD) - 'status' - 'ended_at' THEN
+    RAISE EXCEPTION 'a change of a booking cannot be changed' USING ERRCODE = 'restrict_violation';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER booking_change_protected BEFORE INSERT OR UPDATE OR DELETE ON booking_changes FOR EACH ROW EXECUTE FUNCTION protect_booking_change();
+
+-- The value of a ticket is used once: either by the first booking, by its token or by the new booking.
+CREATE FUNCTION check_booking_change() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM bookings b JOIN bookings n ON n.id = NEW.to_booking_id WHERE b.id = NEW.from_booking_id AND b.status = 'CANCELLED' AND n.confirmed_at IS NOT NULL)
+     OR (NEW.hold_id IS NOT NULL AND (SELECT status FROM ticket_holds WHERE id = NEW.hold_id) <> 'USED') THEN
+    RAISE EXCEPTION 'the earlier booking must end when the new one starts' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NULL;
+END $$;
+CREATE CONSTRAINT TRIGGER booking_change_complete AFTER UPDATE ON booking_changes DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW WHEN (NEW.status = 'DONE') EXECUTE FUNCTION check_booking_change();

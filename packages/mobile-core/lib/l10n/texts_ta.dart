@@ -2231,7 +2231,7 @@ class TextsTa extends Texts {
 
   @override
   String changeVans(String count) {
-    return '$count காலி இருக்கைகள் உள்ள வேன்கள்';
+    return '$count பேருக்கு இடம் உள்ள வேன்கள்';
   }
 
   @override
@@ -2411,6 +2411,9 @@ class TextsTa extends Texts {
 
   @override
   String get errorTokenOver => 'இந்த டோக்கன் இனி செல்லாது.';
+
+  @override
+  String get mineMoved => 'மாற்றப்பட்டது';
 
   @override
   String get fileOpen => 'முழு அளவில் திற';

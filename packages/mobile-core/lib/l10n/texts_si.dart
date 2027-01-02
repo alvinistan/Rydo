@@ -2203,7 +2203,7 @@ class TextsSi extends Texts {
 
   @override
   String changeVans(String count) {
-    return 'හිස් ආසන $count ක් ඇති වෑන් රථ';
+    return '$count දෙනෙකුට ඉඩ ඇති වෑන් රථ';
   }
 
   @override
@@ -2381,6 +2381,9 @@ class TextsSi extends Texts {
 
   @override
   String get errorTokenOver => 'මෙම ටෝකනය තවදුරටත් වලංගු නැත.';
+
+  @override
+  String get mineMoved => 'මාරු කළා';
 
   @override
   String get fileOpen => 'සම්පූර්ණ ප්‍රමාණයෙන් විවෘත කරන්න';

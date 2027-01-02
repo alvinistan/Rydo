@@ -117,6 +117,22 @@ When the difference is given out, a second DIFFERENCE line takes it out of "held
 
 A company whose price after commission is higher than what is left earns less than with its own sale. It can close its trips to transfers.
 
+## Passengers move their seats or hold the ticket
+
+Decided on 2 January 2027. This is the passenger's own choice and has nothing to do with the moves above, which a company or an admin makes.
+
+| No. | Rule |
+|---|---|
+| G1 | A passenger can move the seats of a booking paid online to another trip on the same route, on any date, if that trip has enough free seats |
+| G2 | A passenger can hold the ticket instead. The seats go back on sale and the passenger gets a token. It is valid for 6 months, works once, and only with the same account |
+| G3 | Both are possible until 3 hours before departure. An admin can change the times and the months, or switch each of them off |
+| G4 | If the new trip costs more, the passenger pays the rest first. Until then the old seats stay. If it costs less, the rest goes back |
+| G5 | The new trip is a new booking with its own number, its own tickets and today's rules. The first company earns nothing from the old one, the new company earns as with any booking |
+| G6 | *Choice of the developer:* cancelling the new booking never gives back a higher percentage than cancelling the old one at the moment of the change. Otherwise everybody would move first and cancel then |
+| G7 | *Choice of the developer:* only seats paid online. Cash bookings and full vans can be cancelled and booked again |
+| G8 | An admin can do the same for a passenger, with a reason. If money is missing, the passenger has 3 hours to pay. An admin can also pay a token out |
+| G9 | *Open:* the money of a token that nobody used in time stays recorded until an admin decides about it. Who keeps it is not decided |
+
 ## 3. Business rules in the admin dashboard
 
 | Rule | Default | Key |
@@ -127,6 +143,7 @@ A company whose price after commission is higher than what is left earns less th
 | Transfer deadline | 6 hours before departure. Decided on 2 January 2027 | `TRANSFER_DEADLINE` |
 | Cash payment | Off | `CASH_PAYMENT` |
 | Extra charges of a hired van | Off. *Suggested limits:* waiting and extra stop LKR 1,500, toll and parking LKR 2,000. Only kinds with a limit can be asked for | `EXTRA_CHARGES` |
+| Moving own seats, holding a ticket | Both allowed until 3 hours before departure, a token is valid for 6 months. Decided on 2 January 2027 | `PASSENGER_CHANGES` |
 | Difference after a move | The platform receives it | `TRANSFER_DIFFERENCE` |
 | Refusing a transfer | Allowed. Answer until 3 hours before departure, silence means travelling in the new van (decided on 2 January 2027). *Suggested:* 100% back, another trip is offered | `TRANSFER_REFUSAL` |
 
@@ -258,6 +275,7 @@ A van with another number of seats gets the same pattern: rows of three, and the
 | Question | Until answered |
 |---|---|
 | Are the suggested values for refusing a transfer right? | The suggested values apply. An admin can change them at any time |
+| Who keeps the money of a token that was not used within 6 months? | It stays recorded, and an admin can pay it out |
 
 ## 6. Assumptions
 

@@ -228,6 +228,8 @@ class MyTripsScreen extends ConsumerWidget {
       BookingStatus.pendingPayment || BookingStatus.expired => (texts.mineExpired, AppColors.muted),
       BookingStatus.confirmed => (texts.mineConfirmed, AppColors.greenText),
       BookingStatus.completed => (texts.mineCompleted, AppColors.muted),
+      BookingStatus.cancelled when booking.replacedBy != null => (texts.mineMoved, AppColors.muted),
+      BookingStatus.cancelled when booking.ticketHold != null => (texts.holdHeld, AppColors.orangeText),
       BookingStatus.cancelled => (texts.mineCancelled, AppColors.muted),
       _ => (texts.mineMissed, AppColors.muted),
     };

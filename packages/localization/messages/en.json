@@ -651,7 +651,7 @@
   "changeOff": "Not possible at the moment",
   "changeDate": "New date",
   "changeAnyDate": "Show all dates",
-  "changeVans": "Vans with {count} free seats",
+  "changeVans": "Vans with space for {count}",
   "changeNone": "There is no van with enough free seats. Try another date.",
   "changeNewPrice": "Seats on the new van: {count}",
   "changeTokenValue": "Value of your token",
@@ -704,5 +704,6 @@
   "errorChangePrice": "The price has changed. Look at it again.",
   "errorToken": "We do not find this token in your account.",
   "errorTokenUsed": "This token was used already.",
-  "errorTokenOver": "This token is no longer valid."
+  "errorTokenOver": "This token is no longer valid.",
+  "mineMoved": "Moved"
 }

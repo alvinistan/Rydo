@@ -1261,7 +1261,7 @@
   "changeOff": "Not possible at the moment",
   "changeDate": "New date",
   "changeAnyDate": "Show all dates",
-  "changeVans": "Vans with {count} free seats",
+  "changeVans": "Vans with space for {count}",
   "@changeVans": {
     "placeholders": {
       "count": {
@@ -1364,6 +1364,7 @@
   "errorToken": "We do not find this token in your account.",
   "errorTokenUsed": "This token was used already.",
   "errorTokenOver": "This token is no longer valid.",
+  "mineMoved": "Moved",
   "fileOpen": "Open full size",
   "fileFailed": "The file cannot be shown.",
   "ownDashboard": "Dashboard",

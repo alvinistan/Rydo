@@ -783,7 +783,7 @@ void main() {
     await tap(tester, find.text('Move, hold or cancel'));
     expect(find.text('You get 70% back now'), findsOneWidget);
     await tap(tester, find.text('Move my seats'));
-    expect(find.text('Vans with 2 free seats'), findsOneWidget);
+    expect(find.text('Vans with space for 2'), findsOneWidget);
     expect(find.text('LKR 1,600'), findsOneWidget);
     await tap(tester, find.text('New date'));
     await tap(tester, find.text('OK'));

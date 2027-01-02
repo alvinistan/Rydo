@@ -2209,7 +2209,7 @@ class TextsEn extends Texts {
 
   @override
   String changeVans(String count) {
-    return 'Vans with $count free seats';
+    return 'Vans with space for $count';
   }
 
   @override
@@ -2386,6 +2386,9 @@ class TextsEn extends Texts {
 
   @override
   String get errorTokenOver => 'This token is no longer valid.';
+
+  @override
+  String get mineMoved => 'Moved';
 
   @override
   String get fileOpen => 'Open full size';

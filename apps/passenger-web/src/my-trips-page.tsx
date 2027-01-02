@@ -18,6 +18,12 @@ export const states = {
   NO_SHOW: ["mineMissed", "plain"],
 } as const satisfies Record<Booking["status"], [MessageKey, PillTone]>;
 
+function state(booking: Booking): [MessageKey, PillTone] {
+  if (booking.status === "CANCELLED" && booking.replacedBy) return ["mineMoved", "plain"];
+  if (booking.status === "CANCELLED" && booking.ticketHold) return ["holdHeld", "wait"];
+  return booking.status === "PENDING_PAYMENT" && !isPayable(booking) ? [...states.EXPIRED] : [...states[booking.status]];
+}
+
 export function MyTripsPage() {
   const { t } = useTranslation();
   const { data, error, isFetching, refetch } = useBookings();
@@ -59,7 +65,7 @@ function List({ title, bookings }: { title: string; bookings: Booking[] }) {
       <h2 className="text-xl font-bold">{title}</h2>
       <ul className="flex flex-col gap-3">
         {bookings.map((booking) => {
-          const [text, tone] = booking.status === "PENDING_PAYMENT" && !isPayable(booking) ? states.EXPIRED : states[booking.status];
+          const [text, tone] = state(booking);
           return (
             <li key={booking.id}>
               <Card className="flex flex-col items-start gap-3 p-5">

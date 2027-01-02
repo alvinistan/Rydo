@@ -4011,7 +4011,7 @@ abstract class Texts {
   /// No description provided for @changeVans.
   ///
   /// In en, this message translates to:
-  /// **'Vans with {count} free seats'**
+  /// **'Vans with space for {count}'**
   String changeVans(String count);
 
   /// No description provided for @changeNone.
@@ -4331,6 +4331,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'This token is no longer valid.'**
   String get errorTokenOver;
+
+  /// No description provided for @mineMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved'**
+  String get mineMoved;
 
   /// No description provided for @fileOpen.
   ///
