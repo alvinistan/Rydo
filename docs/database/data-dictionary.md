@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-110 tables, grouped by owning module. Only the owning module writes to a table.
+112 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -36,11 +36,16 @@ One account per person, whatever roles they hold.
 | locale | text | no | `'en'::text` |  |  |
 | status | text | no | `'ACTIVE'::text` |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
+| nic_sealed | text | yes |  |  | Number of the identity card, encrypted by the server. Optional. |
+| nic_fingerprint | text | yes |  |  | Finds the number without storing it in clear. The old and the new form of one number have the same fingerprint. Not unique, because a number can be mistyped. |
+| nic_ending | text | yes |  |  | The last four characters. Nothing more of the number is ever shown. |
 | updated_at | timestamp with time zone | no | `now()` |  |  |
 
 - Unique: `UNIQUE (phone)`
 - Check: `CHECK (((phone IS NOT NULL) OR (email IS NOT NULL)))`
+- Check: `CHECK ((length(nic_ending) = 4))`
 - Check: `CHECK ((locale = ANY (ARRAY['ta'::text, 'si'::text, 'en'::text])))`
+- Check: `CHECK ((num_nonnulls(nic_sealed, nic_fingerprint, nic_ending) = ANY (ARRAY[0, 3])))`
 - Check: `CHECK ((phone ~ '^\+[1-9][0-9]{7,14}$'::text))`
 - Check: `CHECK ((status = ANY (ARRAY['ACTIVE'::text, 'SUSPENDED'::text, 'CLOSED'::text])))`
 
@@ -541,6 +546,7 @@ CASE rule_key
     WHEN 'COMMISSION'::text THEN ((((value ->> 'percent'::text))::numeric >= (0)::numeric) AND (((value ->> 'percent'::text))::numeric <= (100)::numeric))
     WHEN 'CANCELLATION'::text THEN valid_refund_steps(value)
     WHEN 'EXTRA_CHARGES'::text THEN valid_extra_charges(value)
+    WHEN 'PASSENGER_CHANGES'::text THEN valid_passenger_changes(value)
     WHEN 'PAYOUT'::text THEN ((((value ->> 'frequency'::text) = 'DAILY'::text) OR (((value ->> 'frequency'::text) = ANY (ARRAY['WEEKLY'::text, 'FORTNIGHTLY'::text])) AND ((((value ->> 'weekday'::text))::integer >= 1) AND (((value ->> 'weekday'::text))::integer <= 7))) OR (((value ->> 'frequency'::text) = 'MONTHLY'::text) AND ((((value ->> 'dayOfMonth'::text))::integer >= 1) AND (((value ->> 'dayOfMonth'::text))::integer <= 28)))) AND (((value ->> 'minimumAmount'::text))::numeric >= (0)::numeric) AND (((value ->> 'hoursAfterTrip'::text))::numeric >= (0)::numeric) AND (jsonb_typeof((value -> 'automatic'::text)) = 'boolean'::text))
     WHEN 'CASH_PAYMENT'::text THEN (jsonb_typeof((value -> 'enabled'::text)) = 'boolean'::text)
     WHEN 'TRANSFER_DEADLINE'::text THEN (((value ->> 'hoursBeforeDeparture'::text))::numeric >= (0)::numeric)
@@ -927,6 +933,7 @@ Seat and whole-vehicle bookings. Fare is calculated by the server and frozen whe
 | fare_breakdown | jsonb | no |  |  |  |
 | commission_rule_id | uuid | no |  | FK business_rules | The rule in force when the booking was made. Later rule changes do not affect the booking. |
 | cancellation_rule_id | uuid | no |  | FK business_rules |  |
+| refund_cap | numeric(5,2) | yes |  |  | Most percent that comes back after cancelling. Set for a booking that replaces an earlier one, so that moving never raises the refund. |
 | transfer_notice_version | text | yes |  |  | Which wording of "your booking may be transferred" the customer accepted, before paying. A seat cannot be confirmed without it. |
 | status | text | no | `'PENDING_PAYMENT'::text` |  |  |
 | confirmed_at | timestamp with time zone | yes |  |  |  |
@@ -940,6 +947,7 @@ Seat and whole-vehicle bookings. Fare is calculated by the server and frozen whe
 - Check: `CHECK (((COALESCE((women_count)::integer, 0) + COALESCE((men_count)::integer, 0)) <= COALESCE((passenger_count)::integer, 0)))`
 - Check: `CHECK (((booking_type <> 'SEAT'::text) OR (status = ANY (ARRAY['PENDING_PAYMENT'::text, 'CANCELLED'::text, 'EXPIRED'::text])) OR (transfer_notice_version IS NOT NULL)))`
 - Check: `CHECK (((booking_type = 'SEAT'::text) OR (passenger_count IS NOT NULL)))`
+- Check: `CHECK (((refund_cap >= (0)::numeric) AND (refund_cap <= (100)::numeric)))`
 - Check: `CHECK ((booking_type = ANY (ARRAY['SEAT'::text, 'WHOLE_VEHICLE'::text])))`
 - Check: `CHECK ((fare_amount > (0)::numeric))`
 - Check: `CHECK ((men_count >= 0))`
@@ -1043,6 +1051,66 @@ The customer answer to a transfer: agree, travel on another trip, or refuse and 
 - Check: `CHECK (((response = 'REFUSED'::text) = (refund_amount IS NOT NULL)))`
 - Check: `CHECK ((refund_amount >= (0)::numeric))`
 - Check: `CHECK ((response = ANY (ARRAY['ACCEPTED'::text, 'OTHER_TRIP'::text, 'REFUSED'::text])))`
+
+### ticket_holds
+
+Tickets that wait for another date. The token works once, and only for the passenger who held the ticket.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| booking_id | uuid | no |  | FK bookings |  |
+| passenger_id | uuid | no |  | FK users |  |
+| token | text | no |  |  |  |
+| value | numeric(12,2) | no |  |  |  |
+| refund_percent | numeric(5,2) | no |  |  | What the passenger would have got back when the ticket was held. An admin who pays the token out follows it. |
+| rule_id | uuid | no |  | FK business_rules |  |
+| valid_until | timestamp with time zone | no |  |  |  |
+| status | text | no | `'HELD'::text` |  | A token past valid_until stays HELD until an admin decides about its money. |
+| created_by | uuid | no |  | FK users |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+| ended_at | timestamp with time zone | yes |  |  |  |
+
+- Unique: `UNIQUE (booking_id)`
+- Unique: `UNIQUE (token)`
+- Check: `CHECK (((refund_percent >= (0)::numeric) AND (refund_percent <= (100)::numeric)))`
+- Check: `CHECK (((status = 'HELD'::text) = (ended_at IS NULL)))`
+- Check: `CHECK ((status = ANY (ARRAY['HELD'::text, 'USED'::text, 'REFUNDED'::text])))`
+- Check: `CHECK ((token ~ '^RH-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$'::text))`
+- Check: `CHECK ((valid_until > created_at))`
+- Check: `CHECK ((value > (0)::numeric))`
+
+### booking_changes
+
+A new booking that takes the place of an earlier one. It waits while the passenger still has to pay the rest of a higher price.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| kind | text | no |  |  |  |
+| from_booking_id | uuid | no |  | FK bookings |  |
+| hold_id | uuid | yes |  | FK ticket_holds |  |
+| to_booking_id | uuid | no |  | FK bookings |  |
+| credit | numeric(12,2) | no |  |  | What the earlier booking is worth. More is paid by the passenger, and what is left goes back. |
+| price | numeric(12,2) | no |  |  |  |
+| status | text | no | `'WAITING'::text` |  |  |
+| requested_by | uuid | no |  | FK users |  |
+| requested_as | text | no |  |  |  |
+| reason | text | yes |  |  |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+| ended_at | timestamp with time zone | yes |  |  |  |
+
+- Unique: `UNIQUE (to_booking_id)`
+- Check: `CHECK (((kind = 'TOKEN'::text) = (hold_id IS NOT NULL)))`
+- Check: `CHECK (((requested_as = 'CUSTOMER'::text) OR (reason IS NOT NULL)))`
+- Check: `CHECK (((status = 'WAITING'::text) = (ended_at IS NULL)))`
+- Check: `CHECK ((credit > (0)::numeric))`
+- Check: `CHECK ((from_booking_id <> to_booking_id))`
+- Check: `CHECK ((kind = ANY (ARRAY['MOVE'::text, 'TOKEN'::text])))`
+- Check: `CHECK ((length(reason) <= 300))`
+- Check: `CHECK ((price > (0)::numeric))`
+- Check: `CHECK ((requested_as = ANY (ARRAY['CUSTOMER'::text, 'ADMIN'::text])))`
+- Check: `CHECK ((status = ANY (ARRAY['WAITING'::text, 'DONE'::text, 'ENDED'::text])))`
 
 ## privatehire
 
@@ -1275,6 +1343,7 @@ Full or partial refunds. Together they cannot exceed the payment.
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
 | payment_id | uuid | no |  | FK payments |  |
+| booking_id | uuid | yes |  | FK bookings | The booking that the money comes back from, when the payment was made for an earlier one that it replaced. |
 | amount | numeric(12,2) | no |  |  |  |
 | reason | text | no |  |  |  |
 | status | text | no | `'REQUESTED'::text` |  |  |
@@ -1288,7 +1357,7 @@ Full or partial refunds. Together they cannot exceed the payment.
 
 - Check: `CHECK (((status = 'SUCCEEDED'::text) = (finished_at IS NOT NULL)))`
 - Check: `CHECK ((amount > (0)::numeric))`
-- Check: `CHECK ((reason = ANY (ARRAY['PASSENGER_CANCELLED'::text, 'MOVE_REFUSED'::text, 'TRIP_CANCELLED'::text, 'PAID_TWICE'::text, 'PAID_TOO_LATE'::text, 'WRONG_AMOUNT'::text, 'COMPLAINT'::text, 'TEAM_CANCELLED'::text])))`
+- Check: `CHECK ((reason = ANY (ARRAY['PASSENGER_CANCELLED'::text, 'MOVE_REFUSED'::text, 'TRIP_CANCELLED'::text, 'PAID_TWICE'::text, 'PAID_TOO_LATE'::text, 'WRONG_AMOUNT'::text, 'COMPLAINT'::text, 'TEAM_CANCELLED'::text, 'PRICE_DIFFERENCE'::text, 'TOKEN_REFUNDED'::text])))`
 - Check: `CHECK ((status = ANY (ARRAY['REQUESTED'::text, 'APPROVED'::text, 'SENT'::text, 'SUCCEEDED'::text, 'FAILED'::text, 'REJECTED'::text])))`
 
 ## commissions

@@ -1939,7 +1939,7 @@ class TextsSi extends Texts {
   String get refundComplaint => 'ඔබේ පැමිණිල්ලෙන් පසු තීරණය කළා';
 
   @override
-  String get refundTeam => 'අපි ඔබේ වෙන්කිරීම අවලංගු කළා';
+  String get refundTeam => 'අපේ කණ්ඩායම වෙන්කිරීම අවලංගු කළා';
 
   @override
   String earnComplaints(String amount) {
@@ -2153,6 +2153,258 @@ class TextsSi extends Texts {
   String privFrom(String time) {
     return 'නම්, දුරකථන අංක සහ ස්ථාන $time සිට ඔබට පෙනේ.';
   }
+
+  @override
+  String get changeLink => 'මාරු කරන්න, රඳවන්න හෝ අවලංගු කරන්න';
+
+  @override
+  String get changeTitle => 'මෙම වෙන්කිරීම වෙනස් කරන්න';
+
+  @override
+  String get changeMove => 'මගේ ආසන මාරු කරන්න';
+
+  @override
+  String get changeMoveHelp => 'වෙනත් දිනයක් හෝ හිස් ආසන ඇති වෙනත් වෑන් රථයක්';
+
+  @override
+  String get changeHold => 'මගේ ටිකට් පත රඳවන්න';
+
+  @override
+  String get changeHoldHelp => 'දැන් ටෝකනයක් ගෙන නව දිනයක් පසුව තෝරන්න';
+
+  @override
+  String get changeCancel => 'අවලංගු කර මුදල් ආපසු ගන්න';
+
+  @override
+  String changeCancelHelp(String percent) {
+    return 'දැන් $percent% ආපසු ලැබේ';
+  }
+
+  @override
+  String changeMoveUntil(String time) {
+    return '$time දක්වා ආසන මාරු කළ හැක.';
+  }
+
+  @override
+  String changeHoldUntil(String time) {
+    return '$time දක්වා ටිකට් පත රඳවා තැබිය හැක.';
+  }
+
+  @override
+  String changeEnded(String time) {
+    return '$time ට අවසන් විය';
+  }
+
+  @override
+  String get changeOff => 'දැනට කළ නොහැක';
+
+  @override
+  String get changeDate => 'නව දිනය';
+
+  @override
+  String get changeAnyDate => 'සියලු දින පෙන්වන්න';
+
+  @override
+  String changeVans(String count) {
+    return '$count දෙනෙකුට ඉඩ ඇති වෑන් රථ';
+  }
+
+  @override
+  String get changeNone =>
+      'ප්‍රමාණවත් හිස් ආසන ඇති වෑන් රථයක් නැත. වෙනත් දිනයක් උත්සාහ කරන්න.';
+
+  @override
+  String changeNewPrice(String count) {
+    return 'නව වෑන් රථයේ ආසන: $count';
+  }
+
+  @override
+  String get changeTokenValue => 'ඔබේ ටෝකනයේ වටිනාකම';
+
+  @override
+  String get changeGone =>
+      'ඔබේ පැරණි ආසන නැවත විකිණීමට යන අතර පැරණි ටිකට් පත් වලංගු නොවේ.';
+
+  @override
+  String get changeSeats =>
+      'ඔබේ ආසන ඔබ වෙනුවෙන් තෝරනු ලැබේ. ඒවා නව ටිකට් පතේ පෙනේ.';
+
+  @override
+  String changeCap(String percent) {
+    return 'පසුව නව වෙන්කිරීම අවලංගු කළහොත් උපරිම $percent% ක් ආපසු ලැබේ.';
+  }
+
+  @override
+  String get changeDo => 'මගේ ආසන මාරු කරන්න';
+
+  @override
+  String changePay(String amount) {
+    return '$amount ගෙවා මාරු කරන්න';
+  }
+
+  @override
+  String get changeUse => 'මගේ ටෝකනයෙන් වෙන් කරන්න';
+
+  @override
+  String changeUsePay(String amount) {
+    return '$amount ගෙවා වෙන් කරන්න';
+  }
+
+  @override
+  String get changeDone => 'ඔබේ ආසන මාරු කළා';
+
+  @override
+  String changeNew(String reference) {
+    return 'ඔබේ ආසන $reference වෙන්කිරීමට මාරු කළා.';
+  }
+
+  @override
+  String get changeNewShow => 'නව වෙන්කිරීම පෙන්වන්න';
+
+  @override
+  String get changeCredit => 'දැනටමත් ගෙවා ඇත';
+
+  @override
+  String get changeKeepOld => 'ඔබ ගෙවන තුරු පැරණි ආසන ඔබේමයි.';
+
+  @override
+  String get holdWhat => 'සිදුවන දේ';
+
+  @override
+  String get holdStep1 => 'ඔබට ටෝකන අංකයක් ලැබේ';
+
+  @override
+  String get holdStep1Help => 'ඔබේ ආසන නැවත විකිණීමට යයි';
+
+  @override
+  String get holdStep2 => 'ඔබ පසුව නව දිනයක් තෝරයි';
+
+  @override
+  String get holdStep2Help => 'මෙම මාර්ගයේ හිස් ආසන ඇති ඕනෑම වෑන් රථයක්';
+
+  @override
+  String get holdStep3 => 'ඔබ ටෝකනය ඇතුළත් කරයි';
+
+  @override
+  String get holdStep3Help => 'එය ඔබේ ආසන සඳහා ගෙවයි';
+
+  @override
+  String holdTerms(String months) {
+    return 'ටෝකනය මාස $months ක් වලංගුයි. නව ගමන මිල වැඩි නම් ඉතිරිය ඔබ ගෙවයි. අඩු නම් ඉතිරිය අපි ආපසු එවමු.';
+  }
+
+  @override
+  String get holdNumber => 'ඔබේ ටෝකන අංකය';
+
+  @override
+  String get holdCopy => 'අංකය පිටපත් කරන්න';
+
+  @override
+  String get holdCopied => 'පිටපත් කළා';
+
+  @override
+  String get holdStatus => 'තත්ත්වය';
+
+  @override
+  String get holdHeld => 'රඳවා ඇත';
+
+  @override
+  String get holdUsed => 'භාවිත කළා';
+
+  @override
+  String get holdRefunded => 'මුදල් ආපසු දුන්නා';
+
+  @override
+  String get holdExpired => 'කාලය ඉකුත් විය';
+
+  @override
+  String get holdUntil => 'වලංගු දිනය';
+
+  @override
+  String get holdRoute => 'මාර්ගය';
+
+  @override
+  String get holdSeats => 'ආසන';
+
+  @override
+  String get holdValue => 'වටිනාකම';
+
+  @override
+  String get holdOnce =>
+      'අංකය SMS මගින් ද එවමු. එය ක්‍රියා කරන්නේ එක් වරක් සහ ඔබේ ගිණුමෙන් පමණි.';
+
+  @override
+  String get holdChoose => 'නව දිනයක් තෝරන්න';
+
+  @override
+  String get holdExpiredHelp => 'දැන් කළ හැකි දේ අපේ කණ්ඩායමෙන් අසන්න.';
+
+  @override
+  String get holdMine => 'රඳවා ඇති ටිකට් පත්';
+
+  @override
+  String get holdUseLink => 'ටිකට් ටෝකනයක් භාවිත කරන්න';
+
+  @override
+  String get holdUseTitle => 'මගේ ටෝකනය භාවිත කරන්න';
+
+  @override
+  String get holdEnter => 'ටෝකන අංකය';
+
+  @override
+  String get holdFind => 'වෑන් රථ සොයන්න';
+
+  @override
+  String get holdShow => 'ටෝකනය පෙන්වන්න';
+
+  @override
+  String get refundDifference => 'නව ගමනේ මිල අඩුයි';
+
+  @override
+  String get refundToken => 'රඳවා තැබූ ටිකට් පතේ මුදල් ගෙවා දැමුවා';
+
+  @override
+  String get errorChangeLate =>
+      'මෙම ටිකට් පත මාරු කිරීමට හෝ රඳවීමට ප්‍රමාද වැඩියි.';
+
+  @override
+  String get errorChangeOff => 'මෙය දැනට කළ නොහැක.';
+
+  @override
+  String get errorChangePrice => 'මිල වෙනස් වී ඇත. නැවත බලන්න.';
+
+  @override
+  String get errorToken => 'මෙම ටෝකනය ඔබේ ගිණුමේ නැත.';
+
+  @override
+  String get errorTokenUsed => 'මෙම ටෝකනය දැනටමත් භාවිත කර ඇත.';
+
+  @override
+  String get errorTokenOver => 'මෙම ටෝකනය තවදුරටත් වලංගු නැත.';
+
+  @override
+  String get mineMoved => 'මාරු කළා';
+
+  @override
+  String get nicNumber => 'ජාතික හැඳුනුම්පත් (NIC) අංකය';
+
+  @override
+  String get nicHelp =>
+      'මෙය හිස්ව තැබිය හැක. ඔබ වෙනත් දුරකථනයකින් ඇමතූ විට මෙම අංකයෙන් අපේ කණ්ඩායමට ඔබේ වෙන්කිරීම් සොයාගත හැක. අපි එය සංකේතනය කර ගබඩා කරන අතර අවසාන අකුරු පමණක් පෙන්වමු.';
+
+  @override
+  String nicSaved(String ending) {
+    return 'සුරකින ලදි, අවසානය $ending';
+  }
+
+  @override
+  String get nicSave => 'NIC අංකය සුරකින්න';
+
+  @override
+  String get nicRemove => 'NIC අංකය ඉවත් කරන්න';
+
+  @override
+  String get nicWrong => 'මෙය ශ්‍රී ලංකා හැඳුනුම්පත් අංකයක් නොවේ.';
 
   @override
   String get fileOpen => 'සම්පූර්ණ ප්‍රමාණයෙන් විවෘත කරන්න';

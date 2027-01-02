@@ -4,7 +4,7 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
-import '../bookings/models/booking.dart' as models show Booking;
+import '../booking_management_admin/models/booking.dart' as models show Booking;
 import 'models/move_input.dart' as models show MoveInput;
 import 'models/move_plan.dart' as models show MovePlan;
 import 'models/other_trip.dart' as models show OtherTrip;

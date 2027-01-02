@@ -38,12 +38,7 @@ public class PaidMoney {
     /** @param goingBack while a part of it is on its way back */
     public record Fare(UUID id, BigDecimal amount, boolean goingBack) {}
 
-    /** What was paid for the seats or the van, also when a part of it went back. A second payment by mistake does not count. */
-    public Optional<Fare> fareOf(UUID bookingId, boolean forChange) {
-        return fare("booking_id", bookingId, forChange);
-    }
-
-    /** The same for a shared car, with the service fee in it. */
+    /** What was paid for seats in a shared car with the service fee in it, also when a part of it went back. A second payment by mistake does not count. */
     public Optional<Fare> fareOfCar(UUID csBookingId, boolean forChange) {
         return fare("cs_booking_id", csBookingId, forChange);
     }

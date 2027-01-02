@@ -16,5 +16,6 @@ final app = MobileApp(
   home: const PassengerHome(),
   alerts: passengerAlerts,
   help: '/help',
+  identityNumber: true,
   routes: [...seatRoutes, ...hireRoutes, ...shareRoutes, ...rideRoutes, ...helpRoutes],
 );

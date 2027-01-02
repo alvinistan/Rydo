@@ -1,6 +1,7 @@
 import { type Alert, Private, type WebApp } from "@marketplace/web-core";
 import type { ReactElement } from "react";
 import { BookingPage } from "./booking-page";
+import { ChangePage, HoldPage, MoveSeatsPage, TokenPage, UseTokenPage } from "./change-pages";
 import { CheckoutPage } from "./checkout-page";
 import { AskHelpPage, HelpPage, HelpTicketPage } from "./help/pages";
 import { AskPage } from "./hire/ask-page";
@@ -101,6 +102,11 @@ export const passengerApp: WebApp = {
     { path: "/bookings/:id/move", element: own(<MovedPage />) },
     { path: "/bookings/:id/move/other", element: own(<OtherTripPage />) },
     { path: "/bookings/:id/move/refuse", element: own(<RefusePage />) },
+    { path: "/bookings/:id/change", element: own(<ChangePage />) },
+    { path: "/bookings/:id/change/trips", element: own(<MoveSeatsPage />) },
+    { path: "/bookings/:id/hold", element: own(<HoldPage />) },
+    { path: "/tokens/:token", element: own(<TokenPage />) },
+    { path: "/use-token", element: own(<UseTokenPage />) },
     { path: "/bookings/:id/cancel", element: own(<CancelPage />) },
     { path: "/bookings/:id/rate", element: own(<RateVanPage />) },
     { path: "/bookings/:id/track", element: own(<TrackPage />) },

@@ -59,6 +59,7 @@ export const ruleNames: Record<string, MessageKey> = {
   PAYOUT: "rulePayout",
   CASH_PAYMENT: "ruleCash",
   EXTRA_CHARGES: "extraMany",
+  PASSENGER_CHANGES: "manageRules",
   TRANSFER_DEADLINE: "ruleDeadline",
   TRANSFER_REFUSAL: "ruleRefusal",
   TRANSFER_DIFFERENCE: "ruleDifference",
@@ -79,7 +80,7 @@ export const frequencies = {
 export function allowed(key: string, scope: Scope) {
   if (key.startsWith("CS_")) return scope === "CAR_SHARING";
   if (key.startsWith("TRANSFER_")) return scope === "EVERYONE" || scope === "SEAT_RESERVATION";
-  if (key === "EXTRA_CHARGES") return scope === "EVERYONE";
+  if (key === "EXTRA_CHARGES" || key === "PASSENGER_CHANGES") return scope === "EVERYONE";
   if (key === "PAYOUT") return scope === "EVERYONE" || scope === "CAR_SHARING";
   return key !== "CASH_PAYMENT" || scope !== "CAR_SHARING";
 }
@@ -255,6 +256,12 @@ export function describe(key: string, value: Value, t: Translate, language: stri
       const limits = Object.entries(value.limits as Record<Charge["type"], number>).map(([kind, most]) => `${t(chargeKinds[kind as Charge["type"]])} ${most}`);
       return value.enabled ? [t("valueOn"), ...limits].join(", ") : t("valueOff");
     }
+    case "PASSENGER_CHANGES":
+      return [
+        `${t("changeMove")}: ${value.moveAllowed ? t("valueHoursBefore", { hours: v("moveUntilHours") }) : t("valueOff")}`,
+        `${t("changeHold")}: ${value.holdAllowed ? t("valueHoursBefore", { hours: v("holdUntilHours") }) : t("valueOff")}`,
+        t("valueMonths", { months: v("tokenMonths") }),
+      ].join(", ");
     case "CASH_PAYMENT":
       return t(value.enabled ? "valueOn" : "valueOff");
     case "TRANSFER_DEADLINE":

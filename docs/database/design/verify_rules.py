@@ -960,6 +960,24 @@ refused("   one open link for each booking", errors.UniqueViolation, SHARE)
 root.execute("UPDATE trip_assignments SET status='COMPLETED' WHERE id=%s", (a,)); root.commit()
 refused("15 no tracking after completion", errors.CheckViolation, POINT)
 
+# --- own changes of passengers ----------------------------------------------------
+print("Moving own seats and holding a ticket")
+HOLD = ("INSERT INTO ticket_holds(booking_id,passenger_id,token,value,refund_percent,rule_id,valid_until,created_by) "
+        "SELECT b.id,b.passenger_id,%s,b.fare_amount,100,(SELECT id FROM business_rules WHERE rule_key='PASSENGER_CHANGES'),now()+interval '6 months',b.passenger_id FROM bookings b WHERE b.id=%s")
+CHANGE = ("INSERT INTO booking_changes(kind,from_booking_id,hold_id,to_booking_id,credit,price,requested_by,requested_as) "
+          "SELECT %s,b.id,%s,n.id,b.fare_amount,n.fare_amount,b.passenger_id,'CUSTOMER' FROM bookings b, bookings n WHERE b.id=%s AND n.id=%s")
+check("G3 both end 3 hours before, a token lasts 6 months", one(root, "SELECT value FROM business_rules WHERE rule_key='PASSENGER_CHANGES'")
+      == {"moveAllowed": True, "moveUntilHours": 3, "holdAllowed": True, "holdUntilHours": 3, "tokenMonths": 6}); root.commit()
+here, _, _ = published(400, "SEAT_ONLY", 11, 4800); there, _, _ = published(450, "SEAT_ONLY", 11, 4800)
+old, _ = paid_booking(here, [1]); new, _ = paid_booking(there, [1])
+refused("G4 a booking that is paid already takes no other place", errors.CheckViolation, (CHANGE, "MOVE", None, old, new))
+root.execute(HOLD, ("RH-TEST-2345", old)); root.commit()
+refused("G2 a ticket is held once", errors.UniqueViolation, (HOLD, "RH-TEST-2346", old))
+refused("G2 a token does not change", errors.RestrictViolation, ("UPDATE ticket_holds SET value=1 WHERE booking_id=%s", old))
+refused("G2 a held ticket stays on record", errors.RestrictViolation, ("DELETE FROM ticket_holds WHERE booking_id=%s", old))
+check("P24 nobody earns from a held ticket", one(root, "SELECT earning_state(%s,0,now()+interval '9 years')", old) == "TRIP_NOT_FINISHED"); root.commit()
+refused("G6 the highest refund of a booking is fixed", errors.RestrictViolation, ("UPDATE bookings SET refund_cap=100 WHERE id=%s", new))
+
 # --- passenger details -----------------------------------------------------------
 print("Passenger details")
 RELEASED = "INSERT INTO passenger_releases(trip_id,method,released_by,scheduled_for) VALUES (%s,%s,%s,now() + %s * interval '1 hour')"

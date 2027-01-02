@@ -4,7 +4,7 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
-import '../car_sharing_for_the_team/models/place_name.dart'
+import '../booking_management_admin/models/place_name.dart'
     as models
     show PlaceName;
 import 'models/company_stop.dart' as models show CompanyStop;

@@ -1,6 +1,43 @@
 {
   "components" : {
     "schemas" : {
+      "AdminBookingChangeInput" : {
+        "properties" : {
+          "price" : {
+            "type" : "number"
+          },
+          "reason" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "tripId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "price", "reason", "tripId" ],
+        "type" : "object"
+      },
+      "AdminCancellationInput" : {
+        "properties" : {
+          "byPolicy" : {
+            "description" : "True: as the terms of the booking say. False: another amount, decided by the admin",
+            "type" : "boolean"
+          },
+          "reason" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "refund" : {
+            "description" : "What goes back. With byPolicy: the amount that the admin was shown",
+            "type" : "number"
+          }
+        },
+        "required" : [ "byPolicy", "reason", "refund" ],
+        "type" : "object"
+      },
       "AdminCarBooking" : {
         "properties" : {
           "createdAt" : {
@@ -48,6 +85,25 @@
           }
         },
         "required" : [ "createdAt", "departsAt", "from", "id", "owner", "passenger", "reference", "seatPrice", "seats", "status", "to", "total" ],
+        "type" : "object"
+      },
+      "AdminCarCancellationInput" : {
+        "properties" : {
+          "percent" : {
+            "description" : "How much comes back. Missing: as the terms of the booking say",
+            "type" : "number"
+          },
+          "reason" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "refund" : {
+            "description" : "The refund that the admin was shown",
+            "type" : "number"
+          }
+        },
+        "required" : [ "reason", "refund" ],
         "type" : "object"
       },
       "AdminCarReview" : {
@@ -304,6 +360,17 @@
         "required" : [ "areas", "places" ],
         "type" : "object"
       },
+      "AdminReason" : {
+        "properties" : {
+          "reason" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ],
+        "type" : "object"
+      },
       "AdminRefund" : {
         "properties" : {
           "amount" : {
@@ -334,7 +401,7 @@
             "type" : "string"
           },
           "reason" : {
-            "enum" : [ "PASSENGER_CANCELLED", "MOVE_REFUSED", "TRIP_CANCELLED", "PAID_TWICE", "PAID_TOO_LATE", "WRONG_AMOUNT", "COMPLAINT", "TEAM_CANCELLED" ],
+            "enum" : [ "PASSENGER_CANCELLED", "MOVE_REFUSED", "TRIP_CANCELLED", "PAID_TWICE", "PAID_TOO_LATE", "WRONG_AMOUNT", "COMPLAINT", "TEAM_CANCELLED", "PRICE_DIFFERENCE", "TOKEN_REFUNDED" ],
             "type" : "string"
           },
           "sentAt" : {
@@ -878,6 +945,10 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "credit" : {
+            "description" : "What an earlier booking or a held ticket already paid of the price",
+            "type" : "number"
+          },
           "departsAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -888,6 +959,10 @@
           },
           "dropoff" : {
             "$ref" : "#/components/schemas/BookingStop"
+          },
+          "due" : {
+            "description" : "What is still to pay, as long as the seats are held for the payment",
+            "type" : "number"
           },
           "fare" : {
             "type" : "number"
@@ -907,6 +982,10 @@
           "move" : {
             "$ref" : "#/components/schemas/BookingMove",
             "description" : "Only when the company or an admin moved this booking to another trip"
+          },
+          "options" : {
+            "$ref" : "#/components/schemas/BookingOptions",
+            "description" : "Only for paid seats before the departure"
           },
           "passengerCount" : {
             "format" : "int32",
@@ -942,6 +1021,14 @@
             "description" : "Only for a confirmed booking",
             "type" : "string"
           },
+          "replacedBy" : {
+            "$ref" : "#/components/schemas/BookingLink",
+            "description" : "The booking that took the place of this one"
+          },
+          "replaces" : {
+            "$ref" : "#/components/schemas/BookingLink",
+            "description" : "The earlier booking that this one takes the place of"
+          },
           "seatPrice" : {
             "description" : "Empty for a whole van",
             "type" : "number"
@@ -949,6 +1036,10 @@
           "status" : {
             "enum" : [ "PENDING_PAYMENT", "CONFIRMED", "COMPLETED", "CANCELLED", "EXPIRED", "NO_SHOW" ],
             "type" : "string"
+          },
+          "ticketHold" : {
+            "$ref" : "#/components/schemas/TicketHold",
+            "description" : "Set when the passenger held this ticket for another date"
           },
           "to" : {
             "$ref" : "#/components/schemas/PlaceName"
@@ -1019,6 +1110,33 @@
           }
         },
         "required" : [ "collected", "due", "outstanding", "receipts" ],
+        "type" : "object"
+      },
+      "BookingChangeInput" : {
+        "properties" : {
+          "price" : {
+            "description" : "The price of all seats on the new trip that the passenger was shown",
+            "type" : "number"
+          },
+          "tripId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "price", "tripId" ],
+        "type" : "object"
+      },
+      "BookingLink" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "reference" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "reference" ],
         "type" : "object"
       },
       "BookingMoney" : {
@@ -1104,6 +1222,34 @@
           }
         },
         "required" : [ "answer", "answerBy", "fromCompany", "fromDepartsAt", "fromSeats", "mayChooseOther", "mayRefuse", "movedAt", "refund", "withoutAnswer" ],
+        "type" : "object"
+      },
+      "BookingOptions" : {
+        "description" : "What the passenger can still do with a paid booking instead of cancelling it",
+        "properties" : {
+          "hold" : {
+            "type" : "boolean"
+          },
+          "holdUntil" : {
+            "description" : "Until when the ticket can be held",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "move" : {
+            "type" : "boolean"
+          },
+          "moveUntil" : {
+            "description" : "Until when the seats can be moved to another trip",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "tokenMonths" : {
+            "description" : "How many months the token of a held ticket is valid",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "hold", "holdUntil", "move", "moveUntil", "tokenMonths" ],
         "type" : "object"
       },
       "BookingPassenger" : {
@@ -1194,6 +1340,10 @@
         },
         "required" : [ "amount", "createdAt", "extraCharge", "id", "status", "test" ],
         "type" : "object"
+      },
+      "BookingService" : {
+        "enum" : [ "VAN", "CAR_SHARING" ],
+        "type" : "string"
       },
       "BookingStop" : {
         "properties" : {
@@ -1409,6 +1559,48 @@
           }
         },
         "required" : [ "arrivesAt", "car", "createdAt", "departsAt", "dropoff", "fare", "fee", "from", "id", "owner", "passengers", "pickup", "reference", "refundSteps", "seatPrice", "status", "to", "total", "tripId" ],
+        "type" : "object"
+      },
+      "CarBookingAccount" : {
+        "properties" : {
+          "fullName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nicEnding" : {
+            "description" : "The last characters of the identity card number",
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id" ],
+        "type" : "object"
+      },
+      "CarBookingBack" : {
+        "description" : "What comes back when an admin cancels the booking now",
+        "properties" : {
+          "paid" : {
+            "description" : "What the passenger paid",
+            "type" : "number"
+          },
+          "percent" : {
+            "description" : "Of what was paid",
+            "type" : "number"
+          },
+          "possible" : {
+            "description" : "False when the trip has left or the booking is over",
+            "type" : "boolean"
+          },
+          "refund" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "paid", "percent", "possible", "refund" ],
         "type" : "object"
       },
       "CarBookingCancellation" : {
@@ -3121,6 +3313,70 @@
         "required" : [ "amount", "at", "reference" ],
         "type" : "object"
       },
+      "ChangeTrip" : {
+        "description" : "A trip on the same route with enough free seats",
+        "properties" : {
+          "arrivesAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "back" : {
+            "description" : "What goes back to the passenger",
+            "type" : "number"
+          },
+          "company" : {
+            "type" : "string"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "freeSeats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "price" : {
+            "description" : "For all seats of the booking",
+            "type" : "number"
+          },
+          "seatPrice" : {
+            "type" : "number"
+          },
+          "toPay" : {
+            "description" : "What the passenger still has to pay",
+            "type" : "number"
+          },
+          "tripId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "vehicle" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "arrivesAt", "back", "company", "departsAt", "freeSeats", "price", "seatPrice", "toPay", "tripId", "vehicle" ],
+        "type" : "object"
+      },
+      "ChangeTrips" : {
+        "properties" : {
+          "seats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "trips" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ChangeTrip"
+            },
+            "type" : "array"
+          },
+          "value" : {
+            "description" : "What the seats were paid with",
+            "type" : "number"
+          }
+        },
+        "required" : [ "seats", "trips", "value" ],
+        "type" : "object"
+      },
       "Charge" : {
         "properties" : {
           "amount" : {
@@ -3863,6 +4119,55 @@
         "required" : [ "arrived", "fee", "paymentIds", "receivedOn", "reference", "refunds" ],
         "type" : "object"
       },
+      "DeskBooking" : {
+        "properties" : {
+          "booking" : {
+            "$ref" : "#/components/schemas/Booking"
+          },
+          "passenger" : {
+            "$ref" : "#/components/schemas/DeskPassenger"
+          }
+        },
+        "required" : [ "booking", "passenger" ],
+        "type" : "object"
+      },
+      "DeskPassenger" : {
+        "description" : "The account that made the booking",
+        "properties" : {
+          "fullName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nicEnding" : {
+            "description" : "The last characters of the identity card number. Missing when the passenger gave none",
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id" ],
+        "type" : "object"
+      },
+      "DeskTicketHold" : {
+        "properties" : {
+          "hold" : {
+            "$ref" : "#/components/schemas/TicketHold"
+          },
+          "passenger" : {
+            "$ref" : "#/components/schemas/DeskPassenger"
+          },
+          "refund" : {
+            "description" : "What goes back when the token is paid out by the refund policy",
+            "type" : "number"
+          }
+        },
+        "required" : [ "hold", "passenger", "refund" ],
+        "type" : "object"
+      },
       "Document" : {
         "properties" : {
           "contentType" : {
@@ -4381,6 +4686,30 @@
           }
         },
         "required" : [ "expectedOn", "trip" ],
+        "type" : "object"
+      },
+      "FoundPerson" : {
+        "properties" : {
+          "fullName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nicEnding" : {
+            "description" : "The last characters of the identity card number",
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "since" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "since" ],
         "type" : "object"
       },
       "HelpAbout" : {
@@ -5191,6 +5520,10 @@
           "locale" : {
             "type" : "string"
           },
+          "nicEnding" : {
+            "description" : "The last characters of the stored identity card number. Missing when there is none",
+            "type" : "string"
+          },
           "phone" : {
             "type" : "string"
           },
@@ -5630,6 +5963,18 @@
           }
         },
         "required" : [ "fromId", "plan", "toId" ],
+        "type" : "object"
+      },
+      "NicInput" : {
+        "properties" : {
+          "nic" : {
+            "description" : "The old form with nine digits and a letter, or the new one with twelve digits",
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "nic" ],
         "type" : "object"
       },
       "Notification" : {
@@ -6257,6 +6602,88 @@
         "required" : [ "reason" ],
         "type" : "object"
       },
+      "PersonBooking" : {
+        "properties" : {
+          "cash" : {
+            "description" : "The passenger pays the driver",
+            "type" : "boolean"
+          },
+          "current" : {
+            "description" : "Not over yet",
+            "type" : "boolean"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "fare" : {
+            "type" : "number"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "held" : {
+            "description" : "The ticket waits for another date",
+            "type" : "boolean"
+          },
+          "people" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "replacedBy" : {
+            "description" : "The booking that took its place",
+            "type" : "string"
+          },
+          "service" : {
+            "$ref" : "#/components/schemas/BookingService"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "wholeVan" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "cash", "current", "departsAt", "fare", "from", "held", "people", "reference", "service", "status", "to", "wholeVan" ],
+        "type" : "object"
+      },
+      "PersonBookings" : {
+        "properties" : {
+          "bookings" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PersonBooking"
+            },
+            "type" : "array"
+          },
+          "person" : {
+            "$ref" : "#/components/schemas/FoundPerson"
+          }
+        },
+        "required" : [ "bookings", "person" ],
+        "type" : "object"
+      },
+      "PersonSearch" : {
+        "description" : "Sent in the body, so that the number is in no address and no log",
+        "properties" : {
+          "by" : {
+            "enum" : [ "PHONE", "NIC" ],
+            "type" : "string"
+          },
+          "number" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "by", "number" ],
+        "type" : "object"
+      },
       "Place" : {
         "properties" : {
           "areaEn" : {
@@ -6551,7 +6978,7 @@
             "type" : "number"
           },
           "reason" : {
-            "enum" : [ "PASSENGER_CANCELLED", "MOVE_REFUSED", "TRIP_CANCELLED", "PAID_TWICE", "PAID_TOO_LATE", "WRONG_AMOUNT", "COMPLAINT", "TEAM_CANCELLED" ],
+            "enum" : [ "PASSENGER_CANCELLED", "MOVE_REFUSED", "TRIP_CANCELLED", "PAID_TWICE", "PAID_TOO_LATE", "WRONG_AMOUNT", "COMPLAINT", "TEAM_CANCELLED", "PRICE_DIFFERENCE", "TOKEN_REFUNDED" ],
             "type" : "string"
           },
           "sentAt" : {
@@ -7308,6 +7735,53 @@
           }
         },
         "required" : [ "qr", "reference", "status" ],
+        "type" : "object"
+      },
+      "TicketHold" : {
+        "description" : "A paid ticket that waits for another date. The token works once, and only for this passenger",
+        "properties" : {
+          "booking" : {
+            "$ref" : "#/components/schemas/BookingLink"
+          },
+          "firstDeparture" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "heldAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "seats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "description" : "EXPIRED: nobody used it in time",
+            "enum" : [ "HELD", "USED", "REFUNDED", "EXPIRED" ],
+            "type" : "string"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "token" : {
+            "type" : "string"
+          },
+          "usedFor" : {
+            "$ref" : "#/components/schemas/BookingLink",
+            "description" : "The booking that it was used for"
+          },
+          "validUntil" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "booking", "firstDeparture", "from", "heldAt", "seats", "status", "to", "token", "validUntil", "value" ],
         "type" : "object"
       },
       "Tracking" : {
@@ -9546,6 +10020,172 @@
         "tags" : [ "Companies, admin" ]
       }
     },
+    "/api/v1/admin/bookings/{reference}" : {
+      "get" : {
+        "operationId" : "openBooking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reference",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DeskBooking"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One van booking with its passenger. Opening it is written to the audit log",
+        "tags" : [ "Booking management, admin" ]
+      }
+    },
+    "/api/v1/admin/bookings/{reference}/cancel" : {
+      "post" : {
+        "operationId" : "cancelBookingByTeam",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reference",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdminCancellationInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Cancel the booking of a passenger and send back what the refund policy says, or another amount",
+        "tags" : [ "Booking management, admin" ]
+      }
+    },
+    "/api/v1/admin/bookings/{reference}/change" : {
+      "post" : {
+        "operationId" : "moveBooking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reference",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdminBookingChangeInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Booking"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Move the seats of a passenger to another trip. If it costs more, they move when the passenger has paid the rest",
+        "tags" : [ "Booking management, admin" ]
+      }
+    },
+    "/api/v1/admin/bookings/{reference}/change/trips" : {
+      "get" : {
+        "operationId" : "listDeskTrips",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reference",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "date",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChangeTrips"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Trips that the seats of a booking can move to",
+        "tags" : [ "Booking management, admin" ]
+      }
+    },
+    "/api/v1/admin/bookings/{reference}/hold" : {
+      "post" : {
+        "operationId" : "holdBooking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reference",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdminReason"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TicketHold"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Hold the ticket of a passenger. The passenger gets the token",
+        "tags" : [ "Booking management, admin" ]
+      }
+    },
     "/api/v1/admin/bookings/{reference}/money" : {
       "get" : {
         "operationId" : "getBookingMoney",
@@ -9601,6 +10241,36 @@
         },
         "summary" : "Every online payment of one booking, the oldest first",
         "tags" : [ "Money, admin" ]
+      }
+    },
+    "/api/v1/admin/bookings/{reference}/refunds" : {
+      "get" : {
+        "operationId" : "listRefundsOfBooking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reference",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AdminRefund"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Every refund of a booking of a van or a shared car",
+        "tags" : [ "Refunds" ]
       }
     },
     "/api/v1/admin/business-rules" : {
@@ -9808,6 +10478,97 @@
         },
         "summary" : "Every step of a booking and its money, the oldest first",
         "tags" : [ "Car Sharing for the team" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/bookings/{reference}/cancel" : {
+      "post" : {
+        "operationId" : "cancelCarBookingByTeam",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reference",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdminCarCancellationInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Cancel the booking of a passenger and send back what the admin was shown",
+        "tags" : [ "Booking management, admin" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/bookings/{reference}/passenger" : {
+      "get" : {
+        "operationId" : "getPassengerOfCarBooking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reference",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarBookingAccount"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Who booked. Looking is written to the audit log",
+        "tags" : [ "Booking management, admin" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/bookings/{reference}/refund" : {
+      "get" : {
+        "operationId" : "getCarBookingBack",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reference",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "percent",
+          "required" : false,
+          "schema" : {
+            "type" : "number"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarBookingBack"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What comes back now, by the terms of the booking or with another percentage",
+        "tags" : [ "Booking management, admin" ]
       }
     },
     "/api/v1/admin/car-sharing/cars" : {
@@ -11524,6 +12285,66 @@
         "tags" : [ "Payouts" ]
       }
     },
+    "/api/v1/admin/people/search" : {
+      "post" : {
+        "operationId" : "findPeople",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PersonSearch"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FoundPerson"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Find a passenger by the mobile or identity card number. Each search is written to the audit log",
+        "tags" : [ "Booking management, admin" ]
+      }
+    },
+    "/api/v1/admin/people/{id}/bookings" : {
+      "get" : {
+        "operationId" : "listBookingsOfPerson",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PersonBookings"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "All bookings of a passenger, the newest first. Looking is written to the audit log",
+        "tags" : [ "Booking management, admin" ]
+      }
+    },
     "/api/v1/admin/places" : {
       "get" : {
         "operationId" : "listAdminPlaces",
@@ -11872,6 +12693,137 @@
         },
         "summary" : "Set the real distance and travel time between two places",
         "tags" : [ "Routes" ]
+      }
+    },
+    "/api/v1/admin/ticket-holds" : {
+      "get" : {
+        "operationId" : "listAllTicketHolds",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/DeskTicketHold"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Held tickets of all passengers, those that wait first",
+        "tags" : [ "Booking management, admin" ]
+      }
+    },
+    "/api/v1/admin/ticket-holds/{token}/refund" : {
+      "post" : {
+        "operationId" : "refundTicketHold",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdminCancellationInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TicketHold"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Pay out a token that was not used, also after its time",
+        "tags" : [ "Booking management, admin" ]
+      }
+    },
+    "/api/v1/admin/ticket-holds/{token}/trips" : {
+      "get" : {
+        "operationId" : "listDeskTokenTrips",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "date",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChangeTrips"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Trips that a held ticket can be used for",
+        "tags" : [ "Booking management, admin" ]
+      }
+    },
+    "/api/v1/admin/ticket-holds/{token}/use" : {
+      "post" : {
+        "operationId" : "useTicketHoldByTeam",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdminBookingChangeInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Booking"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Book another trip for a passenger with the held ticket",
+        "tags" : [ "Booking management, admin" ]
       }
     },
     "/api/v1/admin/transfers" : {
@@ -13015,6 +13967,108 @@
         },
         "summary" : "Confirm an own booking that is paid to the driver, where an admin allows it",
         "tags" : [ "Cash" ]
+      }
+    },
+    "/api/v1/bookings/{id}/change" : {
+      "post" : {
+        "operationId" : "changeBooking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BookingChangeInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Booking"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Move the own seats to another trip. Gives the new booking, which waits for the payment when it costs more",
+        "tags" : [ "Moving and holding tickets" ]
+      }
+    },
+    "/api/v1/bookings/{id}/change/trips" : {
+      "get" : {
+        "operationId" : "listChangeTrips",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "date",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChangeTrips"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Trips on the same route with enough free seats, on one day or on the next dates",
+        "tags" : [ "Moving and holding tickets" ]
+      }
+    },
+    "/api/v1/bookings/{id}/hold" : {
+      "post" : {
+        "operationId" : "holdTicket",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TicketHold"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Give the seats back and get a token for another date",
+        "tags" : [ "Moving and holding tickets" ]
       }
     },
     "/api/v1/bookings/{id}/move/accept" : {
@@ -16449,6 +17503,52 @@
         "tags" : [ "My account" ]
       }
     },
+    "/api/v1/me/nic" : {
+      "delete" : {
+        "operationId" : "removeMyNic",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Me"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Delete the stored number of the own identity card",
+        "tags" : [ "My account" ]
+      },
+      "put" : {
+        "operationId" : "saveMyNic",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NicInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Me"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Store the number of the own identity card, so that the team finds the bookings by it",
+        "tags" : [ "My account" ]
+      }
+    },
     "/api/v1/notifications" : {
       "get" : {
         "operationId" : "listNotifications",
@@ -17726,6 +18826,100 @@
         },
         "summary" : "Put the days on sale again",
         "tags" : [ "Daily services" ]
+      }
+    },
+    "/api/v1/ticket-holds" : {
+      "get" : {
+        "operationId" : "listTicketHolds",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TicketHold"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Own held tickets, the newest first",
+        "tags" : [ "Moving and holding tickets" ]
+      }
+    },
+    "/api/v1/ticket-holds/{token}/trips" : {
+      "get" : {
+        "operationId" : "listTokenTrips",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "date",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChangeTrips"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Trips that a held ticket can be used for",
+        "tags" : [ "Moving and holding tickets" ]
+      }
+    },
+    "/api/v1/ticket-holds/{token}/use" : {
+      "post" : {
+        "operationId" : "useTicketHold",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BookingChangeInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Booking"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Book another trip with a held ticket. The new booking waits for the payment when it costs more",
+        "tags" : [ "Moving and holding tickets" ]
       }
     },
     "/api/v1/tracking/shared" : {

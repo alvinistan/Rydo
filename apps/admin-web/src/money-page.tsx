@@ -93,7 +93,7 @@ export function MoneyPage() {
   );
 }
 
-const payments = {
+export const paymentStates = {
   INITIATED: ["paymentStarted", "plain"],
   PENDING: ["paymentStarted", "plain"],
   SUCCESS: ["paymentPaid", "good"],
@@ -124,7 +124,7 @@ function Payments({ reference }: { reference: string }) {
           <MoveTable
             head={["moneyWhen", "paymentsAmount", "refundsState", "paymentsNumber", "depositFeeShort", "paymentsBank"]}
             rows={data.map((payment) => {
-              const [label, tone] = payments[payment.status];
+              const [label, tone] = paymentStates[payment.status];
               return {
                 key: payment.id,
                 cells: [

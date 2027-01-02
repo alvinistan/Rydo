@@ -4,6 +4,7 @@ import { Waiting } from "@marketplace/web-core";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { type Booking, useBookings } from "./api";
+import { HeldTickets } from "./change-pages";
 import { HireRequests } from "./hire/hire-requests";
 import { useToRate } from "./ratings";
 import { RouteLine } from "./route-line";
@@ -16,6 +17,12 @@ export const states = {
   EXPIRED: ["mineExpired", "plain"],
   NO_SHOW: ["mineMissed", "plain"],
 } as const satisfies Record<Booking["status"], [MessageKey, PillTone]>;
+
+function state(booking: Booking): [MessageKey, PillTone] {
+  if (booking.status === "CANCELLED" && booking.replacedBy) return ["mineMoved", "plain"];
+  if (booking.status === "CANCELLED" && booking.ticketHold) return ["holdHeld", "wait"];
+  return booking.status === "PENDING_PAYMENT" && !isPayable(booking) ? [...states.EXPIRED] : [...states[booking.status]];
+}
 
 export function MyTripsPage() {
   const { t } = useTranslation();
@@ -38,6 +45,7 @@ export function MyTripsPage() {
       )}
       <HireRequests />
       <List title={t("mineComing")} bookings={coming} />
+      <HeldTickets />
       <List title={t("minePast")} bookings={past} />
       <Link to="/my-car-rides" className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
         {t("rideBooked")}
@@ -57,7 +65,7 @@ function List({ title, bookings }: { title: string; bookings: Booking[] }) {
       <h2 className="text-xl font-bold">{title}</h2>
       <ul className="flex flex-col gap-3">
         {bookings.map((booking) => {
-          const [text, tone] = booking.status === "PENDING_PAYMENT" && !isPayable(booking) ? states.EXPIRED : states[booking.status];
+          const [text, tone] = state(booking);
           return (
             <li key={booking.id}>
               <Card className="flex flex-col items-start gap-3 p-5">

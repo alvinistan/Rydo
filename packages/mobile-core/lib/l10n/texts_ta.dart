@@ -1964,7 +1964,7 @@ class TextsTa extends Texts {
       'உங்கள் முறைப்பாட்டின் பின் முடிவு செய்யப்பட்டது';
 
   @override
-  String get refundTeam => 'உங்கள் முன்பதிவை நாங்கள் ரத்து செய்தோம்';
+  String get refundTeam => 'எங்கள் குழு முன்பதிவை ரத்து செய்தது';
 
   @override
   String earnComplaints(String amount) {
@@ -2179,6 +2179,262 @@ class TextsTa extends Texts {
   String privFrom(String time) {
     return 'பெயர்கள், தொலைபேசி எண்கள், இடங்களை $time முதல் பார்க்கலாம்.';
   }
+
+  @override
+  String get changeLink => 'மாற்று, நிறுத்தி வை அல்லது ரத்து செய்';
+
+  @override
+  String get changeTitle => 'இந்த முன்பதிவை மாற்று';
+
+  @override
+  String get changeMove => 'என் இருக்கைகளை மாற்று';
+
+  @override
+  String get changeMoveHelp =>
+      'வேறு தேதி அல்லது காலி இருக்கைகள் உள்ள வேறு வேன்';
+
+  @override
+  String get changeHold => 'என் டிக்கெட்டை நிறுத்தி வை';
+
+  @override
+  String get changeHoldHelp =>
+      'இப்போது டோக்கன் பெற்று, புதிய தேதியைப் பிறகு தேர்ந்தெடுங்கள்';
+
+  @override
+  String get changeCancel => 'ரத்து செய்து பணத்தைத் திரும்பப் பெறு';
+
+  @override
+  String changeCancelHelp(String percent) {
+    return 'இப்போது $percent% திரும்பக் கிடைக்கும்';
+  }
+
+  @override
+  String changeMoveUntil(String time) {
+    return '$time வரை இருக்கைகளை மாற்றலாம்.';
+  }
+
+  @override
+  String changeHoldUntil(String time) {
+    return '$time வரை டிக்கெட்டை நிறுத்தி வைக்கலாம்.';
+  }
+
+  @override
+  String changeEnded(String time) {
+    return '$time மணிக்கு முடிந்தது';
+  }
+
+  @override
+  String get changeOff => 'தற்போது முடியாது';
+
+  @override
+  String get changeDate => 'புதிய தேதி';
+
+  @override
+  String get changeAnyDate => 'எல்லா தேதிகளையும் காட்டு';
+
+  @override
+  String changeVans(String count) {
+    return '$count பேருக்கு இடம் உள்ள வேன்கள்';
+  }
+
+  @override
+  String get changeNone =>
+      'போதிய காலி இருக்கைகள் உள்ள வேன் இல்லை. வேறு தேதியை முயற்சிக்கவும்.';
+
+  @override
+  String changeNewPrice(String count) {
+    return 'புதிய வேனில் இருக்கைகள்: $count';
+  }
+
+  @override
+  String get changeTokenValue => 'உங்கள் டோக்கனின் மதிப்பு';
+
+  @override
+  String get changeGone =>
+      'பழைய இருக்கைகள் மீண்டும் விற்பனைக்கு வரும், பழைய டிக்கெட்டுகள் செல்லாது.';
+
+  @override
+  String get changeSeats =>
+      'இருக்கைகள் உங்களுக்காகத் தேர்ந்தெடுக்கப்படும். புதிய டிக்கெட்டில் பார்க்கலாம்.';
+
+  @override
+  String changeCap(String percent) {
+    return 'புதிய முன்பதிவைப் பிறகு ரத்து செய்தால் அதிகபட்சம் $percent% திரும்பக் கிடைக்கும்.';
+  }
+
+  @override
+  String get changeDo => 'என் இருக்கைகளை மாற்று';
+
+  @override
+  String changePay(String amount) {
+    return '$amount செலுத்தி மாற்று';
+  }
+
+  @override
+  String get changeUse => 'என் டோக்கனில் முன்பதிவு செய்';
+
+  @override
+  String changeUsePay(String amount) {
+    return '$amount செலுத்தி முன்பதிவு செய்';
+  }
+
+  @override
+  String get changeDone => 'உங்கள் இருக்கைகள் மாற்றப்பட்டன';
+
+  @override
+  String changeNew(String reference) {
+    return 'உங்கள் இருக்கைகள் முன்பதிவு $reference க்கு மாறின.';
+  }
+
+  @override
+  String get changeNewShow => 'புதிய முன்பதிவைக் காட்டு';
+
+  @override
+  String get changeCredit => 'ஏற்கனவே செலுத்தியது';
+
+  @override
+  String get changeKeepOld =>
+      'நீங்கள் செலுத்தும் வரை பழைய இருக்கைகள் உங்களுடையவை.';
+
+  @override
+  String get holdWhat => 'என்ன நடக்கும்';
+
+  @override
+  String get holdStep1 => 'உங்களுக்கு டோக்கன் எண் கிடைக்கும்';
+
+  @override
+  String get holdStep1Help => 'உங்கள் இருக்கைகள் மீண்டும் விற்பனைக்கு வரும்';
+
+  @override
+  String get holdStep2 => 'புதிய தேதியைப் பிறகு தேர்ந்தெடுப்பீர்கள்';
+
+  @override
+  String get holdStep2Help => 'இந்த வழியில் காலி இருக்கைகள் உள்ள எந்த வேனும்';
+
+  @override
+  String get holdStep3 => 'டோக்கனை உள்ளிடுவீர்கள்';
+
+  @override
+  String get holdStep3Help => 'அது உங்கள் இருக்கைகளுக்குச் செலுத்தும்';
+
+  @override
+  String holdTerms(String months) {
+    return 'டோக்கன் $months மாதங்கள் செல்லும். புதிய பயணம் அதிகமாக இருந்தால் மீதியைச் செலுத்துவீர்கள். குறைவாக இருந்தால் மீதியைத் திருப்பி அனுப்புவோம்.';
+  }
+
+  @override
+  String get holdNumber => 'உங்கள் டோக்கன் எண்';
+
+  @override
+  String get holdCopy => 'எண்ணை நகலெடு';
+
+  @override
+  String get holdCopied => 'நகலெடுக்கப்பட்டது';
+
+  @override
+  String get holdStatus => 'நிலை';
+
+  @override
+  String get holdHeld => 'நிறுத்தி வைக்கப்பட்டுள்ளது';
+
+  @override
+  String get holdUsed => 'பயன்படுத்தப்பட்டது';
+
+  @override
+  String get holdRefunded => 'பணம் திரும்ப அளிக்கப்பட்டது';
+
+  @override
+  String get holdExpired => 'காலம் முடிந்தது';
+
+  @override
+  String get holdUntil => 'செல்லுபடியாகும் தேதி';
+
+  @override
+  String get holdRoute => 'வழி';
+
+  @override
+  String get holdSeats => 'இருக்கைகள்';
+
+  @override
+  String get holdValue => 'மதிப்பு';
+
+  @override
+  String get holdOnce =>
+      'எண்ணை SMS மூலமும் அனுப்புகிறோம். ஒரு முறை மட்டும், உங்கள் கணக்கில் மட்டுமே செல்லும்.';
+
+  @override
+  String get holdChoose => 'புதிய தேதியைத் தேர்ந்தெடு';
+
+  @override
+  String get holdExpiredHelp =>
+      'இப்போது என்ன செய்யலாம் என எங்கள் குழுவிடம் கேளுங்கள்.';
+
+  @override
+  String get holdMine => 'நிறுத்தி வைத்த டிக்கெட்டுகள்';
+
+  @override
+  String get holdUseLink => 'டிக்கெட் டோக்கனைப் பயன்படுத்து';
+
+  @override
+  String get holdUseTitle => 'என் டோக்கனைப் பயன்படுத்து';
+
+  @override
+  String get holdEnter => 'டோக்கன் எண்';
+
+  @override
+  String get holdFind => 'வேன்களைத் தேடு';
+
+  @override
+  String get holdShow => 'டோக்கனைக் காட்டு';
+
+  @override
+  String get refundDifference => 'புதிய பயணத்தின் விலை குறைவு';
+
+  @override
+  String get refundToken => 'நிறுத்தி வைத்த டிக்கெட்டின் பணம் அளிக்கப்பட்டது';
+
+  @override
+  String get errorChangeLate =>
+      'இந்த டிக்கெட்டை மாற்றவோ நிறுத்தி வைக்கவோ நேரம் கடந்துவிட்டது.';
+
+  @override
+  String get errorChangeOff => 'தற்போது இது முடியாது.';
+
+  @override
+  String get errorChangePrice => 'விலை மாறியுள்ளது. மீண்டும் பாருங்கள்.';
+
+  @override
+  String get errorToken => 'இந்த டோக்கன் உங்கள் கணக்கில் இல்லை.';
+
+  @override
+  String get errorTokenUsed => 'இந்த டோக்கன் ஏற்கனவே பயன்படுத்தப்பட்டது.';
+
+  @override
+  String get errorTokenOver => 'இந்த டோக்கன் இனி செல்லாது.';
+
+  @override
+  String get mineMoved => 'மாற்றப்பட்டது';
+
+  @override
+  String get nicNumber => 'தேசிய அடையாள அட்டை (NIC) எண்';
+
+  @override
+  String get nicHelp =>
+      'இதைத் தவிர்க்கலாம். வேறு தொலைபேசியிலிருந்து நீங்கள் அழைத்தால், இந்த எண்ணால் எங்கள் குழு உங்கள் முன்பதிவுகளைக் கண்டுபிடிக்கும். இதை மறையாக்கம் செய்து சேமிக்கிறோம், கடைசி எழுத்துகளை மட்டும் காட்டுகிறோம்.';
+
+  @override
+  String nicSaved(String ending) {
+    return 'சேமிக்கப்பட்டது, முடிவு $ending';
+  }
+
+  @override
+  String get nicSave => 'NIC எண்ணைச் சேமிக்க';
+
+  @override
+  String get nicRemove => 'NIC எண்ணை நீக்க';
+
+  @override
+  String get nicWrong => 'இது இலங்கை அடையாள அட்டை எண் அல்ல.';
 
   @override
   String get fileOpen => 'முழு அளவில் திற';

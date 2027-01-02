@@ -6,6 +6,7 @@ import 'exports.dart'
     as clients
     show
         AuditLogAdminClient,
+        BookingManagementAdminClient,
         BookingsClient,
         BookingsOfACompanyClient,
         BusinessRulesAdminClient,
@@ -32,6 +33,7 @@ import 'exports.dart'
         HelpClient,
         LoginClient,
         MoneyAdminClient,
+        MovingAndHoldingTicketsClient,
         MovingPassengersClient,
         MyAccountClient,
         MyCompanyClient,
@@ -71,6 +73,8 @@ final class MarketplaceApi {
 
   late final clients.AuditLogAdminClient auditLogAdmin =
       clients.AuditLogAdminClient(_client);
+  late final clients.BookingManagementAdminClient bookingManagementAdmin =
+      clients.BookingManagementAdminClient(_client);
   late final clients.BookingsClient bookings = clients.BookingsClient(_client);
   late final clients.BookingsOfACompanyClient bookingsOfACompany =
       clients.BookingsOfACompanyClient(_client);
@@ -121,6 +125,8 @@ final class MarketplaceApi {
   late final clients.MoneyAdminClient moneyAdmin = clients.MoneyAdminClient(
     _client,
   );
+  late final clients.MovingAndHoldingTicketsClient movingAndHoldingTickets =
+      clients.MovingAndHoldingTicketsClient(_client);
   late final clients.MovingPassengersClient movingPassengers =
       clients.MovingPassengersClient(_client);
   late final clients.MyAccountClient myAccount = clients.MyAccountClient(

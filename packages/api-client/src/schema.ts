@@ -174,6 +174,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/bookings/{reference}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One van booking with its passenger. Opening it is written to the audit log */
+        get: operations["openBooking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/bookings/{reference}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel the booking of a passenger and send back what the refund policy says, or another amount */
+        post: operations["cancelBookingByTeam"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/bookings/{reference}/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move the seats of a passenger to another trip. If it costs more, they move when the passenger has paid the rest */
+        post: operations["moveBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/bookings/{reference}/change/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trips that the seats of a booking can move to */
+        get: operations["listDeskTrips"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/bookings/{reference}/hold": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hold the ticket of a passenger. The passenger gets the token */
+        post: operations["holdBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/bookings/{reference}/money": {
         parameters: {
             query?: never;
@@ -200,6 +285,23 @@ export interface paths {
         };
         /** Every online payment of one booking, the oldest first */
         get: operations["listBookingPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/bookings/{reference}/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every refund of a booking of a van or a shared car */
+        get: operations["listRefundsOfBooking"];
         put?: never;
         post?: never;
         delete?: never;
@@ -303,6 +405,57 @@ export interface paths {
         };
         /** Every step of a booking and its money, the oldest first */
         get: operations["getCarBookingRecord"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/bookings/{reference}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel the booking of a passenger and send back what the admin was shown */
+        post: operations["cancelCarBookingByTeam"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/bookings/{reference}/passenger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who booked. Looking is written to the audit log */
+        get: operations["getPassengerOfCarBooking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/bookings/{reference}/refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What comes back now, by the terms of the booking or with another percentage */
+        get: operations["getCarBookingBack"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1199,6 +1352,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/people/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Find a passenger by the mobile or identity card number. Each search is written to the audit log */
+        post: operations["findPeople"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/people/{id}/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All bookings of a passenger, the newest first. Looking is written to the audit log */
+        get: operations["listBookingsOfPerson"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/places": {
         parameters: {
             query?: never;
@@ -1365,6 +1552,74 @@ export interface paths {
         /** Set the real distance and travel time between two places */
         put: operations["saveRoute"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ticket-holds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Held tickets of all passengers, those that wait first */
+        get: operations["listAllTicketHolds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ticket-holds/{token}/refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pay out a token that was not used, also after its time */
+        post: operations["refundTicketHold"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ticket-holds/{token}/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trips that a held ticket can be used for */
+        get: operations["listDeskTokenTrips"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ticket-holds/{token}/use": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Book another trip for a passenger with the held ticket */
+        post: operations["useTicketHoldByTeam"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1932,6 +2187,57 @@ export interface paths {
         put?: never;
         /** Confirm an own booking that is paid to the driver, where an admin allows it */
         post: operations["payDriver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move the own seats to another trip. Gives the new booking, which waits for the payment when it costs more */
+        post: operations["changeBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/change/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trips on the same route with enough free seats, on one day or on the next dates */
+        get: operations["listChangeTrips"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/hold": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give the seats back and get a token for another date */
+        post: operations["holdTicket"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3476,6 +3782,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/nic": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Store the number of the own identity card, so that the team finds the bookings by it */
+        put: operations["saveMyNic"];
+        post?: never;
+        /** Delete the stored number of the own identity card */
+        delete: operations["removeMyNic"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications": {
         parameters: {
             query?: never;
@@ -4122,6 +4446,57 @@ export interface paths {
         put?: never;
         /** Put the days on sale again */
         post: operations["resumeService"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ticket-holds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Own held tickets, the newest first */
+        get: operations["listTicketHolds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ticket-holds/{token}/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trips that a held ticket can be used for */
+        get: operations["listTokenTrips"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ticket-holds/{token}/use": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Book another trip with a held ticket. The new booking waits for the payment when it costs more */
+        post: operations["useTicketHold"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4821,6 +5196,19 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AdminBookingChangeInput: {
+            price: number;
+            reason: string;
+            /** Format: uuid */
+            tripId: string;
+        };
+        AdminCancellationInput: {
+            /** @description True: as the terms of the booking say. False: another amount, decided by the admin */
+            byPolicy: boolean;
+            reason: string;
+            /** @description What goes back. With byPolicy: the amount that the admin was shown */
+            refund: number;
+        };
         AdminCarBooking: {
             /** Format: date-time */
             createdAt: string;
@@ -4841,6 +5229,13 @@ export interface components {
             to: components["schemas"]["PlaceName"];
             /** @description With the service fee */
             total: number;
+        };
+        AdminCarCancellationInput: {
+            /** @description How much comes back. Missing: as the terms of the booking say */
+            percent?: number;
+            reason: string;
+            /** @description The refund that the admin was shown */
+            refund: number;
         };
         AdminCarReview: {
             about: components["schemas"]["CarReviewAbout"];
@@ -4946,6 +5341,9 @@ export interface components {
             areas: components["schemas"]["PlaceArea"][];
             places: components["schemas"]["AdminPlace"][];
         };
+        AdminReason: {
+            reason: string;
+        };
         AdminRefund: {
             amount: number;
             bankReference?: string;
@@ -4959,7 +5357,7 @@ export interface components {
             paid: number;
             passenger: string;
             /** @enum {string} */
-            reason: "PASSENGER_CANCELLED" | "MOVE_REFUSED" | "TRIP_CANCELLED" | "PAID_TWICE" | "PAID_TOO_LATE" | "WRONG_AMOUNT" | "COMPLAINT" | "TEAM_CANCELLED";
+            reason: "PASSENGER_CANCELLED" | "MOVE_REFUSED" | "TRIP_CANCELLED" | "PAID_TWICE" | "PAID_TOO_LATE" | "WRONG_AMOUNT" | "COMPLAINT" | "TEAM_CANCELLED" | "PRICE_DIFFERENCE" | "TOKEN_REFUNDED";
             /** Format: date-time */
             sentAt?: string;
             /** @enum {string} */
@@ -5177,11 +5575,15 @@ export interface components {
             company: string;
             /** Format: date-time */
             createdAt: string;
+            /** @description What an earlier booking or a held ticket already paid of the price */
+            credit?: number;
             /** Format: date-time */
             departsAt: string;
             /** @description Only for a confirmed booking */
             driver?: string;
             dropoff: components["schemas"]["BookingStop"];
+            /** @description What is still to pay, as long as the seats are held for the payment */
+            due?: number;
             fare: number;
             from: components["schemas"]["PlaceName"];
             /**
@@ -5193,6 +5595,8 @@ export interface components {
             id: string;
             /** @description Only when the company or an admin moved this booking to another trip */
             move?: components["schemas"]["BookingMove"];
+            /** @description Only for paid seats before the departure */
+            options?: components["schemas"]["BookingOptions"];
             /** Format: int32 */
             passengerCount: number;
             passengers: components["schemas"]["BookingPassenger"][];
@@ -5207,10 +5611,16 @@ export interface components {
             refundSteps: components["schemas"]["RefundStep"][];
             /** @description Only for a confirmed booking */
             registrationNumber?: string;
+            /** @description The booking that took the place of this one */
+            replacedBy?: components["schemas"]["BookingLink"];
+            /** @description The earlier booking that this one takes the place of */
+            replaces?: components["schemas"]["BookingLink"];
             /** @description Empty for a whole van */
             seatPrice?: number;
             /** @enum {string} */
             status: "PENDING_PAYMENT" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "EXPIRED" | "NO_SHOW";
+            /** @description Set when the passenger held this ticket for another date */
+            ticketHold?: components["schemas"]["TicketHold"];
             to: components["schemas"]["PlaceName"];
             /** Format: uuid */
             tripId: string;
@@ -5240,6 +5650,17 @@ export interface components {
             due: number;
             outstanding: number;
             receipts: components["schemas"]["CashReceipt"][];
+        };
+        BookingChangeInput: {
+            /** @description The price of all seats on the new trip that the passenger was shown */
+            price: number;
+            /** Format: uuid */
+            tripId: string;
+        };
+        BookingLink: {
+            /** Format: uuid */
+            id: string;
+            reference: string;
         };
         /** @description Where the money of a booking went. The parts always add up to what the passenger paid */
         BookingMoney: {
@@ -5276,6 +5697,26 @@ export interface components {
              * @enum {string}
              */
             withoutAnswer: "ACCEPT" | "REFUND";
+        };
+        /** @description What the passenger can still do with a paid booking instead of cancelling it */
+        BookingOptions: {
+            hold: boolean;
+            /**
+             * Format: date-time
+             * @description Until when the ticket can be held
+             */
+            holdUntil: string;
+            move: boolean;
+            /**
+             * Format: date-time
+             * @description Until when the seats can be moved to another trip
+             */
+            moveUntil: string;
+            /**
+             * Format: int32
+             * @description How many months the token of a held ticket is valid
+             */
+            tokenMonths: number;
         };
         BookingPassenger: {
             fullName: string;
@@ -5314,6 +5755,8 @@ export interface components {
             status: "INITIATED" | "PENDING" | "SUCCESS" | "FAILED" | "EXPIRED" | "REFUND_PENDING" | "PARTIALLY_REFUNDED" | "REFUNDED";
             test: boolean;
         };
+        /** @enum {string} */
+        BookingService: "VAN" | "CAR_SHARING";
         BookingStop: {
             /** Format: date-time */
             at: string;
@@ -5408,6 +5851,24 @@ export interface components {
             total: number;
             /** Format: uuid */
             tripId: string;
+        };
+        CarBookingAccount: {
+            fullName?: string;
+            /** Format: uuid */
+            id: string;
+            /** @description The last characters of the identity card number */
+            nicEnding?: string;
+            phone?: string;
+        };
+        /** @description What comes back when an admin cancels the booking now */
+        CarBookingBack: {
+            /** @description What the passenger paid */
+            paid: number;
+            /** @description Of what was paid */
+            percent: number;
+            /** @description False when the trip has left or the booking is over */
+            possible: boolean;
+            refund: number;
         };
         /** @description What a passenger who cancels now gets back */
         CarBookingCancellation: {
@@ -6152,6 +6613,33 @@ export interface components {
             mayCorrect?: boolean;
             reference: string;
         };
+        /** @description A trip on the same route with enough free seats */
+        ChangeTrip: {
+            /** Format: date-time */
+            arrivesAt: string;
+            /** @description What goes back to the passenger */
+            back: number;
+            company: string;
+            /** Format: date-time */
+            departsAt: string;
+            /** Format: int32 */
+            freeSeats: number;
+            /** @description For all seats of the booking */
+            price: number;
+            seatPrice: number;
+            /** @description What the passenger still has to pay */
+            toPay: number;
+            /** Format: uuid */
+            tripId: string;
+            vehicle: string;
+        };
+        ChangeTrips: {
+            /** Format: int32 */
+            seats: number;
+            trips: components["schemas"]["ChangeTrip"][];
+            /** @description What the seats were paid with */
+            value: number;
+        };
         Charge: {
             amount: number;
             /** Format: uuid */
@@ -6448,6 +6936,25 @@ export interface components {
             /** @description Refunds that the payment company took off */
             refunds: number;
         };
+        DeskBooking: {
+            booking: components["schemas"]["Booking"];
+            passenger: components["schemas"]["DeskPassenger"];
+        };
+        /** @description The account that made the booking */
+        DeskPassenger: {
+            fullName?: string;
+            /** Format: uuid */
+            id: string;
+            /** @description The last characters of the identity card number. Missing when the passenger gave none */
+            nicEnding?: string;
+            phone?: string;
+        };
+        DeskTicketHold: {
+            hold: components["schemas"]["TicketHold"];
+            passenger: components["schemas"]["DeskPassenger"];
+            /** @description What goes back when the token is paid out by the refund policy */
+            refund: number;
+        };
         Document: {
             contentType: string;
             /** Format: date */
@@ -6657,6 +7164,16 @@ export interface components {
              */
             expectedOn: string;
             trip: components["schemas"]["TripEarning"];
+        };
+        FoundPerson: {
+            fullName?: string;
+            /** Format: uuid */
+            id: string;
+            /** @description The last characters of the identity card number */
+            nicEnding?: string;
+            phone?: string;
+            /** Format: date-time */
+            since: string;
         };
         HelpAbout: {
             /**
@@ -6997,6 +7514,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             locale: string;
+            /** @description The last characters of the stored identity card number. Missing when there is none */
+            nicEnding?: string;
             phone?: string;
             roles: string[];
         };
@@ -7186,6 +7705,10 @@ export interface components {
             plan: components["schemas"]["ServicePlan"];
             /** Format: uuid */
             toId: string;
+        };
+        NicInput: {
+            /** @description The old form with nine digits and a letter, or the new one with twelve digits */
+            nic: string;
         };
         Notification: {
             audience: components["schemas"]["NotificationAudience"];
@@ -7484,6 +8007,37 @@ export interface components {
         PayoutReturn: {
             reason: string;
         };
+        PersonBooking: {
+            /** @description The passenger pays the driver */
+            cash: boolean;
+            /** @description Not over yet */
+            current: boolean;
+            /** Format: date-time */
+            departsAt: string;
+            fare: number;
+            from: components["schemas"]["PlaceName"];
+            /** @description The ticket waits for another date */
+            held: boolean;
+            /** Format: int32 */
+            people: number;
+            reference: string;
+            /** @description The booking that took its place */
+            replacedBy?: string;
+            service: components["schemas"]["BookingService"];
+            status: string;
+            to: components["schemas"]["PlaceName"];
+            wholeVan: boolean;
+        };
+        PersonBookings: {
+            bookings: components["schemas"]["PersonBooking"][];
+            person: components["schemas"]["FoundPerson"];
+        };
+        /** @description Sent in the body, so that the number is in no address and no log */
+        PersonSearch: {
+            /** @enum {string} */
+            by: "PHONE" | "NIC";
+            number: string;
+        };
         Place: {
             areaEn: string;
             areaSi?: string;
@@ -7603,7 +8157,7 @@ export interface components {
             id: string;
             paid: number;
             /** @enum {string} */
-            reason: "PASSENGER_CANCELLED" | "MOVE_REFUSED" | "TRIP_CANCELLED" | "PAID_TWICE" | "PAID_TOO_LATE" | "WRONG_AMOUNT" | "COMPLAINT" | "TEAM_CANCELLED";
+            reason: "PASSENGER_CANCELLED" | "MOVE_REFUSED" | "TRIP_CANCELLED" | "PAID_TWICE" | "PAID_TOO_LATE" | "WRONG_AMOUNT" | "COMPLAINT" | "TEAM_CANCELLED" | "PRICE_DIFFERENCE" | "TOKEN_REFUNDED";
             /** Format: date-time */
             sentAt?: string;
             /** @enum {string} */
@@ -7934,6 +8488,29 @@ export interface components {
             seatNo?: number;
             /** @enum {string} */
             status: "ISSUED" | "BOARDED" | "CANCELLED" | "EXPIRED";
+        };
+        /** @description A paid ticket that waits for another date. The token works once, and only for this passenger */
+        TicketHold: {
+            booking: components["schemas"]["BookingLink"];
+            /** Format: date-time */
+            firstDeparture: string;
+            from: components["schemas"]["PlaceName"];
+            /** Format: date-time */
+            heldAt: string;
+            /** Format: int32 */
+            seats: number;
+            /**
+             * @description EXPIRED: nobody used it in time
+             * @enum {string}
+             */
+            status: "HELD" | "USED" | "REFUNDED" | "EXPIRED";
+            to: components["schemas"]["PlaceName"];
+            token: string;
+            /** @description The booking that it was used for */
+            usedFor?: components["schemas"]["BookingLink"];
+            /** Format: date-time */
+            validUntil: string;
+            value: number;
         };
         Tracking: {
             company: string;
@@ -8940,6 +9517,128 @@ export interface operations {
             };
         };
     };
+    openBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeskBooking"];
+                };
+            };
+        };
+    };
+    cancelBookingByTeam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCancellationInput"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    moveBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminBookingChangeInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
+                };
+            };
+        };
+    };
+    listDeskTrips: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeTrips"];
+                };
+            };
+        };
+    };
+    holdBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminReason"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketHold"];
+                };
+            };
+        };
+    };
     getBookingMoney: {
         parameters: {
             query?: never;
@@ -8980,6 +9679,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BookingPayment"][];
+                };
+            };
+        };
+    };
+    listRefundsOfBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRefund"][];
                 };
             };
         };
@@ -9139,6 +9860,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CarBookingRecord"];
+                };
+            };
+        };
+    };
+    cancelCarBookingByTeam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCarCancellationInput"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getPassengerOfCarBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarBookingAccount"];
+                };
+            };
+        };
+    };
+    getCarBookingBack: {
+        parameters: {
+            query?: {
+                percent?: number;
+            };
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarBookingBack"];
                 };
             };
         };
@@ -10428,6 +11219,52 @@ export interface operations {
             };
         };
     };
+    findPeople: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonSearch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoundPerson"][];
+                };
+            };
+        };
+    };
+    listBookingsOfPerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonBookings"];
+                };
+            };
+        };
+    };
     listAdminPlaces: {
         parameters: {
             query?: never;
@@ -10700,6 +11537,102 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminRoute"];
+                };
+            };
+        };
+    };
+    listAllTicketHolds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeskTicketHold"][];
+                };
+            };
+        };
+    };
+    refundTicketHold: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCancellationInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketHold"];
+                };
+            };
+        };
+    };
+    listDeskTokenTrips: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeTrips"];
+                };
+            };
+        };
+    };
+    useTicketHoldByTeam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminBookingChangeInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
                 };
             };
         };
@@ -11554,6 +12487,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BookingCash"];
+                };
+            };
+        };
+    };
+    changeBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingChangeInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
+                };
+            };
+        };
+    };
+    listChangeTrips: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeTrips"];
+                };
+            };
+        };
+    };
+    holdTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketHold"];
                 };
             };
         };
@@ -14155,6 +15160,50 @@ export interface operations {
             };
         };
     };
+    saveMyNic: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NicInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+        };
+    };
+    removeMyNic: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+        };
+    };
     listNotifications: {
         parameters: {
             query: {
@@ -15151,6 +16200,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Service"];
+                };
+            };
+        };
+    };
+    listTicketHolds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketHold"][];
+                };
+            };
+        };
+    };
+    listTokenTrips: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeTrips"];
+                };
+            };
+        };
+    };
+    useTicketHold: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingChangeInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
                 };
             };
         };

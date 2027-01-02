@@ -181,6 +181,10 @@ class CarDesk {
         return deskRows(jdbc.sql(BOOKINGS + "WHERE b.id = ?").param(id).query(Booked.class).list()).stream().findFirst();
     }
 
+    Optional<CarBookingDesk.Booking> booking(String reference) {
+        return deskRows(jdbc.sql(BOOKINGS + "WHERE b.reference = upper(?)").param(reference.strip()).query(Booked.class).list()).stream().findFirst();
+    }
+
     private List<CarBookingDesk.Booking> deskRows(List<Booked> list) {
         if (list.isEmpty()) {
             return List.of();

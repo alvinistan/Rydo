@@ -2,6 +2,7 @@
 @ApplicationModule(allowedDependencies = {
     "common",
     "users",
+    "locations",
     "owners",
     "drivers",
     "vehicles",

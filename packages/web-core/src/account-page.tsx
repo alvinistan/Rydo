@@ -8,12 +8,14 @@ import { useTranslation } from "react-i18next";
 import { Navigate } from "react-router";
 import { errorText } from "./errors";
 import { Field } from "./field";
+import { Failure } from "./private";
 import { api, logout, useSessionStatus } from "./session";
 
 type Me = components["schemas"]["Me"];
 const KEY = ["me"];
 
-export function AccountPage() {
+/** @param nic whether a passenger can give the identity card number here */
+export function AccountPage({ nic = false }: { nic?: boolean }) {
   const { t } = useTranslation();
   const session = useSessionStatus();
   const me = useQuery({
@@ -31,7 +33,14 @@ export function AccountPage() {
       </MessagePage>
     );
   }
-  return me.data ? <AccountForm me={me.data} /> : <MessagePage title={t("loading")} />;
+  return me.data ? (
+    <div className="mx-auto flex w-full max-w-md flex-col gap-5">
+      <AccountForm me={me.data} />
+      {nic && <NicForm ending={me.data.nicEnding} />}
+    </div>
+  ) : (
+    <MessagePage title={t("loading")} />
+  );
 }
 
 function AccountForm({ me }: { me: Me }) {
@@ -48,7 +57,7 @@ function AccountForm({ me }: { me: Me }) {
   const failure = save.error ?? leave.error;
 
   return (
-    <Card className="mx-auto w-full max-w-md">
+    <Card>
       <form
         noValidate
         onSubmit={(event) => {
@@ -101,6 +110,48 @@ function AccountForm({ me }: { me: Me }) {
         <Button variant="outline" disabled={leave.isPending} onClick={() => leave.mutate()}>
           {t("signOut")}
         </Button>
+      </form>
+    </Card>
+  );
+}
+
+/** Only the last characters ever come back from the server. */
+function NicForm({ ending }: { ending: string | undefined }) {
+  const { t } = useTranslation();
+  const queries = useQueryClient();
+  const [number, setNumber] = useState("");
+  const onSuccess = (data: Me | undefined) => {
+    queries.setQueryData(KEY, data);
+    setNumber("");
+  };
+  const save = useMutation({ mutationFn: async () => (await api.PUT("/api/v1/me/nic", { body: { nic: number.trim() } })).data, onSuccess });
+  const remove = useMutation({ mutationFn: async () => (await api.DELETE("/api/v1/me/nic")).data, onSuccess });
+  return (
+    <Card>
+      <form
+        noValidate
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (number.trim()) save.mutate();
+        }}
+      >
+        <h2 className="text-lg font-bold">{t("nicNumber")}</h2>
+        <p className="text-sm text-muted">{t("nicHelp")}</p>
+        <div aria-live="polite">{ending && <Status tone="success">{t("nicSaved", { ending })}</Status>}</div>
+        {ending ? (
+          <Button variant="outline" disabled={remove.isPending} onClick={() => remove.mutate()}>
+            {t("nicRemove")}
+          </Button>
+        ) : (
+          <>
+            <Field label={t("nicNumber")} autoComplete="off" autoCapitalize="characters" maxLength={20} value={number} onChange={(event) => setNumber(event.target.value)} />
+            <Button type="submit" variant="outline" disabled={!number.trim() || save.isPending}>
+              {t("nicSave")}
+            </Button>
+          </>
+        )}
+        <Failure error={save.error ?? remove.error} own={{ NIC_WRONG: "nicWrong" }} />
       </form>
     </Card>
   );

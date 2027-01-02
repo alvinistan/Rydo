@@ -6,6 +6,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../hire/extras.dart';
 import '../hire/hire_requests.dart';
+import 'change_screens.dart';
 import 'data.dart';
 import 'home_screen.dart';
 import 'parts.dart';
@@ -47,6 +48,7 @@ class BookedScreen extends StatelessWidget {
                   switch (booking) {
                     Booking(type: BookingType.wholeVehicle) => texts.hireBooked,
                     Booking(move: BookingMove(answer: BookingMoveAnswer.otherTrip)) => texts.movedNewTrip,
+                    Booking(replaces: BookingLink()) => texts.changeDone,
                     _ => texts.bookedTitle,
                   },
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
@@ -71,8 +73,8 @@ class BookedScreen extends StatelessWidget {
         if (booking.cancellation != null)
           TextButton(
             style: TextButton.styleFrom(foregroundColor: AppColors.danger),
-            onPressed: () => context.push('/bookings/${booking.id}/cancel'),
-            child: Text(texts.cancelLink),
+            onPressed: () => context.push('/bookings/${booking.id}/${booking.options == null ? 'cancel' : 'change'}'),
+            child: Text(booking.options == null ? texts.cancelLink : texts.changeLink),
           ),
       ],
     );
@@ -191,6 +193,7 @@ class MyTripsScreen extends ConsumerWidget {
               onRefresh: () {
                 ref.invalidate(hireRequestsProvider);
                 ref.invalidate(toRateProvider);
+                ref.invalidate(ticketHoldsProvider);
                 return ref.refresh(bookingsProvider.future);
               },
               child: ListView(
@@ -204,6 +207,7 @@ class MyTripsScreen extends ConsumerWidget {
                   const HireRequests(),
                   if (coming.isNotEmpty) Heading(texts.mineComing),
                   for (final booking in coming) _card(context, texts, booking),
+                  const HeldTickets(),
                   if (past.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 24), child: Heading(texts.minePast)),
                   for (final booking in past) _card(context, texts, booking, rate: toRate.contains(booking.id)),
                   const SizedBox(height: 16),
@@ -224,6 +228,8 @@ class MyTripsScreen extends ConsumerWidget {
       BookingStatus.pendingPayment || BookingStatus.expired => (texts.mineExpired, AppColors.muted),
       BookingStatus.confirmed => (texts.mineConfirmed, AppColors.greenText),
       BookingStatus.completed => (texts.mineCompleted, AppColors.muted),
+      BookingStatus.cancelled when booking.replacedBy != null => (texts.mineMoved, AppColors.muted),
+      BookingStatus.cancelled when booking.ticketHold != null => (texts.holdHeld, AppColors.orangeText),
       BookingStatus.cancelled => (texts.mineCancelled, AppColors.muted),
       _ => (texts.mineMissed, AppColors.muted),
     };

@@ -189,6 +189,9 @@ erDiagram
     text locale
     text status
     timestamptz created_at
+    text nic_sealed
+    text nic_fingerprint
+    text nic_ending
     timestamptz updated_at
   }
 ```
@@ -540,6 +543,8 @@ erDiagram
 ```mermaid
 erDiagram
   bookings ||--o{ additional_charges : "booking_id"
+  bookings ||--o{ booking_changes : "from_booking_id"
+  ticket_holds |o--o{ booking_changes : "hold_id"
   bookings ||--o{ booking_passengers : "booking_id"
   booking_passengers |o--o{ booking_seats : "passenger_id, booking_id"
   bookings ||--o{ booking_seats : "booking_id"
@@ -565,6 +570,9 @@ erDiagram
   bookings |o--o{ seat_holds : "booking_id"
   trips ||--o{ seat_holds : "trip_id"
   users ||--o{ seat_holds : "user_id"
+  bookings ||--o{ ticket_holds : "booking_id"
+  business_rules ||--o{ ticket_holds : "rule_id"
+  users ||--o{ ticket_holds : "passenger_id"
   booking_transfers ||--o{ transfer_responses : "booking_transfer_id"
   bookings |o--o{ trip_seats : "booking_id, trip_id"
   seat_holds |o--o{ trip_seats : "hold_id, trip_id"
@@ -582,6 +590,21 @@ erDiagram
     uuid decided_by FK
     timestamptz decided_at
     timestamptz created_at
+  }
+  booking_changes {
+    uuid id PK
+    text kind
+    uuid from_booking_id FK
+    uuid hold_id FK
+    uuid to_booking_id FK
+    numeric credit
+    numeric price
+    text status
+    uuid requested_by FK
+    text requested_as
+    text reason
+    timestamptz created_at
+    timestamptz ended_at
   }
   booking_passengers {
     uuid id PK
@@ -629,6 +652,7 @@ erDiagram
     jsonb fare_breakdown
     uuid commission_rule_id FK
     uuid cancellation_rule_id FK
+    numeric refund_cap
     text transfer_notice_version
     text status
     timestamptz confirmed_at
@@ -711,6 +735,20 @@ erDiagram
     text status
     timestamptz expires_at
     timestamptz created_at
+  }
+  ticket_holds {
+    uuid id PK
+    uuid booking_id FK
+    uuid passenger_id FK
+    text token
+    numeric value
+    numeric refund_percent
+    uuid rule_id FK
+    timestamptz valid_until
+    text status
+    uuid created_by FK
+    timestamptz created_at
+    timestamptz ended_at
   }
   transfer_responses {
     uuid booking_transfer_id PK,FK
@@ -1091,6 +1129,7 @@ erDiagram
   owner_bank_accounts ||--o{ payouts : "bank_account_id, owner_id"
   payout_files |o--o{ payouts : "file_id"
   settlements ||--o{ payouts : "settlement_id, owner_id"
+  bookings |o--o{ refunds : "booking_id"
   payments ||--o{ refunds : "payment_id"
   business_rules ||--o{ settlements : "payout_rule_id"
   owners ||--o{ settlements : "owner_id"
@@ -1228,6 +1267,7 @@ erDiagram
   refunds {
     uuid id PK
     uuid payment_id FK
+    uuid booking_id FK
     numeric amount
     text reason
     text status

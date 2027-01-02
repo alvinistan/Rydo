@@ -3549,7 +3549,7 @@ abstract class Texts {
   /// No description provided for @refundTeam.
   ///
   /// In en, this message translates to:
-  /// **'We cancelled your booking'**
+  /// **'Our team cancelled the booking'**
   String get refundTeam;
 
   /// No description provided for @earnComplaints.
@@ -3929,6 +3929,450 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'You see names, phone numbers and places from {time}.'**
   String privFrom(String time);
+
+  /// No description provided for @changeLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Move, hold or cancel'**
+  String get changeLink;
+
+  /// No description provided for @changeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change this booking'**
+  String get changeTitle;
+
+  /// No description provided for @changeMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move my seats'**
+  String get changeMove;
+
+  /// No description provided for @changeMoveHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Another date or another van with free seats'**
+  String get changeMoveHelp;
+
+  /// No description provided for @changeHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold my ticket'**
+  String get changeHold;
+
+  /// No description provided for @changeHoldHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a token now and choose a new date later'**
+  String get changeHoldHelp;
+
+  /// No description provided for @changeCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel and get a refund'**
+  String get changeCancel;
+
+  /// No description provided for @changeCancelHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You get {percent}% back now'**
+  String changeCancelHelp(String percent);
+
+  /// No description provided for @changeMoveUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'You can move your seats until {time}.'**
+  String changeMoveUntil(String time);
+
+  /// No description provided for @changeHoldUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'You can hold the ticket until {time}.'**
+  String changeHoldUntil(String time);
+
+  /// No description provided for @changeEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended at {time}'**
+  String changeEnded(String time);
+
+  /// No description provided for @changeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Not possible at the moment'**
+  String get changeOff;
+
+  /// No description provided for @changeDate.
+  ///
+  /// In en, this message translates to:
+  /// **'New date'**
+  String get changeDate;
+
+  /// No description provided for @changeAnyDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all dates'**
+  String get changeAnyDate;
+
+  /// No description provided for @changeVans.
+  ///
+  /// In en, this message translates to:
+  /// **'Vans with space for {count}'**
+  String changeVans(String count);
+
+  /// No description provided for @changeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no van with enough free seats. Try another date.'**
+  String get changeNone;
+
+  /// No description provided for @changeNewPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats on the new van: {count}'**
+  String changeNewPrice(String count);
+
+  /// No description provided for @changeTokenValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value of your token'**
+  String get changeTokenValue;
+
+  /// No description provided for @changeGone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your old seats go back on sale and your old tickets stop working.'**
+  String get changeGone;
+
+  /// No description provided for @changeSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seats are chosen for you. You see them on your new tickets.'**
+  String get changeSeats;
+
+  /// No description provided for @changeCap.
+  ///
+  /// In en, this message translates to:
+  /// **'If you cancel the new booking later, you get at most {percent}% back.'**
+  String changeCap(String percent);
+
+  /// No description provided for @changeDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move my seats'**
+  String get changeDo;
+
+  /// No description provided for @changePay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount} and move'**
+  String changePay(String amount);
+
+  /// No description provided for @changeUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Book with my token'**
+  String get changeUse;
+
+  /// No description provided for @changeUsePay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount} and book'**
+  String changeUsePay(String amount);
+
+  /// No description provided for @changeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seats are moved'**
+  String get changeDone;
+
+  /// No description provided for @changeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seats moved to booking {reference}.'**
+  String changeNew(String reference);
+
+  /// No description provided for @changeNewShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the new booking'**
+  String get changeNewShow;
+
+  /// No description provided for @changeCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Already paid'**
+  String get changeCredit;
+
+  /// No description provided for @changeKeepOld.
+  ///
+  /// In en, this message translates to:
+  /// **'Until you pay, your old seats stay yours.'**
+  String get changeKeepOld;
+
+  /// No description provided for @holdWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens'**
+  String get holdWhat;
+
+  /// No description provided for @holdStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'You get a token number'**
+  String get holdStep1;
+
+  /// No description provided for @holdStep1Help.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seats go back on sale'**
+  String get holdStep1Help;
+
+  /// No description provided for @holdStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'You choose a new date later'**
+  String get holdStep2;
+
+  /// No description provided for @holdStep2Help.
+  ///
+  /// In en, this message translates to:
+  /// **'Any van with free seats on this route'**
+  String get holdStep2Help;
+
+  /// No description provided for @holdStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'You enter the token'**
+  String get holdStep3;
+
+  /// No description provided for @holdStep3Help.
+  ///
+  /// In en, this message translates to:
+  /// **'It pays for your seats'**
+  String get holdStep3Help;
+
+  /// No description provided for @holdTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'The token is valid for {months} months. If the new trip costs more, you pay the rest. If it costs less, we send the rest back.'**
+  String holdTerms(String months);
+
+  /// No description provided for @holdNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Your token number'**
+  String get holdNumber;
+
+  /// No description provided for @holdCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the number'**
+  String get holdCopy;
+
+  /// No description provided for @holdCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get holdCopied;
+
+  /// No description provided for @holdStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get holdStatus;
+
+  /// No description provided for @holdHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'On hold'**
+  String get holdHeld;
+
+  /// No description provided for @holdUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Used'**
+  String get holdUsed;
+
+  /// No description provided for @holdRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get holdRefunded;
+
+  /// No description provided for @holdExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Time is over'**
+  String get holdExpired;
+
+  /// No description provided for @holdUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until'**
+  String get holdUntil;
+
+  /// No description provided for @holdRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Route'**
+  String get holdRoute;
+
+  /// No description provided for @holdSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats'**
+  String get holdSeats;
+
+  /// No description provided for @holdValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get holdValue;
+
+  /// No description provided for @holdOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'We also send the number by SMS. It works once, and only with your account.'**
+  String get holdOnce;
+
+  /// No description provided for @holdChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new date'**
+  String get holdChoose;
+
+  /// No description provided for @holdExpiredHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask our team what is possible now.'**
+  String get holdExpiredHelp;
+
+  /// No description provided for @holdMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Held tickets'**
+  String get holdMine;
+
+  /// No description provided for @holdUseLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a ticket token'**
+  String get holdUseLink;
+
+  /// No description provided for @holdUseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my token'**
+  String get holdUseTitle;
+
+  /// No description provided for @holdEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Token number'**
+  String get holdEnter;
+
+  /// No description provided for @holdFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find vans'**
+  String get holdFind;
+
+  /// No description provided for @holdShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the token'**
+  String get holdShow;
+
+  /// No description provided for @refundDifference.
+  ///
+  /// In en, this message translates to:
+  /// **'The new trip costs less'**
+  String get refundDifference;
+
+  /// No description provided for @refundToken.
+  ///
+  /// In en, this message translates to:
+  /// **'The held ticket was paid out'**
+  String get refundToken;
+
+  /// No description provided for @errorChangeLate.
+  ///
+  /// In en, this message translates to:
+  /// **'It is too late to move or hold this ticket.'**
+  String get errorChangeLate;
+
+  /// No description provided for @errorChangeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not possible at the moment.'**
+  String get errorChangeOff;
+
+  /// No description provided for @errorChangePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'The price has changed. Look at it again.'**
+  String get errorChangePrice;
+
+  /// No description provided for @errorToken.
+  ///
+  /// In en, this message translates to:
+  /// **'We do not find this token in your account.'**
+  String get errorToken;
+
+  /// No description provided for @errorTokenUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This token was used already.'**
+  String get errorTokenUsed;
+
+  /// No description provided for @errorTokenOver.
+  ///
+  /// In en, this message translates to:
+  /// **'This token is no longer valid.'**
+  String get errorTokenOver;
+
+  /// No description provided for @mineMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved'**
+  String get mineMoved;
+
+  /// No description provided for @nicNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'NIC number'**
+  String get nicNumber;
+
+  /// No description provided for @nicHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You can leave this out. With this number our team can find your bookings when you call from another phone. We store it encrypted and show only the last characters.'**
+  String get nicHelp;
+
+  /// No description provided for @nicSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved, ending with {ending}'**
+  String nicSaved(String ending);
+
+  /// No description provided for @nicSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the NIC number'**
+  String get nicSave;
+
+  /// No description provided for @nicRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the NIC number'**
+  String get nicRemove;
+
+  /// No description provided for @nicWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a number of a Sri Lankan identity card.'**
+  String get nicWrong;
 
   /// No description provided for @fileOpen.
   ///

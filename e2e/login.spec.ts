@@ -9,7 +9,7 @@ for (const [name, address] of [["passengers", "http://localhost:5173"], ["compan
     await page.getByRole("link", { name: "My account" }).click();
     await expect(page.getByText(phone)).toBeVisible();
     await page.getByLabel("Your name").fill("Test Person");
-    await page.getByRole("button", { name: "Save" }).click();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(page.getByText("Saved")).toBeVisible();
     await page.reload();
     await expect(page.getByLabel("Your name")).toHaveValue("Test Person");

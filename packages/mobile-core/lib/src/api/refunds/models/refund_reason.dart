@@ -8,7 +8,9 @@ enum RefundReason {
   paidTooLate("PAID_TOO_LATE"),
   wrongAmount("WRONG_AMOUNT"),
   complaint("COMPLAINT"),
-  teamCancelled("TEAM_CANCELLED");
+  teamCancelled("TEAM_CANCELLED"),
+  priceDifference("PRICE_DIFFERENCE"),
+  tokenRefunded("TOKEN_REFUNDED");
 
   const RefundReason(this.value);
 

@@ -150,9 +150,19 @@ class CancelledScreen extends StatelessWidget {
       title: texts.bookedReference(booking.reference),
       footer: [FilledButton(onPressed: () => context.go('/my-trips'), child: Text(texts.mineTitle))],
       children: [
-        Heading(booking.move?.answer == BookingMoveAnswer.refused ? texts.movedRefused : texts.mineCancelled),
+        Heading(switch (booking) {
+          Booking(move: BookingMove(answer: BookingMoveAnswer.refused)) => texts.movedRefused,
+          Booking(replacedBy: BookingLink()) => texts.changeDone,
+          Booking(ticketHold: TicketHold()) => texts.holdHeld,
+          _ => texts.mineCancelled,
+        }),
         Panel(children: [RouteLines.booking(booking)]),
-        Refunds(booking.id, none: Text(texts.refundNone, style: _muted)),
+        if (booking.replacedBy case final next?) ...[
+          Text(texts.changeNew(next.reference)),
+          OutlinedButton(onPressed: () => context.push('/bookings/${next.id}'), child: Text(texts.changeNewShow)),
+        ] else if (booking.ticketHold case final ticket?)
+          OutlinedButton(onPressed: () => context.push('/tokens/${ticket.token}'), child: Text(texts.holdShow)),
+        Refunds(booking.id, none: booking.replacedBy == null && booking.ticketHold == null ? Text(texts.refundNone, style: _muted) : const SizedBox.shrink()),
       ],
     );
   }
@@ -174,15 +184,16 @@ class Refunds extends ConsumerWidget {
     retry: () => ref.invalidate(refundsProvider((booking: booking, car: car))),
     builder: (refunds) => refunds.isEmpty
         ? none
-        : Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: [for (final refund in refunds) _RefundPanel(refund, car: car)]),
+        : Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: [for (final refund in refunds) _RefundPanel(refund, car: car, only: refunds.length == 1)]),
   );
 }
 
 class _RefundPanel extends StatelessWidget {
-  const _RefundPanel(this.refund, {required this.car});
+  const _RefundPanel(this.refund, {required this.car, required this.only});
 
   final Refund refund;
   final bool car;
+  final bool only;
 
   @override
   Widget build(BuildContext context) {
@@ -207,6 +218,8 @@ class _RefundPanel extends StatelessWidget {
       RefundReason.wrongAmount => texts.refundAmount,
       RefundReason.complaint => texts.refundComplaint,
       RefundReason.teamCancelled => texts.refundTeam,
+      RefundReason.priceDifference => texts.refundDifference,
+      RefundReason.tokenRefunded => texts.refundToken,
       _ => texts.refundCancelled,
     };
     return Panel(
@@ -219,7 +232,8 @@ class _RefundPanel extends StatelessWidget {
           MoneyStep(sent, texts.refundSent, sent && sentAt != null ? format.dayTime(sentAt) : texts.refundNotYet),
           MoneyStep(received, texts.refundReceived, received && finishedAt != null ? format.dayTime(finishedAt) : texts.refundDepends),
         ],
-        if (refund.paid != refund.amount) ...[
+        // Of several refunds, or of a price difference, the rest is no fee.
+        if (only && refund.paid != refund.amount && refund.reason != RefundReason.priceDifference) ...[
           const Divider(height: 1),
           Line(texts.movedPaid, format.money(refund.paid)),
           Line(texts.movedFee, format.money(refund.paid - refund.amount)),

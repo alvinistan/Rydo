@@ -63,6 +63,11 @@ public class CarBookingDesk {
         return desk.booking(bookingId);
     }
 
+    @Transactional(readOnly = true)
+    public Optional<Booking> find(String reference) {
+        return desk.booking(reference);
+    }
+
     /** What happened to the booking and its money, oldest first. */
     @Transactional(readOnly = true)
     public List<Entry> history(UUID bookingId) {

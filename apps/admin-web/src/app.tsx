@@ -1,5 +1,8 @@
 import type { WebApp } from "@marketplace/web-core";
 import { AuditPage } from "./audit/page";
+import { BookingPage } from "./booking-desk/booking-page";
+import { FindPage } from "./booking-desk/find-page";
+import { HoldsPage } from "./booking-desk/holds-page";
 import { ApprovalsPage } from "./car-sharing/approvals-page";
 import { BookingsPage } from "./car-sharing/bookings-page";
 import { RecordPage } from "./car-sharing/record-page";
@@ -44,6 +47,8 @@ export const adminApp: WebApp = {
   home: <DashboardPage />,
   navigation: [
     { to: "/help", label: "adminHelp" },
+    { to: "/bookings", label: "manageTitle" },
+    { to: "/ticket-holds", label: "manageHolds" },
     { to: "/companies", label: "adminCompanies" },
     { to: "/drivers", label: "adminDrivers" },
     { to: "/vehicles", label: "adminVehicles" },
@@ -99,6 +104,9 @@ export const adminApp: WebApp = {
     { path: "/trips", element: <VanTripsPage /> },
     { path: "/trips/:id/seats", element: <TripSeatsPage /> },
     { path: "/trips/:id/money", element: <TripMoneyPage /> },
+    { path: "/bookings", element: <FindPage /> },
+    { path: "/bookings/:reference", element: <BookingPage /> },
+    { path: "/ticket-holds", element: <HoldsPage /> },
     { path: "/bookings/:reference/money", element: <MoneyPage /> },
     { path: "/vehicle-catalogue", element: <CataloguePage /> },
     { path: "/places", element: <PlacesPage /> },

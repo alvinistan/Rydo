@@ -140,6 +140,7 @@ class _PayScreenState extends ConsumerState<PayScreen> with Saving {
     final seconds = left.inSeconds;
     final clock = '${seconds ~/ 60}:${'${seconds % 60}'.padLeft(2, '0')}';
     final amount = format.money(_booking.fare);
+    final due = format.money(_booking.due ?? _booking.fare);
     return StepScaffold(
       title: texts.payTitle,
       top: ColoredBox(
@@ -165,7 +166,7 @@ class _PayScreenState extends ConsumerState<PayScreen> with Saving {
             ),
           )
         else if (_payment == null)
-          FilledButton(onPressed: _accepted && !busy ? _start : null, child: Text(_accepted ? texts.payButton(amount) : texts.payTick)),
+          FilledButton(onPressed: _accepted && !busy ? _start : null, child: Text(_accepted ? texts.payButton(due) : texts.payTick)),
         TextButton(onPressed: busy ? null : _giveUp, child: Text(_van ? texts.hireGiveUp : texts.payGiveUp)),
       ],
       children: [
@@ -183,7 +184,9 @@ class _PayScreenState extends ConsumerState<PayScreen> with Saving {
               Line(texts.payLine('${_booking.passengers.length}', format.money(_booking.seatPrice ?? 0)), amount),
             ],
             const Divider(height: 1),
-            Line(texts.payTotal, amount, big: true),
+            if (_booking.credit case final credit?) Line(texts.changeCredit, format.money(credit)),
+            Line(texts.payTotal, due, big: true),
+            if (_booking.replaces != null) Text(texts.changeKeepOld, style: const TextStyle(fontWeight: FontWeight.w600)),
             if (_booking.cashPossible) Text(texts.cashSame, style: const TextStyle(color: AppColors.muted)),
             Text(texts.payNoChange, style: const TextStyle(color: AppColors.muted)),
             if (!_cash) CancelTerms(_booking.refundSteps),

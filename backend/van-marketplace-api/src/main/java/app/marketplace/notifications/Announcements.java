@@ -10,6 +10,8 @@ import app.marketplace.bookings.BookingConfirmed;
 import app.marketplace.bookings.BookingMissed;
 import app.marketplace.bookings.BookingMoved;
 import app.marketplace.bookings.BookingNews;
+import app.marketplace.bookings.MoveToPay;
+import app.marketplace.bookings.TicketHeld;
 import app.marketplace.carsharing.CarBookingCancelled;
 import app.marketplace.carsharing.CarBookingConfirmed;
 import app.marketplace.carsharing.CarComplaintDecided;
@@ -144,6 +146,22 @@ class Announcements {
             owner(trip.ownerId(), "BOOKING_GIVEN_UP", Link.TRIP, trip.id(), false,
                     language -> new Object[] {trip.route(language), at(trip.departsAt())});
         }
+        if (event.reason() == BookingCancelled.Reason.TEAM_CANCELLED) {
+            person(event.passengerUserId(), PASSENGER, "CANCELLED_BY_US", Link.BOOKING, event.bookingId(), true,
+                    language -> new Object[] {event.reference(), trip.route(language), at(trip.departsAt()), money(event.refund())});
+        }
+    }
+
+    @EventListener
+    void on(TicketHeld event) {
+        person(event.passengerUserId(), PASSENGER, "TICKET_HELD", Link.BOOKING, event.bookingId(), true, language -> new Object[] {
+            event.trip().route(language), event.token(), money(event.value()), DAY.format(event.validUntil().atZone(zone))});
+    }
+
+    @EventListener
+    void on(MoveToPay event) {
+        person(event.passengerUserId(), PASSENGER, "MOVE_TO_PAY", Link.BOOKING, event.bookingId(), true, language -> new Object[] {
+            event.trip().route(language), at(event.trip().departsAt()), money(event.rest()), at(event.until())});
     }
 
     @EventListener

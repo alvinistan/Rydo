@@ -2,7 +2,10 @@ package app.marketplace;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import app.marketplace.carsharing.CarBookingDesk;
 import java.math.BigDecimal;
@@ -102,6 +105,26 @@ class CarBookingDeskTest extends CarBookingSteps {
         assertThat(desk.refundNow(late, null)).isEmpty();
         login();
         assertThatThrownBy(() -> desk.cancel(late, null, BigDecimal.ZERO, "Late")).hasMessageContaining("already left");
+    }
+
+    @Test
+    void anAdminFindsAndCancelsItInBookingManagement() throws Exception {
+        var id = UUID.fromString(paid(passenger, 1, 2));
+        var reference = desk.find(id).orElseThrow().reference();
+        var root = "/api/v1/admin/car-sharing/bookings/" + reference;
+        as(admin, get("/api/v1/admin/people/" + userId(passenger) + "/bookings")).andExpect(jsonPath("$.bookings[0].service").value("CAR_SHARING"))
+                .andExpect(jsonPath("$.bookings[0].reference").value(reference)).andExpect(jsonPath("$.bookings[0].people").value(2))
+                .andExpect(jsonPath("$.bookings[0].current").value(true));
+        as(admin, get(root + "/passenger")).andExpect(jsonPath("$.phone").value(passenger.phone()));
+        as(passenger, get(root + "/passenger")).andExpect(status().isForbidden());
+        as(admin, get(root + "/refund?percent=25")).andExpect(jsonPath("$.possible").value(true)).andExpect(jsonPath("$.paid").value(9000))
+                .andExpect(jsonPath("$.refund").value(2250));
+        as(admin, post(root + "/cancel").content("{\"percent\": 25, \"refund\": 9000, \"reason\": \"Asked by phone\"}")).andExpect(jsonPath("$.code").value("REFUND_CHANGED"));
+        as(admin, post(root + "/cancel").content("{\"percent\": 25, \"refund\": 2250, \"reason\": \"Asked by phone\"}")).andExpect(status().isNoContent());
+        assertThat(desk.find(id).orElseThrow().refunded()).isEqualByComparingTo("2250");
+        as(admin, get(root + "/refund")).andExpect(jsonPath("$.possible").value(false));
+        assertThat(jdbc.sql("SELECT action FROM audit_logs WHERE entity_id = ? AND actor_id = ? ORDER BY id").params(id, adminId).query(String.class).list())
+                .containsExactly("BOOKING_OPENED", "CANCEL");
     }
 
     private void login() {

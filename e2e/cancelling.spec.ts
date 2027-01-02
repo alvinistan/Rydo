@@ -32,7 +32,8 @@ test("a passenger cancels, a company cancels, and the money goes back", async ({
   const reference = (person: string) => query(`SELECT b.reference FROM bookings b JOIN booking_passengers p ON p.booking_id = b.id WHERE b.trip_id = '${trip.id}' AND p.full_name = '${person}'`);
 
   // The passenger sees the terms first
-  await first.getByRole("link", { name: "Cancel this booking" }).click();
+  await first.getByRole("link", { name: "Move, hold or cancel" }).click();
+  await first.getByRole("link", { name: "Cancel and get a refund" }).click();
   await expect(first.getByRole("heading", { name: "Cancel this booking?" })).toBeVisible();
   await expect(first.getByText("You get 100% back if you cancel until", { exact: false })).toBeVisible();
   const cancelling = first.url();

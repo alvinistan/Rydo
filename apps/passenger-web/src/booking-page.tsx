@@ -21,7 +21,7 @@ export function BookingPage() {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
       <div className="rounded-2xl bg-green-text p-6 text-white">
-        <h1 className="text-3xl font-bold">{t(booking.type === "WHOLE_VEHICLE" ? "hireBooked" : booking.move?.answer === "OTHER_TRIP" ? "movedNewTrip" : "bookedTitle")}</h1>
+        <h1 className="text-3xl font-bold">{t(booking.type === "WHOLE_VEHICLE" ? "hireBooked" : booking.move?.answer === "OTHER_TRIP" ? "movedNewTrip" : booking.replaces ? "changeDone" : "bookedTitle")}</h1>
         <p>{t("bookedReference", { reference: booking.reference })}</p>
       </div>
       {booking.move?.answer === "WAITING" && (
@@ -63,8 +63,8 @@ export function BookingPage() {
         <Link to="/my-trips">{t("mineTitle")}</Link>
       </Button>
       {booking.cancellation && (
-        <Link to={`/bookings/${id}/cancel`} className="inline-flex min-h-11 items-center self-center font-semibold text-danger underline">
-          {t("cancelLink")}
+        <Link to={`/bookings/${id}/${booking.options ? "change" : "cancel"}`} className="inline-flex min-h-11 items-center self-center font-semibold text-danger underline">
+          {t(booking.options ? "changeLink" : "cancelLink")}
         </Link>
       )}
     </div>

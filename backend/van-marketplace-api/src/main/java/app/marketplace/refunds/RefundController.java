@@ -45,6 +45,12 @@ class RefundController {
         return refunds.list();
     }
 
+    @GetMapping("/admin/bookings/{reference}/refunds")
+    @Operation(operationId = "listRefundsOfBooking", summary = "Every refund of a booking of a van or a shared car")
+    List<AdminView> ofReference(@PathVariable String reference) {
+        return refunds.ofReference(reference);
+    }
+
     @PostMapping("/admin/refunds/{id}/approve")
     @Operation(operationId = "approveRefund", summary = "Approve a refund that the terms do not decide, or send one again")
     AdminView approve(@PathVariable UUID id) {

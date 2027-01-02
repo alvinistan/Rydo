@@ -34,14 +34,15 @@ public class BookingPayments {
         return lateAfterDays;
     }
 
-    /** Empty also for a booking that is paid in cash, or that does not exist. */
+    /** With the payments of the earlier bookings that this one took the place of. Empty also for a booking that is paid in cash, or that does not exist. */
     List<OfBooking> of(String reference) {
         return jdbc.sql("""
                 SELECT p.id, p.provider_reference AS reference, p.amount, p.status, p.created_at, p.additional_charge_id IS NOT NULL AS extra_charge, p.gateway_fee AS fee,
                   d.provider_reference AS deposit_reference, d.received_on AS deposited_on, p.provider = 'sandbox' AS test
                 FROM payments p LEFT JOIN bookings b ON b.id = p.booking_id LEFT JOIN cs_bookings c ON c.id = p.cs_booking_id
                   LEFT JOIN gateway_deposits d ON d.id = p.gateway_deposit_id
-                WHERE coalesce(b.reference, c.reference) = upper(?) ORDER BY p.created_at, p.id
-                """).param(reference.strip()).query(OfBooking.class).list();
+                WHERE p.booking_id IN (SELECT booking_sources(x.id) FROM bookings x WHERE x.reference = upper(:reference)) OR c.reference = upper(:reference)
+                ORDER BY p.created_at, p.id
+                """).param("reference", reference.strip()).query(OfBooking.class).list();
     }
 }

@@ -10,6 +10,7 @@ ALTER TABLE business_rules ADD CONSTRAINT rule_value_valid CHECK (COALESCE(CASE 
     WHEN 'COMMISSION' THEN (value->>'percent')::numeric BETWEEN 0 AND 100
     WHEN 'CANCELLATION' THEN valid_refund_steps(value)
     WHEN 'EXTRA_CHARGES' THEN valid_extra_charges(value)
+    WHEN 'PASSENGER_CHANGES' THEN valid_passenger_changes(value)
     WHEN 'PAYOUT' THEN (value->>'frequency' = 'DAILY'
                      OR (value->>'frequency' IN ('WEEKLY','FORTNIGHTLY') AND (value->>'weekday')::int BETWEEN 1 AND 7)
                      OR (value->>'frequency' = 'MONTHLY' AND (value->>'dayOfMonth')::int BETWEEN 1 AND 28))

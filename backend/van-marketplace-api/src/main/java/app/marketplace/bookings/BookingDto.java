@@ -73,7 +73,13 @@ final class BookingDto {
             @Schema(description = "Whether this booking can still be confirmed without paying online, because the passenger pays the driver") @NotNull Boolean cashPossible,
             @Schema(description = "Until when the seats are kept for the payment") Instant heldUntil, @NotNull List<Pricing.Step> refundSteps,
             @Schema(description = "Only while a paid booking can still be cancelled") Cancellation cancellation, @NotNull Instant createdAt,
-            @Schema(description = "Only when the company or an admin moved this booking to another trip") TransferDto.Move move) {}
+            @Schema(description = "Only when the company or an admin moved this booking to another trip") TransferDto.Move move,
+            @Schema(description = "Only for paid seats before the departure") ChangeDto.Options options,
+            @Schema(description = "What is still to pay, as long as the seats are held for the payment") BigDecimal due,
+            @Schema(description = "What an earlier booking or a held ticket already paid of the price") BigDecimal credit,
+            @Schema(description = "The earlier booking that this one takes the place of") ChangeDto.Link replaces,
+            @Schema(description = "The booking that took the place of this one") ChangeDto.Link replacedBy,
+            @Schema(description = "Set when the passenger held this ticket for another date") ChangeDto.Hold ticketHold) {}
 
     @Schema(name = "TripPassenger", description = "Before the passenger details are released, there is no name, phone, pickup and dropoff")
     record TripPassenger(

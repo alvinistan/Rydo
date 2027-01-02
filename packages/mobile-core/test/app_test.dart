@@ -39,6 +39,10 @@ class FakeBackend implements HttpClientAdapter {
             : (401, {'code': 'SESSION_ENDED'});
       case '/auth/logout':
         return (204, null);
+      case '/me/nic':
+        sent.add((path, body));
+        if (options.method == 'PUT' && body['nic'] == '123') return (422, {'code': 'NIC_WRONG'});
+        return (200, {'id': 'u1', 'locale': 'en', 'roles': ['PASSENGER'], if (options.method == 'PUT') 'nicEnding': '123V'});
       case '/me':
         return options.headers['Authorization'] == 'Bearer $validToken'
             ? (200, {'id': 'u1', 'phone': '+94771234567', 'fullName': 'Kavitha', 'locale': 'ta', 'roles': ['PASSENGER']})
@@ -92,11 +96,11 @@ void main() {
     preferences = await SharedPreferencesWithCache.create(cacheOptions: const SharedPreferencesWithCacheOptions());
   });
 
-  Future<void> open(WidgetTester tester, {String? location}) async {
+  Future<void> open(WidgetTester tester, {String? location, bool identityNumber = false}) async {
     tester.view.physicalSize = const Size(360, 740);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final app = MobileApp(name: (t) => t.appDriver, welcome: (t) => t.driverWelcome);
+    final app = MobileApp(name: (t) => t.appDriver, welcome: (t) => t.driverWelcome, identityNumber: identityNumber);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -177,6 +181,30 @@ void main() {
     expect(store.token, isNull);
     expect(backend.sent.last.$1, '/auth/logout');
     expect(backend.sent.last.$2, {'refreshToken': 'refresh-1'});
+  });
+
+  testScreen('a passenger gives the identity card number and removes it again', (tester) async {
+    store.token = 'refresh-1';
+    await open(tester, location: '/account', identityNumber: true);
+    final field = find.widgetWithText(TextField, 'NIC number');
+    Future<void> tap(String text) async {
+      await tester.scrollUntilVisible(find.text(text), 100, scrollable: find.byType(Scrollable).first);
+      await tester.tap(find.text(text));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.scrollUntilVisible(field, 100, scrollable: find.byType(Scrollable).first);
+    await tester.enterText(field, '123');
+    await tap('Save the NIC number');
+    expect(find.text('This is not a number of a Sri Lankan identity card.'), findsOneWidget);
+    await tester.enterText(field, '901234123V');
+    await tap('Save the NIC number');
+    expect(backend.sent.last.$1, '/me/nic');
+    expect(backend.sent.last.$2, {'nic': '901234123V'});
+    expect(find.text('Saved, ending with 123V'), findsOneWidget);
+    expect(find.textContaining('901234'), findsNothing);
+    await tap('Remove the NIC number');
+    expect(find.text('Saved, ending with 123V'), findsNothing);
   });
 
   testScreen('explains a wrong number and a wrong code', (tester) async {

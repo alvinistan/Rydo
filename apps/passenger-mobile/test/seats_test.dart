@@ -123,6 +123,51 @@ class FakeBackend implements HttpClientAdapter {
     },
   };
 
+  /// A paid booking of two seats that can be moved or held.
+  void paid({bool open = true}) {
+    moved();
+    final until = (open ? leaves : DateTime.now().toUtc()).subtract(const Duration(hours: 3)).toIso8601String();
+    booking!
+      ..remove('move')
+      ..['options'] = {'move': open, 'moveUntil': until, 'hold': open, 'holdUntil': until, 'tokenMonths': 6}
+      ..['cancellation'] = {'refund': 6720, 'fee': 2880, 'percent': 70, 'until': leaves.toIso8601String()};
+  }
+
+  final List<Json> holds = [];
+  String? tripsOn;
+
+  Json hold() {
+    final ticket = <String, Object?>{
+      'token': 'RH-TEST-2345', 'status': 'HELD', 'value': 9600, 'validUntil': '2027-07-01T18:29:59Z', 'heldAt': DateTime.now().toUtc().toIso8601String(), 'seats': 2,
+      'from': colombo, 'to': jaffna, 'firstDeparture': leaves.toIso8601String(), 'booking': {'id': 'b1', 'reference': 'BK-TEST'},
+    };
+    holds.add(ticket);
+    return ticket;
+  }
+
+  Json get _changeTrips => {
+    'value': 9600, 'seats': 2,
+    'trips': [
+      for (final (id, price) in [('t8', 4000), ('t9', 5500)])
+        {
+          'tripId': id, 'company': 'Sitha Cabs', 'vehicle': 'Toyota Hiace $id', 'departsAt': _on['at'], 'arrivesAt': _off['at'], 'freeSeats': 7, 'seatPrice': price,
+          'price': price * 2, 'toPay': price == 5500 ? 1400 : 0, 'back': price == 4000 ? 1600 : 0,
+        },
+    ],
+  };
+
+  /// The booking on the new trip. A dearer one waits for the rest of the money.
+  Json _changed(Json input) {
+    accepted = input;
+    final dear = input['tripId'] == 't9';
+    return booking = {
+      ...booking!, 'reference': 'BK-NEW', 'replaces': {'id': 'b0', 'reference': 'BK-TEST'}, 'fare': input['price'],
+      if (dear) ...{
+        'status': 'PENDING_PAYMENT', 'heldUntil': DateTime.now().add(const Duration(minutes: 8)).toUtc().toIso8601String(), 'due': 1400, 'credit': 9600,
+      },
+    };
+  }
+
   Json _answered(String answer) => booking!..['move'] = {...booking!['move']! as Json, 'answer': answer};
 
   Json _wholeVan(int people, int fare) => {
@@ -275,6 +320,20 @@ class FakeBackend implements HttpClientAdapter {
         return (200, payCash(received: 5000));
       case ('GET', '/bookings/b1/refunds'):
         return (200, refunds);
+      case ('GET', '/bookings/b1/change/trips' || '/ticket-holds/RH-TEST-2345/trips'):
+        tripsOn = options.queryParameters['date'] as String?;
+        return (200, _changeTrips);
+      case ('POST', '/bookings/b1/change' || '/ticket-holds/RH-TEST-2345/use'):
+        if (refuseOnce) {
+          refuseOnce = false;
+          return (409, {'code': 'PRICE_CHANGED'});
+        }
+        return (200, _changed(input));
+      case ('POST', '/bookings/b1/hold'):
+        booking!['status'] = 'CANCELLED';
+        return (200, booking!['ticketHold'] = hold());
+      case ('GET', '/ticket-holds'):
+        return (200, holds);
       case ('GET', '/bookings/b1/move/trips'):
         return (200, [
           for (final (id, company) in [('t8', 'Sitha Cabs'), ('t9', 'Valvai Tours')])
@@ -718,6 +777,74 @@ void main() {
     await close(tester);
   });
 
+  testScreen('a passenger moves the seats to a cheaper and to a dearer trip', (tester) async {
+    backend.paid();
+    await open(tester, location: '/bookings/b1');
+    await tap(tester, find.text('Move, hold or cancel'));
+    expect(find.text('You get 70% back now'), findsOneWidget);
+    await tap(tester, find.text('Move my seats'));
+    expect(find.text('Vans with space for 2'), findsOneWidget);
+    expect(find.text('LKR 1,600'), findsOneWidget);
+    await tap(tester, find.text('New date'));
+    await tap(tester, find.text('OK'));
+    expect(backend.tripsOn, Format.isoDay(Format.today()));
+    backend.refuseOnce = true;
+    await tap(tester, button('Move my seats'));
+    expect(find.text('The price has changed. Look at it again.'), findsOneWidget);
+    await tap(tester, button('Move my seats'));
+    expect(backend.accepted, {'tripId': 't8', 'price': 8000});
+    expect(find.text('Your seats are moved'), findsOneWidget);
+
+    backend.paid();
+    await open(tester, location: '/bookings/b1/change/trips');
+    await tap(tester, find.textContaining('LKR 5,500'));
+    await tap(tester, button('Pay LKR 1,400 and move'));
+    expect(find.text('Already paid'), findsOneWidget);
+    expect(find.text('Until you pay, your old seats stay yours.'), findsOneWidget);
+    await tap(tester, find.byType(Checkbox));
+    expect(button('Pay LKR 1,400'), findsOneWidget);
+    await close(tester);
+  });
+
+  testScreen('a passenger holds a ticket and uses the token later', (tester) async {
+    backend.paid();
+    await open(tester, location: '/bookings/b1/change');
+    await tap(tester, find.text('Hold my ticket'));
+    await tap(tester, button('Hold my ticket'));
+    expect(find.text('RH-TEST-2345'), findsOneWidget);
+    expect(find.text('On hold'), findsOneWidget);
+    await open(tester, location: '/bookings/b1');
+    await tap(tester, find.text('Show the token'));
+    await open(tester, location: '/my-trips');
+    await tap(tester, find.text('Use a ticket token'));
+    await tester.enterText(find.byType(TextField), 'RH-OTHER');
+    await tap(tester, button('Find vans'));
+    expect(find.text('We do not find this token in your account.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'rh-test-2345');
+    await tap(tester, button('Find vans'));
+    backend.booking!['status'] = 'CONFIRMED';
+    await tap(tester, button('Book with my token'));
+    expect(backend.accepted, {'tripId': 't8', 'price': 8000});
+    expect(find.text('Your seats are moved'), findsOneWidget);
+
+    backend.holds.single['status'] = 'EXPIRED';
+    await open(tester, location: '/tokens/RH-TEST-2345');
+    expect(find.text('Time is over'), findsOneWidget);
+    expect(button('Choose a new date'), findsNothing);
+    await close(tester);
+  });
+
+  testScreen('moving and holding end before the departure', (tester) async {
+    backend.paid(open: false);
+    await open(tester, location: '/bookings/b1/change');
+    expect(find.textContaining('Ended at'), findsNWidgets(2));
+    await tap(tester, find.text('Hold my ticket'));
+    expect(find.text('Change this booking'), findsOneWidget);
+    await tap(tester, find.text('Cancel and get a refund'));
+    expect(find.text('Cancel this booking?'), findsOneWidget);
+    await close(tester);
+  });
+
   testScreen('a passenger books with cash to the driver, and cancels without a refund', (tester) async {
     backend.cashPossible = true;
     await open(tester, location: '/trips/t1/people?people=1&seats=3&on=s1&off=s2');
@@ -974,6 +1101,12 @@ void main() {
       backend.booking!['cancellation'] = {'refund': 4800, 'fee': 4800, 'percent': 50, 'until': DateTime.now().toUtc().toIso8601String()};
       await open(tester, language: language, location: '/bookings/b1/cancel');
       await checkScreen(tester, '$language cancel');
+      backend.paid();
+      backend.hold();
+      for (final path in ['/my-trips', '/bookings/b1/change', '/bookings/b1/change/trips', '/bookings/b1/hold', '/tokens/RH-TEST-2345', '/use-token', '/use-token/RH-TEST-2345']) {
+        await open(tester, language: language, location: path);
+        await checkScreen(tester, '$language $path');
+      }
       backend.payCash();
       for (final path in ['/bookings/b1', '/bookings/b1/cancel', '/bookings/b1/move', '/bookings/b1/move/other', '/bookings/b1/move/refuse']) {
         await open(tester, language: language, location: path);

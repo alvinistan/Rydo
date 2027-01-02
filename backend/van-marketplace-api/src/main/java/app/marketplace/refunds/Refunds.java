@@ -2,6 +2,8 @@ package app.marketplace.refunds;
 
 import app.marketplace.bookings.BookingCancelled;
 import app.marketplace.bookings.Bookings;
+import app.marketplace.bookings.HoldEnded;
+import app.marketplace.bookings.PriceDifference;
 import app.marketplace.common.audit.AuditRecorder;
 import app.marketplace.common.audit.StatusHistory;
 import app.marketplace.common.error.ApiException;
@@ -14,6 +16,7 @@ import app.marketplace.refunds.RefundDto.Reason;
 import app.marketplace.refunds.RefundDto.Status;
 import app.marketplace.refunds.RefundDto.View;
 import java.math.BigDecimal;
+import java.sql.Types;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -54,10 +57,11 @@ class Refunds {
             SELECT r.id, coalesce(b.reference, c.reference) AS booking,
                    coalesce((SELECT x.full_name FROM booking_passengers x WHERE x.booking_id = b.id ORDER BY x.id LIMIT 1),
                             (SELECT x.full_name FROM cs_booking_passengers x WHERE x.booking_id = c.id ORDER BY x.seat_no LIMIT 1), '') AS passenger,
-                   r.amount, p.amount AS paid, r.reason, r.status, p.additional_charge_id IS NOT NULL AS extra_charge, r.created_at, r.sent_at, r.finished_at,
+                   r.amount,
+                   CASE WHEN r.booking_id IS NOT NULL AND p.additional_charge_id IS NULL THEN b.fare_amount ELSE p.amount END AS paid, r.reason, r.status, p.additional_charge_id IS NOT NULL AS extra_charge, r.created_at, r.sent_at, r.finished_at,
                    r.provider_reference, p.provider = 'sandbox' AS test
             FROM refunds r JOIN payments p ON p.id = r.payment_id
-              LEFT JOIN bookings b ON b.id = p.booking_id LEFT JOIN cs_bookings c ON c.id = p.cs_booking_id\s""";
+              LEFT JOIN bookings b ON b.id = coalesce(r.booking_id, p.booking_id) LEFT JOIN cs_bookings c ON c.id = p.cs_booking_id\s""";
 
     private final JdbcClient jdbc;
     private final Bookings bookings;
@@ -86,19 +90,64 @@ class Refunds {
     /** Extra charges come back in full, because the trip did not take place. */
     @EventListener
     void on(BookingCancelled event) {
-        for (var paid : payments.of(event.bookingId())) {
-            var amount = paid.chargeId() == null ? event.refund() : paid.amount();
-            if (amount.signum() > 0) {
-                payments.willGoBack(paid.id(), event.reason().name());
-                create(paid.id(), amount, Reason.valueOf(event.reason().name()), Status.APPROVED);
+        if (!event.ends()) {
+            return;
+        }
+        var reason = Reason.valueOf(event.reason().name());
+        payments.of(event.bookingId()).stream().filter(paid -> paid.chargeId() != null).forEach(paid -> {
+            payments.willGoBack(paid.id(), reason.name());
+            create(paid.id(), event.bookingId(), paid.amount(), reason, Status.APPROVED);
+        });
+        takeFrom(event.bookingId(), event.refund(), reason);
+    }
+
+    @EventListener
+    void on(PriceDifference event) {
+        takeFrom(event.bookingId(), event.amount(), Reason.PRICE_DIFFERENCE);
+    }
+
+    @EventListener
+    void on(HoldEnded event) {
+        if (event.refunded()) {
+            takeFrom(event.bookingId(), event.back(), Reason.TOKEN_REFUNDED);
+        }
+    }
+
+    /** What was paid for the seats or the van, now or for an earlier booking that this one took the place of. */
+    record Source(UUID id, BigDecimal amount, BigDecimal left, boolean goingBack) {}
+
+    /** The newest first. Money that arrived by mistake goes back in another way, so it is not here. */
+    @Transactional(readOnly = true)
+    List<Source> sources(UUID bookingId) {
+        return jdbc.sql("""
+                SELECT p.id, p.amount, p.amount - coalesce((SELECT sum(r.amount) FROM refunds r WHERE r.payment_id = p.id AND r.status <> 'REJECTED'), 0) AS left,
+                  p.status = 'REFUND_PENDING' AS going_back
+                FROM payments p WHERE p.booking_id IN (SELECT booking_sources(?)) AND p.additional_charge_id IS NULL
+                  AND p.status IN ('SUCCESS','REFUND_PENDING','PARTIALLY_REFUNDED','REFUNDED')
+                  AND NOT EXISTS (SELECT 1 FROM refunds r WHERE r.payment_id = p.id AND r.reason IN ('PAID_TWICE','PAID_TOO_LATE','WRONG_AMOUNT'))
+                ORDER BY p.created_at DESC, p.id
+                """).param(bookingId).query(Source.class).list();
+    }
+
+    private void takeFrom(UUID bookingId, BigDecimal amount, Reason reason) {
+        var open = amount;
+        for (var source : sources(bookingId)) {
+            var part = open.min(source.left());
+            if (part.signum() > 0) {
+                payments.willGoBack(source.id(), reason.name());
+                create(source.id(), bookingId, part, reason, Status.APPROVED);
+                open = open.subtract(part);
             }
+        }
+        if (open.signum() > 0) {
+            throw new IllegalStateException("Booking " + bookingId + " gives back more than was paid for it");
         }
     }
 
     /** A wrong amount needs a person to look at it. */
     @EventListener
     void on(MoneyToReturn event) {
-        create(event.paymentId(), event.amount(), Reason.valueOf(event.reason().name()),
+        create(event.paymentId(), null, event.amount(), Reason.valueOf(event.reason().name()),
                 event.reason() == MoneyToReturn.Reason.WRONG_AMOUNT ? Status.REQUESTED : Status.APPROVED);
     }
 
@@ -107,21 +156,23 @@ class Refunds {
     UUID ofCar(UUID csBookingId, BigDecimal amount, Reason reason) {
         var paid = payments.ofCar(csBookingId);
         payments.willGoBack(paid.id(), reason.name());
-        return create(paid.id(), amount, reason, Status.APPROVED);
+        return create(paid.id(), null, amount, reason, Status.APPROVED);
     }
 
     /** An admin decided it, so nobody else has to approve it. */
     @Transactional(propagation = Propagation.MANDATORY)
-    UUID decided(UUID payment, BigDecimal amount, Reason reason) {
+    UUID decided(UUID payment, UUID bookingId, BigDecimal amount, Reason reason) {
         payments.willGoBack(payment, reason.name());
-        var id = create(payment, amount, reason, Status.APPROVED);
+        var id = create(payment, bookingId, amount, reason, Status.APPROVED);
         jdbc.sql("UPDATE refunds SET approved_by = ? WHERE id = ?").params(CurrentUser.id(), id).update();
         return id;
     }
 
-    private UUID create(UUID payment, BigDecimal amount, Reason reason, Status status) {
-        var id = jdbc.sql("INSERT INTO refunds (payment_id, amount, reason, status) VALUES (?, ?, ?, ?) RETURNING id")
-                .params(payment, amount, reason.name(), status.name()).query(UUID.class).single();
+    /** @param booking of a van that the money comes back from. Null when it is the one of the payment, or a shared car */
+    private UUID create(UUID payment, UUID booking, BigDecimal amount, Reason reason, Status status) {
+        var id = jdbc.sql("INSERT INTO refunds (payment_id, booking_id, amount, reason, status) VALUES (:payment, :booking, :amount, :reason, :status) RETURNING id")
+                .param("payment", payment).param("booking", booking, Types.OTHER).param("amount", amount).param("reason", reason.name()).param("status", status.name())
+                .query(UUID.class).single();
         history.record(StatusHistory.Kind.REFUND, id, null, status.name(), null, reason.name());
         ledger.postPayment(payment, "Refund " + reason, List.of(
                 new Ledger.Entry(Ledger.Account.CUSTOMER_PREPAYMENT, null, amount), new Ledger.Entry(Ledger.Account.PASSENGER_REFUNDS, null, amount.negate())));
@@ -165,13 +216,16 @@ class Refunds {
             jdbc.sql("UPDATE refunds SET provider_reference = ? WHERE id = ?").params(reference, row.id()).update();
         }
         set(row, Status.SUCCEEDED, actor, null);
-        payments.isBack(row.paymentId(), jdbc.sql("SELECT sum(amount) FROM refunds WHERE payment_id = ? AND status = 'SUCCEEDED'").param(row.paymentId())
-                .query(BigDecimal.class).single());
+        // One payment can have several refunds. It is done when the last one has arrived.
+        if (!jdbc.sql("SELECT EXISTS (SELECT 1 FROM refunds WHERE payment_id = ? AND status NOT IN ('SUCCEEDED','REJECTED'))").param(row.paymentId()).query(Boolean.class).single()) {
+            payments.isBack(row.paymentId(), jdbc.sql("SELECT sum(amount) FROM refunds WHERE payment_id = ? AND status = 'SUCCEEDED'").param(row.paymentId())
+                    .query(BigDecimal.class).single());
+        }
         ledger.postPayment(row.paymentId(), "Refund has arrived", List.of(
                 new Ledger.Entry(Ledger.Account.PASSENGER_REFUNDS, null, row.amount()), new Ledger.Entry(Ledger.Account.PROVIDER_CLEARING, null, row.amount().negate())));
         events.publishEvent(jdbc.sql("""
                 SELECT coalesce(b.passenger_id, c.passenger_id) AS passenger_user_id, b.id AS booking_id, coalesce(b.reference, c.reference) AS reference, r.amount
-                FROM refunds r JOIN payments p ON p.id = r.payment_id LEFT JOIN bookings b ON b.id = p.booking_id LEFT JOIN cs_bookings c ON c.id = p.cs_booking_id
+                FROM refunds r JOIN payments p ON p.id = r.payment_id LEFT JOIN bookings b ON b.id = coalesce(r.booking_id, p.booking_id) LEFT JOIN cs_bookings c ON c.id = p.cs_booking_id
                 WHERE r.id = ?
                 """).param(row.id()).query(RefundPaid.class).single());
     }
@@ -183,6 +237,12 @@ class Refunds {
         return jdbc.sql(FULL + """
                 ORDER BY array_position(ARRAY['REQUESTED','FAILED','SENT','APPROVED'], r.status) NULLS LAST, r.created_at DESC LIMIT 300
                 """).query(Full.class).list().stream().map(Refunds::adminView).toList();
+    }
+
+    @Transactional(readOnly = true)
+    List<AdminView> ofReference(String reference) {
+        return jdbc.sql(FULL + "WHERE coalesce(b.reference, c.reference) = ? ORDER BY r.created_at, r.id").param(reference).query(Full.class).list().stream()
+                .map(Refunds::adminView).toList();
     }
 
     AdminView approve(UUID id) {
@@ -223,7 +283,7 @@ class Refunds {
         if (!bookings.isOwn(bookingId)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "BOOKING_NOT_FOUND", "There is no such booking.");
         }
-        return views("p.booking_id", bookingId);
+        return views("coalesce(r.booking_id, p.booking_id)", bookingId);
     }
 
     @Transactional(readOnly = true)

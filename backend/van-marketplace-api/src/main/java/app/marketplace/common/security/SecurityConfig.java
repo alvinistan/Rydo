@@ -55,6 +55,7 @@ class SecurityConfig {
     /** Each of these finds the caller's own company or driver account in the database, and nothing else. */
     private static final String[] LOGGED_IN = {
         "/api/v1/me",
+        "/api/v1/me/nic",
         "/api/v1/notifications",
         "/api/v1/notifications/**",
         "/api/v1/help",
@@ -67,6 +68,8 @@ class SecurityConfig {
         "/api/v1/trips/**",
         "/api/v1/bookings",
         "/api/v1/bookings/**",
+        "/api/v1/ticket-holds",
+        "/api/v1/ticket-holds/**",
         "/api/v1/payments/**",
         "/api/v1/private-hires/**",
         "/api/v1/additional-charges/**",
