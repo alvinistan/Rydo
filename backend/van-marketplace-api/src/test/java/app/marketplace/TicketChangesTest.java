@@ -49,7 +49,7 @@ class TicketChangesTest extends TravelSteps {
         var other = trip(jana, SECOND, 4800, false, "Colombo", "Jaffna");
         var wrongWay = trip(person("PASSENGER"), SECOND, 4800, true, "Jaffna", "Colombo");
         booking(id).andExpect(jsonPath("$.options.move").value(true)).andExpect(jsonPath("$.options.hold").value(true)).andExpect(jsonPath("$.options.tokenMonths").value(6));
-        as(priya, get("/api/v1/bookings/" + id + "/change/trips")).andExpect(jsonPath("$.value").value(9600.0)).andExpect(listed(other, 1)).andExpect(listed(wrongWay, 0))
+        as(priya, get("/api/v1/bookings/" + id + "/change/trips?date=" + SECOND.atZone(ZONE).toLocalDate())).andExpect(jsonPath("$.value").value(9600.0)).andExpect(listed(other, 1)).andExpect(listed(wrongWay, 0))
                 .andExpect(listed(trip, 0)).andExpect(jsonPath("$.trips[?(@.tripId == '%s')].toPay".formatted(other), contains(0.0)));
         as(priya, get("/api/v1/bookings/" + id + "/change/trips?date=" + FIRST.atZone(ZONE).toLocalDate())).andExpect(listed(other, 0));
         as(jana, get("/api/v1/bookings/" + id + "/change/trips")).andExpect(status().isNotFound());
@@ -80,7 +80,7 @@ class TicketChangesTest extends TravelSteps {
         var other = trip(jana, SECOND, 4000, true, "Colombo", "Jaffna");
         // Four days before, 100% comes back. A day and a half before it is 70%, and it stays 70% after moving.
         leavesIn(id, 36 * 60);
-        as(priya, get("/api/v1/bookings/" + id + "/change/trips")).andExpect(jsonPath("$.trips[?(@.tripId == '%s')].back".formatted(other), contains(800.0)));
+        as(priya, get("/api/v1/bookings/" + id + "/change/trips?date=" + SECOND.atZone(ZONE).toLocalDate())).andExpect(jsonPath("$.trips[?(@.tripId == '%s')].back".formatted(other), contains(800.0)));
         String next = read(move(priya, id, other, 4000).andExpect(status().isOk()), "$.id");
         refunds(next).andExpect(jsonPath("$[0].amount").value(800.0)).andExpect(jsonPath("$[0].reason").value("PRICE_DIFFERENCE"));
         refunds(id).andExpect(jsonPath("$", hasSize(0)));
@@ -194,7 +194,7 @@ class TicketChangesTest extends TravelSteps {
         var other = trip(jana, SECOND, 4000, true, "Colombo", "Jaffna");
         use(jana, token, other, 8000).andExpect(status().isNotFound());
         as(jana, get("/api/v1/ticket-holds/" + token + "/trips")).andExpect(status().isNotFound());
-        as(priya, get("/api/v1/ticket-holds/" + token + "/trips")).andExpect(jsonPath("$.trips[?(@.tripId == '%s')].back".formatted(other), contains(1600.0)));
+        as(priya, get("/api/v1/ticket-holds/" + token + "/trips?date=" + SECOND.atZone(ZONE).toLocalDate())).andExpect(jsonPath("$.trips[?(@.tripId == '%s')].back".formatted(other), contains(1600.0)));
         String next = read(use(priya, token, other, 8000).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CONFIRMED")), "$.id");
         use(priya, token, other, 8000).andExpect(jsonPath("$.code").value("TOKEN_USED"));
         as(priya, get("/api/v1/ticket-holds")).andExpect(jsonPath("$[0].status").value("USED")).andExpect(jsonPath("$[0].usedFor.id").value(next));

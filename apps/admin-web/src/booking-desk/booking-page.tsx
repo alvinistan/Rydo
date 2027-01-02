@@ -181,7 +181,7 @@ function Actions({ booking, ticket, done }: { booking: Booking; ticket: DeskHold
 }
 
 /** From the audit log: who did what with this booking, when and why. */
-function History({ reference }: { reference: string }) {
+export function History({ reference }: { reference: string }) {
   const { t } = useTranslation();
   const { dayTime } = useDates();
   const { data, error, refetch } = useQuery({

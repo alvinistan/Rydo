@@ -585,6 +585,7 @@
   "auditDownload": "Download",
   "auditFixed": "Entries cannot be changed or deleted.",
   "refundReasonComplaint": "After a complaint",
+  "refundReasonTeam": "Cancelled by our team",
   "moneyComplaint": "Refund after a complaint, paid by {company}",
   "auditDidComplaint": "Decided a complaint",
   "caseCompanyToo": "Send it to the company too",
@@ -812,7 +813,6 @@
   "adminLayouts": "Earlier seat layouts",
   "adminLayoutVersion": "Version {version}",
   "adminSeatsCommission": "Commission counts only paid and confirmed bookings, never empty or unavailable seats.",
-  "refundReasonTeam": "Cancelled by our team",
   "refundReasonDifference": "New trip costs less",
   "refundReasonToken": "Held ticket paid out",
   "manageTitle": "Booking Management",
@@ -902,5 +902,6 @@
   "auditDidMoveBooking": "Moved to another trip",
   "auditDidHoldTicket": "Ticket put on hold",
   "auditDidUseToken": "Token used for a trip",
-  "auditDidPayOutToken": "Token paid out"
+  "auditDidPayOutToken": "Token paid out",
+  "managePercent": "Percent of the price to send back"
 }

@@ -1087,6 +1087,7 @@
   "topicCannotDrive": "I can’t drive this trip",
   "errorTooManyOpen": "Please wait until we have answered your other messages.",
   "refundComplaint": "Decided after your complaint",
+  "refundTeam": "Our team cancelled the booking",
   "earnComplaints": "{amount} went back after a complaint",
   "@earnComplaints": {
     "placeholders": {
@@ -1355,7 +1356,6 @@
   "holdEnter": "Token number",
   "holdFind": "Find vans",
   "holdShow": "Show the token",
-  "refundTeam": "Our team cancelled the booking",
   "refundDifference": "The new trip costs less",
   "refundToken": "The held ticket was paid out",
   "errorChangeLate": "It is too late to move or hold this ticket.",

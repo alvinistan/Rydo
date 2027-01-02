@@ -87,6 +87,25 @@
         "required" : [ "createdAt", "departsAt", "from", "id", "owner", "passenger", "reference", "seatPrice", "seats", "status", "to", "total" ],
         "type" : "object"
       },
+      "AdminCarCancellationInput" : {
+        "properties" : {
+          "percent" : {
+            "description" : "How much comes back. Missing: as the terms of the booking say",
+            "type" : "number"
+          },
+          "reason" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "refund" : {
+            "description" : "The refund that the admin was shown",
+            "type" : "number"
+          }
+        },
+        "required" : [ "reason", "refund" ],
+        "type" : "object"
+      },
       "AdminCarReview" : {
         "properties" : {
           "about" : {
@@ -1540,6 +1559,48 @@
           }
         },
         "required" : [ "arrivesAt", "car", "createdAt", "departsAt", "dropoff", "fare", "fee", "from", "id", "owner", "passengers", "pickup", "reference", "refundSteps", "seatPrice", "status", "to", "total", "tripId" ],
+        "type" : "object"
+      },
+      "CarBookingAccount" : {
+        "properties" : {
+          "fullName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nicEnding" : {
+            "description" : "The last characters of the identity card number",
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id" ],
+        "type" : "object"
+      },
+      "CarBookingBack" : {
+        "description" : "What comes back when an admin cancels the booking now",
+        "properties" : {
+          "paid" : {
+            "description" : "What the passenger paid",
+            "type" : "number"
+          },
+          "percent" : {
+            "description" : "Of what was paid",
+            "type" : "number"
+          },
+          "possible" : {
+            "description" : "False when the trip has left or the booking is over",
+            "type" : "boolean"
+          },
+          "refund" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "paid", "percent", "possible", "refund" ],
         "type" : "object"
       },
       "CarBookingCancellation" : {
@@ -10417,6 +10478,97 @@
         },
         "summary" : "Every step of a booking and its money, the oldest first",
         "tags" : [ "Car Sharing for the team" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/bookings/{reference}/cancel" : {
+      "post" : {
+        "operationId" : "cancelCarBookingByTeam",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reference",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdminCarCancellationInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Cancel the booking of a passenger and send back what the admin was shown",
+        "tags" : [ "Booking management, admin" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/bookings/{reference}/passenger" : {
+      "get" : {
+        "operationId" : "getPassengerOfCarBooking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reference",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarBookingAccount"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Who booked. Looking is written to the audit log",
+        "tags" : [ "Booking management, admin" ]
+      }
+    },
+    "/api/v1/admin/car-sharing/bookings/{reference}/refund" : {
+      "get" : {
+        "operationId" : "getCarBookingBack",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reference",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "percent",
+          "required" : false,
+          "schema" : {
+            "type" : "number"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarBookingBack"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What comes back now, by the terms of the booking or with another percentage",
+        "tags" : [ "Booking management, admin" ]
       }
     },
     "/api/v1/admin/car-sharing/cars" : {

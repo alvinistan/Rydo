@@ -5,6 +5,8 @@ import { api, useDates, useMoney, usePlaceName, Waiting } from "@marketplace/web
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
+import { CarActions, CarPassenger } from "../booking-desk/car-parts";
+import { History } from "../booking-desk/booking-page";
 import { BookingPill } from "./bookings-page";
 import { linkStyle } from "./desk";
 
@@ -63,6 +65,8 @@ export function RecordPage() {
           {booking.owner}
         </Link>
       </Panel>
+      <CarPassenger reference={booking.reference} />
+      <CarActions reference={booking.reference} />
       <Panel title={t("deskSteps")}>
         <ol className="flex flex-col divide-y divide-line">
           {data.steps.map((step, index) => (
@@ -99,6 +103,7 @@ export function RecordPage() {
           <p className="text-sm text-muted">{t("deskPriceLock")}</p>
         </Panel>
       )}
+      <History reference={booking.reference} />
     </div>
   );
 }

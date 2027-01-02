@@ -10,8 +10,13 @@ import 'models/admin_booking_change_input.dart'
 import 'models/admin_cancellation_input.dart'
     as models
     show AdminCancellationInput;
+import 'models/admin_car_cancellation_input.dart'
+    as models
+    show AdminCarCancellationInput;
 import 'models/admin_reason.dart' as models show AdminReason;
 import 'models/booking.dart' as models show Booking;
+import 'models/car_booking_account.dart' as models show CarBookingAccount;
+import 'models/car_booking_back.dart' as models show CarBookingBack;
 import 'models/change_trips.dart' as models show ChangeTrips;
 import 'models/desk_booking.dart' as models show DeskBooking;
 import 'models/desk_ticket_hold.dart' as models show DeskTicketHold;
@@ -195,6 +200,114 @@ class BookingManagementAdminClient {
       cancelToken: cancelToken,
     );
     return models.TicketHold.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Cancel the booking of a passenger and send back what the admin was shown
+  Future<void> cancelCarBookingByTeam({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String reference,
+    required models.AdminCarCancellationInput body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(reference))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 204),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/admin/car-sharing/bookings/" +
+          Uri.encodeComponent(reference) +
+          "/cancel",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+  }
+
+  /// Who booked. Looking is written to the audit log
+  Future<models.CarBookingAccount> getPassengerOfCarBooking({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String reference,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(reference))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/car-sharing/bookings/" +
+          Uri.encodeComponent(reference) +
+          "/passenger",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.CarBookingAccount.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// What comes back now, by the terms of the booking or with another percentage
+  Future<models.CarBookingBack> getCarBookingBack({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String reference,
+    num? percent,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(reference))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/car-sharing/bookings/" +
+          Uri.encodeComponent(reference) +
+          "/refund",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (percent != null) "percent": percent,
+      },
+      cancelToken: cancelToken,
+    );
+    return models.CarBookingBack.fromJson(
+      response.data as Map<String, Object?>,
+    );
   }
 
   /// Find a passenger by the mobile or identity card number. Each search is written to the audit log

@@ -356,7 +356,12 @@ class Announcements {
 
     @EventListener
     void on(CarBookingCancelled event) {
-        if (event.by() != CarBookingCancelled.By.PASSENGER) {
+        if (event.by() == CarBookingCancelled.By.TEAM_ONE_BOOKING) {
+            person(event.passengerUserId(), PASSENGER, "CAR_BOOKING_CANCELLED_BY_US", Link.CAR_BOOKINGS, null, true,
+                    language -> new Object[] {event.reference(), event.route(language), at(event.departsAt()), money(event.refund())});
+            person(event.ownerUserId(), CAR_OWNER, "OWN_CAR_BOOKING_CANCELLED", Link.CAR_TRIPS, null, true,
+                    language -> new Object[] {event.route(language), at(event.departsAt()), event.seats()});
+        } else if (event.by() != CarBookingCancelled.By.PASSENGER) {
             var code = event.by() == CarBookingCancelled.By.TEAM ? "CAR_TRIP_CANCELLED_BY_US" : "CAR_TRIP_CANCELLED";
             person(event.passengerUserId(), PASSENGER, code, Link.CAR_BOOKINGS, null, true,
                     language -> new Object[] {event.route(language), at(event.departsAt()), event.reference(), money(event.refund())});

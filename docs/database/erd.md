@@ -189,6 +189,9 @@ erDiagram
     text locale
     text status
     timestamptz created_at
+    text nic_sealed
+    text nic_fingerprint
+    text nic_ending
     timestamptz updated_at
   }
 ```

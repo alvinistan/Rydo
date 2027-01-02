@@ -200,6 +200,12 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 - Above the results stand the days with cars and the lowest price of each, for 30 days. Visitors see them without a login.
 - A passenger can name a place on the way, and how many large bags must fit.
 
+### One booking, for the team (`V53`)
+
+- `CarBookingDesk` gives the admin page for all bookings what it needs about shared cars: the bookings of a passenger, their history, the refund and the cancellation.
+- The refund follows the terms of the booking, or a percentage that the admin chooses. The admin confirms an amount, and the server refuses if it has changed since.
+- The passenger and the owner are told. The owner learns the seats, not who sat there. The audit log keeps the admin, the amount and the reason.
+
 ### How the fixed price works (`V47`)
 
 - The app sends the price that the passenger saw. If it is not the published price, nothing is booked and the passenger looks again. The server never takes a price from the app: the total is the published price times the seats.

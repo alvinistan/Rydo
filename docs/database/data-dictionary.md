@@ -36,11 +36,16 @@ One account per person, whatever roles they hold.
 | locale | text | no | `'en'::text` |  |  |
 | status | text | no | `'ACTIVE'::text` |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
+| nic_sealed | text | yes |  |  | Number of the identity card, encrypted by the server. Optional. |
+| nic_fingerprint | text | yes |  |  | Finds the number without storing it in clear. The old and the new form of one number have the same fingerprint. Not unique, because a number can be mistyped. |
+| nic_ending | text | yes |  |  | The last four characters. Nothing more of the number is ever shown. |
 | updated_at | timestamp with time zone | no | `now()` |  |  |
 
 - Unique: `UNIQUE (phone)`
 - Check: `CHECK (((phone IS NOT NULL) OR (email IS NOT NULL)))`
+- Check: `CHECK ((length(nic_ending) = 4))`
 - Check: `CHECK ((locale = ANY (ARRAY['ta'::text, 'si'::text, 'en'::text])))`
+- Check: `CHECK ((num_nonnulls(nic_sealed, nic_fingerprint, nic_ending) = ANY (ARRAY[0, 3])))`
 - Check: `CHECK ((phone ~ '^\+[1-9][0-9]{7,14}$'::text))`
 - Check: `CHECK ((status = ANY (ARRAY['ACTIVE'::text, 'SUSPENDED'::text, 'CLOSED'::text])))`
 

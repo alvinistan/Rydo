@@ -413,6 +413,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/car-sharing/bookings/{reference}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel the booking of a passenger and send back what the admin was shown */
+        post: operations["cancelCarBookingByTeam"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/bookings/{reference}/passenger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who booked. Looking is written to the audit log */
+        get: operations["getPassengerOfCarBooking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/car-sharing/bookings/{reference}/refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What comes back now, by the terms of the booking or with another percentage */
+        get: operations["getCarBookingBack"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/car-sharing/cars": {
         parameters: {
             query?: never;
@@ -5179,6 +5230,13 @@ export interface components {
             /** @description With the service fee */
             total: number;
         };
+        AdminCarCancellationInput: {
+            /** @description How much comes back. Missing: as the terms of the booking say */
+            percent?: number;
+            reason: string;
+            /** @description The refund that the admin was shown */
+            refund: number;
+        };
         AdminCarReview: {
             about: components["schemas"]["CarReviewAbout"];
             /** Format: date-time */
@@ -5793,6 +5851,24 @@ export interface components {
             total: number;
             /** Format: uuid */
             tripId: string;
+        };
+        CarBookingAccount: {
+            fullName?: string;
+            /** Format: uuid */
+            id: string;
+            /** @description The last characters of the identity card number */
+            nicEnding?: string;
+            phone?: string;
+        };
+        /** @description What comes back when an admin cancels the booking now */
+        CarBookingBack: {
+            /** @description What the passenger paid */
+            paid: number;
+            /** @description Of what was paid */
+            percent: number;
+            /** @description False when the trip has left or the booking is over */
+            possible: boolean;
+            refund: number;
         };
         /** @description What a passenger who cancels now gets back */
         CarBookingCancellation: {
@@ -9784,6 +9860,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CarBookingRecord"];
+                };
+            };
+        };
+    };
+    cancelCarBookingByTeam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCarCancellationInput"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getPassengerOfCarBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarBookingAccount"];
+                };
+            };
+        };
+    };
+    getCarBookingBack: {
+        parameters: {
+            query?: {
+                percent?: number;
+            };
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarBookingBack"];
                 };
             };
         };

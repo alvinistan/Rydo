@@ -101,7 +101,8 @@ class BookingDeskTest extends TravelSteps {
         var id = paid(priya, trip, false, 3);
         var reference = reference(id);
         var dear = trip(jana, FIRST.plus(7, ChronoUnit.DAYS), 5500, true, "Colombo", "Jaffna");
-        as(admin, get("/api/v1/admin/bookings/" + reference + "/change/trips")).andExpect(jsonPath("$.trips[?(@.tripId == '%s')].toPay".formatted(dear), contains(700.0)));
+        as(admin, get("/api/v1/admin/bookings/" + reference + "/change/trips?date=" + FIRST.plus(7, ChronoUnit.DAYS).atZone(ZONE).toLocalDate()))
+                .andExpect(jsonPath("$.trips[?(@.tripId == '%s')].toPay".formatted(dear), contains(700.0)));
         desk(reference, "change", "{\"tripId\": \"" + dear + "\", \"price\": 5500, \"reason\": \"Asked by phone\"}").andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PENDING_PAYMENT")).andExpect(jsonPath("$.due").value(700.0));
         open(reference).andExpect(jsonPath("$.booking.status").value("CONFIRMED"));

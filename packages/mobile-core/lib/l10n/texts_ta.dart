@@ -1964,6 +1964,9 @@ class TextsTa extends Texts {
       'உங்கள் முறைப்பாட்டின் பின் முடிவு செய்யப்பட்டது';
 
   @override
+  String get refundTeam => 'எங்கள் குழு முன்பதிவை ரத்து செய்தது';
+
+  @override
   String earnComplaints(String amount) {
     return 'முறைப்பாட்டின் பின் $amount திரும்பச் சென்றது';
   }
@@ -2383,9 +2386,6 @@ class TextsTa extends Texts {
 
   @override
   String get holdShow => 'டோக்கனைக் காட்டு';
-
-  @override
-  String get refundTeam => 'எங்கள் குழு முன்பதிவை ரத்து செய்தது';
 
   @override
   String get refundDifference => 'புதிய பயணத்தின் விலை குறைவு';

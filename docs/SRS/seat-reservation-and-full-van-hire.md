@@ -133,6 +133,20 @@ Decided on 2 January 2027. This is the passenger's own choice and has nothing to
 | G8 | An admin can do the same for a passenger, with a reason. If money is missing, the passenger has 3 hours to pay. An admin can also pay a token out |
 | G9 | *Open:* the money of a token that nobody used in time stays recorded until an admin decides about it. Who keeps it is not decided |
 
+## Booking Management for admins
+
+Decided on 2 January 2027. It covers van bookings and shared cars.
+
+| No. | Rule |
+|---|---|
+| J1 | An admin finds a passenger by the whole mobile number or the whole NIC number. There is no list of passengers and no search by a part of a number |
+| J2 | *Choice of the developer:* a passenger can give the NIC number in the account, and can remove it. It is stored encrypted. Everybody, admins too, sees only the last four characters |
+| J3 | The admin sees all bookings of the passenger, and for each one the payments, the refunds with their state, the ticket hold with its token and what admins did |
+| J4 | An admin can hold a ticket, move the seats, use or pay out a token, and cancel. Each needs a reason and a confirmation. Shared cars can only be cancelled |
+| J5 | When cancelling, the refund follows the terms of the booking, or is the whole price, or another amount that is not more than the passenger paid |
+| J6 | Moving and holding end for an admin at the same time as for the passenger, 3 hours before departure at the start |
+| J7 | Every search, every booking that is opened and every change is in the audit log with the admin, the time and the reason. A number that was typed is never written there |
+
 ## 3. Business rules in the admin dashboard
 
 | Rule | Default | Key |

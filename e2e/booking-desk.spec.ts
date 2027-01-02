@@ -1,6 +1,8 @@
 import { type Browser, expect, type Page } from "@playwright/test";
 import { test } from "./accessible";
+import { buy, publishTrip } from "./car-trip";
 import { loginAsAdmin, loginWithSms, query } from "./people";
+import { close } from "./ready-car";
 import { day, putOnSale, shot, tripOnSale } from "./trip-on-sale";
 
 const PASSENGER = "http://localhost:5173";
@@ -100,4 +102,37 @@ test("an admin finds a passenger by NIC, holds the ticket, books another date wi
   await shot(admin, "desk-holds");
   await admin.setViewportSize({ width: 360, height: 740 });
   await fits(admin);
+});
+
+test("an admin finds a shared car booking in the same place and cancels it with a part of the money", async ({ page: owner, browser }) => {
+  test.setTimeout(150_000);
+  const { trip } = await publishTrip(owner);
+  const guest = await (await browser.newContext()).newPage();
+  const phone = await loginWithSms(guest, PASSENGER);
+  const page = await buy(guest, trip);
+  const reference = query(`SELECT reference FROM cs_bookings WHERE id = '${page.split("/").at(-1)}'`);
+
+  const admin = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  await loginAsAdmin(admin);
+  await admin.goto(`${ADMIN}/bookings`);
+  await admin.getByLabel("Number", { exact: true }).fill(phone);
+  await admin.getByRole("button", { name: "Search" }).click();
+  await admin.getByRole("link", { name: reference }).click();
+  await expect(admin.getByText(phone)).toBeVisible();
+  await admin.getByRole("button", { name: "Cancel and refund" }).click();
+  await admin.getByRole("radio", { name: /Another amount/ }).check();
+  await admin.getByLabel("Percent of the price to send back").fill("50");
+  await admin.getByLabel("Reason").fill("Agreed on the phone");
+  await admin.getByRole("button", { name: "Cancel and refund" }).last().click();
+  await admin.setViewportSize({ width: 360, height: 740 });
+  await fits(admin);
+  await admin.setViewportSize({ width: 1280, height: 900 });
+  await shot(admin, "desk-car");
+  await admin.getByRole("button", { name: "Yes, cancel and refund" }).click();
+  await expect(admin.getByText("The booking is cancelled.")).toBeVisible();
+  await expect(admin.getByText("Agreed on the phone")).toBeVisible();
+  expect(
+    query(`SELECT b.status || ' ' || r.reason || ' ' || (r.amount * 2 = p.amount) FROM refunds r JOIN payments p ON p.id = r.payment_id JOIN cs_bookings b ON b.id = p.cs_booking_id WHERE b.reference = '${reference}'`),
+  ).toBe("CANCELLED TEAM_CANCELLED true");
+  close();
 });

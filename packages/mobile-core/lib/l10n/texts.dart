@@ -3546,6 +3546,12 @@ abstract class Texts {
   /// **'Decided after your complaint'**
   String get refundComplaint;
 
+  /// No description provided for @refundTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team cancelled the booking'**
+  String get refundTeam;
+
   /// No description provided for @earnComplaints.
   ///
   /// In en, this message translates to:
@@ -4277,12 +4283,6 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Show the token'**
   String get holdShow;
-
-  /// No description provided for @refundTeam.
-  ///
-  /// In en, this message translates to:
-  /// **'Our team cancelled the booking'**
-  String get refundTeam;
 
   /// No description provided for @refundDifference.
   ///

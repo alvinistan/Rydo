@@ -74,7 +74,14 @@ export const useHolds = () =>
     retry: false,
   });
 
+export const usePassengerOfCar = (reference: string) =>
+  useQuery({
+    queryKey: ["desk", "car-passenger", reference],
+    queryFn: async ({ signal }) => (await api.GET("/api/v1/admin/car-sharing/bookings/{reference}/passenger", { params: { path: { reference } }, signal })).data,
+    ...once,
+  });
+
 export function useFresh() {
   const queries = useQueryClient();
-  return () => Promise.all(["desk", "refunds", "payments", "money"].map((key) => queries.invalidateQueries({ queryKey: [key] })));
+  return () => Promise.all(["desk", "car-bookings", "refunds", "payments", "money"].map((key) => queries.invalidateQueries({ queryKey: [key] })));
 }

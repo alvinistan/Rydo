@@ -585,6 +585,7 @@
   "auditDownload": "බාගන්න",
   "auditFixed": "සටහන් වෙනස් කිරීමට හෝ මැකීමට නොහැක.",
   "refundReasonComplaint": "පැමිණිල්ලකින් පසු",
+  "refundReasonTeam": "අපේ කණ්ඩායම අවලංගු කළා",
   "moneyComplaint": "පැමිණිල්ලකින් පසු ආපසු ගෙවීම, ගෙවන්නේ {company}",
   "auditDidComplaint": "පැමිණිල්ලක් තීරණය කළා",
   "caseCompanyToo": "සමාගමටත් යවන්න",
@@ -812,7 +813,6 @@
   "adminLayouts": "පෙර ආසන සැලැසුම්",
   "adminLayoutVersion": "අනුවාදය {version}",
   "adminSeatsCommission": "කොමිස් මුදල අය වන්නේ ගෙවා තහවුරු කළ වෙන් කිරීම් සඳහා පමණි. හිස් හෝ ලබා ගත නොහැකි ආසන සඳහා නොවේ.",
-  "refundReasonTeam": "අපේ කණ්ඩායම අවලංගු කළා",
   "refundReasonDifference": "නව ගමනේ මිල අඩුයි",
   "refundReasonToken": "රඳවා තැබූ ටිකට් පතේ මුදල් ගෙවා දැමුවා",
   "manageTitle": "වෙන්කිරීම් කළමනාකරණය",
@@ -902,5 +902,6 @@
   "auditDidMoveBooking": "වෙනත් ගමනකට මාරු කළා",
   "auditDidHoldTicket": "ටිකට් පත රඳවා තැබුවා",
   "auditDidUseToken": "ටෝකනය ගමනකට භාවිත කළා",
-  "auditDidPayOutToken": "ටෝකනය ගෙවා අවසන් කළා"
+  "auditDidPayOutToken": "ටෝකනය ගෙවා අවසන් කළා",
+  "managePercent": "ආපසු යවන මිලෙන් ප්‍රතිශතය"
 }

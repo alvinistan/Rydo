@@ -585,6 +585,7 @@
   "auditDownload": "பதிவிறக்கு",
   "auditFixed": "பதிவுகளை மாற்றவோ நீக்கவோ முடியாது.",
   "refundReasonComplaint": "முறைப்பாட்டின் பின்",
+  "refundReasonTeam": "எங்கள் குழு ரத்து செய்தது",
   "moneyComplaint": "முறைப்பாட்டின் பின் திரும்பச் செலுத்தியது, செலுத்துபவர் {company}",
   "auditDidComplaint": "முறைப்பாட்டை முடிவு செய்தார்",
   "caseCompanyToo": "நிறுவனத்துக்கும் அனுப்பு",
@@ -812,7 +813,6 @@
   "adminLayouts": "முந்தைய இருக்கை அமைப்புகள்",
   "adminLayoutVersion": "பதிப்பு {version}",
   "adminSeatsCommission": "பணம் செலுத்தி உறுதி செய்யப்பட்ட முன்பதிவுகளுக்கு மட்டுமே தரகு. காலியான அல்லது கிடைக்காத இருக்கைகளுக்கு இல்லை.",
-  "refundReasonTeam": "எங்கள் குழு ரத்து செய்தது",
   "refundReasonDifference": "புதிய பயணத்தின் விலை குறைவு",
   "refundReasonToken": "நிறுத்தி வைத்த டிக்கெட்டின் பணம் அளிக்கப்பட்டது",
   "manageTitle": "முன்பதிவு நிர்வாகம்",
@@ -902,5 +902,6 @@
   "auditDidMoveBooking": "வேறு பயணத்திற்கு மாற்றப்பட்டது",
   "auditDidHoldTicket": "டிக்கெட் நிறுத்தி வைக்கப்பட்டது",
   "auditDidUseToken": "டோக்கன் பயணத்திற்குப் பயன்படுத்தப்பட்டது",
-  "auditDidPayOutToken": "டோக்கன் பணம் திருப்பப்பட்டது"
+  "auditDidPayOutToken": "டோக்கன் பணம் திருப்பப்பட்டது",
+  "managePercent": "திருப்பி அனுப்பும் விலையின் சதவீதம்"
 }

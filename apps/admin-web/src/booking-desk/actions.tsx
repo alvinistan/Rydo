@@ -19,7 +19,7 @@ interface StepProps {
 }
 
 /** One change of a booking: a reason first, then a question, and only then the change. */
-function Step({ title, button, question, yes, ready = true, run, done, children }: StepProps) {
+export function Step({ title, button, question, yes, ready = true, run, done, children }: StepProps) {
   const { t } = useTranslation();
   const fresh = useFresh();
   const [reason, setReason] = useState("");
@@ -150,8 +150,25 @@ interface RefundProps {
   done: () => void;
 }
 
-const ways = { POLICY: "manageByPolicy", FULL: "manageFull", OTHER: "manageOther" } as const satisfies Record<string, MessageKey>;
-type Way = keyof typeof ways;
+export const ways = { POLICY: "manageByPolicy", FULL: "manageFull", OTHER: "manageOther" } as const satisfies Record<string, MessageKey>;
+export type Way = keyof typeof ways;
+
+export function Ways({ way, note, choose }: { way: Way; note: Record<Way, string>; choose: (way: Way) => void }) {
+  const { t } = useTranslation();
+  return (
+    <div role="radiogroup" aria-label={t("refundTitle")} className="flex flex-col gap-3">
+      {(Object.keys(ways) as Way[]).map((one) => (
+        <label key={one} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-line p-4 has-checked:border-blue">
+          <input type="radio" name="refund" className="size-5 shrink-0 accent-blue" checked={one === way} onChange={() => choose(one)} />
+          <span>
+            <span className="block font-semibold">{t(ways[one])}</span>
+            <span className="block text-muted">{note[one]}</span>
+          </span>
+        </label>
+      ))}
+    </div>
+  );
+}
 
 export function RefundStep({ title, question, yes, paid, policy, run, done }: RefundProps) {
   const { t } = useTranslation();
@@ -179,17 +196,7 @@ export function RefundStep({ title, question, yes, paid, policy, run, done }: Re
       {paid === 0 ? (
         <p>{t("manageNoMoney")}</p>
       ) : (
-        <div role="radiogroup" aria-label={t("refundTitle")} className="flex flex-col gap-3">
-          {(Object.keys(ways) as Way[]).map((one) => (
-            <label key={one} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-line p-4 has-checked:border-blue">
-              <input type="radio" name="refund" className="size-5 shrink-0 accent-blue" checked={one === way} onChange={() => setWay(one)} />
-              <span>
-                <span className="block font-semibold">{t(ways[one])}</span>
-                <span className="block text-muted">{note[one]}</span>
-              </span>
-            </label>
-          ))}
-        </div>
+        <Ways way={way} note={note} choose={setWay} />
       )}
       {way === "OTHER" && (
         <Field

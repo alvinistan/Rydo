@@ -1,6 +1,7 @@
 package app.marketplace.admin;
 
 import app.marketplace.bookings.PassengerBookings;
+import app.marketplace.carsharing.CarBookingDesk;
 import app.marketplace.common.audit.AuditRecorder;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.common.security.CurrentUser;
@@ -19,6 +20,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -60,11 +62,13 @@ class PeopleController {
 
     private final People people;
     private final PassengerBookings vans;
+    private final CarBookingDesk cars;
     private final AuditRecorder audit;
 
-    PeopleController(People people, PassengerBookings vans, AuditRecorder audit) {
+    PeopleController(People people, PassengerBookings vans, CarBookingDesk cars, AuditRecorder audit) {
         this.people = people;
         this.vans = vans;
+        this.cars = cars;
         this.audit = audit;
     }
 
@@ -87,10 +91,13 @@ class PeopleController {
         var person = people.find(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PERSON_NOT_FOUND", "There is no such person."));
         audit.record(new AuditRecorder.Entry(CurrentUser.id(), "ADMIN", "BOOKINGS_SEEN", "USER", id, null, Map.of()));
         var now = Instant.now();
-        return new Bookings(view(person), vans.of(id).stream().map(line -> new Booking(
+        var inVans = vans.of(id).stream().map(line -> new Booking(
                 Service.VAN, line.reference(), line.from(), line.to(), line.departsAt(), line.people(), line.wholeVan(), line.fare(), line.cash(), line.status(), line.held(),
-                line.replacedBy(), line.held() || line.status().equals("PENDING_PAYMENT") || line.status().equals("CONFIRMED") && line.arrivesAt().isAfter(now)))
-                .sorted(Comparator.comparing(Booking::departsAt).reversed()).toList());
+                line.replacedBy(), line.held() || line.status().equals("PENDING_PAYMENT") || line.status().equals("CONFIRMED") && line.arrivesAt().isAfter(now)));
+        var inCars = cars.ofPassenger(id).stream().map(one -> new Booking(
+                Service.CAR_SHARING, one.reference(), one.from(), one.to(), one.departsAt(), one.seats().size(), false, one.total(), false, one.status(), false, null,
+                one.status().equals("PENDING_PAYMENT") || one.status().equals("CONFIRMED")));
+        return new Bookings(view(person), Stream.concat(inVans, inCars).sorted(Comparator.comparing(Booking::departsAt).reversed()).toList());
     }
 
     private void record(UUID person, By by, int found) {

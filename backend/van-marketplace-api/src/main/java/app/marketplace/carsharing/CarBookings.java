@@ -256,6 +256,46 @@ class CarBookings implements CarBookingPayments {
         return get(id);
     }
 
+    /**
+     * What comes back if the team cancels this booking now, or nothing when it cannot be cancelled any more.
+     *
+     * @param percent instead of the terms of the booking, or null
+     */
+    @Transactional(readOnly = true)
+    Optional<CarBookingDesk.Back> teamRefund(UUID id, BigDecimal percent) {
+        var row = find(id, "").orElseThrow(CarBookings::notFound);
+        return row.status() == Status.PENDING_PAYMENT ? Optional.of(new CarBookingDesk.Back(BigDecimal.ZERO, BigDecimal.ZERO))
+                : teamRefund(row, trips.find(row.tripId()).orElseThrow(), percent);
+    }
+
+    private Optional<CarBookingDesk.Back> teamRefund(Row row, Trip trip, BigDecimal percent) {
+        if (cancellation(row, trip) == null) {
+            return Optional.empty();
+        }
+        var used = percent == null ? percentBack(row, trip) : percent;
+        return Optional.of(new CarBookingDesk.Back(used, part(row.fareAmount(), used).add(part(row.passengerFee(), used))));
+    }
+
+    /** @param expected the refund that the admin has confirmed. It may have become less since then */
+    void cancelByTeam(UUID id, BigDecimal percent, BigDecimal expected) {
+        var row = lockWithTrip(find(id, "").orElseThrow(CarBookings::notFound));
+        if (row.status() == Status.PENDING_PAYMENT) {
+            end(row, Status.CANCELLED, CurrentUser.id(), "The team cancelled the booking");
+            return;
+        }
+        if (row.status() != Status.CONFIRMED) {
+            throw new ApiException(HttpStatus.CONFLICT, "BOOKING_STATUS_WRONG", "This booking has already ended.");
+        }
+        var trip = trips.find(row.tripId()).orElseThrow();
+        var back = teamRefund(row, trip, percent)
+                .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "TOO_LATE_TO_CANCEL", "This trip has already left, so it cannot be cancelled."));
+        if (expected == null || expected.compareTo(back.refund()) != 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "REFUND_CHANGED", "The refund is LKR " + back.refund() + " now.");
+        }
+        endPaid(row, trip, part(row.fareAmount(), back.percent()), part(row.passengerFee(), back.percent()), CarRefunds.Reason.TEAM_CANCELLED,
+                CarBookingCancelled.By.TEAM_ONE_BOOKING);
+    }
+
     /** The owner or the team takes the trip away, so everybody gets everything back. The caller has locked the trip. */
     @Transactional(propagation = Propagation.MANDATORY)
     void endAll(Trip trip, CarBookingCancelled.By by) {
