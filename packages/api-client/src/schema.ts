@@ -5165,8 +5165,6 @@ export interface components {
             driver?: string;
             dropoff: components["schemas"]["BookingStop"];
             fare: number;
-            /** Format: int32 */
-            freeCancellationHours: number;
             from: components["schemas"]["PlaceName"];
             /**
              * Format: date-time
@@ -5175,7 +5173,6 @@ export interface components {
             heldUntil?: string;
             /** Format: uuid */
             id: string;
-            lateRefundPercent: number;
             /** @description Only when the company or an admin moved this booking to another trip */
             move?: components["schemas"]["BookingMove"];
             /** Format: int32 */
@@ -5189,6 +5186,7 @@ export interface components {
             pickup: components["schemas"]["BookingStop"];
             product: string;
             reference: string;
+            refundSteps: components["schemas"]["RefundStep"][];
             /** @description Only for a confirmed booking */
             registrationNumber?: string;
             /** @description Empty for a whole van */
@@ -5205,9 +5203,14 @@ export interface components {
         /** @description What a passenger who cancels now gets back. Nothing to pay and nothing back when the driver was to be paid */
         BookingCancellation: {
             fee: number;
-            /** Format: date-time */
-            freeUntil: string;
+            /** @description The part of the price that comes back */
+            percent: number;
             refund: number;
+            /**
+             * Format: date-time
+             * @description Until when this part comes back
+             */
+            until: string;
         };
         BookingCancellationInput: {
             /** @description For a paid booking: the refund that the passenger was shown */
@@ -5356,8 +5359,6 @@ export interface components {
             fare: number;
             /** @description Service fee of the platform */
             fee: number;
-            /** Format: int32 */
-            freeCancellationHours: number;
             from: components["schemas"]["PlaceName"];
             /**
              * Format: date-time
@@ -5366,7 +5367,6 @@ export interface components {
             heldUntil?: string;
             /** Format: uuid */
             id: string;
-            lateRefundPercent: number;
             owner: string;
             /** @description Only for a paid booking, until the trip is over */
             ownerPhone?: string;
@@ -5378,6 +5378,7 @@ export interface components {
              */
             rateUntil?: string;
             reference: string;
+            refundSteps: components["schemas"]["RefundStep"][];
             /** @description Only for a paid booking */
             registrationNumber?: string;
             seatPrice: number;
@@ -5394,9 +5395,14 @@ export interface components {
         CarBookingCancellation: {
             /** @description What the passenger does not get back */
             fee: number;
-            /** Format: date-time */
-            freeUntil: string;
+            /** @description The part of the price that comes back */
+            percent: number;
             refund: number;
+            /**
+             * Format: date-time
+             * @description Until when this part comes back
+             */
+            until: string;
         };
         CarBookingCancellationInput: {
             /** @description For a paid booking: the refund that the passenger was shown */
@@ -7573,6 +7579,12 @@ export interface components {
             /** @description The number of the bank or the payment company */
             reference: string;
         };
+        /** @description The part of the price that comes back when at least this many hours are left */
+        RefundStep: {
+            /** Format: int32 */
+            hoursBefore: number;
+            percent: number;
+        };
         ReportedPerson: {
             /** @description A suspended car owner, or a passenger who cannot book */
             blocked: boolean;
@@ -8120,13 +8132,10 @@ export interface components {
             dropoff: components["schemas"]["TripStop"];
             features: string[];
             /** Format: int32 */
-            freeCancellationHours: number;
-            /** Format: int32 */
             freeSeats: number;
             from: components["schemas"]["PlaceName"];
             /** Format: uuid */
             id: string;
-            lateRefundPercent: number;
             luggageNote?: string;
             /** Format: int32 */
             luggagePieces?: number;
@@ -8136,6 +8145,8 @@ export interface components {
             product: "RETURN_TRIP" | "SCHEDULED" | "PRIVATE_HIRE";
             /** @description Empty when nobody has rated the company yet */
             rating?: components["schemas"]["CompanyRating"];
+            /** @description What comes back after cancelling */
+            refundSteps: components["schemas"]["RefundStep"][];
             roofType?: string;
             /** @description Empty when single seats are not for sale */
             seatPrice?: number;

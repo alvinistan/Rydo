@@ -2,6 +2,7 @@ package app.marketplace.bookings;
 
 import app.marketplace.common.Gender;
 import app.marketplace.locations.Places;
+import app.marketplace.pricing.Pricing;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -54,7 +55,9 @@ final class BookingDto {
     record PassengerView(Integer seatNo, @Schema(description = "Empty for the contact person of a whole van") String seat, @NotNull String fullName, String phone) {}
 
     @Schema(name = "BookingCancellation", description = "What a passenger who cancels now gets back. Nothing to pay and nothing back when the driver was to be paid")
-    record Cancellation(@NotNull BigDecimal refund, @NotNull BigDecimal fee, @NotNull Instant freeUntil) {}
+    record Cancellation(@NotNull BigDecimal refund, @NotNull BigDecimal fee, 
+            @Schema(description = "The part of the price that comes back") @NotNull BigDecimal percent,
+            @Schema(description = "Until when this part comes back") @NotNull Instant until) {}
 
     @Schema(name = "BookingCancellationInput")
     record CancelInput(@Schema(description = "For a paid booking: the refund that the passenger was shown") BigDecimal refund) {}
@@ -68,8 +71,7 @@ final class BookingDto {
             @NotNull List<PassengerView> passengers, @NotNull Integer passengerCount,
             @Schema(description = "Empty for a whole van") BigDecimal seatPrice, @NotNull BigDecimal fare, @NotNull PaymentMethod paymentMethod,
             @Schema(description = "Whether this booking can still be confirmed without paying online, because the passenger pays the driver") @NotNull Boolean cashPossible,
-            @Schema(description = "Until when the seats are kept for the payment") Instant heldUntil, @NotNull Integer freeCancellationHours,
-            @NotNull BigDecimal lateRefundPercent,
+            @Schema(description = "Until when the seats are kept for the payment") Instant heldUntil, @NotNull List<Pricing.Step> refundSteps,
             @Schema(description = "Only while a paid booking can still be cancelled") Cancellation cancellation, @NotNull Instant createdAt,
             @Schema(description = "Only when the company or an admin moved this booking to another trip") TransferDto.Move move) {}
 

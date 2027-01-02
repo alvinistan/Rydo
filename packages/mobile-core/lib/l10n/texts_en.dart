@@ -538,8 +538,31 @@ class TextsEn extends Texts {
   String get tripCancelling => 'Cancelling';
 
   @override
-  String tripCancelTerms(String hours, String percent) {
-    return 'Full refund until $hours hours before departure. After that, $percent% of the fare. No refund once the van leaves.';
+  String refundStepDays(String days, String percent) {
+    return '$days days or more before departure: $percent% back';
+  }
+
+  @override
+  String refundStepHours(String hours, String percent) {
+    return '$hours hours or more before departure: $percent% back';
+  }
+
+  @override
+  String refundStepLast(String percent) {
+    return 'Later, until departure: $percent% back';
+  }
+
+  @override
+  String refundStepAll(String percent) {
+    return 'Until departure: $percent% back';
+  }
+
+  @override
+  String get refundStepNone => 'Nothing comes back after the departure.';
+
+  @override
+  String cancelNow(String percent, String time) {
+    return 'You get $percent% back if you cancel until $time.';
   }
 
   @override
@@ -1141,16 +1164,6 @@ class TextsEn extends Texts {
 
   @override
   String get cancelLink => 'Cancel this booking';
-
-  @override
-  String cancelFree(String time) {
-    return 'Free, because it is before $time.';
-  }
-
-  @override
-  String cancelLate(String time) {
-    return 'Free cancelling ended on $time.';
-  }
 
   @override
   String get cancelBackTo => 'The money goes back the way you paid.';
@@ -4249,11 +4262,6 @@ class TextsEn extends Texts {
 
   @override
   String get ridePriceFixed => 'After you pay, the price is fixed.';
-
-  @override
-  String rideCancelTerms(String hours, String percent) {
-    return 'Full refund until $hours hours before departure. After that, $percent% of the fare.';
-  }
 
   @override
   String rideBookedCar(String plate, String owner) {

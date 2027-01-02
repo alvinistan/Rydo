@@ -102,8 +102,8 @@ class TripsTest extends CompanySteps {
 
         var answer = mvc.perform(get("/api/v1/trips/" + id + "/offer")).andExpect(status().isOk()).andExpect(jsonPath("$.offer.company").value("Nila Travels"))
                 .andExpect(jsonPath("$.offer.freeSeats").value(14)).andExpect(jsonPath("$.offer.seatPrice").value(4500))
-                .andExpect(jsonPath("$.offer.wholeVehiclePrice").value(65000)).andExpect(jsonPath("$.offer.freeCancellationHours").value(24))
-                .andExpect(jsonPath("$.offer.lateRefundPercent").value(50)).andExpect(jsonPath("$.seats", hasSize(14)))
+                .andExpect(jsonPath("$.offer.wholeVehiclePrice").value(65000)).andExpect(jsonPath("$.offer.refundSteps[0].hoursBefore").value(72))
+                .andExpect(jsonPath("$.offer.refundSteps[3].percent").value(50)).andExpect(jsonPath("$.seats", hasSize(14)))
                 .andExpect(jsonPath("$.seats[?(@.state != 'AVAILABLE')]", empty())).andReturn().getResponse().getContentAsString();
         assertThat(answer).doesNotContain(driverPerson.phone(), owner.phone(), "Nathan", "Sivan", plate());
 

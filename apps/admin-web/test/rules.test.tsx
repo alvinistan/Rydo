@@ -12,7 +12,7 @@ import type { Rule } from "../src/rules/rules";
 const current = (key: string, value: Rule["value"]): Rule => ({ id: key, key, value, status: "CURRENT", startsAt: "2026-12-30T00:00:00Z" });
 const rules: Rule[] = [
   current("COMMISSION", { percent: 10 }),
-  current("CANCELLATION", { freeUntilHours: 24, lateRefundPercent: 50 }),
+  current("CANCELLATION", { steps: [{ hoursBefore: 72, percent: 100 }, { hoursBefore: 48, percent: 80 }, { hoursBefore: 12, percent: 70 }, { hoursBefore: 0, percent: 50 }] }),
   current("PAYOUT", { frequency: "WEEKLY", weekday: 5, minimumAmount: 0, hoursAfterTrip: 0, automatic: true }),
   current("CASH_PAYMENT", { enabled: false }),
   current("TRANSFER_DEADLINE", { hoursBeforeDeparture: 3 }),
@@ -99,6 +99,22 @@ describe("business rules", () => {
         },
       },
     ]);
+  });
+
+  it("changes the steps of the refund and refuses steps in the wrong order", async () => {
+    const user = await open("/business-rules");
+    const save = await screen.findByRole<HTMLButtonElement>("button", { name: "Save changes" });
+    await user.click(screen.getByRole("button", { name: "Remove step 2" }));
+    expect(within(screen.getByTestId("changes")).getByText("72 h: 100%, 12 h: 70%, 0 h: 50%")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Add a step" }));
+    expect(screen.getByText(/Each step needs fewer hours/)).toBeTruthy();
+    expect(save.disabled).toBe(true);
+    await user.type(screen.getAllByLabelText("Hours before departure, at least")[2]!, "6");
+    await user.type(screen.getAllByLabelText("Refund, percent")[2]!, "60");
+    await user.click(save);
+    await screen.findByText("Saved");
+    const steps = [[72, 100], [12, 70], [6, 60], [0, 50]].map(([hoursBefore, percent]) => ({ hoursBefore, percent }));
+    expect(sent[0]?.body).toMatchObject({ changes: [{ key: "CANCELLATION", value: { steps } }] });
   });
 
   it("offers for one service only the rules that can differ there", async () => {

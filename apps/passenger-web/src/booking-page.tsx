@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Link, Navigate, useParams } from "react-router";
 import { type Booking, useBooking } from "./api";
 import { Extras } from "./hire/extras";
-import { CancelledBooking, Refunds } from "./refunds";
+import { CancelledBooking, Refunds, RefundSteps } from "./refunds";
 import { RouteLine } from "./route-line";
 
 /** A paid booking with its tickets. */
@@ -50,7 +50,7 @@ export function BookingPage() {
             [t("payTotal"), money(booking.fare)],
           ]}
         />
-        {booking.paymentMethod !== "CASH" && <p className="text-sm text-muted">{t("tripCancelTerms", { hours: booking.freeCancellationHours, percent: booking.lateRefundPercent })}</p>}
+        {booking.paymentMethod !== "CASH" && <RefundSteps steps={booking.refundSteps} />}
       </Card>
       {booking.paymentMethod === "CASH" && <CashToDriver booking={id} />}
       {booking.type === "WHOLE_VEHICLE" && <Extras booking={id} />}

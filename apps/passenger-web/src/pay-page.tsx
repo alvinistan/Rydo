@@ -8,6 +8,7 @@ import { type Booking, bookingErrors, TRANSFER_NOTICE, useBooking } from "./api"
 import { TestPayment, usePayment } from "./payment";
 import { RouteLine } from "./route-line";
 import { Notice } from "./trip-page";
+import { RefundSteps } from "./refunds";
 
 export function PayPage() {
   const { id = "" } = useParams();
@@ -81,7 +82,7 @@ function Pay({ booking, heldUntil }: { booking: Booking; heldUntil: string }) {
         />
         {booking.cashPossible && <p className="text-sm text-muted">{t("cashSame")}</p>}
         <p className="text-sm text-muted">{t("payNoChange")}</p>
-        {!cash && <p className="text-sm text-muted">{t("tripCancelTerms", { hours: booking.freeCancellationHours, percent: booking.lateRefundPercent })}</p>}
+        {!cash && <RefundSteps steps={booking.refundSteps} />}
       </Card>
       {payment?.test ? (
         <TestPayment id={payment.id} finish={finish} />

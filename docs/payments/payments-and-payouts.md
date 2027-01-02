@@ -106,7 +106,7 @@ The owner enters bank, branch, account number and name, and uploads a photo of t
 | Setting | Start value |
 |---|---|
 | Commission | 10% |
-| Free cancellation, refund afterwards | Until 24 hours before, then 50% |
+| Refund after cancelling, in steps | 72 hours or more before departure 100%, 48 hours 80%, 12 hours 70%, later 50% |
 | Payout rhythm: daily, weekly, every two weeks, monthly | Weekly, Friday |
 | Smallest payout | LKR 0 |
 | Waiting time after the trip | 0 hours |

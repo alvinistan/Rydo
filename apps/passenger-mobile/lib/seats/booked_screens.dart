@@ -62,7 +62,7 @@ class BookedScreen extends StatelessWidget {
             if ((booking.registrationNumber, booking.driver) case (final plate?, final driver?)) Text(texts.bookedVan(plate, driver)),
             if (booking.type == BookingType.wholeVehicle) Line(texts.hireVan, texts.hirePeople('${booking.passengerCount}')),
             Line(texts.payTotal, Format.of(context).money(booking.fare), big: true),
-            if (booking.paymentMethod != BookingPaymentMethod.cash) CancelTerms(booking.freeCancellationHours, booking.lateRefundPercent),
+            if (booking.paymentMethod != BookingPaymentMethod.cash) CancelTerms(booking.refundSteps),
           ],
         ),
         if (booking.paymentMethod == BookingPaymentMethod.cash) _Cash(booking.id),

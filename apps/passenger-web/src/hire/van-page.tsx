@@ -6,6 +6,7 @@ import { bookingErrors, chosenStops, useOffer } from "../api";
 import { RatedCompany } from "../ratings";
 import { RouteLine } from "../route-line";
 import { readSearch, writeSearch } from "../search";
+import { RefundSteps } from "../refunds";
 
 /** One whole van at its fixed price. */
 export function VanPage() {
@@ -44,7 +45,7 @@ export function VanPage() {
         {offer.seatPrice !== undefined && <p>{t("hireFirstNote")}</p>}
       </section>
       <Panel title={t("tripCancelling")}>
-        <p className="text-muted">{t("tripCancelTerms", { hours: offer.freeCancellationHours, percent: offer.lateRefundPercent })}</p>
+        <RefundSteps steps={offer.refundSteps} />
       </Panel>
       {price === undefined ? (
         <p role="alert" className="font-medium text-danger">

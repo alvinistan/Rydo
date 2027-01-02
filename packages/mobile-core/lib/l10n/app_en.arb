@@ -271,13 +271,52 @@
     }
   },
   "tripCancelling": "Cancelling",
-  "tripCancelTerms": "Full refund until {hours} hours before departure. After that, {percent}% of the fare. No refund once the van leaves.",
-  "@tripCancelTerms": {
+  "refundStepDays": "{days} days or more before departure: {percent}% back",
+  "@refundStepDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "refundStepHours": "{hours} hours or more before departure: {percent}% back",
+  "@refundStepHours": {
     "placeholders": {
       "hours": {
         "type": "String"
       },
       "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "refundStepLast": "Later, until departure: {percent}% back",
+  "@refundStepLast": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "refundStepAll": "Until departure: {percent}% back",
+  "@refundStepAll": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "refundStepNone": "Nothing comes back after the departure.",
+  "cancelNow": "You get {percent}% back if you cancel until {time}.",
+  "@cancelNow": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "time": {
         "type": "String"
       }
     }
@@ -627,22 +666,6 @@
   "errorMoveAnswered": "The time to answer is over, or you have already answered.",
   "cancelTitle": "Cancel this booking?",
   "cancelLink": "Cancel this booking",
-  "cancelFree": "Free, because it is before {time}.",
-  "@cancelFree": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "cancelLate": "Free cancelling ended on {time}.",
-  "@cancelLate": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "cancelBackTo": "The money goes back the way you paid.",
   "cancelGone": "Your ticket stops working and others can book your place.",
   "cancelDo": "Cancel and refund {amount}",
@@ -2385,17 +2408,6 @@
   "rideNames": "The owner of this car sees only how many women and men travel. Our team shows the owner names, numbers and places before the trip.",
   "rideFee": "Service fee",
   "ridePriceFixed": "After you pay, the price is fixed.",
-  "rideCancelTerms": "Full refund until {hours} hours before departure. After that, {percent}% of the fare.",
-  "@rideCancelTerms": {
-    "placeholders": {
-      "hours": {
-        "type": "String"
-      },
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
   "rideBookedCar": "Car {plate}, owner {owner}",
   "@rideBookedCar": {
     "placeholders": {

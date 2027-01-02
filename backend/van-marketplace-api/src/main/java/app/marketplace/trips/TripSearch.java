@@ -136,7 +136,7 @@ class TripSearch {
                     van.luggageNote(), van.features(), names.get(t.originId()).name(), names.get(t.destinationId()).name(),
                     stop(stops.get(t.id()), match.pickupId()), stop(stops.get(t.id()), match.dropoffId()), count.total(), count.free(),
                     mode == Mode.PRIVATE_ONLY ? null : t.seatPrice(),
-                    mode == Mode.SEAT_ONLY || !count.untouched() ? null : t.wholeVehiclePrice(), term.freeUntilHours(), term.lateRefundPercent(),
+                    mode == Mode.SEAT_ONLY || !count.untouched() ? null : t.wholeVehiclePrice(), term.steps(),
                     rated.get(t.ownerId()));
         }).toList();
     }

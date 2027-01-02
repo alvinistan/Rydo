@@ -27,7 +27,7 @@ class CarBookingsTest extends CarBookingSteps {
                 .andExpect(jsonPath("$.passengers", hasSize(2))).andExpect(jsonPath("$.fare").value(9000)).andExpect(jsonPath("$.fee").value(0))
                 .andExpect(jsonPath("$.total").value(9000)).andExpect(jsonPath("$.heldUntil").exists()).andExpect(jsonPath("$.owner").value("R. Nathan"))
                 .andExpect(jsonPath("$.registrationNumber").doesNotExist()).andExpect(jsonPath("$.ownerPhone").doesNotExist())
-                .andExpect(jsonPath("$.ticket").doesNotExist()).andExpect(jsonPath("$.freeCancellationHours").value(24));
+                .andExpect(jsonPath("$.ticket").doesNotExist()).andExpect(jsonPath("$.refundSteps[0].hoursBefore").value(72));
         // Others see at once that only one seat is left. The owner sees that somebody is paying, but not who.
         find(3, 1).andExpect(jsonPath("$[0].freeSeats").value(1)).andExpect(jsonPath("$[0].seats").value(3));
         find(3, 2).andExpect(jsonPath("$", hasSize(0)));

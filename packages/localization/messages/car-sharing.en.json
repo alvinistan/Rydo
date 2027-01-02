@@ -141,7 +141,6 @@
   "rideNames": "The owner of this car sees only how many women and men travel. Our team shows the owner names, numbers and places before the trip.",
   "rideFee": "Service fee",
   "ridePriceFixed": "After you pay, the price is fixed.",
-  "rideCancelTerms": "Full refund until {hours} hours before departure. After that, {percent}% of the fare.",
   "rideBookedCar": "Car {plate}, owner {owner}",
   "rideCallOwner": "Call the owner: {phone}",
   "rideTicket": "Your ticket",

@@ -82,7 +82,7 @@ All are **suggested start values**, except the empty price limits, which follow 
 | Setting | Start value |
 |---|---|
 | Commission | 10%, as for the vans |
-| Cancellation | Free until 24 hours before, then 50%, as for the vans |
+| Cancellation | 72 hours or more before departure 100% back, 48 hours 80%, 12 hours 70%, later 50%, as for the vans |
 | Lowest and highest seat price | Empty, so no limit |
 | Service fee for passengers | LKR 0 for each booking |
 | Payouts | Every Friday, as for the vans. Can differ for Car Sharing |
