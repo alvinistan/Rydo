@@ -4,9 +4,10 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
+import 'models/car_ladies_seats_input.dart' as models show CarLadiesSeatsInput;
 import 'models/car_offer.dart' as models show CarOffer;
 import 'models/car_offer_detail.dart' as models show CarOfferDetail;
-import 'models/car_seat_price_input.dart' as models show CarSeatPriceInput;
+import 'models/car_seat.dart' as models show CarSeat;
 import 'models/car_seats_input.dart' as models show CarSeatsInput;
 import 'models/car_trip.dart' as models show CarTrip;
 import 'models/car_trip_cancellation.dart' as models show CarTripCancellation;
@@ -416,8 +417,8 @@ class CarSharingTripsClient {
     return models.CarTrip.fromJson(response.data as Map<String, Object?>);
   }
 
-  /// Change the price for new bookings
-  Future<models.CarTrip> changeCarTripPrice({
+  /// Keep these seats for women. Seats that somebody has booked stay as they are
+  Future<List<models.CarSeat>> keepCarSeatsForWomen({
     Map<String, Object?> extra = const {
       "openapi.servers": [
         {"url": "/"},
@@ -426,7 +427,7 @@ class CarSharingTripsClient {
     CancelToken? cancelToken,
     Options? options,
     required String id,
-    required models.CarSeatPriceInput body,
+    required models.CarLadiesSeatsInput body,
   }) async {
     if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
       throw ArgumentError('Invalid path segment.');
@@ -445,12 +446,16 @@ class CarSharingTripsClient {
       validateStatus: (status) => status != null && (status == 200),
     );
     final response = await _transport.request<dynamic>(
-      "/api/v1/car-sharing/owner/trips/" + Uri.encodeComponent(id) + "/price",
+      "/api/v1/car-sharing/owner/trips/" +
+          Uri.encodeComponent(id) +
+          "/ladies-seats",
       options: _options,
       data: convert.jsonEncode(body),
       cancelToken: cancelToken,
     );
-    return models.CarTrip.fromJson(response.data as Map<String, Object?>);
+    return (response.data as List<Object?>)
+        .map((item) => models.CarSeat.fromJson(item as Map<String, Object?>))
+        .toList();
   }
 
   /// Show a draft to passengers. Reserves the car and the driver
@@ -480,6 +485,37 @@ class CarSharingTripsClient {
       cancelToken: cancelToken,
     );
     return models.CarTrip.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// The seats of my trip
+  Future<List<models.CarSeat>> listCarTripSeats({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/car-sharing/owner/trips/" + Uri.encodeComponent(id) + "/seats",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map((item) => models.CarSeat.fromJson(item as Map<String, Object?>))
+        .toList();
   }
 
   /// Offer more or fewer seats

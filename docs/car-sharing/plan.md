@@ -6,6 +6,8 @@ The third booking service, next to Seat Reservation and Full Van Hire. Private c
 
 **Decided by the project owner on 1 January 2027:** seats have a fixed price. The car owner sets it, and passengers book at that price or not at all. Price offers and negotiation, built as `V23`, were removed with `V47`.
 
+**Decided by the project owner on 2 January 2027:** the price of a seat cannot change once the trip was published. Seats are chosen with a row of buttons: available is ash grey, booked apple green, pending yellow, ladies orange and not available red. Ladies seats are reserved for women and never tell who has booked them. Built with `V50`.
+
 **Decided on 30 December 2026:** there is no cost sharing and no cost calculation. The normal vehicle insurance is enough to register a car. Passengers and owners see nothing about the approvals.
 
 ## 1. What exists and what is reused
@@ -67,7 +69,7 @@ Tested with `verify_car_sharing.py`: 129 checks, including 50 simultaneous attem
 | Opening | No trip is published or booked while Car Sharing is closed. An admin can open it only while one legal and one insurance approval are valid. It closes by itself when one ends, and both must also be valid on the day of travel |
 | Approval | An admin approves the owner and each car. The owner needs a verified identity, licence and bank account. A car needs its registration, normal vehicle insurance and revenue licence, valid until the trip ends. No extra passenger insurance is asked for |
 | Calendar | No overlapping trips for a car or driver across all three services, and none during leave |
-| Seat price | The owner sets it and can change it after publishing. Paid seats keep their price. An admin can set a lowest and a highest price, but does not have to |
+| Seat price | The owner sets it before the trip is published. After that it is fixed, also when the trip is taken off sale and published again. An admin can set a lowest and a highest price, but does not have to |
 | Fixed price | A booking costs exactly the published price for each seat. The old price offers are a closed record: nothing can be added, changed or deleted |
 | Seats | One seat, one booking. A group gets all its seats or none. A hold ends by itself when the payment time is over |
 | Price | It never changes after booking |
@@ -128,7 +130,7 @@ All under `/api/v1/car-sharing`, for admins under `/api/v1/admin/car-sharing`. O
 | Admin | `GET /trips`, `POST /trips/{id}/hide`, `/show` and `/cancel`, `GET /bookings`, `GET /bookings/{reference}` (built) |
 | Passenger and owner | `GET` and `PUT /emergency-contact`, `POST /bookings/{id}/block`, `GET /blocks`, `DELETE /blocks/{personId}` (built). Reports and emergencies use the shared `POST /api/v1/help` and `/help/emergency`, with `carBookingId` or `carTripId` (built) |
 | Owner | `GET /owner`, `POST /owner/submit`, `PUT /emergency-contact`, `POST /cars/{vehicleId}/submit` (built). The person, licence, bank account and car use the endpoints of companies, drivers and vehicles |
-| Owner | `GET` and `POST /owner/trips`, `GET` and `PUT /owner/trips/{id}`, `POST /owner/trips/{id}/publish`, `/unpublish`, `/cancel`, `PUT /owner/trips/{id}/price`, `/seats`, `/passengers`, `GET /owner/trip-choices` (built) |
+| Owner | `GET` and `POST /owner/trips`, `GET` and `PUT /owner/trips/{id}`, `POST /owner/trips/{id}/publish`, `/unpublish`, `/cancel`, `GET` and `PUT /owner/trips/{id}/seats`, `PUT /owner/trips/{id}/ladies-seats`, `/passengers`, `GET /owner/trip-choices` (built) |
 | Owner | `GET` and `POST /owner/plans`, `GET` and `PUT /owner/plans/{id}`, `POST /owner/plans/{id}/end` (built) |
 | Owner | `POST /owner/trips/{id}/start`, `/complete`, `/tickets`, `/bookings/{booking}/board`, `/location`, `GET /owner/trips/{id}/tracking` (built) |
 | Owner | `GET /owner/earnings`, `/owner/payouts` and `/owner/payouts/{id}` (built) |
@@ -200,8 +202,10 @@ Each phase ends with working APIs, stored data, connected screens in three langu
 
 ### How the fixed price works (`V47`)
 
-- The app sends the price that the passenger saw. If the owner has changed it since, nothing is booked and the passenger looks again. The server never takes a price from the app: the total is the published price times the seats.
-- The owner can change the price of a trip on sale. The new price is for new bookings only. Seats that are paid or held keep theirs.
+- The app sends the price that the passenger saw. If it is not the published price, nothing is booked and the passenger looks again. The server never takes a price from the app: the total is the published price times the seats.
+- The price is fixed from the first time a trip is published (`V50`, `cs_trips.first_published_at`). The server has no way to change it, and the database refuses it. To sell at another price, the owner cancels the trip and writes a new one.
+- A weekly trip can get a new price. It counts for the days that were not published yet.
+- The owner can keep free seats for women on the page of the trip. Only a passenger who is stated as a woman can book them. As soon as such a seat is taken it looks like any other booked seat, so nobody learns the gender of the passenger.
 - The old addresses for offers do not exist any more, and a test calls each of them.
 - Offers that were open when `V47` ran have ended. An offer that a booking used stays as it was agreed, and that booking keeps its price.
 

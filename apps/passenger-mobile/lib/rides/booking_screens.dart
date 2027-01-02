@@ -14,6 +14,7 @@ import 'data.dart';
 import 'parts.dart';
 import 'photos.dart';
 import 'refund_screens.dart' show CarCancelledScreen;
+import 'seat_buttons.dart';
 import 'words.dart';
 
 String seatsText(Texts texts, Iterable<String> labels) => labels.length == 1 ? texts.seatOne(labels.first) : texts.seatMany(labels.join(', '));
@@ -21,7 +22,7 @@ String seatsText(Texts texts, Iterable<String> labels) => labels.length == 1 ? t
 RouteLines carRoute(CarBooking booking) =>
     RouteLines(from: booking.pickup.place, leaves: booking.pickup.at, to: booking.dropoff.place, arrives: booking.dropoff.at);
 
-/// The seats of a private car. There are only a few, so they stand in a row and not on a plan.
+/// Where a passenger chooses seats.
 class SeatPicker extends ConsumerStatefulWidget {
   const SeatPicker(this.detail, this.query, {super.key});
 
@@ -46,12 +47,13 @@ class _SeatPickerState extends ConsumerState<SeatPicker> {
     // A seat that somebody else has taken in the meantime falls out of the choice.
     final chosen = [
       for (final seat in widget.detail.seats)
-        if (seat.free && _picked.contains(seat.seatNo)) seat,
+        if (seat.state == CarSeatState.available && _picked.contains(seat.seatNo)) seat,
     ];
     return Panel(
       title: texts.seatChooseButton,
       children: [
-        Wrap(spacing: 8, runSpacing: 8, children: [for (final seat in widget.detail.seats) _seat(texts, seat, chosen.contains(seat))]),
+        SeatButtons(widget.detail.seats, chosen: chosen, onPick: _pick),
+        if (widget.detail.seats.any((seat) => seat.ladies)) Note(texts.seatWomenNote),
         Semantics(
           liveRegion: true,
           child: Line(
@@ -66,50 +68,7 @@ class _SeatPickerState extends ConsumerState<SeatPicker> {
     );
   }
 
-  Widget _seat(Texts texts, CarSeat seat, bool mine) {
-    final state = mine
-        ? texts.seatYours
-        : seat.free
-        ? texts.seatFree
-        : seat.offered
-        ? texts.seatBooked
-        : texts.rideKept;
-    final (back, ink) = mine ? (AppColors.blue, Colors.white) : (seat.free ? Colors.white : AppColors.line, seat.free ? AppColors.navy : AppColors.muted);
-    return Semantics(
-      button: true,
-      enabled: seat.free,
-      selected: mine,
-      label: '${texts.seatOne(seat.label)}, $state',
-      excludeSemantics: true,
-      onTap: seat.free ? () => _pick(seat, mine) : null,
-      child: Material(
-        color: back,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: mine ? AppColors.blue : seat.free ? AppColors.muted : AppColors.line, width: 2),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: seat.free ? () => _pick(seat, mine) : null,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 84, minHeight: 64),
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(seat.label, style: TextStyle(color: ink, fontSize: 18, fontWeight: FontWeight.w600)),
-                  Text(state, style: TextStyle(color: ink)),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _pick(CarSeat seat, bool mine) => setState(() => mine ? _picked.remove(seat.seatNo) : _picked.add(seat.seatNo));
+  void _pick(CarSeat seat) => setState(() => _picked.contains(seat.seatNo) ? _picked.remove(seat.seatNo) : _picked.add(seat.seatNo));
 }
 
 /// Where the passengers get on and off, and who they are. After this the seats are held.
@@ -164,7 +123,7 @@ class _CheckoutState extends ConsumerState<_Checkout> with Saving {
   late String _on = _known(widget.query['on'], (stop) => stop.pickup) ?? widget.detail.offer.pickup.id;
   late String _off = _known(widget.query['off'], (stop) => stop.dropoff) ?? widget.detail.offer.dropoff.id;
 
-  /// What this person saw when the screen opened. If the owner changes the price now, the server says so.
+  /// What this person saw when the screen opened. The server refuses any other price than the published one.
   late final num _price = widget.detail.offer.seatPrice;
   late final List<PassengerGender?> _genders = [for (final _ in _seats) null];
   bool _checked = false;
@@ -179,6 +138,15 @@ class _CheckoutState extends ConsumerState<_Checkout> with Saving {
   int _place(String id) => _stops.indexWhere((stop) => stop.id == id);
 
   bool get _women => widget.detail.offer.wishes.contains(CarOfferWishesItem.womenOnly);
+
+  /// What to say when the seat of this passenger is for women and they are not one.
+  String? _womanNeeded(Texts texts, int index) => _genders[index] == PassengerGender.female
+      ? null
+      : _women
+      ? texts.rideAllWomenNeeded
+      : _seats[index].ladies
+      ? texts.whoWomanNeeded
+      : null;
 
   @override
   get changes => carBookingsProvider;
@@ -209,7 +177,10 @@ class _CheckoutState extends ConsumerState<_Checkout> with Saving {
   Future<void> _book() async {
     setState(() => _checked = true);
     if (_people.any((person) => person.name.text.trim().isEmpty || parseMobileNumber(person.phone.text) == null)) return;
-    if (_genders.any((gender) => gender == null || _women && gender != PassengerGender.female)) return;
+    final texts = Texts.of(context);
+    for (final (i, gender) in _genders.indexed) {
+      if (gender == null || _womanNeeded(texts, i) != null) return;
+    }
     late CarBooking booking;
     final booked = await run(() async {
       try {
@@ -291,9 +262,7 @@ class _CheckoutState extends ConsumerState<_Checkout> with Saving {
                     ? null
                     : _genders[i] == null
                     ? texts.errorGender
-                    : _women && _genders[i] != PassengerGender.female
-                    ? texts.rideAllWomenNeeded
-                    : null,
+                    : _womanNeeded(texts, i),
               ),
             ],
           ),

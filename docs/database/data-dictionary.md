@@ -1620,7 +1620,8 @@ One dated journey of one private car. Locking this row serializes bookings of th
 | distance_m | integer | yes |  |  |  |
 | path | geography(LineString,4326) | yes |  |  |  |
 | shared_seats | smallint | no |  |  | Passenger seats that the car may share. The owner keeps some of them back by blocking them in cs_trip_seats, also while the trip is on sale. |
-| seat_price | numeric(12,2) | no |  |  | What the owner asks for each seat. The owner decides it. |
+| seat_price | numeric(12,2) | no |  |  | What the owner asks for each seat. The owner decides it before the trip is published for the first time. After that it never changes. |
+| first_published_at | timestamp with time zone | yes |  |  | Set by cs_check_trip. It stays when the trip is taken off sale, and from then on the price is fixed. |
 | negotiable | boolean | no | `false` |  | Not used since V47, because the price of a seat is fixed. |
 | max_detour_km | numeric(5,1) | no | `0` |  |  |
 | luggage_per_passenger | smallint | yes |  |  |  |
@@ -1753,6 +1754,7 @@ One row per seat with room for one booking, so a seat cannot be sold twice. A se
 | shared_seats | smallint | no |  | FK cs_trips |  |
 | label | text | no |  |  |  |
 | blocked | boolean | no | `false` |  |  |
+| ladies | boolean | no | `false` |  | The owner keeps this seat for women. It says nothing about who has booked it. |
 | booking_id | uuid | yes |  | FK cs_bookings |  |
 
 - Unique: `UNIQUE (trip_id, label)`

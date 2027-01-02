@@ -29,7 +29,7 @@ test("a passenger books seats in a shared car, pays and gets one ticket", async 
 
   // The owner cannot sit in as a passenger
   await page.goto(`${PASSENGER}/cars/${trip}`);
-  await page.getByRole("button", { name: ", Free" }).first().click();
+  await page.getByRole("button", { name: ", Available" }).first().click();
   await page.getByRole("link", { name: "Book these seats" }).click();
   await page.getByLabel("Full name").fill("Test Owner");
   await page.getByRole("radio", { name: "Man", exact: true }).check();
@@ -41,7 +41,7 @@ test("a passenger books seats in a shared car, pays and gets one ticket", async 
   await guest.goto(`${PASSENGER}/cars/${trip}`);
   await expect(guest.getByRole("button", { name: "Book these seats" })).toBeDisabled();
   const choose = async (count: number) => {
-    for (let i = 0; i < count; i++) await guest.getByRole("button", { name: ", Free" }).first().click();
+    for (let i = 0; i < count; i++) await guest.getByRole("button", { name: ", Available" }).first().click();
     await guest.getByRole("link", { name: "Book these seats" }).click();
   };
 

@@ -166,6 +166,9 @@ class CarBookings implements CarBookingPayments {
         if (seatNos.size() != in.passengers().size() || !seats.keySet().containsAll(seatNos)) {
             throw invalid("SEATS_WRONG", "Each passenger needs a different seat of this car.");
         }
+        if (in.passengers().stream().anyMatch(one -> seats.get(one.seatNo()).ladies() && one.gender() != Gender.FEMALE)) {
+            throw invalid("LADIES_SEAT", "This seat is kept for women.");
+        }
         var id = insert(trip, in, user);
         for (var passenger : in.passengers()) {
             jdbc.sql("INSERT INTO cs_booking_passengers (booking_id, seat_no, full_name, phone, gender) VALUES (?, ?, ?, ?, ?)")

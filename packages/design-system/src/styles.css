@@ -18,6 +18,11 @@
   --color-orange-text: #92500a;
   --color-danger: #b42318;
 
+  /* The states of a seat in a shared car, with navy text. Seats for women are orange, seats that are not available are danger. */
+  --color-seat-free: #b2beb5;
+  --color-seat-booked: #8db600;
+  --color-seat-pending: #ffd60a;
+
   --color-surface: #ffffff;
   --color-canvas: #f5f7fb;
   --color-line: #d8dfea;

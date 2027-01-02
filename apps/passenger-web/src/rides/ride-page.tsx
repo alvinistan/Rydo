@@ -1,5 +1,4 @@
 import { Button, Facts, Panel } from "@marketplace/design-system";
-import { amount } from "@marketplace/shared-types";
 import { api, Failure, Field, useChange, useDates, useMoney, usePlaceName, Waiting } from "@marketplace/web-core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,8 +9,9 @@ import { RideEditor } from "./ride-form";
 import { People } from "./ride-people";
 import { RidePlaces } from "./places";
 import { problems, type Ride, rideErrors, whole, wishes } from "./rides";
+import { SeatButtons } from "./seat-buttons";
 import { Sure } from "./sure";
-import { useRide } from "./use-rides";
+import { useRide, useRideSeats } from "./use-rides";
 
 export function RidePage() {
   const { id = "" } = useParams();
@@ -24,6 +24,7 @@ function Details({ ride }: { ride: Ride }) {
   const { dayTime, time } = useDates();
   const { name } = usePlaceName();
   const luggage = useLuggage();
+  const money = useMoney();
   const [editing, setEditing] = useState(false);
   const path = { params: { path: { id: ride.id } } };
   const publish = useChange(() => api.POST("/api/v1/car-sharing/owner/trips/{id}/publish", path));
@@ -90,6 +91,7 @@ function Details({ ride }: { ride: Ride }) {
             [t("rideLuggage"), luggage(ride)],
             [t("rideDetour"), String(ride.detourKm)],
             [t("rideWishes"), ride.wishes.map((wish) => t(wishes[wish])).join(", ") || t("ownNone")],
+            [t("ridePrice"), money(ride.seatPrice)],
             [t("tripReference"), ride.reference],
           ]}
         />
@@ -112,7 +114,7 @@ function Details({ ride }: { ride: Ride }) {
         <>
           {onSale && <RidePlaces ride={ride} />}
           <Seats ride={ride} />
-          <Price ride={ride} />
+          <LadiesSeats ride={ride} />
           <Panel title={t("rideEdit")}>
             <Failure error={unpublish.error ?? cancel.error} own={rideErrors} />
             <div className="flex flex-wrap items-start gap-3">
@@ -165,25 +167,24 @@ function Seats({ ride }: { ride: Ride }) {
   );
 }
 
-function Price({ ride }: { ride: Ride }) {
+/** Which seats only women may book. Each tap is saved at once. */
+function LadiesSeats({ ride }: { ride: Ride }) {
   const { t } = useTranslation();
-  const money = useMoney();
-  const [text, setText] = useState(String(ride.seatPrice));
-  const price = amount(text);
-  const save = useChange((body: { seatPrice: number }) => api.PUT("/api/v1/car-sharing/owner/trips/{id}/price", { params: { path: { id: ride.id } }, body }));
+  const { data, error, refetch } = useRideSeats(ride.id);
+  const save = useChange((seatNos: number[]) => api.PUT("/api/v1/car-sharing/owner/trips/{id}/ladies-seats", { params: { path: { id: ride.id } }, body: { seatNos } }));
   return (
-    <Panel title={`${t("ridePrice")}: ${money(ride.seatPrice)}`}>
-      <Field label={t("tripSeatPrice")} inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} error={price ? undefined : t("errorAmount")} />
-      <p className="text-sm text-muted">{t("ridePriceHelp")}</p>
+    <Panel title={t("rideLadies")}>
+      <p className="text-sm text-muted">{t("rideLadiesHelp")}</p>
+      {data ? (
+        <SeatButtons
+          seats={data}
+          busy={save.isPending}
+          onPick={(picked) => save.mutate(data.filter((seat) => (seat === picked ? !seat.ladies : seat.ladies)).map((seat) => seat.seatNo))}
+        />
+      ) : (
+        <Waiting part error={error} retry={refetch} own={rideErrors} />
+      )}
       <Failure error={save.error} own={rideErrors} />
-      <Button
-        variant="outline"
-        className="self-start"
-        disabled={!price || price === ride.seatPrice || save.isPending}
-        onClick={() => price && save.mutate({ seatPrice: price })}
-      >
-        {t("ridePriceSave")}
-      </Button>
     </Panel>
   );
 }

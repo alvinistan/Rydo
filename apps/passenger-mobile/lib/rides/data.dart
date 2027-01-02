@@ -95,6 +95,12 @@ final ridePeopleProvider = FutureProvider.autoDispose.family<List<CarTripPasseng
   return ref.watch(apiProvider).carSharingBookings.listCarTripPassengers(id: id);
 }, retry: (_, _) => null);
 
+/// The seats of my trip.
+final rideSeatsProvider = FutureProvider.autoDispose.family<List<CarSeat>, String>((ref, id) {
+  ref.watch(rideChanges);
+  return ref.watch(apiProvider).carSharingTrips.listCarTripSeats(id: id);
+}, retry: (_, _) => null);
+
 /// How many women and men travel on my trip.
 final rideNumbersProvider = FutureProvider.autoDispose.family<PassengerSummary, String>((ref, id) {
   ref.watch(rideChanges);

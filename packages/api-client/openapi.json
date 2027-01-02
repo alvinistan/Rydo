@@ -1707,6 +1707,22 @@
         "required" : [ "detourKm", "fromId", "minutes", "seatPrice", "seats", "stops", "toId", "vehicleId", "wishes" ],
         "type" : "object"
       },
+      "CarLadiesSeatsInput" : {
+        "properties" : {
+          "seatNos" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "maxItems" : 60,
+            "minItems" : 0,
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "seatNos" ],
+        "type" : "object"
+      },
       "CarMessage" : {
         "properties" : {
           "at" : {
@@ -2260,33 +2276,24 @@
       },
       "CarSeat" : {
         "properties" : {
-          "free" : {
-            "type" : "boolean"
-          },
           "label" : {
             "type" : "string"
           },
-          "offered" : {
-            "description" : "False when the owner keeps this seat",
+          "ladies" : {
+            "description" : "Kept for women. Always false for a seat that is taken, because nobody is told who sits there",
             "type" : "boolean"
           },
           "seatNo" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "state" : {
+            "description" : "PENDING: somebody is paying. NOT_AVAILABLE: the owner keeps it",
+            "enum" : [ "AVAILABLE", "PENDING", "BOOKED", "NOT_AVAILABLE" ],
+            "type" : "string"
           }
         },
-        "required" : [ "free", "label", "offered", "seatNo" ],
-        "type" : "object"
-      },
-      "CarSeatPriceInput" : {
-        "properties" : {
-          "seatPrice" : {
-            "maximum" : 1000000,
-            "minimum" : 1,
-            "type" : "number"
-          }
-        },
-        "required" : [ "seatPrice" ],
+        "required" : [ "label", "ladies", "seatNo", "state" ],
         "type" : "object"
       },
       "CarSeatsInput" : {
@@ -2615,6 +2622,10 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "priceFixed" : {
+            "description" : "True once the trip was on sale",
+            "type" : "boolean"
+          },
           "problem" : {
             "description" : "Only for drafts",
             "enum" : [ "IN_THE_PAST", "CLOSED", "OWNER_NOT_APPROVED", "CAR_NOT_APPROVED", "CAR_PAPERS_END", "DRIVER_NOT_APPROVED", "LICENCE_ENDS", "DRIVER_AWAY", "BUSY", "TOO_MANY_SEATS", "DETOUR_TOO_LONG", "PRICE_TOO_LOW", "PRICE_TOO_HIGH" ],
@@ -2681,7 +2692,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "arrivesAt", "bookedSeats", "commissionPercent", "departsAt", "detourKm", "from", "heldSeats", "id", "mostSeats", "reference", "registrationNumber", "seatPrice", "seats", "startsFrom", "status", "stops", "to", "vehicle", "vehicleId", "wishes" ],
+        "required" : [ "arrivesAt", "bookedSeats", "commissionPercent", "departsAt", "detourKm", "from", "heldSeats", "id", "mostSeats", "priceFixed", "reference", "registrationNumber", "seatPrice", "seats", "startsFrom", "status", "stops", "to", "vehicle", "vehicleId", "wishes" ],
         "type" : "object"
       },
       "CarTripCancellation" : {
@@ -14498,6 +14509,47 @@
         "tags" : [ "Car Sharing, trips" ]
       }
     },
+    "/api/v1/car-sharing/owner/trips/{id}/ladies-seats" : {
+      "put" : {
+        "operationId" : "keepCarSeatsForWomen",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CarLadiesSeatsInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CarSeat"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Keep these seats for women. Seats that somebody has booked stay as they are",
+        "tags" : [ "Car Sharing, trips" ]
+      }
+    },
     "/api/v1/car-sharing/owner/trips/{id}/location" : {
       "post" : {
         "operationId" : "sendCarLocation",
@@ -14704,44 +14756,6 @@
         "tags" : [ "Car Sharing places" ]
       }
     },
-    "/api/v1/car-sharing/owner/trips/{id}/price" : {
-      "put" : {
-        "operationId" : "changeCarTripPrice",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "format" : "uuid",
-            "type" : "string"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/CarSeatPriceInput"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CarTrip"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Change the price for new bookings",
-        "tags" : [ "Car Sharing, trips" ]
-      }
-    },
     "/api/v1/car-sharing/owner/trips/{id}/publish" : {
       "post" : {
         "operationId" : "publishCarTrip",
@@ -14771,6 +14785,35 @@
       }
     },
     "/api/v1/car-sharing/owner/trips/{id}/seats" : {
+      "get" : {
+        "operationId" : "listCarTripSeats",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CarSeat"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The seats of my trip",
+        "tags" : [ "Car Sharing, trips" ]
+      },
       "put" : {
         "operationId" : "changeCarTripSeats",
         "parameters" : [ {
