@@ -45,6 +45,12 @@ class BusinessRulesTest {
 
     private UUID admin;
 
+    /** Other tests give companies rules that an admin could not save. They must not count here. Undone after each test. */
+    @BeforeEach
+    void withoutRulesOfOtherCompanies() {
+        jdbc.sql("UPDATE business_rules SET effective = tstzrange(lower(effective), now()) WHERE owner_id IS NOT NULL AND upper_inf(effective)").update();
+    }
+
     @BeforeEach
     void createAdmin() {
         admin = jdbc.sql("INSERT INTO users (full_name, phone) VALUES ('Admin One', '+94770000002') RETURNING id").query(UUID.class).single();
