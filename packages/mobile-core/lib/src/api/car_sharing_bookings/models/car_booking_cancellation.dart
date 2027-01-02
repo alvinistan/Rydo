@@ -5,16 +5,22 @@ class CarBookingCancellation {
   const CarBookingCancellation({
     /// What the passenger does not get back
     required this.fee,
-    required this.freeUntil,
+
+    /// The part of the price that comes back
+    required this.percent,
     required this.refund,
+
+    /// Until when this part comes back
+    required this.until,
     this.additionalProperties = const {},
   });
 
   factory CarBookingCancellation.fromJson(Map<String, Object?> json) =>
       CarBookingCancellation(
         fee: json["fee"] as num,
-        freeUntil: DateTime.parse(json["freeUntil"] as String).toUtc(),
+        percent: json["percent"] as num,
         refund: json["refund"] as num,
+        until: DateTime.parse(json["until"] as String).toUtc(),
         additionalProperties: {
           for (final entry in json.entries)
             if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -24,11 +30,15 @@ class CarBookingCancellation {
   /// What the passenger does not get back
   final num fee;
 
-  final DateTime freeUntil;
+  /// The part of the price that comes back
+  final num percent;
 
   final num refund;
 
-  static const _knownKeys = <String>{"fee", "freeUntil", "refund"};
+  /// Until when this part comes back
+  final DateTime until;
+
+  static const _knownKeys = <String>{"fee", "percent", "refund", "until"};
 
   final Map<String, Object?> additionalProperties;
 
@@ -36,7 +46,8 @@ class CarBookingCancellation {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "fee": this.fee,
-    "freeUntil": this.freeUntil.toUtc().toIso8601String(),
+    "percent": this.percent,
     "refund": this.refund,
+    "until": this.until.toUtc().toIso8601String(),
   };
 }

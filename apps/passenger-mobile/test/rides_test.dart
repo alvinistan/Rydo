@@ -294,7 +294,7 @@ class FakeBackend implements HttpClientAdapter {
           'id': 'b1', 'reference': 'CS-TEST123', 'status': 'PENDING_PAYMENT', 'tripId': 'r1', 'car': 'Toyota Prius', 'owner': 'R. Nathan',
           'from': colombo, 'to': jaffna, 'departsAt': ride['departsAt'], 'arrivesAt': ride['arrivesAt'], 'pickup': stop('pickupStopId'), 'dropoff': stop('dropoffStopId'),
           'passengers': [for (final person in people) {...person, 'seat': '${person['seatNo']}'}],
-          'seatPrice': each, 'fare': fare, 'fee': 50, 'total': fare + 50, 'freeCancellationHours': 24, 'lateRefundPercent': 50,
+          'seatPrice': each, 'fare': fare, 'fee': 50, 'total': fare + 50, 'refundSteps': [{'hoursBefore': 72, 'percent': 100}, {'hoursBefore': 48, 'percent': 80}, {'hoursBefore': 12, 'percent': 70}, {'hoursBefore': 0, 'percent': 50}],
           'heldUntil': DateTime.now().add(const Duration(minutes: 8)).toUtc().toIso8601String(), 'createdAt': '2026-12-30T10:00:00Z',
         };
         return (201, booking);
@@ -427,7 +427,7 @@ class FakeBackend implements HttpClientAdapter {
         if (input['paid'] != true) return (200, _payment('FAILED'));
         booking!.addAll({
           'status': 'CONFIRMED', 'registrationNumber': 'CAB-1234', 'ownerPhone': '+94770000001', 'ticket': {'qr': 'qr-text', 'status': 'ISSUED'},
-          'cancellation': {'refund': 9050, 'fee': 0, 'freeUntil': '2027-01-04T01:30:00Z'},
+          'cancellation': {'refund': 9050, 'fee': 0, 'percent': 100, 'until': '2027-01-04T01:30:00Z'},
         });
         rides['r1']!['bookedSeats'] = taken.length;
         return (200, _payment('SUCCESS'));
@@ -1240,7 +1240,7 @@ void main() {
       }),
     ));
     backend._giveBack(4525, 'TRIP_CANCELLED');
-    backend.booking!.addAll({'cancellation': {'refund': 4525, 'fee': 4525, 'freeUntil': '2027-01-04T01:30:00Z'}, 'registrationNumber': 'CAB-1234', 'ownerPhone': '+94770000001', 'ticket': {'qr': 'qr-text', 'status': 'ISSUED'}});
+    backend.booking!.addAll({'cancellation': {'refund': 4525, 'fee': 4525, 'percent': 50, 'until': '2027-01-04T01:30:00Z'}, 'registrationNumber': 'CAB-1234', 'ownerPhone': '+94770000001', 'ticket': {'qr': 'qr-text', 'status': 'ISSUED'}});
     backend.blocked = true;
     backend.registered = true;
     backend.asked = {'id': 'q1', 'place': vavuniya, 'pickup': true, 'status': 'SENT', 'extraKm': 3, 'extraMinutes': 8, 'askedAt': '2027-01-01T01:30:00Z', 'name': 'Priya Kumar'};

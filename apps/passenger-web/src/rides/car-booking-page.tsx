@@ -3,7 +3,7 @@ import { useMoney, Waiting } from "@marketplace/web-core";
 import { QRCodeSVG } from "qrcode.react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useParams } from "react-router";
-import { Refunds } from "../refunds";
+import { Refunds, RefundSteps } from "../refunds";
 import { RouteLine } from "../route-line";
 import { BookedCarPhoto, OwnerFace } from "./photos";
 import type { CarBooking } from "./rides";
@@ -45,7 +45,7 @@ export function CarBookingPage() {
             [t("ridePeople"), booking.passengers.map((person) => `${person.fullName} (${person.seat})`).join(", ")],
           ]}
         />
-        <p className="text-sm text-muted">{t("rideCancelTerms", { hours: booking.freeCancellationHours, percent: booking.lateRefundPercent })}</p>
+        <RefundSteps steps={booking.refundSteps} />
       </Card>
       {ticket && (
         <section className="flex flex-col gap-4">

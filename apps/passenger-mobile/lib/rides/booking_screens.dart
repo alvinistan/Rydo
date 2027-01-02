@@ -407,7 +407,7 @@ class _CarPayScreenState extends ConsumerState<CarPayScreen> with Saving {
             const Divider(height: 1),
             Line(texts.payTotal, format.money(_booking.total), big: true),
             Note(texts.ridePriceFixed),
-            Note(texts.rideCancelTerms('${_booking.freeCancellationHours}', '${_booking.lateRefundPercent}')),
+            CancelTerms(_booking.refundSteps),
           ],
         ),
       ],
@@ -488,7 +488,7 @@ class CarBookedScreen extends StatelessWidget {
             if (booking.ownerPhone case final phone?) SelectableText(texts.rideCallOwner(phone)),
             for (final person in booking.passengers) Line(texts.seatOne(person.seat), person.fullName),
             Line(texts.payTotal, Format.of(context).money(booking.total), big: true),
-            Note(texts.rideCancelTerms('${booking.freeCancellationHours}', '${booking.lateRefundPercent}')),
+            CancelTerms(booking.refundSteps),
           ],
         ),
         if (booking.status == CarBookingStatus.confirmed)

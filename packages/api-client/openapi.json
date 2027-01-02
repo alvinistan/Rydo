@@ -892,10 +892,6 @@
           "fare" : {
             "type" : "number"
           },
-          "freeCancellationHours" : {
-            "format" : "int32",
-            "type" : "integer"
-          },
           "from" : {
             "$ref" : "#/components/schemas/PlaceName"
           },
@@ -907,9 +903,6 @@
           "id" : {
             "format" : "uuid",
             "type" : "string"
-          },
-          "lateRefundPercent" : {
-            "type" : "number"
           },
           "move" : {
             "$ref" : "#/components/schemas/BookingMove",
@@ -939,6 +932,12 @@
           "reference" : {
             "type" : "string"
           },
+          "refundSteps" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RefundStep"
+            },
+            "type" : "array"
+          },
           "registrationNumber" : {
             "description" : "Only for a confirmed booking",
             "type" : "string"
@@ -966,7 +965,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "arrivesAt", "cashPossible", "company", "createdAt", "departsAt", "dropoff", "fare", "freeCancellationHours", "from", "id", "lateRefundPercent", "passengerCount", "passengers", "paymentMethod", "pickup", "product", "reference", "status", "to", "tripId", "type", "vehicle" ],
+        "required" : [ "arrivesAt", "cashPossible", "company", "createdAt", "departsAt", "dropoff", "fare", "from", "id", "passengerCount", "passengers", "paymentMethod", "pickup", "product", "reference", "refundSteps", "status", "to", "tripId", "type", "vehicle" ],
         "type" : "object"
       },
       "BookingCancellation" : {
@@ -975,15 +974,20 @@
           "fee" : {
             "type" : "number"
           },
-          "freeUntil" : {
-            "format" : "date-time",
-            "type" : "string"
+          "percent" : {
+            "description" : "The part of the price that comes back",
+            "type" : "number"
           },
           "refund" : {
             "type" : "number"
+          },
+          "until" : {
+            "description" : "Until when this part comes back",
+            "format" : "date-time",
+            "type" : "string"
           }
         },
-        "required" : [ "fee", "freeUntil", "refund" ],
+        "required" : [ "fee", "percent", "refund", "until" ],
         "type" : "object"
       },
       "BookingCancellationInput" : {
@@ -1336,10 +1340,6 @@
             "description" : "Service fee of the platform",
             "type" : "number"
           },
-          "freeCancellationHours" : {
-            "format" : "int32",
-            "type" : "integer"
-          },
           "from" : {
             "$ref" : "#/components/schemas/PlaceName"
           },
@@ -1351,9 +1351,6 @@
           "id" : {
             "format" : "uuid",
             "type" : "string"
-          },
-          "lateRefundPercent" : {
-            "type" : "number"
           },
           "owner" : {
             "type" : "string"
@@ -1378,6 +1375,12 @@
           },
           "reference" : {
             "type" : "string"
+          },
+          "refundSteps" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RefundStep"
+            },
+            "type" : "array"
           },
           "registrationNumber" : {
             "description" : "Only for a paid booking",
@@ -1405,7 +1408,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "arrivesAt", "car", "createdAt", "departsAt", "dropoff", "fare", "fee", "freeCancellationHours", "from", "id", "lateRefundPercent", "owner", "passengers", "pickup", "reference", "seatPrice", "status", "to", "total", "tripId" ],
+        "required" : [ "arrivesAt", "car", "createdAt", "departsAt", "dropoff", "fare", "fee", "from", "id", "owner", "passengers", "pickup", "reference", "refundSteps", "seatPrice", "status", "to", "total", "tripId" ],
         "type" : "object"
       },
       "CarBookingCancellation" : {
@@ -1415,15 +1418,20 @@
             "description" : "What the passenger does not get back",
             "type" : "number"
           },
-          "freeUntil" : {
-            "format" : "date-time",
-            "type" : "string"
+          "percent" : {
+            "description" : "The part of the price that comes back",
+            "type" : "number"
           },
           "refund" : {
             "type" : "number"
+          },
+          "until" : {
+            "description" : "Until when this part comes back",
+            "format" : "date-time",
+            "type" : "string"
           }
         },
-        "required" : [ "fee", "freeUntil", "refund" ],
+        "required" : [ "fee", "percent", "refund", "until" ],
         "type" : "object"
       },
       "CarBookingCancellationInput" : {
@@ -6543,6 +6551,20 @@
         "required" : [ "reference" ],
         "type" : "object"
       },
+      "RefundStep" : {
+        "description" : "The part of the price that comes back when at least this many hours are left",
+        "properties" : {
+          "hoursBefore" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "percent" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "hoursBefore", "percent" ],
+        "type" : "object"
+      },
       "ReportedPerson" : {
         "properties" : {
           "blocked" : {
@@ -7792,10 +7814,6 @@
             },
             "type" : "array"
           },
-          "freeCancellationHours" : {
-            "format" : "int32",
-            "type" : "integer"
-          },
           "freeSeats" : {
             "format" : "int32",
             "type" : "integer"
@@ -7806,9 +7824,6 @@
           "id" : {
             "format" : "uuid",
             "type" : "string"
-          },
-          "lateRefundPercent" : {
-            "type" : "number"
           },
           "luggageNote" : {
             "type" : "string"
@@ -7828,6 +7843,13 @@
           "rating" : {
             "$ref" : "#/components/schemas/CompanyRating",
             "description" : "Empty when nobody has rated the company yet"
+          },
+          "refundSteps" : {
+            "description" : "What comes back after cancelling",
+            "items" : {
+              "$ref" : "#/components/schemas/RefundStep"
+            },
+            "type" : "array"
           },
           "roofType" : {
             "type" : "string"
@@ -7851,7 +7873,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "airConditioned", "brand", "categoryId", "company", "dropoff", "features", "freeCancellationHours", "freeSeats", "from", "id", "lateRefundPercent", "pickup", "product", "seats", "to", "vehicle" ],
+        "required" : [ "airConditioned", "brand", "categoryId", "company", "dropoff", "features", "freeSeats", "from", "id", "pickup", "product", "refundSteps", "seats", "to", "vehicle" ],
         "type" : "object"
       },
       "TripOfferDetail" : {

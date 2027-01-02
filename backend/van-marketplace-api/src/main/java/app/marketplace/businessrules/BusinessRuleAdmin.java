@@ -42,7 +42,7 @@ class BusinessRuleAdmin {
     /** Fields each rule must have, and those it may have. */
     private enum Key {
         COMMISSION(Set.of("percent"), Set.of()),
-        CANCELLATION(Set.of("freeUntilHours", "lateRefundPercent"), Set.of()),
+        CANCELLATION(Set.of("steps"), Set.of()),
         PAYOUT(Set.of("frequency", "minimumAmount", "hoursAfterTrip", "automatic"), Set.of("weekday", "dayOfMonth")),
         CASH_PAYMENT(Set.of("enabled"), Set.of()),
         TRANSFER_DEADLINE(Set.of("hoursBeforeDeparture"), Set.of()),

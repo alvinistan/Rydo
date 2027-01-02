@@ -37,14 +37,27 @@ class ChoiceTile extends StatelessWidget {
 
 /// The rule for the price and for cancelling, with the numbers of this trip.
 class CancelTerms extends StatelessWidget {
-  const CancelTerms(this.hours, this.percent, {super.key});
+  const CancelTerms(this.steps, {super.key});
 
-  final int hours;
-  final num percent;
+  /// From early to late.
+  final List<RefundStep> steps;
 
   @override
-  Widget build(BuildContext context) =>
-      Text(Texts.of(context).tripCancelTerms('$hours', '$percent'), style: const TextStyle(color: AppColors.muted));
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    String line(RefundStep step) => switch (step.hoursBefore) {
+      0 => steps.length == 1 ? texts.refundStepAll('${step.percent}') : texts.refundStepLast('${step.percent}'),
+      >= 48 && final hours when hours % 24 == 0 => texts.refundStepDays('${hours ~/ 24}', '${step.percent}'),
+      final hours => texts.refundStepHours('$hours', '${step.percent}'),
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        for (final text in [...steps.map(line), texts.refundStepNone]) Text(text, style: const TextStyle(color: AppColors.muted)),
+      ],
+    );
+  }
 }
 
 /// Asks for a login where it is needed. The person comes back to the same place.

@@ -153,7 +153,7 @@ class VanScreen extends ConsumerWidget {
         Panel(children: [RouteLines.stops(on, off)]),
         Panel(title: texts.hireOnlyYou, children: [if (offer.seatPrice != null) Text(texts.hireFirstNote)]),
         ...vanFacts(texts, trip),
-        Panel(title: texts.tripCancelling, children: [CancelTerms(offer.freeCancellationHours, offer.lateRefundPercent)]),
+        Panel(title: texts.tripCancelling, children: [CancelTerms(offer.refundSteps)]),
       ],
     );
   }

@@ -87,7 +87,7 @@ class CarTrackingTest extends CarBookingSteps {
     void whoeverCancelsSeesNothingMore() throws Exception {
         assertThat(live("car-booking", id)).isTrue();
         var link = share();
-        as(passenger, post(BOOKINGS + "/" + id + "/cancel").content("{\"refund\": 4500}")).andExpect(status().isOk());
+        giveBack(passenger, id).andExpect(status().isOk());
         as(passenger, get(BOOKINGS + "/" + id + "/tracking")).andExpect(status().isNotFound());
         assertThat(live("car-booking", id)).isFalse();
         follow(token(link)).andExpect(jsonPath("$.code").value("SHARE_NOT_FOUND"));

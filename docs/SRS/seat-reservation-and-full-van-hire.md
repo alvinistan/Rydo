@@ -122,7 +122,7 @@ A company whose price after commission is higher than what is left earns less th
 | Rule | Default | Key |
 |---|---|---|
 | Platform commission | 10% | `COMMISSION` |
-| Free cancellation, and refund after it | Until 24 hours before departure, then 50% | `CANCELLATION` |
+| Refund after cancelling, in steps | 72 hours or more before departure 100%, 48 hours 80%, 12 hours 70%, later 50%. Decided on 2 January 2027. Older bookings keep their rule | `CANCELLATION` |
 | Owner payouts | Every Friday | `PAYOUT` |
 | Transfer deadline | 3 hours before departure | `TRANSFER_DEADLINE` |
 | Cash payment | Off | `CASH_PAYMENT` |

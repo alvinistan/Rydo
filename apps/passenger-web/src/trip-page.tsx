@@ -7,6 +7,7 @@ import { bookingErrors, chosenStops, type Detail, useOffer } from "./api";
 import { RatedCompany } from "./ratings";
 import { RouteLine } from "./route-line";
 import { pick, readSearch, writeSearch } from "./search";
+import { RefundSteps } from "./refunds";
 
 export function TripPage() {
   const { id = "" } = useParams();
@@ -87,7 +88,7 @@ function Trip({ detail }: { detail: Detail }) {
             </Button>
           </Panel>
           <Panel title={t("tripCancelling")}>
-            <p className="text-muted">{t("tripCancelTerms", { hours: offer.freeCancellationHours, percent: offer.lateRefundPercent })}</p>
+            <RefundSteps steps={offer.refundSteps} />
           </Panel>
           <Notice />
         </div>

@@ -19,6 +19,7 @@ export 'bookings/models/booking_stop.dart';
 export 'bookings/models/booking_type.dart';
 export 'bookings/models/driver_passenger.dart';
 export 'bookings/models/passenger_gender.dart';
+export 'bookings/models/refund_step.dart';
 export 'bookings/models/seat_booking_input.dart';
 export 'bookings/models/trip_passenger.dart';
 export 'bookings/models/trip_passenger_moved.dart';

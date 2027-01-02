@@ -7,11 +7,16 @@ export type Changes = Schemas["BusinessRuleChanges"];
 export type Scope = Changes["scope"];
 type Value = Rule["value"];
 
+/** One step of the refund after cancelling. The last one has 0 hours. */
+export interface RefundStep {
+  hours: string;
+  percent: string;
+}
+
 /** What the form holds: text for inputs, true or false for ticks. */
 export interface RuleForm {
   percent: string;
-  freeUntilHours: string;
-  lateRefundPercent: string;
+  steps: RefundStep[];
   frequency: string;
   weekday: string;
   dayOfMonth: string;
@@ -103,12 +108,28 @@ function differenceOf(value: Value | undefined) {
   return String(value?.platformPercent ?? 100);
 }
 
+/** Rules from before the steps have one free time and one part after it. */
+function stepsOf(value: Value | undefined): { hoursBefore: number; percent: number }[] {
+  if (Array.isArray(value?.steps)) return value.steps;
+  return value ? [{ hoursBefore: Number(value.freeUntilHours), percent: 100 }, { hoursBefore: 0, percent: Number(value.lateRefundPercent) }] : [];
+}
+
+/** Fewer hours in each step, and not more refund. */
+export const stepsFit = (steps: RefundStep[]) =>
+  steps.length > 0 &&
+  steps.length <= 10 &&
+  Number(steps.at(-1)?.hours) === 0 &&
+  steps.every(({ hours, percent }, i) => {
+    const before = steps[i - 1];
+    if (!/^\d{1,4}$/.test(hours.trim()) || Number(hours) > 8760 || !/^\d+(\.\d{1,2})?$/.test(percent.trim()) || Number(percent) > 100) return false;
+    return !before || (Number(hours) < Number(before.hours) && Number(percent) <= Number(before.percent));
+  });
+
 export function toForm(values: Record<string, Value>): RuleForm {
   const text = (key: string, field: string, otherwise = "") => String(values[key]?.[field] ?? otherwise);
   return {
     percent: text("COMMISSION", "percent"),
-    freeUntilHours: text("CANCELLATION", "freeUntilHours"),
-    lateRefundPercent: text("CANCELLATION", "lateRefundPercent"),
+    steps: stepsOf(values.CANCELLATION).map(({ hoursBefore, percent }) => ({ hours: String(hoursBefore), percent: String(percent) })),
     frequency: text("PAYOUT", "frequency"),
     weekday: text("PAYOUT", "weekday", "5"),
     dayOfMonth: text("PAYOUT", "dayOfMonth", "1"),
@@ -134,7 +155,7 @@ export function toForm(values: Record<string, Value>): RuleForm {
 export function toValues(form: RuleForm): Record<string, Value> {
   return {
     COMMISSION: { percent: Number(form.percent) },
-    CANCELLATION: { freeUntilHours: Number(form.freeUntilHours), lateRefundPercent: Number(form.lateRefundPercent) },
+    CANCELLATION: { steps: form.steps.map(({ hours, percent }) => ({ hoursBefore: Number(hours), percent: Number(percent) })) },
     PAYOUT: {
       frequency: form.frequency,
       ...(form.frequency === "WEEKLY" || form.frequency === "FORTNIGHTLY" ? { weekday: Number(form.weekday) } : {}),
@@ -176,8 +197,6 @@ export function changedRules(before: RuleForm, after: RuleForm, scope: Scope): C
 
 const ranges: Partial<Record<keyof RuleForm, [rule: string, least: number, most: number]>> = {
   percent: ["COMMISSION", 0, 100],
-  freeUntilHours: ["CANCELLATION", 0, 720],
-  lateRefundPercent: ["CANCELLATION", 0, 100],
   dayOfMonth: ["PAYOUT", 1, 28],
   minimumAmount: ["PAYOUT", 0, 10_000_000],
   hoursAfterTrip: ["PAYOUT", 0, 720],
@@ -194,7 +213,8 @@ const whole = new Set<string>(["dayOfMonth"]);
 const optional = new Set<string>(["lowestPrice", "highestPrice"]);
 
 export function invalidFields(form: RuleForm, scope: Scope): (keyof RuleForm)[] {
-  return (Object.keys(ranges) as (keyof RuleForm)[]).filter((name) => {
+  const wrong: (keyof RuleForm)[] = stepsFit(form.steps) ? [] : ["steps"];
+  const numbers = (Object.keys(ranges) as (keyof RuleForm)[]).filter((name) => {
     const text = String(form[name]).trim();
     const [rule, least, most] = ranges[name]!;
     if (!allowed(rule, scope) || (optional.has(name) && !text)) return false;
@@ -202,6 +222,7 @@ export function invalidFields(form: RuleForm, scope: Scope): (keyof RuleForm)[] 
     const format = whole.has(name) ? /^\d+$/ : /^\d+(\.\d{1,2})?$/;
     return !format.test(text) || Number(text) < least || Number(text) > most;
   });
+  return [...wrong, ...numbers];
 }
 
 /** A day of the week in the reader's language. 1 is Monday. */
@@ -219,7 +240,7 @@ export function describe(key: string, value: Value, t: Translate, language: stri
     case "COMMISSION":
       return `${v("percent")}%`;
     case "CANCELLATION":
-      return t("valueCancelling", { hours: v("freeUntilHours"), percent: v("lateRefundPercent") });
+      return stepsOf(value).map(({ hoursBefore, percent }) => t("valueRefundStep", { hours: String(hoursBefore), percent: String(percent) })).join(", ");
     case "PAYOUT": {
       const frequency = frequencies[v("frequency") as keyof typeof frequencies];
       const day = value.weekday ? weekdayName(Number(value.weekday), language) : value.dayOfMonth ? v("dayOfMonth") : "";

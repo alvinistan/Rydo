@@ -67,7 +67,7 @@ class BookingsTest extends CompanySteps {
         var id = read(book(passenger, 3, 4).andExpect(status().isCreated()).andExpect(jsonPath("$.reference", startsWith("BK-")))
                 .andExpect(jsonPath("$.status").value("PENDING_PAYMENT")).andExpect(jsonPath("$.fare").value(9600)).andExpect(jsonPath("$.heldUntil").exists())
                 .andExpect(jsonPath("$.registrationNumber").doesNotExist()).andExpect(jsonPath("$.driver").doesNotExist())
-                .andExpect(jsonPath("$.freeCancellationHours").value(24)).andExpect(jsonPath("$.passengers", hasSize(2))), "$.id");
+                .andExpect(jsonPath("$.refundSteps[0].hoursBefore").value(72)).andExpect(jsonPath("$.passengers", hasSize(2))), "$.id");
         assertThat(seat(3)).isEqualTo("HELD");
         assertThat(lockedMode()).isNull();
         as(passenger, get("/api/v1/bookings/" + id + "/tickets")).andExpect(jsonPath("$", hasSize(0)));

@@ -536,8 +536,31 @@ class TextsSi extends Texts {
   String get tripCancelling => 'අවලංගු කිරීම';
 
   @override
-  String tripCancelTerms(String hours, String percent) {
-    return 'පිටත් වීමට පැය $hoursකට පෙර දක්වා සම්පූර්ණ මුදල ආපසු. ඉන් පසු ගාස්තුවෙන් $percent%. වෑන් රථය පිටත් වූ පසු මුදල් ආපසු නොලැබේ.';
+  String refundStepDays(String days, String percent) {
+    return 'පිටත් වීමට දින $daysක් හෝ ඊට පෙර: $percent% ආපසු';
+  }
+
+  @override
+  String refundStepHours(String hours, String percent) {
+    return 'පිටත් වීමට පැය $hoursක් හෝ ඊට පෙර: $percent% ආපසු';
+  }
+
+  @override
+  String refundStepLast(String percent) {
+    return 'ඉන්පසු, පිටත් වන තුරු: $percent% ආපසු';
+  }
+
+  @override
+  String refundStepAll(String percent) {
+    return 'පිටත් වන තුරු: $percent% ආපසු';
+  }
+
+  @override
+  String get refundStepNone => 'පිටත් වූ පසු මුදල් ආපසු නොලැබේ.';
+
+  @override
+  String cancelNow(String percent, String time) {
+    return '$time දක්වා අවලංගු කළහොත් $percent% ආපසු ලැබේ.';
   }
 
   @override
@@ -1139,16 +1162,6 @@ class TextsSi extends Texts {
 
   @override
   String get cancelLink => 'මෙම වෙන්කිරීම අවලංගු කරන්න';
-
-  @override
-  String cancelFree(String time) {
-    return '$time ට පෙර බැවින් ගාස්තුවක් නැත.';
-  }
-
-  @override
-  String cancelLate(String time) {
-    return 'නොමිලේ අවලංගු කිරීමේ කාලය $time ට අවසන් විය.';
-  }
 
   @override
   String get cancelBackTo => 'ඔබ ගෙවූ ආකාරයටම මුදල් ආපසු ලැබේ.';
@@ -4019,8 +4032,7 @@ class TextsSi extends Texts {
       'ගමන පළ කිරීමට පෙර මිල පරීක්ෂා කරන්න. පසුව එය වෙනස් කළ නොහැක.';
 
   @override
-  String get ridePriceFixed =>
-      'මෙම ගමන දැනටමත් පළ කර ඇති නිසා එහි මිල වෙනස් කළ නොහැක.';
+  String get ridePriceFixed => 'ඔබ ගෙවූ පසු මිල වෙනස් නොවේ.';
 
   @override
   String get ridePricePlan => 'දැනටමත් පළ කළ දිනවල මිල වෙනස් නොවේ.';
@@ -4238,11 +4250,6 @@ class TextsSi extends Texts {
 
   @override
   String get rideFee => 'සේවා ගාස්තුව';
-
-  @override
-  String rideCancelTerms(String hours, String percent) {
-    return 'පිටත් වීමට පැය $hours කට පෙර දක්වා සම්පූර්ණ මුදල ආපසු ලැබේ. ඉන්පසු ගාස්තුවෙන් $percent%.';
-  }
 
   @override
   String rideBookedCar(String plate, String owner) {

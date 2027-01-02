@@ -34,7 +34,7 @@ test("a passenger cancels, a company cancels, and the money goes back", async ({
   // The passenger sees the terms first
   await first.getByRole("link", { name: "Cancel this booking" }).click();
   await expect(first.getByRole("heading", { name: "Cancel this booking?" })).toBeVisible();
-  await expect(first.getByText("Free, because it is before", { exact: false })).toBeVisible();
+  await expect(first.getByText("You get 100% back if you cancel until", { exact: false })).toBeVisible();
   const cancelling = first.url();
   await first.setViewportSize({ width: 360, height: 740 });
   for (const language of ["ta", "si", "en"]) {
