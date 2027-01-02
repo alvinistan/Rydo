@@ -41,6 +41,8 @@ class AccessTest extends TravelSteps {
 
     /** Right in form, so that the refusal comes from the check of the person and not from the check of the text. */
     private static final Map<String, String> BODIES = Map.ofEntries(
+            Map.entry("/change", "{\"tripId\": \"" + NOBODY + "\", \"price\": 100}"),
+            Map.entry("/use", "{\"tripId\": \"" + NOBODY + "\", \"price\": 100}"),
             Map.entry("/other-trip", "{\"tripId\": \"" + NOBODY + "\"}"),
             Map.entry("/review", "{\"rating\": 5, \"praise\": [\"ON_TIME\"]}"),
             Map.entry("/additional-charges", "{\"type\": \"WAITING\", \"note\": \"Waited 1 hour\", \"amount\": 1500}"),

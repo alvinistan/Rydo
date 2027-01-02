@@ -1938,6 +1938,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bookings/{id}/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move the own seats to another trip. Gives the new booking, which waits for the payment when it costs more */
+        post: operations["changeBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/change/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trips on the same route with enough free seats, on one day or on the next dates */
+        get: operations["listChangeTrips"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/hold": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give the seats back and get a token for another date */
+        post: operations["holdTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bookings/{id}/move/accept": {
         parameters: {
             query?: never;
@@ -4128,6 +4179,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ticket-holds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Own held tickets, the newest first */
+        get: operations["listTicketHolds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ticket-holds/{token}/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trips that a held ticket can be used for */
+        get: operations["listTokenTrips"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ticket-holds/{token}/use": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Book another trip with a held ticket. The new booking waits for the payment when it costs more */
+        post: operations["useTicketHold"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tracking/shared": {
         parameters: {
             query?: never;
@@ -4959,7 +5061,7 @@ export interface components {
             paid: number;
             passenger: string;
             /** @enum {string} */
-            reason: "PASSENGER_CANCELLED" | "MOVE_REFUSED" | "TRIP_CANCELLED" | "PAID_TWICE" | "PAID_TOO_LATE" | "WRONG_AMOUNT" | "COMPLAINT";
+            reason: "PASSENGER_CANCELLED" | "MOVE_REFUSED" | "TRIP_CANCELLED" | "PAID_TWICE" | "PAID_TOO_LATE" | "WRONG_AMOUNT" | "COMPLAINT" | "TEAM_CANCELLED" | "PRICE_DIFFERENCE" | "TOKEN_REFUNDED";
             /** Format: date-time */
             sentAt?: string;
             /** @enum {string} */
@@ -5177,11 +5279,15 @@ export interface components {
             company: string;
             /** Format: date-time */
             createdAt: string;
+            /** @description What an earlier booking or a held ticket already paid of the price */
+            credit?: number;
             /** Format: date-time */
             departsAt: string;
             /** @description Only for a confirmed booking */
             driver?: string;
             dropoff: components["schemas"]["BookingStop"];
+            /** @description What is still to pay, as long as the seats are held for the payment */
+            due?: number;
             fare: number;
             from: components["schemas"]["PlaceName"];
             /**
@@ -5193,6 +5299,8 @@ export interface components {
             id: string;
             /** @description Only when the company or an admin moved this booking to another trip */
             move?: components["schemas"]["BookingMove"];
+            /** @description Only for paid seats before the departure */
+            options?: components["schemas"]["BookingOptions"];
             /** Format: int32 */
             passengerCount: number;
             passengers: components["schemas"]["BookingPassenger"][];
@@ -5207,10 +5315,16 @@ export interface components {
             refundSteps: components["schemas"]["RefundStep"][];
             /** @description Only for a confirmed booking */
             registrationNumber?: string;
+            /** @description The booking that took the place of this one */
+            replacedBy?: components["schemas"]["BookingLink"];
+            /** @description The earlier booking that this one takes the place of */
+            replaces?: components["schemas"]["BookingLink"];
             /** @description Empty for a whole van */
             seatPrice?: number;
             /** @enum {string} */
             status: "PENDING_PAYMENT" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "EXPIRED" | "NO_SHOW";
+            /** @description Set when the passenger held this ticket for another date */
+            ticketHold?: components["schemas"]["TicketHold"];
             to: components["schemas"]["PlaceName"];
             /** Format: uuid */
             tripId: string;
@@ -5240,6 +5354,17 @@ export interface components {
             due: number;
             outstanding: number;
             receipts: components["schemas"]["CashReceipt"][];
+        };
+        BookingChangeInput: {
+            /** @description The price of all seats on the new trip that the passenger was shown */
+            price: number;
+            /** Format: uuid */
+            tripId: string;
+        };
+        BookingLink: {
+            /** Format: uuid */
+            id: string;
+            reference: string;
         };
         /** @description Where the money of a booking went. The parts always add up to what the passenger paid */
         BookingMoney: {
@@ -5276,6 +5401,26 @@ export interface components {
              * @enum {string}
              */
             withoutAnswer: "ACCEPT" | "REFUND";
+        };
+        /** @description What the passenger can still do with a paid booking instead of cancelling it */
+        BookingOptions: {
+            hold: boolean;
+            /**
+             * Format: date-time
+             * @description Until when the ticket can be held
+             */
+            holdUntil: string;
+            move: boolean;
+            /**
+             * Format: date-time
+             * @description Until when the seats can be moved to another trip
+             */
+            moveUntil: string;
+            /**
+             * Format: int32
+             * @description How many months the token of a held ticket is valid
+             */
+            tokenMonths: number;
         };
         BookingPassenger: {
             fullName: string;
@@ -6151,6 +6296,33 @@ export interface components {
             /** @description Whether the company can still take it back. Only for the company */
             mayCorrect?: boolean;
             reference: string;
+        };
+        /** @description A trip on the same route with enough free seats */
+        ChangeTrip: {
+            /** Format: date-time */
+            arrivesAt: string;
+            /** @description What goes back to the passenger */
+            back: number;
+            company: string;
+            /** Format: date-time */
+            departsAt: string;
+            /** Format: int32 */
+            freeSeats: number;
+            /** @description For all seats of the booking */
+            price: number;
+            seatPrice: number;
+            /** @description What the passenger still has to pay */
+            toPay: number;
+            /** Format: uuid */
+            tripId: string;
+            vehicle: string;
+        };
+        ChangeTrips: {
+            /** Format: int32 */
+            seats: number;
+            trips: components["schemas"]["ChangeTrip"][];
+            /** @description What the seats were paid with */
+            value: number;
         };
         Charge: {
             amount: number;
@@ -7603,7 +7775,7 @@ export interface components {
             id: string;
             paid: number;
             /** @enum {string} */
-            reason: "PASSENGER_CANCELLED" | "MOVE_REFUSED" | "TRIP_CANCELLED" | "PAID_TWICE" | "PAID_TOO_LATE" | "WRONG_AMOUNT" | "COMPLAINT";
+            reason: "PASSENGER_CANCELLED" | "MOVE_REFUSED" | "TRIP_CANCELLED" | "PAID_TWICE" | "PAID_TOO_LATE" | "WRONG_AMOUNT" | "COMPLAINT" | "TEAM_CANCELLED" | "PRICE_DIFFERENCE" | "TOKEN_REFUNDED";
             /** Format: date-time */
             sentAt?: string;
             /** @enum {string} */
@@ -7934,6 +8106,29 @@ export interface components {
             seatNo?: number;
             /** @enum {string} */
             status: "ISSUED" | "BOARDED" | "CANCELLED" | "EXPIRED";
+        };
+        /** @description A paid ticket that waits for another date. The token works once, and only for this passenger */
+        TicketHold: {
+            booking: components["schemas"]["BookingLink"];
+            /** Format: date-time */
+            firstDeparture: string;
+            from: components["schemas"]["PlaceName"];
+            /** Format: date-time */
+            heldAt: string;
+            /** Format: int32 */
+            seats: number;
+            /**
+             * @description EXPIRED: nobody used it in time
+             * @enum {string}
+             */
+            status: "HELD" | "USED" | "REFUNDED" | "EXPIRED";
+            to: components["schemas"]["PlaceName"];
+            token: string;
+            /** @description The booking that it was used for */
+            usedFor?: components["schemas"]["BookingLink"];
+            /** Format: date-time */
+            validUntil: string;
+            value: number;
         };
         Tracking: {
             company: string;
@@ -11558,6 +11753,78 @@ export interface operations {
             };
         };
     };
+    changeBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingChangeInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
+                };
+            };
+        };
+    };
+    listChangeTrips: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeTrips"];
+                };
+            };
+        };
+    };
+    holdTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketHold"];
+                };
+            };
+        };
+    };
     acceptMove: {
         parameters: {
             query?: never;
@@ -15151,6 +15418,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Service"];
+                };
+            };
+        };
+    };
+    listTicketHolds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketHold"][];
+                };
+            };
+        };
+    };
+    listTokenTrips: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeTrips"];
+                };
+            };
+        };
+    };
+    useTicketHold: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingChangeInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
                 };
             };
         };

@@ -95,6 +95,18 @@
     "title": "Passengers of another van join your trip",
     "text": "%s, %s: seats %s."
   },
+  "CANCELLED_BY_US": {
+    "title": "Your booking was cancelled",
+    "text": "Our team cancelled booking %s: %s, %s. LKR %s goes back to you. Questions? Write to us under Help."
+  },
+  "TICKET_HELD": {
+    "title": "Your ticket is on hold",
+    "text": "%s: your token is %s. It is worth LKR %s and valid until %s. Use it under My trips for another date."
+  },
+  "MOVE_TO_PAY": {
+    "title": "Pay the rest to move",
+    "text": "Our team prepared your move: %s, %s. Pay LKR %s before %s under My trips. Until then your old seats stay yours."
+  },
   "BOOKING_GIVEN_UP": {
     "title": "A booking was cancelled",
     "text": "%s, %s: a booking has ended. What was reserved is free again."

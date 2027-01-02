@@ -2,13 +2,16 @@
 
 import '../../car_sharing_for_the_team/models/place_name.dart';
 import 'booking_cancellation.dart';
+import 'booking_link.dart';
 import 'booking_move.dart';
+import 'booking_options.dart';
 import 'booking_passenger.dart';
 import 'booking_payment_method.dart';
 import 'booking_status.dart';
 import 'booking_stop.dart';
 import 'booking_type.dart';
 import 'refund_step.dart';
+import 'ticket_hold.dart';
 
 class Booking {
   const Booking({
@@ -21,11 +24,17 @@ class Booking {
     required this.cashPossible,
     required this.company,
     required this.createdAt,
+
+    /// What an earlier booking or a held ticket already paid of the price
+    this.credit,
     required this.departsAt,
 
     /// Only for a confirmed booking
     this.driver,
     required this.dropoff,
+
+    /// What is still to pay, as long as the seats are held for the payment
+    this.due,
     required this.fare,
     required this.from,
 
@@ -35,6 +44,9 @@ class Booking {
 
     /// Only when the company or an admin moved this booking to another trip
     this.move,
+
+    /// Only for paid seats before the departure
+    this.options,
     required this.passengerCount,
     required this.passengers,
 
@@ -48,9 +60,18 @@ class Booking {
     /// Only for a confirmed booking
     this.registrationNumber,
 
+    /// The booking that took the place of this one
+    this.replacedBy,
+
+    /// The earlier booking that this one takes the place of
+    this.replaces,
+
     /// Empty for a whole van
     this.seatPrice,
     required this.status,
+
+    /// Set when the passenger held this ticket for another date
+    this.ticketHold,
     required this.to,
     required this.tripId,
     required this.type,
@@ -68,9 +89,11 @@ class Booking {
     cashPossible: json["cashPossible"] as bool,
     company: json["company"] as String,
     createdAt: DateTime.parse(json["createdAt"] as String).toUtc(),
+    credit: json.containsKey("credit") ? json["credit"] as num : null,
     departsAt: DateTime.parse(json["departsAt"] as String).toUtc(),
     driver: json.containsKey("driver") ? json["driver"] as String : null,
     dropoff: BookingStop.fromJson(json["dropoff"] as Map<String, Object?>),
+    due: json.containsKey("due") ? json["due"] as num : null,
     fare: json["fare"] as num,
     from: PlaceName.fromJson(json["from"] as Map<String, Object?>),
     heldUntil: json.containsKey("heldUntil")
@@ -79,6 +102,9 @@ class Booking {
     id: json["id"] as String,
     move: json.containsKey("move")
         ? BookingMove.fromJson(json["move"] as Map<String, Object?>)
+        : null,
+    options: json.containsKey("options")
+        ? BookingOptions.fromJson(json["options"] as Map<String, Object?>)
         : null,
     passengerCount: json["passengerCount"] as int,
     passengers: (json["passengers"] as List<Object?>)
@@ -94,8 +120,17 @@ class Booking {
     registrationNumber: json.containsKey("registrationNumber")
         ? json["registrationNumber"] as String
         : null,
+    replacedBy: json.containsKey("replacedBy")
+        ? BookingLink.fromJson(json["replacedBy"] as Map<String, Object?>)
+        : null,
+    replaces: json.containsKey("replaces")
+        ? BookingLink.fromJson(json["replaces"] as Map<String, Object?>)
+        : null,
     seatPrice: json.containsKey("seatPrice") ? json["seatPrice"] as num : null,
     status: BookingStatus.fromJson(json["status"]),
+    ticketHold: json.containsKey("ticketHold")
+        ? TicketHold.fromJson(json["ticketHold"] as Map<String, Object?>)
+        : null,
     to: PlaceName.fromJson(json["to"] as Map<String, Object?>),
     tripId: json["tripId"] as String,
     type: BookingType.fromJson(json["type"]),
@@ -118,12 +153,18 @@ class Booking {
 
   final DateTime createdAt;
 
+  /// What an earlier booking or a held ticket already paid of the price
+  final num? credit;
+
   final DateTime departsAt;
 
   /// Only for a confirmed booking
   final String? driver;
 
   final BookingStop dropoff;
+
+  /// What is still to pay, as long as the seats are held for the payment
+  final num? due;
 
   final num fare;
 
@@ -136,6 +177,9 @@ class Booking {
 
   /// Only when the company or an admin moved this booking to another trip
   final BookingMove? move;
+
+  /// Only for paid seats before the departure
+  final BookingOptions? options;
 
   final int passengerCount;
 
@@ -155,10 +199,19 @@ class Booking {
   /// Only for a confirmed booking
   final String? registrationNumber;
 
+  /// The booking that took the place of this one
+  final BookingLink? replacedBy;
+
+  /// The earlier booking that this one takes the place of
+  final BookingLink? replaces;
+
   /// Empty for a whole van
   final num? seatPrice;
 
   final BookingStatus status;
+
+  /// Set when the passenger held this ticket for another date
+  final TicketHold? ticketHold;
 
   final PlaceName to;
 
@@ -174,14 +227,17 @@ class Booking {
     "cashPossible",
     "company",
     "createdAt",
+    "credit",
     "departsAt",
     "driver",
     "dropoff",
+    "due",
     "fare",
     "from",
     "heldUntil",
     "id",
     "move",
+    "options",
     "passengerCount",
     "passengers",
     "paymentMethod",
@@ -190,8 +246,11 @@ class Booking {
     "reference",
     "refundSteps",
     "registrationNumber",
+    "replacedBy",
+    "replaces",
     "seatPrice",
     "status",
+    "ticketHold",
     "to",
     "tripId",
     "type",
@@ -208,15 +267,18 @@ class Booking {
     "cashPossible": this.cashPossible,
     "company": this.company,
     "createdAt": this.createdAt.toUtc().toIso8601String(),
+    if (this.credit != null) "credit": this.credit,
     "departsAt": this.departsAt.toUtc().toIso8601String(),
     if (this.driver != null) "driver": this.driver,
     "dropoff": this.dropoff.toJson(),
+    if (this.due != null) "due": this.due,
     "fare": this.fare,
     "from": this.from.toJson(),
     if (this.heldUntil != null)
       "heldUntil": this.heldUntil?.toUtc().toIso8601String(),
     "id": this.id,
     if (this.move != null) "move": this.move?.toJson(),
+    if (this.options != null) "options": this.options?.toJson(),
     "passengerCount": this.passengerCount,
     "passengers": this.passengers.map((item) => item.toJson()).toList(),
     "paymentMethod": this.paymentMethod.toJson(),
@@ -226,8 +288,11 @@ class Booking {
     "refundSteps": this.refundSteps.map((item) => item.toJson()).toList(),
     if (this.registrationNumber != null)
       "registrationNumber": this.registrationNumber,
+    if (this.replacedBy != null) "replacedBy": this.replacedBy?.toJson(),
+    if (this.replaces != null) "replaces": this.replaces?.toJson(),
     if (this.seatPrice != null) "seatPrice": this.seatPrice,
     "status": this.status.toJson(),
+    if (this.ticketHold != null) "ticketHold": this.ticketHold?.toJson(),
     "to": this.to.toJson(),
     "tripId": this.tripId,
     "type": this.type.toJson(),

@@ -60,6 +60,9 @@ class BusinessRulesTest {
         assertThat(rule("TRANSFER_REFUSAL", null, TODAY.plusDays(1), "answerUntilHours")).isEqualTo("3");
         assertThat(rule("TRANSFER_REFUSAL", null, TODAY.plusDays(1), "withoutAnswer")).isEqualTo("ACCEPT");
         assertThat(rule("EXTRA_CHARGES", null, TODAY.plusDays(1), "enabled")).isEqualTo("false");
+        assertThat(rule("PASSENGER_CHANGES", null, TODAY.plusDays(1), "moveUntilHours")).isEqualTo("3");
+        assertThat(rule("PASSENGER_CHANGES", null, TODAY.plusDays(1), "holdUntilHours")).isEqualTo("3");
+        assertThat(rule("PASSENGER_CHANGES", null, TODAY.plusDays(1), "tokenMonths")).isEqualTo("6");
         assertThat(rule("TRANSFER_DIFFERENCE", null, TODAY.plusDays(1), "platformPercent")).isEqualTo("100");
     }
 
