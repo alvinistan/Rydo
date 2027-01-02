@@ -239,6 +239,10 @@ Q1 to Q5 are the rule of the project owner of 1 January 2027 for all three servi
 | N8 | An admin decides a complaint: how much goes back, and whether the company or the platform pays. Both sides get a notification, and the decision is in the audit log. How the money is divided is in the [payment rules](../payments/payments-and-payouts.md), P16 to P19 |
 | N9 | An emergency rings on every open page of the admin website until somebody of the team takes it. Everybody then sees who that is. Answering the person also takes it. If the person presses the button again, it rings again |
 | N10 | The phones that the team has listed get a text message at once, and after 5 and 10 minutes while nobody has taken the emergency. It names only the number of the conversation, never the person. It needs the SMS company |
+| N11 | A company chooses what it is told about: bookings, trips with few bookings, requests for a full van, papers that end, and new reviews. New reviews are off at the start, the others are on. Login codes and messages about money, emergencies, moved passengers, checks and the bank account are always sent |
+| N12 | Between 24 and 8 hours before departure, a company is told once when less than a third of the seats of a trip are sold |
+| N13 | A company reads the reviews about it with the short name of the passenger, the trip, the van and the driver, never with the number of the booking. Hidden reviews count nowhere |
+| N14 | A company changes its contact number and town itself, also after the check. Only the team can change the name, because it was checked with the papers |
 
 The transfer deadline and the refusal policy are the rules in force at the moment of the transfer. The payout rule is the one in force when the payout is prepared.
 

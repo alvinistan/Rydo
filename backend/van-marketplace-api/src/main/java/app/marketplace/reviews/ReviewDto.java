@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
@@ -31,6 +32,21 @@ final class ReviewDto {
 
     @Schema(name = "OwnReview")
     record Own(@NotNull Integer rating, @NotNull List<Praise> praise, String comment, @NotNull Instant at) {}
+
+    // ---- for the company
+
+    @Schema(name = "CompanyReview", description = "Without the family name of the passenger and without the booking")
+    record CompanyView(
+            @NotNull UUID id, @NotNull String author, @NotNull Integer rating, @NotNull List<Praise> praise, String comment, @NotNull Places.Name from,
+            @NotNull Places.Name to, @NotNull Instant departsAt, @NotNull String registrationNumber, String driver) {}
+
+    @Schema(name = "VanRating")
+    record VanRating(@NotNull String registrationNumber, @NotNull BigDecimal average, @NotNull Integer reviews) {}
+
+    @Schema(name = "MyCompanyReviews")
+    record Mine(
+            CompanyRatings.Rating rating, @Schema(description = "How many reviews gave 1, 2, 3, 4 and 5 stars") @NotNull List<Integer> stars,
+            @NotNull List<VanRating> vans, @Schema(description = "The newest 200") @NotNull List<CompanyView> reviews) {}
 
     // ---- for admins
 

@@ -111,6 +111,14 @@
     "title": "A booking was cancelled",
     "text": "%s, %s: a booking has ended. What was reserved is free again."
   },
+  "FEW_BOOKINGS": {
+    "title": "Few seats are sold",
+    "text": "%s, %s: %s of %s seats are sold. You can still change or cancel the trip, or ask to move the passengers."
+  },
+  "REVIEW_WRITTEN": {
+    "title": "You have a new review",
+    "text": "%s of 5 stars for %s, %s."
+  },
   "HIRE_REQUEST": {
     "title": "Somebody needs a van",
     "text": "%s, %s, %s passengers. Send your price before %s."

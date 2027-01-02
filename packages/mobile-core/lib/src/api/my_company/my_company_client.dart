@@ -12,7 +12,9 @@ import 'models/add_company_document_type.dart'
 import 'models/bank.dart' as models show Bank;
 import 'models/bank_account_input.dart' as models show BankAccountInput;
 import 'models/company.dart' as models show Company;
+import 'models/company_contact_input.dart' as models show CompanyContactInput;
 import 'models/company_input.dart' as models show CompanyInput;
+import 'models/company_terms.dart' as models show CompanyTerms;
 
 class MyCompanyClient {
   MyCompanyClient(this._transport);
@@ -170,6 +172,39 @@ class MyCompanyClient {
         .toList();
   }
 
+  /// The phone number and the town, also after the check. The name and the papers stay as they were checked
+  Future<models.Company> updateCompanyContact({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.CompanyContactInput body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "PUT",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/owner/contact",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.Company.fromJson(response.data as Map<String, Object?>);
+  }
+
   /// Send a paper: JPEG, PNG or PDF, up to 10 MB
   Future<models.Document> addCompanyDocument({
     Map<String, Object?> extra = const {
@@ -257,5 +292,34 @@ class MyCompanyClient {
       cancelToken: cancelToken,
     );
     return models.Company.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Commission and refunds for new bookings of my company
+  Future<List<models.CompanyTerms>> getCompanyTerms({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/owner/terms",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map(
+          (item) => models.CompanyTerms.fromJson(item as Map<String, Object?>),
+        )
+        .toList();
   }
 }

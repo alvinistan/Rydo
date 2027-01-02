@@ -4,6 +4,7 @@ import app.marketplace.common.Checks;
 import app.marketplace.common.Checks.Waiting;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.common.files.DocumentView;
+import app.marketplace.common.files.Documents;
 import app.marketplace.common.security.CurrentUser;
 import app.marketplace.owners.Owners;
 import app.marketplace.vehiclecatalog.Catalogue;
@@ -13,7 +14,9 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -83,6 +86,13 @@ public class VehicleReview {
         var models = catalogue.models(items.stream().map(Item::variantId).distinct().toList());
         var names = owners.names(items.stream().map(Item::ownerId).distinct().toList());
         return items.stream().map(item -> item.named(models.get(item.variantId).title(), names.get(item.ownerId))).toList();
+    }
+
+    /** The first day on which a paper of a vehicle ends, within a month. */
+    @Transactional(readOnly = true)
+    public Map<UUID, LocalDate> endingPapers() {
+        return vehicles.documents().ending().stream().collect(Collectors.toMap(
+                Documents.Ending::parentId, Documents.Ending::on, (one, other) -> one.isBefore(other) ? one : other));
     }
 
     @Transactional(readOnly = true)

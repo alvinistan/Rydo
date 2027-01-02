@@ -60,6 +60,10 @@ class OwnerRegistration {
         }
     }
 
+    @Schema(name = "CompanyContactInput")
+    record ContactInput(
+            @Schema(example = "+94771234567") @NotNull @Pattern(regexp = "\\+[1-9][0-9]{7,14}") String phone, @NotBlank @Size(max = 100) String town) {}
+
     @Schema(name = "BankAccountInput")
     record BankInput(
             @NotNull @Pattern(regexp = "[0-9]{4}") String bankCode,
@@ -142,6 +146,13 @@ class OwnerRegistration {
         if (forVans) {
             history(owner.id(), owner.status(), "DRAFT", null, null);
         }
+        log(owner.id(), "UPDATE", null);
+        return view(owner(owner.id()));
+    }
+
+    View contact(ContactInput input) {
+        var owner = owners.currentForChange();
+        jdbc.sql("UPDATE owners SET contact_phone = ?, town = ?, updated_at = now() WHERE id = ?").params(input.phone(), input.town().trim(), owner.id()).update();
         log(owner.id(), "UPDATE", null);
         return view(owner(owner.id()));
     }

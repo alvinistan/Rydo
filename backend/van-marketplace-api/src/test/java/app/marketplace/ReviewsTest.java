@@ -7,6 +7,7 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -74,6 +75,45 @@ class ReviewsTest extends TravelSteps {
         as(admin, get("/api/v1/admin/reviews?hidden=true")).andExpect(jsonPath("$[*].id", hasItem(review)));
         as(admin, post(path).content("{\"hidden\": false, \"reason\": \"It is fine\"}")).andExpect(jsonPath("$.hidden").value(false));
         assertThat(jdbc.sql("SELECT action FROM audit_logs WHERE entity_id = ?::uuid ORDER BY created_at, id").param(review).query(String.class).list()).containsExactly("HIDE", "SHOW");
+    }
+
+    @Test
+    void theCompanyReadsItsReviewsAndIsToldWhenItWants() throws Exception {
+        var priya = person("PASSENGER");
+        jdbc.sql("UPDATE users SET full_name = 'Priya Test Selvan' WHERE id = ?").param(priya.id()).update();
+        var trip = trip(owner, LATER, 4800, true, "Colombo", "Jaffna");
+        mine(owner).andExpect(jsonPath("$.rating").doesNotExist()).andExpect(jsonPath("$.stars", contains(0, 0, 0, 0, 0)));
+        as(owner, get("/api/v1/owner/alerts")).andExpect(jsonPath("$.topics", hasSize(4)));
+        var first = paid(priya, trip, false, 1);
+        var second = paid(priya, trip, false, 2);
+        drive(first);
+        rate(priya, first, 4, "Clean van").andExpect(status().isCreated());
+        assertThat(told(owner)).as("switched off at first").doesNotContain("REVIEW_WRITTEN");
+
+        as(owner, put("/api/v1/owner/alerts").content("{\"topics\": [\"REVIEWS\"]}")).andExpect(status().isOk()).andExpect(jsonPath("$.topics", contains("REVIEWS")));
+        rate(priya, second, 1, null).andExpect(status().isCreated());
+        rate(priya, second, 1, null);
+        assertThat(told(owner)).filteredOn("REVIEW_WRITTEN"::equals).hasSize(1);
+        var page = mine(owner).andExpect(jsonPath("$.rating.average").value(2.5)).andExpect(jsonPath("$.stars", contains(1, 0, 0, 1, 0)))
+                .andExpect(jsonPath("$.vans", hasSize(1))).andExpect(jsonPath("$.vans[0].reviews").value(2)).andExpect(jsonPath("$.reviews", hasSize(2)))
+                .andExpect(jsonPath("$.reviews[0].author").value("Priya S.")).andExpect(jsonPath("$.reviews[0].from.nameEn").value("Colombo"));
+        assertThat(page.andReturn().getResponse().getContentAsString()).doesNotContain("Selvan", first, priya.phone());
+        var other = person("PASSENGER");
+        mine(other).andExpect(jsonPath("$.code").value("NO_COMPANY"));
+        approvedCompany(other);
+        mine(other).andExpect(jsonPath("$.reviews", hasSize(0)));
+
+        var id = jdbc.sql("SELECT id::text FROM reviews WHERE booking_id = ?::uuid").param(second).query(String.class).single();
+        as(admin, post("/api/v1/admin/reviews/" + id + "/decision").content("{\"hidden\": true, \"reason\": \"x\"}")).andExpect(status().isOk());
+        mine(owner).andExpect(jsonPath("$.rating.average").value(4.0)).andExpect(jsonPath("$.stars", contains(0, 0, 0, 1, 0))).andExpect(jsonPath("$.reviews", hasSize(1)));
+    }
+
+    private ResultActions mine(Person person) throws Exception {
+        return as(person, get("/api/v1/owner/reviews"));
+    }
+
+    private List<String> told(Person person) {
+        return jdbc.sql("SELECT code FROM notifications WHERE user_id = ? ORDER BY created_at, id").param(person.id()).query(String.class).list();
     }
 
     @Test

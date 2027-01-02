@@ -68,7 +68,7 @@ public class DriverChecks {
         var names = owners.names(rows.stream().map(row -> row.driver.ownerId()).distinct().toList());
         return rows.stream().map(row -> new Summary(
                 row.driver.id(), row.driver.fullName(), names.get(row.driver.ownerId()), row.driver.verificationStatus(), row.driver.state(),
-                row.driver.licenceExpiresOn(), row.waits && row.driver.verificationStatus().equals("VERIFIED"), row.submittedAt)).toList();
+                row.driver.licenceExpiresOn(), row.waits && row.driver.verificationStatus().equals("VERIFIED"), row.submittedAt, row.driver.ownerId())).toList();
     }
 
     Detail detail(UUID id) {

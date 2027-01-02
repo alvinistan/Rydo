@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-114 tables, grouped by owning module. Only the owning module writes to a table.
+115 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -2262,6 +2262,18 @@ What a person sees under Notifications, in three languages. One person can have 
 - Check: `CHECK (((link IS NOT NULL) OR (link_id IS NULL)))`
 - Check: `CHECK ((audience = ANY (ARRAY['PASSENGER'::text, 'COMPANY'::text, 'DRIVER'::text, 'CAR_OWNER'::text])))`
 - Check: `CHECK ((texts ?& ARRAY['en'::text, 'ta'::text, 'si'::text]))`
+
+### company_alerts
+
+The notifications that a company has chosen. Without a row: all but new reviews. Messages about money, emergencies, moved passengers and checks are always sent.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| user_id | uuid | no |  | PK; FK users |  |
+| topics | text[] | no |  |  |  |
+| updated_at | timestamp with time zone | no | `now()` |  |  |
+
+- Check: `CHECK ((topics <@ ARRAY['BOOKINGS'::text, 'FEW_BOOKINGS'::text, 'HIRE_REQUESTS'::text, 'PAPERS'::text, 'REVIEWS'::text]))`
 
 ## identity
 

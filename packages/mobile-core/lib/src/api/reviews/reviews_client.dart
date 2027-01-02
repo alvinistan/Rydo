@@ -6,6 +6,7 @@ import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
 import 'models/admin_review.dart' as models show AdminReview;
 import 'models/company_reviews.dart' as models show CompanyReviews;
+import 'models/my_company_reviews.dart' as models show MyCompanyReviews;
 import 'models/own_review.dart' as models show OwnReview;
 import 'models/review_decision.dart' as models show ReviewDecision;
 import 'models/review_input.dart' as models show ReviewInput;
@@ -174,6 +175,33 @@ class ReviewsClient {
       cancelToken: cancelToken,
     );
     return models.OwnReview.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// What passengers say about my company, and the rating of each van
+  Future<models.MyCompanyReviews> getMyCompanyReviews({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/owner/reviews",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.MyCompanyReviews.fromJson(
+      response.data as Map<String, Object?>,
+    );
   }
 
   /// What passengers say about the company of a trip that is on sale

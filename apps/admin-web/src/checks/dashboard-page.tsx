@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { EmergencyBanner } from "../help/pages";
 import { useFewBookings } from "../moves-page";
+import { OnTheRoad } from "../trips/on-the-road";
 import { type CheckKind, useDashboard } from "./api";
 
 export const names = {
@@ -56,6 +57,7 @@ export function DashboardPage() {
           </Card>
         ))}
       </div>
+      <OnTheRoad />
     </div>
   );
 }

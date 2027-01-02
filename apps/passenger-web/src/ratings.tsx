@@ -1,7 +1,6 @@
 import type { components } from "@marketplace/api-client";
 import { Button, Card, cn, Panel, Pill } from "@marketplace/design-system";
-import type { MessageKey } from "@marketplace/localization";
-import { api, Failure, useDates, Waiting } from "@marketplace/web-core";
+import { api, Failure, praiseNames, useDates, Waiting } from "@marketplace/web-core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,13 +13,6 @@ type Rating = components["schemas"]["CompanyRating"];
 type Own = components["schemas"]["OwnReview"];
 
 const words = ["vanRateStar1", "vanRateStar2", "vanRateStar3", "vanRateStar4", "vanRateStar5"] as const;
-
-const praises = {
-  ON_TIME: "vanRateOnTime",
-  CLEAN_VAN: "vanRateCleanVan",
-  SAFE_DRIVING: "vanRateSafeDriving",
-  HELPFUL_DRIVER: "vanRateHelpfulDriver",
-} as const satisfies Record<Praise, MessageKey>;
 
 const errors = { TRIP_NOT_FINISHED: "vanRateNotYet", TOO_LATE_TO_REVIEW: "vanRateOver" } as const;
 
@@ -75,7 +67,7 @@ const Praised = ({ praise }: { praise: Praise[] }) => {
     <p className="flex flex-wrap gap-2">
       {praise.map((one) => (
         <Pill key={one} tone="plain">
-          {t(praises[one])}
+          {t(praiseNames[one])}
         </Pill>
       ))}
     </p>
@@ -178,13 +170,13 @@ function Rate({ booking }: { booking: Booking }) {
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-3 font-semibold">{t("vanRateGood")}</legend>
         <div className="flex flex-wrap gap-2">
-          {(Object.keys(praises) as Praise[]).map((one) => (
+          {(Object.keys(praiseNames) as Praise[]).map((one) => (
             <label
               key={one}
               className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-line bg-surface px-4 font-semibold has-checked:border-blue has-checked:text-blue-dark has-focus-visible:outline-2 has-focus-visible:outline-blue"
             >
               <input type="checkbox" className="size-4" checked={praise.includes(one)} onChange={(event) => setPraise(event.target.checked ? [...praise, one] : praise.filter((other) => other !== one))} />
-              {t(praises[one])}
+              {t(praiseNames[one])}
             </label>
           ))}
         </div>

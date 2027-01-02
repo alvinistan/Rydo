@@ -1,7 +1,6 @@
 import type { components } from "@marketplace/api-client";
 import { Button, Card, Pill } from "@marketplace/design-system";
-import type { MessageKey } from "@marketplace/localization";
-import { api, Failure, Field, useDates, usePlaceName, Waiting } from "@marketplace/web-core";
+import { api, Failure, Field, praiseNames, useDates, usePlaceName, Waiting } from "@marketplace/web-core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -9,13 +8,6 @@ import { useTranslation } from "react-i18next";
 type Review = components["schemas"]["AdminReview"];
 
 const errors = { FORBIDDEN: "errorAdminOnly", REVIEW_NOT_FOUND: "notFoundTitle" } as const;
-
-const praises = {
-  ON_TIME: "vanRateOnTime",
-  CLEAN_VAN: "vanRateCleanVan",
-  SAFE_DRIVING: "vanRateSafeDriving",
-  HELPFUL_DRIVER: "vanRateHelpfulDriver",
-} as const satisfies Record<Review["praise"][number], MessageKey>;
 
 /** Reviews of van trips. An admin can hide one, but never change its text. */
 export function ReviewsPage() {
@@ -70,7 +62,7 @@ function Item({ review }: { review: Review }) {
         <p className="flex flex-wrap gap-2">
           {review.praise.map((one) => (
             <Pill key={one} tone="plain">
-              {t(praises[one])}
+              {t(praiseNames[one])}
             </Pill>
           ))}
         </p>

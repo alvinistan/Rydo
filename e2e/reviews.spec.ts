@@ -5,6 +5,7 @@ import { expectToFitAPhone } from "./registration";
 import { day, putOnSale, shot, tripOnSale } from "./trip-on-sale";
 
 const PASSENGER = "http://localhost:5173";
+const OWNER = "http://localhost:5174";
 const ADMIN = "http://localhost:5175";
 
 test("a passenger rates a trip, others read it, and an admin hides it", async ({ browser }) => {
@@ -61,8 +62,51 @@ test("a passenger rates a trip, others read it, and an admin hides it", async ({
   await shot(visitor, "reviews-company");
   await expectToFitAPhone(visitor, PASSENGER, [`/trips/${other}/reviews`, `/trips/${other}`]);
 
+  const owner = await (await browser.newContext()).newPage();
+  await loginWithSms(owner, OWNER, phone);
+  await owner.goto(`${OWNER}/reviews`);
+  await expect(owner.getByText("Rating 4.0, from 1 trip")).toHaveCount(2);
+  const review = owner.getByRole("listitem").filter({ hasText: "The driver helped with our bags" });
+  await expect(review).toBeVisible();
+  await expect(owner.getByText("Selvan")).toBeHidden();
+  await shot(owner, "company-reviews");
+  await owner.getByRole("button", { name: "5 stars" }).click();
+  await expect(owner.getByText("No reviews here yet.")).toBeVisible();
+  await owner.getByRole("button", { name: "4 stars" }).click();
+  await expect(review).toBeVisible();
+  await owner.goto(`${OWNER}/settings`);
+  await expect(owner.getByRole("switch", { name: "A new review" })).not.toBeChecked();
+  await owner.getByRole("switch", { name: "A new review" }).click();
+  await expect(owner.getByText("Saved", { exact: true })).toBeVisible();
+  await owner.getByLabel("Contact number").fill("077 555 0163");
+  await owner.getByLabel("Town").fill("Nallur");
+  await owner.getByRole("button", { name: "Save" }).click();
+  await expect(owner.getByText("Saved", { exact: true })).toHaveCount(2);
+  await owner.reload();
+  await expect(owner.getByRole("switch", { name: "A new review" })).toBeChecked();
+  await expect(owner.getByLabel("Contact number")).toHaveValue("+94775550163");
+  await expect(owner.getByText("72 hours or more before departure: 100%")).toBeVisible();
+  await shot(owner, "company-settings");
+  await expectToFitAPhone(owner, OWNER, ["/reviews", "/settings", "/"]);
+
   const admin = await (await browser.newContext()).newPage();
   await loginAsAdmin(admin);
+  const driving = putOnSale(phone, day(start + 6), "C");
+  query(`ALTER TABLE trips DISABLE TRIGGER USER; UPDATE trips SET status = 'IN_PROGRESS', actual_started_at = now(), departs_at = now(), arrives_at = now() + interval '8 hours', occupied = tstzrange(now(), now() + interval '9 hours') WHERE id = '${driving}'; ALTER TABLE trips ENABLE TRIGGER USER;`);
+  await admin.goto(ADMIN);
+  const road = admin.getByRole("region", { name: "Trips on the road" });
+  const number = query(`SELECT v.registration_number FROM trips t JOIN vehicles v ON v.id = t.vehicle_id WHERE t.id = '${driving}'`);
+  await expect(road.getByRole("row").filter({ hasText: number })).toBeVisible();
+  await shot(admin, "admin-dashboard");
+  await admin.goto(`${ADMIN}/vehicles`);
+  await admin.getByLabel("Search by name, number or town").fill(number);
+  await expect(admin.getByRole("listitem").filter({ hasText: number })).toBeVisible();
+  await admin.getByLabel("Status").selectOption("Suspended");
+  await expect(admin.getByText("Nothing matches your search.")).toBeVisible();
+  await admin.goto(`${ADMIN}/companies`);
+  await expect(admin.getByText(/Vans: 1, drivers: 1/).first()).toBeVisible();
+  await shot(admin, "admin-companies");
+  await expectToFitAPhone(admin, ADMIN, ["/", "/companies", "/vehicles"]);
   await admin.goto(`${ADMIN}/reviews`);
   const item = admin.getByRole("listitem").filter({ hasText: query(`SELECT reference FROM bookings WHERE id = '${booking}'`) });
   await shot(admin, "reviews-admin");

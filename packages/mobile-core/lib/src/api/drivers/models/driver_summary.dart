@@ -5,6 +5,7 @@ import 'driver_summary_state.dart';
 class DriverSummary {
   const DriverSummary({
     required this.company,
+    required this.companyId,
     required this.fullName,
     required this.id,
     this.licenceExpiresOn,
@@ -19,6 +20,7 @@ class DriverSummary {
 
   factory DriverSummary.fromJson(Map<String, Object?> json) => DriverSummary(
     company: json["company"] as String,
+    companyId: json["companyId"] as String,
     fullName: json["fullName"] as String,
     id: json["id"] as String,
     licenceExpiresOn: json.containsKey("licenceExpiresOn")
@@ -38,6 +40,8 @@ class DriverSummary {
 
   final String company;
 
+  final String companyId;
+
   final String fullName;
 
   final String id;
@@ -55,6 +59,7 @@ class DriverSummary {
 
   static const _knownKeys = <String>{
     "company",
+    "companyId",
     "fullName",
     "id",
     "licenceExpiresOn",
@@ -70,6 +75,7 @@ class DriverSummary {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "company": this.company,
+    "companyId": this.companyId,
     "fullName": this.fullName,
     "id": this.id,
     if (this.licenceExpiresOn != null)

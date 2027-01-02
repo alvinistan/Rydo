@@ -2319,6 +2319,83 @@
   "errorNoSeatsOpen": "At least one seat must stay available.",
   "errorNoSeats": "This van has no seats to sell one by one. Choose Full Van Hire only.",
   "layoutCustomApp": "Choose this, save, and place the seats on the company website",
+  "ownReviews": "Reviews",
+  "ownReviewsAll": "All reviews",
+  "ownReviewsStars": "{stars} stars",
+  "@ownReviewsStars": {
+    "placeholders": {
+      "stars": {
+        "type": "String"
+      }
+    }
+  },
+  "ownReviewsLow": "3 stars or less",
+  "ownReviewsNewest": "Newest first",
+  "ownReviewsNone": "No reviews here yet.",
+  "ownReviewsNoComment": "No comment",
+  "ownReviewsRating": "Your rating",
+  "ownReviewsVans": "For each van",
+  "ownReviewsHow": "How reviews work",
+  "ownReviewsHowText": "A passenger can write one review for each booking, after the trip. Customers see your rating when they choose a van. You cannot change or delete a review.",
+  "ownSettings": "Settings",
+  "ownSettingsProfile": "Company profile",
+  "ownSettingsName": "Name customers see",
+  "ownSettingsNameHelp": "Customers see the name on every trip and ticket. We checked it with your papers, so only our team can change it.",
+  "ownSettingsPhone": "Contact number",
+  "ownSettingsPhoneHelp": "Our team calls this number. Customers do not see it.",
+  "ownSettingsTell": "Tell me about",
+  "ownSettingsBookings": "A new booking or a cancelled one",
+  "ownSettingsFew": "A trip with few bookings, the day before",
+  "ownSettingsHire": "A new full van hire request",
+  "ownSettingsPapers": "A paper or licence ends soon",
+  "ownSettingsReviews": "A new review",
+  "ownSettingsAlways": "Login codes and messages about payouts, emergencies, moved passengers and your bank account are always on.",
+  "ownSettingsPlatform": "Set by the platform",
+  "ownSettingsCommission": "Commission",
+  "ownSettingsRefund": "Refund when a passenger cancels",
+  "ownSettingsFrom": "{hours} hours or more before departure: {percent}%",
+  "@ownSettingsFrom": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "ownSettingsLater": "Later: {percent}%",
+  "@ownSettingsLater": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "ownSettingsRulesHelp": "For new bookings. Bookings you already have keep the rules they were made under.",
+  "ownSettingsAccount": "Your name, language and sign out",
+  "ownTodoFew": "{trip}: only {sold} of {count} seats are sold",
+  "@ownTodoFew": {
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      },
+      "sold": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ownTodoHire": "Passengers wait for your price: {count}",
+  "@ownTodoHire": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "shareCar": "Share your car",
   "shareTitle": "Going that way anyway? Share your car.",
   "shareNeeds": "What you need",

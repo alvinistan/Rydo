@@ -16,6 +16,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
@@ -36,7 +37,8 @@ class VehicleChecks {
     record Summary(
             @NotNull UUID id, @NotNull String title, @NotNull String registrationNumber, @NotNull String company, @NotNull Integer declaredSeats,
             Integer verifiedSeats, @NotNull String verificationStatus, @NotNull String operatingStatus,
-            @Schema(description = "New papers of an approved vehicle") @NotNull Boolean renewal, Instant submittedAt) {}
+            @Schema(description = "New papers of an approved vehicle") @NotNull Boolean renewal, Instant submittedAt,
+            @NotNull UUID companyId, @Schema(description = "When a paper ends in the next 30 days without a newer one") LocalDate paperEnds) {}
 
     @Schema(name = "VehicleCheck")
     record Detail(@NotNull View vehicle, @NotNull String company, @NotNull List<HistoryEntry> history,
@@ -74,10 +76,11 @@ class VehicleChecks {
 
     @Transactional(readOnly = true)
     List<Summary> list() {
+        var ending = review.endingPapers();
         return review.list().stream().map(item -> new Summary(
                 item.id(), item.title(), item.registrationNumber(), item.company(), item.declaredSeats(), item.verifiedSeats(), item.verificationStatus(),
                 item.operatingStatus(), item.waits() && item.verificationStatus().equals("VERIFIED"),
-                item.submittedAt() == null ? null : item.submittedAt().toInstant())).toList();
+                item.submittedAt() == null ? null : item.submittedAt().toInstant(), item.ownerId(), ending.get(item.id()))).toList();
     }
 
     Detail detail(UUID id) {

@@ -3,6 +3,7 @@ package app.marketplace.reviews;
 import app.marketplace.reviews.ReviewDto.AdminView;
 import app.marketplace.reviews.ReviewDto.Decision;
 import app.marketplace.reviews.ReviewDto.Input;
+import app.marketplace.reviews.ReviewDto.Mine;
 import app.marketplace.reviews.ReviewDto.OfCompany;
 import app.marketplace.reviews.ReviewDto.Own;
 import io.swagger.v3.oas.annotations.Operation;
@@ -36,6 +37,12 @@ class ReviewController {
     @Operation(operationId = "listCompanyReviews", summary = "What passengers say about the company of a trip that is on sale", security = {})
     OfCompany ofTrip(@PathVariable UUID id) {
         return reviews.ofTrip(id);
+    }
+
+    @GetMapping("/owner/reviews")
+    @Operation(operationId = "getMyCompanyReviews", summary = "What passengers say about my company, and the rating of each van")
+    Mine mine() {
+        return reviews.mine();
     }
 
     @GetMapping("/bookings/to-review")

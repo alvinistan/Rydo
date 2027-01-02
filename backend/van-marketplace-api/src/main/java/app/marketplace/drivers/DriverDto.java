@@ -57,7 +57,8 @@ final class DriverDto {
     @Schema(name = "DriverSummary")
     record Summary(
             @NotNull UUID id, @NotNull String fullName, @NotNull String company, @NotNull String verificationStatus, @NotNull DriverState state,
-            LocalDate licenceExpiresOn, @Schema(description = "New papers of an approved driver") @NotNull Boolean renewal, Instant submittedAt) {}
+            LocalDate licenceExpiresOn, @Schema(description = "New papers of an approved driver") @NotNull Boolean renewal, Instant submittedAt,
+            @NotNull UUID companyId) {}
 
     @Schema(name = "DriverCheck")
     record Detail(
