@@ -34,19 +34,14 @@ class CarFixedPriceTest extends CarBookingSteps {
 
     @Test
     void severalSeatsCostThePublishedPriceTimesTheSeats() throws Exception {
-        as(owner, put(MINE + "/" + trip + "/price").content("{\"seatPrice\": 2500}")).andExpect(status().isOk());
-        var id = id(send(passenger, key(), input(2500, 1, 2)).andExpect(status().isCreated()).andExpect(jsonPath("$.seatPrice").value(2500))
-                .andExpect(jsonPath("$.total").value(5000)).andExpect(jsonPath("$.status").value("PENDING_PAYMENT")));
+        var id = id(send(passenger, key(), input(4500, 1, 2)).andExpect(status().isCreated()).andExpect(jsonPath("$.seatPrice").value(4500))
+                .andExpect(jsonPath("$.total").value(9000)).andExpect(jsonPath("$.status").value("PENDING_PAYMENT")));
         finish(passenger, pay(passenger, id), true).andExpect(jsonPath("$.status").value("SUCCESS"));
-        booking(passenger, id).andExpect(jsonPath("$.status").value("CONFIRMED")).andExpect(jsonPath("$.total").value(5000));
+        booking(passenger, id).andExpect(jsonPath("$.status").value("CONFIRMED")).andExpect(jsonPath("$.total").value(9000));
 
-        // 10% of 2,500 is 250 for each seat.
+        // 10% of 4,500 is 450 for each seat.
         var line = jdbc.sql("SELECT customer_amount, commission_amount, owner_amount FROM cs_money_lines WHERE booking_id = ?::uuid").param(id).query().singleRow();
-        assertThat(line.values().stream().map(Object::toString)).containsExactly("5000.00", "500.00", "4500.00");
-
-        // A new price is for new bookings only.
-        as(owner, put(MINE + "/" + trip + "/price").content("{\"seatPrice\": 2600}")).andExpect(status().isOk());
-        booking(passenger, id).andExpect(jsonPath("$.seatPrice").value(2500)).andExpect(jsonPath("$.total").value(5000));
+        assertThat(line.values().stream().map(Object::toString)).containsExactly("9000.00", "900.00", "8100.00");
     }
 
     @Test
@@ -60,7 +55,16 @@ class CarFixedPriceTest extends CarBookingSteps {
         var id = id(send(passenger, key(), input(4500, 1).replaceFirst("\\{", extras)).andExpect(status().isCreated()).andExpect(jsonPath("$.total").value(4500)));
         var payment = id(as(passenger, post("/api/v1/payments/initialize").content(payFor(id).replaceFirst("\\{", "{\"amount\": 1, "))).andExpect(status().isOk()));
         assertThat(jdbc.sql("SELECT amount::int FROM payments WHERE id = ?::uuid").param(payment).query(Integer.class).single()).isEqualTo(4500);
-        as(passenger, put(MINE + "/" + trip + "/price").content("{\"seatPrice\": 1}")).andExpect(status().is4xxClientError());
+    }
+
+    @Test
+    void nobodyChangesThePriceOfAPublishedTrip() throws Exception {
+        for (var who : List.of(owner, passenger, admin)) {
+            as(who, put(MINE + "/" + trip + "/price").content("{\"seatPrice\": 2500}")).andExpect(GONE);
+        }
+        assertThatThrownBy(() -> jdbc.sql("UPDATE cs_trips SET seat_price = seat_price - 1 WHERE id = ?::uuid").param(trip).update())
+                .hasMessageContaining("price of a published trip is fixed");
+        as(passenger, get(SEARCH + "/" + trip)).andExpect(jsonPath("$.offer.seatPrice").value(4500));
     }
 
     @Test
@@ -96,7 +100,7 @@ class CarFixedPriceTest extends CarBookingSteps {
 
     @Test
     void tripsSayNothingAboutBargaining() throws Exception {
-        as(owner, put(MINE + "/" + trip + "/price").content("{\"seatPrice\": 4500, \"negotiable\": true}")).andExpect(status().isOk())
+        as(owner, get(MINE + "/" + trip)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.negotiable").doesNotExist());
         as(passenger, get(SEARCH + "/" + trip)).andExpect(jsonPath("$.offer.seatPrice").value(4500)).andExpect(jsonPath("$.offer.negotiable").doesNotExist())
                 .andExpect(jsonPath("$.lowestOffer").doesNotExist());

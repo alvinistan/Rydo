@@ -63,11 +63,12 @@ final class CarTripDto {
     @Schema(name = "CarTripCancellation")
     record CancelInput(@Schema(description = "Must be true for a trip with paid seats. Everybody gets everything back") Boolean refundPassengers) {}
 
-    @Schema(name = "CarSeatPriceInput")
-    record PriceInput(@NotNull @DecimalMin("1") @DecimalMax("1000000") @Digits(integer = 7, fraction = 2) BigDecimal seatPrice) {}
-
     @Schema(name = "CarSeatsInput")
     record SeatsInput(@NotNull @Min(1) @Max(60) Integer seats) {}
+
+    /** @param seatNos of the seats that are not booked, exactly these are kept for women */
+    @Schema(name = "CarLadiesSeatsInput")
+    record LadiesInput(@NotNull @Size(max = 60) Set<@NotNull Integer> seatNos) {}
 
     @Schema(name = "CarTripStop")
     record StopView(@NotNull UUID id, @NotNull Places.Name place, @NotNull Boolean pickup, @NotNull Boolean dropoff, @NotNull Instant at) {}
@@ -79,6 +80,7 @@ final class CarTripDto {
             @NotNull String registrationNumber, @Schema(description = "Seats on offer") @NotNull Integer seats,
             @Schema(description = "The most that this trip may offer") @NotNull Integer mostSeats, @Schema(description = "Paid for") @NotNull Integer bookedSeats,
             @Schema(description = "Somebody is paying for them at this moment") @NotNull Integer heldSeats, @NotNull BigDecimal seatPrice,
+            @Schema(description = "True once the trip was on sale") @NotNull Boolean priceFixed,
             @NotNull Integer detourKm, Integer bags, Integer bagKg, @NotNull List<Wish> wishes, @NotNull BigDecimal commissionPercent,
             @Schema(description = "The weekly trip it belongs to") UUID planId, @Schema(description = "The outward trip, when this is the way back") UUID returnOfId,
             @Schema(description = "Only for drafts") Problem problem, @Schema(description = "The owner can start it from this moment") @NotNull Instant startsFrom,
@@ -129,10 +131,13 @@ final class CarTripDto {
             @NotNull StopView dropoff, @NotNull Integer seats, @NotNull Integer freeSeats, @NotNull BigDecimal seatPrice,
             Integer bags, Integer bagKg, @NotNull List<Wish> wishes, @Schema(description = "Of the owner. Missing without reviews") CarReviewDto.Rating rating) {}
 
+    @Schema(name = "CarSeatState")
+    enum SeatState { AVAILABLE, PENDING, BOOKED, NOT_AVAILABLE }
+
     @Schema(name = "CarSeat")
     record SeatView(
-            @NotNull Integer seatNo, @NotNull String label, @NotNull Boolean free,
-            @Schema(description = "False when the owner keeps this seat") @NotNull Boolean offered) {}
+            @NotNull Integer seatNo, @NotNull String label, @Schema(description = "PENDING: somebody is paying. NOT_AVAILABLE: the owner keeps it") @NotNull SeatState state,
+            @Schema(description = "Kept for women. Always false for a seat that is taken, because nobody is told who sits there") @NotNull Boolean ladies) {}
 
     @Schema(name = "CarFeature")
     record FeatureView(@NotNull UUID id, @Schema(description = "true, a number or a text") @NotNull String value) {}

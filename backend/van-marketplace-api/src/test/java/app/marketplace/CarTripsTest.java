@@ -110,7 +110,7 @@ class CarTripsTest extends CarTripSteps {
     }
 
     @Test
-    void theOwnerChangesPriceSeatsAndTheTripItself() throws Exception {
+    void theOwnerChangesSeatsAndTheTripItselfButNeverAPublishedPrice() throws Exception {
         var id = draft(2, 2);
         as(owner, put(MINE + "/" + id).content("{\"journey\": %s, \"departsAt\": \"%s\"}".formatted(journey(1, 4000), at(3)))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.seats").value(1)).andExpect(jsonPath("$.mostSeats").value(3)).andExpect(jsonPath("$.departsAt").value(at(3).toString()));
@@ -119,17 +119,23 @@ class CarTripsTest extends CarTripSteps {
                 .andExpect(jsonPath("$.code").value("TRIP_STATUS_WRONG"));
         as(owner, put(MINE + "/" + id + "/seats").content("{\"seats\": 3}")).andExpect(jsonPath("$.seats").value(3));
         as(owner, put(MINE + "/" + id + "/seats").content("{\"seats\": 4}")).andExpect(jsonPath("$.code").value("CAR_TRIP_TOO_MANY_SEATS"));
-        as(owner, put(MINE + "/" + id + "/price").content("{\"seatPrice\": 4200.50}")).andExpect(jsonPath("$.seatPrice").value(4200.50));
-        find(3, 3).andExpect(jsonPath("$[0].seatPrice").value(4200.50));
+        as(owner, get(MINE + "/" + id)).andExpect(jsonPath("$.priceFixed").value(true));
 
         as(owner, post(MINE + "/" + id + "/unpublish")).andExpect(jsonPath("$.status").value("DRAFT"));
         assertThat(occupancies(id)).isZero();
+        // Taking it off sale does not open the price again.
+        for (var price : List.of(3999, 4001)) {
+            as(owner, put(MINE + "/" + id).content("{\"journey\": %s, \"departsAt\": \"%s\"}".formatted(journey(2, price), at(3))))
+                    .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CAR_TRIP_PRICE_FIXED"));
+        }
+        as(owner, put(MINE + "/" + id).content("{\"journey\": %s, \"departsAt\": \"%s\"}".formatted(journey(2, 4000), at(4)))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.seatPrice").value(4000)).andExpect(jsonPath("$.seats").value(2));
         publish(id).andExpect(status().isOk());
         as(owner, post(MINE + "/" + id + "/cancel")).andExpect(jsonPath("$.status").value("CANCELLED"));
         assertThat(occupancies(id)).isZero();
         publish(id).andExpect(jsonPath("$.code").value("TRIP_STATUS_WRONG"));
         assertThat(jdbc.sql("SELECT action FROM audit_logs WHERE entity_type = 'CAR_TRIP' AND entity_id = ?::uuid ORDER BY created_at").param(id)
-                .query(String.class).list()).containsExactly("CREATE", "UPDATE", "PUBLISH", "SEATS", "PRICE", "UNPUBLISH", "PUBLISH", "CANCEL");
+                .query(String.class).list()).containsExactly("CREATE", "UPDATE", "PUBLISH", "SEATS", "UNPUBLISH", "UPDATE", "PUBLISH", "CANCEL");
     }
 
     @Test
@@ -192,6 +198,8 @@ class CarTripsTest extends CarTripSteps {
                 .andExpect(jsonPath("$.days", hasSize(5))).andExpect(jsonPath("$.days[1].status").value("CANCELLED"))
                 .andExpect(jsonPath("$.days[?(@.status == 'PUBLISHED')]", hasSize(4)));
         find(4, 1).andExpect(jsonPath("$", hasSize(1))).andExpect(jsonPath("$[0].seatPrice").value(4700));
+        // This day was on sale already, so its price stays.
+        find(3, 1).andExpect(jsonPath("$", hasSize(1))).andExpect(jsonPath("$[0].seatPrice").value(4500));
         find(6, 1).andExpect(jsonPath("$", empty()));
 
         as(owner, post(PLANS + "/" + id + "/end")).andExpect(status().isNoContent());

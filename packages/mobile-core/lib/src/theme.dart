@@ -10,6 +10,12 @@ abstract final class AppColors {
   static const greenText = Color(0xFF0B6B45);
   static const orangeText = Color(0xFF92500A);
   static const danger = Color(0xFFB42318);
+
+  /// The states of a seat in a shared car: ash grey, apple green and yellow.
+  static const seatFree = Color(0xFFB2BEB5);
+  static const seatBooked = Color(0xFF8DB600);
+  static const seatPending = Color(0xFFFFD60A);
+
   static const canvas = Color(0xFFF5F7FB);
   static const line = Color(0xFFD8DFEA);
   static const muted = Color(0xFF51607A);

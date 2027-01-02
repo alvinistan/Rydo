@@ -997,6 +997,7 @@ erDiagram
     smallint shared_seats FK
     text label
     boolean blocked
+    boolean ladies
     uuid booking_id FK
   }
   cs_trip_stops {
@@ -1028,6 +1029,7 @@ erDiagram
     geography_LineString path
     smallint shared_seats
     numeric seat_price
+    timestamptz first_published_at
     boolean negotiable
     numeric max_detour_km
     smallint luggage_per_passenger

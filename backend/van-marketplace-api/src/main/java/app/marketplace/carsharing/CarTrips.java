@@ -3,7 +3,7 @@ package app.marketplace.carsharing;
 import app.marketplace.carsharing.CarTripDto.CarChoice;
 import app.marketplace.carsharing.CarTripDto.Choices;
 import app.marketplace.carsharing.CarTripDto.NewTrip;
-import app.marketplace.carsharing.CarTripDto.PriceInput;
+import app.marketplace.carsharing.CarTripDto.SeatView;
 import app.marketplace.carsharing.CarTripDto.Status;
 import app.marketplace.carsharing.CarTripDto.TripInput;
 import app.marketplace.carsharing.CarTripDto.View;
@@ -111,6 +111,9 @@ class CarTrips {
         var trip = lock(id);
         require(trip.status() == Status.DRAFT);
         notPlanned(trip);
+        if (trip.priceFixed() && in.journey().seatPrice().compareTo(trip.seatPrice()) != 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "CAR_TRIP_PRICE_FIXED", "The price of a trip that was on sale cannot change any more.");
+        }
         writer.change(trip, in.journey(), in.departsAt());
         log(id, "UPDATE");
         return get(id);
@@ -227,21 +230,25 @@ class CarTrips {
         return trip.departsAt().minus(EARLIEST);
     }
 
-    View price(UUID id, PriceInput in) {
-        var trip = lock(id);
-        require(changeable(trip));
-        writer.price(trip, in.seatPrice());
-        audit.record(new AuditRecorder.Entry(
-                CurrentUser.id(), "OWNER", "PRICE", "CAR_TRIP", id, Map.of("seatPrice", trip.seatPrice()), Map.of("seatPrice", in.seatPrice())));
-        return get(id);
-    }
-
     View seats(UUID id, int seats) {
         var trip = lock(id);
         require(changeable(trip));
         writer.offer(trip, seats);
         audit.record(new AuditRecorder.Entry(CurrentUser.id(), "OWNER", "SEATS", "CAR_TRIP", id, Map.of("seats", trip.openSeats()), Map.of("seats", seats)));
         return get(id);
+    }
+
+    @Transactional(readOnly = true)
+    List<SeatView> seatList(UUID id) {
+        return trips.seats(own(owners.current().id(), trips.find(id).orElseThrow(CarTrips::notFound)).id());
+    }
+
+    List<SeatView> ladies(UUID id, Set<Integer> seatNos) {
+        var trip = lock(id);
+        require(changeable(trip));
+        writer.ladies(trip, seatNos);
+        audit.record(new AuditRecorder.Entry(CurrentUser.id(), "OWNER", "SEATS", "CAR_TRIP", id, null, Map.of("ladiesSeats", seatNos.stream().sorted().toList())));
+        return trips.seats(id);
     }
 
     private static boolean changeable(Trip trip) {
@@ -288,7 +295,7 @@ class CarTrips {
             var car = cars.get(t.vehicleId());
             return new View(
                     t.id(), t.reference(), t.status(), names.get(t.originId()).name(), names.get(t.destinationId()).name(), t.departsAt(), t.arrivesAt(),
-                    stops.get(t.id()), car.id(), car.title(), car.registrationNumber(), t.openSeats(), t.sharedSeats(), t.bookedSeats(), t.heldSeats(), t.seatPrice(),
+                    stops.get(t.id()), car.id(), car.title(), car.registrationNumber(), t.openSeats(), t.sharedSeats(), t.bookedSeats(), t.heldSeats(), t.seatPrice(), t.priceFixed(),
                     t.detourKm(), t.bags(), t.bagKg(), t.wishes(), commission, t.planId(), t.returnOfId(),
                     t.status() == Status.DRAFT ? writer.problem(t) : null, startsFrom(t), t.startedAt(), t.completedAt(), t.withdrawnReason());
         }).toList();

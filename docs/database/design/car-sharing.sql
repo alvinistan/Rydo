@@ -253,6 +253,7 @@ CREATE TABLE cs_trips (
   path geography(LineString,4326),
   shared_seats smallint NOT NULL CHECK (shared_seats > 0),
   seat_price numeric(12,2) NOT NULL CHECK (seat_price > 0),
+  first_published_at timestamptz,
   negotiable boolean NOT NULL DEFAULT false,
   max_detour_km numeric(5,1) NOT NULL DEFAULT 0 CHECK (max_detour_km >= 0),
   luggage_per_passenger smallint CHECK (luggage_per_passenger >= 0),
@@ -275,7 +276,8 @@ CREATE INDEX cs_trips_owner_idx ON cs_trips (owner_id, departs_at);
 COMMENT ON TABLE cs_trips IS 'One dated journey of one private car. Locking this row serializes bookings of the trip.';
 COMMENT ON COLUMN cs_trips.shared_seats IS 'Passenger seats that the car may share. The owner keeps some of them back by blocking them in cs_trip_seats, also while the trip is on sale.';
 COMMENT ON COLUMN cs_trips.luggage_kg IS 'The most that one bag may weigh.';
-COMMENT ON COLUMN cs_trips.seat_price IS 'What the owner asks for each seat. The owner decides it.';
+COMMENT ON COLUMN cs_trips.seat_price IS 'What the owner asks for each seat. The owner decides it before the trip is published for the first time. After that it never changes.';
+COMMENT ON COLUMN cs_trips.first_published_at IS 'Set by cs_check_trip. It stays when the trip is taken off sale, and from then on the price is fixed.';
 COMMENT ON COLUMN cs_trips.return_of_id IS 'The outward trip, when this is the way back.';
 
 CREATE TABLE cs_trip_stops (
@@ -300,7 +302,12 @@ BEGIN
     IF NEW.status <> 'DRAFT' THEN
       RAISE EXCEPTION 'a trip starts as a draft' USING ERRCODE = 'check_violation';
     END IF;
+    NEW.first_published_at := NULL;
     RETURN NEW;
+  END IF;
+  NEW.first_published_at := COALESCE(OLD.first_published_at, CASE WHEN NEW.status = 'PUBLISHED' THEN now() END);
+  IF OLD.first_published_at IS NOT NULL AND NEW.seat_price <> OLD.seat_price THEN
+    RAISE EXCEPTION 'the price of a published trip is fixed' USING ERRCODE = 'restrict_violation';
   END IF;
   IF NEW.status <> OLD.status AND (OLD.status, NEW.status) NOT IN (('DRAFT','PUBLISHED'),('DRAFT','CANCELLED'),('PUBLISHED','DRAFT'),
      ('PUBLISHED','IN_PROGRESS'),('PUBLISHED','CANCELLED'),('IN_PROGRESS','COMPLETED')) THEN
@@ -309,9 +316,9 @@ BEGIN
   IF OLD.status = 'PUBLISHED' AND NEW.status = 'DRAFT' AND cs_trip_has_requests(NEW.id) THEN
     RAISE EXCEPTION 'somebody has already asked for this trip' USING ERRCODE = 'restrict_violation';
   END IF;
-  IF OLD.status <> 'DRAFT' AND ((NEW.owner_id, NEW.vehicle_id, NEW.driver_id, NEW.origin_id, NEW.destination_id, NEW.shared_seats, NEW.distance_m)
-     IS DISTINCT FROM (OLD.owner_id, OLD.vehicle_id, OLD.driver_id, OLD.origin_id, OLD.destination_id, OLD.shared_seats, OLD.distance_m) OR (OLD.status <> 'PUBLISHED' AND NEW.seat_price <> OLD.seat_price)) THEN
-    RAISE EXCEPTION 'after publishing only the price can change, until the trip starts' USING ERRCODE = 'restrict_violation';
+  IF OLD.status <> 'DRAFT' AND (NEW.owner_id, NEW.vehicle_id, NEW.driver_id, NEW.origin_id, NEW.destination_id, NEW.shared_seats, NEW.distance_m)
+     IS DISTINCT FROM (OLD.owner_id, OLD.vehicle_id, OLD.driver_id, OLD.origin_id, OLD.destination_id, OLD.shared_seats, OLD.distance_m) THEN
+    RAISE EXCEPTION 'the seats, the car and the route of a published trip are fixed' USING ERRCODE = 'restrict_violation';
   END IF;
   IF (NEW.departs_at, NEW.arrives_at) IS DISTINCT FROM (OLD.departs_at, OLD.arrives_at) AND EXISTS (
     SELECT 1 FROM cs_bookings WHERE trip_id = NEW.id AND (status = 'CONFIRMED' OR (status = 'PENDING_PAYMENT' AND hold_expires_at > now()))) THEN
@@ -484,6 +491,7 @@ CREATE TABLE cs_trip_seats (
   shared_seats smallint NOT NULL,
   label text NOT NULL,
   blocked boolean NOT NULL DEFAULT false,
+  ladies boolean NOT NULL DEFAULT false,
   booking_id uuid,
   PRIMARY KEY (trip_id, seat_no),
   UNIQUE (trip_id, label),
@@ -494,6 +502,7 @@ CREATE TABLE cs_trip_seats (
 );
 CREATE INDEX cs_trip_seats_booking_idx ON cs_trip_seats (booking_id) WHERE booking_id IS NOT NULL;
 COMMENT ON TABLE cs_trip_seats IS 'One row per seat with room for one booking, so a seat cannot be sold twice. A seat whose booking has run out of time counts as free at once.';
+COMMENT ON COLUMN cs_trip_seats.ladies IS 'The owner keeps this seat for women. It says nothing about who has booked it.';
 
 CREATE TABLE cs_booking_passengers (
   booking_id uuid NOT NULL REFERENCES cs_bookings,
@@ -505,6 +514,16 @@ CREATE TABLE cs_booking_passengers (
 );
 COMMENT ON TABLE cs_booking_passengers IS 'Who travels on which seat. Kept after a cancellation. The owner sees names only after a release in passenger_releases, and phone numbers then until the trip is finished.';
 COMMENT ON COLUMN cs_booking_passengers.gender IS 'Needed for the numbers of women and men that the company sees. Empty or UNDISCLOSED when it was not stated.';
+
+CREATE FUNCTION cs_check_ladies_seat() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.gender IS DISTINCT FROM 'FEMALE' AND EXISTS (
+    SELECT 1 FROM cs_trip_seats s JOIN cs_bookings b ON b.trip_id = s.trip_id WHERE b.id = NEW.booking_id AND s.seat_no = NEW.seat_no AND s.ladies) THEN
+    RAISE EXCEPTION 'this seat is kept for women' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER ladies_seat_kept BEFORE INSERT ON cs_booking_passengers FOR EACH ROW EXECUTE FUNCTION cs_check_ladies_seat();
 
 ALTER TABLE passenger_releases ADD FOREIGN KEY (cs_trip_id) REFERENCES cs_trips;
 CREATE OR REPLACE FUNCTION check_passenger_release() RETURNS trigger LANGUAGE plpgsql AS $$
