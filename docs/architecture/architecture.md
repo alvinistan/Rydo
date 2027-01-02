@@ -140,6 +140,7 @@ The browser's return from the payment page never changes a payment. Every moveme
 - SMS codes: 6 digits, 5 minutes, 5 attempts. At most 1 message a minute, 5 an hour and 10 a day per number, and 20 an hour per internet address. The counters are in PostgreSQL, so they also hold without Redis.
 - Endpoints are denied unless opened explicitly. Every owner request is filtered by membership of that owner, inside the query.
 - Staff log in with email, password and an authenticator app. A login by SMS never gives staff rights. Staff sessions end after 12 hours. The authenticator secrets are encrypted with `DATA_KEY`.
+- The first admin comes from the server settings. Admins add colleagues on the staff page: it gives a link that works once within 2 days, with which the colleague chooses the password. Only a hash of the link is stored. Adding, a new link and removing need a fresh code from the authenticator app of the admin, and nobody can change the own access, so an admin always remains. Every member of staff is an admin for now; the roles SUPPORT and FINANCE have no rights yet.
 - Login cookies are SameSite=Strict, and the endpoints that read them need the header `X-App`, so other websites cannot use them.
 - Documents go to a private S3 bucket. Links are signed, short-lived and audited. File type is checked from content, not from the name.
 - QR codes hold a random token. The database stores only its hash.

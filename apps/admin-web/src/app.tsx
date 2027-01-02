@@ -36,14 +36,15 @@ import { ReviewsPage } from "./reviews-page";
 import { ExtraChargesPage } from "./rules/extra-charges-page";
 import { RulesHistoryPage } from "./rules/history-page";
 import { RulesPage } from "./rules/rules-page";
-import { StaffLogin } from "./staff-login";
+import { Gate, INVITATION, InvitationPage } from "./staff/invitation-page";
+import { StaffPage } from "./staff/staff-page";
 
 export const adminApp: WebApp = {
   id: "ADMIN_WEB",
   name: "appAdmin",
   welcome: "adminWelcome",
   layout: "side",
-  gate: <StaffLogin />,
+  gate: <Gate />,
   home: <DashboardPage />,
   navigation: [
     { to: "/help", label: "adminHelp" },
@@ -74,6 +75,7 @@ export const adminApp: WebApp = {
     { to: "/car-sharing/reported-people", label: "reportedTitle" },
     { to: "/car-sharing/payouts", label: "ruleOwnerPayout" },
     { to: "/car-sharing/approvals", label: "adminCarSharingApprovals" },
+    { to: "/staff", label: "teamTitle" },
     { to: "/audit-log", label: "adminAudit" },
   ],
   routes: [
@@ -113,6 +115,8 @@ export const adminApp: WebApp = {
     { path: "/business-rules", element: <RulesPage /> },
     { path: "/extra-charges", element: <ExtraChargesPage /> },
     { path: "/business-rules/history", element: <RulesHistoryPage /> },
+    { path: "/staff", element: <StaffPage /> },
+    { path: INVITATION, element: <InvitationPage /> },
     { path: "/audit-log", element: <AuditPage /> },
     { path: "/car-sharing/today", element: <TodayPage /> },
     { path: "/car-sharing/reported-people", element: <ReportedPage /> },

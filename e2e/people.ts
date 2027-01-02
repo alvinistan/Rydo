@@ -36,17 +36,29 @@ export function release(trip: string, column: "trip_id" | "cs_trip_id" = "trip_i
   query(`INSERT INTO passenger_releases (${column}, method, scheduled_for) VALUES ('${trip}', 'AUTOMATIC', now())`);
 }
 
-/** Logs in like a new member of staff: password, setting up the authenticator app, code. */
+/** Logs in like a new member of staff: password, setting up the authenticator app, code. Returns the key of the app. */
 export async function loginAsAdmin(page: Page) {
   query(`DELETE FROM second_factors WHERE user_id = (SELECT id FROM users WHERE email = '${ADMIN.email}'); DELETE FROM rate_limits`);
   await page.goto("http://localhost:5175");
-  await page.getByLabel("Email").fill(ADMIN.email);
-  await page.getByLabel("Password").fill(ADMIN.password);
+  return loginStaff(page, ADMIN.email, ADMIN.password);
+}
+
+/** The next code of the admin, as if half a minute had gone by since the last one. */
+export function nextAdminCode(key: string) {
+  query(`UPDATE second_factors SET last_used_step = 0 WHERE user_id = (SELECT id FROM users WHERE email = '${ADMIN.email}')`);
+  return authenticatorCode(key);
+}
+
+/** The first login of somebody, on the page that is open. */
+export async function loginStaff(page: Page, email: string, password: string) {
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Next" }).click();
-  const key = await page.getByTestId("setup-key").textContent();
-  await page.getByLabel("6-digit code").fill(authenticatorCode(key ?? ""));
+  const key = (await page.getByTestId("setup-key").textContent()) ?? "";
+  await page.getByLabel("6-digit code").fill(authenticatorCode(key));
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("link", { name: "My account" })).toBeVisible();
+  return key;
 }
 
 /** Logs in with a new number each time and returns it. Without an address, on the login page that is open. */

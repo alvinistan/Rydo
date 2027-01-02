@@ -55,15 +55,17 @@ class AuthController {
 
     private final SmsLogin smsLogin;
     private final StaffLogin staffLogin;
+    private final StaffAccounts staff;
     private final Sessions sessions;
     private final RateLimiter limits;
     private final int codesPerDay;
 
     AuthController(
-            SmsLogin smsLogin, StaffLogin staffLogin, Sessions sessions, RateLimiter limits,
+            SmsLogin smsLogin, StaffLogin staffLogin, StaffAccounts staff, Sessions sessions, RateLimiter limits,
             @Value("${marketplace.sms.login-codes-per-day}") int codesPerDay) {
         this.smsLogin = smsLogin;
         this.staffLogin = staffLogin;
+        this.staff = staff;
         this.sessions = sessions;
         this.limits = limits;
         this.codesPerDay = codesPerDay;
@@ -123,6 +125,13 @@ class AuthController {
         }
         limits.reset("staff-email", email);
         return answer(app, result.session());
+    }
+
+    @PostMapping("/invitation")
+    @Operation(operationId = "acceptStaffInvitation", summary = "Choose a password with the link that an admin gave. The link works once")
+    InvitationAccepted accept(@Valid @RequestBody InvitationAnswer input, HttpServletRequest request) {
+        limits.hit("staff-address", request.getRemoteAddr(), 50, Duration.ofMinutes(15));
+        return new InvitationAccepted(staff.accept(input.token(), input.password()));
     }
 
     @PostMapping("/refresh")
@@ -190,6 +199,13 @@ class AuthController {
     record StaffLoginRequest(
             @NotBlank @Email @Size(max = 200) String email, @NotBlank @Size(max = 72) String password,
             @Pattern(regexp = "[0-9]{6}") String code) {}
+
+    @Schema(name = "StaffInvitationAnswer")
+    record InvitationAnswer(
+            @NotBlank @Size(max = 100) String token, @Schema(description = "At least 12 characters") @NotBlank @Size(max = 72) String password) {}
+
+    @Schema(name = "StaffInvitationAccepted")
+    record InvitationAccepted(@Schema(description = "To log in with") @NotNull String email) {}
 
     @Schema(name = "RefreshRequest", description = "Only mobile apps send it")
     record RefreshRequest(@Size(max = 100) String refreshToken) {}

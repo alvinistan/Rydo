@@ -56,6 +56,26 @@ public class Accounts implements AccountStatus {
                 .params(email, passwordHash).query(Account.class).single();
     }
 
+    /** For a colleague who chooses the password later. */
+    public Account createStaff(String email, String fullName) {
+        return jdbc.sql("INSERT INTO users (email, full_name) VALUES (?, ?) RETURNING " + COLUMNS).params(email, fullName).query(Account.class).single();
+    }
+
+    /** Opens the account of a former colleague again. */
+    public void reopen(UUID id, String fullName) {
+        jdbc.sql("UPDATE users SET status = 'ACTIVE', full_name = ?, updated_at = now() WHERE id = ?").params(fullName, id).update();
+    }
+
+    /** Nobody can log in with the password until there is a new one. */
+    public void removePassword(UUID id) {
+        jdbc.sql("UPDATE users SET password_hash = NULL, updated_at = now() WHERE id = ?").param(id).update();
+    }
+
+    /** Ends at once what the person can do. An account with a phone number is also used as a passenger and stays open. */
+    public void closeStaff(UUID id) {
+        jdbc.sql("UPDATE users SET password_hash = NULL, status = CASE WHEN phone IS NULL THEN 'CLOSED' ELSE status END, updated_at = now() WHERE id = ?").param(id).update();
+    }
+
     public void changePassword(UUID id, String passwordHash) {
         jdbc.sql("UPDATE users SET password_hash = ?, updated_at = now() WHERE id = ?").params(passwordHash, id).update();
     }

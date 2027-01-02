@@ -71,16 +71,43 @@ class StaffLogin {
             var secret = Totp.base32(box.open(factor.secretEncrypted()));
             return new Result(null, secret, "otpauth://totp/%s?secret=%s&issuer=%s".formatted(encode(brand + ":" + name), secret, encode(brand)));
         }
-        var step = Totp.matchingStep(box.open(factor.secretEncrypted()), code, Instant.now(), factor.lastUsedStep());
-        if (step.isEmpty()) {
+        if (!use(account.id(), factor, code)) {
             log(account, "STAFF_LOGIN_FAILED");
             throw wrong("CODE_WRONG", "The code is wrong or was used before.");
         }
-        jdbc.sql("UPDATE second_factors SET last_used_step = ?, confirmed_at = coalesce(confirmed_at, now()) WHERE user_id = ?")
-                .params(step.getAsLong(), account.id()).update();
         var session = sessions.start(account, true);
         log(account, "STAFF_LOGIN");
         return new Result(session, null, null);
+    }
+
+    private boolean use(UUID userId, Factor factor, String code) {
+        var step = Totp.matchingStep(box.open(factor.secretEncrypted()), code, Instant.now(), factor.lastUsedStep());
+        step.ifPresent(used -> jdbc.sql("UPDATE second_factors SET last_used_step = ?, confirmed_at = coalesce(confirmed_at, now()) WHERE user_id = ?")
+                .params(used, userId).update());
+        return step.isPresent();
+    }
+
+    /** For steps that need more than an open session, so that a computer left alone is not enough. Each code works once. */
+    @Transactional(noRollbackFor = ApiException.class)
+    void confirm(UUID userId, String code) {
+        var factor = factor(userId);
+        if (factor.confirmedAt() == null || !use(userId, factor, code)) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "CODE_WRONG", "The code is wrong or was used before.");
+        }
+    }
+
+    /** A new password, and the authenticator app is set up again at the next login. */
+    void newPassword(UUID userId, String password) {
+        accounts.changePassword(userId, hasher.encode(password));
+        forgetFactor(userId);
+    }
+
+    void forgetFactor(UUID userId) {
+        jdbc.sql("DELETE FROM second_factors WHERE user_id = ?").param(userId).update();
+    }
+
+    static boolean goodPassword(String password) {
+        return password.length() >= 12 && password.getBytes(StandardCharsets.UTF_8).length <= 72;
     }
 
     private Factor factor(UUID userId) {
@@ -109,7 +136,7 @@ class StaffLogin {
     }
 
     private static void checkPassword(String password) {
-        if (password.length() < 12 || password.getBytes(StandardCharsets.UTF_8).length > 72) {
+        if (!goodPassword(password)) {
             throw new IllegalStateException("FIRST_ADMIN_PASSWORD must have 12 to 72 characters");
         }
     }
@@ -122,8 +149,7 @@ class StaffLogin {
                 .filter(found -> jdbc.sql("SELECT EXISTS (SELECT 1 FROM user_roles WHERE user_id = ? AND role_code = 'ADMIN')")
                         .param(found.id()).query(Boolean.class).single())
                 .orElseThrow(() -> new IllegalStateException("FIRST_ADMIN_RECOVER: there is no admin with this email"));
-        accounts.changePassword(account.id(), hasher.encode(password));
-        jdbc.sql("DELETE FROM second_factors WHERE user_id = ?").param(account.id()).update();
+        newPassword(account.id(), password);
         sessions.endAll(account.id());
         audit.record(new AuditRecorder.Entry(null, "SYSTEM", "ADMIN_RECOVERED", "USER", account.id(), null, null));
     }

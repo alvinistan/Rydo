@@ -1558,6 +1558,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Everybody who can use the admin website */
+        get: operations["listStaff"];
+        put?: never;
+        /** Add a colleague. The answer has a link for choosing the password */
+        post: operations["inviteStaff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/staff/{id}/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A new link for a colleague who lost the password or the authenticator app. The old login ends */
+        post: operations["renewStaffLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/staff/{id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End the access of a colleague at once. What the colleague did stays in the audit log */
+        post: operations["removeStaff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/ticket-holds": {
         parameters: {
             query?: never;
@@ -1978,6 +2030,23 @@ export interface paths {
         get: operations["openCheckedVehiclePhoto"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/invitation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Choose a password with the link that an admin gave. The link works once */
+        post: operations["acceptStaffInvitation"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8458,11 +8527,58 @@ export interface components {
             /** @description From the link */
             token: string;
         };
+        StaffConfirmation: {
+            /** @description From the authenticator app of the admin who is logged in */
+            code: string;
+        };
+        StaffInvitation: {
+            /** @description From the authenticator app of the admin who is logged in */
+            code: string;
+            /** Format: email */
+            email: string;
+            name: string;
+        };
+        StaffInvitationAccepted: {
+            /** @description To log in with */
+            email: string;
+        };
+        StaffInvitationAnswer: {
+            /** @description At least 12 characters */
+            password: string;
+            token: string;
+        };
+        /** @description The secret is shown only this once. Whoever has it can choose the password */
+        StaffLink: {
+            token: string;
+            /** Format: date-time */
+            validUntil: string;
+        };
         StaffLoginRequest: {
             code?: string;
             /** Format: email */
             email: string;
             password: string;
+        };
+        StaffMember: {
+            email: string;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Until when the link works
+             */
+            invitedUntil?: string;
+            /** Format: date-time */
+            lastLogin?: string;
+            name?: string;
+            /** Format: date-time */
+            since: string;
+            /**
+             * @description INVITED: no password yet. EXPIRED: needs a new link
+             * @enum {string}
+             */
+            state: "ACTIVE" | "INVITED" | "EXPIRED";
+            you: boolean;
         };
         StopInput: {
             active: boolean;
@@ -11541,6 +11657,100 @@ export interface operations {
             };
         };
     };
+    listStaff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMember"][];
+                };
+            };
+        };
+    };
+    inviteStaff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffInvitation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffLink"];
+                };
+            };
+        };
+    };
+    renewStaffLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffConfirmation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffLink"];
+                };
+            };
+        };
+    };
+    removeStaff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffConfirmation"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listAllTicketHolds: {
         parameters: {
             query?: never;
@@ -12151,6 +12361,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": string;
+                };
+            };
+        };
+    };
+    acceptStaffInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffInvitationAnswer"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffInvitationAccepted"];
                 };
             };
         };
