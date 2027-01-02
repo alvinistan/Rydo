@@ -43,6 +43,7 @@ ufw allow in on wg0 to any port 22 proto tcp > /dev/null
 ufw --force enable > /dev/null
 # SSH only inside the private connection, only with a key, and never as root. "marketplace-test add-ssh-key" adds a key.
 printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin no\nAllowUsers ubuntu\n' > /etc/ssh/sshd_config.d/10-marketplace.conf
+install -d -m 0755 /run/sshd
 sshd -t
 systemctl try-reload-or-restart ssh
 
