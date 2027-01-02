@@ -63,6 +63,7 @@ class FakeBackend implements HttpClientAdapter {
   /// What the owner agreed to when the trip was cancelled.
   Object? refundPassengers;
   List<int> taken = [];
+  List<int> ladies = [];
 
   /// Where the car has been, as the phone of the owner says.
   final spots = <Json>[];
@@ -126,7 +127,7 @@ class FakeBackend implements HttpClientAdapter {
       ...journey, 'id': id, 'reference': 'CT-$id', 'status': status, 'from': places[journey['fromId']], 'to': places[journey['toId']],
       'departsAt': departs.toUtc().toIso8601String(), 'startsFrom': departs.subtract(const Duration(hours: 1)).toUtc().toIso8601String(),
       'arrivesAt': departs.add(Duration(minutes: journey['minutes']! as int)).toUtc().toIso8601String(),
-      'vehicle': 'Toyota Prius', 'registrationNumber': 'CAB-1234', 'mostSeats': 3, 'bookedSeats': 0, 'heldSeats': 0, 'commissionPercent': 10, 'planId': ?planId,
+      'vehicle': 'Toyota Prius', 'registrationNumber': 'CAB-1234', 'mostSeats': 3, 'priceFixed': status != 'DRAFT', 'bookedSeats': 0, 'heldSeats': 0, 'commissionPercent': 10, 'planId': ?planId,
       'stops': [
         stop('a', journey['fromId'], 0, dropoff: false),
         for (final (index, other as Json) in (journey['stops']! as List).indexed) stop('$index', other['placeId'], other['minutes']! as int),
@@ -134,6 +135,20 @@ class FakeBackend implements HttpClientAdapter {
       ],
     };
   }
+
+  List<Json> _seats() => [
+    for (final no in [1, 2, 3, 4])
+      {
+        'seatNo': no,
+        'label': '$no',
+        'ladies': ladies.contains(no),
+        'state': no == 4
+            ? 'NOT_AVAILABLE'
+            : taken.contains(no)
+            ? 'BOOKED'
+            : 'AVAILABLE',
+      },
+  ];
 
   Json _offer(Json ride) => {
     for (final key in ['id', 'from', 'to', 'seats', 'seatPrice', 'bags', 'bagKg', 'wishes']) key: ride[key],
@@ -232,9 +247,20 @@ class FakeBackend implements HttpClientAdapter {
         return (200, [for (final ride in rides.values) if (ride['status'] == 'PUBLISHED') _offer(ride)]);
       case ('GET', '/car-sharing/trips/r1'):
         if (!open) return (409, {'code': 'CAR_SHARING_CLOSED'});
-        return (200, {'offer': _offer(rides['r1']!), 'stops': rides['r1']!['stops'], 'features': <Object?>[], 'ownerSince': '2026-12-30', 'detourKm': 5, 'seats': [
-          for (final no in [1, 2, 3, 4]) {'seatNo': no, 'label': '$no', 'offered': no < 4, 'free': no < 4 && !taken.contains(no)},
-        ]});
+        return (
+          200,
+          {
+            'offer': _offer(rides['r1']!),
+            'stops': rides['r1']!['stops'],
+            'features': <Object?>[],
+            'ownerSince': '2026-12-30',
+            'detourKm': 5,
+            'seats': _seats(),
+          },
+        );
+      case ('GET' || 'PUT', '/car-sharing/owner/trips/r1/seats' || '/car-sharing/owner/trips/r1/ladies-seats') when !input.containsKey('seats'):
+        if (input['seatNos'] case final List<Object?> chosen) ladies = chosen.cast();
+        return (200, _seats());
       case ('GET', '/car-sharing/trips/r1/place-requests' || '/car-sharing/owner/trips/r1/place-requests'):
         return (200, [?asked]);
       case ('POST', '/car-sharing/trips/r1/place-requests'):
@@ -647,9 +673,12 @@ void main() {
 
     await type(tester, 'Up to 3', '2');
     await tap(tester, find.text('Change the seats'));
-    await type(tester, 'Price for a seat, LKR', '4200');
-    await tap(tester, find.text('Change the price'));
-    expect(find.text('Your price for each seat: LKR 4,200'), findsOneWidget);
+    expect(find.text('LKR 4,500'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Price for a seat, LKR'), findsNothing);
+    await tap(tester, find.bySemanticsLabel('Seat 2, Available'));
+    expect(backend.ladies, [2]);
+    await tap(tester, find.bySemanticsLabel('Seat 2, Ladies'));
+    expect(backend.ladies, isEmpty);
     expect(backend.rides['r1']!['seats'], 2);
 
     await tap(tester, find.text('Take off sale and change'));
@@ -729,7 +758,7 @@ void main() {
     await tap(tester, find.text('Cars: 2'));
     expect(find.text('Sun, Jan 10 · Passengers: 2'), findsOneWidget);
     await tap(tester, find.text('Toyota Prius, 2016'));
-    for (final text in ['LKR 4,500', 'R. Nathan', 'Automatic', '3 of 3 seats left', 'Not offered']) {
+    for (final text in ['LKR 4,500', 'R. Nathan', 'Automatic', '3 of 3 seats left']) {
       expect(find.text(text), findsOneWidget);
     }
     expect(find.textContaining('CAB-1234'), findsNothing);
@@ -749,7 +778,7 @@ void main() {
     onSale();
     backend.rides['r1']!['wishes'] = ['WOMEN_ONLY'];
     await open(tester, '/cars/r1');
-    Finder seat(int no) => find.bySemanticsLabel('Seat $no, Free');
+    Finder seat(int no) => find.bySemanticsLabel('Seat $no, Available');
     await tap(tester, seat(1));
     await tap(tester, seat(2));
     expect(find.text('Seats 1, 2'), findsOneWidget);
@@ -777,10 +806,10 @@ void main() {
     expect(find.textContaining('This owner takes women only.'), findsOneWidget);
     await tap(tester, find.text('Woman').last);
 
-    // The owner changes the price at the last moment.
+    // The server does not take another price.
     backend.refusal = 'PRICE_CHANGED';
     await tap(tester, find.text('Continue to payment'));
-    expect(find.text('The owner has changed the price. Look at the trip again.'), findsOneWidget);
+    expect(find.text('The price of this trip is different. Look at the trip again.'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
     await tap(tester, find.text('Continue to payment'));
@@ -846,17 +875,21 @@ void main() {
     await open(tester, '/cars?from=p1&to=p2');
     expect(find.text('LKR 4,500'), findsOneWidget);
     expect(find.textContaining('ffer'), findsNothing);
+    backend.ladies = [3];
     await open(tester, '/cars/r1');
-    await tap(tester, find.bySemanticsLabel('Seat 1, Free'));
+    expect(find.bySemanticsLabel('Seat 3, Ladies'), findsOneWidget);
+    expect(find.bySemanticsLabel('Seat 4, Not available'), findsOneWidget);
+    expect(find.text('Seats marked Ladies can be booked for women only.'), findsOneWidget);
+    await tap(tester, find.bySemanticsLabel('Seat 1, Available'));
     expect(find.text('LKR 4,500'), findsNWidgets(2));
-    await tap(tester, find.bySemanticsLabel('Seat 2, Free'));
+    await tap(tester, find.bySemanticsLabel('Seat 2, Available'));
     expect(find.text('LKR 9,000'), findsOneWidget);
     expect(find.textContaining('your own price'), findsNothing);
     expect(find.text('Book these seats'), findsOneWidget);
 
     // The owner sets the price and nothing else about it.
     await open(tester, '/share/trips/r1');
-    expect(find.text('Your price for each seat: LKR 4,500'), findsOneWidget);
+    expect(find.text('LKR 4,500'), findsOneWidget);
     expect(find.textContaining('lower price'), findsNothing);
     await open(tester, '/my-car-rides');
     expect(find.textContaining('offers'), findsNothing);

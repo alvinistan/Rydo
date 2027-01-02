@@ -1,6 +1,8 @@
 package app.marketplace;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -11,10 +13,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.JsonPath;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.test.web.servlet.ResultActions;
 
 /** Seats in a shared car, from choosing them to the ticket, with everything that can go wrong with the payment. */
 class CarBookingsTest extends CarBookingSteps {
@@ -133,11 +137,9 @@ class CarBookingsTest extends CarBookingSteps {
         book(passenger, key(), 4).andExpect(jsonPath("$.code").value("SEATS_WRONG"));
         book(passenger, key(), 1, 1).andExpect(jsonPath("$.code").value("SEATS_WRONG"));
         send(passenger, key(), input(4500, 1).replace(stop(0), stop(2))).andExpect(jsonPath("$.code").value("STOPS_WRONG"));
-        as(owner, put(MINE + "/" + trip + "/price").content("{\"seatPrice\": 4800}")).andExpect(status().isOk());
-        send(passenger, key(), input(4500, 1)).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("PRICE_CHANGED"));
-        send(passenger, key(), input(4800, 1)).andExpect(status().isCreated());
+        send(passenger, key(), input(4500, 1)).andExpect(status().isCreated());
         open(false);
-        send(passenger, key(), input(4800, 2)).andExpect(jsonPath("$.code").value("CAR_SHARING_CLOSED"));
+        send(passenger, key(), input(4500, 2)).andExpect(jsonPath("$.code").value("CAR_SHARING_CLOSED"));
         open(true);
         mvc.perform(post(BOOKINGS)).andExpect(status().isUnauthorized());
     }
@@ -170,14 +172,39 @@ class CarBookingsTest extends CarBookingSteps {
         var paid = held(passenger, 3);
         finish(passenger, pay(passenger, paid), true);
         as(owner, put(MINE + "/" + trip + "/seats").content("{\"seats\": 1}")).andExpect(jsonPath("$.seats").value(1));
-        as(passenger, get(SEARCH + "/" + trip)).andExpect(jsonPath("$.offer.freeSeats").value(0)).andExpect(jsonPath("$.seats[2].offered").value(true))
-                .andExpect(jsonPath("$.seats[0].offered").value(false));
+        as(passenger, get(SEARCH + "/" + trip)).andExpect(jsonPath("$.offer.freeSeats").value(0)).andExpect(jsonPath("$.seats[*].state").value(contains("NOT_AVAILABLE", "NOT_AVAILABLE", "BOOKED")));
         as(owner, put(MINE + "/" + trip + "/seats").content("{\"seats\": 3}")).andExpect(jsonPath("$.seats").value(3));
         held(person("PASSENGER"), 1);
         as(owner, put(MINE + "/" + trip + "/seats").content("{\"seats\": 1}")).andExpect(jsonPath("$.code").value("CAR_TRIP_SEATS_BOOKED"));
         as(owner, post(MINE + "/" + trip + "/unpublish")).andExpect(jsonPath("$.code").value("TRIP_HAS_BOOKINGS"));
-        as(owner, put(MINE + "/" + trip + "/price").content("{\"seatPrice\": 5000}")).andExpect(status().isOk());
-        booking(passenger, paid).andExpect(jsonPath("$.seatPrice").value(4500));
+    }
+
+    @Test
+    void theOwnerKeepsSeatsForWomen() throws Exception {
+        ladies(1, 2).andExpect(status().isOk()).andExpect(jsonPath("$[*].ladies").value(contains(true, true, false)));
+        as(passenger, get(SEARCH + "/" + trip)).andExpect(jsonPath("$.seats[*].ladies").value(contains(true, true, false)));
+        send(passenger, key(), input(4500, 1)).andExpect(jsonPath("$.code").value("LADIES_SEAT"));
+        send(passenger, key(), input(4500, 1).replace("MALE", "UNDISCLOSED")).andExpect(jsonPath("$.code").value("LADIES_SEAT"));
+        var id = id(send(passenger, key(), input(4500, 1).replace("MALE", "FEMALE")).andExpect(status().isCreated()));
+
+        // Once it is taken, nobody sees that a woman sits there.
+        as(passenger, get(SEARCH + "/" + trip)).andExpect(jsonPath("$.seats[*].state").value(contains("PENDING", "AVAILABLE", "AVAILABLE")))
+                .andExpect(jsonPath("$.seats[*].ladies").value(contains(false, true, false)));
+        as(owner, get(MINE + "/" + trip + "/seats")).andExpect(jsonPath("$[*].ladies").value(contains(false, true, false)));
+        finish(passenger, pay(passenger, id), true);
+        ladies(3).andExpect(jsonPath("$[*].state").value(contains("BOOKED", "AVAILABLE", "AVAILABLE"))).andExpect(jsonPath("$[*].ladies").value(contains(false, false, true)));
+        send(person("PASSENGER"), key(), input(4500, 2)).andExpect(status().isCreated());
+
+        ladies(9).andExpect(jsonPath("$.code").value("SEATS_WRONG"));
+        as(passenger, get(MINE + "/" + trip + "/seats")).andExpect(status().is4xxClientError());
+        as(passenger, put(MINE + "/" + trip + "/ladies-seats").content("{\"seatNos\": []}")).andExpect(status().is4xxClientError());
+        assertThatThrownBy(() -> jdbc.sql("""
+                INSERT INTO cs_booking_passengers (booking_id, seat_no, full_name, phone, gender) VALUES (?::uuid, 3, 'Test', '+94770000000', 'MALE')
+                """).param(id).update()).hasMessageContaining("kept for women");
+    }
+
+    private ResultActions ladies(Integer... seatNos) throws Exception {
+        return as(owner, put(MINE + "/" + trip + "/ladies-seats").content("{\"seatNos\": %s}".formatted(List.of(seatNos))));
     }
 
     @Test

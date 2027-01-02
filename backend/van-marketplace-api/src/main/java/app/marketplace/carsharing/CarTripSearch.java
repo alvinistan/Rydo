@@ -7,7 +7,6 @@ import app.marketplace.carsharing.CarTripDto.Day;
 import app.marketplace.carsharing.CarTripDto.FeatureView;
 import app.marketplace.carsharing.CarTripDto.Offer;
 import app.marketplace.carsharing.CarTripDto.OfferDetail;
-import app.marketplace.carsharing.CarTripDto.SeatView;
 import app.marketplace.carsharing.CarTripDto.Status;
 import app.marketplace.carsharing.CarTripDto.StopView;
 import app.marketplace.carsharing.CarTripRepository.Trip;
@@ -126,7 +125,7 @@ class CarTripSearch {
         var since = jdbc.sql("SELECT created_at FROM cs_check_history WHERE owner_id = ? AND vehicle_id IS NULL AND to_status = 'VERIFIED' ORDER BY id LIMIT 1")
                 .param(trip.ownerId()).query(Instant.class).optional().orElseGet(Instant::now);
         return new OfferDetail(
-                offer, stops, trips.seats(id).stream().map(seat -> new SeatView(seat.seatNo(), seat.label(), seat.free(), !seat.blocked())).toList(),
+                offer, stops, trips.seats(id),
                 vehicles.featureValues(trip.vehicleId()).entrySet().stream().map(value -> new FeatureView(value.getKey(), value.getValue())).toList(),
                 LocalDate.ofInstant(since, zone), trip.detourKm());
     }

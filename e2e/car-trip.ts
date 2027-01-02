@@ -7,7 +7,7 @@ const SITE = "http://localhost:5173";
 /** Buys the first free seat for LKR 4,500 and returns the page of the booking. */
 export async function buy(page: Page, trip: string | undefined) {
   await page.goto(`${SITE}/cars/${trip}`);
-  await page.getByRole("button", { name: ", Free" }).first().click();
+  await page.getByRole("button", { name: ", Available" }).first().click();
   await page.getByRole("link", { name: "Book these seats" }).click();
   await page.getByLabel("Full name").fill("Priya Selvan");
   await page.getByRole("radio", { name: "Woman", exact: true }).check();

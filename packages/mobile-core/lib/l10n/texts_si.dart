@@ -4016,7 +4016,14 @@ class TextsSi extends Texts {
 
   @override
   String get ridePriceHelp =>
-      'මිල තීරණය කරන්නේ ඔබයි. පසුව වෙනස් කළ හැක, නමුත් ගෙවූ ආසනවල මිල වෙනස් නොවේ.';
+      'ගමන පළ කිරීමට පෙර මිල පරීක්ෂා කරන්න. පසුව එය වෙනස් කළ නොහැක.';
+
+  @override
+  String get ridePriceFixed =>
+      'මෙම ගමන දැනටමත් පළ කර ඇති නිසා එහි මිල වෙනස් කළ නොහැක.';
+
+  @override
+  String get ridePricePlan => 'දැනටමත් පළ කළ දිනවල මිල වෙනස් නොවේ.';
 
   @override
   String get ridePublished => 'පළ කර ඇත';
@@ -4029,9 +4036,6 @@ class TextsSi extends Texts {
 
   @override
   String get rideSeatsSave => 'ආසන වෙනස් කරන්න';
-
-  @override
-  String get ridePriceSave => 'මිල වෙනස් කරන්න';
 
   @override
   String get rideSkip => 'මේ දිනය මඟ හරින්න';
@@ -4200,7 +4204,23 @@ class TextsSi extends Texts {
   String get rideGone => 'මේ ගමන තවදුරටත් වෙන් කළ නොහැක. වෙනත් කාරයක් සොයන්න.';
 
   @override
-  String get rideKept => 'ලබා නොදේ';
+  String get rideKept => 'ලබා ගත නොහැක';
+
+  @override
+  String get rideSeatFree => 'ලබා ගත හැක';
+
+  @override
+  String get rideSeatPending => 'පොරොත්තුවෙන්';
+
+  @override
+  String get rideSeatColours => 'වර්ණවල තේරුම';
+
+  @override
+  String get rideLadies => 'කාන්තාවන් සඳහා ආසන';
+
+  @override
+  String get rideLadiesHelp =>
+      'කාන්තාවන්ට පමණක් වෙන් කළ හැකි ආසනය තට්ටු කරන්න. සැමට විවෘත කිරීමට නැවත තට්ටු කරන්න.';
 
   @override
   String get rideBook => 'මෙම ආසන වෙන් කරන්න';
@@ -4218,9 +4238,6 @@ class TextsSi extends Texts {
 
   @override
   String get rideFee => 'සේවා ගාස්තුව';
-
-  @override
-  String get ridePriceFixed => 'ඔබ ගෙවූ පසු මිල වෙනස් නොවේ.';
 
   @override
   String rideCancelTerms(String hours, String percent) {
@@ -4280,7 +4297,7 @@ class TextsSi extends Texts {
       'ඔබට දැන් හවුල් කාර් වෙන් කළ නොහැක. අපේ කණ්ඩායමේ පණිවිඩය බලන්න.';
 
   @override
-  String get errorRidePrice => 'හිමිකරු මිල වෙනස් කර ඇත. ගමන නැවත බලන්න.';
+  String get errorRidePrice => 'මෙම ගමනේ මිල වෙනස්. ගමන නැවත බලන්න.';
 
   @override
   String get errorRideSold => 'මගීන් දැනටමත් මෙයට වඩා ආසන වෙන් කර ඇත.';
