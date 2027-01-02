@@ -42,7 +42,7 @@ function Checkout({ detail, seats, me }: { detail: OfferDetail; seats: OfferDeta
   const [on, setOn] = useState((pickups(detail).find((stop) => stop.id === params.get("on")) ?? detail.offer.pickup).id);
   const [off, setOff] = useState((dropoffs(detail).find((stop) => stop.id === params.get("off")) ?? detail.offer.dropoff).id);
   const [people, setPeople] = useState<Traveller[]>(() => seats.map((_, i) => (i === 0 ? me : { name: "", phone: "" })));
-  // What this person saw when the page opened. If the owner changes the price now, the server says so.
+  // What this person saw when the page opened. The server refuses any other price than the published one.
   const [price] = useState(detail.offer.seatPrice);
   const [checked, setChecked] = useState(false);
   // One key for each version of the form, so that a second click or a lost answer cannot book twice.
@@ -79,7 +79,8 @@ function Checkout({ detail, seats, me }: { detail: OfferDetail; seats: OfferDeta
   };
   const onAt = detail.stops.findIndex((stop) => stop.id === on);
   const later = dropoffs(detail).filter((stop) => detail.stops.indexOf(stop) > onAt);
-  const wrong = people.some((person) => !person.name.trim() || !parseMobileNumber(person.phone) || !person.gender || (women && person.gender !== "FEMALE"));
+  const womanNeeded = (index: number) => people[index]?.gender !== "FEMALE" && (women ? "rideAllWomenNeeded" : seats[index]?.ladies && "whoWomanNeeded");
+  const wrong = people.some((person, i) => !person.name.trim() || !parseMobileNumber(person.phone) || !person.gender || womanNeeded(i));
   const submit = (event: SyntheticEvent) => {
     event.preventDefault();
     setChecked(true);
@@ -108,6 +109,7 @@ function Checkout({ detail, seats, me }: { detail: OfferDetail; seats: OfferDeta
       <h2 className="text-2xl font-bold">{t("whoTitle")}</h2>
       {seats.map((seat, i) => {
         const person = people[i] ?? me;
+        const needed = womanNeeded(i);
         return (
           <Panel key={seat.seatNo} title={t("seatOne", { label: seat.label })}>
             <Field label={t("fullName")} autoComplete={i === 0 ? "name" : "off"} maxLength={100} value={person.name} onChange={(event) => change(i, { name: event.target.value })} error={checked && !person.name.trim() ? t("errorFullName") : undefined} />
@@ -116,7 +118,7 @@ function Checkout({ detail, seats, me }: { detail: OfferDetail; seats: OfferDeta
               name={`gender-${seat.seatNo}`}
               value={person.gender}
               onChange={(gender) => change(i, { gender })}
-              error={!checked ? undefined : !person.gender ? t("errorGender") : women && person.gender !== "FEMALE" ? t("rideAllWomenNeeded") : undefined}
+              error={!checked ? undefined : !person.gender ? t("errorGender") : needed ? t(needed) : undefined}
             />
           </Panel>
         );

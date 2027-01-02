@@ -4107,7 +4107,13 @@ class TextsTa extends Texts {
 
   @override
   String get ridePriceHelp =>
-      'விலையை நீங்களே தீர்மானிக்கிறீர்கள். பின்னர் மாற்றலாம், ஆனால் பணம் செலுத்திய இருக்கைகளின் விலை மாறாது.';
+      'பயணத்தை வெளியிடும் முன் விலையைச் சரிபார்க்கவும். பின்னர் அதை மாற்ற முடியாது.';
+
+  @override
+  String get ridePriceFixed => 'நீங்கள் பணம் செலுத்திய பிறகு விலை மாறாது.';
+
+  @override
+  String get ridePricePlan => 'ஏற்கனவே வெளியிடப்பட்ட நாட்களின் விலை மாறாது.';
 
   @override
   String get ridePublished => 'வெளியிடப்பட்டது';
@@ -4121,9 +4127,6 @@ class TextsTa extends Texts {
 
   @override
   String get rideSeatsSave => 'இருக்கைகளை மாற்றவும்';
-
-  @override
-  String get ridePriceSave => 'விலையை மாற்றவும்';
 
   @override
   String get rideSkip => 'இந்த நாளைத் தவிர்க்கவும்';
@@ -4302,7 +4305,23 @@ class TextsTa extends Texts {
       'இந்தப் பயணத்தை இனி முன்பதிவு செய்ய முடியாது. வேறு காரைத் தேடுங்கள்.';
 
   @override
-  String get rideKept => 'வழங்கப்படவில்லை';
+  String get rideKept => 'கிடைக்காது';
+
+  @override
+  String get rideSeatFree => 'கிடைக்கும்';
+
+  @override
+  String get rideSeatPending => 'நிலுவையில்';
+
+  @override
+  String get rideSeatColours => 'நிறங்களின் பொருள்';
+
+  @override
+  String get rideLadies => 'பெண்களுக்கான இருக்கைகள்';
+
+  @override
+  String get rideLadiesHelp =>
+      'பெண்கள் மட்டும் முன்பதிவு செய்யக்கூடிய இருக்கையைத் தட்டவும். அனைவருக்கும் திறக்க மீண்டும் தட்டவும்.';
 
   @override
   String get rideBook => 'இந்த இருக்கைகளை முன்பதிவு செய்யவும்';
@@ -4321,9 +4340,6 @@ class TextsTa extends Texts {
 
   @override
   String get rideFee => 'சேவைக் கட்டணம்';
-
-  @override
-  String get ridePriceFixed => 'நீங்கள் பணம் செலுத்திய பிறகு விலை மாறாது.';
 
   @override
   String rideBookedCar(String plate, String owner) {
@@ -4381,7 +4397,7 @@ class TextsTa extends Texts {
 
   @override
   String get errorRidePrice =>
-      'உரிமையாளர் விலையை மாற்றியுள்ளார். பயணத்தை மீண்டும் பார்க்கவும்.';
+      'இந்தப் பயணத்தின் விலை வேறு. பயணத்தை மீண்டும் பார்க்கவும்.';
 
   @override
   String get errorRideSold =>

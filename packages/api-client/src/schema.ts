@@ -2616,6 +2616,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/car-sharing/owner/trips/{id}/ladies-seats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Keep these seats for women. Seats that somebody has booked stay as they are */
+        put: operations["keepCarSeatsForWomen"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/car-sharing/owner/trips/{id}/location": {
         parameters: {
             query?: never;
@@ -2718,23 +2735,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/car-sharing/owner/trips/{id}/price": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Change the price for new bookings */
-        put: operations["changeCarTripPrice"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/car-sharing/owner/trips/{id}/publish": {
         parameters: {
             query?: never;
@@ -2759,7 +2759,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** The seats of my trip */
+        get: operations["listCarTripSeats"];
         /** Offer more or fewer seats */
         put: operations["changeCarTripSeats"];
         post?: never;
@@ -5534,6 +5535,9 @@ export interface components {
             vehicleId: string;
             wishes: ("NO_SMOKING" | "PETS_WELCOME" | "QUIET" | "WOMEN_ONLY")[];
         };
+        CarLadiesSeatsInput: {
+            seatNos: number[];
+        };
         CarMessage: {
             /** Format: date-time */
             at: string;
@@ -5770,15 +5774,16 @@ export interface components {
             rating: number;
         };
         CarSeat: {
-            free: boolean;
             label: string;
-            /** @description False when the owner keeps this seat */
-            offered: boolean;
+            /** @description Kept for women. Always false for a seat that is taken, because nobody is told who sits there */
+            ladies: boolean;
             /** Format: int32 */
             seatNo: number;
-        };
-        CarSeatPriceInput: {
-            seatPrice: number;
+            /**
+             * @description PENDING: somebody is paying. NOT_AVAILABLE: the owner keeps it
+             * @enum {string}
+             */
+            state: "AVAILABLE" | "PENDING" | "BOOKED" | "NOT_AVAILABLE";
         };
         CarSeatsInput: {
             /** Format: int32 */
@@ -5933,6 +5938,8 @@ export interface components {
              * @description The weekly trip it belongs to
              */
             planId?: string;
+            /** @description True once the trip was on sale */
+            priceFixed: boolean;
             /**
              * @description Only for drafts
              * @enum {string}
@@ -12759,6 +12766,32 @@ export interface operations {
             };
         };
     };
+    keepCarSeatsForWomen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarLadiesSeatsInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarSeat"][];
+                };
+            };
+        };
+    };
     sendCarLocation: {
         parameters: {
             query?: never;
@@ -12897,32 +12930,6 @@ export interface operations {
             };
         };
     };
-    changeCarTripPrice: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CarSeatPriceInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CarTrip"];
-                };
-            };
-        };
-    };
     publishCarTrip: {
         parameters: {
             query?: never;
@@ -12941,6 +12948,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CarTrip"];
+                };
+            };
+        };
+    };
+    listCarTripSeats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarSeat"][];
                 };
             };
         };

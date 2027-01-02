@@ -319,11 +319,13 @@ refused("ZA3 it is never released twice", "duplicate key", lambda c: c.execute(O
 
 s = publish(draft(q, 2))
 with connect() as c: held = book(c, s, person(), [1])
-for price in (4400, 4900):
-    with connect() as c: c.execute("UPDATE cs_trips SET seat_price=%s WHERE id=%s", (price, s))
-check("P8 the owner can lower and raise the price, and a booked seat keeps its own",
-      root.execute("SELECT t.seat_price,b.seat_price FROM cs_trips t JOIN cs_bookings b ON b.trip_id=t.id WHERE b.id=%s", (held,)).fetchone() == (4900, 4500))
-refused("P9 seats, car and route cannot change after publishing", "only the price can change", lambda c: c.execute("UPDATE cs_trips SET distance_m=1 WHERE id=%s", (s,)))
+CHEAPER = "UPDATE cs_trips SET seat_price=seat_price-1 WHERE id=%s"
+refused("P8 the price of a trip on sale is fixed", "price of a published trip is fixed", lambda c: c.execute(CHEAPER, (s,)))
+off = publish(draft(q, 6))
+root.execute("UPDATE cs_trips SET status='DRAFT' WHERE id=%s", (off,)); root.commit()
+refused("P8 also after it was taken off sale", "price of a published trip is fixed", lambda c: c.execute(CHEAPER, (off,)))
+with connect() as c: check("P8 before the first time on sale it can change", c.execute(CHEAPER, (draft(q, 7),)).rowcount == 1)
+refused("P9 seats, car and route cannot change after publishing", "of a published trip are fixed", lambda c: c.execute("UPDATE cs_trips SET distance_m=1 WHERE id=%s", (s,)))
 refused("P10 a trip that somebody booked cannot become a draft again", "already asked for this trip", lambda c: c.execute("UPDATE cs_trips SET status='DRAFT' WHERE id=%s", (s,)))
 
 print("Fixed price")

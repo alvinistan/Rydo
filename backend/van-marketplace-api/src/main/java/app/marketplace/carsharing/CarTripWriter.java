@@ -107,23 +107,24 @@ class CarTripWriter {
                 .param("plan", day == null ? null : day.planId(), Types.OTHER).param("date", day == null ? null : day.date(), Types.DATE)
                 .param("returnOf", returnOf, Types.OTHER).query(UUID.class).single();
         saveStops(owner.id(), id, in, departsAt);
-        saveSeats(id, car, in.seats());
+        saveSeats(id, car, in.seats(), null);
         return id;
     }
 
-    /** Only for drafts. */
+    /** Only for drafts. The price of a day that was on sale stays, also when the weekly trip has a new one. */
     void change(Trip trip, Journey in, Instant departsAt) {
         checkTime(departsAt);
         var car = check(trip.ownerId(), in);
+        var ladies = car.id().equals(trip.vehicleId()) ? ladies(trip.id()) : null;
         jdbc.sql("DELETE FROM cs_trip_seats WHERE trip_id = ?").param(trip.id()).update();
         jdbc.sql("DELETE FROM cs_trip_stops WHERE trip_id = ?").param(trip.id()).update();
         jdbc.sql("""
                 UPDATE cs_trips SET vehicle_id = :vehicle, origin_id = :origin, destination_id = :destination, departs_at = :departs, arrives_at = :arrives,
                   distance_m = :distance, shared_seats = :seats, seat_price = :price, max_detour_km = :detour,
                   luggage_per_passenger = :bags, luggage_kg = :bagKg, preferences = :wishes::jsonb WHERE id = :id
-                """).params(values(in, car, departsAt)).param("id", trip.id()).update();
+                """).params(values(in, car, departsAt)).param("price", trip.priceFixed() ? trip.seatPrice() : in.seatPrice()).param("id", trip.id()).update();
         saveStops(trip.ownerId(), trip.id(), in, departsAt);
-        saveSeats(trip.id(), car, in.seats());
+        saveSeats(trip.id(), car, in.seats(), ladies);
     }
 
     /** From now on the car and the driver are taken for that time, also for van trips. */
@@ -135,9 +136,10 @@ class CarTripWriter {
         // The car may have been approved for another number of seats since the draft was written.
         var car = vehicles.byId(List.of(trip.vehicleId())).get(trip.vehicleId());
         if (mostSeats(car) != trip.sharedSeats()) {
+            var ladies = ladies(trip.id());
             jdbc.sql("DELETE FROM cs_trip_seats WHERE trip_id = ?").param(trip.id()).update();
             jdbc.sql("UPDATE cs_trips SET shared_seats = ? WHERE id = ?").params(mostSeats(car), trip.id()).update();
-            saveSeats(trip.id(), car, trip.openSeats());
+            saveSeats(trip.id(), car, trip.openSeats(), ladies);
         }
         move(trip, Status.PUBLISHED);
     }
@@ -154,14 +156,6 @@ class CarTripWriter {
                 """).param("to", to.name()).param("down", letDown).param("id", trip.id()).update());
     }
 
-    void price(Trip trip, BigDecimal seatPrice) {
-        var problem = priceProblem(limits(trip.ownerId()), seatPrice);
-        if (problem != null) {
-            throw refused(problem);
-        }
-        guarded(() -> jdbc.sql("UPDATE cs_trips SET seat_price = ? WHERE id = ?").params(seatPrice, trip.id()).update());
-    }
-
     void offer(Trip trip, int seats) {
         if (seats > trip.sharedSeats()) {
             throw refused(Problem.TOO_MANY_SEATS);
@@ -176,6 +170,17 @@ class CarTripWriter {
                       FROM cs_trip_seats x LEFT JOIN cs_bookings b ON b.id = x.booking_id WHERE x.trip_id = :trip) o
                 WHERE s.trip_id = :trip AND s.seat_no = o.seat_no
                 """).param("seats", seats).param("trip", trip.id()).update();
+    }
+
+    /** Seats that somebody has booked keep what they were, and the answer does not show it. */
+    void ladies(Trip trip, Set<Integer> seatNos) {
+        if (!jdbc.sql("SELECT seat_no::int FROM cs_trip_seats WHERE trip_id = ?").param(trip.id()).query(Integer.class).list().containsAll(seatNos)) {
+            throw invalid("SEATS_WRONG", "This car has no such seat.");
+        }
+        jdbc.sql("""
+                UPDATE cs_trip_seats s SET ladies = s.seat_no = ANY (:seats::smallint[]) WHERE s.trip_id = :trip
+                  AND NOT EXISTS (SELECT 1 FROM cs_bookings b WHERE b.id = s.booking_id AND cs_keeps_seats(b))
+                """).param("trip", trip.id()).param("seats", seatNos.stream().map(String::valueOf).collect(Collectors.joining(",", "{", "}"))).update();
     }
 
     /** Only for a day of a weekly trip that nobody has asked for. */
@@ -338,13 +343,22 @@ class CarTripWriter {
         }
     }
 
-    /** All seats that the car may share. Those above the wanted number stay with the owner. */
-    private void saveSeats(UUID tripId, TripVehicle car, int open) {
+    private Set<String> ladies(UUID tripId) {
+        return Set.copyOf(jdbc.sql("SELECT label FROM cs_trip_seats WHERE trip_id = ? AND ladies").param(tripId).query(String.class).list());
+    }
+
+    /**
+     * All seats that the car may share. Those above the wanted number stay with the owner.
+     *
+     * @param ladies labels of the seats for women, or null to take them from the car
+     */
+    private void saveSeats(UUID tripId, TripVehicle car, int open, Set<String> ladies) {
         var most = mostSeats(car);
         var labels = vehicles.seats(car.layoutId());
         for (int no = 1; no <= most; no++) {
-            jdbc.sql("INSERT INTO cs_trip_seats (trip_id, seat_no, shared_seats, label, blocked) VALUES (?, ?, ?, ?, ?)")
-                    .params(tripId, no, most, labels.get(no - 1).label(), no > open).update();
+            var seat = labels.get(no - 1);
+            jdbc.sql("INSERT INTO cs_trip_seats (trip_id, seat_no, shared_seats, label, blocked, ladies) VALUES (?, ?, ?, ?, ?, ?)")
+                    .params(tripId, no, most, seat.label(), no > open, ladies == null ? seat.ladies() : ladies.contains(seat.label())).update();
         }
     }
 

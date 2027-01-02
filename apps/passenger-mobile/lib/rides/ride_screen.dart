@@ -13,6 +13,7 @@ import 'form_screen.dart';
 import 'parts.dart';
 import 'place_screens.dart';
 import 'ride_people.dart';
+import 'seat_buttons.dart';
 import 'words.dart';
 
 class RideScreen extends ConsumerWidget {
@@ -45,7 +46,6 @@ class _Details extends ConsumerStatefulWidget {
 
 class _DetailsState extends ConsumerState<_Details> with Saving {
   late final _seats = TextEditingController(text: '${widget.ride.seats}');
-  late final _price = TextEditingController(text: '${widget.ride.seatPrice}');
 
   @override
   get changes => rideChanges;
@@ -60,13 +60,11 @@ class _DetailsState extends ConsumerState<_Details> with Saving {
     super.didUpdateWidget(old);
     // Changed in the form.
     if (old.ride.seats != widget.ride.seats) _seats.text = '${widget.ride.seats}';
-    if (old.ride.seatPrice != widget.ride.seatPrice) _price.text = '${widget.ride.seatPrice}';
   }
 
   @override
   void dispose() {
     _seats.dispose();
-    _price.dispose();
     super.dispose();
   }
 
@@ -125,6 +123,7 @@ class _DetailsState extends ConsumerState<_Details> with Saving {
             Fact(texts.rideLuggage, luggageText(texts, ride.bags, ride.bagKg)),
             Fact(texts.rideDetour, '${ride.detourKm}'),
             Fact(texts.rideWishes, wishesText(texts, ride.wishes.map((wish) => wish.value))),
+            Fact(texts.ridePrice, format.money(ride.seatPrice)),
             Fact(texts.tripReference, ride.reference),
             if (weekly) OutlinedButton(onPressed: () => context.push('/share/weekly/${ride.planId}'), child: Text(texts.rideWeeklyOne)),
           ],
@@ -133,7 +132,7 @@ class _DetailsState extends ConsumerState<_Details> with Saving {
         if (draft || onSale) ...[
           if (onSale) RidePlaces(ride),
           _seatsPanel(texts, ride),
-          _pricePanel(texts, format, ride),
+          _ladiesPanel(texts, ride),
           Panel(
             title: texts.rideEdit,
             children: [
@@ -179,27 +178,32 @@ class _DetailsState extends ConsumerState<_Details> with Saving {
     );
   }
 
-  Widget _pricePanel(Texts texts, Format format, CarTrip ride) {
-    final price = amount(_price.text);
-    return Panel(
-      title: '${texts.ridePrice}: ${format.money(ride.seatPrice)}',
-      children: [
-        Entry(
-          _price,
-          label: texts.tripSeatPrice,
-          maxLength: 12,
-          keyboard: const TextInputType.numberWithOptions(decimal: true),
-          onChanged: () => setState(() {}),
-          error: price == null ? texts.errorAmount : null,
-        ),
-        Note(texts.ridePriceHelp),
-        OutlinedButton(
-          onPressed: busy || price == null || price == ride.seatPrice
+  /// Which seats only women may book. Each tap is saved at once.
+  Widget _ladiesPanel(Texts texts, CarTrip ride) => Panel(
+    title: texts.rideLadies,
+    children: [
+      Note(texts.rideLadiesHelp),
+      Loaded(
+        ref.watch(rideSeatsProvider(ride.id)),
+        retry: () => ref.invalidate(rideSeatsProvider(ride.id)),
+        explain: rideErrorText,
+        builder: (seats) => SeatButtons(
+          seats,
+          onPick: busy
               ? null
-              : () => run(() => _trips.changeCarTripPrice(id: ride.id, body: CarSeatPriceInput(seatPrice: price))),
-          child: Text(texts.ridePriceSave),
+              : (picked) => run(
+                  () => _trips.keepCarSeatsForWomen(
+                    id: ride.id,
+                    body: CarLadiesSeatsInput(
+                      seatNos: {
+                        for (final seat in seats)
+                          if (seat == picked ? !seat.ladies : seat.ladies) seat.seatNo,
+                      }.toList(),
+                    ),
+                  ),
+                ),
         ),
-      ],
-    );
-  }
+      ),
+    ],
+  );
 }
