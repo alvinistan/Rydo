@@ -25,9 +25,10 @@ interface ShellProps {
   navigation: NavigationItem[];
   gate: ReactElement | undefined;
   alerts: Alerts | undefined;
+  above: ReactElement | undefined;
 }
 
-export function Shell({ appName, layout, navigation, gate, alerts }: ShellProps) {
+export function Shell({ appName, layout, navigation, gate, alerts, above }: ShellProps) {
   const { t } = useTranslation();
   const { data: config } = useConfig();
   const brand = config?.brandName;
@@ -108,6 +109,7 @@ export function Shell({ appName, layout, navigation, gate, alerts }: ShellProps)
         )}
       </header>
       <main id="content" tabIndex={-1} className={cn("w-full min-w-0 flex-1 px-4 py-8", side ? "lg:px-7" : "mx-auto max-w-6xl")}>
+        {session === "in" && above}
         {!closed ? <Outlet /> : session === "checking" ? <MessagePage title={t("loading")} /> : gate}
       </main>
     </div>

@@ -51,7 +51,7 @@ Phases run in this order. A phase is done when its items are ticked, its tests p
 - [x] Admin review, suspension, history
 - [x] Scenarios 4 and 5
 - [x] Scenario 11: one owner cannot reach another's data (moved from Phase 3, because companies start here)
-- [ ] Business rules for one company, and the database reference from rules to companies (not yet)
+- [x] Business rules for one company, and the database reference from rules to companies
 - [x] Admin page to add and remove staff
 
 ## Phase 5: Vehicles

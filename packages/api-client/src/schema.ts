@@ -960,6 +960,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/emergency-phones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Phones of the team that get a text message about an emergency */
+        get: operations["listEmergencyPhones"];
+        put?: never;
+        /** Add a phone of the team */
+        post: operations["addEmergencyPhone"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/emergency-phones/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Take a phone off the list */
+        delete: operations["removeEmergencyPhone"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/help": {
         parameters: {
             query?: never;
@@ -1039,6 +1074,23 @@ export interface paths {
         put?: never;
         /** Send money back after a complaint and close it. Both sides are told */
         post: operations["decideComplaint"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/help/{id}/take": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take care of an emergency. The alarm stops for the whole team */
+        post: operations["takeEmergency"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5848,6 +5900,12 @@ export interface components {
             /** Format: uuid */
             id: string;
             key: string;
+            /**
+             * Format: uuid
+             * @description Set when the rule is for one company only
+             */
+            ownerId?: string;
+            ownerName?: string;
             productType?: string;
             reason?: string;
             /** Format: date-time */
@@ -5866,6 +5924,11 @@ export interface components {
         };
         BusinessRuleChanges: {
             changes: components["schemas"]["BusinessRuleChange"][];
+            /**
+             * Format: uuid
+             * @description For one company only. It wins over every general rule
+             */
+            ownerId?: string;
             reason?: string;
             /** @enum {string} */
             scope: "EVERYONE" | "SEAT_RESERVATION" | "FULL_VAN_HIRE" | "CAR_SHARING";
@@ -7226,6 +7289,24 @@ export interface components {
             /** Format: uuid */
             tripId?: string;
         };
+        EmergencyPhone: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            locale: "en" | "ta" | "si";
+            name: string;
+            phone: string;
+        };
+        EmergencyPhoneInput: {
+            /**
+             * @description Of the text message
+             * @enum {string}
+             */
+            locale: "en" | "ta" | "si";
+            name: string;
+            /** @example +94771234567 */
+            phone: string;
+        };
         ExpectedEarning: {
             /**
              * Format: date
@@ -7277,6 +7358,12 @@ export interface components {
             reference: string;
             side: components["schemas"]["HelpSide"];
             status: components["schemas"]["HelpStatus"];
+            /**
+             * Format: date-time
+             * @description When somebody of the team took the emergency. Until then it rings
+             */
+            takenAt?: string;
+            takenBy?: string;
             topic: components["schemas"]["HelpTopic"];
             trip?: components["schemas"]["HelpTrip"];
         };
@@ -7290,6 +7377,12 @@ export interface components {
             reference: string;
             side: components["schemas"]["HelpSide"];
             status: components["schemas"]["HelpStatus"];
+            /**
+             * Format: date-time
+             * @description When somebody of the team took the emergency. Until then it rings
+             */
+            takenAt?: string;
+            takenBy?: string;
             text?: string;
             topic: components["schemas"]["HelpTopic"];
             /** Format: date-time */
@@ -10776,6 +10869,70 @@ export interface operations {
             };
         };
     };
+    listEmergencyPhones: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmergencyPhone"][];
+                };
+            };
+        };
+    };
+    addEmergencyPhone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmergencyPhoneInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmergencyPhone"][];
+                };
+            };
+        };
+    };
+    removeEmergencyPhone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listHelpCases: {
         parameters: {
             query: {
@@ -10886,6 +11043,28 @@ export interface operations {
                 "application/json": components["schemas"]["ComplaintInput"];
             };
         };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpCase"];
+                };
+            };
+        };
+    };
+    takeEmergency: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {

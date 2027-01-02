@@ -9,6 +9,8 @@ import '../car_sharing_admin/models/help_side.dart' as models show HelpSide;
 import 'models/company_case.dart' as models show CompanyCase;
 import 'models/complaint_input.dart' as models show ComplaintInput;
 import 'models/emergency_input.dart' as models show EmergencyInput;
+import 'models/emergency_phone.dart' as models show EmergencyPhone;
+import 'models/emergency_phone_input.dart' as models show EmergencyPhoneInput;
 import 'models/help_answer_input.dart' as models show HelpAnswerInput;
 import 'models/help_case.dart' as models show HelpCase;
 import 'models/help_case_row.dart' as models show HelpCaseRow;
@@ -22,6 +24,102 @@ class HelpClient {
   HelpClient(this._transport);
 
   final Dio _transport;
+
+  /// Phones of the team that get a text message about an emergency
+  Future<List<models.EmergencyPhone>> listEmergencyPhones({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/emergency-phones",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map(
+          (item) =>
+              models.EmergencyPhone.fromJson(item as Map<String, Object?>),
+        )
+        .toList();
+  }
+
+  /// Add a phone of the team
+  Future<List<models.EmergencyPhone>> addEmergencyPhone({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.EmergencyPhoneInput body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 201),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/emergency-phones",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map(
+          (item) =>
+              models.EmergencyPhone.fromJson(item as Map<String, Object?>),
+        )
+        .toList();
+  }
+
+  /// Take a phone off the list
+  Future<void> removeEmergencyPhone({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 204),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/admin/emergency-phones/" + Uri.encodeComponent(id),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+  }
 
   /// Emergencies first, then who has waited longest
   Future<List<models.HelpCaseRow>> listHelpCases({
@@ -194,6 +292,35 @@ class HelpClient {
       "/api/v1/admin/help/" + Uri.encodeComponent(id) + "/refund",
       options: _options,
       data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.HelpCase.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Take care of an emergency. The alarm stops for the whole team
+  Future<models.HelpCase> takeEmergency({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/help/" + Uri.encodeComponent(id) + "/take",
+      options: _options,
       cancelToken: cancelToken,
     );
     return models.HelpCase.fromJson(response.data as Map<String, Object?>);

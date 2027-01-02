@@ -5,25 +5,26 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { bookingPath } from "../booking-path";
-import { blocked, errors, type HelpCase, type HelpCaseRow, sides, states, topics, useCase, useCaseChange, useCases } from "./api";
+import { AlarmSettings } from "./alarm";
+import { blocked, errors, type HelpCase, type HelpCaseRow, sides, states, topics, useCase, useCaseChange, useCases, WAITING } from "./api";
 
-const WAITING: HelpCase["status"][] = ["OPEN", "ANSWERED"];
 const ALL: HelpCase["status"][] = [...WAITING, "CLOSED"];
 
-/** On the dashboard, before everything else. */
+/** On the dashboard: emergencies that somebody takes care of. The others ring above every page. */
 export function EmergencyBanner() {
   const { t } = useTranslation();
   const { dayTime } = useDates();
   const { data } = useCases(WAITING);
   return (
-    <ul aria-live="assertive" className="flex flex-col gap-3 empty:hidden">
+    <ul className="flex flex-col gap-3 empty:hidden">
       {data
-        ?.filter((one) => one.topic === "EMERGENCY")
+        ?.filter((one) => one.topic === "EMERGENCY" && one.takenAt)
         .map((one) => (
           <li key={one.id}>
-            <Link to={`/help/${one.id}`} className="flex min-h-14 flex-col rounded-2xl bg-danger p-4 text-white">
-              <span className="text-lg font-bold">{t("caseNow")}</span>
+            <Link to={`/help/${one.id}`} className="flex min-h-14 flex-col rounded-2xl border-2 border-danger bg-surface p-4">
+              <span className="text-lg font-bold text-danger">{t("caseNow")}</span>
               <span>{[one.name, dayTime(one.updatedAt)].filter(Boolean).join(", ")}</span>
+              <span className="font-semibold">{t("alarmTaken", { name: one.takenBy ?? t("manageNoName") })}</span>
             </Link>
           </li>
         ))}
@@ -54,6 +55,7 @@ export function HelpCasesPage() {
           ))}
         </ul>
       )}
+      <AlarmSettings />
     </div>
   );
 }
@@ -88,6 +90,7 @@ export function HelpCasePage() {
         <h1 className={cn("text-2xl font-bold", urgent && "text-danger")}>{t(topics[one.topic])}</h1>
         <Pill tone={urgent ? "bad" : tone}>{t(state)}</Pill>
       </div>
+      {one.takenAt && <p className="font-semibold">{t("alarmTaken", { name: one.takenBy ?? t("manageNoName") })}</p>}
       <div className="grid items-start gap-5 lg:grid-cols-[3fr_2fr]">
         <div className="flex min-w-0 flex-col gap-5">
           <Conversation one={one} />

@@ -4,6 +4,7 @@ import app.marketplace.common.audit.AuditRecorder;
 import app.marketplace.common.config.MarketplaceProperties;
 import app.marketplace.common.error.ApiException;
 import app.marketplace.common.security.CurrentUser;
+import app.marketplace.owners.Owners;
 import app.marketplace.users.Accounts;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -81,7 +82,7 @@ class BusinessRuleAdmin {
 
     @Schema(name = "BusinessRule")
     record RuleView(
-            @NotNull UUID id, @NotNull String key, String productType, @NotNull Map<String, Object> value, @NotNull Instant startsAt,
+            @NotNull UUID id, @NotNull String key, @Schema(description = "Set when the rule is for one company only") UUID ownerId, String ownerName, String productType, @NotNull Map<String, Object> value, @NotNull Instant startsAt,
             Instant endsAt, @NotNull Status status, @Schema(description = "Empty for the starting rules") String changedBy, String reason) {}
 
     @Schema(name = "BusinessRuleChange")
@@ -89,26 +90,28 @@ class BusinessRuleAdmin {
 
     @Schema(name = "BusinessRuleChanges")
     record Changes(
-            @NotNull Scope scope,
+            @NotNull Scope scope, @Schema(description = "For one company only. It wins over every general rule") UUID ownerId,
             @Schema(description = "In Sri Lanka time. Today means from now on") @NotNull LocalDate startsOn,
             @NotEmpty @Size(max = 20) List<@Valid @NotNull Change> changes, @Size(max = 300) String reason) {}
 
-    private record Row(UUID id, String key, String productType, String value, Instant startsAt, Instant endsAt, UUID createdBy, String reason) {}
+    private record Row(UUID id, String key, UUID ownerId, String productType, String value, Instant startsAt, Instant endsAt, UUID createdBy, String reason) {}
 
     private static final String SELECT = """
-            SELECT id, rule_key, product_type, value::text AS value, lower(effective) AS starts_at, upper(effective) AS ends_at,
+            SELECT id, rule_key, owner_id, product_type, value::text AS value, lower(effective) AS starts_at, upper(effective) AS ends_at,
                    created_by, reason
-            FROM business_rules WHERE owner_id IS NULL\s""";
+            FROM business_rules WHERE true\s""";
 
     private final JdbcClient jdbc;
     private final Accounts accounts;
+    private final Owners owners;
     private final AuditRecorder audit;
     private final JsonMapper json;
     private final ZoneId zone;
 
-    BusinessRuleAdmin(JdbcClient jdbc, Accounts accounts, AuditRecorder audit, JsonMapper json, MarketplaceProperties properties) {
+    BusinessRuleAdmin(JdbcClient jdbc, Accounts accounts, Owners owners, AuditRecorder audit, JsonMapper json, MarketplaceProperties properties) {
         this.jdbc = jdbc;
         this.accounts = accounts;
+        this.owners = owners;
         this.audit = audit;
         this.json = json;
         this.zone = properties.timeZone();
@@ -117,12 +120,13 @@ class BusinessRuleAdmin {
     /** Settings that the platform no longer has stay in the table, but nobody needs to see them. */
     @Transactional(readOnly = true)
     List<RuleView> all() {
-        var rows = jdbc.sql(SELECT + "AND rule_key IN (:known) ORDER BY rule_key, product_type NULLS FIRST, lower(effective) DESC")
+        var rows = jdbc.sql(SELECT + "AND rule_key IN (:known) ORDER BY rule_key, owner_id NULLS FIRST, product_type NULLS FIRST, lower(effective) DESC")
                 .param("known", Arrays.stream(Key.values()).map(Key::name).toList()).query(BusinessRuleAdmin::row).list();
         var names = accounts.names(rows.stream().map(Row::createdBy).filter(Objects::nonNull).distinct().toList());
+        var companies = owners.names(rows.stream().map(Row::ownerId).filter(Objects::nonNull).distinct().toList());
         var now = Instant.now();
         return rows.stream().map(r -> new RuleView(
-                r.id(), r.key(), r.productType(), value(r.value()), r.startsAt(), r.endsAt(),
+                r.id(), r.key(), r.ownerId(), r.ownerId() == null ? null : companies.get(r.ownerId()), r.productType(), value(r.value()), r.startsAt(), r.endsAt(),
                 r.startsAt().isAfter(now) ? Status.PLANNED : r.endsAt() == null || r.endsAt().isAfter(now) ? Status.CURRENT : Status.ENDED,
                 r.createdBy() == null ? null : names.get(r.createdBy()), r.reason())).toList();
     }
@@ -132,21 +136,24 @@ class BusinessRuleAdmin {
         if (input.startsOn().isBefore(today)) {
             throw invalid("RULE_IN_THE_PAST", "A rule cannot start in the past.");
         }
+        if (input.ownerId() != null && owners.find(input.ownerId()).isEmpty()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "COMPANY_NOT_FOUND", "There is no such company.");
+        }
         lock();
         var start = input.startsOn().equals(today) ? databaseTime() : input.startsOn().atStartOfDay(zone).toInstant();
         for (var change : input.changes()) {
             checkFields(change);
-            checkScope(change.key(), input.scope());
+            checkScope(change.key(), input.scope(), input.ownerId() != null);
             for (var product : input.scope().products()) {
-                add(change, product, start, input.reason());
+                add(change, input.ownerId(), product, start, input.reason());
             }
         }
         if (input.changes().stream().anyMatch(change -> change.key().startsWith("TRANSFER_"))) {
-            input.scope().products().forEach(product -> checkTimeToAnswer(product, start));
+            checkTimeToAnswer(start);
         }
     }
 
-    /** A planned rule disappears. A running rule for one service ends now, and the general rule applies again. */
+    /** A planned rule disappears. A running rule for one company or service ends now, and the general rule applies again. */
     void remove(UUID id) {
         lock();
         var rule = jdbc.sql(SELECT + "AND id = ?").param(id).query(BusinessRuleAdmin::row).optional().filter(row -> isKnown(row.key())).orElseThrow(
@@ -154,38 +161,41 @@ class BusinessRuleAdmin {
         var now = databaseTime();
         if (rule.startsAt().isAfter(now)) {
             jdbc.sql("DELETE FROM business_rules WHERE id = ?").param(id).update();
-            at(rule.key(), rule.productType(), "upper(effective)", rule.startsAt()).ifPresent(before -> end(before.id(), rule.endsAt()));
+            at(rule.key(), rule.ownerId(), rule.productType(), "upper(effective)", rule.startsAt()).ifPresent(before -> end(before.id(), rule.endsAt()));
         } else if (rule.endsAt() != null && !rule.endsAt().isAfter(now)) {
             throw invalid("RULE_ENDED", "This rule has ended already.");
-        } else if (rule.productType() == null || rule.key().startsWith("CS_")) {
+        } else if (rule.ownerId() == null && (rule.productType() == null || rule.key().startsWith("CS_"))) {
             throw invalid("RULE_NEEDED", "This rule is always needed. Change it instead.");
         } else {
             end(id, now);
         }
+        if (rule.key().startsWith("TRANSFER_")) {
+            checkTimeToAnswer(rule.startsAt().isAfter(now) ? rule.startsAt() : now);
+        }
         audit.record(new AuditRecorder.Entry(CurrentUser.id(), "ADMIN", "REMOVE", "BUSINESS_RULE", id, state(rule), null));
     }
 
-    private void add(Change change, String product, Instant start, String reason) {
+    private void add(Change change, UUID owner, String product, Instant start, String reason) {
         // A plan for the same day is replaced.
-        var replaced = at(change.key(), product, "lower(effective)", start);
+        var replaced = at(change.key(), owner, product, "lower(effective)", start);
         replaced.ifPresent(rule -> jdbc.sql("DELETE FROM business_rules WHERE id = ?").param(rule.id()).update());
-        var running = jdbc.sql(SELECT + "AND rule_key = :key AND product_type IS NOT DISTINCT FROM :product AND effective @> :start")
-                .param("key", change.key()).param("product", product, java.sql.Types.VARCHAR).param("start", utc(start))
+        var running = jdbc.sql(SELECT + "AND rule_key = :key AND owner_id IS NOT DISTINCT FROM :owner AND product_type IS NOT DISTINCT FROM :product AND effective @> :start")
+                .param("key", change.key()).param("owner", owner, java.sql.Types.OTHER).param("product", product, java.sql.Types.VARCHAR).param("start", utc(start))
                 .query(BusinessRuleAdmin::row).optional();
         running.ifPresent(rule -> end(rule.id(), start));
         var next = jdbc.sql("""
                 SELECT min(lower(effective)) FROM business_rules
-                WHERE owner_id IS NULL AND rule_key = :key AND product_type IS NOT DISTINCT FROM :product AND lower(effective) > :start
+                WHERE owner_id IS NOT DISTINCT FROM :owner AND rule_key = :key AND product_type IS NOT DISTINCT FROM :product AND lower(effective) > :start
                 """)
-                .param("key", change.key()).param("product", product, java.sql.Types.VARCHAR).param("start", utc(start))
+                .param("key", change.key()).param("owner", owner, java.sql.Types.OTHER).param("product", product, java.sql.Types.VARCHAR).param("start", utc(start))
                 .query(OffsetDateTime.class).optional().map(OffsetDateTime::toInstant).orElse(null);
         UUID id;
         try {
             id = jdbc.sql("""
-                    INSERT INTO business_rules (rule_key, product_type, value, effective, reason, created_by)
-                    VALUES (:key, :product, CAST(:value AS jsonb), tstzrange(:start, :end), :reason, :admin) RETURNING id
+                    INSERT INTO business_rules (rule_key, owner_id, product_type, value, effective, reason, created_by)
+                    VALUES (:key, :owner, :product, CAST(:value AS jsonb), tstzrange(:start, :end), :reason, :admin) RETURNING id
                     """)
-                    .param("key", change.key()).param("product", product, java.sql.Types.VARCHAR)
+                    .param("key", change.key()).param("owner", owner, java.sql.Types.OTHER).param("product", product, java.sql.Types.VARCHAR)
                     .param("value", json.writeValueAsString(change.value()))
                     .param("start", utc(start)).param("end", utc(next), java.sql.Types.TIMESTAMP_WITH_TIMEZONE)
                     .param("reason", reason, java.sql.Types.VARCHAR).param("admin", CurrentUser.id())
@@ -195,17 +205,22 @@ class BusinessRuleAdmin {
         }
         audit.record(new AuditRecorder.Entry(
                 CurrentUser.id(), "ADMIN", "CHANGE", "BUSINESS_RULE", id, running.or(() -> replaced).map(this::state).orElse(null),
-                state(new Row(id, change.key(), product, json.writeValueAsString(change.value()), start, next, null, reason))));
+                state(new Row(id, change.key(), owner, product, json.writeValueAsString(change.value()), start, next, null, reason))));
     }
 
-    /** Somebody who is moved at the last moment must still have time to answer. Plans for later are checked when they are made. */
-    private void checkTimeToAnswer(String product, Instant start) {
-        var enough = jdbc.sql("""
-                SELECT (business_rule('TRANSFER_DEADLINE', NULL, :product, :start)).value->>'hoursBeforeDeparture' AS move,
-                       (business_rule('TRANSFER_REFUSAL', NULL, :product, :start)).value->>'answerUntilHours' AS answer
-                """).param("product", product, java.sql.Types.VARCHAR).param("start", utc(start))
-                .query((row, n) -> row.getBigDecimal("move").compareTo(row.getBigDecimal("answer")) > 0).single();
-        if (!enough) {
+    /**
+     * Somebody who is moved at the last moment must still have time to answer, in every company: one of the two times can be
+     * the own rule of a company and the other one the general rule. Plans for later are checked when they are made.
+     */
+    private void checkTimeToAnswer(Instant start) {
+        var tooLate = jdbc.sql("""
+                SELECT EXISTS (
+                  SELECT 1 FROM (SELECT DISTINCT owner_id FROM business_rules WHERE rule_key LIKE 'TRANSFER\\_%' AND effective @> :start) o,
+                    unnest(ARRAY[NULL, 'RETURN_TRIP', 'SCHEDULED']) product
+                  WHERE ((business_rule('TRANSFER_DEADLINE', o.owner_id, product, :start)).value->>'hoursBeforeDeparture')::numeric
+                     <= ((business_rule('TRANSFER_REFUSAL', o.owner_id, product, :start)).value->>'answerUntilHours')::numeric)
+                """).param("start", utc(start)).query(Boolean.class).single();
+        if (tooLate) {
             throw invalid("RULE_NO_TIME_TO_ANSWER", "Passengers need time to answer: a move must end earlier than the time to answer.");
         }
     }
@@ -214,9 +229,9 @@ class BusinessRuleAdmin {
         return Arrays.stream(Key.values()).anyMatch(known -> known.name().equals(key));
     }
 
-    private java.util.Optional<Row> at(String key, String product, String edge, Instant moment) {
-        return jdbc.sql(SELECT + "AND rule_key = :key AND product_type IS NOT DISTINCT FROM :product AND " + edge + " = :moment")
-                .param("key", key).param("product", product, java.sql.Types.VARCHAR).param("moment", utc(moment))
+    private java.util.Optional<Row> at(String key, UUID owner, String product, String edge, Instant moment) {
+        return jdbc.sql(SELECT + "AND rule_key = :key AND owner_id IS NOT DISTINCT FROM :owner AND product_type IS NOT DISTINCT FROM :product AND " + edge + " = :moment")
+                .param("key", key).param("owner", owner, java.sql.Types.OTHER).param("product", product, java.sql.Types.VARCHAR).param("moment", utc(moment))
                 .query(BusinessRuleAdmin::row).optional();
     }
 
@@ -251,22 +266,26 @@ class BusinessRuleAdmin {
 
     /**
      * A payout covers all van trips of a company, only seats in vans can be moved, only hired vans have extra charges, and only seats can be moved or held. Car Sharing has its own payouts
-     * and rules, and no cash.
+     * and rules, and no cash. Extra charges and the changes by passengers are the same for all companies.
      */
-    private static void checkScope(String key, Scope scope) {
-        var possible = key.startsWith("CS_") ? scope == Scope.CAR_SHARING
+    private static void checkScope(String key, Scope scope, boolean oneCompany) {
+        var possible = oneCompany && (key.equals("EXTRA_CHARGES") || key.equals("PASSENGER_CHANGES")) ? false
+                : key.startsWith("CS_") ? scope == Scope.CAR_SHARING
                 : key.startsWith("TRANSFER_") ? scope == Scope.EVERYONE || scope == Scope.SEAT_RESERVATION
                 : key.equals("EXTRA_CHARGES") || key.equals("PASSENGER_CHANGES") ? scope == Scope.EVERYONE
                 : key.equals("PAYOUT") ? scope == Scope.EVERYONE || scope == Scope.CAR_SHARING
                 : !key.equals("CASH_PAYMENT") || scope != Scope.CAR_SHARING;
         if (!possible) {
-            throw invalid("RULE_SCOPE_INVALID", "The rule " + key + " cannot be set for this service alone.");
+            throw invalid("RULE_SCOPE_INVALID", "The rule " + key + " cannot be set for this service or company alone.");
         }
     }
 
     private Map<String, Object> state(Row rule) {
         var state = new java.util.LinkedHashMap<String, Object>();
         state.put("key", rule.key());
+        if (rule.ownerId() != null) {
+            state.put("ownerId", rule.ownerId().toString());
+        }
         state.put("productType", rule.productType());
         state.put("value", value(rule.value()));
         state.put("startsAt", rule.startsAt().toString());
@@ -281,7 +300,7 @@ class BusinessRuleAdmin {
     private static Row row(ResultSet row, int number) throws SQLException {
         var end = row.getObject("ends_at", OffsetDateTime.class);
         return new Row(
-                row.getObject("id", UUID.class), row.getString("rule_key"), row.getString("product_type"), row.getString("value"),
+                row.getObject("id", UUID.class), row.getString("rule_key"), row.getObject("owner_id", UUID.class), row.getString("product_type"), row.getString("value"),
                 row.getObject("starts_at", OffsetDateTime.class).toInstant(), end == null ? null : end.toInstant(),
                 row.getObject("created_by", UUID.class), row.getString("reason"));
     }

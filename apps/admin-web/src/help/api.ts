@@ -44,6 +44,7 @@ export const errors = {
   FORBIDDEN: "errorAdminOnly",
   HELP_NOT_FOUND: "notFoundTitle",
   HELP_CLOSED: "helpClosed",
+  NOT_AN_EMERGENCY: "errorTitle",
   COMPLAINT_TOO_MUCH: "errorComplaintMuch",
   COMPLAINT_REFUND_RUNNING: "caseRunning",
   COMPLAINT_NOTHING_LEFT: "caseNothingLeft",
@@ -52,7 +53,10 @@ export const errors = {
 /** Who wrote it. */
 export const sides = { PASSENGER: "casePassenger", DRIVER: "caseDriver", CAR_OWNER: "caseOwner" } as const satisfies Record<HelpCase["side"], MessageKey>;
 
-/** Often, because nobody rings when an emergency arrives. */
+/** Every conversation that is not closed. */
+export const WAITING: Status[] = ["OPEN", "ANSWERED"];
+
+/** Often, because the alarm for an emergency starts with it. */
 const NEW_EVERY = 10_000;
 
 export const useCases = (status: Status[]) =>

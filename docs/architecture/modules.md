@@ -31,7 +31,7 @@ A module may call only the modules in its "May call" column. "Stores ids of" is 
 | `tickets` | Travel | QR tickets and boarding | tickets, ticket_scans | users, bookings, trips |  |
 | `tracking` | Travel | Live location of vans on the road, and links for family and friends | driver_locations, trip_shares | locations, trips, bookings |  |
 | `reviews` | Travel | Ratings and moderation | reviews | users, owners, locations, trips, bookings |  |
-| `support` | Travel | Questions, problems on a trip, reports about people in shared cars, emergencies | support_tickets, support_messages | users, owners, locations, trips, bookings, refunds, tracking, carsharing |  |
+| `support` | Travel | Questions, problems on a trip, reports about people in shared cars, emergencies and the alarm for the team | support_tickets, support_messages, emergency_phones | users, owners, locations, trips, bookings, refunds, tracking, carsharing |  |
 | `notifications` | Platform | Templates, delivery, in-app inbox. Uses other modules for their event types, and owners to find the account of a company | notifications | releases, users, owners, drivers, vehicleverification, trips, bookings, privatehire, payments, refunds, settlements, support, carsharing |  |
 | `identity` | Platform | SMS codes, login, second factor of staff, staff accounts, sessions, roles. No other module calls it | roles, user_roles, otp_challenges, refresh_tokens, second_factors, staff_invitations, rate_limits | users, notifications |  |
 | `audit` | Platform | Implements the audit interface from common | audit_logs, status_history | common only |  |

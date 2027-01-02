@@ -2,11 +2,13 @@ package app.marketplace;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import app.marketplace.support.TeamAlarm;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -14,6 +16,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
@@ -22,6 +25,9 @@ import org.springframework.test.web.servlet.ResultActions;
 class HelpTest extends TravelSteps {
 
     private static final Instant LATER = Instant.now().truncatedTo(ChronoUnit.MINUTES).plus(6, ChronoUnit.DAYS);
+
+    @Autowired
+    TeamAlarm alarm;
 
     private Person priya;
     private String trip;
@@ -81,6 +87,51 @@ class HelpTest extends TravelSteps {
         ask(driver, "{\"topic\":\"PAYMENT\",\"tripId\":\"%s\",\"text\":\"x\"}".formatted(trip)).andExpect(jsonPath("$.code").value("TOPIC_NOT_POSSIBLE"));
         assertThat(told(owner, "COMPANY")).contains("DRIVER_PROBLEM");
         as(driver, get("/api/v1/help?side=PASSENGER")).andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void anEmergencyRingsUntilSomebodyTakesIt() throws Exception {
+        var phone = CompanySteps.newPhone();
+        var phones = "/api/v1/admin/emergency-phones";
+        var input = "{\"name\":\"Night shift\",\"phone\":\"%s\",\"locale\":\"en\"}".formatted(phone);
+        as(priya, get(phones)).andExpect(status().isForbidden());
+        as(admin, json(post(phones), input)).andExpect(status().isCreated()).andExpect(jsonPath("$[?(@.phone == '" + phone + "')].name").value("Night shift"));
+        as(admin, json(post(phones), input)).andExpect(jsonPath("$.code").value("PHONE_KNOWN"));
+
+        var id = read(emergency(priya, "bookingId", booking), "$.id");
+        alarm.ring();
+        assertThat(SENT.get(phone)).contains("Emergency").contains("admin website").doesNotContain(priya.phone());
+        SENT.remove(phone);
+        alarm.ring();
+        assertThat(SENT).as("once in 5 minutes").doesNotContainKey(phone);
+        later(id);
+        alarm.ring();
+        assertThat(SENT).containsKey(phone);
+
+        as(admin, get("/api/v1/admin/help?status=OPEN")).andExpect(jsonPath("$[?(@.id == '" + id + "' && @.takenAt)]").isEmpty());
+        as(priya, post("/api/v1/admin/help/" + id + "/take")).andExpect(status().isForbidden());
+        as(admin, post("/api/v1/admin/help/" + id + "/take")).andExpect(jsonPath("$.takenAt").isNotEmpty());
+        SENT.remove(phone);
+        later(id);
+        alarm.ring();
+        assertThat(SENT).as("taken").doesNotContainKey(phone);
+
+        // Pressed again, it rings again.
+        emergency(priya, "bookingId", booking).andExpect(status().isOk());
+        as(admin, get("/api/v1/admin/help/" + id)).andExpect(jsonPath("$.takenAt").doesNotExist());
+        alarm.ring();
+        assertThat(SENT).containsKey(phone);
+        answer(id, "We are calling you", false).andExpect(jsonPath("$.takenAt").isNotEmpty());
+
+        var question = read(ask(priya, "{\"topic\":\"OTHER\",\"text\":\"A question\"}"), "$.id");
+        as(admin, post("/api/v1/admin/help/" + question + "/take")).andExpect(jsonPath("$.code").value("NOT_AN_EMERGENCY"));
+        var onTheList = jdbc.sql("SELECT id FROM emergency_phones WHERE phone = ?").param(phone).query(java.util.UUID.class).single();
+        as(admin, delete(phones + "/" + onTheList)).andExpect(status().isNoContent());
+        as(admin, get(phones)).andExpect(jsonPath("$[?(@.phone == '" + phone + "')]").isEmpty());
+    }
+
+    private void later(String id) {
+        jdbc.sql("UPDATE support_tickets SET alarmed_at = alarmed_at - interval '6 minutes' WHERE id = ?::uuid").param(id).update();
     }
 
     @Test

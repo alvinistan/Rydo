@@ -252,6 +252,10 @@
     "title": "Question about a complaint",
     "text": "Booking %s: %s"
   },
+  "TEAM_ALARM": {
+    "title": "Emergency",
+    "text": "Emergency %1$s: nobody of the team has taken it yet. Open Help in the admin website now."
+  },
   "FAMILY_ALARM": {
     "title": "Emergency",
     "text": "%1$s pressed the emergency button in a shared car, %2$s, %3$s. Call: %4$s"

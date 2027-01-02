@@ -9,6 +9,10 @@ class BusinessRule {
     this.endsAt,
     required this.id,
     required this.key,
+
+    /// Set when the rule is for one company only
+    this.ownerId,
+    this.ownerName,
     this.productType,
     this.reason,
     required this.startsAt,
@@ -26,6 +30,10 @@ class BusinessRule {
         : null,
     id: json["id"] as String,
     key: json["key"] as String,
+    ownerId: json.containsKey("ownerId") ? json["ownerId"] as String : null,
+    ownerName: json.containsKey("ownerName")
+        ? json["ownerName"] as String
+        : null,
     productType: json.containsKey("productType")
         ? json["productType"] as String
         : null,
@@ -50,6 +58,11 @@ class BusinessRule {
 
   final String key;
 
+  /// Set when the rule is for one company only
+  final String? ownerId;
+
+  final String? ownerName;
+
   final String? productType;
 
   final String? reason;
@@ -65,6 +78,8 @@ class BusinessRule {
     "endsAt",
     "id",
     "key",
+    "ownerId",
+    "ownerName",
     "productType",
     "reason",
     "startsAt",
@@ -81,6 +96,8 @@ class BusinessRule {
     if (this.endsAt != null) "endsAt": this.endsAt?.toUtc().toIso8601String(),
     "id": this.id,
     "key": this.key,
+    if (this.ownerId != null) "ownerId": this.ownerId,
+    if (this.ownerName != null) "ownerName": this.ownerName,
     if (this.productType != null) "productType": this.productType,
     if (this.reason != null) "reason": this.reason,
     "startsAt": this.startsAt.toUtc().toIso8601String(),

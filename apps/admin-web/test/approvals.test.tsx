@@ -59,6 +59,7 @@ beforeEach(async () => {
       const path = new URL(request.url).pathname;
       if (path.endsWith("/auth/refresh")) return Response.json({ next: "DONE", accessToken: "admin-token" });
       if (path.endsWith("/config")) return Response.json({ brandName: "Test Brand" });
+      if (path.endsWith("/admin/help")) return Response.json([]);
       if (request.method === "GET") return Response.json(data);
       sent.push({ path, body: await request.clone().json() });
       return refusal ?? Response.json(legal);

@@ -6,6 +6,9 @@ import 'business_rule_changes_scope.dart';
 class BusinessRuleChanges {
   const BusinessRuleChanges({
     required this.changes,
+
+    /// For one company only. It wins over every general rule
+    this.ownerId,
     this.reason,
     required this.scope,
 
@@ -22,6 +25,7 @@ class BusinessRuleChanges {
                   BusinessRuleChange.fromJson(item as Map<String, Object?>),
             )
             .toList(),
+        ownerId: json.containsKey("ownerId") ? json["ownerId"] as String : null,
         reason: json.containsKey("reason") ? json["reason"] as String : null,
         scope: BusinessRuleChangesScope.fromJson(json["scope"]),
         startsOn: json["startsOn"] as String,
@@ -33,6 +37,9 @@ class BusinessRuleChanges {
 
   final List<BusinessRuleChange> changes;
 
+  /// For one company only. It wins over every general rule
+  final String? ownerId;
+
   final String? reason;
 
   final BusinessRuleChangesScope scope;
@@ -40,7 +47,13 @@ class BusinessRuleChanges {
   /// In Sri Lanka time. Today means from now on
   final String startsOn;
 
-  static const _knownKeys = <String>{"changes", "reason", "scope", "startsOn"};
+  static const _knownKeys = <String>{
+    "changes",
+    "ownerId",
+    "reason",
+    "scope",
+    "startsOn",
+  };
 
   final Map<String, Object?> additionalProperties;
 
@@ -48,6 +61,7 @@ class BusinessRuleChanges {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "changes": this.changes.map((item) => item.toJson()).toList(),
+    if (this.ownerId != null) "ownerId": this.ownerId,
     if (this.reason != null) "reason": this.reason,
     "scope": this.scope.toJson(),
     "startsOn": this.startsOn,

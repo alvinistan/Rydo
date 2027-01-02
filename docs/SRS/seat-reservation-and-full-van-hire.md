@@ -168,6 +168,8 @@ A rule can apply to everyone, to one company or to one product. The most specifi
 | B1 | Every change has a start date, never in the past, and is kept with the name of the admin. Old rules cannot be edited or deleted |
 | B2 | A booking keeps the commission and cancellation rules it was made under. |
 | B3 | A planned change starts by itself on its date |
+| B4 | A rule can be for one company only. It wins over every general rule, also over one for a service. When it ends, the general rule applies again. Extra charges and the changes by passengers are the same for all companies |
+| B5 | With every change, each company keeps time between the last moment to move passengers and the last moment to answer. A general change that would break this for a company with its own rule is refused |
 
 ## Boarding
 
@@ -235,6 +237,8 @@ Q1 to Q5 are the rule of the project owner of 1 January 2027 for all three servi
 | N6 | Every message is kept as it was written. Closing needs a note about what was done, which only the team sees |
 | N7 | About a booking, the team can write to the passenger and the company together. Only then the company knows of the complaint. It sees what the team wrote and its own answers, never the words of the passenger, and the passenger does not see what the company answered |
 | N8 | An admin decides a complaint: how much goes back, and whether the company or the platform pays. Both sides get a notification, and the decision is in the audit log. How the money is divided is in the [payment rules](../payments/payments-and-payouts.md), P16 to P19 |
+| N9 | An emergency rings on every open page of the admin website until somebody of the team takes it. Everybody then sees who that is. Answering the person also takes it. If the person presses the button again, it rings again |
+| N10 | The phones that the team has listed get a text message at once, and after 5 and 10 minutes while nobody has taken the emergency. It names only the number of the conversation, never the person. It needs the SMS company |
 
 The transfer deadline and the refusal policy are the rules in force at the moment of the transfer. The payout rule is the one in force when the payout is prepared.
 

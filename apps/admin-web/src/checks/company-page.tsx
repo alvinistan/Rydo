@@ -46,6 +46,14 @@ function Check({ company }: { company: CompanyCheck }) {
         </div>
         <div className="flex min-w-0 flex-col gap-5">
           <DecisionPanel key={company.status} options={possible(company.status)} papers={papers} error={decide.error} busy={decide.isPending} onDecide={(d) => decide.mutate(d)} />
+          {company.status === "VERIFIED" && (
+            <Panel title={t("rules")}>
+              <p className="text-muted">{t("rulesForHelp")}</p>
+              <Link to={`/business-rules?company=${company.id}`} className="inline-flex min-h-11 items-center text-blue-dark underline">
+                {t("rulesForOpen")}
+              </Link>
+            </Panel>
+          )}
           {company.bankAccounts.length > 0 && (
             <Panel title={t("adminBankAccounts")}>
               {company.bankAccounts.map((account) => (

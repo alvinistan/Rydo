@@ -15,6 +15,10 @@ class HelpCaseRow {
 
     /// OPEN waits for the team, ANSWERED for the person
     required this.status,
+
+    /// When somebody of the team took the emergency. Until then it rings
+    this.takenAt,
+    this.takenBy,
     this.text,
     required this.topic,
     required this.updatedAt,
@@ -29,6 +33,10 @@ class HelpCaseRow {
     reference: json["reference"] as String,
     side: HelpSide.fromJson(json["side"]),
     status: HelpStatus.fromJson(json["status"]),
+    takenAt: json.containsKey("takenAt")
+        ? DateTime.parse(json["takenAt"] as String).toUtc()
+        : null,
+    takenBy: json.containsKey("takenBy") ? json["takenBy"] as String : null,
     text: json.containsKey("text") ? json["text"] as String : null,
     topic: HelpTopic.fromJson(json["topic"]),
     updatedAt: DateTime.parse(json["updatedAt"] as String).toUtc(),
@@ -53,6 +61,11 @@ class HelpCaseRow {
   /// OPEN waits for the team, ANSWERED for the person
   final HelpStatus status;
 
+  /// When somebody of the team took the emergency. Until then it rings
+  final DateTime? takenAt;
+
+  final String? takenBy;
+
   final String? text;
 
   final HelpTopic topic;
@@ -67,6 +80,8 @@ class HelpCaseRow {
     "reference",
     "side",
     "status",
+    "takenAt",
+    "takenBy",
     "text",
     "topic",
     "updatedAt",
@@ -84,6 +99,9 @@ class HelpCaseRow {
     "reference": this.reference,
     "side": this.side.toJson(),
     "status": this.status.toJson(),
+    if (this.takenAt != null)
+      "takenAt": this.takenAt?.toUtc().toIso8601String(),
+    if (this.takenBy != null) "takenBy": this.takenBy,
     if (this.text != null) "text": this.text,
     "topic": this.topic.toJson(),
     "updatedAt": this.updatedAt.toUtc().toIso8601String(),
