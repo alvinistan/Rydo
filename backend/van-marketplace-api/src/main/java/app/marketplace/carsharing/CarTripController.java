@@ -4,12 +4,13 @@ import app.marketplace.carsharing.CarTripDto.CancelInput;
 import app.marketplace.carsharing.CarTripDto.Choices;
 import app.marketplace.carsharing.CarTripDto.Day;
 import app.marketplace.carsharing.CarTripDto.EndInput;
+import app.marketplace.carsharing.CarTripDto.LadiesInput;
 import app.marketplace.carsharing.CarTripDto.NewTrip;
 import app.marketplace.carsharing.CarTripDto.Offer;
 import app.marketplace.carsharing.CarTripDto.OfferDetail;
 import app.marketplace.carsharing.CarTripDto.PlanInput;
 import app.marketplace.carsharing.CarTripDto.PlanView;
-import app.marketplace.carsharing.CarTripDto.PriceInput;
+import app.marketplace.carsharing.CarTripDto.SeatView;
 import app.marketplace.carsharing.CarTripDto.SeatsInput;
 import app.marketplace.carsharing.CarTripDto.TripInput;
 import app.marketplace.carsharing.CarTripDto.View;
@@ -132,16 +133,22 @@ class CarTripController {
         return trips.complete(id, input.absent());
     }
 
-    @PutMapping("/owner/trips/{id}/price")
-    @Operation(operationId = "changeCarTripPrice", summary = "Change the price for new bookings")
-    View price(@PathVariable UUID id, @Valid @RequestBody PriceInput input) {
-        return trips.price(id, input);
-    }
-
     @PutMapping("/owner/trips/{id}/seats")
     @Operation(operationId = "changeCarTripSeats", summary = "Offer more or fewer seats")
     View seats(@PathVariable UUID id, @Valid @RequestBody SeatsInput input) {
         return trips.seats(id, input.seats());
+    }
+
+    @GetMapping("/owner/trips/{id}/seats")
+    @Operation(operationId = "listCarTripSeats", summary = "The seats of my trip")
+    List<SeatView> seatList(@PathVariable UUID id) {
+        return trips.seatList(id);
+    }
+
+    @PutMapping("/owner/trips/{id}/ladies-seats")
+    @Operation(operationId = "keepCarSeatsForWomen", summary = "Keep these seats for women. Seats that somebody has booked stay as they are")
+    List<SeatView> ladies(@PathVariable UUID id, @Valid @RequestBody LadiesInput input) {
+        return trips.ladies(id, input.seatNos());
     }
 
     @GetMapping("/owner/plans")

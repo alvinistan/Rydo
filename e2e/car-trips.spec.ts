@@ -3,6 +3,7 @@ import { test } from "./accessible";
 import { loginWithSms, query } from "./people";
 import { close, day, open, place, readyCar } from "./ready-car";
 import { expectToFitAPhone } from "./registration";
+import { shot } from "./trip-on-sale";
 
 const PASSENGER = "http://localhost:5173";
 
@@ -55,13 +56,18 @@ test("an owner prepares trips while Car Sharing is closed and sells them when it
   await expect(page.getByText("Published", { exact: true })).toBeVisible();
   const trip = page.url().split("/").at(-1);
 
-  // The owner offers fewer seats for less
+  // The owner offers fewer seats and keeps one for women. The price is fixed now.
   await page.getByLabel("Up to 3").fill("2");
   await page.getByRole("button", { name: "Change the seats" }).click();
   await expect(page.getByRole("button", { name: "Change the seats" })).toBeDisabled();
-  await page.getByLabel("Price for a seat, LKR").fill("4200");
-  await page.getByRole("button", { name: "Change the price" }).click();
-  await expect(page.getByRole("heading", { name: "Your price for each seat: LKR 4,200" })).toBeVisible();
+  await expect(page.getByLabel("Price for a seat, LKR")).toHaveCount(0);
+  await expect(page.getByText("LKR 4,500")).toBeVisible();
+  // Seat 1 is for women in the layout of this car already.
+  await page.getByRole("button", { name: "Seat 1, Ladies" }).click();
+  await expect(page.getByRole("button", { name: "Seat 1, Available" })).toBeEnabled();
+  await page.getByRole("button", { name: "Seat 2, Available" }).click();
+  await expect(page.getByRole("button", { name: "Seat 2, Ladies" })).toBeEnabled();
+  await shot(page, "car-owner-ladies-seats");
 
   // A visitor finds it without an account, and sees neither the plate nor the phone
   await visitor.reload();
@@ -72,9 +78,9 @@ test("an owner prepares trips while Car Sharing is closed and sells them when it
   await visitor.getByLabel("Passengers").fill("2");
   await visitor.getByRole("button", { name: "Find a car" }).click();
   const offer = visitor.locator(`a[href*="${trip}"]`);
-  await expect(offer).toContainText("LKR 4,200");
+  await expect(offer).toContainText("LKR 4,500");
   await expect(offer).toContainText("2 of 2 seats left");
-  await expect(visitor.getByRole("navigation", { name: "Days with cars" }).locator("[aria-current=date]")).toContainText("Cars: 1from LKR 4,200");
+  await expect(visitor.getByRole("navigation", { name: "Days with cars" }).locator("[aria-current=date]")).toContainText("Cars: 1from LKR 4,500");
   await visitor.getByLabel("Large bags").fill("9");
   await expect(offer).toBeHidden();
   await visitor.getByLabel("Large bags").fill("0");

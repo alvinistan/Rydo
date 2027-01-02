@@ -7305,8 +7305,20 @@ abstract class Texts {
   /// No description provided for @ridePriceHelp.
   ///
   /// In en, this message translates to:
-  /// **'You decide the price. You can change it later, but paid seats keep their price.'**
+  /// **'Check the price before you publish the trip. It cannot be changed afterwards.'**
   String get ridePriceHelp;
+
+  /// No description provided for @ridePriceFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip was already published, so its price cannot be changed.'**
+  String get ridePriceFixed;
+
+  /// No description provided for @ridePricePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Days that were already published keep their price.'**
+  String get ridePricePlan;
 
   /// No description provided for @ridePublished.
   ///
@@ -7331,12 +7343,6 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Change the seats'**
   String get rideSeatsSave;
-
-  /// No description provided for @ridePriceSave.
-  ///
-  /// In en, this message translates to:
-  /// **'Change the price'**
-  String get ridePriceSave;
 
   /// No description provided for @rideSkip.
   ///
@@ -7623,8 +7629,38 @@ abstract class Texts {
   /// No description provided for @rideKept.
   ///
   /// In en, this message translates to:
-  /// **'Not offered'**
+  /// **'Not available'**
   String get rideKept;
+
+  /// No description provided for @rideSeatFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get rideSeatFree;
+
+  /// No description provided for @rideSeatPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get rideSeatPending;
+
+  /// No description provided for @rideSeatColours.
+  ///
+  /// In en, this message translates to:
+  /// **'What the colours mean'**
+  String get rideSeatColours;
+
+  /// No description provided for @rideLadies.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats for women'**
+  String get rideLadies;
+
+  /// No description provided for @rideLadiesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a seat that only women may book. Tap it again to open it to everyone.'**
+  String get rideLadiesHelp;
 
   /// No description provided for @rideBook.
   ///
@@ -7655,12 +7691,6 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Service fee'**
   String get rideFee;
-
-  /// No description provided for @ridePriceFixed.
-  ///
-  /// In en, this message translates to:
-  /// **'After you pay, the price is fixed.'**
-  String get ridePriceFixed;
 
   /// No description provided for @rideCancelTerms.
   ///
@@ -7755,7 +7785,7 @@ abstract class Texts {
   /// No description provided for @errorRidePrice.
   ///
   /// In en, this message translates to:
-  /// **'The owner has changed the price. Look at the trip again.'**
+  /// **'The price of this trip is different. Look at the trip again.'**
   String get errorRidePrice;
 
   /// No description provided for @errorRideSold.

@@ -30,6 +30,9 @@ class CarTrip {
     /// The weekly trip it belongs to
     this.planId,
 
+    /// True once the trip was on sale
+    required this.priceFixed,
+
     /// Only for drafts
     this.problem,
     required this.reference,
@@ -75,6 +78,7 @@ class CarTrip {
     id: json["id"] as String,
     mostSeats: json["mostSeats"] as int,
     planId: json.containsKey("planId") ? json["planId"] as String : null,
+    priceFixed: json["priceFixed"] as bool,
     problem: json.containsKey("problem")
         ? CarTripProblem.fromJson(json["problem"])
         : null,
@@ -138,6 +142,9 @@ class CarTrip {
   /// The weekly trip it belongs to
   final String? planId;
 
+  /// True once the trip was on sale
+  final bool priceFixed;
+
   /// Only for drafts
   final CarTripProblem? problem;
 
@@ -188,6 +195,7 @@ class CarTrip {
     "id",
     "mostSeats",
     "planId",
+    "priceFixed",
     "problem",
     "reference",
     "registrationNumber",
@@ -224,6 +232,7 @@ class CarTrip {
     "id": this.id,
     "mostSeats": this.mostSeats,
     if (this.planId != null) "planId": this.planId,
+    "priceFixed": this.priceFixed,
     if (this.problem != null) "problem": this.problem?.toJson(),
     "reference": this.reference,
     "registrationNumber": this.registrationNumber,

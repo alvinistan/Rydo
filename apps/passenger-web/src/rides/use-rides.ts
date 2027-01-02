@@ -61,6 +61,15 @@ export const useRideNumbers = (id: string) =>
     retry: false,
   });
 
+/** The seats of my trip. Somebody may be booking one right now. */
+export const useRideSeats = (id: string) =>
+  useQuery({
+    queryKey: key("trips", id, "seats"),
+    queryFn: async ({ signal }) => (await api.GET("/api/v1/car-sharing/owner/trips/{id}/seats", { params: { path: { id } }, signal })).data ?? [],
+    refetchInterval: 15_000,
+    retry: false,
+  });
+
 export const useRides = () =>
   useQuery<Ride[]>({ queryKey: key("trips"), queryFn: async ({ signal }) => (await api.GET("/api/v1/car-sharing/owner/trips", { signal })).data ?? [], retry: false });
 

@@ -25,8 +25,8 @@ test("a passenger books two seats directly at the fixed price of the owner", asy
   const guest = await (await browser.newContext()).newPage();
   await loginWithSms(guest, SITE);
   await guest.goto(`${SITE}/cars/${trip}`);
-  await guest.getByRole("button", { name: ", Free" }).first().click();
-  await guest.getByRole("button", { name: ", Free" }).first().click();
+  await guest.getByRole("button", { name: ", Available" }).first().click();
+  await guest.getByRole("button", { name: ", Available" }).first().click();
   await expect(guest.getByText("LKR 9,000")).toBeVisible();
   await expectNoBargaining(guest);
   await shot(guest, "car-fixed-seats");
@@ -41,7 +41,7 @@ test("a passenger books two seats directly at the fixed price of the owner", asy
   const address = "**/api/v1/car-sharing/bookings";
   await guest.route(address, (route) => route.continue({ postData: JSON.stringify({ ...route.request().postDataJSON(), seatPrice: 1000 }) }));
   await guest.getByRole("button", { name: "Continue to payment" }).click();
-  await expect(guest.getByText("The owner has changed the price.", { exact: false })).toBeVisible();
+  await expect(guest.getByText("The price of this trip is different.", { exact: false })).toBeVisible();
   expect(query(`SELECT count(*) FROM cs_bookings WHERE trip_id = '${trip}'`)).toBe("0");
   await guest.unroute(address);
 
