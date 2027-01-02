@@ -77,6 +77,19 @@ class CompanyRegistrationTest extends CompanySteps {
     }
 
     @Test
+    void anApprovedCompanyChangesItsPhoneAndTownAndSeesItsTerms() throws Exception {
+        approvedCompany(owner);
+        var before = as(owner, get("/api/v1/owner")).andReturn().getResponse().getContentAsString();
+        as(owner, put("/api/v1/owner/contact").content("{\"phone\": \"0771234567\", \"town\": \"Jaffna\"}")).andExpect(status().isBadRequest());
+        as(owner, put("/api/v1/owner/contact").content("{\"phone\": \"+94771230009\", \"town\": \" Nallur \"}")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.phone").value("+94771230009")).andExpect(jsonPath("$.town").value("Nallur")).andExpect(jsonPath("$.status").value("VERIFIED"))
+                .andExpect(jsonPath("$.displayName").value(JsonPath.<String>read(before, "$.displayName")));
+        as(person("PASSENGER"), put("/api/v1/owner/contact").content("{\"phone\": \"+94771230009\", \"town\": \"Jaffna\"}")).andExpect(jsonPath("$.code").value("NO_COMPANY"));
+        as(owner, get("/api/v1/owner/terms")).andExpect(jsonPath("$", hasSize(3))).andExpect(jsonPath("$[0].commissionPercent").value(10))
+                .andExpect(jsonPath("$[0].refunds[0].hoursBefore").value(72)).andExpect(jsonPath("$[0].refunds[3].percent").value(50));
+    }
+
+    @Test
     void anAdminCannotCheckTheirOwnCompany() throws Exception {
         registerCompany(admin);
         companyPapers(admin);

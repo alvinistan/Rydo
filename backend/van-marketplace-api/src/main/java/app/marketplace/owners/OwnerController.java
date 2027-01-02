@@ -2,6 +2,7 @@ package app.marketplace.owners;
 
 import app.marketplace.common.files.DocumentView;
 import app.marketplace.owners.OwnerRegistration.BankInput;
+import app.marketplace.owners.OwnerRegistration.ContactInput;
 import app.marketplace.owners.OwnerRegistration.DocumentType;
 import app.marketplace.owners.OwnerRegistration.Input;
 import app.marketplace.owners.OwnerRegistration.View;
@@ -54,6 +55,12 @@ class OwnerController {
     @Operation(operationId = "updateCompany", summary = "Change the details before they are checked")
     View update(@Valid @RequestBody Input input) {
         return registration.update(input);
+    }
+
+    @PutMapping("/contact")
+    @Operation(operationId = "updateCompanyContact", summary = "The phone number and the town, also after the check. The name and the papers stay as they were checked")
+    View contact(@Valid @RequestBody ContactInput input) {
+        return registration.contact(input);
     }
 
     @PostMapping(path = "/documents", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

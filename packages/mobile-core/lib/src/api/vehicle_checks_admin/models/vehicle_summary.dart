@@ -3,9 +3,13 @@
 class VehicleSummary {
   const VehicleSummary({
     required this.company,
+    required this.companyId,
     required this.declaredSeats,
     required this.id,
     required this.operatingStatus,
+
+    /// When a paper ends in the next 30 days without a newer one
+    this.paperEnds,
     required this.registrationNumber,
 
     /// New papers of an approved vehicle
@@ -19,9 +23,13 @@ class VehicleSummary {
 
   factory VehicleSummary.fromJson(Map<String, Object?> json) => VehicleSummary(
     company: json["company"] as String,
+    companyId: json["companyId"] as String,
     declaredSeats: json["declaredSeats"] as int,
     id: json["id"] as String,
     operatingStatus: json["operatingStatus"] as String,
+    paperEnds: json.containsKey("paperEnds")
+        ? json["paperEnds"] as String
+        : null,
     registrationNumber: json["registrationNumber"] as String,
     renewal: json["renewal"] as bool,
     submittedAt: json.containsKey("submittedAt")
@@ -40,11 +48,16 @@ class VehicleSummary {
 
   final String company;
 
+  final String companyId;
+
   final int declaredSeats;
 
   final String id;
 
   final String operatingStatus;
+
+  /// When a paper ends in the next 30 days without a newer one
+  final String? paperEnds;
 
   final String registrationNumber;
 
@@ -61,9 +74,11 @@ class VehicleSummary {
 
   static const _knownKeys = <String>{
     "company",
+    "companyId",
     "declaredSeats",
     "id",
     "operatingStatus",
+    "paperEnds",
     "registrationNumber",
     "renewal",
     "submittedAt",
@@ -78,9 +93,11 @@ class VehicleSummary {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "company": this.company,
+    "companyId": this.companyId,
     "declaredSeats": this.declaredSeats,
     "id": this.id,
     "operatingStatus": this.operatingStatus,
+    if (this.paperEnds != null) "paperEnds": this.paperEnds,
     "registrationNumber": this.registrationNumber,
     "renewal": this.renewal,
     if (this.submittedAt != null)

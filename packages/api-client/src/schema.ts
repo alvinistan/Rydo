@@ -3991,6 +3991,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/owner/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What my company wants to be told about */
+        get: operations["getCompanyAlerts"];
+        /** Choose it. Messages about money, emergencies, moves and checks are always sent */
+        put: operations["chooseCompanyAlerts"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/owner/bank-accounts": {
         parameters: {
             query?: never;
@@ -4035,6 +4053,23 @@ export interface paths {
         /** Every confirmed booking of the own company and its money, the newest first */
         get: operations["listCompanyBookings"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** The phone number and the town, also after the check. The name and the papers stay as they were checked */
+        put: operations["updateCompanyContact"];
         post?: never;
         delete?: never;
         options?: never;
@@ -4144,6 +4179,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/owner/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What passengers say about my company, and the rating of each van */
+        get: operations["getMyCompanyReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/owner/stops": {
         parameters: {
             query?: never;
@@ -4190,6 +4242,23 @@ export interface paths {
         put?: never;
         /** Send the company for checking */
         post: operations["submitCompany"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Commission and refunds for new bookings of my company */
+        get: operations["getCompanyTerms"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6840,6 +6909,12 @@ export interface components {
             /** @enum {string} */
             type: "INDIVIDUAL" | "BUSINESS";
         };
+        CompanyAlertChoice: {
+            /** @description What the company wants to be told about */
+            topics: components["schemas"]["CompanyAlertTopic"][];
+        };
+        /** @enum {string} */
+        CompanyAlertTopic: "BOOKINGS" | "FEW_BOOKINGS" | "HIRE_REQUESTS" | "PAPERS" | "REVIEWS";
         CompanyBooking: {
             /** @description Paid to the driver */
             cash: boolean;
@@ -6911,6 +6986,11 @@ export interface components {
             town?: string;
             type: string;
         };
+        CompanyContactInput: {
+            /** @example +94771234567 */
+            phone: string;
+            town: string;
+        };
         CompanyDecisionInput: {
             /** @enum {string} */
             decision: "APPROVE" | "MORE_INFO" | "REJECT" | "SUSPEND" | "RESTORE";
@@ -6977,6 +7057,28 @@ export interface components {
             /** Format: int32 */
             reviews: number;
         };
+        /** @description From this many hours before departure */
+        CompanyRefundStep: {
+            /** Format: int32 */
+            hoursBefore: number;
+            percent: number;
+        };
+        /** @description Without the family name of the passenger and without the booking */
+        CompanyReview: {
+            author: string;
+            comment?: string;
+            /** Format: date-time */
+            departsAt: string;
+            driver?: string;
+            from: components["schemas"]["PlaceName"];
+            /** Format: uuid */
+            id: string;
+            praise: components["schemas"]["ReviewPraise"][];
+            /** Format: int32 */
+            rating: number;
+            registrationNumber: string;
+            to: components["schemas"]["PlaceName"];
+        };
         CompanyReviews: {
             company: string;
             rating?: components["schemas"]["CompanyRating"];
@@ -7014,6 +7116,13 @@ export interface components {
             submittedAt?: string;
             town?: string;
             type: string;
+        };
+        /** @description What the platform has set for new bookings of one service */
+        CompanyTerms: {
+            commissionPercent: number;
+            /** @enum {string} */
+            product: "RETURN_TRIP" | "SCHEDULED" | "PRIVATE_HIRE";
+            refunds: components["schemas"]["CompanyRefundStep"][];
         };
         /** @description What can go back of the price of the booking, or what was decided */
         Complaint: {
@@ -7226,6 +7335,8 @@ export interface components {
         };
         DriverSummary: {
             company: string;
+            /** Format: uuid */
+            companyId: string;
             fullName: string;
             /** Format: uuid */
             id: string;
@@ -7839,6 +7950,14 @@ export interface components {
             /** @description Empty after a refusal */
             seats: string;
         };
+        MyCompanyReviews: {
+            rating?: components["schemas"]["CompanyRating"];
+            /** @description The newest 200 */
+            reviews: components["schemas"]["CompanyReview"][];
+            /** @description How many reviews gave 1, 2, 3, 4 and 5 stars */
+            stars: number[];
+            vans: components["schemas"]["VanRating"][];
+        };
         NewCarPlaceRequest: {
             /** @description To get on there, or else to get off */
             pickup: boolean;
@@ -7892,7 +8011,7 @@ export interface components {
         /** @enum {string} */
         NotificationAudience: "PASSENGER" | "COMPANY" | "DRIVER" | "CAR_OWNER";
         /** @enum {string} */
-        NotificationLink: "BOOKING" | "HIRE_REQUEST" | "CAR_BOOKINGS" | "CAR_TRIPS" | "CAR_TRIP" | "CAR_REVIEWS" | "CAR_MESSAGES" | "CAR_REGISTRATION" | "TRIP" | "HIRE_LEADS" | "EARNINGS" | "COMPANY" | "BANK_ACCOUNT" | "DRIVER" | "VEHICLE" | "DRIVER_TRIP" | "DRIVER_PAPERS" | "HELP";
+        NotificationLink: "BOOKING" | "HIRE_REQUEST" | "CAR_BOOKINGS" | "CAR_TRIPS" | "CAR_TRIP" | "CAR_REVIEWS" | "CAR_MESSAGES" | "CAR_REGISTRATION" | "TRIP" | "HIRE_LEADS" | "REVIEWS" | "EARNINGS" | "COMPANY" | "BANK_ACCOUNT" | "DRIVER" | "VEHICLE" | "DRIVER_TRIP" | "DRIVER_PAPERS" | "HELP";
         NotificationsReadInput: {
             audiences: components["schemas"]["NotificationAudience"][];
             /**
@@ -9151,6 +9270,12 @@ export interface components {
              */
             women?: number;
         };
+        VanRating: {
+            average: number;
+            registrationNumber: string;
+            /** Format: int32 */
+            reviews: number;
+        };
         Vehicle: {
             airConditioned: boolean;
             bodyType?: string;
@@ -9400,11 +9525,18 @@ export interface components {
         };
         VehicleSummary: {
             company: string;
+            /** Format: uuid */
+            companyId: string;
             /** Format: int32 */
             declaredSeats: number;
             /** Format: uuid */
             id: string;
             operatingStatus: string;
+            /**
+             * Format: date
+             * @description When a paper ends in the next 30 days without a newer one
+             */
+            paperEnds?: string;
             registrationNumber: string;
             /** @description New papers of an approved vehicle */
             renewal: boolean;
@@ -15752,6 +15884,50 @@ export interface operations {
             };
         };
     };
+    getCompanyAlerts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyAlertChoice"];
+                };
+            };
+        };
+    };
+    chooseCompanyAlerts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanyAlertChoice"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyAlertChoice"];
+                };
+            };
+        };
+    };
     addBankAccount: {
         parameters: {
             query?: never;
@@ -15814,6 +15990,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CompanyBookingPage"];
+                };
+            };
+        };
+    };
+    updateCompanyContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanyContactInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Company"];
                 };
             };
         };
@@ -15959,6 +16159,26 @@ export interface operations {
             };
         };
     };
+    getMyCompanyReviews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyCompanyReviews"];
+                };
+            };
+        };
+    };
     listCompanyStops: {
         parameters: {
             query?: never;
@@ -16045,6 +16265,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Company"];
+                };
+            };
+        };
+    };
+    getCompanyTerms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyTerms"][];
                 };
             };
         };

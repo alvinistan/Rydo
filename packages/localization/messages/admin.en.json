@@ -973,5 +973,14 @@
   "alarmAdd": "Add the phone",
   "alarmRemove": "Remove",
   "alarmKnown": "This number is on the list already.",
-  "alarmTooMany": "There can be at most 10 phones."
+  "alarmTooMany": "There can be at most 10 phones.",
+  "dashRoad": "Trips on the road",
+  "dashRoadNone": "No van is on the road now.",
+  "listFind": "Search by name, number or town",
+  "listState": "Status",
+  "listStateAll": "All",
+  "listStateEnding": "A paper ends soon",
+  "listNone": "Nothing matches your search.",
+  "listEnds": "A paper ends on {date}",
+  "listHas": "Vans: {vans}, drivers: {drivers}"
 }

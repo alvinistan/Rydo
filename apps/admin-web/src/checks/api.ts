@@ -22,6 +22,9 @@ export interface Item {
   /** New papers of something that is approved already. */
   renewal: boolean;
   sentAt: string | undefined;
+  companyId?: string;
+  /** The day on which a paper ends, when that is soon. */
+  paperEnds?: string | undefined;
 }
 
 const lists: Record<CheckKind, (signal: AbortSignal) => Promise<Item[]>> = {
@@ -42,6 +45,8 @@ const lists: Record<CheckKind, (signal: AbortSignal) => Promise<Item[]>> = {
       status: v.operatingStatus === "SUSPENDED" ? "SUSPENDED" : v.verificationStatus,
       renewal: v.renewal,
       sentAt: v.submittedAt,
+      companyId: v.companyId,
+      paperEnds: v.paperEnds,
     })),
   drivers: async (signal) =>
     ((await api.GET("/api/v1/admin/drivers", { signal })).data ?? []).map((d) => ({
@@ -51,6 +56,7 @@ const lists: Record<CheckKind, (signal: AbortSignal) => Promise<Item[]>> = {
       status: d.state === "SUSPENDED" ? "SUSPENDED" : d.verificationStatus,
       renewal: d.renewal,
       sentAt: d.submittedAt,
+      companyId: d.companyId,
     })),
   "bank-accounts": async (signal) =>
     ((await api.GET("/api/v1/admin/bank-accounts", { signal })).data ?? []).map((b) => ({
@@ -86,7 +92,7 @@ export const waits = (item: Item) => item.status === "PENDING" || item.renewal;
 export const useDashboard = () =>
   useQuery({ queryKey: ["checks", "dashboard"], queryFn: async ({ signal }) => (await api.GET("/api/v1/admin/dashboard", { signal })).data ?? null, retry: false });
 
-export const useItems = (kind: CheckKind) => useQuery({ queryKey: ["checks", kind], queryFn: ({ signal }) => lists[kind](signal), retry: false });
+export const useItems = (kind: CheckKind, enabled = true) => useQuery({ queryKey: ["checks", kind], queryFn: ({ signal }) => lists[kind](signal), retry: false, enabled });
 
 /** Every opening is written to the audit log, so nothing is loaded again in the background. */
 export const useCheck = <T>(kind: CheckKind, id: string, load: () => Promise<{ data?: T }>) =>

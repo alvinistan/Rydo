@@ -4058,6 +4058,120 @@ class TextsEn extends Texts {
       'Choose this, save, and place the seats on the company website';
 
   @override
+  String get ownReviews => 'Reviews';
+
+  @override
+  String get ownReviewsAll => 'All reviews';
+
+  @override
+  String ownReviewsStars(String stars) {
+    return '$stars stars';
+  }
+
+  @override
+  String get ownReviewsLow => '3 stars or less';
+
+  @override
+  String get ownReviewsNewest => 'Newest first';
+
+  @override
+  String get ownReviewsNone => 'No reviews here yet.';
+
+  @override
+  String get ownReviewsNoComment => 'No comment';
+
+  @override
+  String get ownReviewsRating => 'Your rating';
+
+  @override
+  String get ownReviewsVans => 'For each van';
+
+  @override
+  String get ownReviewsHow => 'How reviews work';
+
+  @override
+  String get ownReviewsHowText =>
+      'A passenger can write one review for each booking, after the trip. Customers see your rating when they choose a van. You cannot change or delete a review.';
+
+  @override
+  String get ownSettings => 'Settings';
+
+  @override
+  String get ownSettingsProfile => 'Company profile';
+
+  @override
+  String get ownSettingsName => 'Name customers see';
+
+  @override
+  String get ownSettingsNameHelp =>
+      'Customers see the name on every trip and ticket. We checked it with your papers, so only our team can change it.';
+
+  @override
+  String get ownSettingsPhone => 'Contact number';
+
+  @override
+  String get ownSettingsPhoneHelp =>
+      'Our team calls this number. Customers do not see it.';
+
+  @override
+  String get ownSettingsTell => 'Tell me about';
+
+  @override
+  String get ownSettingsBookings => 'A new booking or a cancelled one';
+
+  @override
+  String get ownSettingsFew => 'A trip with few bookings, the day before';
+
+  @override
+  String get ownSettingsHire => 'A new full van hire request';
+
+  @override
+  String get ownSettingsPapers => 'A paper or licence ends soon';
+
+  @override
+  String get ownSettingsReviews => 'A new review';
+
+  @override
+  String get ownSettingsAlways =>
+      'Login codes and messages about payouts, emergencies, moved passengers and your bank account are always on.';
+
+  @override
+  String get ownSettingsPlatform => 'Set by the platform';
+
+  @override
+  String get ownSettingsCommission => 'Commission';
+
+  @override
+  String get ownSettingsRefund => 'Refund when a passenger cancels';
+
+  @override
+  String ownSettingsFrom(String hours, String percent) {
+    return '$hours hours or more before departure: $percent%';
+  }
+
+  @override
+  String ownSettingsLater(String percent) {
+    return 'Later: $percent%';
+  }
+
+  @override
+  String get ownSettingsRulesHelp =>
+      'For new bookings. Bookings you already have keep the rules they were made under.';
+
+  @override
+  String get ownSettingsAccount => 'Your name, language and sign out';
+
+  @override
+  String ownTodoFew(String trip, String sold, String count) {
+    return '$trip: only $sold of $count seats are sold';
+  }
+
+  @override
+  String ownTodoHire(String count) {
+    return 'Passengers wait for your price: $count';
+  }
+
+  @override
   String get shareCar => 'Share your car';
 
   @override

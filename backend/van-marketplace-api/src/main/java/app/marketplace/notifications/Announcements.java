@@ -49,6 +49,8 @@ import app.marketplace.support.EmergencyWaits;
 import app.marketplace.support.FamilyAlarmed;
 import app.marketplace.support.HelpAnswered;
 import app.marketplace.trips.TripDriverChanged;
+import app.marketplace.reviews.TripReviewed;
+import app.marketplace.trips.FewBookings;
 import app.marketplace.trips.TripSales;
 import app.marketplace.users.Accounts;
 import app.marketplace.vehicleverification.VehicleChecked;
@@ -78,13 +80,15 @@ class Announcements {
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final Inbox inbox;
+    private final CompanyAlerts wishes;
     private final Texts texts;
     private final Accounts accounts;
     private final Owners owners;
     private final ZoneId zone;
 
-    Announcements(Inbox inbox, Texts texts, Accounts accounts, Owners owners, MarketplaceProperties properties) {
+    Announcements(Inbox inbox, CompanyAlerts wishes, Texts texts, Accounts accounts, Owners owners, MarketplaceProperties properties) {
         this.inbox = inbox;
+        this.wishes = wishes;
         this.texts = texts;
         this.accounts = accounts;
         this.owners = owners;
@@ -193,7 +197,7 @@ class Announcements {
 
     @EventListener
     void on(HireAsked event) {
-        event.ownerUserIds().forEach(user -> person(user, COMPANY, "HIRE_REQUEST", Link.HIRE_LEADS, event.requestId(), false, language -> new Object[] {
+        event.ownerUserIds().stream().filter(user -> wishes.wants(user, "HIRE_REQUEST")).forEach(user -> person(user, COMPANY, "HIRE_REQUEST", Link.HIRE_LEADS, event.requestId(), false, language -> new Object[] {
             TripDriverChanged.route(event.from(), event.to(), language), at(event.departsAt()), event.passengers(), at(event.answerBy())}));
     }
 
@@ -300,6 +304,21 @@ class Announcements {
         var driver = event.of() == PaperEnding.Of.DRIVER;
         owner(event.ownerId(), "PAPER_ENDING", driver ? Link.DRIVER : Link.VEHICLE, event.parentId(), event.once(), false, language -> new Object[] {
             texts.word(language, driver ? "SUBJECT_DRIVER" : "SUBJECT_VEHICLE", event.name()), DAY.format(event.on())});
+    }
+
+    // ---- what a company can do better
+
+    @EventListener
+    void on(FewBookings event) {
+        var trip = event.trip();
+        owner(trip.ownerId(), "FEW_BOOKINGS", Link.TRIP, trip.id(), "few:" + trip.id(), false,
+                language -> new Object[] {trip.route(language), at(trip.departsAt()), event.booked(), event.seats()});
+    }
+
+    @EventListener
+    void on(TripReviewed event) {
+        var trip = event.trip();
+        owner(trip.ownerId(), "REVIEW_WRITTEN", Link.REVIEWS, null, false, language -> new Object[] {event.rating(), trip.route(language), at(trip.departsAt())});
     }
 
     private static String code(CheckOutcome outcome) {
@@ -437,7 +456,7 @@ class Announcements {
 
     /** Somebody who only shares a private car reads it where the shared cars are. */
     private void owner(UUID ownerId, String code, Link link, UUID linkId, String once, boolean sms, Function<String, Object[]> values) {
-        owners.find(ownerId).ifPresent(owner -> inbox.tell(
+        owners.find(ownerId).filter(owner -> owner.carSharingOnly() || wishes.wants(owner.userId(), code)).ifPresent(owner -> inbox.tell(
                 owner.userId(), owner.carSharingOnly() ? CAR_OWNER : COMPANY, code, texts.of(code, values), owner.carSharingOnly() ? Link.CAR_REGISTRATION : link,
                 owner.carSharingOnly() ? null : linkId, once, sms));
     }

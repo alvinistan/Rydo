@@ -18,6 +18,12 @@ export function groupOf(trip: Trip, now: Date): Group {
   return "coming";
 }
 
+const FEW_HOURS = 48;
+
+/** It leaves within two days and less than a third of its seats are sold. */
+export const sellsFew = (trip: Trip, now: Date) =>
+  trip.status === "PUBLISHED" && new Date(trip.departsAt).getTime() - now.getTime() < FEW_HOURS * 3_600_000 && trip.seatsBooked * 3 < trip.seats;
+
 /** What the trip sells now, or why it does not sell. */
 export function kindOf(trip: Trip): { text: MessageKey; tone: PillTone } {
   if (trip.status === "DRAFT") return { text: "tripDraft", tone: "wait" };

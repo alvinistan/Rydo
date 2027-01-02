@@ -11,6 +11,7 @@ enum NotificationLink {
   carRegistration("CAR_REGISTRATION"),
   trip("TRIP"),
   hireLeads("HIRE_LEADS"),
+  reviews("REVIEWS"),
   earnings("EARNINGS"),
   company("COMPANY"),
   bankAccount("BANK_ACCOUNT"),

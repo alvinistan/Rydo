@@ -55,6 +55,7 @@ export { HomePage } from "./pages";
 export { CheckPill, paperNames, PaperPill, PaperRow } from "./papers";
 export { PassengerNumbers } from "./passenger-numbers";
 export { type Place, PlaceField, usePlaceName } from "./place-field";
+export { praiseNames } from "./praise";
 export { Failure, Private, Waiting } from "./private";
 export { Cross, type PlanSeat, SeatPlan, templateNames, vanPlan } from "./seat-plan";
 export { api, baseUrl, loginStaff, type LoginResult, startSession, useSessionStatus } from "./session";

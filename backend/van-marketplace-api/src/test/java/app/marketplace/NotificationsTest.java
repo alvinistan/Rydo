@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -111,6 +112,39 @@ class NotificationsTest extends TravelSteps {
         assertThat(told(passenger, "PASSENGER")).containsExactly("BOOKED");
         run("Refunds.send");
         assertThat(told(passenger, "PASSENGER")).containsExactly("BOOKED", "REFUND_BACK");
+    }
+
+    @Test
+    void aCompanySwitchesSomeNewsOffButNotTheImportantOnes() throws Exception {
+        var trip = trip(owner, LATER, 4800, true, "Colombo", "Jaffna");
+        as(passenger, get("/api/v1/owner/alerts")).andExpect(jsonPath("$.code").value("NO_COMPANY"));
+        as(owner, put("/api/v1/owner/alerts").content("{\"topics\": [\"SOMETHING\"]}")).andExpect(status().isBadRequest());
+        as(owner, put("/api/v1/owner/alerts").content("{\"topics\": []}")).andExpect(jsonPath("$.topics", hasSize(0)));
+        paid(passenger, trip, false, 3);
+        leaves(trip, 20);
+        run("FewBookingsCheck.tell");
+        assertThat(told(owner, "COMPANY")).doesNotContain("SEATS_BOOKED", "FEW_BOOKINGS");
+        decide("vehicles", jdbc.sql("SELECT vehicle_id::text FROM trips WHERE id = ?::uuid").param(trip).query(String.class).single(),
+                "{\"decision\": \"SUSPEND\", \"message\": \"The seat belts are missing\"}").andExpect(status().isOk());
+        assertThat(told(owner, "COMPANY")).contains("CHECK_SUSPENDED");
+    }
+
+    @Test
+    void fewBookingsAreToldOnceTheDayBefore() throws Exception {
+        var trip = trip(owner, LATER, 4800, true, "Colombo", "Jaffna");
+        paid(passenger, trip, false, 3);
+        run("FewBookingsCheck.tell");
+        assertThat(told(owner, "COMPANY")).as("too early").doesNotContain("FEW_BOOKINGS");
+        leaves(trip, 20);
+        run("FewBookingsCheck.tell");
+        run("FewBookingsCheck.tell");
+        assertThat(told(owner, "COMPANY")).filteredOn("FEW_BOOKINGS"::equals).hasSize(1);
+        as(owner, get("/api/v1/notifications?audience=COMPANY&language=en")).andExpect(jsonPath("$[0].text").value(containsString(": 1 of ")))
+                .andExpect(jsonPath("$[0].linkId").value(trip));
+    }
+
+    private void leaves(String trip, int hours) {
+        leavesIn(jdbc.sql("SELECT id::text FROM bookings WHERE trip_id = ?::uuid LIMIT 1").param(trip).query(String.class).single(), hours * 60);
     }
 
     @Test

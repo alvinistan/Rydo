@@ -2,7 +2,7 @@
 
 import '../../booking_management_admin/models/place_name.dart';
 import '../../booking_management_admin/models/refund_step.dart';
-import '../../full_van_hire/models/company_rating.dart';
+import '../../reviews/models/company_rating.dart';
 import '../../trips_of_a_driver/models/trip_stop.dart';
 import 'trip_offer_product.dart';
 

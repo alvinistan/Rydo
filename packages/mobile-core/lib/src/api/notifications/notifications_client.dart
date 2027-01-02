@@ -5,6 +5,7 @@ import 'dart:convert' as convert;
 import 'package:dio/dio.dart'
     show Dio, Options, ResponseType, CancelToken, ListParam, ListFormat;
 
+import 'models/company_alert_choice.dart' as models show CompanyAlertChoice;
 import 'models/notification.dart' as models show Notification;
 import 'models/notification_audience.dart' as models show NotificationAudience;
 import 'models/notifications_read_input.dart'
@@ -117,6 +118,68 @@ class NotificationsClient {
       cancelToken: cancelToken,
     );
     return models.UnreadNotifications.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// What my company wants to be told about
+  Future<models.CompanyAlertChoice> getCompanyAlerts({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/owner/alerts",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.CompanyAlertChoice.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Choose it. Messages about money, emergencies, moves and checks are always sent
+  Future<models.CompanyAlertChoice> chooseCompanyAlerts({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.CompanyAlertChoice body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "PUT",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/owner/alerts",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.CompanyAlertChoice.fromJson(
       response.data as Map<String, Object?>,
     );
   }

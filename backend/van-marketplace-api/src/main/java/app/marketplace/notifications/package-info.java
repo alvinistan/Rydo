@@ -8,6 +8,7 @@
     "vehicleverification",
     "trips",
     "bookings",
+    "reviews",
     "privatehire",
     "payments",
     "refunds",

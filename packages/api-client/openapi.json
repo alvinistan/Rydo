@@ -3570,6 +3570,24 @@
         "required" : [ "bankAccounts", "carSharingOnly", "displayName", "documents", "fullName", "id", "missing", "phone", "status", "type" ],
         "type" : "object"
       },
+      "CompanyAlertChoice" : {
+        "properties" : {
+          "topics" : {
+            "description" : "What the company wants to be told about",
+            "items" : {
+              "$ref" : "#/components/schemas/CompanyAlertTopic"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "topics" ],
+        "type" : "object"
+      },
+      "CompanyAlertTopic" : {
+        "enum" : [ "BOOKINGS", "FEW_BOOKINGS", "HIRE_REQUESTS", "PAPERS", "REVIEWS" ],
+        "type" : "string"
+      },
       "CompanyBooking" : {
         "properties" : {
           "cash" : {
@@ -3748,6 +3766,22 @@
         "required" : [ "bankAccounts", "carSharingOnly", "displayName", "documents", "fullName", "history", "id", "identityNumber", "phone", "status", "type" ],
         "type" : "object"
       },
+      "CompanyContactInput" : {
+        "properties" : {
+          "phone" : {
+            "example" : "+94771234567",
+            "pattern" : "\\+[1-9][0-9]{7,14}",
+            "type" : "string"
+          },
+          "town" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "phone", "town" ],
+        "type" : "object"
+      },
       "CompanyDecisionInput" : {
         "properties" : {
           "decision" : {
@@ -3911,6 +3945,63 @@
         "required" : [ "average", "reviews" ],
         "type" : "object"
       },
+      "CompanyRefundStep" : {
+        "description" : "From this many hours before departure",
+        "properties" : {
+          "hoursBefore" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "percent" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "hoursBefore", "percent" ],
+        "type" : "object"
+      },
+      "CompanyReview" : {
+        "description" : "Without the family name of the passenger and without the booking",
+        "properties" : {
+          "author" : {
+            "type" : "string"
+          },
+          "comment" : {
+            "type" : "string"
+          },
+          "departsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "driver" : {
+            "type" : "string"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "praise" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ReviewPraise"
+            },
+            "type" : "array"
+          },
+          "rating" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "registrationNumber" : {
+            "type" : "string"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/PlaceName"
+          }
+        },
+        "required" : [ "author", "departsAt", "from", "id", "praise", "rating", "registrationNumber", "to" ],
+        "type" : "object"
+      },
       "CompanyReviews" : {
         "properties" : {
           "company" : {
@@ -4010,6 +4101,26 @@
           }
         },
         "required" : [ "displayName", "id", "phone", "status", "type" ],
+        "type" : "object"
+      },
+      "CompanyTerms" : {
+        "description" : "What the platform has set for new bookings of one service",
+        "properties" : {
+          "commissionPercent" : {
+            "type" : "number"
+          },
+          "product" : {
+            "enum" : [ "RETURN_TRIP", "SCHEDULED", "PRIVATE_HIRE" ],
+            "type" : "string"
+          },
+          "refunds" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CompanyRefundStep"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "commissionPercent", "product", "refunds" ],
         "type" : "object"
       },
       "Complaint" : {
@@ -4549,6 +4660,10 @@
           "company" : {
             "type" : "string"
           },
+          "companyId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
           "fullName" : {
             "type" : "string"
           },
@@ -4576,7 +4691,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "company", "fullName", "id", "renewal", "state", "verificationStatus" ],
+        "required" : [ "company", "companyId", "fullName", "id", "renewal", "state", "verificationStatus" ],
         "type" : "object"
       },
       "DriverTrip" : {
@@ -5970,6 +6085,36 @@
         "required" : [ "answer", "answerBy", "company", "departsAt", "fromSeats", "movedAt", "people", "seats" ],
         "type" : "object"
       },
+      "MyCompanyReviews" : {
+        "properties" : {
+          "rating" : {
+            "$ref" : "#/components/schemas/CompanyRating"
+          },
+          "reviews" : {
+            "description" : "The newest 200",
+            "items" : {
+              "$ref" : "#/components/schemas/CompanyReview"
+            },
+            "type" : "array"
+          },
+          "stars" : {
+            "description" : "How many reviews gave 1, 2, 3, 4 and 5 stars",
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array"
+          },
+          "vans" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VanRating"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "reviews", "stars", "vans" ],
+        "type" : "object"
+      },
       "NewCarPlaceRequest" : {
         "properties" : {
           "pickup" : {
@@ -6089,7 +6234,7 @@
         "type" : "string"
       },
       "NotificationLink" : {
-        "enum" : [ "BOOKING", "HIRE_REQUEST", "CAR_BOOKINGS", "CAR_TRIPS", "CAR_TRIP", "CAR_REVIEWS", "CAR_MESSAGES", "CAR_REGISTRATION", "TRIP", "HIRE_LEADS", "EARNINGS", "COMPANY", "BANK_ACCOUNT", "DRIVER", "VEHICLE", "DRIVER_TRIP", "DRIVER_PAPERS", "HELP" ],
+        "enum" : [ "BOOKING", "HIRE_REQUEST", "CAR_BOOKINGS", "CAR_TRIPS", "CAR_TRIP", "CAR_REVIEWS", "CAR_MESSAGES", "CAR_REGISTRATION", "TRIP", "HIRE_LEADS", "REVIEWS", "EARNINGS", "COMPANY", "BANK_ACCOUNT", "DRIVER", "VEHICLE", "DRIVER_TRIP", "DRIVER_PAPERS", "HELP" ],
         "type" : "string"
       },
       "NotificationsReadInput" : {
@@ -8961,6 +9106,22 @@
         "required" : [ "dropoffStopId", "fullName", "passengers", "phone", "pickupStopId", "tripId" ],
         "type" : "object"
       },
+      "VanRating" : {
+        "properties" : {
+          "average" : {
+            "type" : "number"
+          },
+          "registrationNumber" : {
+            "type" : "string"
+          },
+          "reviews" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "average", "registrationNumber", "reviews" ],
+        "type" : "object"
+      },
       "Vehicle" : {
         "properties" : {
           "airConditioned" : {
@@ -9628,6 +9789,10 @@
           "company" : {
             "type" : "string"
           },
+          "companyId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
           "declaredSeats" : {
             "format" : "int32",
             "type" : "integer"
@@ -9637,6 +9802,11 @@
             "type" : "string"
           },
           "operatingStatus" : {
+            "type" : "string"
+          },
+          "paperEnds" : {
+            "description" : "When a paper ends in the next 30 days without a newer one",
+            "format" : "date",
             "type" : "string"
           },
           "registrationNumber" : {
@@ -9661,7 +9831,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "company", "declaredSeats", "id", "operatingStatus", "registrationNumber", "renewal", "title", "verificationStatus" ],
+        "required" : [ "company", "companyId", "declaredSeats", "id", "operatingStatus", "registrationNumber", "renewal", "title", "verificationStatus" ],
         "type" : "object"
       },
       "VehicleVariant" : {
@@ -18144,6 +18314,52 @@
         "tags" : [ "My company" ]
       }
     },
+    "/api/v1/owner/alerts" : {
+      "get" : {
+        "operationId" : "getCompanyAlerts",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CompanyAlertChoice"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What my company wants to be told about",
+        "tags" : [ "Notifications" ]
+      },
+      "put" : {
+        "operationId" : "chooseCompanyAlerts",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CompanyAlertChoice"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CompanyAlertChoice"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Choose it. Messages about money, emergencies, moves and checks are always sent",
+        "tags" : [ "Notifications" ]
+      }
+    },
     "/api/v1/owner/bank-accounts" : {
       "post" : {
         "operationId" : "addBankAccount",
@@ -18221,6 +18437,35 @@
         },
         "summary" : "Every confirmed booking of the own company and its money, the newest first",
         "tags" : [ "Bookings of a company" ]
+      }
+    },
+    "/api/v1/owner/contact" : {
+      "put" : {
+        "operationId" : "updateCompanyContact",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CompanyContactInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Company"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The phone number and the town, also after the check. The name and the papers stay as they were checked",
+        "tags" : [ "My company" ]
       }
     },
     "/api/v1/owner/documents" : {
@@ -18409,6 +18654,25 @@
         "tags" : [ "Help" ]
       }
     },
+    "/api/v1/owner/reviews" : {
+      "get" : {
+        "operationId" : "getMyCompanyReviews",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MyCompanyReviews"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What passengers say about my company, and the rating of each van",
+        "tags" : [ "Reviews" ]
+      }
+    },
     "/api/v1/owner/stops" : {
       "get" : {
         "operationId" : "listCompanyStops",
@@ -18512,6 +18776,28 @@
           }
         },
         "summary" : "Send the company for checking",
+        "tags" : [ "My company" ]
+      }
+    },
+    "/api/v1/owner/terms" : {
+      "get" : {
+        "operationId" : "getCompanyTerms",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CompanyTerms"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Commission and refunds for new bookings of my company",
         "tags" : [ "My company" ]
       }
     },

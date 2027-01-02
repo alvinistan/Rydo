@@ -1642,6 +1642,12 @@ CREATE TABLE notifications (
 CREATE INDEX notifications_newest ON notifications (user_id, created_at DESC);
 CREATE INDEX notifications_unread ON notifications (user_id) WHERE read_at IS NULL;
 COMMENT ON TABLE notifications IS 'What a person sees under Notifications, in three languages. One person can have several places to read them: passenger, company, driver, car owner.';
+CREATE TABLE company_alerts (
+  user_id uuid PRIMARY KEY REFERENCES users,
+  topics text[] NOT NULL CHECK (topics <@ ARRAY['BOOKINGS','FEW_BOOKINGS','HIRE_REQUESTS','PAPERS','REVIEWS']),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+COMMENT ON TABLE company_alerts IS 'The notifications that a company has chosen. Without a row: all but new reviews. Messages about money, emergencies, moved passengers and checks are always sent.';
 CREATE TABLE device_tokens (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES users,

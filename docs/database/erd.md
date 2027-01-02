@@ -1419,6 +1419,7 @@ erDiagram
 
 ```mermaid
 erDiagram
+  users ||--o{ company_alerts : "user_id"
   users ||--o{ idempotency_keys : "user_id"
   users ||--o{ notifications : "user_id"
   audit_logs {
@@ -1433,6 +1434,11 @@ erDiagram
     inet ip
     text request_id
     timestamptz created_at
+  }
+  company_alerts {
+    uuid user_id PK,FK
+    text_array topics
+    timestamptz updated_at
   }
   idempotency_keys {
     uuid user_id PK,FK

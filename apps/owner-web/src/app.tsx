@@ -6,6 +6,8 @@ import { DashboardPage } from "./dashboard-page";
 import { DriversPage } from "./drivers-page";
 import { EarningsPage, StatementPage } from "./earnings-page";
 import { RegistrationPage } from "./registration-page";
+import { ReviewsPage } from "./reviews-page";
+import { SettingsPage } from "./settings-page";
 import { HirePage } from "./trips/hire-page";
 import { MovePage } from "./trips/move-page";
 import { SchedulePage } from "./trips/schedule-page";
@@ -25,6 +27,8 @@ export function opens({ link, linkId }: Alert): string | undefined {
       return "/full-van-hire";
     case "HELP":
       return `/complaints/${linkId}`;
+    case "REVIEWS":
+      return "/reviews";
     case "EARNINGS":
       return "/earnings";
     case "COMPANY":
@@ -59,7 +63,9 @@ export const ownerApp: WebApp = {
     { to: "/full-van-hire", label: "leadTitle" },
     { to: "/bookings", label: "bookingsTitle" },
     { to: "/earnings", label: "earnTitle" },
+    { to: "/reviews", label: "ownReviews" },
     { to: "/alerts", label: "alertsTitle" },
+    { to: "/settings", label: "ownSettings" },
   ],
   routes: [
     { path: "/registration", element: <Private><RegistrationPage /></Private> },
@@ -77,6 +83,8 @@ export const ownerApp: WebApp = {
     { path: "/earnings", element: <Private><EarningsPage /></Private> },
     { path: "/earnings/:id", element: <Private><StatementPage /></Private> },
     { path: "/complaints/:id", element: <Private><AskedPage /></Private> },
+    { path: "/reviews", element: <Private><ReviewsPage /></Private> },
+    { path: "/settings", element: <Private><SettingsPage /></Private> },
     { path: "/daily-services", element: <Private><ServicesPage /></Private> },
   ],
 };

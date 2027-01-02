@@ -8,11 +8,14 @@ import app.marketplace.common.security.CurrentUser;
 import app.marketplace.owners.CompanyRatings;
 import app.marketplace.owners.Owners;
 import app.marketplace.reviews.ReviewDto.AdminView;
+import app.marketplace.reviews.ReviewDto.CompanyView;
 import app.marketplace.reviews.ReviewDto.Decision;
 import app.marketplace.reviews.ReviewDto.Input;
+import app.marketplace.reviews.ReviewDto.Mine;
 import app.marketplace.reviews.ReviewDto.OfCompany;
 import app.marketplace.reviews.ReviewDto.Own;
 import app.marketplace.reviews.ReviewDto.Praise;
+import app.marketplace.reviews.ReviewDto.VanRating;
 import app.marketplace.reviews.ReviewDto.View;
 import app.marketplace.trips.TripSales;
 import app.marketplace.users.Accounts;
@@ -25,6 +28,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -58,8 +62,10 @@ class Reviews {
     private final CompanyRatings ratings;
     private final Accounts accounts;
     private final AuditRecorder audit;
+    private final ApplicationEventPublisher events;
 
-    Reviews(JdbcClient jdbc, Bookings bookings, TripSales trips, Owners owners, CompanyRatings ratings, Accounts accounts, AuditRecorder audit) {
+    Reviews(JdbcClient jdbc, Bookings bookings, TripSales trips, Owners owners, CompanyRatings ratings, Accounts accounts, AuditRecorder audit,
+            ApplicationEventPublisher events) {
         this.jdbc = jdbc;
         this.bookings = bookings;
         this.trips = trips;
@@ -67,6 +73,7 @@ class Reviews {
         this.ratings = ratings;
         this.accounts = accounts;
         this.audit = audit;
+        this.events = events;
     }
 
     /** Only of a trip that people can see, so that nobody can ask for every company. */
@@ -104,11 +111,39 @@ class Reviews {
         var comment = in.comment() == null || in.comment().isBlank() ? null : in.comment().strip();
         var praise = in.praise().stream().map(Enum::name).sorted().collect(Collectors.joining(","));
         // Sent twice, it stays one review. The first one counts.
-        jdbc.sql("""
+        var written = jdbc.sql("""
                 INSERT INTO reviews (booking_id, owner_id, rating, praise, comment) VALUES (:booking, :owner, :rating, string_to_array(:praise, ','), :comment)
                 ON CONFLICT (booking_id) DO NOTHING
                 """).param("booking", bookingId).param("owner", trip.ownerId()).param("rating", in.rating()).param("praise", praise).param("comment", comment).update();
+        if (written == 1) {
+            events.publishEvent(new TripReviewed(trips.summaries(List.of(trip.tripId())).get(trip.tripId()), in.rating()));
+        }
         return find("booking_id", bookingId).map(Reviews::view).orElseThrow();
+    }
+
+    // ---- the company
+
+    /** Hidden reviews count nowhere. */
+    Mine mine() {
+        var owner = owners.current().id();
+        var counts = jdbc.sql("""
+                SELECT (SELECT count(*) FROM reviews WHERE owner_id = ? AND status = 'PUBLISHED' AND rating = stars)::int FROM generate_series(1, 5) AS stars ORDER BY stars
+                """).param(owner).query(Integer.class).list();
+        var vans = jdbc.sql("""
+                SELECT v.registration_number, round(avg(r.rating), 1) AS average, count(*)::int AS reviews
+                FROM reviews r JOIN bookings b ON b.id = r.booking_id JOIN trips t ON t.id = b.trip_id JOIN vehicles v ON v.id = t.vehicle_id
+                WHERE r.owner_id = ? AND r.status = 'PUBLISHED' GROUP BY v.registration_number ORDER BY average DESC, reviews DESC, v.registration_number
+                """).param(owner).query(VanRating.class).list();
+        var rows = jdbc.sql(SELECT + "WHERE owner_id = ? AND status = 'PUBLISHED' ORDER BY created_at DESC, id LIMIT ?").params(owner, LISTED).query(Row.class).list();
+        var travelled = bookings.travelled(rows.stream().map(Row::bookingId).toList());
+        var summaries = trips.summaries(travelled.values().stream().map(Travelled::tripId).collect(Collectors.toSet()));
+        var authors = authors(rows);
+        return new Mine(ratings.of(List.of(owner)).get(owner), counts, vans, rows.stream().map(row -> {
+            var trip = summaries.get(travelled.get(row.bookingId()).tripId());
+            return new CompanyView(
+                    row.id(), authors.get(row.bookingId()), row.rating(), row.praises(), row.comment(), trip.from(), trip.to(), trip.departsAt(),
+                    trip.registrationNumber(), trip.driver());
+        }).toList());
     }
 
     // ---- admins

@@ -1,7 +1,7 @@
 import type { Trip, VanChoice } from "@marketplace/web-core";
 import { expect, it } from "vitest";
 import { amount } from "@marketplace/shared-types";
-import { closedIn, earnings, emptyForm, formOf, groupOf, inputOf, kindOf, planOf, timesOf } from "./trips";
+import { closedIn, earnings, emptyForm, formOf, groupOf, inputOf, kindOf, planOf, sellsFew, timesOf } from "./trips";
 
 const COLOMBO = "Asia/Colombo";
 const from = { id: "c", nameEn: "Colombo" };
@@ -23,6 +23,14 @@ const trip = {
     { id: "2", kind: "DROPOFF", place: to, at: "2027-01-04T22:30:00Z" },
   ],
 } as unknown as Trip;
+
+it("warns two days before when less than a third of the seats are sold", () => {
+  const near = new Date("2027-01-03T14:30:00Z");
+  expect(sellsFew(trip, near)).toBe(true);
+  expect(sellsFew(trip, new Date("2027-01-02T14:00:00Z"))).toBe(false);
+  expect(sellsFew({ ...trip, seatsBooked: 4 }, near)).toBe(false);
+  expect(sellsFew({ ...trip, status: "DRAFT" }, near)).toBe(false);
+});
 
 it("reads amounts as people write them", () => {
   expect(amount("4,500")).toBe(4500);
