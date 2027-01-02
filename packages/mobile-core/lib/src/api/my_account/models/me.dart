@@ -6,6 +6,9 @@ class Me {
     this.fullName,
     required this.id,
     required this.locale,
+
+    /// The last characters of the stored identity card number. Missing when there is none
+    this.nicEnding,
     this.phone,
     required this.roles,
     this.additionalProperties = const {},
@@ -16,6 +19,9 @@ class Me {
     fullName: json.containsKey("fullName") ? json["fullName"] as String : null,
     id: json["id"] as String,
     locale: json["locale"] as String,
+    nicEnding: json.containsKey("nicEnding")
+        ? json["nicEnding"] as String
+        : null,
     phone: json.containsKey("phone") ? json["phone"] as String : null,
     roles: (json["roles"] as List<Object?>)
         .map((item) => item as String)
@@ -34,6 +40,9 @@ class Me {
 
   final String locale;
 
+  /// The last characters of the stored identity card number. Missing when there is none
+  final String? nicEnding;
+
   final String? phone;
 
   final List<String> roles;
@@ -43,6 +52,7 @@ class Me {
     "fullName",
     "id",
     "locale",
+    "nicEnding",
     "phone",
     "roles",
   };
@@ -56,6 +66,7 @@ class Me {
     if (this.fullName != null) "fullName": this.fullName,
     "id": this.id,
     "locale": this.locale,
+    if (this.nicEnding != null) "nicEnding": this.nicEnding,
     if (this.phone != null) "phone": this.phone,
     "roles": this.roles.map((item) => item).toList(),
   };

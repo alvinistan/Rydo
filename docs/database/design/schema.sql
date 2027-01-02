@@ -32,10 +32,16 @@ CREATE TABLE users (
   locale text NOT NULL DEFAULT 'en' CHECK (locale IN ('ta','si','en')),
   status text NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE','SUSPENDED','CLOSED')),
   created_at timestamptz NOT NULL DEFAULT now(),
+  nic_sealed text, nic_fingerprint text, nic_ending text CHECK (length(nic_ending) = 4),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  CHECK (phone IS NOT NULL OR email IS NOT NULL)
+  CHECK (phone IS NOT NULL OR email IS NOT NULL),
+  CONSTRAINT nic_complete CHECK (num_nonnulls(nic_sealed, nic_fingerprint, nic_ending) IN (0, 3))
 );
 CREATE UNIQUE INDEX users_email_key ON users (lower(email));
+CREATE INDEX users_nic_idx ON users (nic_fingerprint) WHERE nic_fingerprint IS NOT NULL;
+COMMENT ON COLUMN users.nic_sealed IS 'Number of the identity card, encrypted by the server. Optional.';
+COMMENT ON COLUMN users.nic_fingerprint IS 'Finds the number without storing it in clear. The old and the new form of one number have the same fingerprint. Not unique, because a number can be mistyped.';
+COMMENT ON COLUMN users.nic_ending IS 'The last four characters. Nothing more of the number is ever shown.';
 COMMENT ON TABLE users IS 'One account per person, whatever roles they hold.';
 COMMENT ON COLUMN users.phone IS 'E.164 format, for example +94771234567.';
 COMMENT ON COLUMN users.password_hash IS 'Argon2id or bcrypt. Null for accounts that only use OTP.';

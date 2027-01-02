@@ -239,6 +239,12 @@ class Refunds {
                 """).query(Full.class).list().stream().map(Refunds::adminView).toList();
     }
 
+    @Transactional(readOnly = true)
+    List<AdminView> ofReference(String reference) {
+        return jdbc.sql(FULL + "WHERE coalesce(b.reference, c.reference) = ? ORDER BY r.created_at, r.id").param(reference).query(Full.class).list().stream()
+                .map(Refunds::adminView).toList();
+    }
+
     AdminView approve(UUID id) {
         var row = lock(id);
         if (row.status() == Status.SENT) {

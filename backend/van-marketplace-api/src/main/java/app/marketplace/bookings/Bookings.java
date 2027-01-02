@@ -11,6 +11,7 @@ import app.marketplace.bookings.BookingDto.TripPassenger;
 import app.marketplace.bookings.BookingDto.VanInput;
 import app.marketplace.bookings.BookingDto.View;
 import app.marketplace.common.Gender;
+import app.marketplace.common.audit.AuditRecorder;
 import app.marketplace.common.audit.StatusHistory;
 import app.marketplace.common.config.MarketplaceProperties;
 import app.marketplace.common.error.ApiException;
@@ -118,6 +119,7 @@ public class Bookings {
     private final Owners owners;
     private final PassengerReleases releases;
     private final StatusHistory history;
+    private final AuditRecorder audit;
     private final ApplicationEventPublisher events;
     private final TransactionTemplate transaction;
     private final Duration holdTime;
@@ -126,7 +128,7 @@ public class Bookings {
 
     Bookings(
             JdbcClient jdbc, TripSales trips, Seats seats, Moves moves, Changes changes, TripMoves tripMoves, Pricing pricing, Owners owners, PassengerReleases releases, StatusHistory history,
-            ApplicationEventPublisher events, PlatformTransactionManager transactions, MarketplaceProperties properties,
+            AuditRecorder audit, ApplicationEventPublisher events, PlatformTransactionManager transactions, MarketplaceProperties properties,
             @Value("${marketplace.bookings.hold-minutes}") int holdMinutes) {
         this.jdbc = jdbc;
         this.trips = trips;
@@ -138,6 +140,7 @@ public class Bookings {
         this.owners = owners;
         this.releases = releases;
         this.history = history;
+        this.audit = audit;
         this.events = events;
         this.zone = properties.timeZone();
         this.transaction = new TransactionTemplate(transactions);
@@ -311,10 +314,14 @@ public class Bookings {
      *
      * @param byPolicy true when the terms of the booking decide the refund, and then it is what the admin was shown
      */
-    void cancelByTeam(UUID id, boolean byPolicy, BigDecimal refund) {
+    void cancelByTeam(UUID id, boolean byPolicy, BigDecimal refund, String reason) {
         var row = lockWithTrip(find(id, "").orElseThrow(Bookings::notFound));
         if (row.status() == Status.PENDING_PAYMENT) {
+            if (refund.signum() != 0) {
+                throw invalid("REFUND_TOO_MUCH", "This is more than the passenger paid.");
+            }
             end(row, Status.CANCELLED, CurrentUser.id());
+            cancelledByTeam(row, byPolicy, refund, reason);
             return;
         }
         if (row.status() != Status.CONFIRMED) {
@@ -332,6 +339,12 @@ public class Bookings {
             throw invalid("REFUND_TOO_MUCH", "This is more than the passenger paid.");
         }
         endPaid(row, trip, refund, CurrentUser.id(), BookingCancelled.Reason.TEAM_CANCELLED);
+        cancelledByTeam(row, byPolicy, refund, reason);
+    }
+
+    private void cancelledByTeam(Row row, boolean byPolicy, BigDecimal refund, String reason) {
+        audit.record(new AuditRecorder.Entry(CurrentUser.id(), "ADMIN", "BOOKING_CANCELLED", "BOOKING", row.id(), Map.of("status", row.status().name()),
+                Map.of("status", Status.CANCELLED.name(), "refund", refund, "byPolicy", byPolicy, "reason", reason)));
     }
 
     /** The company cancelled the trip, so everybody gets the whole fare back. */
@@ -915,6 +928,11 @@ public class Bookings {
         var row = lock(bookingId);
         events.publishEvent(new HoldEnded(
                 bookingId, trips.summaries(List.of(row.tripId())).get(row.tripId()).ownerId(), row.fareAmount(), refund, true, row.commissionRuleId()));
+    }
+
+    @Transactional(readOnly = true)
+    UUID idOf(String reference) {
+        return jdbc.sql("SELECT id FROM bookings WHERE reference = ?").param(reference).query(UUID.class).optional().orElseThrow(Bookings::notFound);
     }
 
     @Transactional(readOnly = true)

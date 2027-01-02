@@ -4,10 +4,14 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
-import '../bookings/models/booking.dart' as models show Booking;
-import '../bookings/models/ticket_hold.dart' as models show TicketHold;
+import '../booking_management_admin/models/booking.dart' as models show Booking;
+import '../booking_management_admin/models/change_trips.dart'
+    as models
+    show ChangeTrips;
+import '../booking_management_admin/models/ticket_hold.dart'
+    as models
+    show TicketHold;
 import 'models/booking_change_input.dart' as models show BookingChangeInput;
-import 'models/change_trips.dart' as models show ChangeTrips;
 
 class MovingAndHoldingTicketsClient {
   MovingAndHoldingTicketsClient(this._transport);

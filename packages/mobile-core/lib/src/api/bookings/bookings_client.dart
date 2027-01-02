@@ -4,10 +4,10 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
+import '../booking_management_admin/models/booking.dart' as models show Booking;
 import '../car_sharing_bookings/models/passenger_summary.dart'
     as models
     show PassengerSummary;
-import 'models/booking.dart' as models show Booking;
 import 'models/booking_cancellation_input.dart'
     as models
     show BookingCancellationInput;

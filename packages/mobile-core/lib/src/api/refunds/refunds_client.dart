@@ -13,6 +13,39 @@ class RefundsClient {
 
   final Dio _transport;
 
+  /// Every refund of a booking of a van or a shared car
+  Future<List<models.AdminRefund>> listRefundsOfBooking({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String reference,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(reference))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/admin/bookings/" + Uri.encodeComponent(reference) + "/refunds",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map(
+          (item) => models.AdminRefund.fromJson(item as Map<String, Object?>),
+        )
+        .toList();
+  }
+
   /// Refunds, those that need an admin first
   Future<List<models.AdminRefund>> listRefunds({
     Map<String, Object?> extra = const {
