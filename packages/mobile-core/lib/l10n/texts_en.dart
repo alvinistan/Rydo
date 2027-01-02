@@ -2158,6 +2158,236 @@ class TextsEn extends Texts {
   }
 
   @override
+  String get changeLink => 'Move, hold or cancel';
+
+  @override
+  String get changeTitle => 'Change this booking';
+
+  @override
+  String get changeMove => 'Move my seats';
+
+  @override
+  String get changeMoveHelp => 'Another date or another van with free seats';
+
+  @override
+  String get changeHold => 'Hold my ticket';
+
+  @override
+  String get changeHoldHelp => 'Get a token now and choose a new date later';
+
+  @override
+  String get changeCancel => 'Cancel and get a refund';
+
+  @override
+  String changeCancelHelp(String percent) {
+    return 'You get $percent% back now';
+  }
+
+  @override
+  String changeMoveUntil(String time) {
+    return 'You can move your seats until $time.';
+  }
+
+  @override
+  String changeHoldUntil(String time) {
+    return 'You can hold the ticket until $time.';
+  }
+
+  @override
+  String changeEnded(String time) {
+    return 'Ended at $time';
+  }
+
+  @override
+  String get changeOff => 'Not possible at the moment';
+
+  @override
+  String get changeDate => 'New date';
+
+  @override
+  String get changeAnyDate => 'Show all dates';
+
+  @override
+  String changeVans(String count) {
+    return 'Vans with $count free seats';
+  }
+
+  @override
+  String get changeNone =>
+      'There is no van with enough free seats. Try another date.';
+
+  @override
+  String changeNewPrice(String count) {
+    return 'Seats on the new van: $count';
+  }
+
+  @override
+  String get changeTokenValue => 'Value of your token';
+
+  @override
+  String get changeGone =>
+      'Your old seats go back on sale and your old tickets stop working.';
+
+  @override
+  String get changeSeats =>
+      'Your seats are chosen for you. You see them on your new tickets.';
+
+  @override
+  String changeCap(String percent) {
+    return 'If you cancel the new booking later, you get at most $percent% back.';
+  }
+
+  @override
+  String get changeDo => 'Move my seats';
+
+  @override
+  String changePay(String amount) {
+    return 'Pay $amount and move';
+  }
+
+  @override
+  String get changeUse => 'Book with my token';
+
+  @override
+  String changeUsePay(String amount) {
+    return 'Pay $amount and book';
+  }
+
+  @override
+  String get changeDone => 'Your seats are moved';
+
+  @override
+  String changeNew(String reference) {
+    return 'Your seats moved to booking $reference.';
+  }
+
+  @override
+  String get changeNewShow => 'Show the new booking';
+
+  @override
+  String get changeCredit => 'Already paid';
+
+  @override
+  String get changeKeepOld => 'Until you pay, your old seats stay yours.';
+
+  @override
+  String get holdWhat => 'What happens';
+
+  @override
+  String get holdStep1 => 'You get a token number';
+
+  @override
+  String get holdStep1Help => 'Your seats go back on sale';
+
+  @override
+  String get holdStep2 => 'You choose a new date later';
+
+  @override
+  String get holdStep2Help => 'Any van with free seats on this route';
+
+  @override
+  String get holdStep3 => 'You enter the token';
+
+  @override
+  String get holdStep3Help => 'It pays for your seats';
+
+  @override
+  String holdTerms(String months) {
+    return 'The token is valid for $months months. If the new trip costs more, you pay the rest. If it costs less, we send the rest back.';
+  }
+
+  @override
+  String get holdNumber => 'Your token number';
+
+  @override
+  String get holdCopy => 'Copy the number';
+
+  @override
+  String get holdCopied => 'Copied';
+
+  @override
+  String get holdStatus => 'Status';
+
+  @override
+  String get holdHeld => 'On hold';
+
+  @override
+  String get holdUsed => 'Used';
+
+  @override
+  String get holdRefunded => 'Refunded';
+
+  @override
+  String get holdExpired => 'Time is over';
+
+  @override
+  String get holdUntil => 'Valid until';
+
+  @override
+  String get holdRoute => 'Route';
+
+  @override
+  String get holdSeats => 'Seats';
+
+  @override
+  String get holdValue => 'Value';
+
+  @override
+  String get holdOnce =>
+      'We also send the number by SMS. It works once, and only with your account.';
+
+  @override
+  String get holdChoose => 'Choose a new date';
+
+  @override
+  String get holdExpiredHelp => 'Ask our team what is possible now.';
+
+  @override
+  String get holdMine => 'Held tickets';
+
+  @override
+  String get holdUseLink => 'Use a ticket token';
+
+  @override
+  String get holdUseTitle => 'Use my token';
+
+  @override
+  String get holdEnter => 'Token number';
+
+  @override
+  String get holdFind => 'Find vans';
+
+  @override
+  String get holdShow => 'Show the token';
+
+  @override
+  String get refundTeam => 'Our team cancelled the booking';
+
+  @override
+  String get refundDifference => 'The new trip costs less';
+
+  @override
+  String get refundToken => 'The held ticket was paid out';
+
+  @override
+  String get errorChangeLate => 'It is too late to move or hold this ticket.';
+
+  @override
+  String get errorChangeOff => 'This is not possible at the moment.';
+
+  @override
+  String get errorChangePrice => 'The price has changed. Look at it again.';
+
+  @override
+  String get errorToken => 'We do not find this token in your account.';
+
+  @override
+  String get errorTokenUsed => 'This token was used already.';
+
+  @override
+  String get errorTokenOver => 'This token is no longer valid.';
+
+  @override
   String get fileOpen => 'Open full size';
 
   @override

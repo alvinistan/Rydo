@@ -811,5 +811,8 @@
   "adminSeatChangeLive": "While on sale",
   "adminLayouts": "Earlier seat layouts",
   "adminLayoutVersion": "Version {version}",
-  "adminSeatsCommission": "Commission counts only paid and confirmed bookings, never empty or unavailable seats."
+  "adminSeatsCommission": "Commission counts only paid and confirmed bookings, never empty or unavailable seats.",
+  "refundReasonTeam": "Cancelled by our team",
+  "refundReasonDifference": "New trip costs less",
+  "refundReasonToken": "Held ticket paid out"
 }

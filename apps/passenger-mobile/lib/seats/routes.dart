@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_core/mobile_core.dart';
 
 import 'booked_screens.dart';
+import 'change_screens.dart';
 import 'move_screens.dart';
 import 'parts.dart';
 import 'pay_screen.dart';
@@ -46,6 +47,9 @@ final seatRoutes = [
   ),
   _booking('', BookedScreen.new),
   _booking('/cancel', CancelScreen.new),
+  _booking('/change', ChangeScreen.new),
+  _booking('/change/trips', MoveSeatsScreen.new),
+  _booking('/hold', HoldScreen.new),
   _booking('/move', MovedScreen.new),
   _booking('/move/other', OtherTripScreen.new),
   _booking('/move/refuse', RefuseScreen.new),
@@ -53,6 +57,18 @@ final seatRoutes = [
   _booking('/rate', RateScreen.new),
   _booking('/tickets', TicketsScreen.new),
   _booking('/track', TrackScreen.new),
+  GoRoute(
+    path: '/tokens/:token',
+    builder: (context, state) => MembersOnly(title: Texts.of(context).holdNumber, child: TokenScreen(state.pathParameters['token']!)),
+  ),
+  GoRoute(
+    path: '/use-token',
+    builder: (context, _) => MembersOnly(title: Texts.of(context).holdUseTitle, child: const EnterTokenScreen()),
+  ),
+  GoRoute(
+    path: '/use-token/:token',
+    builder: (context, state) => MembersOnly(title: Texts.of(context).holdUseTitle, child: UseTokenScreen(state.pathParameters['token']!)),
+  ),
   GoRoute(
     path: '/my-trips',
     builder: (context, _) => MembersOnly(title: Texts.of(context).mineTitle, child: const MyTripsScreen()),

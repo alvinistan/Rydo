@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
-import { type Booking, useBooking } from "./api";
+import { type Booking, holdStates, useBooking } from "./api";
 import { RouteLine } from "./route-line";
 
 type Refund = components["schemas"]["Refund"];
@@ -26,6 +26,9 @@ const reasons = {
   PAID_TOO_LATE: "refundLate",
   WRONG_AMOUNT: "refundAmount",
   COMPLAINT: "refundComplaint",
+  TEAM_CANCELLED: "refundTeam",
+  PRICE_DIFFERENCE: "refundDifference",
+  TOKEN_REFUNDED: "refundToken",
 } as const satisfies Record<Refund["reason"], MessageKey>;
 
 const states = {
@@ -139,12 +142,28 @@ export function CancelledBooking({ booking }: { booking: Booking }) {
   const { t } = useTranslation();
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
-      <h1 className="text-2xl font-bold">{t(booking.move?.answer === "REFUSED" ? "movedRefused" : "mineCancelled")}</h1>
+      <h1 className="text-2xl font-bold">{t(booking.move?.answer === "REFUSED" ? "movedRefused" : booking.replacedBy ? "changeDone" : booking.ticketHold ? "holdHeld" : "mineCancelled")}</h1>
       <p className="font-semibold text-muted">{t("bookedReference", { reference: booking.reference })}</p>
       <Card>
         <RouteLine on={booking.pickup} off={booking.dropoff} />
       </Card>
-      <Refunds booking={booking.id} none={<p className="text-muted">{t("refundNone")}</p>} />
+      {booking.replacedBy && (
+        <Card className="flex flex-col items-start gap-3">
+          <p>{t("changeNew", { reference: booking.replacedBy.reference })}</p>
+          <Button asChild>
+            <Link to={`/bookings/${booking.replacedBy.id}`}>{t("changeNewShow")}</Link>
+          </Button>
+        </Card>
+      )}
+      {booking.ticketHold && !booking.replacedBy && (
+        <Card className="flex flex-col items-start gap-3">
+          <p>{t(holdStates[booking.ticketHold.status][0])}</p>
+          <Button asChild>
+            <Link to={`/tokens/${booking.ticketHold.token}`}>{t("holdShow")}</Link>
+          </Button>
+        </Card>
+      )}
+      <Refunds booking={booking.id} none={!booking.replacedBy && !booking.ticketHold && <p className="text-muted">{t("refundNone")}</p>} />
       <Button variant="outline" asChild>
         <Link to="/my-trips">{t("mineTitle")}</Link>
       </Button>
@@ -163,10 +182,10 @@ export function Refunds({ booking, none, car = false }: { booking: string; none?
   });
   if (!data) return <Waiting part error={isFetching ? undefined : error} retry={refetch} />;
   if (data.length === 0) return none;
-  return data.map((refund) => <RefundCard key={refund.id} refund={refund} car={car} />);
+  return data.map((refund) => <RefundCard key={refund.id} refund={refund} car={car} only={data.length === 1} />);
 }
 
-function RefundCard({ refund, car }: { refund: Refund; car: boolean }) {
+function RefundCard({ refund, car, only }: { refund: Refund; car: boolean; only: boolean }) {
   const { t } = useTranslation();
   const { dayTime } = useDates();
   const money = useMoney();
@@ -192,7 +211,8 @@ function RefundCard({ refund, car }: { refund: Refund; car: boolean }) {
           </>
         )}
       </ol>
-      {refund.paid !== refund.amount && (
+      {/* Of several refunds, or of a price difference, the rest is no fee. */}
+      {only && refund.paid !== refund.amount && refund.reason !== "PRICE_DIFFERENCE" && (
         <Facts
           rows={[
             [t("movedPaid"), money(refund.paid)],

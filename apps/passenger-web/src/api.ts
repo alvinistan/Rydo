@@ -1,4 +1,5 @@
 import type { components } from "@marketplace/api-client";
+import type { PillTone } from "@marketplace/design-system";
 import type { MessageKey } from "@marketplace/localization";
 import { api } from "@marketplace/web-core";
 import { useQuery } from "@tanstack/react-query";
@@ -9,6 +10,7 @@ export type Seat = Schemas["TripSeat"];
 export type Detail = Schemas["TripOfferDetail"];
 export type Booking = Schemas["Booking"];
 export type BookingMove = Schemas["BookingMove"];
+export type TicketHold = Schemas["TicketHold"];
 export type HireRequest = Schemas["HireRequest"];
 export type Quote = Schemas["HireQuote"];
 
@@ -72,6 +74,17 @@ export function chosenStops({ offer, stops }: Detail, params: URLSearchParams) {
   const find = (kind: Detail["stops"][number]["kind"], id: string | null) => stops.find((stop) => stop.kind === kind && stop.id === id);
   return { on: find("PICKUP", params.get("on")) ?? offer.pickup, off: find("DROPOFF", params.get("off")) ?? offer.dropoff };
 }
+
+/** What a held ticket is, and the colour for it. */
+export const holdStates = {
+  HELD: ["holdHeld", "wait"],
+  USED: ["holdUsed", "plain"],
+  REFUNDED: ["holdRefunded", "plain"],
+  EXPIRED: ["holdExpired", "plain"],
+} as const satisfies Record<TicketHold["status"], [MessageKey, PillTone]>;
+
+export const useTicketHolds = () =>
+  useQuery({ queryKey: ["ticket-holds"], queryFn: async ({ signal }) => (await api.GET("/api/v1/ticket-holds", { signal })).data ?? [] });
 
 export const useBookings = () =>
   useQuery({ queryKey: ["bookings"], queryFn: async ({ signal }) => (await api.GET("/api/v1/bookings", { signal })).data ?? [] });

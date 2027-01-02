@@ -811,5 +811,8 @@
   "adminSeatChangeLive": "විකිණීමේ තිබියදී",
   "adminLayouts": "පෙර ආසන සැලැසුම්",
   "adminLayoutVersion": "අනුවාදය {version}",
-  "adminSeatsCommission": "කොමිස් මුදල අය වන්නේ ගෙවා තහවුරු කළ වෙන් කිරීම් සඳහා පමණි. හිස් හෝ ලබා ගත නොහැකි ආසන සඳහා නොවේ."
+  "adminSeatsCommission": "කොමිස් මුදල අය වන්නේ ගෙවා තහවුරු කළ වෙන් කිරීම් සඳහා පමණි. හිස් හෝ ලබා ගත නොහැකි ආසන සඳහා නොවේ.",
+  "refundReasonTeam": "අපේ කණ්ඩායම අවලංගු කළා",
+  "refundReasonDifference": "නව ගමනේ මිල අඩුයි",
+  "refundReasonToken": "රඳවා තැබූ ටිකට් පතේ මුදල් ගෙවා දැමුවා"
 }

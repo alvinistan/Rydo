@@ -57,7 +57,8 @@ class Refunds {
             SELECT r.id, coalesce(b.reference, c.reference) AS booking,
                    coalesce((SELECT x.full_name FROM booking_passengers x WHERE x.booking_id = b.id ORDER BY x.id LIMIT 1),
                             (SELECT x.full_name FROM cs_booking_passengers x WHERE x.booking_id = c.id ORDER BY x.seat_no LIMIT 1), '') AS passenger,
-                   r.amount, p.amount AS paid, r.reason, r.status, p.additional_charge_id IS NOT NULL AS extra_charge, r.created_at, r.sent_at, r.finished_at,
+                   r.amount,
+                   CASE WHEN r.booking_id IS NOT NULL AND p.additional_charge_id IS NULL THEN b.fare_amount ELSE p.amount END AS paid, r.reason, r.status, p.additional_charge_id IS NOT NULL AS extra_charge, r.created_at, r.sent_at, r.finished_at,
                    r.provider_reference, p.provider = 'sandbox' AS test
             FROM refunds r JOIN payments p ON p.id = r.payment_id
               LEFT JOIN bookings b ON b.id = coalesce(r.booking_id, p.booking_id) LEFT JOIN cs_bookings c ON c.id = p.cs_booking_id\s""";

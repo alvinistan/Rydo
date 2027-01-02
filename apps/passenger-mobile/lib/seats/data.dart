@@ -90,6 +90,22 @@ final otherTripsProvider = FutureProvider.autoDispose.family<List<OtherTrip>, St
   return ref.watch(apiProvider).movingPassengers.listOtherTrips(id: booking);
 }, retry: (_, _) => null);
 
+/// Own held tickets, the newest first.
+final ticketHoldsProvider = FutureProvider.autoDispose<List<TicketHold>>((ref) {
+  _forThisPerson(ref);
+  return ref.watch(apiProvider).movingAndHoldingTickets.listTicketHolds();
+}, retry: (_, _) => null);
+
+/// Trips that a booking can move to, or that a token can be used for.
+final changeTripsProvider = FutureProvider.autoDispose.family<ChangeTrips, ({String? booking, String? token, String? day})>((ref, of) {
+  _forThisPerson(ref);
+  // Others book at the same time.
+  final timer = Timer(const Duration(seconds: 15), ref.invalidateSelf);
+  ref.onDispose(timer.cancel);
+  final tickets = ref.watch(apiProvider).movingAndHoldingTickets;
+  return of.booking != null ? tickets.listChangeTrips(id: of.booking!, date: of.day) : tickets.listTokenTrips(token: of.token!, date: of.day);
+}, retry: (_, _) => null);
+
 /// Extra charges of a hired van, the newest first.
 final chargesProvider = FutureProvider.autoDispose.family<List<Charge>, String>((ref, booking) {
   _forThisPerson(ref);

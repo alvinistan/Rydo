@@ -61,6 +61,7 @@ function Pay({ booking, heldUntil }: { booking: Booking; heldUntil: string }) {
   });
   if (seconds === 0 && !finish.isPending && !agree.isPending) return <TimeOver booking={booking} />;
   const payment = start.data;
+  const due = booking.due ?? booking.fare;
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
       <h1 className="text-2xl font-bold">{t("payTitle")}</h1>
@@ -77,9 +78,11 @@ function Pay({ booking, heldUntil }: { booking: Booking; heldUntil: string }) {
               ? [t("hireVan"), t("hirePeople", { count: booking.passengerCount })]
               : [t("payYourSeats"), booking.passengers.map((person) => person.seat).join(", ")],
             [van ? booking.vehicle : t("payLine", { count: booking.passengers.length, price: money(booking.seatPrice ?? 0) }), money(booking.fare)],
-            [t("payTotal"), money(booking.fare)],
+            [t("changeCredit"), booking.credit === undefined ? undefined : money(booking.credit)],
+            [t("payTotal"), money(due)],
           ]}
         />
+        {booking.replaces && <p className="text-sm font-semibold">{t("changeKeepOld")}</p>}
         {booking.cashPossible && <p className="text-sm text-muted">{t("cashSame")}</p>}
         <p className="text-sm text-muted">{t("payNoChange")}</p>
         {!cash && <RefundSteps steps={booking.refundSteps} />}
@@ -111,7 +114,7 @@ function Pay({ booking, heldUntil }: { booking: Booking; heldUntil: string }) {
             </Button>
           ) : (
             <Button disabled={!accepted || start.isPending} onClick={() => start.mutate()}>
-              {accepted ? t("payButton", { amount: money(booking.fare) }) : t("payTick")}
+              {accepted ? t("payButton", { amount: money(due) }) : t("payTick")}
             </Button>
           )}
         </>

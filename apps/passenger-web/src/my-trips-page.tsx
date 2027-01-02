@@ -4,6 +4,7 @@ import { Waiting } from "@marketplace/web-core";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { type Booking, useBookings } from "./api";
+import { HeldTickets } from "./change-pages";
 import { HireRequests } from "./hire/hire-requests";
 import { useToRate } from "./ratings";
 import { RouteLine } from "./route-line";
@@ -38,6 +39,7 @@ export function MyTripsPage() {
       )}
       <HireRequests />
       <List title={t("mineComing")} bookings={coming} />
+      <HeldTickets />
       <List title={t("minePast")} bookings={past} />
       <Link to="/my-car-rides" className="inline-flex min-h-11 items-center self-start font-semibold text-blue-dark underline">
         {t("rideBooked")}
