@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-113 tables, grouped by owning module. Only the owning module writes to a table.
+114 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -2173,6 +2173,10 @@ What passengers ask, what drivers report on a trip, and emergencies.
 | status | text | no | `'OPEN'::text` |  |  |
 | refund_id | uuid | yes |  | FK refunds |  |
 | refund_payer | text | yes |  |  | COMPANY: the company of the van, or the owner of the shared car. |
+| taken_by | uuid | yes |  | FK users | The admin who takes care of an emergency. Until then it rings on the admin website. |
+| taken_at | timestamp with time zone | yes |  |  |  |
+| alarms | smallint | no | `0` |  | How often the phones of the team were told about an emergency that nobody has taken. |
+| alarmed_at | timestamp with time zone | yes |  |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
 | updated_at | timestamp with time zone | no | `now()` |  |  |
 | cs_booking_id | uuid | yes |  | FK cs_bookings |  |
@@ -2182,7 +2186,10 @@ What passengers ask, what drivers report on a trip, and emergencies.
 - Unique: `UNIQUE (reference)`
 - Unique: `UNIQUE (refund_id)`
 - Check: `CHECK ((((refund_id IS NULL) = (refund_payer IS NULL)) AND ((refund_id IS NULL) OR ((status = 'CLOSED'::text) AND ((booking_id IS NOT NULL) OR ((cs_booking_id IS NOT NULL) AND (side = 'PASSENGER'::text)))))))`
+- Check: `CHECK ((((taken_by IS NULL) = (taken_at IS NULL)) AND ((taken_at IS NULL) OR (topic = 'EMERGENCY'::text))))`
 - Check: `CHECK (((about_user_id IS NULL) OR ((cs_booking_id IS NOT NULL) AND (about_user_id <> opened_by))))`
+- Check: `CHECK (((alarms = 0) = (alarmed_at IS NULL)))`
+- Check: `CHECK (((alarms >= 0) AND (alarms <= 3)))`
 - Check: `CHECK (((booking_id IS NULL) OR (trip_id IS NOT NULL)))`
 - Check: `CHECK (((cs_booking_id IS NULL) OR (cs_trip_id IS NOT NULL)))`
 - Check: `CHECK (((cs_trip_id IS NULL) OR ((trip_id IS NULL) AND (side <> 'DRIVER'::text))))`
@@ -2213,6 +2220,24 @@ Conversation on a support ticket. Internal notes are visible to staff only.
 - Check: `CHECK (((length(body) >= 1) AND (length(body) <= 2000)))`
 - Check: `CHECK ((NOT (company AND internal)))`
 - Check: `CHECK ((staff OR (NOT internal)))`
+
+### emergency_phones
+
+Phones of the team that get a text message when an emergency arrives.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| name | text | no |  |  |  |
+| phone | text | no |  |  |  |
+| locale | text | no | `'en'::text` |  |  |
+| added_by | uuid | no |  | FK users |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Unique: `UNIQUE (phone)`
+- Check: `CHECK ((btrim(name) <> ''::text))`
+- Check: `CHECK ((locale = ANY (ARRAY['en'::text, 'ta'::text, 'si'::text])))`
+- Check: `CHECK ((phone ~ '^\+[1-9][0-9]{7,14}$'::text))`
 
 ## notifications
 

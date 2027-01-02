@@ -17,3 +17,5 @@ marketplace:
     provider: sandbox
   brand:
     name: Test Brand
+# The test rings by itself.
+EMERGENCY_CHECK: PT2H

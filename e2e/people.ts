@@ -20,6 +20,7 @@ export const backendSettings = {
   TRANSFERS_ENABLED: "true",
   PAYOUT_HOUR: "0",
   PAYOUT_CHECK: "PT2S",
+  EMERGENCY_CHECK: "PT1S",
   SMS_FILE,
   FILES_DIRECTORY: join(tmpdir(), "marketplace-e2e-files"),
 };

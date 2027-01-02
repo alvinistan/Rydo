@@ -237,6 +237,8 @@ Q1 to Q5 are the rule of the project owner of 1 January 2027 for all three servi
 | N6 | Every message is kept as it was written. Closing needs a note about what was done, which only the team sees |
 | N7 | About a booking, the team can write to the passenger and the company together. Only then the company knows of the complaint. It sees what the team wrote and its own answers, never the words of the passenger, and the passenger does not see what the company answered |
 | N8 | An admin decides a complaint: how much goes back, and whether the company or the platform pays. Both sides get a notification, and the decision is in the audit log. How the money is divided is in the [payment rules](../payments/payments-and-payouts.md), P16 to P19 |
+| N9 | An emergency rings on every open page of the admin website until somebody of the team takes it. Everybody then sees who that is. Answering the person also takes it. If the person presses the button again, it rings again |
+| N10 | The phones that the team has listed get a text message at once, and after 5 and 10 minutes while nobody has taken the emergency. It names only the number of the conversation, never the person. It needs the SMS company |
 
 The transfer deadline and the refusal policy are the rules in force at the moment of the transfer. The payout rule is the one in force when the payout is prepared.
 

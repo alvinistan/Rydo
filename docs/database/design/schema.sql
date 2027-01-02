@@ -1570,11 +1570,18 @@ CREATE TABLE support_tickets (
   -- What an admin decided to send back after a complaint.
   refund_id uuid UNIQUE REFERENCES refunds,
   refund_payer text CHECK (refund_payer IN ('COMPANY','PLATFORM')),
+  -- An emergency rings until somebody of the team takes it. Alarms counts the rounds of text messages.
+  taken_by uuid REFERENCES users,
+  taken_at timestamptz,
+  alarms smallint NOT NULL DEFAULT 0 CHECK (alarms BETWEEN 0 AND 3),
+  alarmed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CHECK (booking_id IS NULL OR trip_id IS NOT NULL),
   CHECK (side = 'PASSENGER' OR (trip_id IS NOT NULL AND booking_id IS NULL)),
   CHECK (side = 'DRIVER' OR topic NOT IN ('BREAKDOWN','LATE','ROAD_CLOSED','CANNOT_DRIVE')),
+  CONSTRAINT support_tickets_taken CHECK ((taken_by IS NULL) = (taken_at IS NULL) AND (taken_at IS NULL OR topic = 'EMERGENCY')),
+  CONSTRAINT support_tickets_alarmed CHECK ((alarms = 0) = (alarmed_at IS NULL)),
   CHECK ((refund_id IS NULL) = (refund_payer IS NULL) AND (refund_id IS NULL OR (booking_id IS NOT NULL AND status = 'CLOSED')))
 );
 CREATE INDEX support_tickets_queue_idx ON support_tickets (status, created_at);
@@ -1582,7 +1589,21 @@ CREATE INDEX support_tickets_person_idx ON support_tickets (opened_by, created_a
 CREATE INDEX support_tickets_trip_idx ON support_tickets (trip_id);
 -- Somebody who presses the button again and again has one emergency.
 CREATE UNIQUE INDEX support_tickets_one_emergency ON support_tickets (opened_by) WHERE topic = 'EMERGENCY' AND status <> 'CLOSED';
+CREATE INDEX support_tickets_ringing_idx ON support_tickets (alarmed_at) WHERE topic = 'EMERGENCY' AND status = 'OPEN' AND taken_at IS NULL;
+COMMENT ON COLUMN support_tickets.taken_by IS 'The admin who takes care of an emergency. Until then it rings on the admin website.';
+COMMENT ON COLUMN support_tickets.alarms IS 'How often the phones of the team were told about an emergency that nobody has taken.';
 COMMENT ON TABLE support_tickets IS 'What passengers ask, what drivers report on a trip, and emergencies.';
+
+CREATE TABLE emergency_phones (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name text NOT NULL CHECK (btrim(name) <> ''),
+  phone text NOT NULL UNIQUE CHECK (phone ~ '^\+[1-9][0-9]{7,14}$'),
+  locale text NOT NULL DEFAULT 'en' CHECK (locale IN ('en','ta','si')),
+  added_by uuid NOT NULL REFERENCES users,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX emergency_phones_added_by_idx ON emergency_phones (added_by);
+COMMENT ON TABLE emergency_phones IS 'Phones of the team that get a text message when an emergency arrives.';
 
 CREATE TABLE support_messages (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

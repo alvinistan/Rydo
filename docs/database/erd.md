@@ -1335,6 +1335,14 @@ erDiagram
     geography_Point geo
     real accuracy_m
   }
+  emergency_phones {
+    uuid id PK
+    text name
+    text phone
+    text locale
+    uuid added_by FK
+    timestamptz created_at
+  }
   reviews {
     uuid id PK
     uuid booking_id FK
@@ -1367,6 +1375,10 @@ erDiagram
     text status
     uuid refund_id FK
     text refund_payer
+    uuid taken_by FK
+    timestamptz taken_at
+    smallint alarms
+    timestamptz alarmed_at
     timestamptz created_at
     timestamptz updated_at
     uuid cs_booking_id FK

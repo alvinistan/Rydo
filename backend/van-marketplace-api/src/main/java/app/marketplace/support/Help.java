@@ -61,7 +61,8 @@ public class Help {
 
     private record Row(
             UUID id, String reference, UUID openedBy, Side side, Topic topic, UUID bookingId, UUID tripId, UUID csBookingId, UUID csTripId, UUID aboutUserId,
-            Status status, UUID refundId, Complaints.Payer refundPayer, Instant createdAt, Instant updatedAt) {}
+            Status status, UUID refundId, Complaints.Payer refundPayer, Instant createdAt, Instant updatedAt,
+            UUID takenBy, Instant takenAt) {}
 
     /** What it is about. At most one service. */
     private record Subject(Side side, UUID bookingId, UUID tripId, UUID carBookingId, UUID carTripId, UUID about) {}
@@ -135,7 +136,11 @@ public class Help {
         var open = jdbc.sql("SELECT id FROM support_tickets WHERE opened_by = ? AND topic = 'EMERGENCY' AND status <> 'CLOSED'")
                 .param(CurrentUser.id()).query(UUID.class).optional();
         if (open.isPresent()) {
-            jdbc.sql("UPDATE support_tickets SET status = 'OPEN', updated_at = now() WHERE id = ?").param(open.get()).update();
+            // Somebody who presses again after the team took it needs the team again.
+            jdbc.sql("""
+                    UPDATE support_tickets SET status = 'OPEN', updated_at = now(), taken_by = NULL, taken_at = NULL,
+                      alarms = CASE WHEN taken_at IS NULL THEN alarms ELSE 0 END, alarmed_at = CASE WHEN taken_at IS NULL THEN alarmed_at END WHERE id = ?
+                    """).param(open.get()).update();
             return own(open.get());
         }
         var subject = subject(input.bookingId(), input.tripId(), input.carBookingId(), input.carTripId());
@@ -225,10 +230,12 @@ public class Help {
                 ORDER BY status = 'CLOSED', topic <> 'EMERGENCY', CASE WHEN status = 'CLOSED' THEN NULL ELSE updated_at END, updated_at DESC LIMIT :most
                 """).param("statuses", statuses.stream().map(Enum::name).toList()).param("most", MOST_SHOWN).query(Row.class).list();
         var said = messages(rows);
+        var team = accounts.names(rows.stream().map(Row::takenBy).filter(Objects::nonNull).collect(Collectors.toSet()));
         var names = cars.names(rows.stream().map(Row::openedBy).collect(Collectors.toSet()));
         return rows.stream().map(row -> new CaseRow(
                 row.id(), row.reference(), row.side(), row.topic(), row.status(), row.createdAt(), row.updatedAt(), row.csTripId() != null, names.get(row.openedBy()),
-                said.getOrDefault(row.id(), List.of()).stream().filter(Said::forPerson).reduce((a, b) -> b).map(Said::body).orElse(null))).toList();
+                said.getOrDefault(row.id(), List.of()).stream().filter(Said::forPerson).reduce((a, b) -> b).map(Said::body).orElse(null),
+                row.takenAt(), row.takenBy() == null ? null : team.get(row.takenBy()))).toList();
     }
 
     @Transactional(readOnly = true)
@@ -241,7 +248,8 @@ public class Help {
                 id, row.reference(), row.side(), row.topic(), row.status(), row.createdAt(), cars.names(List.of(person.id())).get(person.id()), person.phone(),
                 row.csBookingId() != null ? cars.referenceOf(row.csBookingId()) : row.bookingId() != null ? bookings.referenceOf(row.bookingId()) : null,
                 row.csTripId() != null, about(row), row.csTripId() != null ? sharedTrip(row.csTripId()) : row.tripId() != null ? vanTrip(row.tripId()) : null, complaint(row),
-                said.stream().map(one -> new Note(names.getOrDefault(one.authorId(), ""), one.staff(), one.internal(), one.company(), one.body(), one.createdAt())).toList());
+                said.stream().map(one -> new Note(names.getOrDefault(one.authorId(), ""), one.staff(), one.internal(), one.company(), one.body(), one.createdAt())).toList(), row.takenAt(),
+                row.takenBy() == null ? null : accounts.names(Set.of(row.takenBy())).get(row.takenBy()));
     }
 
     private HelpDto.About about(Row row) {
@@ -298,6 +306,7 @@ public class Help {
         }
         if (to != Reader.TEAM) {
             move(id, Status.ANSWERED);
+            take(row);
             events.publishEvent(new HelpAnswered(id, row.reference(), row.openedBy(), HelpAnswered.Side.valueOf(row.side().name()), text.strip()));
         }
         return one(id);
@@ -353,6 +362,24 @@ public class Help {
     }
 
     // ---- emergencies
+
+    /** Stops the alarm for the whole team. Somebody who comes second sees who has it. */
+    Case take(UUID id) {
+        var row = find(id, " FOR UPDATE").orElseThrow(Help::notFound);
+        requireOpen(row);
+        if (row.topic() != Topic.EMERGENCY) {
+            throw new ApiException(HttpStatus.CONFLICT, "NOT_AN_EMERGENCY", "Only an emergency is taken.");
+        }
+        take(row);
+        return one(id);
+    }
+
+    private void take(Row row) {
+        if (row.topic() == Topic.EMERGENCY && row.takenAt() == null) {
+            jdbc.sql("UPDATE support_tickets SET taken_by = ?, taken_at = now() WHERE id = ?").params(CurrentUser.id(), row.id()).update();
+            record("TAKE", row, Map.of("status", row.status().name()));
+        }
+    }
 
     /** Only in an emergency, because a driver is not to be watched without a reason. */
     VanPlace vanPlace(UUID id) {

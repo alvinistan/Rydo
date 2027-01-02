@@ -19,6 +19,7 @@ import { DriverPage } from "./checks/driver-page";
 import { ListPage } from "./checks/list-page";
 import { SharedCarPage } from "./checks/shared-car-page";
 import { VehiclePage } from "./checks/vehicle-page";
+import { Alarm } from "./help/alarm";
 import { HelpCasePage, HelpCasesPage } from "./help/pages";
 import { MovePage, MovesPage } from "./moves-page";
 import { MoneyPage } from "./money-page";
@@ -45,6 +46,7 @@ export const adminApp: WebApp = {
   welcome: "adminWelcome",
   layout: "side",
   gate: <Gate />,
+  above: <Alarm />,
   home: <DashboardPage />,
   navigation: [
     { to: "/help", label: "adminHelp" },

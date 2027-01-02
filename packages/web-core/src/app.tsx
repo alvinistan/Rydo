@@ -27,12 +27,14 @@ export interface WebApp {
   /** Shown in place of every page until someone logs in. Without it the website is open and has a login page. */
   gate?: ReactElement;
   alerts?: Alerts;
+  /** Above every page once somebody is logged in. */
+  above?: ReactElement;
 }
 
-export function appRoutes({ id, name, welcome, navigation, layout = "top", routes, gate, home, alerts }: WebApp): RouteObject[] {
+export function appRoutes({ id, name, welcome, navigation, layout = "top", routes, gate, home, alerts, above }: WebApp): RouteObject[] {
   return [
     {
-      element: <Shell appName={name} layout={layout} gate={gate} alerts={alerts} navigation={[{ to: "/", label: "home" }, ...navigation]} />,
+      element: <Shell appName={name} layout={layout} gate={gate} alerts={alerts} above={above} navigation={[{ to: "/", label: "home" }, ...navigation]} />,
       errorElement: <ErrorPage />,
       children: [
         {

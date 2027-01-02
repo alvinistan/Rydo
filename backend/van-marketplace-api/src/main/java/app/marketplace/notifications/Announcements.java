@@ -45,6 +45,7 @@ import app.marketplace.settlements.PayoutHeld;
 import app.marketplace.settlements.PayoutPaid;
 import app.marketplace.support.CompanyAsked;
 import app.marketplace.support.DriverNeedsHelp;
+import app.marketplace.support.EmergencyWaits;
 import app.marketplace.support.FamilyAlarmed;
 import app.marketplace.support.HelpAnswered;
 import app.marketplace.trips.TripDriverChanged;
@@ -333,6 +334,12 @@ class Announcements {
         var code = event.link() == null ? "FAMILY_ALARM" : "FAMILY_ALARM_LINK";
         inbox.sms(event.phone(), texts.of(code, language -> new Object[] {
             name, event.ride().route(language), event.ride().registrationNumber(), event.travellerPhone(), event.link()}).get(event.locale()).text());
+    }
+
+    /** Nothing about the person, and nothing in an inbox: the admin website rings by itself. */
+    @EventListener
+    void on(EmergencyWaits event) {
+        inbox.sms(event.phone(), texts.of("TEAM_ALARM", language -> new Object[] {event.reference()}).get(event.locale()).text());
     }
 
     // ---- shared cars

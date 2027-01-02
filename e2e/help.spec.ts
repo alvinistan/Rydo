@@ -41,6 +41,15 @@ test("a passenger reports an emergency and asks for help, and the team answers",
   const banner = admin.getByRole("link", { name: /Emergency reported on a trip/ }).first();
   await expect(banner).toBeVisible({ timeout: 20_000 });
   await shot(admin, "help-dashboard");
+  await expect(admin).toHaveTitle(/^\(!\)/);
+  // It rings on every page until somebody takes it
+  await admin.goto(`${ADMIN}/places`);
+  await expect(admin.getByRole("alert")).toContainText("Emergency reported on a trip");
+  await admin.getByRole("button", { name: "I take care of it" }).click();
+  await expect(admin.getByRole("alert")).toHaveCount(0);
+  await expect(admin).not.toHaveTitle(/^\(!\)/);
+  await admin.goto(ADMIN);
+  await expect(banner).toContainText("takes care of it");
   await banner.click();
   await expect(admin.getByRole("heading", { name: "Emergency" })).toBeVisible();
   await expect(admin.getByRole("link", { name: /^Call \+94/ })).toBeVisible();

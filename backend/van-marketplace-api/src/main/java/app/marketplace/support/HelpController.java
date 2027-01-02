@@ -113,6 +113,12 @@ class HelpController {
         return help.refund(id, input.amount(), input.payer());
     }
 
+    @PostMapping("/admin/help/{id}/take")
+    @Operation(operationId = "takeEmergency", summary = "Take care of an emergency. The alarm stops for the whole team")
+    Case take(@PathVariable UUID id) {
+        return help.take(id);
+    }
+
     @PostMapping("/admin/help/{id}/van-place")
     @Operation(operationId = "seeVanPlace", summary = "Where the van or shared car was last, only in an open emergency. Each look is written to the audit log")
     VanPlace place(@PathVariable UUID id) {

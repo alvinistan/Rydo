@@ -4687,6 +4687,47 @@
         },
         "type" : "object"
       },
+      "EmergencyPhone" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "locale" : {
+            "enum" : [ "en", "ta", "si" ],
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "locale", "name", "phone" ],
+        "type" : "object"
+      },
+      "EmergencyPhoneInput" : {
+        "properties" : {
+          "locale" : {
+            "description" : "Of the text message",
+            "enum" : [ "en", "ta", "si" ],
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "phone" : {
+            "example" : "+94771234567",
+            "pattern" : "\\+[1-9][0-9]{7,14}",
+            "type" : "string"
+          }
+        },
+        "required" : [ "locale", "name", "phone" ],
+        "type" : "object"
+      },
       "ExpectedEarning" : {
         "properties" : {
           "expectedOn" : {
@@ -4806,6 +4847,14 @@
           "status" : {
             "$ref" : "#/components/schemas/HelpStatus"
           },
+          "takenAt" : {
+            "description" : "When somebody of the team took the emergency. Until then it rings",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "takenBy" : {
+            "type" : "string"
+          },
           "topic" : {
             "$ref" : "#/components/schemas/HelpTopic"
           },
@@ -4840,6 +4889,14 @@
           },
           "status" : {
             "$ref" : "#/components/schemas/HelpStatus"
+          },
+          "takenAt" : {
+            "description" : "When somebody of the team took the emergency. Until then it rings",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "takenBy" : {
+            "type" : "string"
           },
           "text" : {
             "type" : "string"
@@ -11639,6 +11696,79 @@
         "tags" : [ "Drivers" ]
       }
     },
+    "/api/v1/admin/emergency-phones" : {
+      "get" : {
+        "operationId" : "listEmergencyPhones",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/EmergencyPhone"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Phones of the team that get a text message about an emergency",
+        "tags" : [ "Help" ]
+      },
+      "post" : {
+        "operationId" : "addEmergencyPhone",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EmergencyPhoneInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/EmergencyPhone"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a phone of the team",
+        "tags" : [ "Help" ]
+      }
+    },
+    "/api/v1/admin/emergency-phones/{id}" : {
+      "delete" : {
+        "operationId" : "removeEmergencyPhone",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Take a phone off the list",
+        "tags" : [ "Help" ]
+      }
+    },
     "/api/v1/admin/help" : {
       "get" : {
         "operationId" : "listHelpCases",
@@ -11811,6 +11941,34 @@
           }
         },
         "summary" : "Send money back after a complaint and close it. Both sides are told",
+        "tags" : [ "Help" ]
+      }
+    },
+    "/api/v1/admin/help/{id}/take" : {
+      "post" : {
+        "operationId" : "takeEmergency",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HelpCase"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Take care of an emergency. The alarm stops for the whole team",
         "tags" : [ "Help" ]
       }
     },

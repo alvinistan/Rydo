@@ -12,7 +12,7 @@ New tables: `support_tickets`, `support_messages` (migration V32). New API: `/he
 
 ## Know before using it for real
 
-- **Somebody must watch.** An emergency appears in the admin website within about ten seconds, but only if a member of the team has it open. Nobody's phone rings yet. The page tells the person to call the police or an ambulance first
+- **Somebody must watch.** An emergency rings in the admin website within about ten seconds, but only if a member of the team has it open. Since 2 January 2027 the phones of the team also get a text message, which needs the SMS company. The page tells the person to call the police or an ambulance first
 - The text message to the company about a driver's problem waits for an SMS company
 
 ## Not built yet

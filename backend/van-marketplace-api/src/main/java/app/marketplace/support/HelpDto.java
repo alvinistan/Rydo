@@ -88,7 +88,8 @@ final class HelpDto {
             @NotNull UUID id, @NotNull String reference, @NotNull Side side, @NotNull Topic topic, @NotNull Status status, @NotNull Instant createdAt,
             String name, String phone, String bookingReference,
             @NotNull @Schema(description = "A shared car, not a van") Boolean carSharing, About about, Trip trip,
-            @Schema(description = "Only for what a passenger writes about a booking") Complaint complaint, @NotNull List<Note> messages) {}
+            @Schema(description = "Only for what a passenger writes about a booking") Complaint complaint, @NotNull List<Note> messages,
+            @Schema(description = "When somebody of the team took the emergency. Until then it rings") Instant takenAt, String takenBy) {}
 
     @Schema(name = "ReportedPerson")
     record ReportedPerson(
@@ -106,7 +107,8 @@ final class HelpDto {
     @Schema(name = "HelpCaseRow")
     record CaseRow(
             @NotNull UUID id, @NotNull String reference, @NotNull Side side, @NotNull Topic topic, @NotNull Status status, @NotNull Instant createdAt,
-            @NotNull Instant updatedAt, @NotNull Boolean carSharing, String name, String text) {}
+            @NotNull Instant updatedAt, @NotNull Boolean carSharing, String name, String text,
+            @Schema(description = "When somebody of the team took the emergency. Until then it rings") Instant takenAt, String takenBy) {}
 
     @Schema(name = "HelpVanPlace", description = "Where the van or shared car was last. Each look is written to the audit log")
     record VanPlace(Double latitude, Double longitude, Instant at) {}

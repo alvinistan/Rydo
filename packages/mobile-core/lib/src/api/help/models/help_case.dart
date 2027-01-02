@@ -29,6 +29,10 @@ class HelpCase {
 
     /// OPEN waits for the team, ANSWERED for the person
     required this.status,
+
+    /// When somebody of the team took the emergency. Until then it rings
+    this.takenAt,
+    this.takenBy,
     required this.topic,
 
     /// The company of a shared car is its owner
@@ -57,6 +61,10 @@ class HelpCase {
     reference: json["reference"] as String,
     side: HelpSide.fromJson(json["side"]),
     status: HelpStatus.fromJson(json["status"]),
+    takenAt: json.containsKey("takenAt")
+        ? DateTime.parse(json["takenAt"] as String).toUtc()
+        : null,
+    takenBy: json.containsKey("takenBy") ? json["takenBy"] as String : null,
     topic: HelpTopic.fromJson(json["topic"]),
     trip: json.containsKey("trip")
         ? HelpTrip.fromJson(json["trip"] as Map<String, Object?>)
@@ -94,6 +102,11 @@ class HelpCase {
   /// OPEN waits for the team, ANSWERED for the person
   final HelpStatus status;
 
+  /// When somebody of the team took the emergency. Until then it rings
+  final DateTime? takenAt;
+
+  final String? takenBy;
+
   final HelpTopic topic;
 
   /// The company of a shared car is its owner
@@ -112,6 +125,8 @@ class HelpCase {
     "reference",
     "side",
     "status",
+    "takenAt",
+    "takenBy",
     "topic",
     "trip",
   };
@@ -134,6 +149,9 @@ class HelpCase {
     "reference": this.reference,
     "side": this.side.toJson(),
     "status": this.status.toJson(),
+    if (this.takenAt != null)
+      "takenAt": this.takenAt?.toUtc().toIso8601String(),
+    if (this.takenBy != null) "takenBy": this.takenBy,
     "topic": this.topic.toJson(),
     if (this.trip != null) "trip": this.trip?.toJson(),
   };
