@@ -11,7 +11,7 @@ import {
   type Translate,
 } from "./rules";
 
-const errors = { RULE_IN_THE_PAST: "errorPast", RULE_VALUE_INVALID: "errorNumber" } as const;
+const errors = { RULE_IN_THE_PAST: "errorPast", RULE_VALUE_INVALID: "errorNumber", RULE_NO_TIME_TO_ANSWER: "errorAnswerTime" } as const;
 
 export function RulesPage() {
   const { t } = useTranslation();
@@ -30,7 +30,7 @@ export function RulesPage() {
 }
 
 /** The date in the marketplace's time zone, whatever the computer is set to. */
-const dateIn = (timeZone: string, moment: number) => new Intl.DateTimeFormat("sv", { timeZone }).format(moment);
+export const dateIn = (timeZone: string, moment: number) => new Intl.DateTimeFormat("sv", { timeZone }).format(moment);
 
 function RulesForm({ rules, timeZone }: { rules: Rule[]; timeZone: string }) {
   const { t, i18n } = useTranslation();
@@ -57,7 +57,7 @@ function RulesForm({ rules, timeZone }: { rules: Rule[]; timeZone: string }) {
       inputMode="decimal"
       value={String(form[name])}
       onChange={(e) => set({ [name]: e.target.value })}
-      error={invalid.includes(name) ? t("errorNumber") : undefined}
+      error={invalid.includes(name) ? t(name === "answerHours" && Number(form.answerHours) >= Number(form.transferHours) ? "errorAnswerTime" : "errorNumber") : undefined}
     />
   );
   const tick = (name: keyof RuleForm, label: MessageKey) => (
@@ -250,7 +250,7 @@ function RefundSteps({ steps, wrong, onChange }: { steps: RefundStep[]; wrong: b
   );
 }
 
-function Part({ title, children }: { title: MessageKey; children: ReactNode }) {
+export function Part({ title, children }: { title: MessageKey; children: ReactNode }) {
   const { t } = useTranslation();
   return (
     <Card className="flex flex-col gap-4 p-5">

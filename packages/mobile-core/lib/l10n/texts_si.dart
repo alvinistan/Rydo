@@ -3326,6 +3326,21 @@ class TextsSi extends Texts {
       'අනෙක් ගාස්තුවලට මගියා පිළිතුරු දෙන තෙක් රැඳී සිටින්න.';
 
   @override
+  String extraMost(String kind, String amount) {
+    return '$kind, උපරිමය $amount';
+  }
+
+  @override
+  String get errorExtraOff => 'අමතර ගාස්තු දැනට අක්‍රීයයි.';
+
+  @override
+  String get errorExtraKind => 'මෙම වර්ගයේ අමතර ගාස්තුවකට අවසර නැත.';
+
+  @override
+  String get errorExtraHigh =>
+      'මෙම වර්ගයට අවසර දී ඇති ප්‍රමාණයට වඩා මුදල වැඩිය.';
+
+  @override
   String get moveTitle => 'මගීන් වෙනත් වෑන් රථයකට මාරු කරන්න';
 
   @override

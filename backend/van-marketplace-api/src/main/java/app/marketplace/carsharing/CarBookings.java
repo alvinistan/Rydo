@@ -388,9 +388,11 @@ class CarBookings implements CarBookingPayments {
         if (row.status() != Status.CONFIRMED || trip.status() != CarTripDto.Status.PUBLISHED || !trip.departsAt().isAfter(Instant.now())) {
             return null;
         }
-        var percent = percentBack(row, trip);
+        var terms = pricing.cancellation(row.cancellationRuleId());
+        var now = Instant.now();
+        var percent = terms.percentAt(trip.departsAt(), now);
         var refund = part(row.fareAmount(), percent).add(part(row.passengerFee(), percent));
-        return new Cancellation(refund, row.total().subtract(refund), percent, pricing.cancellation(row.cancellationRuleId()).until(trip.departsAt(), Instant.now()));
+        return new Cancellation(refund, row.total().subtract(refund), percent, terms.until(trip.departsAt(), now));
     }
 
     private BigDecimal percentBack(Row row, Trip trip) {

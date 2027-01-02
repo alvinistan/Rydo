@@ -3170,6 +3170,37 @@
         "required" : [ "amount", "note", "tripId", "type" ],
         "type" : "object"
       },
+      "ChargeLimit" : {
+        "properties" : {
+          "maximum" : {
+            "description" : "The most for one charge",
+            "type" : "number"
+          },
+          "type" : {
+            "enum" : [ "WAITING", "EXTRA_STOP", "ROUTE_CHANGE", "NIGHT", "TOLL", "PARKING", "OTHER" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "maximum", "type" ],
+        "type" : "object"
+      },
+      "ChargeSettings" : {
+        "properties" : {
+          "enabled" : {
+            "description" : "While this is off nobody can ask for an extra charge",
+            "type" : "boolean"
+          },
+          "kinds" : {
+            "description" : "What can be asked for. Empty while it is off",
+            "items" : {
+              "$ref" : "#/components/schemas/ChargeLimit"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "enabled", "kinds" ],
+        "type" : "object"
+      },
       "CheckHistoryEntry" : {
         "properties" : {
           "at" : {
@@ -17929,6 +17960,34 @@
           }
         },
         "summary" : "Extra charges of an own trip whose van is hired",
+        "tags" : [ "Extra charges" ]
+      }
+    },
+    "/api/v1/trips/{id}/additional-charges/settings" : {
+      "get" : {
+        "operationId" : "getChargeSettings",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChargeSettings"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Whether extra charges are switched on for an own trip, and their limits. For the company and the driver",
         "tags" : [ "Extra charges" ]
       }
     },

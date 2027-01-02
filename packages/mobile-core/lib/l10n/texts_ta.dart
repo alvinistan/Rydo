@@ -3383,6 +3383,21 @@ class TextsTa extends Texts {
       'மற்ற கட்டணங்களுக்குப் பயணி பதிலளிக்கும் வரை காத்திருக்கவும்.';
 
   @override
+  String extraMost(String kind, String amount) {
+    return '$kind, அதிகபட்சம் $amount';
+  }
+
+  @override
+  String get errorExtraOff => 'கூடுதல் கட்டணங்கள் தற்போது நிறுத்தப்பட்டுள்ளன.';
+
+  @override
+  String get errorExtraKind => 'இந்த வகைக் கூடுதல் கட்டணத்திற்கு அனுமதி இல்லை.';
+
+  @override
+  String get errorExtraHigh =>
+      'இந்த வகைக்கு அனுமதிக்கப்பட்டதை விடத் தொகை அதிகம்.';
+
+  @override
   String get moveTitle => 'பயணிகளை வேறு வேனுக்கு மாற்றவும்';
 
   @override

@@ -15,9 +15,10 @@ const rules: Rule[] = [
   current("CANCELLATION", { steps: [{ hoursBefore: 72, percent: 100 }, { hoursBefore: 48, percent: 80 }, { hoursBefore: 12, percent: 70 }, { hoursBefore: 0, percent: 50 }] }),
   current("PAYOUT", { frequency: "WEEKLY", weekday: 5, minimumAmount: 0, hoursAfterTrip: 0, automatic: true }),
   current("CASH_PAYMENT", { enabled: false }),
-  current("TRANSFER_DEADLINE", { hoursBeforeDeparture: 3 }),
+  current("EXTRA_CHARGES", { enabled: false, limits: { WAITING: 1500, TOLL: 2000 } }),
+  current("TRANSFER_DEADLINE", { hoursBeforeDeparture: 6 }),
   current("TRANSFER_DIFFERENCE", { method: "SHARE", platformPercent: 100, firstCompanyPercent: 0 }),
-  current("TRANSFER_REFUSAL", { allowed: true, refundPercent: 100, offerOtherTrip: true, answerUntilHours: 1, withoutAnswer: "ACCEPT" }),
+  current("TRANSFER_REFUSAL", { allowed: true, refundPercent: 100, offerOtherTrip: true, answerUntilHours: 3, withoutAnswer: "ACCEPT" }),
   ...Object.entries({
     CS_SEAT_PRICE: {},
     CS_PASSENGER_FEE: { amount: 0 },
@@ -158,6 +159,30 @@ describe("business rules", () => {
     expect(screen.getAllByRole("button", { name: /Cancel plan|End now/ })).toHaveLength(1);
     await user.click(within(plan).getByRole("button"));
     expect(sent).toEqual([{ method: "DELETE", path: "/admin/business-rules/plan" }]);
+  });
+
+  it("gives who is moved time to answer", async () => {
+    await open("/business-rules");
+    const answer = await screen.findByLabelText("Answer until this many hours before departure");
+    await userEvent.clear(answer);
+    await userEvent.type(answer, "6");
+    screen.getByText(/Passengers need time to answer/);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Save changes" }).disabled).toBe(true);
+  });
+
+  it("switches extra charges on with a limit for each kind", async () => {
+    await open("/extra-charges");
+    await screen.findByText("Now: Off");
+    const on = screen.getByRole<HTMLInputElement>("switch");
+    expect(on.checked).toBe(false);
+    await userEvent.click(on);
+    await userEvent.click(screen.getByLabelText("Toll"));
+    await userEvent.click(screen.getByLabelText("Night charge"));
+    const save = screen.getByRole<HTMLButtonElement>("button", { name: "Save changes" });
+    expect(save.disabled).toBe(true);
+    await userEvent.type(screen.getByLabelText("Night charge: at most, LKR"), "1,200");
+    await userEvent.click(save);
+    expect(sent.at(-1)?.body).toMatchObject({ scope: "EVERYONE", changes: [{ key: "EXTRA_CHARGES", value: { enabled: true, limits: { WAITING: 1500, NIGHT: 1200 } } }] });
   });
 });
 

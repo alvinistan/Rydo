@@ -6,6 +6,7 @@ import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
 import 'models/charge.dart' as models show Charge;
 import 'models/charge_input.dart' as models show ChargeInput;
+import 'models/charge_settings.dart' as models show ChargeSettings;
 import 'models/driver_charge_input.dart' as models show DriverChargeInput;
 
 class ExtraChargesClient {
@@ -261,5 +262,38 @@ class ExtraChargesClient {
     return (response.data as List<Object?>)
         .map((item) => models.Charge.fromJson(item as Map<String, Object?>))
         .toList();
+  }
+
+  /// Whether extra charges are switched on for an own trip, and their limits. For the company and the driver
+  Future<models.ChargeSettings> getChargeSettings({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/trips/" +
+          Uri.encodeComponent(id) +
+          "/additional-charges/settings",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.ChargeSettings.fromJson(
+      response.data as Map<String, Object?>,
+    );
   }
 }

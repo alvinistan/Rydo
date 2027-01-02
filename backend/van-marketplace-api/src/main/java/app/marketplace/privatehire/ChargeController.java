@@ -2,6 +2,7 @@ package app.marketplace.privatehire;
 
 import app.marketplace.privatehire.ChargeDto.DriverInput;
 import app.marketplace.privatehire.ChargeDto.Input;
+import app.marketplace.privatehire.ChargeDto.Settings;
 import app.marketplace.privatehire.ChargeDto.View;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -27,6 +28,12 @@ class ChargeController {
 
     ChargeController(Charges charges) {
         this.charges = charges;
+    }
+
+    @GetMapping("/trips/{id}/additional-charges/settings")
+    @Operation(operationId = "getChargeSettings", summary = "Whether extra charges are switched on for an own trip, and their limits. For the company and the driver")
+    Settings settings(@PathVariable UUID id) {
+        return charges.settings(id);
     }
 
     @PostMapping("/additional-charges")

@@ -1,11 +1,14 @@
 import { Button, Panel, Pill, type PillTone } from "@marketplace/design-system";
 import type { MessageKey } from "@marketplace/localization";
 import { amount } from "@marketplace/shared-types";
+import type { components } from "@marketplace/api-client";
 import { api, type Charge, chargeKinds, Failure, Field, useChange, useMoney, Waiting } from "@marketplace/web-core";
 import { useQuery } from "@tanstack/react-query";
 import { type SyntheticEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { tripErrors } from "./trips";
+
+type Limit = components["schemas"]["ChargeLimit"];
 
 const states = {
   PENDING_APPROVAL: ["extraAsked", "wait"],
@@ -14,8 +17,6 @@ const states = {
   WITHDRAWN: ["extraTakenBack", "plain"],
   PAID: ["extraPaid", "good"],
 } as const satisfies Record<Charge["status"], [MessageKey, PillTone]>;
-
-const types = Object.keys(chargeKinds) as Charge["type"][];
 
 /** Extra charges of a van that one group has hired. The company asks, and only the passenger can approve. */
 export function TripExtras({ trip }: { trip: string }) {
@@ -29,8 +30,16 @@ export function TripExtras({ trip }: { trip: string }) {
     refetchInterval: 30_000,
     retry: false,
   });
+  const settings = useQuery({
+    queryKey: ["trips", trip, "charge-settings"],
+    queryFn: async ({ signal }) => (await api.GET("/api/v1/trips/{id}/additional-charges/settings", { params: { path: { id: trip } }, signal })).data,
+    retry: false,
+  });
   const takeBack = useChange((id: string) => api.POST("/api/v1/additional-charges/{id}/withdraw", { params: { path: { id } } }));
   if (!charges.data) return <Waiting part error={charges.error} retry={charges.refetch} own={tripErrors} />;
+  const kinds = settings.data?.kinds ?? [];
+  // The admin switches extra charges on. Those from before stay here.
+  if (kinds.length === 0 && charges.data.length === 0) return null;
   return (
     <Panel title={t("extraMany")}>
       <ul className="flex flex-col gap-4 empty:hidden">
@@ -53,8 +62,8 @@ export function TripExtras({ trip }: { trip: string }) {
         })}
       </ul>
       <Failure error={takeBack.error} own={tripErrors} />
-      {asking ? (
-        <AskForm trip={trip} onDone={() => setAsking(false)} />
+      {kinds.length === 0 ? null : asking ? (
+        <AskForm trip={trip} kinds={kinds} onDone={() => setAsking(false)} />
       ) : (
         <div className="flex">
           <Button onClick={() => setAsking(true)}>{t("extraTitle")}</Button>
@@ -64,8 +73,9 @@ export function TripExtras({ trip }: { trip: string }) {
   );
 }
 
-function AskForm({ trip, onDone }: { trip: string; onDone: () => void }) {
+function AskForm({ trip, kinds, onDone }: { trip: string; kinds: Limit[]; onDone: () => void }) {
   const { t } = useTranslation();
+  const money = useMoney();
   const [type, setType] = useState<Charge["type"]>();
   const [sum, setSum] = useState("");
   const [note, setNote] = useState("");
@@ -81,10 +91,10 @@ function AskForm({ trip, onDone }: { trip: string; onDone: () => void }) {
     <form noValidate onSubmit={submit} className="flex flex-col gap-4 rounded-xl bg-canvas p-4">
       <fieldset className="flex flex-wrap gap-x-5">
         <legend className="font-semibold">{t("extraWhat")}</legend>
-        {types.map((one) => (
+        {kinds.map(({ type: one, maximum }) => (
           <label key={one} className="flex min-h-11 cursor-pointer items-center gap-2">
             <input type="radio" name="charge" className="size-5 shrink-0 accent-blue" checked={type === one} onChange={() => setType(one)} />
-            {t(chargeKinds[one])}
+            {t("extraMost", { kind: t(chargeKinds[one]), amount: money(maximum) })}
           </label>
         ))}
       </fieldset>

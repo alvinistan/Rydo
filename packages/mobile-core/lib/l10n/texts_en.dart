@@ -3349,6 +3349,21 @@ class TextsEn extends Texts {
       'Wait until the passenger has answered the other charges.';
 
   @override
+  String extraMost(String kind, String amount) {
+    return '$kind, at most $amount';
+  }
+
+  @override
+  String get errorExtraOff => 'Extra charges are switched off at the moment.';
+
+  @override
+  String get errorExtraKind => 'This kind of extra charge is not allowed.';
+
+  @override
+  String get errorExtraHigh =>
+      'The amount is higher than allowed for this kind.';
+
+  @override
   String get moveTitle => 'Move passengers to another van';
 
   @override

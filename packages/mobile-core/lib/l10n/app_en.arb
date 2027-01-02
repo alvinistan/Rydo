@@ -1869,6 +1869,20 @@
   "errorExtraInput": "Choose what it is for and enter an amount and a short note.",
   "errorExtraLate": "Extra charges can be sent until one day after the arrival.",
   "errorExtraMany": "Wait until the passenger has answered the other charges.",
+  "extraMost": "{kind}, at most {amount}",
+  "@extraMost": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "errorExtraOff": "Extra charges are switched off at the moment.",
+  "errorExtraKind": "This kind of extra charge is not allowed.",
+  "errorExtraHigh": "The amount is higher than allowed for this kind.",
   "moveTitle": "Move passengers to another van",
   "moveFrom": "Move passengers from {company}",
   "@moveFrom": {

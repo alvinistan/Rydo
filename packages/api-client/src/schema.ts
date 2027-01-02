@@ -4231,6 +4231,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trips/{id}/additional-charges/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether extra charges are switched on for an own trip, and their limits. For the company and the driver */
+        get: operations["getChargeSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/trips/{id}/assignments/replace-driver": {
         parameters: {
             query?: never;
@@ -6152,6 +6169,18 @@ export interface components {
             tripId: string;
             /** @enum {string} */
             type: "WAITING" | "EXTRA_STOP" | "ROUTE_CHANGE" | "NIGHT" | "TOLL" | "PARKING" | "OTHER";
+        };
+        ChargeLimit: {
+            /** @description The most for one charge */
+            maximum: number;
+            /** @enum {string} */
+            type: "WAITING" | "EXTRA_STOP" | "ROUTE_CHANGE" | "NIGHT" | "TOLL" | "PARKING" | "OTHER";
+        };
+        ChargeSettings: {
+            /** @description While this is off nobody can ask for an extra charge */
+            enabled: boolean;
+            /** @description What can be asked for. Empty while it is off */
+            kinds: components["schemas"]["ChargeLimit"][];
         };
         CheckHistoryEntry: {
             /** Format: date-time */
@@ -15280,6 +15309,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Charge"][];
+                };
+            };
+        };
+    };
+    getChargeSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChargeSettings"];
                 };
             };
         };

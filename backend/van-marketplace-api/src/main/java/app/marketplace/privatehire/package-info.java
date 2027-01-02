@@ -1,6 +1,7 @@
 /** Requests, quotes, extra charges and their approval. */
 @ApplicationModule(allowedDependencies = {
     "common",
+    "businessrules",
     "users",
     "owners",
     "vehiclecatalog",

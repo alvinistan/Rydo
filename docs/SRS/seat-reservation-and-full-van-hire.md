@@ -41,7 +41,7 @@ For example, Nila Travels has 2 of 11 seats booked and Jana Travels has 9 of 11 
 | T4 | If the receiving company is dearer, the customer still never pays extra |
 | T5 | A booking moves only through a recorded transfer |
 | T6 | Both trips have the same route and the same date |
-| T7 | A transfer is possible until 3 hours before departure, counted from the earlier of the two trips |
+| T7 | A company or an admin can move passengers until 6 hours before departure, counted from the earlier of the two trips. Passengers answer until 3 hours before, and no answer counts as yes. An admin can change both times, but passengers always keep time to answer |
 | T8 | Transfers and new bookings at the same moment can never overbook a van |
 
 ### When the customer does not agree
@@ -124,10 +124,11 @@ A company whose price after commission is higher than what is left earns less th
 | Platform commission | 10% | `COMMISSION` |
 | Refund after cancelling, in steps | 72 hours or more before departure 100%, 48 hours 80%, 12 hours 70%, later 50%. Decided on 2 January 2027. Older bookings keep their rule | `CANCELLATION` |
 | Owner payouts | Every Friday | `PAYOUT` |
-| Transfer deadline | 3 hours before departure | `TRANSFER_DEADLINE` |
+| Transfer deadline | 6 hours before departure. Decided on 2 January 2027 | `TRANSFER_DEADLINE` |
 | Cash payment | Off | `CASH_PAYMENT` |
+| Extra charges of a hired van | Off. *Suggested limits:* waiting and extra stop LKR 1,500, toll and parking LKR 2,000. Only kinds with a limit can be asked for | `EXTRA_CHARGES` |
 | Difference after a move | The platform receives it | `TRANSFER_DIFFERENCE` |
-| Refusing a transfer | Allowed. *Suggested:* 100% back, another trip is offered, answer until 1 hour before departure, silence means travelling | `TRANSFER_REFUSAL` |
+| Refusing a transfer | Allowed. Answer until 3 hours before departure, silence means travelling in the new van (decided on 2 January 2027). *Suggested:* 100% back, another trip is offered | `TRANSFER_REFUSAL` |
 
 A rule can apply to everyone, to one company or to one product. The most specific one wins.
 
