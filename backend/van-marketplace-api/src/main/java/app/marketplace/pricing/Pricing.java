@@ -10,6 +10,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import org.springframework.stereotype.Service;
 
 /** The money terms of a sale. */
@@ -27,6 +28,17 @@ public class Pricing {
      * @param steps from early to late. The last one counts until the departure
      */
     public record Cancellation(UUID ruleId, List<Step> steps) {
+
+        /** The same terms, but never more than this part. Null changes nothing. */
+        public Cancellation atMost(BigDecimal percent) {
+            if (percent == null) {
+                return this;
+            }
+            var lower = steps.stream().map(step -> new Step(step.hoursBefore(), step.percent().min(percent))).toList();
+            // Of steps that are the same now, only the last one counts.
+            return new Cancellation(ruleId, IntStream.range(0, lower.size())
+                    .filter(i -> i == lower.size() - 1 || lower.get(i).percent().compareTo(lower.get(i + 1).percent()) != 0).mapToObj(lower::get).toList());
+        }
 
         /** The part that comes back at this moment. */
         public BigDecimal percentAt(Instant departsAt, Instant moment) {

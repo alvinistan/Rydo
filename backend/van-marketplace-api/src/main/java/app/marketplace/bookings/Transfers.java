@@ -25,7 +25,6 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -140,7 +139,7 @@ class Transfers {
             var money = people.stream().map(person -> money(person, target, firstOwners.get(person.id()), difference.orElse(null))).toList();
             return new Target(
                     target.tripId(), target.company(), target.vehicle(), target.departsAt(), target.arrivesAt(), target.seats(), target.freeSeats(), fits,
-                    fits ? people.stream().map(person -> labels(choose(travellers.get(person.id()), free))).toList() : List.of(),
+                    fits ? people.stream().map(person -> labels(SeatChoice.choose(women(travellers.get(person.id())), free))).toList() : List.of(),
                     target.ownerId().equals(trip.ownerId()) ? sum(money.stream().map(Money::receives).toList()) : BigDecimal.ZERO, forAdmin ? total(money) : null);
         }).toList();
         Problem problem = null;
@@ -243,7 +242,7 @@ class Transfers {
         var stops = tripMoves.sameStops(booking.pickupStopId(), booking.dropoffStopId(), to.tripId());
         jdbc.sql("UPDATE bookings SET trip_id = ?, pickup_stop_id = ?, dropoff_stop_id = ?, updated_at = now() WHERE id = ?")
                 .params(to.tripId(), stops.pickup(), stops.dropoff(), booking.id()).update();
-        var chosen = choose(people, free(to.tripId()));
+        var chosen = SeatChoice.choose(women(people), free(to.tripId()));
         if (!seats.sell(to.tripId(), booking.id(), chosen.stream().map(Seats.Seat::seatNo).collect(Collectors.toSet()))) {
             throw conflict("NOT_ENOUGH_SEATS", "The other trip does not have enough free seats any more.");
         }
@@ -270,18 +269,11 @@ class Transfers {
     }
 
     private List<Seats.Seat> free(UUID tripId) {
-        return new ArrayList<>(seats.ofTrip(tripId).stream().filter(seat -> seat.state().equals("AVAILABLE")).toList());
+        return SeatChoice.free(seats.ofTrip(tripId));
     }
 
-    /** Takes one free seat for each person. Women get the seats that are kept for them first, and nobody else gets those. */
-    private static List<Seats.Seat> choose(List<Person> people, List<Seats.Seat> free) {
-        return people.stream().map(person -> {
-            var seat = (person.woman() ? free.stream().filter(Seats.Seat::ladies).findFirst() : Optional.<Seats.Seat>empty())
-                    .or(() -> free.stream().filter(other -> !other.ladies()).findFirst())
-                    .orElseThrow(() -> conflict("NOT_ENOUGH_SEATS", "The other trip does not have enough free seats any more."));
-            free.remove(seat);
-            return seat;
-        }).toList();
+    private static List<Boolean> women(List<Person> people) {
+        return people.stream().map(Person::woman).toList();
     }
 
     private static String labels(List<Seats.Seat> chosen) {

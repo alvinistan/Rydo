@@ -7,6 +7,7 @@ import app.marketplace.trips.TripRepository.Trip;
 import app.marketplace.trips.TripWriter.Actor;
 import app.marketplace.vehicles.TripVehicles;
 import java.math.BigDecimal;
+import java.sql.Types;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -69,6 +70,33 @@ public class TripMoves {
                 """).param("trip", tripId).param("origin", from.originId()).param("destination", from.destinationId())
                 .param("start", day.atStartOfDay(zone).toOffsetDateTime()).param("end", day.plusDays(1).atStartOfDay(zone).toOffsetDateTime())
                 .query(Trip.class).list();
+        return onSale(found);
+    }
+
+    /**
+     * Trips with free seats on the same route on any date, for a passenger who wants to travel another time. The earliest first.
+     *
+     * @param day null for the next dates
+     */
+    public List<Target> laterTrips(UUID tripId, LocalDate day) {
+        var from = trips.find(tripId).orElseThrow();
+        var start = day == null ? null : day.atStartOfDay(zone).toOffsetDateTime();
+        var found = jdbc.sql(TripRepository.SELECT + """
+                WHERE t.status = 'PUBLISHED' AND t.product_type <> 'PRIVATE_HIRE' AND t.id <> :trip
+                  AND t.origin_id = :origin AND t.destination_id = :destination AND t.departs_at > now()
+                  AND (:start::timestamptz IS NULL OR t.departs_at >= :start AND t.departs_at < :end) ORDER BY t.departs_at, t.id LIMIT 60
+                """).param("trip", tripId).param("origin", from.originId()).param("destination", from.destinationId())
+                .param("start", start, Types.TIMESTAMP_WITH_TIMEZONE).param("end", day == null ? null : day.plusDays(1).atStartOfDay(zone).toOffsetDateTime(), Types.TIMESTAMP_WITH_TIMEZONE)
+                .query(Trip.class).list();
+        return onSale(found);
+    }
+
+    public boolean sameRoute(UUID one, UUID other) {
+        var first = trips.find(one).orElseThrow();
+        return trips.find(other).filter(trip -> trip.originId().equals(first.originId()) && trip.destinationId().equals(first.destinationId())).isPresent();
+    }
+
+    private List<Target> onSale(List<Trip> found) {
         var offers = search.onSale(found.stream().map(Trip::id).toList());
         return found.stream().filter(trip -> offers.containsKey(trip.id()) && offers.get(trip.id()).seatPrice() != null).map(trip -> {
             var offer = offers.get(trip.id());

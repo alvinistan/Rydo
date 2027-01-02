@@ -46,6 +46,7 @@ class BusinessRuleAdmin {
         PAYOUT(Set.of("frequency", "minimumAmount", "hoursAfterTrip", "automatic"), Set.of("weekday", "dayOfMonth")),
         CASH_PAYMENT(Set.of("enabled"), Set.of()),
         EXTRA_CHARGES(Set.of("enabled", "limits"), Set.of()),
+        PASSENGER_CHANGES(Set.of("moveAllowed", "moveUntilHours", "holdAllowed", "holdUntilHours", "tokenMonths"), Set.of()),
         TRANSFER_DEADLINE(Set.of("hoursBeforeDeparture"), Set.of()),
         TRANSFER_DIFFERENCE(Set.of("method"), Set.of("platformPercent", "firstCompanyPercent")),
         TRANSFER_REFUSAL(Set.of("allowed", "refundPercent", "offerOtherTrip", "answerUntilHours", "withoutAnswer"), Set.of()),
@@ -249,13 +250,13 @@ class BusinessRuleAdmin {
     }
 
     /**
-     * A payout covers all van trips of a company, only seats in vans can be moved, and only hired vans have extra charges. Car Sharing has its own payouts
+     * A payout covers all van trips of a company, only seats in vans can be moved, only hired vans have extra charges, and only seats can be moved or held. Car Sharing has its own payouts
      * and rules, and no cash.
      */
     private static void checkScope(String key, Scope scope) {
         var possible = key.startsWith("CS_") ? scope == Scope.CAR_SHARING
                 : key.startsWith("TRANSFER_") ? scope == Scope.EVERYONE || scope == Scope.SEAT_RESERVATION
-                : key.equals("EXTRA_CHARGES") ? scope == Scope.EVERYONE
+                : key.equals("EXTRA_CHARGES") || key.equals("PASSENGER_CHANGES") ? scope == Scope.EVERYONE
                 : key.equals("PAYOUT") ? scope == Scope.EVERYONE || scope == Scope.CAR_SHARING
                 : !key.equals("CASH_PAYMENT") || scope != Scope.CAR_SHARING;
         if (!possible) {

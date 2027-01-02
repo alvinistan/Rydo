@@ -23,6 +23,7 @@ import app.marketplace.releases.PassengerSummary;
 import app.marketplace.trips.TripCancelled;
 import app.marketplace.trips.TripDriverReplaced;
 import app.marketplace.trips.TripEnded;
+import app.marketplace.trips.TripMoves;
 import app.marketplace.trips.TripSales;
 import app.marketplace.trips.TripStarted;
 import java.math.BigDecimal;
@@ -80,7 +81,8 @@ public class Bookings {
 
     private record Row(
             UUID id, String reference, UUID tripId, UUID passengerId, UUID pickupStopId, UUID dropoffStopId, BigDecimal fareAmount,
-            UUID commissionRuleId, UUID cancellationRuleId, BookingDto.Type type, Integer passengerCount, BookingDto.PaymentMethod paymentMethod, Status status, Instant createdAt, Instant heldUntil) {
+            UUID commissionRuleId, UUID cancellationRuleId, BookingDto.Type type, Integer passengerCount, BookingDto.PaymentMethod paymentMethod, Status status, Instant createdAt, Instant heldUntil,
+            BigDecimal refundCap) {
 
         boolean cash() {
             return paymentMethod == BookingDto.PaymentMethod.CASH;
@@ -103,13 +105,15 @@ public class Bookings {
     private static final String SELECT = """
             SELECT b.id, b.reference, b.trip_id, b.passenger_id, b.pickup_stop_id, b.dropoff_stop_id, b.fare_amount, b.commission_rule_id, b.cancellation_rule_id, b.booking_type AS type,
                    b.passenger_count::int AS passenger_count, b.payment_method, b.status,
-                   b.created_at, (SELECT max(h.expires_at) FROM seat_holds h WHERE h.booking_id = b.id AND h.status = 'ACTIVE') AS held_until
+                   b.created_at, (SELECT max(h.expires_at) FROM seat_holds h WHERE h.booking_id = b.id AND h.status = 'ACTIVE') AS held_until, b.refund_cap
             FROM bookings b\s""";
 
     private final JdbcClient jdbc;
     private final TripSales trips;
     private final Seats seats;
     private final Moves moves;
+    private final Changes changes;
+    private final TripMoves tripMoves;
     private final Pricing pricing;
     private final Owners owners;
     private final PassengerReleases releases;
@@ -121,13 +125,15 @@ public class Bookings {
     private final SecureRandom random = new SecureRandom();
 
     Bookings(
-            JdbcClient jdbc, TripSales trips, Seats seats, Moves moves, Pricing pricing, Owners owners, PassengerReleases releases, StatusHistory history,
+            JdbcClient jdbc, TripSales trips, Seats seats, Moves moves, Changes changes, TripMoves tripMoves, Pricing pricing, Owners owners, PassengerReleases releases, StatusHistory history,
             ApplicationEventPublisher events, PlatformTransactionManager transactions, MarketplaceProperties properties,
             @Value("${marketplace.bookings.hold-minutes}") int holdMinutes) {
         this.jdbc = jdbc;
         this.trips = trips;
         this.seats = seats;
         this.moves = moves;
+        this.changes = changes;
+        this.tripMoves = tripMoves;
         this.pricing = pricing;
         this.owners = owners;
         this.releases = releases;
@@ -229,16 +235,22 @@ public class Bookings {
     private UUID insert(
             UUID trip, BookingDto.Type type, UUID user, UUID pickup, UUID dropoff, BigDecimal fare, String breakdown, Integer passengers, UUID owner,
             String product) {
+        return insert(trip, type, user, pickup, dropoff, fare, breakdown, passengers, owner, product, null, null);
+    }
+
+    private UUID insert(
+            UUID trip, BookingDto.Type type, UUID user, UUID pickup, UUID dropoff, BigDecimal fare, String breakdown, Integer passengers, UUID owner,
+            String product, BigDecimal refundCap, String transferNotice) {
         var id = jdbc.sql("""
                 INSERT INTO bookings (reference, trip_id, original_trip_id, passenger_id, booking_type, payment_method, pickup_stop_id, dropoff_stop_id,
-                  fare_amount, fare_breakdown, passenger_count, commission_rule_id, cancellation_rule_id)
+                  fare_amount, fare_breakdown, passenger_count, commission_rule_id, cancellation_rule_id, refund_cap, transfer_notice_version)
                 VALUES (:reference, :trip, :trip, :user, :type, 'ONLINE', :pickup, :dropoff, :fare, :breakdown::jsonb, :passengers::smallint, :commission,
-                  :cancellation) RETURNING id
+                  :cancellation, :cap, :notice) RETURNING id
                 """).param("reference", reference()).param("trip", trip).param("type", type.name()).param("user", user).param("pickup", pickup)
                 .param("dropoff", dropoff).param("fare", fare).param("breakdown", breakdown).param("passengers", passengers, Types.INTEGER)
                 .param("commission", pricing.commission(owner, product).ruleId()).param("cancellation", pricing.cancellation(owner, product).ruleId())
-                .query(UUID.class).single();
-        history.record(StatusHistory.Kind.BOOKING, id, null, Status.PENDING_PAYMENT.name(), user, null);
+                .param("cap", refundCap, Types.NUMERIC).param("notice", transferNotice, Types.VARCHAR).query(UUID.class).single();
+        history.record(StatusHistory.Kind.BOOKING, id, null, Status.PENDING_PAYMENT.name(), CurrentUser.id(), null);
         return id;
     }
 
@@ -274,7 +286,7 @@ public class Bookings {
         if (row.status() == Status.CONFIRMED) {
             var trip = trips.summaries(List.of(row.tripId())).get(row.tripId());
             var move = moves.views(List.of(id)).get(id);
-            if (move != null && move.answer() == TransferDto.Answer.WAITING && move.mayRefuse()) {
+            if (waitsForAnswer(move)) {
                 throw new ApiException(HttpStatus.CONFLICT, "ANSWER_MOVE_FIRST", "Refuse the new trip instead. That gives you the refund for a move.");
             }
             var terms = cancellation(row, trip);
@@ -292,6 +304,34 @@ public class Bookings {
         }
         end(row, Status.CANCELLED, CurrentUser.id());
         return get(id);
+    }
+
+    /**
+     * An admin cancels the booking of a passenger.
+     *
+     * @param byPolicy true when the terms of the booking decide the refund, and then it is what the admin was shown
+     */
+    void cancelByTeam(UUID id, boolean byPolicy, BigDecimal refund) {
+        var row = lockWithTrip(find(id, "").orElseThrow(Bookings::notFound));
+        if (row.status() == Status.PENDING_PAYMENT) {
+            end(row, Status.CANCELLED, CurrentUser.id());
+            return;
+        }
+        if (row.status() != Status.CONFIRMED) {
+            throw new ApiException(HttpStatus.CONFLICT, "BOOKING_STATUS_WRONG", "This booking has already ended.");
+        }
+        var trip = trips.summaries(List.of(row.tripId())).get(row.tripId());
+        var terms = cancellation(row, trip);
+        if (terms == null) {
+            throw new ApiException(HttpStatus.CONFLICT, "TOO_LATE_TO_CANCEL", "This trip has already left, so it cannot be cancelled.");
+        }
+        if (byPolicy && refund.compareTo(terms.refund()) != 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "REFUND_CHANGED", "The refund is LKR " + terms.refund() + " now.");
+        }
+        if (refund.signum() < 0 || refund.compareTo(row.cash() ? BigDecimal.ZERO : row.fareAmount()) > 0) {
+            throw invalid("REFUND_TOO_MUCH", "This is more than the passenger paid.");
+        }
+        endPaid(row, trip, refund, CurrentUser.id(), BookingCancelled.Reason.TEAM_CANCELLED);
     }
 
     /** The company cancelled the trip, so everybody gets the whole fare back. */
@@ -384,7 +424,7 @@ public class Bookings {
         if (row.status() != Status.CONFIRMED || !trip.status().equals("PUBLISHED") || !trip.departsAt().isAfter(Instant.now())) {
             return null;
         }
-        var terms = pricing.cancellation(row.cancellationRuleId());
+        var terms = terms(row);
         var now = Instant.now();
         var until = terms.until(trip.departsAt(), now);
         if (row.cash()) {
@@ -392,6 +432,10 @@ public class Bookings {
         }
         var refund = terms.refund(row.fareAmount(), trip.departsAt(), now);
         return new Cancellation(refund, row.fareAmount().subtract(refund), terms.percentAt(trip.departsAt(), now), until);
+    }
+
+    private Pricing.Cancellation terms(Row row) {
+        return pricing.cancellation(row.cancellationRuleId()).atMost(row.refundCap());
     }
 
     private void endPaid(Row row, TripSales.Summary trip, BigDecimal refund, UUID actor, BookingCancelled.Reason reason) {
@@ -485,6 +529,10 @@ public class Bookings {
         if (row.status() != Status.PENDING_PAYMENT || row.heldUntil() == null || !row.heldUntil().isAfter(Instant.now())) {
             throw new ApiException(HttpStatus.CONFLICT, "BOOKING_NOT_PAYABLE", "The seats are no longer held for this booking.");
         }
+        var change = changes.of(bookingId).orElse(null);
+        if (change != null && !change.waiting()) {
+            throw new ApiException(HttpStatus.CONFLICT, "BOOKING_NOT_PAYABLE", "The seats are no longer held for this booking.");
+        }
         // Only passengers with single seats can be moved to another van.
         if (row.type() == BookingDto.Type.WHOLE_VEHICLE) {
             return new Due(row.id(), row.fareAmount(), row.heldUntil());
@@ -493,7 +541,7 @@ public class Bookings {
             throw invalid("NOTICE_NOT_ACCEPTED", "Please read and accept the notice that your van may change.");
         }
         jdbc.sql("UPDATE bookings SET transfer_notice_version = coalesce(transfer_notice_version, ?) WHERE id = ?").params(TRANSFER_NOTICE, bookingId).update();
-        return new Due(row.id(), row.fareAmount(), row.heldUntil());
+        return new Due(row.id(), change == null ? row.fareAmount() : change.rest(), row.heldUntil());
     }
 
     /**
@@ -511,7 +559,7 @@ public class Bookings {
         }
         var due = due(bookingId, transferNotice);
         var trip = trips.summaries(List.of(row.tripId())).get(row.tripId());
-        if (!pricing.cashAllowed(trip.ownerId(), trip.product())) {
+        if (!pricing.cashAllowed(trip.ownerId(), trip.product()) || changes.of(bookingId).isPresent()) {
             throw new ApiException(HttpStatus.CONFLICT, "CASH_NOT_ALLOWED", "This trip can only be paid online.");
         }
         var open = jdbc.sql("SELECT count(*) FROM bookings WHERE passenger_id = ? AND payment_method = 'CASH' AND status = 'CONFIRMED'").param(user).query(Integer.class).single();
@@ -713,6 +761,11 @@ public class Bookings {
      */
     public Confirmation confirm(UUID bookingId) {
         var tripId = find(bookingId, "").orElseThrow().tripId();
+        var change = changes.of(bookingId).orElse(null);
+        var earlierTrip = change == null ? null : find(change.fromBookingId(), "").orElseThrow().tripId();
+        if (earlierTrip != null) {
+            tripMoves.lock(earlierTrip, tripId);
+        }
         // The trip first and then the booking, like everywhere else.
         var runs = trips.stillRuns(tripId);
         var row = lock(bookingId);
@@ -720,7 +773,7 @@ public class Bookings {
             return Confirmation.ALREADY_CONFIRMED;
         }
         var people = people(List.of(bookingId)).get(bookingId);
-        if (!runs || row.status() == Status.CANCELLED) {
+        if (!runs || row.status() == Status.CANCELLED || change != null && !stillWorthIt(change, earlierTrip)) {
             return Confirmation.NOT_POSSIBLE;
         }
         var sold = row.type() == BookingDto.Type.WHOLE_VEHICLE ? seats.sellVan(tripId, bookingId)
@@ -729,13 +782,155 @@ public class Bookings {
             return Confirmation.NOT_POSSIBLE;
         }
         jdbc.sql("UPDATE bookings SET status = 'CONFIRMED', confirmed_at = now(), updated_at = now() WHERE id = ?").param(bookingId).update();
-        history.record(StatusHistory.Kind.BOOKING, bookingId, row.status().name(), Status.CONFIRMED.name(), null, row.cash() ? "Pays the driver" : "Paid");
+        history.record(StatusHistory.Kind.BOOKING, bookingId, row.status().name(), Status.CONFIRMED.name(), null,
+                change != null ? "Takes the place of " + change.fromReference() : row.cash() ? "Pays the driver" : "Paid");
+        if (change != null) {
+            replace(change);
+        }
         var trip = trips.summaries(List.of(tripId)).get(tripId);
         events.publishEvent(new BookingConfirmed(
                 bookingId, row.reference(), row.passengerId(), trip, stop(trip, row.pickupStopId()).at(),
                 people.stream().map(person -> new BookingConfirmed.Traveller(person.id(), person.seatNo(), person.label())).toList(),
                 row.fareAmount(), row.cash(), row.commissionRuleId()));
+        if (change != null && change.credit().compareTo(change.price()) > 0) {
+            events.publishEvent(new PriceDifference(bookingId, change.credit().subtract(change.price())));
+        }
         return Confirmation.CONFIRMED;
+    }
+
+    /** Whether the earlier booking or the held ticket can still pay for the new one. */
+    private boolean stillWorthIt(Changes.Change change, UUID earlierTrip) {
+        if (!change.waiting()) {
+            return false;
+        }
+        if (change.holdId() != null) {
+            return changes.lock(change.holdId()).status().equals("HELD");
+        }
+        var runs = trips.stillRuns(earlierTrip);
+        var earlier = lock(change.fromBookingId());
+        return runs && earlier.status() == Status.CONFIRMED && earlier.tripId().equals(earlierTrip);
+    }
+
+    private void replace(Changes.Change change) {
+        var earlier = lock(change.fromBookingId());
+        var trip = trips.summaries(List.of(earlier.tripId())).get(earlier.tripId());
+        if (change.holdId() == null) {
+            endPaid(earlier, trip, earlier.fareAmount(), null, BookingCancelled.Reason.CHANGED);
+        } else {
+            changes.endHold(change.holdId(), ChangeDto.HoldStatus.USED);
+            events.publishEvent(new HoldEnded(earlier.id(), trip.ownerId(), earlier.fareAmount(), earlier.fareAmount(), false, earlier.commissionRuleId()));
+        }
+        changes.done(change);
+    }
+
+    // ---- for passengers who move their seats or hold their ticket
+
+    /** @param percent what would come back after cancelling now */
+    record Paid(
+            UUID id, String reference, UUID passengerId, UUID commissionRuleId, UUID pickupStopId, UUID dropoffStopId, BigDecimal fare, BigDecimal percent, TripSales.Summary trip) {}
+
+    /** A paid seat booking before its departure. Nobody else can change it until the transaction ends. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    Paid paidSeats(UUID id) {
+        var row = lockWithTrip(find(id, "").orElseThrow(Bookings::notFound));
+        var trip = trips.summaries(List.of(row.tripId())).get(row.tripId());
+        var terms = cancellation(row, trip);
+        if (row.type() != BookingDto.Type.SEAT || row.cash()) {
+            throw new ApiException(HttpStatus.CONFLICT, "CHANGE_NOT_POSSIBLE", "Only seats that are paid online can be moved or held.");
+        }
+        if (terms == null) {
+            throw new ApiException(HttpStatus.CONFLICT, "BOOKING_STATUS_WRONG", "This booking has already ended.");
+        }
+        if (waitsForAnswer(moves.views(List.of(id)).get(id))) {
+            throw new ApiException(HttpStatus.CONFLICT, "ANSWER_MOVE_FIRST", "Answer the move of the company first.");
+        }
+        return new Paid(row.id(), row.reference(), row.passengerId(), row.commissionRuleId(), row.pickupStopId(), row.dropoffStopId(), row.fareAmount(), terms.percent(), trip);
+    }
+
+    private static boolean waitsForAnswer(TransferDto.Move move) {
+        return move != null && move.answer() == TransferDto.Answer.WAITING && move.mayRefuse();
+    }
+
+    /** Whoever travels on a booking, by seat. */
+    record Traveller(UUID id, String fullName, String phone, String gender) {}
+
+    @Transactional(readOnly = true)
+    List<Traveller> travellers(UUID bookingId) {
+        return jdbc.sql("""
+                SELECT p.id, p.full_name, p.phone, p.gender FROM booking_passengers p WHERE p.booking_id = ?
+                ORDER BY (SELECT min(s.seat_no) FROM booking_seats s WHERE s.passenger_id = p.id), p.id
+                """).param(bookingId).query(Traveller.class).list();
+    }
+
+    /**
+     * Holds seats on another trip for the same people. The booking waits for its payment, also when nothing is left to pay.
+     *
+     * @param percent  the most that comes back when the new booking is cancelled
+     * @param holdTime null for the usual time
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    UUID bookAgain(UUID earlierId, UUID tripId, BigDecimal price, BigDecimal percent, Duration holdTime) {
+        var earlier = find(earlierId, "").orElseThrow();
+        if (holdTime == null) {
+            mayHoldMore(earlier.passengerId());
+        }
+        var sale = trips.seats(tripId);
+        var people = travellers(earlierId);
+        var fare = sale.seatPrice().multiply(BigDecimal.valueOf(people.size()));
+        if (fare.compareTo(price) != 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "PRICE_CHANGED", "The price is LKR " + fare + " now.");
+        }
+        var stops = tripMoves.sameStops(earlier.pickupStopId(), earlier.dropoffStopId(), tripId);
+        var chosen = SeatChoice.choose(people.stream().map(person -> Gender.FEMALE.name().equals(person.gender())).toList(), SeatChoice.free(seats.ofTrip(tripId)));
+        var id = insert(
+                tripId, BookingDto.Type.SEAT, earlier.passengerId(), stops.pickup(), stops.dropoff(), fare,
+                "{\"seats\": %d, \"seatPrice\": %s}".formatted(people.size(), sale.seatPrice()), null, sale.ownerId(), sale.product(), percent, TRANSFER_NOTICE);
+        var until = Instant.now().plus(holdTime == null ? this.holdTime : holdTime);
+        seats.hold(tripId, earlier.passengerId(), id, chosen.stream().map(Seats.Seat::seatNo).collect(Collectors.toSet()), until.isBefore(sale.departsAt()) ? until : sale.departsAt());
+        for (int i = 0; i < chosen.size(); i++) {
+            var traveller = people.get(i);
+            var person = jdbc.sql("INSERT INTO booking_passengers (booking_id, full_name, phone, gender) VALUES (?, ?, ?, ?) RETURNING id")
+                    .params(id, traveller.fullName(), traveller.phone(), traveller.gender()).query(UUID.class).single();
+            jdbc.sql("INSERT INTO booking_seats (booking_id, trip_id, seat_no, passenger_id, seat_fare) VALUES (?, ?, ?, ?, ?)")
+                    .params(id, tripId, chosen.get(i).seatNo(), person, sale.seatPrice()).update();
+        }
+        return id;
+    }
+
+    /** Frees the seats of an earlier try to change this booking. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    void dropWaitingChange(UUID bookingId) {
+        changes.waitingFrom(bookingId).ifPresent(change -> end(lock(change.toBookingId()), Status.CANCELLED, CurrentUser.id()));
+    }
+
+    /** Ends a paid booking whose ticket is held. Its money waits. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    void endForHold(Paid paid) {
+        endPaid(lock(paid.id()), paid.trip(), BigDecimal.ZERO, CurrentUser.id(), BookingCancelled.Reason.HELD);
+    }
+
+    /** The held ticket is not used any more. What the passenger does not get back is earned as after a cancellation. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    void holdPaidOut(UUID bookingId, BigDecimal refund) {
+        var row = lock(bookingId);
+        events.publishEvent(new HoldEnded(
+                bookingId, trips.summaries(List.of(row.tripId())).get(row.tripId()).ownerId(), row.fareAmount(), refund, true, row.commissionRuleId()));
+    }
+
+    @Transactional(readOnly = true)
+    UUID passengerOf(UUID bookingId) {
+        return find(bookingId, "").map(Row::passengerId).orElseThrow(Bookings::notFound);
+    }
+
+    /** A booking for an admin, or of the person who is logged in. */
+    @Transactional(readOnly = true)
+    View view(UUID id) {
+        return views(List.of(find(id, "").orElseThrow(Bookings::notFound))).getFirst();
+    }
+
+    @Transactional(readOnly = true)
+    List<View> ofPassenger(UUID userId) {
+        return views(jdbc.sql(SELECT + "WHERE b.passenger_id = ? ORDER BY b.created_at DESC LIMIT 500").param(userId).query(Row.class).list());
     }
 
     /** The passenger did not want to travel on the trip that the booking was moved to. Its seats are free already. */
@@ -767,6 +962,7 @@ public class Bookings {
         jdbc.sql("UPDATE bookings SET status = :to, cancelled_at = CASE WHEN :to = 'CANCELLED' THEN now() END, updated_at = now() WHERE id = :id")
                 .param("to", to.name()).param("id", row.id()).update();
         history.record(StatusHistory.Kind.BOOKING, row.id(), row.status().name(), to.name(), actor, to == Status.EXPIRED ? "Not paid in time" : null);
+        changes.ended(row.id());
         events.publishEvent(new BookingEnded(row.id(), row.tripId()));
     }
 
@@ -802,21 +998,40 @@ public class Bookings {
     private List<View> views(List<Row> rows) {
         var people = people(rows.stream().map(Row::id).toList());
         var found = trips.summaries(rows.stream().map(Row::tripId).collect(Collectors.toSet()));
-        var moved = moves.views(rows.stream().map(Row::id).toList());
+        var ids = rows.stream().map(Row::id).toList();
+        var moved = moves.views(ids);
+        var replaces = changes.by(ids);
+        var replacedBy = changes.after(ids);
+        var holds = changes.holds(ids);
+        var settings = changes.settings();
         return rows.stream().map(row -> {
             var trip = found.get(row.tripId());
             var travellers = people.getOrDefault(row.id(), List.of());
             var sold = row.status() == Status.CONFIRMED || row.status() == Status.COMPLETED || row.status() == Status.NO_SHOW;
-            var terms = pricing.cancellation(row.cancellationRuleId());
+            var change = replaces.get(row.id());
+            var open = row.status() == Status.PENDING_PAYMENT;
             return new View(
                     row.id(), row.reference(), row.type(), row.status(), row.tripId(), trip.product(), trip.company(), trip.vehicle(),
                     sold ? trip.registrationNumber() : null, sold ? trip.driver() : null, trip.from(), trip.to(), trip.departsAt(), trip.arrivesAt(),
                     stop(trip, row.pickupStopId()), stop(trip, row.dropoffStopId()),
                     travellers.stream().map(p -> new PassengerView(p.seatNo(), p.label(), p.fullName(), p.phone())).toList(),
                     row.passengerCount() == null ? travellers.size() : row.passengerCount(), seatPrice(row, travellers), row.fareAmount(), row.paymentMethod(),
-                    row.status() == Status.PENDING_PAYMENT && pricing.cashAllowed(trip.ownerId(), trip.product()), row.status() == Status.PENDING_PAYMENT ? row.heldUntil() : null,
-                    terms.steps(), cancellation(row, trip), row.createdAt(), moved.get(row.id()));
+                    open && change == null && pricing.cashAllowed(trip.ownerId(), trip.product()), open ? row.heldUntil() : null,
+                    terms(row).steps(), cancellation(row, trip), row.createdAt(), moved.get(row.id()), options(row, trip, moved.get(row.id()), settings),
+                    !open ? null : change == null ? row.fareAmount() : change.rest(), change == null ? null : change.credit().min(change.price()),
+                    change == null ? null : new ChangeDto.Link(change.fromBookingId(), change.fromReference()), replacedBy.get(row.id()), holds.get(row.id()));
         }).toList();
+    }
+
+    private static ChangeDto.Options options(Row row, TripSales.Summary trip, TransferDto.Move move, Changes.Settings settings) {
+        if (row.type() != BookingDto.Type.SEAT || row.cash() || row.status() != Status.CONFIRMED || !trip.status().equals("PUBLISHED")) {
+            return null;
+        }
+        var now = Instant.now();
+        var free = !waitsForAnswer(move);
+        var moveUntil = Moves.before(trip.departsAt(), settings.moveUntilHours());
+        var holdUntil = Moves.before(trip.departsAt(), settings.holdUntilHours());
+        return new ChangeDto.Options(free && settings.move() && now.isBefore(moveUntil), moveUntil, free && settings.hold() && now.isBefore(holdUntil), holdUntil, settings.tokenMonths());
     }
 
     /** Every seat of a booking has the same price. A cancelled booking has no seats any more. */

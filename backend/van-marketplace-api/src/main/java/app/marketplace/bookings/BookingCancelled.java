@@ -18,5 +18,18 @@ public record BookingCancelled(
         return trip.ownerId();
     }
 
-    public enum Reason { PASSENGER_CANCELLED, MOVE_REFUSED, TRIP_CANCELLED }
+    public enum Reason {
+        PASSENGER_CANCELLED, MOVE_REFUSED, TRIP_CANCELLED,
+        /** An admin cancelled it. */
+        TEAM_CANCELLED,
+        /** Another booking took its place, and its money pays for that one. */
+        CHANGED,
+        /** The ticket waits for another date. Its money is divided when it is used or paid out, see {@link HoldEnded}. */
+        HELD
+    }
+
+    /** False when the money stays in the system for another booking. */
+    public boolean ends() {
+        return reason != Reason.CHANGED && reason != Reason.HELD;
+    }
 }

@@ -4,6 +4,7 @@ import app.marketplace.bookings.BookingCancelled;
 import app.marketplace.bookings.BookingConfirmed;
 import app.marketplace.bookings.BookingMoved;
 import app.marketplace.bookings.BookingsFinished;
+import app.marketplace.bookings.HoldEnded;
 import app.marketplace.bookings.CashDropped;
 import app.marketplace.bookings.LastMoves;
 import app.marketplace.businessrules.BusinessRules;
@@ -108,21 +109,33 @@ class MoneyTrail {
     /** The commission applies only to what the passenger does not get back. Company and difference shrink in the same proportion. */
     @EventListener
     void on(BookingCancelled event) {
-        // Without the trip there is no cash either, so nobody earns anything.
-        var back = event.cash() ? event.fare() : event.refund();
+        if (event.reason() != BookingCancelled.Reason.HELD) {
+            // Without the trip there is no cash either, so nobody earns anything.
+            goesBack(event.bookingId(), event.ownerId(), event.fare(), event.cash() ? event.fare() : event.refund(), event.commissionRuleId(), "Booking cancelled");
+        }
+    }
+
+    /** A held ticket was used or paid out, so it is clear now what is left of its booking. */
+    @EventListener
+    void on(HoldEnded event) {
+        goesBack(event.bookingId(), event.ownerId(), event.fare(), event.back(), event.commissionRuleId(), event.refunded() ? "Held ticket paid out" : "Held ticket used");
+        moves.forChange(event.bookingId()).ifPresent(this::giveOut);
+    }
+
+    private void goesBack(UUID bookingId, UUID ownerId, BigDecimal fare, BigDecimal back, UUID commissionRuleId, String text) {
         if (back.signum() == 0) {
             return;
         }
-        var sums = sums(event.bookingId());
-        var kept = event.fare().subtract(back);
-        var commission = commission(kept, event.commissionRuleId());
+        var sums = sums(bookingId);
+        var kept = fare.subtract(back);
+        var commission = commission(kept, commissionRuleId);
         var rest = kept.subtract(commission);
         var restBefore = sums.customer().subtract(sums.commission());
         var held = sums.held().signum() == 0 ? NOTHING : rest.subtract(
                 rest.multiply(restBefore.subtract(sums.held())).divide(restBefore, 2, RoundingMode.HALF_UP));
         var lessHeld = held.subtract(sums.held());
-        write(event.bookingId(), event.commissionRuleId(), "Booking cancelled", List.of(new NewLine(
-                event.ownerId(), Entry.REFUND, null, back.negate(), commission.subtract(sums.commission()), lessHeld.negate(), lessHeld, NOTHING,
+        write(bookingId, commissionRuleId, text, List.of(new NewLine(
+                ownerId, Entry.REFUND, null, back.negate(), commission.subtract(sums.commission()), lessHeld.negate(), lessHeld, NOTHING,
                 sums.cash().negate())));
     }
 
@@ -163,7 +176,7 @@ class MoneyTrail {
     /** Leaves the difference held while the trip is not over, or while an admin still has to decide. */
     void giveOut(LastMoves.Move move) {
         var held = sums(move.bookingId()).held();
-        if (held.signum() == 0 || !move.finished() || move.policyId() == null) {
+        if (held.signum() == 0 || !move.finished() || move.policyId() == null || isOnHold(move.bookingId())) {
             return;
         }
         var policy = rules.byId(move.policyId()).value();
@@ -184,6 +197,10 @@ class MoneyTrail {
         }
         write(move.bookingId(), jdbc.sql("SELECT rule_id FROM commissions WHERE booking_id = ? AND entry = 'BOOKING'").param(move.bookingId()).query(UUID.class).single(),
                 move.policyId(), "Price difference given out", lines);
+    }
+
+    private boolean isOnHold(UUID bookingId) {
+        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM ticket_holds WHERE booking_id = ? AND status = 'HELD')").param(bookingId).query(Boolean.class).single();
     }
 
     /** Without what went back after a complaint, which changes neither the commission nor the difference. */

@@ -6,6 +6,7 @@ import app.marketplace.refunds.RefundDto.Reason;
 import app.marketplace.trips.TripSales;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
@@ -55,7 +56,7 @@ public class Complaints {
 
     @Transactional(readOnly = true)
     public Possible possible(UUID bookingId) {
-        return possible(booking(bookingId), payments.fareOf(bookingId, false).orElse(null));
+        return possible(booking(bookingId), fareOf(bookingId));
     }
 
     @Transactional(readOnly = true)
@@ -67,7 +68,8 @@ public class Complaints {
     public UUID refund(UUID bookingId, BigDecimal amount, Payer payer) {
         var booking = booking(bookingId);
         // Two admins at the same moment wait for each other here.
-        var id = send(booking, payments.fareOf(bookingId, true).orElse(null), amount);
+        jdbc.sql("SELECT id FROM bookings WHERE id = ? FOR UPDATE").param(bookingId).query(UUID.class).single();
+        var id = send(booking, fareOf(bookingId), bookingId, amount);
         events.publishEvent(new ComplaintRefunded(
                 bookingId, booking.reference(), booking.passengerId(), trips.summaries(List.of(booking.tripId())).get(booking.tripId()), booking.commissionRuleId(), amount,
                 payer == Payer.COMPANY));
@@ -81,12 +83,22 @@ public class Complaints {
     }
 
     public UUID refundOfCar(UUID csBookingId, BigDecimal amount, Payer payer) {
-        var id = send(carBooking(csBookingId), payments.fareOfCar(csBookingId, true).orElse(null), amount);
+        var id = send(carBooking(csBookingId), payments.fareOfCar(csBookingId, true).orElse(null), null, amount);
         events.publishEvent(new CarComplaintRefunded(csBookingId, id, amount, payer == Payer.COMPANY));
         return id;
     }
 
-    private UUID send(Booking booking, PaidMoney.Fare paid, BigDecimal amount) {
+    /** One refund has one payment behind it, so the one with most money left. Nothing when the money pays for another booking now, or waits with a held ticket. */
+    private PaidMoney.Fare fareOf(UUID bookingId) {
+        var gone = jdbc.sql("""
+                SELECT EXISTS (SELECT 1 FROM booking_changes WHERE from_booking_id = :id AND status = 'DONE')
+                  OR EXISTS (SELECT 1 FROM ticket_holds WHERE booking_id = :id AND status = 'HELD')
+                """).param("id", bookingId).query(Boolean.class).single();
+        return gone ? null : refunds.sources(bookingId).stream().max(Comparator.comparing(Refunds.Source::left))
+                .map(source -> new PaidMoney.Fare(source.id(), source.amount(), source.goingBack())).orElse(null);
+    }
+
+    private UUID send(Booking booking, PaidMoney.Fare paid, UUID bookingId, BigDecimal amount) {
         var possible = possible(booking, paid);
         if (possible.state() != State.POSSIBLE) {
             throw new ApiException(HttpStatus.CONFLICT, "COMPLAINT_" + possible.state(), "No money can be sent back for this booking now.");
@@ -94,7 +106,7 @@ public class Complaints {
         if (amount.compareTo(possible.left()) > 0) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "COMPLAINT_TOO_MUCH", "This is more than the passenger paid.");
         }
-        return refunds.decided(paid.id(), amount, Reason.COMPLAINT);
+        return refunds.decided(paid.id(), bookingId, amount, Reason.COMPLAINT);
     }
 
     private Possible possible(Booking booking, PaidMoney.Fare paid) {
