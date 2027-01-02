@@ -19,7 +19,7 @@ export function CarPassenger({ reference }: { reference: string }) {
         <>
           <Facts
             rows={[
-              [t("accountName"), data.fullName ?? t("manageNoName")],
+              [t("ticketPassenger"), data.fullName ?? t("manageNoName")],
               [t("phoneNumber"), data.phone],
               [t("nicNumber"), data.nicEnding && t("manageNicEnding", { ending: data.nicEnding })],
             ]}
