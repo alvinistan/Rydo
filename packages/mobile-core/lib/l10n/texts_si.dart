@@ -4034,6 +4034,120 @@ class TextsSi extends Texts {
       'මෙය තෝරා සුරකින්න. පසුව සමාගම් වෙබ් අඩවියේ ආසන තබන්න';
 
   @override
+  String get ownReviews => 'සමාලෝචන';
+
+  @override
+  String get ownReviewsAll => 'සියලු සමාලෝචන';
+
+  @override
+  String ownReviewsStars(String stars) {
+    return 'තරු $stars';
+  }
+
+  @override
+  String get ownReviewsLow => 'තරු 3 ක් හෝ අඩු';
+
+  @override
+  String get ownReviewsNewest => 'අලුත්ම ඒවා මුලින්';
+
+  @override
+  String get ownReviewsNone => 'මෙහි තවම සමාලෝචන නැත.';
+
+  @override
+  String get ownReviewsNoComment => 'අදහසක් නැත';
+
+  @override
+  String get ownReviewsRating => 'ඔබේ ශ්‍රේණිගත කිරීම';
+
+  @override
+  String get ownReviewsVans => 'එක් එක් වෑන් රථයට';
+
+  @override
+  String get ownReviewsHow => 'සමාලෝචන ක්‍රියා කරන ආකාරය';
+
+  @override
+  String get ownReviewsHowText =>
+      'මගියෙකුට එක් එක් වෙන්කිරීම සඳහා ගමනෙන් පසු එක් සමාලෝචනයක් ලිවිය හැකිය. වෑන් රථයක් තෝරන විට පාරිභෝගිකයන් ඔබේ ශ්‍රේණිගත කිරීම දකී. ඔබට සමාලෝචනයක් වෙනස් කිරීමට හෝ මැකීමට නොහැකිය.';
+
+  @override
+  String get ownSettings => 'සැකසීම්';
+
+  @override
+  String get ownSettingsProfile => 'සමාගම් පැතිකඩ';
+
+  @override
+  String get ownSettingsName => 'පාරිභෝගිකයන් දකින නම';
+
+  @override
+  String get ownSettingsNameHelp =>
+      'සෑම ගමනකම සහ ටිකට් පතකම පාරිභෝගිකයන් මෙම නම දකී. අපි එය ඔබේ ලේඛන සමඟ පරීක්ෂා කළ නිසා, එය වෙනස් කළ හැක්කේ අපගේ කණ්ඩායමට පමණි.';
+
+  @override
+  String get ownSettingsPhone => 'සම්බන්ධතා අංකය';
+
+  @override
+  String get ownSettingsPhoneHelp =>
+      'අපගේ කණ්ඩායම මෙම අංකයට අමතයි. පාරිභෝගිකයන්ට එය නොපෙනේ.';
+
+  @override
+  String get ownSettingsTell => 'මට දැනුම් දිය යුතු දේ';
+
+  @override
+  String get ownSettingsBookings => 'නව හෝ අවලංගු කළ වෙන්කිරීමක්';
+
+  @override
+  String get ownSettingsFew => 'වෙන්කිරීම් අඩු ගමනක්, පෙර දින';
+
+  @override
+  String get ownSettingsHire => 'නව සම්පූර්ණ වෑන් කුලී ඉල්ලීමක්';
+
+  @override
+  String get ownSettingsPapers => 'ලේඛනයක් හෝ බලපත්‍රයක් ළඟදීම අවසන් වේ';
+
+  @override
+  String get ownSettingsReviews => 'නව සමාලෝචනයක්';
+
+  @override
+  String get ownSettingsAlways =>
+      'පිවිසුම් කේත සහ ගෙවීම්, හදිසි අවස්ථා, මාරු කළ මගීන් සහ ඔබේ බැංකු ගිණුම පිළිබඳ පණිවිඩ සැමවිටම ලැබේ.';
+
+  @override
+  String get ownSettingsPlatform => 'වේදිකාව නියම කළ දේ';
+
+  @override
+  String get ownSettingsCommission => 'කොමිස්';
+
+  @override
+  String get ownSettingsRefund => 'මගියෙකු අවලංගු කළ විට ආපසු ගෙවීම';
+
+  @override
+  String ownSettingsFrom(String hours, String percent) {
+    return 'පිටත් වීමට පැය $hours ක් හෝ ඊට පෙර: $percent%';
+  }
+
+  @override
+  String ownSettingsLater(String percent) {
+    return 'ඊට පසු: $percent%';
+  }
+
+  @override
+  String get ownSettingsRulesHelp =>
+      'නව වෙන්කිරීම් සඳහා. දැනට ඇති වෙන්කිරීම් ඒවා සිදු කළ විට තිබූ නීති අනුව පවතී.';
+
+  @override
+  String get ownSettingsAccount => 'ඔබේ නම, භාෂාව සහ ඉවත් වීම';
+
+  @override
+  String ownTodoFew(String trip, String sold, String count) {
+    return '$trip: ආසන $count න් විකිණී ඇත්තේ $sold ක් පමණි';
+  }
+
+  @override
+  String ownTodoHire(String count) {
+    return 'ඔබේ මිල එනතුරු බලා සිටින මගීන්: $count';
+  }
+
+  @override
   String get shareCar => 'ඔබේ කාරය බෙදාගන්න';
 
   @override

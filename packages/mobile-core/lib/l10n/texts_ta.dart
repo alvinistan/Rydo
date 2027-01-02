@@ -4099,6 +4099,120 @@ class TextsTa extends Texts {
       'இதைத் தேர்வு செய்து சேமிக்கவும். பிறகு நிறுவன இணையதளத்தில் இருக்கைகளை அமைக்கவும்';
 
   @override
+  String get ownReviews => 'மதிப்புரைகள்';
+
+  @override
+  String get ownReviewsAll => 'அனைத்து மதிப்புரைகள்';
+
+  @override
+  String ownReviewsStars(String stars) {
+    return '$stars நட்சத்திரங்கள்';
+  }
+
+  @override
+  String get ownReviewsLow => '3 நட்சத்திரங்கள் அல்லது குறைவு';
+
+  @override
+  String get ownReviewsNewest => 'புதியவை முதலில்';
+
+  @override
+  String get ownReviewsNone => 'இங்கே இன்னும் மதிப்புரைகள் இல்லை.';
+
+  @override
+  String get ownReviewsNoComment => 'கருத்து இல்லை';
+
+  @override
+  String get ownReviewsRating => 'உங்கள் மதிப்பீடு';
+
+  @override
+  String get ownReviewsVans => 'ஒவ்வொரு வேனுக்கும்';
+
+  @override
+  String get ownReviewsHow => 'மதிப்புரைகள் எப்படி இயங்குகின்றன';
+
+  @override
+  String get ownReviewsHowText =>
+      'ஒரு பயணி ஒவ்வொரு முன்பதிவுக்கும், பயணத்திற்குப் பிறகு ஒரு மதிப்புரை எழுதலாம். வேனைத் தேர்ந்தெடுக்கும்போது வாடிக்கையாளர்கள் உங்கள் மதிப்பீட்டைப் பார்ப்பார்கள். மதிப்புரையை நீங்கள் மாற்றவோ நீக்கவோ முடியாது.';
+
+  @override
+  String get ownSettings => 'அமைப்புகள்';
+
+  @override
+  String get ownSettingsProfile => 'நிறுவன விவரம்';
+
+  @override
+  String get ownSettingsName => 'வாடிக்கையாளர்கள் பார்க்கும் பெயர்';
+
+  @override
+  String get ownSettingsNameHelp =>
+      'ஒவ்வொரு பயணத்திலும் சீட்டிலும் வாடிக்கையாளர்கள் இந்தப் பெயரைப் பார்ப்பார்கள். உங்கள் ஆவணங்களுடன் நாங்கள் சரிபார்த்ததால், எங்கள் குழு மட்டுமே இதை மாற்ற முடியும்.';
+
+  @override
+  String get ownSettingsPhone => 'தொடர்பு எண்';
+
+  @override
+  String get ownSettingsPhoneHelp =>
+      'எங்கள் குழு இந்த எண்ணை அழைக்கும். வாடிக்கையாளர்கள் இதைப் பார்க்க மாட்டார்கள்.';
+
+  @override
+  String get ownSettingsTell => 'எனக்குத் தெரிவிக்க வேண்டியவை';
+
+  @override
+  String get ownSettingsBookings => 'புதிய அல்லது ரத்து செய்யப்பட்ட முன்பதிவு';
+
+  @override
+  String get ownSettingsFew => 'குறைவான முன்பதிவுகள் உள்ள பயணம், முந்தைய நாள்';
+
+  @override
+  String get ownSettingsHire => 'புதிய முழு வேன் வாடகைக் கோரிக்கை';
+
+  @override
+  String get ownSettingsPapers => 'ஆவணம் அல்லது உரிமம் விரைவில் முடிவடைகிறது';
+
+  @override
+  String get ownSettingsReviews => 'புதிய மதிப்புரை';
+
+  @override
+  String get ownSettingsAlways =>
+      'உள்நுழைவுக் குறியீடுகளும், கொடுப்பனவுகள், அவசரநிலைகள், மாற்றப்பட்ட பயணிகள், உங்கள் வங்கிக் கணக்கு பற்றிய செய்திகளும் எப்போதும் வரும்.';
+
+  @override
+  String get ownSettingsPlatform => 'தளம் நிர்ணயித்தவை';
+
+  @override
+  String get ownSettingsCommission => 'தரகு';
+
+  @override
+  String get ownSettingsRefund => 'பயணி ரத்து செய்யும்போது திரும்பக் கிடைப்பது';
+
+  @override
+  String ownSettingsFrom(String hours, String percent) {
+    return 'புறப்படுவதற்கு $hours மணி நேரம் அல்லது அதற்கு முன்: $percent%';
+  }
+
+  @override
+  String ownSettingsLater(String percent) {
+    return 'அதற்குப் பிறகு: $percent%';
+  }
+
+  @override
+  String get ownSettingsRulesHelp =>
+      'புதிய முன்பதிவுகளுக்கு. ஏற்கனவே உள்ள முன்பதிவுகள் அவை செய்யப்பட்டபோது இருந்த விதிகளையே பின்பற்றும்.';
+
+  @override
+  String get ownSettingsAccount => 'உங்கள் பெயர், மொழி, வெளியேறுதல்';
+
+  @override
+  String ownTodoFew(String trip, String sold, String count) {
+    return '$trip: $count இருக்கைகளில் $sold மட்டுமே விற்பனையாகியுள்ளன';
+  }
+
+  @override
+  String ownTodoHire(String count) {
+    return 'உங்கள் விலைக்காகக் காத்திருக்கும் பயணிகள்: $count';
+  }
+
+  @override
   String get shareCar => 'உங்கள் காரைப் பகிருங்கள்';
 
   @override

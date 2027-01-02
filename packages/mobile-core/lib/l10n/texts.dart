@@ -7302,6 +7302,204 @@ abstract class Texts {
   /// **'Choose this, save, and place the seats on the company website'**
   String get layoutCustomApp;
 
+  /// No description provided for @ownReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews'**
+  String get ownReviews;
+
+  /// No description provided for @ownReviewsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All reviews'**
+  String get ownReviewsAll;
+
+  /// No description provided for @ownReviewsStars.
+  ///
+  /// In en, this message translates to:
+  /// **'{stars} stars'**
+  String ownReviewsStars(String stars);
+
+  /// No description provided for @ownReviewsLow.
+  ///
+  /// In en, this message translates to:
+  /// **'3 stars or less'**
+  String get ownReviewsLow;
+
+  /// No description provided for @ownReviewsNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get ownReviewsNewest;
+
+  /// No description provided for @ownReviewsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews here yet.'**
+  String get ownReviewsNone;
+
+  /// No description provided for @ownReviewsNoComment.
+  ///
+  /// In en, this message translates to:
+  /// **'No comment'**
+  String get ownReviewsNoComment;
+
+  /// No description provided for @ownReviewsRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rating'**
+  String get ownReviewsRating;
+
+  /// No description provided for @ownReviewsVans.
+  ///
+  /// In en, this message translates to:
+  /// **'For each van'**
+  String get ownReviewsVans;
+
+  /// No description provided for @ownReviewsHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How reviews work'**
+  String get ownReviewsHow;
+
+  /// No description provided for @ownReviewsHowText.
+  ///
+  /// In en, this message translates to:
+  /// **'A passenger can write one review for each booking, after the trip. Customers see your rating when they choose a van. You cannot change or delete a review.'**
+  String get ownReviewsHowText;
+
+  /// No description provided for @ownSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get ownSettings;
+
+  /// No description provided for @ownSettingsProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Company profile'**
+  String get ownSettingsProfile;
+
+  /// No description provided for @ownSettingsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name customers see'**
+  String get ownSettingsName;
+
+  /// No description provided for @ownSettingsNameHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers see the name on every trip and ticket. We checked it with your papers, so only our team can change it.'**
+  String get ownSettingsNameHelp;
+
+  /// No description provided for @ownSettingsPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact number'**
+  String get ownSettingsPhone;
+
+  /// No description provided for @ownSettingsPhoneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team calls this number. Customers do not see it.'**
+  String get ownSettingsPhoneHelp;
+
+  /// No description provided for @ownSettingsTell.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me about'**
+  String get ownSettingsTell;
+
+  /// No description provided for @ownSettingsBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'A new booking or a cancelled one'**
+  String get ownSettingsBookings;
+
+  /// No description provided for @ownSettingsFew.
+  ///
+  /// In en, this message translates to:
+  /// **'A trip with few bookings, the day before'**
+  String get ownSettingsFew;
+
+  /// No description provided for @ownSettingsHire.
+  ///
+  /// In en, this message translates to:
+  /// **'A new full van hire request'**
+  String get ownSettingsHire;
+
+  /// No description provided for @ownSettingsPapers.
+  ///
+  /// In en, this message translates to:
+  /// **'A paper or licence ends soon'**
+  String get ownSettingsPapers;
+
+  /// No description provided for @ownSettingsReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'A new review'**
+  String get ownSettingsReviews;
+
+  /// No description provided for @ownSettingsAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Login codes and messages about payouts, emergencies, moved passengers and your bank account are always on.'**
+  String get ownSettingsAlways;
+
+  /// No description provided for @ownSettingsPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Set by the platform'**
+  String get ownSettingsPlatform;
+
+  /// No description provided for @ownSettingsCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission'**
+  String get ownSettingsCommission;
+
+  /// No description provided for @ownSettingsRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund when a passenger cancels'**
+  String get ownSettingsRefund;
+
+  /// No description provided for @ownSettingsFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hours or more before departure: {percent}%'**
+  String ownSettingsFrom(String hours, String percent);
+
+  /// No description provided for @ownSettingsLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later: {percent}%'**
+  String ownSettingsLater(String percent);
+
+  /// No description provided for @ownSettingsRulesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For new bookings. Bookings you already have keep the rules they were made under.'**
+  String get ownSettingsRulesHelp;
+
+  /// No description provided for @ownSettingsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name, language and sign out'**
+  String get ownSettingsAccount;
+
+  /// No description provided for @ownTodoFew.
+  ///
+  /// In en, this message translates to:
+  /// **'{trip}: only {sold} of {count} seats are sold'**
+  String ownTodoFew(String trip, String sold, String count);
+
+  /// No description provided for @ownTodoHire.
+  ///
+  /// In en, this message translates to:
+  /// **'Passengers wait for your price: {count}'**
+  String ownTodoHire(String count);
+
   /// No description provided for @shareCar.
   ///
   /// In en, this message translates to:
