@@ -7,7 +7,8 @@ enum AdminRefundReason {
   paidTwice("PAID_TWICE"),
   paidTooLate("PAID_TOO_LATE"),
   wrongAmount("WRONG_AMOUNT"),
-  complaint("COMPLAINT");
+  complaint("COMPLAINT"),
+  teamCancelled("TEAM_CANCELLED");
 
   const AdminRefundReason(this.value);
 

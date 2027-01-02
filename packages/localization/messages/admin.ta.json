@@ -569,6 +569,7 @@
   "auditDownload": "பதிவிறக்கு",
   "auditFixed": "பதிவுகளை மாற்றவோ நீக்கவோ முடியாது.",
   "refundReasonComplaint": "முறைப்பாட்டின் பின்",
+  "refundReasonTeam": "குழு முன்பதிவை ரத்து செய்தது",
   "moneyComplaint": "முறைப்பாட்டின் பின் திரும்பச் செலுத்தியது, செலுத்துபவர் {company}",
   "auditDidComplaint": "முறைப்பாட்டை முடிவு செய்தார்",
   "caseCompanyToo": "நிறுவனத்துக்கும் அனுப்பு",

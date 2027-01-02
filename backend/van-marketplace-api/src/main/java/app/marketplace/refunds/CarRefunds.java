@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class CarRefunds {
 
-    public enum Reason { PASSENGER_CANCELLED, TRIP_CANCELLED }
+    public enum Reason { PASSENGER_CANCELLED, TRIP_CANCELLED, TEAM_CANCELLED }
 
     private final Refunds refunds;
 

@@ -1926,6 +1926,9 @@ class TextsSi extends Texts {
   String get refundComplaint => 'ඔබේ පැමිණිල්ලෙන් පසු තීරණය කළා';
 
   @override
+  String get refundTeam => 'අපි ඔබේ වෙන්කිරීම අවලංගු කළා';
+
+  @override
   String earnComplaints(String amount) {
     return 'පැමිණිල්ලකින් පසු $amount ආපසු ගියා';
   }

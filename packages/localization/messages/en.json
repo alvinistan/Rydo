@@ -571,6 +571,7 @@
   "topicCannotDrive": "I can’t drive this trip",
   "errorTooManyOpen": "Please wait until we have answered your other messages.",
   "refundComplaint": "Decided after your complaint",
+  "refundTeam": "We cancelled your booking",
   "earnComplaints": "{amount} went back after a complaint",
   "vanRateTitle": "How was your trip?",
   "vanRateStars": "Stars",

@@ -569,6 +569,7 @@
   "auditDownload": "බාගන්න",
   "auditFixed": "සටහන් වෙනස් කිරීමට හෝ මැකීමට නොහැක.",
   "refundReasonComplaint": "පැමිණිල්ලකින් පසු",
+  "refundReasonTeam": "කණ්ඩායම වෙන්කිරීම අවලංගු කළා",
   "moneyComplaint": "පැමිණිල්ලකින් පසු ආපසු ගෙවීම, ගෙවන්නේ {company}",
   "auditDidComplaint": "පැමිණිල්ලක් තීරණය කළා",
   "caseCompanyToo": "සමාගමටත් යවන්න",

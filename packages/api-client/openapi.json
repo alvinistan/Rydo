@@ -334,7 +334,7 @@
             "type" : "string"
           },
           "reason" : {
-            "enum" : [ "PASSENGER_CANCELLED", "MOVE_REFUSED", "TRIP_CANCELLED", "PAID_TWICE", "PAID_TOO_LATE", "WRONG_AMOUNT", "COMPLAINT" ],
+            "enum" : [ "PASSENGER_CANCELLED", "MOVE_REFUSED", "TRIP_CANCELLED", "PAID_TWICE", "PAID_TOO_LATE", "WRONG_AMOUNT", "COMPLAINT", "TEAM_CANCELLED" ],
             "type" : "string"
           },
           "sentAt" : {
@@ -6512,7 +6512,7 @@
             "type" : "number"
           },
           "reason" : {
-            "enum" : [ "PASSENGER_CANCELLED", "MOVE_REFUSED", "TRIP_CANCELLED", "PAID_TWICE", "PAID_TOO_LATE", "WRONG_AMOUNT", "COMPLAINT" ],
+            "enum" : [ "PASSENGER_CANCELLED", "MOVE_REFUSED", "TRIP_CANCELLED", "PAID_TWICE", "PAID_TOO_LATE", "WRONG_AMOUNT", "COMPLAINT", "TEAM_CANCELLED" ],
             "type" : "string"
           },
           "sentAt" : {

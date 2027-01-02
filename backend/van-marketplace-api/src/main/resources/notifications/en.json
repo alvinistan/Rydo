@@ -264,6 +264,14 @@
     "title": "Your trip was cancelled",
     "text": "We had to cancel your trip %s, %s. Booking %s: you get LKR %s back, everything you paid."
   },
+  "CAR_BOOKING_CANCELLED_BY_US": {
+    "title": "Your booking was cancelled",
+    "text": "We cancelled your booking %s: %s, %s. You get LKR %s back."
+  },
+  "OWN_CAR_BOOKING_CANCELLED": {
+    "title": "We cancelled a booking",
+    "text": "We cancelled a booking for your trip %s, %s, seats %s. These seats are on sale again."
+  },
   "OWN_CAR_TRIP_OFF_SALE": {
     "title": "Your trip is off sale",
     "text": "We took your trip %s, %s off sale. Passengers who have booked keep their seats. Reason: %s"

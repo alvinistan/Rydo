@@ -569,6 +569,7 @@
   "auditDownload": "Download",
   "auditFixed": "Entries cannot be changed or deleted.",
   "refundReasonComplaint": "After a complaint",
+  "refundReasonTeam": "Team cancelled the booking",
   "moneyComplaint": "Refund after a complaint, paid by {company}",
   "auditDidComplaint": "Decided a complaint",
   "caseCompanyToo": "Send it to the company too",

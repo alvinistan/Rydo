@@ -21,6 +21,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -170,6 +171,43 @@ class CarDesk {
                 new BigDecimal(rules.byId(booking.commissionRuleId()).value().get("percent").toString()), steps,
                 lines.isEmpty() ? null : new Money(sum(lines, Line::customer), sum(fares, Line::fee), sum(lines, Line::commission), sum(lines, Line::owner),
                         sum(complaints, Line::fee).negate()), payout);
+    }
+
+    List<CarBookingDesk.Booking> ofPassenger(UUID user) {
+        return deskRows(jdbc.sql(BOOKINGS + "WHERE b.passenger_id = ? ORDER BY b.created_at DESC, b.id").param(user).query(Booked.class).list());
+    }
+
+    Optional<CarBookingDesk.Booking> booking(UUID id) {
+        return deskRows(jdbc.sql(BOOKINGS + "WHERE b.id = ?").param(id).query(Booked.class).list()).stream().findFirst();
+    }
+
+    private List<CarBookingDesk.Booking> deskRows(List<Booked> list) {
+        if (list.isEmpty()) {
+            return List.of();
+        }
+        record Paid(UUID bookingId, BigDecimal paid, BigDecimal refunded) {}
+        record Seat(UUID bookingId, String label) {}
+        var ids = list.stream().map(Booked::id).toList();
+        var on = trips.byId(list.stream().map(Booked::tripId).collect(Collectors.toSet()));
+        var names = names(on.values());
+        var cars = vehicles.byId(on.values().stream().map(Trip::vehicleId).collect(Collectors.toSet()));
+        var money = jdbc.sql("""
+                SELECT booking_id, sum(customer_amount) FILTER (WHERE entry = 'BOOKING') AS paid,
+                       -coalesce(sum(customer_amount) FILTER (WHERE entry <> 'BOOKING'), 0) AS refunded
+                FROM cs_money_lines WHERE booking_id IN (:ids) GROUP BY booking_id
+                """).param("ids", ids).query(Paid.class).list().stream().collect(Collectors.toMap(Paid::bookingId, one -> one));
+        var seats = jdbc.sql("""
+                SELECT p.booking_id, s.label FROM cs_booking_passengers p JOIN cs_bookings b ON b.id = p.booking_id
+                JOIN cs_trip_seats s ON s.trip_id = b.trip_id AND s.seat_no = p.seat_no WHERE p.booking_id IN (:ids) ORDER BY p.seat_no
+                """).param("ids", ids).query(Seat.class).list().stream().collect(Collectors.groupingBy(Seat::bookingId, Collectors.mapping(Seat::label, Collectors.toList())));
+        return list.stream().map(b -> {
+            var trip = on.get(b.tripId());
+            var paid = money.get(b.id());
+            return new CarBookingDesk.Booking(
+                    b.id(), b.reference(), b.passengerId(), b.status().name(), names.get(trip.originId()), names.get(trip.destinationId()), trip.departsAt(),
+                    cars.get(trip.vehicleId()).registrationNumber(), seats.getOrDefault(b.id(), List.of()), b.total(),
+                    paid == null ? BigDecimal.ZERO : paid.paid(), paid == null ? BigDecimal.ZERO : paid.refunded(), b.createdAt());
+        }).toList();
     }
 
     private static What bookingStep(String status) {
