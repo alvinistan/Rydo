@@ -7655,6 +7655,80 @@
         "required" : [ "token" ],
         "type" : "object"
       },
+      "StaffConfirmation" : {
+        "properties" : {
+          "code" : {
+            "description" : "From the authenticator app of the admin who is logged in",
+            "pattern" : "[0-9]{6}",
+            "type" : "string"
+          }
+        },
+        "required" : [ "code" ],
+        "type" : "object"
+      },
+      "StaffInvitation" : {
+        "properties" : {
+          "code" : {
+            "description" : "From the authenticator app of the admin who is logged in",
+            "pattern" : "[0-9]{6}",
+            "type" : "string"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "email", "name" ],
+        "type" : "object"
+      },
+      "StaffInvitationAccepted" : {
+        "properties" : {
+          "email" : {
+            "description" : "To log in with",
+            "type" : "string"
+          }
+        },
+        "required" : [ "email" ],
+        "type" : "object"
+      },
+      "StaffInvitationAnswer" : {
+        "properties" : {
+          "password" : {
+            "description" : "At least 12 characters",
+            "maxLength" : 72,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "token" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "password", "token" ],
+        "type" : "object"
+      },
+      "StaffLink" : {
+        "description" : "The secret is shown only this once. Whoever has it can choose the password",
+        "properties" : {
+          "token" : {
+            "type" : "string"
+          },
+          "validUntil" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "token", "validUntil" ],
+        "type" : "object"
+      },
       "StaffLoginRequest" : {
         "properties" : {
           "code" : {
@@ -7674,6 +7748,43 @@
           }
         },
         "required" : [ "email", "password" ],
+        "type" : "object"
+      },
+      "StaffMember" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "invitedUntil" : {
+            "description" : "Until when the link works",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "lastLogin" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "since" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "state" : {
+            "description" : "INVITED: no password yet. EXPIRED: needs a new link",
+            "enum" : [ "ACTIVE", "INVITED", "EXPIRED" ],
+            "type" : "string"
+          },
+          "you" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "email", "id", "since", "state", "you" ],
         "type" : "object"
       },
       "StopInput" : {
@@ -12695,6 +12806,124 @@
         "tags" : [ "Routes" ]
       }
     },
+    "/api/v1/admin/staff" : {
+      "get" : {
+        "operationId" : "listStaff",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/StaffMember"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Everybody who can use the admin website",
+        "tags" : [ "Staff, admin" ]
+      },
+      "post" : {
+        "operationId" : "inviteStaff",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StaffInvitation"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StaffLink"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Add a colleague. The answer has a link for choosing the password",
+        "tags" : [ "Staff, admin" ]
+      }
+    },
+    "/api/v1/admin/staff/{id}/link" : {
+      "post" : {
+        "operationId" : "renewStaffLink",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StaffConfirmation"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StaffLink"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A new link for a colleague who lost the password or the authenticator app. The old login ends",
+        "tags" : [ "Staff, admin" ]
+      }
+    },
+    "/api/v1/admin/staff/{id}/remove" : {
+      "post" : {
+        "operationId" : "removeStaff",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StaffConfirmation"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "End the access of a colleague at once. What the colleague did stays in the audit log",
+        "tags" : [ "Staff, admin" ]
+      }
+    },
     "/api/v1/admin/ticket-holds" : {
       "get" : {
         "operationId" : "listAllTicketHolds",
@@ -13513,6 +13742,35 @@
         },
         "summary" : "A photo of a vehicle",
         "tags" : [ "Vehicle checks, admin" ]
+      }
+    },
+    "/api/v1/auth/invitation" : {
+      "post" : {
+        "operationId" : "acceptStaffInvitation",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StaffInvitationAnswer"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StaffInvitationAccepted"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Choose a password with the link that an admin gave. The link works once",
+        "tags" : [ "Login" ]
       }
     },
     "/api/v1/auth/login" : {

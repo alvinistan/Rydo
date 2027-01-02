@@ -131,7 +131,7 @@ Decided on 2 January 2027. This is the passenger's own choice and has nothing to
 | G6 | *Choice of the developer:* cancelling the new booking never gives back a higher percentage than cancelling the old one at the moment of the change. Otherwise everybody would move first and cancel then |
 | G7 | *Choice of the developer:* only seats paid online. Cash bookings and full vans can be cancelled and booked again |
 | G8 | An admin can do the same for a passenger, with a reason. If money is missing, the passenger has 3 hours to pay. An admin can also pay a token out |
-| G9 | *Open:* the money of a token that nobody used in time stays recorded until an admin decides about it. Who keeps it is not decided |
+| G9 | The money of a token that nobody used in time stays recorded, and an admin decides each time what to pay back (decided by the owner of the platform on 2 January 2027) |
 
 ## Booking Management for admins
 

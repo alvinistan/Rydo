@@ -12,6 +12,12 @@ import 'models/login_staff_x_app.dart' as models show LoginStaffXApp;
 import 'models/logout_x_app.dart' as models show LogoutXApp;
 import 'models/refresh_request.dart' as models show RefreshRequest;
 import 'models/refresh_session_x_app.dart' as models show RefreshSessionXApp;
+import 'models/staff_invitation_accepted.dart'
+    as models
+    show StaffInvitationAccepted;
+import 'models/staff_invitation_answer.dart'
+    as models
+    show StaffInvitationAnswer;
 import 'models/staff_login_request.dart' as models show StaffLoginRequest;
 import 'models/verify_login_code_x_app.dart' as models show VerifyLoginCodeXApp;
 
@@ -19,6 +25,41 @@ class LoginClient {
   LoginClient(this._transport);
 
   final Dio _transport;
+
+  /// Choose a password with the link that an admin gave. The link works once
+  Future<models.StaffInvitationAccepted> acceptStaffInvitation({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.StaffInvitationAnswer body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/auth/invitation",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.StaffInvitationAccepted.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
 
   /// Log in as staff
   ///

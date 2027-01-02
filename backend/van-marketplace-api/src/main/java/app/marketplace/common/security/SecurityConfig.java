@@ -91,6 +91,8 @@ class SecurityConfig {
         "/api/v1/auth/otp/request",
         "/api/v1/auth/otp/verify",
         "/api/v1/auth/login",
+        // Checked by the secret in the link.
+        "/api/v1/auth/invitation",
         "/api/v1/auth/refresh",
         "/api/v1/auth/logout",
         // Checked by the secret in the link.

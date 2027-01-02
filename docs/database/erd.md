@@ -21,6 +21,7 @@ erDiagram
   users ||--o{ owners : "user_id"
   users ||--o{ refresh_tokens : "user_id"
   users ||--o{ second_factors : "user_id"
+  users ||--o{ staff_invitations : "user_id"
   roles ||--o{ user_roles : "role_code"
   users ||--o{ user_roles : "user_id"
   device_tokens {
@@ -172,6 +173,13 @@ erDiagram
     bytea secret_encrypted
     timestamptz confirmed_at
     bigint last_used_step
+    timestamptz created_at
+  }
+  staff_invitations {
+    uuid user_id PK,FK
+    text token_hash
+    timestamptz expires_at
+    uuid created_by FK
     timestamptz created_at
   }
   user_roles {

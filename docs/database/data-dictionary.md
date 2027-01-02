@@ -2,7 +2,7 @@
 
 # Data dictionary
 
-112 tables, grouped by owning module. Only the owning module writes to a table.
+113 tables, grouped by owning module. Only the owning module writes to a table.
 
 ## common
 
@@ -2307,6 +2307,21 @@ Authenticator app secrets of staff, encrypted by the application. last_used_step
 | confirmed_at | timestamp with time zone | yes |  |  |  |
 | last_used_step | bigint | no | `0` |  |  |
 | created_at | timestamp with time zone | no | `now()` |  |  |
+
+### staff_invitations
+
+Links with which staff choose their password, for the first time or after they lost it. A row is deleted when its link was used. Only a hash of the link is stored.
+
+| Column | Type | Null | Default | Key | Notes |
+|---|---|---|---|---|---|
+| user_id | uuid | no |  | PK; FK users |  |
+| token_hash | text | no |  |  |  |
+| expires_at | timestamp with time zone | no |  |  |  |
+| created_by | uuid | no |  | FK users |  |
+| created_at | timestamp with time zone | no | `now()` |  |  |
+
+- Unique: `UNIQUE (token_hash)`
+- Check: `CHECK ((user_id <> created_by))`
 
 ### rate_limits
 
