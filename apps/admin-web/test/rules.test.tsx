@@ -51,6 +51,7 @@ beforeEach(async () => {
           body.code ? { next: "DONE", accessToken: "t" } : { next: "SET_UP_AUTHENTICATOR", setupSecret: "ABCD", setupUri: "otpauth://totp/x?secret=ABCD" },
         );
       }
+      if (path === "/admin/owners") return Response.json([{ id: "n1", displayName: "Nila Travels", status: "VERIFIED" }]);
       return request.method === "DELETE" ? new Response(null, { status: 204 }) : Response.json(rules);
     }),
   );
@@ -203,5 +204,19 @@ describe("staff login", () => {
     await user.type(screen.getByLabelText("6-digit code"), "123456");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByRole("heading", { name: "Business rules" })).toBeTruthy();
+  });
+
+  it("sets a rule for one company, starting from what applies there", async () => {
+    rules.push({ ...current("CASH_PAYMENT", { enabled: true }), id: "own", ownerId: "n1", ownerName: "Nila Travels" });
+    const user = await open("/business-rules");
+    await user.selectOptions(await screen.findByLabelText("Company"), "Nila Travels");
+    await screen.findByRole("heading", { name: "Business rules for Nila Travels" });
+    const percent = screen.getByLabelText<HTMLInputElement>("Commission, percent");
+    expect(percent.value).toBe("10");
+    await user.clear(percent);
+    await user.type(percent, "7");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    rules.pop();
+    expect(sent[0]?.body).toMatchObject({ scope: "EVERYONE", ownerId: "n1", changes: [{ key: "COMMISSION", value: { percent: 7 } }] });
   });
 });

@@ -4,6 +4,7 @@ import { errorText, Field, useConfig } from "@marketplace/web-core";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
+import { useItems } from "../checks/api";
 import { useChangeRules, useRules } from "./api";
 import {
   allowed, changedRules, currentValues, describe, frequencies, invalidFields, type Rule, type RuleForm, ruleNames, type Scope, scopes, toForm,
@@ -17,6 +18,11 @@ export function RulesPage() {
   const { t } = useTranslation();
   const { data, error, refetch } = useRules();
   const { data: config } = useConfig();
+  const [address] = useSearchParams();
+  const company = address.get("company") ?? undefined;
+  const companies = useItems("companies");
+  const name = companies.data?.find((item) => item.id === company)?.title ?? data?.find((rule) => rule.ownerId === company)?.ownerName;
+  if (company && companies.isPending) return <MessagePage title={t("loading")} />;
   if (error) {
     return (
       <MessagePage title={t("errorTitle")}>
@@ -26,18 +32,26 @@ export function RulesPage() {
     );
   }
   if (!data) return <MessagePage title={t("loading")} />;
-  return <RulesForm rules={data} timeZone={config?.timeZone ?? "Asia/Colombo"} />;
+  if (company && !name) return <MessagePage title={t("notFoundTitle")} />;
+  return <RulesForm key={company} company={company && name ? { id: company, name } : undefined}
+      companies={(companies.data ?? []).filter((item) => item.status === "VERIFIED").map(({ id, title }) => ({ id, name: title }))}
+      rules={data} timeZone={config?.timeZone ?? "Asia/Colombo"} />;
 }
 
 /** The date in the marketplace's time zone, whatever the computer is set to. */
 export const dateIn = (timeZone: string, moment: number) => new Intl.DateTimeFormat("sv", { timeZone }).format(moment);
 
-function RulesForm({ rules, timeZone }: { rules: Rule[]; timeZone: string }) {
+interface Company {
+  id: string;
+  name: string;
+}
+
+function RulesForm({ rules, timeZone, company, companies }: { rules: Rule[]; timeZone: string; company: Company | undefined; companies: Company[] }) {
   const { t, i18n } = useTranslation();
   const [address, setAddress] = useSearchParams();
   const asked = address.get("for") ?? "";
   const scope: Scope = asked in scopes ? (asked as Scope) : "EVERYONE";
-  const before = toForm(currentValues(rules, scope));
+  const before = toForm(currentValues(rules, scope, company?.id));
   const [edits, setEdits] = useState<Partial<RuleForm>>({});
   const [startsOn, setStartsOn] = useState(() => dateIn(timeZone, Date.now() + 86_400_000));
   const [reason, setReason] = useState("");
@@ -93,16 +107,24 @@ function RulesForm({ rules, timeZone }: { rules: Rule[]; timeZone: string }) {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-x-6">
-        <h1 className="text-2xl font-bold">{t("rules")}</h1>
+        <h1 className="text-2xl font-bold">{company ? t("rulesFor", { company: company.name }) : t("rules")}</h1>
         <div aria-live="polite">{save.isSuccess && <Status tone="success">{t("saved")}</Status>}</div>
       </div>
-      {rules.some((rule) => rule.status === "PLANNED") && <p className="text-muted">{t("rulesPlanned")}</p>}
+      {company && (
+        <div className="flex flex-wrap items-center gap-x-6">
+          <p className="text-muted">{t("rulesForHelp")}</p>
+          <Link to={`/companies/${company.id}`} className="flex min-h-11 items-center text-blue-dark underline">
+            {t("rulesForBack")}
+          </Link>
+        </div>
+      )}
+      {rules.some((rule) => rule.ownerId === company?.id && rule.status === "PLANNED") && <p className="text-muted">{t("rulesPlanned")}</p>}
       <form
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
           save.mutate(
-            { scope, startsOn, changes, ...(reason.trim() ? { reason: reason.trim() } : {}) },
+            { scope, startsOn, changes, ...(company ? { ownerId: company.id } : {}), ...(reason.trim() ? { reason: reason.trim() } : {}) },
             {
               onSuccess: () => {
                 setEdits({});
@@ -176,6 +198,22 @@ function RulesForm({ rules, timeZone }: { rules: Rule[]; timeZone: string }) {
               ))}
             </dl>
           )}
+          <Field label={t("rulesCompany")}>
+            {(props) => (
+              <select
+                {...props}
+                value={company?.id ?? ""}
+                onChange={(e) => setAddress({ ...(e.target.value ? { company: e.target.value } : {}), ...(scope === "EVERYONE" ? {} : { for: scope }) })}
+              >
+                <option value="">{t("rulesAllCompanies")}</option>
+                {[...(company && !companies.some(({ id }) => id === company.id) ? [company] : []), ...companies].map(({ id, name }) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
           <Field label={t("rulesScope")}>
             {(props) => (
               <select
@@ -184,7 +222,7 @@ function RulesForm({ rules, timeZone }: { rules: Rule[]; timeZone: string }) {
                 onChange={(e) => {
                   save.reset();
                   setEdits({});
-                  setAddress(e.target.value === "EVERYONE" ? {} : { for: e.target.value });
+                  setAddress({ ...(company ? { company: company.id } : {}), ...(e.target.value === "EVERYONE" ? {} : { for: e.target.value }) });
                 }}
               >
                 {Object.entries(scopes).map(([value, label]) => (
@@ -207,7 +245,7 @@ function RulesForm({ rules, timeZone }: { rules: Rule[]; timeZone: string }) {
             {t("rulesSave")}
           </Button>
           <Button asChild variant="outline">
-            <Link to="/business-rules/history">{t("rulesSeeAll")}</Link>
+            <Link to={`/business-rules/history${company ? `?company=${company.id}` : ""}`}>{t("rulesSeeAll")}</Link>
           </Button>
         </Part>
       </form>

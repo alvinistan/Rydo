@@ -118,9 +118,48 @@ class BusinessRulesTest {
 
     @Test
     void whoIsMovedAlwaysHasTimeToAnswer() throws Exception {
+        change("SEAT_RESERVATION", 1, "TRANSFER_DEADLINE", "{\"hoursBeforeDeparture\": 4}").andExpect(status().isOk());
         change("EVERYONE", 1, "TRANSFER_DEADLINE", "{\"hoursBeforeDeparture\": 3}")
                 .andExpect(status().is(422)).andExpect(jsonPath("$.code").value("RULE_NO_TIME_TO_ANSWER"));
-        change("SEAT_RESERVATION", 1, "TRANSFER_DEADLINE", "{\"hoursBeforeDeparture\": 4}").andExpect(status().isOk());
+    }
+
+    @Test
+    void aRuleForOneCompanyWinsThereOnlyAndCanEnd() throws Exception {
+        var nila = company();
+        change("SEAT_RESERVATION", 0, "COMMISSION", "{\"percent\": 12}").andExpect(status().isOk());
+        change(nila, "EVERYONE", 0, "COMMISSION", "{\"percent\": 7}").andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.ownerId == '" + nila + "')].ownerName").value("Nila Travels"));
+        assertThat(commission(nila)).isEqualTo("7");
+        assertThat(commission(company())).isEqualTo("12");
+
+        // A new general rule leaves the company alone
+        change("SEAT_RESERVATION", 0, "COMMISSION", "{\"percent\": 14}").andExpect(status().isOk());
+        assertThat(commission(nila)).isEqualTo("7");
+        var id = jdbc.sql("SELECT id FROM business_rules WHERE owner_id = ?").param(nila).query(UUID.class).single();
+        send(delete(RULES + "/" + id), null).andExpect(status().isNoContent());
+        assertThat(commission(nila)).isEqualTo("14");
+
+        change(UUID.randomUUID(), "EVERYONE", 0, "COMMISSION", "{\"percent\": 7}").andExpect(status().isNotFound());
+        change(nila, "EVERYONE", 0, "EXTRA_CHARGES", "{\"enabled\": true, \"limits\": {\"TOLL\": 100}}").andExpect(jsonPath("$.code").value("RULE_SCOPE_INVALID"));
+    }
+
+    @Test
+    void theOwnRulesOfACompanyLeaveTimeToAnswerToo() throws Exception {
+        var nila = company();
+        change(nila, "EVERYONE", 1, "TRANSFER_DEADLINE", "{\"hoursBeforeDeparture\": 2}").andExpect(jsonPath("$.code").value("RULE_NO_TIME_TO_ANSWER"));
+        change(nila, "EVERYONE", 1, "TRANSFER_DEADLINE", "{\"hoursBeforeDeparture\": 4}").andExpect(status().isOk());
+        // Fits the general 6 hours, but not the 4 hours of this company
+        change("EVERYONE", 1, "TRANSFER_REFUSAL", "{\"allowed\": true, \"refundPercent\": 100, \"offerOtherTrip\": true, \"answerUntilHours\": 5, \"withoutAnswer\": \"ACCEPT\"}")
+                .andExpect(jsonPath("$.code").value("RULE_NO_TIME_TO_ANSWER"));
+    }
+
+    private UUID company() {
+        return jdbc.sql("WITH u AS (INSERT INTO users (phone) VALUES (:phone) RETURNING id) INSERT INTO owners (user_id, owner_type, display_name, legal_name, contact_phone) SELECT id, 'INDIVIDUAL', 'Nila Travels', 'Nila', :phone FROM u RETURNING id")
+                .param("phone", CompanySteps.newPhone()).query(UUID.class).single();
+    }
+
+    private String commission(UUID company) {
+        return jdbc.sql("SELECT (business_rule('COMMISSION', ?, 'RETURN_TRIP', clock_timestamp())).value->>'percent'").param(company).query(String.class).single();
     }
 
     @ParameterizedTest
@@ -209,8 +248,12 @@ class BusinessRulesTest {
     }
 
     private ResultActions change(String scope, int days, String key, String value) throws Exception {
+        return change(null, scope, days, key, value);
+    }
+
+    private ResultActions change(UUID company, String scope, int days, String key, String value) throws Exception {
         return send(post(RULES), """
-                {"scope": "%s", "startsOn": "%s", "changes": [{"key": "%s", "value": %s}]}""".formatted(scope, TODAY.plusDays(days), key, value));
+                {%s"scope": "%s", "startsOn": "%s", "changes": [{"key": "%s", "value": %s}]}""".formatted(company == null ? "" : "\"ownerId\": \"" + company + "\", ", scope, TODAY.plusDays(days), key, value));
     }
 
     private ResultActions send(MockHttpServletRequestBuilder request, String body) throws Exception {

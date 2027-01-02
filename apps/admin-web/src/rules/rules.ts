@@ -85,8 +85,9 @@ export function allowed(key: string, scope: Scope) {
   return key !== "CASH_PAYMENT" || scope !== "CAR_SHARING";
 }
 
-/** A rule for one service can end, and then the general rule applies. Car Sharing's own rules have no general one. */
-export const canEnd = (rule: Rule) => rule.status === "CURRENT" && rule.productType !== undefined && !rule.key.startsWith("CS_");
+/** A rule for one company or service can end, and then the general rule applies. Car Sharing's own rules have no general one. */
+export const canEnd = (rule: Rule) =>
+  rule.status === "CURRENT" && (rule.ownerId !== undefined || (rule.productType !== undefined && !rule.key.startsWith("CS_")));
 
 const firstProduct = {
   EVERYONE: undefined,
@@ -95,13 +96,16 @@ const firstProduct = {
   CAR_SHARING: "CAR_SHARING",
 } as const;
 
-/** The values that apply now: the rule for the service, or else the general one. */
-export function currentValues(rules: Rule[], scope: Scope): Record<string, Value> {
+/** The values that apply now. A rule for the company wins, then the rule for the service, then the general one. */
+export function currentValues(rules: Rule[], scope: Scope, company?: string): Record<string, Value> {
   const now = rules.filter((rule) => rule.status === "CURRENT");
   const values: Record<string, Value> = {};
   for (const key of Object.keys(ruleNames)) {
-    const own = scope !== "EVERYONE" && now.find((rule) => rule.key === key && rule.productType === firstProduct[scope]);
-    const found = own || now.find((rule) => rule.key === key && !rule.productType);
+    const find = (owner: string | undefined) => {
+      const same = now.filter((rule) => rule.key === key && rule.ownerId === owner);
+      return same.find((rule) => rule.productType === firstProduct[scope]) ?? same.find((rule) => !rule.productType);
+    };
+    const found = (company && find(company)) || find(undefined);
     if (found) values[key] = found.value;
   }
   return values;

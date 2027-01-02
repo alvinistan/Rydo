@@ -5848,6 +5848,12 @@ export interface components {
             /** Format: uuid */
             id: string;
             key: string;
+            /**
+             * Format: uuid
+             * @description Set when the rule is for one company only
+             */
+            ownerId?: string;
+            ownerName?: string;
             productType?: string;
             reason?: string;
             /** Format: date-time */
@@ -5866,6 +5872,11 @@ export interface components {
         };
         BusinessRuleChanges: {
             changes: components["schemas"]["BusinessRuleChange"][];
+            /**
+             * Format: uuid
+             * @description For one company only. It wins over every general rule
+             */
+            ownerId?: string;
             reason?: string;
             /** @enum {string} */
             scope: "EVERYONE" | "SEAT_RESERVATION" | "FULL_VAN_HIRE" | "CAR_SHARING";

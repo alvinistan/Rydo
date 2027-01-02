@@ -168,6 +168,8 @@ A rule can apply to everyone, to one company or to one product. The most specifi
 | B1 | Every change has a start date, never in the past, and is kept with the name of the admin. Old rules cannot be edited or deleted |
 | B2 | A booking keeps the commission and cancellation rules it was made under. |
 | B3 | A planned change starts by itself on its date |
+| B4 | A rule can be for one company only. It wins over every general rule, also over one for a service. When it ends, the general rule applies again. Extra charges and the changes by passengers are the same for all companies |
+| B5 | With every change, each company keeps time between the last moment to move passengers and the last moment to answer. A general change that would break this for a company with its own rule is refused |
 
 ## Boarding
 

@@ -945,5 +945,12 @@
   "inviteDifferent": "The two passwords are not the same.",
   "inviteOver": "This link was used already or is too old. Ask an admin for a new one.",
   "inviteDone": "Your password is saved",
-  "inviteDoneHelp": "Sign in with {email}. You then set up your authenticator app."
+  "inviteDoneHelp": "Sign in with {email}. You then set up your authenticator app.",
+  "rulesFor": "Business rules for {company}",
+  "rulesForHelp": "A rule for this company wins over every general rule. Where it has none of its own, the general rule applies.",
+  "rulesForBack": "Back to the company",
+  "rulesForOpen": "Set rules for this company",
+  "rulesForNone": "This company has no rules of its own.",
+  "rulesCompany": "Company",
+  "rulesAllCompanies": "All companies"
 }

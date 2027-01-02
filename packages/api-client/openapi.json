@@ -1396,6 +1396,14 @@
           "key" : {
             "type" : "string"
           },
+          "ownerId" : {
+            "description" : "Set when the rule is for one company only",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "ownerName" : {
+            "type" : "string"
+          },
           "productType" : {
             "type" : "string"
           },
@@ -1440,6 +1448,11 @@
             "maxItems" : 20,
             "minItems" : 0,
             "type" : "array"
+          },
+          "ownerId" : {
+            "description" : "For one company only. It wins over every general rule",
+            "format" : "uuid",
+            "type" : "string"
           },
           "reason" : {
             "maxLength" : 300,
