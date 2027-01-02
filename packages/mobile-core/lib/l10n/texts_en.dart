@@ -4052,7 +4052,14 @@ class TextsEn extends Texts {
 
   @override
   String get ridePriceHelp =>
-      'You decide the price. You can change it later, but paid seats keep their price.';
+      'Check the price before you publish the trip. It cannot be changed afterwards.';
+
+  @override
+  String get ridePriceFixed => 'After you pay, the price is fixed.';
+
+  @override
+  String get ridePricePlan =>
+      'Days that were already published keep their price.';
 
   @override
   String get ridePublished => 'Published';
@@ -4066,9 +4073,6 @@ class TextsEn extends Texts {
 
   @override
   String get rideSeatsSave => 'Change the seats';
-
-  @override
-  String get ridePriceSave => 'Change the price';
 
   @override
   String get rideSkip => 'Skip this day';
@@ -4240,7 +4244,23 @@ class TextsEn extends Texts {
       'This trip cannot be booked any more. Look for another car.';
 
   @override
-  String get rideKept => 'Not offered';
+  String get rideKept => 'Not available';
+
+  @override
+  String get rideSeatFree => 'Available';
+
+  @override
+  String get rideSeatPending => 'Pending';
+
+  @override
+  String get rideSeatColours => 'What the colours mean';
+
+  @override
+  String get rideLadies => 'Seats for women';
+
+  @override
+  String get rideLadiesHelp =>
+      'Tap a seat that only women may book. Tap it again to open it to everyone.';
 
   @override
   String get rideBook => 'Book these seats';
@@ -4259,9 +4279,6 @@ class TextsEn extends Texts {
 
   @override
   String get rideFee => 'Service fee';
-
-  @override
-  String get ridePriceFixed => 'After you pay, the price is fixed.';
 
   @override
   String rideBookedCar(String plate, String owner) {
@@ -4317,7 +4334,7 @@ class TextsEn extends Texts {
 
   @override
   String get errorRidePrice =>
-      'The owner has changed the price. Look at the trip again.';
+      'The price of this trip is different. Look at the trip again.';
 
   @override
   String get errorRideSold =>
