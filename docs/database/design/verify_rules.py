@@ -532,12 +532,12 @@ def depart_in(minutes, *trips):
 
 
 near, _, _ = published(100, "SEAT_ONLY", 11)
-depart_in(181, nila3, near)
-with connect() as c: check("T7 a transfer 3 hours and 1 minute before departure works", isinstance(transfer(c, [k3], nila3, near), uuid.UUID))
+depart_in(361, nila3, near)
+with connect() as c: check("T7 a transfer 6 hours and 1 minute before departure works", isinstance(transfer(c, [k3], nila3, near), uuid.UUID))
 nila4, _, _ = published(100, "SEAT_ONLY", 11); near2, _, _ = published(100, "SEAT_ONLY", 11)
 with connect() as c: k4 = confirm(c, nila4, user, hold(c, nila4, user, [1]))
-depart_in(179, nila4, near2)
-refused_transfer("T7 a transfer 2 hours and 59 minutes before departure is refused", [k4], nila4, near2)
+depart_in(359, nila4, near2)
+refused_transfer("T7 a transfer 5 hours and 59 minutes before departure is refused", [k4], nila4, near2)
 
 bad = 0
 for _ in range(10):
@@ -652,10 +652,10 @@ try:
     with connect() as c: transfer(c, [k], other, z, "CUSTOMER")
 except errors.CheckViolation: check("F3 the choice is offered once per move", True)
 else: check("F3 the choice is offered once per move", False)
-k, z, m = moved(); depart_in(61, z)
-with connect() as c: check("F4 a refusal 1 hour and 1 minute before departure works", c.execute(ANSWER, (m, "REFUSED", 4800, None, user)).rowcount == 1)
-k, z, m = moved(); depart_in(59, z)
-refused("F4 a refusal 59 minutes before departure is too late", errors.CheckViolation, (ANSWER, m, "REFUSED", 4800, None, user))
+k, z, m = moved(); depart_in(181, z)
+with connect() as c: check("F4 a refusal 3 hours and 1 minute before departure works", c.execute(ANSWER, (m, "REFUSED", 4800, None, user)).rowcount == 1)
+k, z, m = moved(); depart_in(179, z)
+refused("F4 a refusal 2 hours and 59 minutes before departure is too late", errors.CheckViolation, (ANSWER, m, "REFUSED", 4800, None, user))
 refused("F6 silence means travelling on the new trip", errors.CheckViolation, (ANSWER, m, "REFUSED", 4800, None, None))
 k, z, m = moved()
 with connect() as c:

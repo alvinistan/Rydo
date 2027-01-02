@@ -45,6 +45,7 @@ class BusinessRuleAdmin {
         CANCELLATION(Set.of("steps"), Set.of()),
         PAYOUT(Set.of("frequency", "minimumAmount", "hoursAfterTrip", "automatic"), Set.of("weekday", "dayOfMonth")),
         CASH_PAYMENT(Set.of("enabled"), Set.of()),
+        EXTRA_CHARGES(Set.of("enabled", "limits"), Set.of()),
         TRANSFER_DEADLINE(Set.of("hoursBeforeDeparture"), Set.of()),
         TRANSFER_DIFFERENCE(Set.of("method"), Set.of("platformPercent", "firstCompanyPercent")),
         TRANSFER_REFUSAL(Set.of("allowed", "refundPercent", "offerOtherTrip", "answerUntilHours", "withoutAnswer"), Set.of()),
@@ -139,6 +140,9 @@ class BusinessRuleAdmin {
                 add(change, product, start, input.reason());
             }
         }
+        if (input.changes().stream().anyMatch(change -> change.key().startsWith("TRANSFER_"))) {
+            input.scope().products().forEach(product -> checkTimeToAnswer(product, start));
+        }
     }
 
     /** A planned rule disappears. A running rule for one service ends now, and the general rule applies again. */
@@ -193,6 +197,18 @@ class BusinessRuleAdmin {
                 state(new Row(id, change.key(), product, json.writeValueAsString(change.value()), start, next, null, reason))));
     }
 
+    /** Somebody who is moved at the last moment must still have time to answer. Plans for later are checked when they are made. */
+    private void checkTimeToAnswer(String product, Instant start) {
+        var enough = jdbc.sql("""
+                SELECT (business_rule('TRANSFER_DEADLINE', NULL, :product, :start)).value->>'hoursBeforeDeparture' AS move,
+                       (business_rule('TRANSFER_REFUSAL', NULL, :product, :start)).value->>'answerUntilHours' AS answer
+                """).param("product", product, java.sql.Types.VARCHAR).param("start", utc(start))
+                .query((row, n) -> row.getBigDecimal("move").compareTo(row.getBigDecimal("answer")) > 0).single();
+        if (!enough) {
+            throw invalid("RULE_NO_TIME_TO_ANSWER", "Passengers need time to answer: a move must end earlier than the time to answer.");
+        }
+    }
+
     private static boolean isKnown(String key) {
         return Arrays.stream(Key.values()).anyMatch(known -> known.name().equals(key));
     }
@@ -233,12 +249,13 @@ class BusinessRuleAdmin {
     }
 
     /**
-     * A payout covers all van trips of a company, and only seats in vans can be moved. Car Sharing has its own payouts
+     * A payout covers all van trips of a company, only seats in vans can be moved, and only hired vans have extra charges. Car Sharing has its own payouts
      * and rules, and no cash.
      */
     private static void checkScope(String key, Scope scope) {
         var possible = key.startsWith("CS_") ? scope == Scope.CAR_SHARING
                 : key.startsWith("TRANSFER_") ? scope == Scope.EVERYONE || scope == Scope.SEAT_RESERVATION
+                : key.equals("EXTRA_CHARGES") ? scope == Scope.EVERYONE
                 : key.equals("PAYOUT") ? scope == Scope.EVERYONE || scope == Scope.CAR_SHARING
                 : !key.equals("CASH_PAYMENT") || scope != Scope.CAR_SHARING;
         if (!possible) {

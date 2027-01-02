@@ -6066,6 +6066,30 @@ abstract class Texts {
   /// **'Wait until the passenger has answered the other charges.'**
   String get errorExtraMany;
 
+  /// No description provided for @extraMost.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}, at most {amount}'**
+  String extraMost(String kind, String amount);
+
+  /// No description provided for @errorExtraOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra charges are switched off at the moment.'**
+  String get errorExtraOff;
+
+  /// No description provided for @errorExtraKind.
+  ///
+  /// In en, this message translates to:
+  /// **'This kind of extra charge is not allowed.'**
+  String get errorExtraKind;
+
+  /// No description provided for @errorExtraHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount is higher than allowed for this kind.'**
+  String get errorExtraHigh;
+
   /// No description provided for @moveTitle.
   ///
   /// In en, this message translates to:
